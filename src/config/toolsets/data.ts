@@ -105,7 +105,7 @@ export const dataTools: ToolDefinition[] = [
       { question: "How is the median calculated?", answer: "The values are sorted and the middle one is taken, or the average of the two middle values when the count is even. Quartiles use linear interpolation, like Excel's QUARTILE.INC." },
       { question: "Can it handle large CSV files?", answer: "Yes. Files are parsed in a background thread and each column is summarised in one pass, so files with hundreds of thousands of rows are analysed in a few seconds." },
     ],
-    relatedTools: ["csv-cleaner", "csv-chart-maker", "statistics-calculator", "csv-viewer", "missing-value-finder"],
+    relatedTools: ["csv-cleaner", "csv-chart-maker", "statistics-calculator", "csv-viewer", "csv-validator"],
   },
   {
     id: "csv-chart-maker",

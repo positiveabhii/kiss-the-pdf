@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Star } from "lucide-react";
-import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
-import type { ToolDefinition } from "@/types";
+import type { ToolIndexEntry } from "@/config/tool-index";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { cn } from "@/lib/utils";
 import { SidebarGroup } from "./sidebar-group";
 import { openSearch } from "./search-modal";
@@ -15,11 +15,11 @@ import type { MessageKey } from "@/i18n/messages/en";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 /** Tools grouped by category, in config order. */
-const GROUPS: [string, ToolDefinition[]][] = (() => {
-  const map = new Map<string, ToolDefinition[]>();
+function groupByCategory(tools: ToolIndexEntry[]): [string, ToolIndexEntry[]][] {
+  const map = new Map<string, ToolIndexEntry[]>();
   for (const t of tools) map.set(t.category, [...(map.get(t.category) ?? []), t]);
   return [...map];
-})();
+}
 
 const NAV: { label: MessageKey; href: string; icon: typeof Home }[] = [
   { label: "sidebar.home", href: "/", icon: Home },
@@ -36,6 +36,8 @@ const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
 
 /** Body of the sidebar, shared by the desktop rail and the mobile drawer. */
 export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapsed?: boolean; onNavigate?: () => void }) {
+  const { tools } = useToolIndex();
+  const GROUPS = useMemo(() => groupByCategory(tools), [tools]);
   const pathname = useAppPathname();
 
   // Accordion: one category open at a time. It follows the page you are on

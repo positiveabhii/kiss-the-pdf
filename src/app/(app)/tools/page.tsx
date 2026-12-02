@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
-import { tools } from "@/config/tools";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { ToolCategory } from "@/types";
 import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
@@ -17,6 +17,7 @@ const iconFor = (name?: string) =>
   ((name && (LucideIcons[name as keyof typeof LucideIcons] as React.ElementType)) || LucideIcons.File) as React.ElementType;
 
 export default function AllToolsPage() {
+  const { tools } = useToolIndex();
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | "All">("All");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -32,7 +33,7 @@ export default function AllToolsPage() {
         tool.keywords?.some((k) => k.toLowerCase().includes(q))
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [tools, selectedCategory, searchQuery]);
 
   const countIn = (c: ToolCategory) => tools.filter((t) => t.category === c).length;
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { tools } from "@/config/tools";
-import { toolVariants } from "@/config/tool-variants";
+import type { ToolIndex } from "@/config/tool-index";
 
 /**
  * "Make all tools available offline": asks the service worker to cache every
@@ -76,8 +75,8 @@ export function useOfflineSupported(): boolean {
   );
 }
 
-function pageUrls(): string[] {
-  return ["/tools", "/", ...tools.map((t) => t.href), ...toolVariants.map((v) => `/${v.slug}`)];
+function pageUrls(index: ToolIndex): string[] {
+  return ["/tools", "/", ...index.tools.map((t) => t.href), ...index.variantPaths];
 }
 
 async function staticAssets(): Promise<string[]> {
@@ -92,9 +91,9 @@ async function staticAssets(): Promise<string[]> {
 }
 
 /** Fallback when the asset list is empty: loading each tool makes the browser fetch (and the worker cache) its code. */
-async function warmToolCode() {
+async function warmToolCode(index: ToolIndex) {
   const { toolLoaders } = await import("@/features/tools/registry");
-  const local = tools.filter((t) => t.category !== "AI").map((t) => toolLoaders[t.id]);
+  const local = index.tools.filter((t) => t.category !== "AI").map((t) => toolLoaders[t.id]);
   await Promise.all(local.map((load) => load?.().catch(() => undefined)));
 }
 
@@ -110,7 +109,8 @@ function precache(worker: ServiceWorker, url: string): Promise<PrecacheReply> {
   });
 }
 
-export async function saveAllForOffline(): Promise<void> {
+/** `index` comes from useToolIndex() in the calling component. */
+export async function saveAllForOffline(index: ToolIndex): Promise<void> {
   if (state.phase === "running") return;
   update({ phase: "running", done: 0, total: 0, failed: [], error: null });
 
@@ -128,9 +128,9 @@ export async function saveAllForOffline(): Promise<void> {
     };
 
     const assets = await staticAssets();
-    pageUrls().forEach(add);
+    pageUrls(index).forEach(add);
     assets.forEach(add);
-    if (assets.length === 0) await warmToolCode();
+    if (assets.length === 0) await warmToolCode(index);
 
     const failed: string[] = [];
     let done = 0;

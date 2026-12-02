@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { ToolDefinition } from "@/types";
+import type { ToolIndexEntry } from "@/config/tool-index";
 import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
 import { categoryHref, categorySlug } from "@/config/categories";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import type { MessageKey } from "@/i18n/messages/en";
 
 interface SidebarGroupProps {
   title: string;
-  tools: ToolDefinition[];
+  tools: ToolIndexEntry[];
   isCollapsed: boolean;
   /** Whether this is the one expanded category (the parent keeps a single one open). */
   isOpen: boolean;

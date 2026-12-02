@@ -7,6 +7,8 @@ import { baseOpenGraph } from "@/lib/og";
 import { PwaClient } from "@/components/pwa/pwa-client";
 import { HtmlRoot } from "@/i18n/html-root";
 import { THEME_COLOR, themeInitScript } from "@/lib/theme";
+import { buildToolIndex } from "@/config/tool-index";
+import { ToolIndexProvider } from "@/components/tool-index-provider";
 
 // Display: chunky grotesque for headings. Body: friendly geometric sans.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
@@ -120,8 +122,10 @@ export default function RootLayout({
         />
       </head>
       <body className={`${body.className} ${body.variable} ${display.variable} antialiased`}>
-        {children}
-        <PwaClient />
+        <ToolIndexProvider value={buildToolIndex()}>
+          {children}
+          <PwaClient />
+        </ToolIndexProvider>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-JXBXKMH0VN"
           strategy="afterInteractive"

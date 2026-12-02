@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
-import { tools } from "@/config/tools";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { clearRecentTools, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
-import type { ToolDefinition } from "@/types";
+import type { ToolIndexEntry } from "@/config/tool-index";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 
-const byId = new Map(tools.map((t) => [t.id, t]));
 
 function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -23,7 +22,7 @@ function SectionTitle({ children, action }: { children: React.ReactNode; action?
   );
 }
 
-function ToolChip({ tool: source }: { tool: ToolDefinition }) {
+function ToolChip({ tool: source }: { tool: ToolIndexEntry }) {
   const i18n = useI18n();
   const tool = i18n.tool(source);
   return (
@@ -42,10 +41,12 @@ function ToolChip({ tool: source }: { tool: ToolDefinition }) {
 
 /** "Recent" and "Your tools", from this browser only (tool ids, never files). */
 export function RecentAndFavorites() {
-  const { recent, favorites } = useToolPrefs();
+  const { tools } = useToolIndex();
+  const byId = new Map(tools.map((t) => [t.id, t]));
+    const { recent, favorites } = useToolPrefs();
   const { t } = useI18n();
-  const recentTools = recent.map((id) => byId.get(id)).filter((t): t is ToolDefinition => !!t);
-  const favoriteTools = favorites.map((id) => byId.get(id)).filter((t): t is ToolDefinition => !!t);
+  const recentTools = recent.map((id) => byId.get(id)).filter((t): t is ToolIndexEntry => !!t);
+  const favoriteTools = favorites.map((id) => byId.get(id)).filter((t): t is ToolIndexEntry => !!t);
 
   return (
     <section className="grid gap-8 px-4 py-12 sm:px-8 lg:grid-cols-[1.6fr_1fr]">

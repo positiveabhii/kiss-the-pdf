@@ -6,6 +6,7 @@ export const dataTools: ToolLoaders = {
   "csv-viewer": () => import("./csv/CsvStudio"),
   "csv-cleaner": () => import("./csv/CsvCleaner"),
   "csv-analyzer": () => import("./csv/CsvAnalyzer"),
+  "csv-chart-maker": () => import("./csv/CsvChartMaker"),
   "csv-to-json": () => import("./convert/CsvToJson"),
   "json-to-csv": () => import("./convert/JsonToCsv"),
   "csv-delimiter-converter": () => import("./convert/CsvDelimiterConverter"),

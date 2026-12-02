@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { tools } from "@/config/tools";
-import { toolVariants } from "@/config/tool-variants";
+import { useEffect, useMemo, useState } from "react";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { Sidebar } from "./sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
 import { Header } from "./header";
@@ -10,7 +9,6 @@ import { SearchModal } from "./search-modal";
 import { LanguageSuggestion } from "@/components/i18n/language-switcher";
 import { useAppPathname } from "@/i18n/client";
 
-const TOOL_PATHS = new Set([...tools.map((t) => t.href), ...toolVariants.map((v) => `/${v.slug}`)]);
 
 /** The visible file input in the main area (the current tool's or the home drop card's). */
 function mainFileInput(): HTMLInputElement | null {
@@ -56,8 +54,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   useFileShortcuts();
+  const index = useToolIndex();
+  const toolPaths = useMemo(() => new Set([...index.tools.map((t) => t.href), ...index.variantPaths]), [index]);
 
-  const isTool = TOOL_PATHS.has(pathname);
+  const isTool = toolPaths.has(pathname);
   const isHome = pathname === "/";
 
   return (

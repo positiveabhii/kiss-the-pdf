@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Mail, Menu, Search } from "lucide-react";
 
-import { tools } from "@/config/tools";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -14,6 +14,7 @@ interface DocsHeaderProps {
 }
 
 export function DocsHeader({ onOpenMobileSidebar, onOpenSearch }: DocsHeaderProps) {
+  const { tools } = useToolIndex();
   const pathname = usePathname();
 
   const getBreadcrumbs = () => {

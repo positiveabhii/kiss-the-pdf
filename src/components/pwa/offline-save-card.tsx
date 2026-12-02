@@ -3,12 +3,14 @@
 import { CircleCheck, CloudDownload, Loader2 } from "lucide-react";
 import { useOnline } from "@/hooks/use-online";
 import { saveAllForOffline, useOfflineSave, useOfflineSupported } from "./offline-store";
+import { useToolIndex } from "@/components/tool-index-provider";
 
 /**
  * Compact "Make all tools available offline" row for the tool directory.
  * Hidden in development and on browsers without service workers.
  */
 export function OfflineSaveCard() {
+  const index = useToolIndex();
   const supported = useOfflineSupported();
   const online = useOnline();
   const { phase, done, total, failed, error, savedAt } = useOfflineSave();
@@ -65,7 +67,7 @@ export function OfflineSaveCard() {
       </div>
       <button
         type="button"
-        onClick={() => void saveAllForOffline()}
+        onClick={() => void saveAllForOffline(index)}
         disabled={running || !online}
         className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-ink bg-butter px-3 font-display text-[13px] font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-x-0 disabled:hover:translate-y-0"
       >

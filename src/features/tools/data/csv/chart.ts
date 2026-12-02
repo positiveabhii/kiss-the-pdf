@@ -184,7 +184,7 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
   const multi = model.kind === "series" && model.series.length > 1;
   const legendH = multi && type !== "pie" ? 24 : 0;
   parts.push(`<rect width="${W}" height="${H}" fill="#ffffff"/>`);
-  if (o.title) parts.push(`<text x="${W / 2}" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">${esc(o.title)}</text>`);
+  if (o.title) parts.push(`<text x="${W / 2}" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="${INK}">${esc(o.title)}</text>`);
 
   if (model.kind === "series" && type === "pie") {
     parts.push(...pie(model, W, H, titleH, colors, o.values !== false));
@@ -229,10 +229,10 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
     const p = valPos(t);
     if (horiz) {
       if (o.grid !== false || t === 0) parts.push(`<line x1="${p}" x2="${p}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${t === 0 ? MUTED : GRID}" stroke-width="1"/>`);
-      parts.push(`<text x="${p}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="11" fill="${MUTED}">${short(t)}</text>`);
+      parts.push(`<text x="${p}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="12" fill="${MUTED}">${short(t)}</text>`);
     } else {
       if (o.grid !== false || t === 0) parts.push(`<line x1="${pad.l}" x2="${pad.l + iw}" y1="${p}" y2="${p}" stroke="${t === 0 ? MUTED : GRID}" stroke-width="1"/>`);
-      parts.push(`<text x="${pad.l - 6}" y="${p + 4}" text-anchor="end" font-size="11" fill="${MUTED}">${short(t)}</text>`);
+      parts.push(`<text x="${pad.l - 6}" y="${p + 4}" text-anchor="end" font-size="12" fill="${MUTED}">${short(t)}</text>`);
     }
   }
   if (o.xLabel) parts.push(`<text x="${pad.l + iw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="${INK}">${esc(o.xLabel)}</text>`);
@@ -246,9 +246,9 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
       if (i % showEvery) return;
       const mid = (horiz ? pad.t : pad.l) + band * (i + 0.5);
       const label = esc(truncate(c, 22));
-      if (horiz) parts.push(`<text x="${pad.l - 6}" y="${mid + 4}" text-anchor="end" font-size="11" fill="${INK}">${label}</text>`);
-      else if (rotate) parts.push(`<text transform="translate(${mid} ${pad.t + ih + 10}) rotate(-45)" text-anchor="end" font-size="11" fill="${INK}">${label}</text>`);
-      else parts.push(`<text x="${mid}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="11" fill="${INK}">${label}</text>`);
+      if (horiz) parts.push(`<text x="${pad.l - 6}" y="${mid + 4}" text-anchor="end" font-size="12" fill="${INK}">${label}</text>`);
+      else if (rotate) parts.push(`<text transform="translate(${mid} ${pad.t + ih + 10}) rotate(-45)" text-anchor="end" font-size="12" fill="${INK}">${label}</text>`);
+      else parts.push(`<text x="${mid}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="12" fill="${INK}">${label}</text>`);
     });
     if (multi) {
       let lx = pad.l;
@@ -310,10 +310,10 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
     });
     const every = Math.ceil(n / Math.max(2, Math.floor(iw / 60)));
     model.bins.forEach((b, i) => {
-      if (i % every === 0) parts.push(`<text x="${pad.l + bw * i}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="11" fill="${MUTED}">${short(b.x0)}</text>`);
+      if (i % every === 0) parts.push(`<text x="${pad.l + bw * i}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="12" fill="${MUTED}">${short(b.x0)}</text>`);
     });
     const last = model.bins[n - 1];
-    if (last) parts.push(`<text x="${pad.l + iw}" y="${pad.t + ih + 16}" text-anchor="end" font-size="11" fill="${MUTED}">${short(last.x1)}</text>`);
+    if (last) parts.push(`<text x="${pad.l + iw}" y="${pad.t + ih + 16}" text-anchor="end" font-size="12" fill="${MUTED}">${short(last.x1)}</text>`);
   } else {
     const xsN = model.points.map((p) => p.x);
     const xt = niceTicks(Math.min(...xsN), Math.max(...xsN));
@@ -322,7 +322,7 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
     const xPos = (v: number) => pad.l + ((v - x0) / (x1 - x0)) * iw;
     for (const t of xt) {
       if (o.grid !== false) parts.push(`<line x1="${xPos(t)}" x2="${xPos(t)}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${GRID}"/>`);
-      parts.push(`<text x="${xPos(t)}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="11" fill="${MUTED}">${short(t)}</text>`);
+      parts.push(`<text x="${xPos(t)}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="12" fill="${MUTED}">${short(t)}</text>`);
     }
     const r = model.points.length > 2000 ? 2 : 4;
     const pts = model.points.length > 20000 ? model.points.filter((_, i) => i % Math.ceil(model.points.length / 20000) === 0) : model.points;
@@ -358,7 +358,7 @@ function pie(model: SeriesModel, W: number, H: number, top: number, colors: stri
     if (labels && da > 0.25) {
       const m = (a + a2) / 2;
       const [lx, ly] = [cx + ((R + inner) / 2) * Math.cos(m), cy + ((R + inner) / 2) * Math.sin(m)];
-      out.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${Math.round((v / total) * 100)}%</text>`);
+      out.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${Math.round((v / total) * 100)}%</text>`);
     }
     a = a2;
   });

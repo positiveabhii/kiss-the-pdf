@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { tools } from "@/config/tools";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
@@ -19,6 +19,7 @@ export function openSearch() {
 
 /** ⌘K / Ctrl+K tool search. Mounted once by the app shell. */
 export function SearchModal() {
+  const { tools } = useToolIndex();
   const router = useRouter();
   const i18n = useI18n();
   const { t } = i18n;

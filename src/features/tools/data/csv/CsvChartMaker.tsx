@@ -1,0 +1,353 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { AreaChart, BarChart3, ChartScatter, Image as ImageIcon, LineChart, PieChart, Table2 } from "lucide-react";
+import { Checkbox, Field, Notice, TextInput } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { num } from "@/features/tools/kit/format";
+import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { cn } from "@/lib/utils";
+import { inferTableTypes, swapExt, type Table } from "./csv-core";
+import { CsvFileBar, CsvOpen, useCsvSource, type CsvSourceState } from "./CsvSource";
+import { buildModel, PALETTE, renderSvg, short, type Agg, type ChartModel, type ChartSpec, type ChartType, type SortMode } from "./chart";
+
+const TYPES: { value: ChartType; label: string; icon: React.ReactNode }[] = [
+  { value: "bar", label: "Bar", icon: <BarChart3 size={16} /> },
+  { value: "line", label: "Line", icon: <LineChart size={16} /> },
+  { value: "area", label: "Area", icon: <AreaChart size={16} /> },
+  { value: "scatter", label: "Scatter", icon: <ChartScatter size={16} /> },
+  { value: "pie", label: "Pie", icon: <PieChart size={16} /> },
+  { value: "histogram", label: "Histogram", icon: <BarChart3 size={16} className="rotate-0" /> },
+];
+
+const SIZES = { wide: [960, 540], square: [720, 720], slide: [1280, 720], small: [640, 400] } as const;
+
+const sel = "w-full rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+
+/** Chart builder for CSV columns, rendering clean standalone SVG. */
+export default function CsvChartMaker({ chart = "bar" }: { chart?: string }) {
+  const src = useCsvSource();
+  if (!src.data) return <CsvOpen src={src} title="Drop a CSV file to chart it" hint="Pick a chart type and columns; the chart is drawn in your browser and downloads as SVG or PNG." />;
+  return <Maker key={`${src.data.fileName}-${src.data.size}-${src.data.delimiter}-${src.data.encoding}-${src.opts.header}`} src={src} initialType={(TYPES.some((t) => t.value === chart) ? chart : "bar") as ChartType} />;
+}
+
+function pickDefaults(table: Table) {
+  const types = inferTableTypes(table, 3000);
+  const numeric = types.map((t, i) => (t === "integer" || t === "number" ? i : -1)).filter((i) => i >= 0);
+  const uniq = (c: number) => new Set(table.rows.slice(0, 5000).map((r) => r[c])).size;
+  const sample = Math.min(table.rows.length, 5000);
+  const notId = numeric.filter((c) => uniq(c) < sample || sample < 3);
+  const cats = types.map((t, i) => (t === "string" || t === "boolean" ? i : -1)).filter((i) => i >= 0);
+  const goodCat = cats.find((c) => {
+    const u = uniq(c);
+    return u >= 2 && u <= 30;
+  });
+  const dateCol = types.findIndex((t) => t === "date");
+  const x = goodCat ?? cats[0] ?? (dateCol >= 0 ? dateCol : 0);
+  const y = notId[notId.length - 1] ?? numeric[numeric.length - 1];
+  return { types, numeric, x, y, dateCol };
+}
+
+function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartType }) {
+  const data = src.data!;
+  const table: Table = useMemo(() => ({ headers: data.headers, rows: data.rows }), [data]);
+  const d = useMemo(() => pickDefaults(table), [table]);
+  const [type, setType] = useState<ChartType>(initialType);
+  const [x, setX] = useState(initialType === "line" || initialType === "area" ? (d.dateCol >= 0 ? d.dateCol : d.x) : d.x);
+  const [ys, setYs] = useState<number[]>(d.y !== undefined ? [d.y] : []);
+  const [agg, setAgg] = useState<Agg>(d.y !== undefined ? "sum" : "count");
+  const [sort, setSort] = useState<SortMode>("original");
+  const [top, setTop] = useState(initialType === "pie" ? 8 : 0);
+  const [bins, setBins] = useState(20);
+  const [title, setTitle] = useState("");
+  const [xLabel, setXLabel] = useState("");
+  const [yLabel, setYLabel] = useState("");
+  const [values, setValues] = useState(false);
+  const [pieLabels, setPieLabels] = useState(true);
+  const [grid, setGrid] = useState(true);
+  const [horizontal, setHorizontal] = useState(false);
+  const [size, setSize] = useState<keyof typeof SIZES>("wide");
+  const [view, setView] = useState<"chart" | "table">("chart");
+
+  const numericSet = new Set(d.numeric);
+  const singleY = type === "pie" || type === "scatter" || type === "histogram";
+  const usedYs = singleY ? ys.slice(0, 1) : ys;
+  const specKey = JSON.stringify({ type, x, ys: usedYs, agg: type === "scatter" || type === "histogram" ? "sum" : agg, sort, top, bins });
+
+  const { model, error } = useMemo((): { model: ChartModel | null; error: string | null } => {
+    const spec = JSON.parse(specKey) as ChartSpec;
+    const { type, x, ys: usedYs, agg } = spec;
+    const numericSet = new Set(d.numeric);
+    if (type === "scatter" && (!numericSet.has(x) || !usedYs.length)) return { model: null, error: "A scatter plot needs a number column on X and on Y." };
+    if (type === "histogram" && !usedYs.length) return { model: null, error: "Pick a number column to see its distribution." };
+    if (type !== "histogram" && type !== "scatter" && agg !== "count" && !usedYs.length) return { model: null, error: "Pick at least one value column, or set Summary to Count rows." };
+    const m = buildModel(table, spec);
+    if (m.kind === "series" && m.categories.length > 500 && type === "bar") return { model: null, error: `X has ${num(m.categories.length, 0)} different values; too many bars to read. Use Top N, a column with fewer values, or a line chart.` };
+    return { model: m, error: null };
+  }, [table, specKey, d]);
+
+  const [W, H] = SIZES[size];
+  const defaultTitle =
+    type === "histogram"
+      ? `Distribution of ${table.headers[usedYs[0]] ?? ""}`
+      : type === "scatter"
+        ? `${table.headers[usedYs[0]] ?? ""} vs ${table.headers[x]}`
+        : `${agg === "count" ? "Rows" : usedYs.map((c) => table.headers[c]).join(", ")} by ${table.headers[x]}`;
+  const svg = model
+    ? renderSvg(model, type, {
+        width: W,
+        height: H,
+        title: title || defaultTitle,
+        xLabel: xLabel || (type === "scatter" ? table.headers[x] : type === "histogram" ? table.headers[usedYs[0]] : ""),
+        yLabel: yLabel || (type === "scatter" ? table.headers[usedYs[0]] : type === "histogram" ? "Count" : ""),
+        values: type === "pie" ? pieLabels : values,
+        grid,
+        horizontal,
+      })
+    : "";
+  const base = swapExt(data.fileName, "chart");
+
+  const png = async (): Promise<Blob> => {
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    try {
+      await new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = () => rej(new Error("Could not draw the chart."));
+        img.src = url;
+      });
+      const c = document.createElement("canvas");
+      c.width = W * 2;
+      c.height = H * 2;
+      const ctx = c.getContext("2d")!;
+      ctx.scale(2, 2);
+      ctx.drawImage(img, 0, 0, W, H);
+      return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("PNG export failed."))), "image/png"));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const colOptions = table.headers.map((h, i) => (
+    <option key={i} value={i}>
+      {h}
+      {numericSet.has(i) ? " (number)" : ""}
+    </option>
+  ));
+
+  return (
+    <div className="w-full space-y-2.5 text-left">
+      <CsvFileBar src={src} />
+      <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)]">
+        <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm lg:max-h-[clamp(360px,calc(100dvh-250px),1000px)]">
+          <fieldset>
+            <legend className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Chart type</legend>
+            <div className="grid grid-cols-3 gap-1.5">
+              {TYPES.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  aria-pressed={type === t.value}
+                  onClick={() => {
+                    setType(t.value);
+                    if (t.value === "pie" && !top) setTop(8);
+                    if (type === "pie" && t.value !== "pie") setTop(0);
+                    if ((t.value === "line" || t.value === "area") && d.dateCol >= 0 && !numericSet.has(x) && type !== "line" && type !== "area") setX(d.dateCol);
+                    if (t.value === "scatter" && !numericSet.has(x) && d.numeric.length) setX(d.numeric.find((c) => c !== ys[0]) ?? d.numeric[0]);
+                    if ((t.value === "scatter" || t.value === "histogram") && !ys.length && d.numeric.length) setYs([d.y ?? d.numeric[0]]);
+                  }}
+                  className={cn("flex flex-col items-center gap-0.5 rounded-lg border-2 border-ink px-1 py-1.5 text-[11px] font-bold", type === t.value ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
+                >
+                  {t.icon}
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          {type !== "histogram" && (
+            <Field label={type === "scatter" ? "X (number)" : type === "pie" ? "Slices (category)" : "X axis (category or date)"} htmlFor="ch-x">
+              <select id="ch-x" className={sel} value={x} onChange={(e) => setX(Number(e.target.value))}>
+                {colOptions}
+              </select>
+            </Field>
+          )}
+
+          {singleY ? (
+            <Field label={type === "scatter" ? "Y (number)" : type === "histogram" ? "Number column" : "Value"} htmlFor="ch-y">
+              <select id="ch-y" className={sel} value={usedYs[0] ?? ""} onChange={(e) => setYs([Number(e.target.value)])}>
+                {!usedYs.length && <option value="">Choose…</option>}
+                {table.headers.map((h, i) => (numericSet.has(i) ? <option key={i} value={i}>{h}</option> : null))}
+              </select>
+            </Field>
+          ) : (
+            agg !== "count" && (
+              <fieldset>
+                <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Values (up to 8)</legend>
+                <div className="kp-scroll max-h-[120px] space-y-0.5 overflow-auto rounded-lg border-2 border-ink p-1.5">
+                  {d.numeric.length === 0 && <p className="text-xs text-ink-muted">No number columns found. Set Summary to Count rows.</p>}
+                  {d.numeric.map((c) => (
+                    <label key={c} className="flex cursor-pointer items-center gap-2 rounded px-1 text-xs text-ink hover:bg-cream">
+                      <input
+                        type="checkbox"
+                        className="accent-violet"
+                        checked={ys.includes(c)}
+                        disabled={!ys.includes(c) && ys.length >= 8}
+                        onChange={(e) => setYs(e.target.checked ? [...ys, c] : ys.filter((v) => v !== c))}
+                      />
+                      {ys.includes(c) && <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: PALETTE[ys.indexOf(c) % PALETTE.length] }} aria-hidden="true" />}
+                      <span className="truncate">{table.headers[c]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )
+          )}
+
+          {type !== "scatter" && type !== "histogram" && (
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Summary" htmlFor="ch-agg">
+                <select id="ch-agg" className={sel} value={agg} onChange={(e) => setAgg(e.target.value as Agg)}>
+                  <option value="sum">Sum</option>
+                  <option value="avg">Average</option>
+                  <option value="count">Count rows</option>
+                  <option value="min">Min</option>
+                  <option value="max">Max</option>
+                </select>
+              </Field>
+              <Field label="Sort" htmlFor="ch-sort">
+                <select id="ch-sort" className={sel} value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+                  <option value="original">File order</option>
+                  <option value="x">By X (A→Z, dates)</option>
+                  <option value="value-desc">Largest first</option>
+                  <option value="value-asc">Smallest first</option>
+                </select>
+              </Field>
+              <Field label={type === "pie" ? "Slices" : "Show"} htmlFor="ch-top">
+                <select id="ch-top" className={sel} value={top} onChange={(e) => setTop(Number(e.target.value))}>
+                  {type !== "pie" && <option value={0}>All</option>}
+                  {[5, 8, 10, 15, 20, 30, 50].map((n) => (
+                    <option key={n} value={n}>
+                      {type === "pie" ? `${n} + Other` : `First ${n}`}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
+          {type === "histogram" && (
+            <Field label="Bins" htmlFor="ch-bins">
+              <input id="ch-bins" type="number" min={2} max={100} value={bins} onChange={(e) => setBins(Math.max(2, Math.min(100, Number(e.target.value) || 20)))} className={`${sel} w-24 font-mono`} />
+            </Field>
+          )}
+
+          <Field label="Title" htmlFor="ch-title">
+            <TextInput id="ch-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={defaultTitle} />
+          </Field>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="X label" htmlFor="ch-xl">
+              <TextInput id="ch-xl" value={xLabel} onChange={(e) => setXLabel(e.target.value)} />
+            </Field>
+            <Field label="Y label" htmlFor="ch-yl">
+              <TextInput id="ch-yl" value={yLabel} onChange={(e) => setYLabel(e.target.value)} />
+            </Field>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {type === "pie" ? (
+              <Checkbox id="ch-pielabels" label="Percent labels on slices" checked={pieLabels} onChange={setPieLabels} />
+            ) : (
+              <Checkbox id="ch-values" label="Value labels" checked={values} onChange={setValues} />
+            )}
+            {type !== "pie" && <Checkbox id="ch-grid" label="Gridlines" checked={grid} onChange={setGrid} />}
+            {type === "bar" && <Checkbox id="ch-horiz" label="Horizontal bars" checked={horizontal} onChange={setHorizontal} />}
+          </div>
+          <SegmentedControl
+            label="Size"
+            size="sm"
+            value={size}
+            onChange={setSize}
+            options={[
+              { value: "wide", label: "16:9" },
+              { value: "slide", label: "HD" },
+              { value: "square", label: "1:1" },
+              { value: "small", label: "Small" },
+            ]}
+          />
+        </div>
+
+        <Panel
+          title={`${W} × ${H}`}
+          className="lg:h-[clamp(360px,calc(100dvh-250px),1000px)]"
+          bodyClassName="flex min-h-0 flex-col gap-2"
+          actions={
+            <>
+              <SegmentedControl
+                size="sm"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "chart", label: "Chart", icon: <ImageIcon size={12} /> },
+                  { value: "table", label: "Table", icon: <Table2 size={12} /> },
+                ]}
+              />
+              <DownloadButton data={svg} fileName={`${base}.svg`} mime="image/svg+xml" label="SVG" />
+              <DownloadButton data={png} fileName={`${base}.png`} label="PNG" primary className="!px-2.5 !py-1 !text-xs" />
+              <CopyButton text={svg} label="Copy SVG" className="hidden sm:inline-flex" />
+            </>
+          }
+        >
+          {error && <Notice tone="warning">{error}</Notice>}
+          {model && model.skipped > 0 && <p className="text-[11px] text-ink-muted">{num(model.skipped, 0)} cells weren&apos;t numbers and were left out.</p>}
+          {model && view === "chart" && (
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-lg border border-ink/15 bg-white p-1">
+              {/* The SVG is generated by renderSvg from escaped text only. */}
+              <div className="h-full max-h-full w-full [&>svg]:mx-auto [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full" style={{ aspectRatio: `${W} / ${H}`, maxHeight: "100%" }} dangerouslySetInnerHTML={{ __html: svg.replace(/ width="\d+" height="\d+"/, "") }} />
+            </div>
+          )}
+          {model && view === "table" && <ModelTable model={model} />}
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+function ModelTable({ model }: { model: ChartModel }) {
+  let head: string[] = [];
+  let rows: string[][] = [];
+  if (model.kind === "series") {
+    head = ["Category", ...model.series.map((s) => s.name)];
+    rows = model.categories.map((c, i) => [c, ...model.series.map((s) => (Number.isFinite(s.values[i]) ? short(s.values[i]) : "—"))]);
+  } else if (model.kind === "hist") {
+    head = ["From", "To", "Count"];
+    rows = model.bins.map((b) => [short(b.x0), short(b.x1), String(b.count)]);
+  } else {
+    head = ["Row", model.xName, model.yName];
+    rows = model.points.slice(0, 1000).map((p) => [p.label, String(p.x), String(p.y)]);
+  }
+  return (
+    <div className="kp-scroll min-h-0 flex-1 overflow-auto rounded-lg border border-ink/15">
+      <table className="w-full border-collapse text-left text-[12px]">
+        <thead className="sticky top-0 bg-butter-soft">
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col" className="border-b-2 border-ink px-2 py-1.5 font-display text-[11px] font-bold text-ink">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-b border-ink/10 even:bg-cream/50">
+              {r.map((c, j) => (
+                <td key={j} className="px-2 py-1 font-mono text-ink">
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

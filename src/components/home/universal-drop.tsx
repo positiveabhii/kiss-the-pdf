@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ClipboardPaste, FileText, ImageIcon, Plus, X } from "lucide-react";
-import { tools } from "@/config/tools";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { toolIcon } from "@/components/layout/tool-icon";
 import { setPendingFiles } from "@/lib/file-handoff";
@@ -24,6 +24,7 @@ const isImage = (f: File) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|g
  * memory, never uploaded).
  */
 export function UniversalDrop() {
+  const { tools } = useToolIndex();
   const router = useRouter();
   const i18n = useI18n();
   const { t } = i18n;
