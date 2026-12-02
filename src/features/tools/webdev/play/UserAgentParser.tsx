@@ -51,7 +51,7 @@ export default function UserAgentParser() {
           <div className="min-w-0 space-y-3">
             <Field label="User agent string" htmlFor="ua-input">
               <div className="relative">
-                <textarea id="ua-input" rows={5} value={ua} onChange={(e) => setUa(e.target.value)} spellCheck={false} placeholder="Mozilla/5.0 (…)" className={textareaClass} />
+                <textarea id="ua-input" rows={5} value={ua} onChange={(e) => setUa(e.target.value)} spellCheck={false} placeholder="Mozilla/5.0 (…)" className={`${textareaClass} pr-9`} />
                 <button type="button" onClick={() => setUa("")} disabled={!ua} aria-label="Clear user agent" className="absolute right-2 top-2 rounded-md bg-white p-1 text-ink hover:bg-butter-soft disabled:opacity-30">
                   <Eraser size={14} />
                 </button>

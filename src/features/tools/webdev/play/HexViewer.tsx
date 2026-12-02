@@ -317,7 +317,7 @@ export default function HexViewer() {
                   onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
                   role="grid"
                   aria-label="File bytes. Use arrow keys to move the selection, Shift to extend it."
-                  className="kp-scroll relative h-[clamp(240px,calc(100dvh-360px),640px)] overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
+                  className="kp-scroll relative h-[clamp(240px,calc(100dvh-440px),640px)] overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
                 >
                   <div className="relative" style={{ height: virtH }}>
                     <div className={scaled ? "sticky top-0" : "absolute inset-x-0"} style={scaled ? undefined : { top: firstRow * ROW_H }}>

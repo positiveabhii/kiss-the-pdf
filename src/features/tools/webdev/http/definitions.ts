@@ -255,12 +255,12 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "MIME Type Lookup: Extension to Content-Type",
     seoDescription:
-      "Look up the MIME type for any file extension or the extensions for a Content-Type. 400+ types, plus drop a file to check it by its bytes. Free and private.",
+      "Look up the MIME type for any file extension or the extensions for a Content-Type. 500+ extensions, plus drop a file to check it by its bytes. Free and private.",
     keywords: ["mime type lookup", "mime types list", "file extension to mime type", "content type for file", "what is the mime type of", "mime type checker", "media type list", "mime type of docx"],
     seoH1: "MIME Type Lookup",
     seoH2s: H2("How to Find a MIME Type"),
     introParagraph:
-      "Servers send a Content-Type with every file, and getting it wrong breaks things: a script served as text/plain is blocked, a font with the wrong type fails in some browsers, and an upload form that checks types rejects valid files. Type an extension such as .webp, .docx or .mjs to see its MIME type, or type a MIME type such as application/vnd.ms-excel to see every extension that uses it. The bundled table covers more than 400 types across web files, images, audio, video, fonts, documents, office formats, archives, code and data, and marks the preferred type when an extension has more than one in use. You can also drop a file to check it: the tool shows the type implied by its extension, the type your browser reports, and the type detected from the file's first bytes for common formats like PDF, PNG, JPEG, ZIP and MP4, so you can spot a renamed file. Files are read locally and never uploaded.",
+      "Servers send a Content-Type with every file, and getting it wrong breaks things: a script served as text/plain is blocked, a font with the wrong type fails in some browsers, and an upload form that checks types rejects valid files. Type an extension such as .webp, .docx or .mjs to see its MIME type, or type a MIME type such as application/vnd.ms-excel to see every extension that uses it. The bundled table maps more than 500 extensions to some 360 types across web files, images, audio, video, fonts, documents, office formats, archives, code and data, and marks the preferred type when an extension has more than one in use. You can also drop a file to check it: the tool shows the type implied by its extension, the type your browser reports, and the type detected from the file's first bytes for common formats like PDF, PNG, JPEG, ZIP and MP4, so you can spot a renamed file. Files are read locally and never uploaded.",
     howTo: {
       name: "How to Look Up a MIME Type",
       description: "Convert between file extensions and MIME types.",

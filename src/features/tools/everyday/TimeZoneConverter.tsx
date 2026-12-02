@@ -153,7 +153,7 @@ export default function TimeZoneConverter() {
                 <Clock size={13} /> Now
               </button>
               <button type="button" onClick={() => setH12((v) => !v)} aria-pressed={h12} className="rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-                {h12 ? "12-hour" : "24-hour"}
+                {h12 ? "12-hour clock" : "24-hour clock"}
               </button>
             </div>
             <div>

@@ -1,0 +1,138 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Field, Notice, TextArea, TextInput } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { num } from "@/features/tools/kit/format";
+import { formatHMS, parseDuration, sumDurations } from "./time-core";
+
+const SAMPLE = `1:45:00
+2h 15m
+0:50
+-0:20 (break)
+3.5h`;
+
+type Mode = "list" | "clock";
+
+/** Add and subtract times (h:mm:ss), sum a list of durations, or add a duration to a time of day. */
+export default function TimeCalculator() {
+  const [mode, setMode] = useState<Mode>("list");
+  const [text, setText] = useState(SAMPLE);
+  const [bare, setBare] = useState<"m" | "h">("m");
+  const [clock, setClock] = useState("09:00:00");
+  const [op, setOp] = useState<"add" | "sub">("add");
+  const [dur, setDur] = useState("7:45");
+
+  const list = useMemo(() => {
+    // Allow trailing notes in brackets or after #.
+    const cleaned = text
+      .split(/\r?\n/)
+      .map((l) => l.replace(/\(.*?\)|#.*$/g, "").trim())
+      .join("\n");
+    return sumDurations(cleaned, bare);
+  }, [text, bare]);
+
+  const clockResult = useMemo(() => {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(clock.trim());
+    if (!m) return { error: "Pick a start time." };
+    const d = parseDuration(dur, bare);
+    if (d === null) return { error: "Type a duration like 7:45, 2h 30m or 90 (minutes)." };
+    const start = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0);
+    const total = start + (op === "add" ? d : -d);
+    const dayShift = Math.floor(total / 86400);
+    const t = ((total % 86400) + 86400) % 86400;
+    const p = (n: number) => String(n).padStart(2, "0");
+    const h = Math.floor(t / 3600);
+    const label = `${p(h)}:${p(Math.floor((t % 3600) / 60))}:${p(Math.round(t % 60))}`;
+    const twelve = `${h % 12 || 12}:${p(Math.floor((t % 3600) / 60))} ${h < 12 ? "AM" : "PM"}`;
+    return { label, twelve, dayShift, d };
+  }, [clock, dur, op, bare]);
+
+  return (
+    <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
+        <SegmentedControl
+          size="sm"
+          label="Calculate"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "list", label: "Add / subtract durations" },
+            { value: "clock", label: "Time of day ± duration" },
+          ]}
+        />
+        {mode === "list" ? (
+          <Field label="Durations, one per line (start a line with - to subtract)" htmlFor="tc-list" hint="Formats: 1:30:15, 1:30, 1h 30m, 2d 4h, 1.5h, 45 (bare numbers use the unit below). Notes in (brackets) are ignored.">
+            <TextArea id="tc-list" rows={10} value={text} onChange={(e) => setText(e.target.value)} className="kp-scroll font-mono text-[13px]" />
+          </Field>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Start time" htmlFor="tc-clock">
+              <TextInput id="tc-clock" type="time" step={1} value={clock} onChange={(e) => setClock(e.target.value)} className="font-mono" />
+            </Field>
+            <SegmentedControl
+              size="sm"
+              label="Operation"
+              value={op}
+              onChange={setOp}
+              options={[
+                { value: "add", label: "+ Add" },
+                { value: "sub", label: "− Subtract" },
+              ]}
+            />
+            <div className="sm:col-span-2">
+              <Field label="Duration" htmlFor="tc-dur" hint="e.g. 7:45, 8h 30m, 90 (minutes)">
+                <TextInput id="tc-dur" value={dur} onChange={(e) => setDur(e.target.value)} className="font-mono" />
+              </Field>
+            </div>
+          </div>
+        )}
+        <SegmentedControl
+          size="sm"
+          label="Bare numbers mean"
+          value={bare}
+          onChange={setBare}
+          options={[
+            { value: "m", label: "Minutes" },
+            { value: "h", label: "Hours" },
+          ]}
+        />
+      </div>
+
+      <div className="min-w-0 space-y-3">
+        {mode === "list" ? (
+          <>
+            <ResultHero label={`Total of ${list.count} entr${list.count === 1 ? "y" : "ies"}`} value={formatHMS(list.total)} sub={`${formatHMS(list.total, { days: true })} · h:mm:ss`} />
+            <StatGrid
+              items={[
+                { label: "Decimal hours", value: num(list.total / 3600, 4) },
+                { label: "Total minutes", value: num(list.total / 60, 2) },
+                { label: "Total seconds", value: num(list.total, 0) },
+                { label: "Average", value: list.count ? formatHMS(list.total / list.count) : "—" },
+              ]}
+            />
+            {list.invalid.length > 0 && <Notice tone="warning">Skipped lines that aren&apos;t durations: {list.invalid.slice(0, 6).join("; ")}</Notice>}
+            <Notice>Decimal hours are what most payroll and invoicing tools expect: 7:45 is 7.75 hours.</Notice>
+          </>
+        ) : "error" in clockResult ? (
+          <Notice tone="warning">{clockResult.error}</Notice>
+        ) : (
+          <>
+            <ResultHero
+              label="Resulting time"
+              value={clockResult.label}
+              sub={`${clockResult.twelve}${clockResult.dayShift ? ` · ${clockResult.dayShift > 0 ? `+${clockResult.dayShift}` : clockResult.dayShift} day${Math.abs(clockResult.dayShift) === 1 ? "" : "s"}` : " · same day"}`}
+            />
+            <StatGrid
+              items={[
+                { label: "Duration", value: formatHMS(clockResult.d) },
+                { label: "Duration in hours", value: num(clockResult.d / 3600, 4) },
+              ]}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

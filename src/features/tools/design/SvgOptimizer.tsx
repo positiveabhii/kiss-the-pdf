@@ -129,6 +129,8 @@ export default function SvgOptimizer() {
         </Panel>
       )}
 
+      {!cur && <p className="text-sm text-ink-muted" aria-live="polite">Optimizing…</p>}
+
       {cur?.error && <Notice tone="error">{cur.error}</Notice>}
 
       {cur?.data && (
