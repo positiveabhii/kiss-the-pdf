@@ -93,7 +93,7 @@ async function staticAssets(): Promise<string[]> {
 /** Fallback when the asset list is empty: loading each tool makes the browser fetch (and the worker cache) its code. */
 async function warmToolCode(index: ToolIndex) {
   const { toolLoaders } = await import("@/features/tools/registry");
-  const local = index.tools.filter((t) => t.category !== "AI").map((t) => toolLoaders[t.id]);
+  const local = index.tools.map((t) => toolLoaders[t.id]);
   await Promise.all(local.map((load) => load?.().catch(() => undefined)));
 }
 

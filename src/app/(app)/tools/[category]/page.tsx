@@ -91,7 +91,6 @@ export default async function CategoryPage({ params }: Props) {
   const list = toolsIn(category);
   const featured = (FEATURED[category] ?? []).map((id) => list.find((tool) => tool.id === id)).filter((tool) => !!tool);
   const index = CATEGORIES.indexOf(category);
-  const dark = false;
   const number = (n: number) => String(n).padStart(2, "0");
   const presets = presetsIn(category);
   const reading = readingFor(category);
@@ -143,19 +142,19 @@ export default async function CategoryPage({ params }: Props) {
         </span>
       </nav>
 
-      <header className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-6 shadow-chunky sm:p-10", style.band, dark && "text-white")}>
-        <div className={cn("pointer-events-none absolute inset-0", dark ? "kp-dot-grid-light" : "kp-dot-grid")} aria-hidden="true" />
+      <header className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-6 shadow-chunky sm:p-10", style.band)}>
+        <div className={cn("pointer-events-none absolute inset-0", "kp-dot-grid")} aria-hidden="true" />
         <div className="relative">
           <p className="flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
-            <span className={cn("rounded-md border-2 px-1.5", dark ? "border-white" : "border-ink bg-white text-ink")}>{number(index + 1)}</span>
+            <span className={cn("rounded-md border-2 px-1.5", "border-ink bg-white text-ink")}>{number(index + 1)}</span>
             Category
           </p>
           <h1 className="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-[-0.045em] sm:text-7xl">{heading(category)}</h1>
-          <p className={cn("mt-4 max-w-2xl text-[17px] font-medium leading-snug", dark ? "text-white/85" : "text-ink")}>{details.description}</p>
+          <p className={cn("mt-4 max-w-2xl text-[17px] font-medium leading-snug", "text-ink")}>{details.description}</p>
           <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
-            <span className={cn("rounded-lg px-3 py-2", dark ? "bg-white text-ink" : "bg-ink text-white")}>{list.length} tools</span>
+            <span className={cn("rounded-lg px-3 py-2", "bg-ink text-white")}>{list.length} tools</span>
             <span className="flex items-center gap-2">
-              <span className={cn("h-2.5 w-2.5 rounded-full border-2 bg-mint", dark ? "border-white" : "border-ink")} aria-hidden="true" />
+              <span className={cn("h-2.5 w-2.5 rounded-full border-2 bg-mint", "border-ink")} aria-hidden="true" />
               Everything runs in your browser
             </span>
           </p>

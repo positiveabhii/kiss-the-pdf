@@ -31,7 +31,7 @@ describe("regex AI", () => {
   });
 
   it("requires a description and a pattern to explain", async () => {
-    await expect(buildRequest(writeRegexAction({ sampleText: "", apply: () => {} }), "")).rejects.toThrow("Describe the pattern first.");
+    await expect(buildRequest(writeRegexAction({ sampleText: "", apply: () => {} }), "")).rejects.toThrow("Fill in “Describe the pattern” first.");
     await expect(buildRequest(explainRegexAction("", "g"), "")).rejects.toThrow("Enter a pattern");
     const { value, body } = await runWithReply(explainRegexAction("\\d{4}", "g"), "Matches four digits.");
     expect(body.messages[1].content).toContain("/\\d{4}/g");

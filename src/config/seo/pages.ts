@@ -24,6 +24,10 @@ export const PAGE_SEO = {
     title: "PDF How-To Guides: Step-by-Step Tutorials",
     description: "Free step-by-step guides to merge, split, compress, convert, edit, sign and protect PDF files, all done in your browser with no upload and no sign-up needed.",
   },
+  "ai-tools": {
+    title: "Free AI Tools with Your Own API Key",
+    description: "Use AI in 70+ free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go from your browser to that provider. No sign-up.",
+  },
   "contact": {
     title: "Contact the Maker of KissThePDF",
     description: "Get in touch with Abhi, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn, Instagram and GitHub.",

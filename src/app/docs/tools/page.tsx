@@ -47,14 +47,14 @@ export default function AllToolsDocsPage() {
                   <span className="mb-1 inline-flex items-center gap-1.5 rounded-md border-2 border-ink bg-white px-1.5 font-mono text-[11px] font-bold">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h2 className={`font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl ${catInfo.name === "AI" ? "text-white" : "text-ink"}`}>
+                  <h2 className={`font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl text-ink`}>
                     {catInfo.name} Tools
                   </h2>
-                  <p className={`mt-1.5 max-w-xl text-[14px] leading-snug ${catInfo.name === "AI" ? "text-white/90" : "text-ink-soft"}`}>{catInfo.description}</p>
+                  <p className={`mt-1.5 max-w-xl text-[14px] leading-snug text-ink-soft`}>{catInfo.description}</p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-3 self-end sm:self-center">
-                <span className={`text-right ${catInfo.name === "AI" ? "text-white" : "text-ink"}`}>
+                <span className={`text-right text-ink`}>
                   <span className="block font-display text-4xl font-extrabold leading-none">{catTools.length}</span>
                   <span className="kp-label">tools</span>
                 </span>

@@ -18,8 +18,8 @@ export interface CategoryStyle {
   icon: string;
 }
 
-/** Categories that have tools and a page. ("AI" is a site-wide feature now, not a category.) */
-export type ActiveCategory = Exclude<ToolCategory, "AI">;
+/** Every category has tools and a page. (AI is a site-wide feature, not a category: see /ai-tools.) */
+export type ActiveCategory = ToolCategory;
 
 export const CATEGORY_STYLE: Record<ActiveCategory, CategoryStyle> = {
   Organization: { label: "Organize", tile: "bg-sky", band: "bg-sky", soft: "bg-sky-soft", hex: "#A9C8FF", icon: "Files" },

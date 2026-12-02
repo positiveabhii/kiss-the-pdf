@@ -24,7 +24,6 @@ export const FEATURED: Partial<Record<ToolCategory, string[]>> = {
   Forms: ["draw-signature", "fill-pdf-forms", "add-checkbox"],
   Enhancement: ["page-numbers", "watermark-pdf", "header-footer"],
   Reading: ["compress-pdf", "fullscreen-pdf", "diff-pdf"],
-  AI: ["chat-with-pdf", "summarize-pdf", "compare-pdf"],
   Design: ["gradient-generator", "color-palette-generator", "favicon-generator"],
   Developer: ["json-formatter", "regex-tester", "jwt-decoder"],
   Data: ["csv-viewer", "csv-to-json", "csv-chart-maker"],
@@ -158,7 +157,6 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {categories.map((cat) => {
           const style = categoryStyle(cat);
-          const dark = cat === "AI";
           const label = t(`categoryLabel.${cat}` as MessageKey);
           const count = counts.get(cat) ?? 0;
           const examples = (FEATURED[cat] ?? [])
@@ -170,9 +168,9 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
               <Link
                 href={href(categoryHref(cat))}
                 aria-label={t("home.catAll", { count, label })}
-                className={cn("group relative flex items-center gap-3 border-b-2 border-ink p-4", style.band, dark && "text-white")}
+                className={cn("group relative flex items-center gap-3 border-b-2 border-ink p-4", style.band)}
               >
-                <span className={cn("kp-tile h-11 w-11 shrink-0", dark ? "bg-white text-ink" : "bg-white")}>
+                <span className={cn("kp-tile h-11 w-11 shrink-0", "bg-white")}>
                   <ToolIcon name={style.icon} size={19} strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
