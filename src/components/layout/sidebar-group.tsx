@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as LucideIcons from "lucide-react";
 import { ToolDefinition } from "@/types";
+import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 
 interface SidebarGroupProps {
@@ -16,6 +17,9 @@ interface SidebarGroupProps {
   onNavigate?: () => void;
 }
 
+const iconFor = (name?: string) =>
+  ((name && (LucideIcons[name as keyof typeof LucideIcons] as React.ElementType)) || LucideIcons.File) as React.ElementType;
+
 export function SidebarGroup({
   title,
   tools,
@@ -25,6 +29,8 @@ export function SidebarGroup({
 }: SidebarGroupProps) {
   const pathname = usePathname();
   const hasActiveTool = tools.some((tool) => tool.href === pathname);
+  const style = categoryStyle(title);
+  const CategoryIcon = iconFor(style.icon);
 
   const [isOpen, setIsOpen] = useState(hasActiveTool);
   const [lastPathname, setLastPathname] = useState(pathname);
@@ -50,31 +56,21 @@ export function SidebarGroup({
             aria-expanded={expanded}
             aria-controls={panelId}
             className={cn(
-              "group/header w-full flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left transition-colors",
-              !forceOpen && "hover:bg-slate-100 cursor-pointer",
+              "group/header flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors",
+              !forceOpen && "cursor-pointer hover:bg-white",
             )}
           >
+            <span className={cn("kp-tile h-6 w-6 shrink-0 rounded-md", style.tile)}>
+              <CategoryIcon size={13} strokeWidth={2.25} aria-hidden="true" />
+            </span>
+            <span className="flex-1 truncate font-display text-[13px] font-bold text-ink">{title}</span>
+            <span className="font-mono text-[10px] font-semibold text-ink-muted">{tools.length}</span>
             <LucideIcons.ChevronRight
-              size={12}
-              strokeWidth={2.25}
-              className={cn(
-                "shrink-0 text-slate-400 transition-transform duration-200",
-                expanded && "rotate-90",
-              )}
+              size={13}
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className={cn("shrink-0 text-ink-muted transition-transform duration-200", expanded && "rotate-90")}
             />
-            <span
-              className={cn(
-                "flex-1 truncate text-[11px] font-semibold uppercase tracking-wider transition-colors",
-                hasActiveTool
-                  ? "text-slate-700"
-                  : "text-slate-400 group-hover/header:text-slate-600",
-              )}
-            >
-              {title}
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">
-              {tools.length}
-            </span>
           </button>
         </h3>
       )}
@@ -86,18 +82,9 @@ export function SidebarGroup({
           expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
-        <div
-          className={cn(
-            "min-h-0 overflow-hidden space-y-0.5",
-            !isCollapsed && "pt-0.5 pb-1.5",
-          )}
-        >
+        <div className={cn("min-h-0 space-y-0.5 overflow-hidden", !isCollapsed && "pb-2 pl-3 pt-0.5")}>
           {tools.map((tool) => {
-            const Icon = tool.icon
-              ? (LucideIcons[
-                  tool.icon as keyof typeof LucideIcons
-                ] as React.ElementType)
-              : LucideIcons.File;
+            const Icon = iconFor(tool.icon);
             const isActive = pathname === tool.href;
             const isPlanned = tool.status === "planned";
 
@@ -107,31 +94,26 @@ export function SidebarGroup({
                 href={tool.href}
                 onClick={onNavigate}
                 title={isCollapsed ? tool.name : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors relative",
+                  "group relative flex items-center gap-2.5 rounded-lg border-2 px-2.5 py-1.5 text-[13px] font-medium transition-colors",
                   isActive
-                    ? "bg-slate-900 text-white shadow-2xs font-semibold"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                    ? "border-ink bg-ink font-semibold text-white shadow-chunky-sm"
+                    : "border-transparent text-ink-soft hover:border-ink/15 hover:bg-white hover:text-ink",
                   isCollapsed && "justify-center px-0 py-2",
                 )}
               >
-                {Icon && (
-                  <Icon
-                    size={16}
-                    strokeWidth={isActive ? 2 : 1.75}
-                    className={cn(
-                      "shrink-0 transition-colors",
-                      isActive
-                        ? "text-white"
-                        : "text-slate-400 group-hover:text-slate-700",
-                    )}
-                  />
-                )}
+                <Icon
+                  size={15}
+                  strokeWidth={isActive ? 2.25 : 1.9}
+                  aria-hidden="true"
+                  className={cn("shrink-0 transition-colors", isActive ? "text-butter" : "text-ink-muted group-hover:text-ink")}
+                />
                 {!isCollapsed && (
-                  <div className="flex-1 flex items-center justify-between min-w-0">
+                  <div className="flex min-w-0 flex-1 items-center justify-between">
                     <span className="truncate">{tool.name}</span>
                     {isPlanned && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 text-slate-400 group-hover:bg-slate-200/60 transition-colors shrink-0 ml-1">
+                      <span className="ml-1 shrink-0 rounded-full border border-ink/20 bg-white px-1.5 text-[10px] font-semibold text-ink-muted">
                         Soon
                       </span>
                     )}

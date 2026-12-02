@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { Wordmark } from "./landing-header";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -49,9 +51,11 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Project",
     links: [
-      { label: "Open source", href: "/open-source" },
-      { label: "GitHub", href: siteConfig.githubUrl },
-      { label: "Contributing", href: "/docs/contributing" },
+      { label: "Contact", href: "/contact" },
+      { label: "Email", href: `mailto:${siteConfig.contact.email}` },
+      { label: "LinkedIn", href: siteConfig.contact.linkedin },
+      { label: "Instagram", href: siteConfig.contact.instagram },
+      { label: "GitHub", href: siteConfig.contact.github },
       { label: "Architecture", href: "/docs/architecture" },
       { label: "Privacy", href: "/docs/privacy" },
       { label: "Security", href: "/docs/security" },
@@ -61,39 +65,33 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 
 export function LandingFooter() {
   return (
-    <footer className="bg-[var(--kp-text)] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <footer className="relative overflow-hidden border-t-2 border-ink bg-ink text-white">
+      <div className="kp-dot-grid-light pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
+      <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <div className="max-w-xs">
-            <Link href="/" className="font-serif text-3xl">
-              Kiss<span className="italic text-[var(--kp-accent)]">the</span>PDF
+            <Link href="/" aria-label="KissThePDF home">
+              <Wordmark dark />
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-white/55">
-              Free, open-source PDF tools that run entirely in your browser. No uploads, no accounts, no watermarks.
-            </p>
-            <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg border border-white/15 px-3.5 py-2 text-sm font-medium text-white/85 transition-colors hover:border-white/30 hover:text-white"
-            >
-              Star us on GitHub
+            <p className="mt-4 text-sm leading-relaxed text-white/65">Free PDF tools that run entirely in your browser. No uploads, no accounts, no watermarks.</p>
+            <a href={`mailto:${siteConfig.contact.email}`} className="kp-btn-butter mt-6 !px-4 !py-2 text-sm">
+              <Mail size={15} /> {siteConfig.contact.email}
             </a>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-white/40">{col.title}</h3>
+                <h3 className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{col.title}</h3>
                 <ul className="space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      {link.href.startsWith("http") ? (
-                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="kp-footer-link text-sm text-white/70">
+                      {link.href.startsWith("http") || link.href.startsWith("mailto:") ? (
+                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 transition-colors hover:text-white">
                           {link.label}
                         </a>
                       ) : (
-                        <Link href={link.href} className="kp-footer-link text-sm text-white/70">
+                        <Link href={link.href} className="text-sm text-white/75 transition-colors hover:text-white">
                           {link.label}
                         </Link>
                       )}
@@ -105,8 +103,8 @@ export function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-sm text-white/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KissThePDF · MIT licensed</p>
+        <div className="mt-14 flex flex-col gap-3 border-t-2 border-white/15 pt-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 KissThePDF · All rights reserved</p>
           <p>Made for people who would rather not upload their documents.</p>
         </div>
       </div>

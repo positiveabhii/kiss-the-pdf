@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Search } from "lucide-react";
+import { ArrowRight, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
 import { useScrolled } from "@/hooks/use-scroll-progress";
 
 const NAV_ITEMS = [
@@ -12,98 +11,70 @@ const NAV_ITEMS = [
   { label: "Guides", href: "/guides" },
   { label: "Blog", href: "/blog" },
   { label: "Docs", href: "/docs" },
-  { label: "Open source", href: "/open-source" },
+  { label: "Contact", href: "/contact" },
 ];
 
 interface LandingHeaderProps {
   onSearchFocus?: () => void;
 }
 
-function NavLink({ href, className, children, onClick }: { href: string; className: string; children: React.ReactNode; onClick?: () => void }) {
-  return href.startsWith("/") ? (
-    <Link href={href} className={className} onClick={onClick}>{children}</Link>
-  ) : (
-    <a href={href} className={className} onClick={onClick}>{children}</a>
+/** Wordmark: butter "KP" tile + chunky name. Shared by header and footer. */
+export function Wordmark({ dark = false }: { dark?: boolean }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span className="kp-tile h-9 w-9 bg-butter font-display text-sm font-extrabold">KP</span>
+      <span className={cn("font-display text-xl font-extrabold tracking-tight", dark ? "text-white" : "text-ink")}>
+        kissthepdf<span className="text-violet">.</span>
+      </span>
+    </span>
   );
 }
 
 export function LandingHeader({ onSearchFocus }: LandingHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const scrolled = useScrolled(20);
+  const searchClass = "hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream sm:inline-flex";
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none",
-        scrolled
-          ? "border-b border-[var(--kp-border)] bg-[var(--kp-bg)]/90 shadow-[var(--kp-shadow-xs)] backdrop-blur-md"
-          : "border-b border-transparent bg-transparent"
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kp-accent)] focus-visible:ring-offset-2"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--kp-text)] text-[13px] font-bold text-white">
-            <span className="text-[var(--kp-accent)]">K</span>P
-          </span>
-          <span className="font-serif text-[22px] leading-none text-[var(--kp-text)]">
-            Kiss<span className="italic text-[var(--kp-accent)]">the</span>PDF
-          </span>
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+      <div
+        className={cn(
+          "mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-full border-2 border-ink bg-white pl-3 pr-2 transition-shadow duration-200",
+          scrolled ? "shadow-chunky" : "shadow-chunky-sm"
+        )}
+      >
+        <Link href="/" aria-label="KissThePDF home" className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac">
+          <Wordmark />
         </Link>
 
-        <nav className="ml-8 hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Main">
           {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.href}
-              href={item.href}
-              className="kp-nav-link rounded-md px-3 py-2 text-sm text-[var(--kp-text-secondary)] transition-colors hover:text-[var(--kp-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kp-accent)]"
-            >
+            <Link key={item.href} href={item.href} className="rounded-full px-3 py-2 text-sm font-semibold text-ink-soft transition-colors hover:bg-cream hover:text-ink">
               {item.label}
-            </NavLink>
+            </Link>
           ))}
         </nav>
 
-        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
+        <div className="ml-auto flex items-center gap-2">
           {onSearchFocus ? (
-            <button
-              type="button"
-              onClick={onSearchFocus}
-              className="hidden items-center gap-2 rounded-lg border border-[var(--kp-border)] bg-white/70 px-3 py-1.5 text-sm text-[var(--kp-text-muted)] transition-colors hover:border-[var(--kp-border-hover)] hover:text-[var(--kp-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kp-accent)] sm:inline-flex"
-              aria-label="Search PDF tools"
-            >
+            <button type="button" onClick={onSearchFocus} aria-label="Search PDF tools" className={searchClass}>
               <Search className="h-4 w-4" aria-hidden="true" />
               <span className="hidden md:inline">Search tools</span>
-              <kbd className="hidden rounded border border-[var(--kp-border)] px-1 font-mono text-[10px] md:inline">/</kbd>
+              <kbd className="kp-kbd hidden md:inline-flex">/</kbd>
             </button>
           ) : (
-            <Link
-              href="/tools"
-              className="hidden items-center gap-2 rounded-lg border border-[var(--kp-border)] bg-white/70 px-3 py-1.5 text-sm text-[var(--kp-text-muted)] transition-colors hover:border-[var(--kp-border-hover)] hover:text-[var(--kp-text)] sm:inline-flex"
-            >
+            <Link href="/tools" className={searchClass}>
               <Search className="h-4 w-4" aria-hidden="true" />
               <span className="hidden md:inline">Search tools</span>
             </Link>
           )}
-
-          <a
-            href={siteConfig.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--kp-text)] transition-colors hover:bg-white sm:inline-flex"
-          >
-            GitHub
-          </a>
-
-          <Link href="/#tools" className="kp-btn-ink hidden !px-4 !py-2 sm:inline-flex">
-            Open a tool
+          <Link href="/#tools" className="kp-btn-primary hidden !px-4 !py-2 text-sm sm:inline-flex">
+            Open a tool <ArrowRight size={15} />
           </Link>
-
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-lg p-2 text-[var(--kp-text-muted)] transition-colors hover:bg-[var(--kp-bg-alt)] hover:text-[var(--kp-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kp-accent)] lg:hidden"
+            className="kp-tile h-10 w-10 bg-white lg:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -112,28 +83,18 @@ export function LandingHeader({ onSearchFocus }: LandingHeaderProps) {
         </div>
       </div>
 
-      <div
-        className={cn(
-          "overflow-hidden border-t border-[var(--kp-border)] bg-[var(--kp-bg)] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden",
-          mobileOpen ? "max-h-96 opacity-100" : "max-h-0 border-t-transparent opacity-0"
-        )}
-      >
-        <nav className="flex flex-col gap-0.5 p-4" aria-label="Mobile">
+      {mobileOpen && (
+        <nav className="kp-card mx-auto mt-2 flex max-w-6xl flex-col gap-1 p-3 lg:hidden" aria-label="Mobile">
           {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2.5 text-sm text-[var(--kp-text)] transition-colors hover:bg-white"
-            >
+            <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-cream">
               {item.label}
-            </NavLink>
+            </Link>
           ))}
-          <Link href="/#tools" onClick={() => setMobileOpen(false)} className="kp-btn-ink mt-2 justify-center">
+          <Link href="/#tools" onClick={() => setMobileOpen(false)} className="kp-btn-primary mt-2">
             Open a tool
           </Link>
         </nav>
-      </div>
+      )}
     </header>
   );
 }

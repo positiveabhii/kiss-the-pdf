@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 import Script from "next/script";
 import { baseOpenGraph } from "@/lib/og";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-display" });
+// Display: chunky grotesque for headings. Body: friendly geometric sans.
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -79,7 +80,7 @@ export default function RootLayout({
     name: siteConfig.name,
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.logo}`,
-    sameAs: [siteConfig.githubUrl],
+    sameAs: [siteConfig.contact.linkedin, siteConfig.contact.instagram, siteConfig.contact.github],
   };
 
   const jsonLdSoftwareApp = {
@@ -97,7 +98,6 @@ export default function RootLayout({
     description: siteConfig.description,
     softwareRequirements:
       "Modern web browser with WebAssembly and Web Worker support.",
-    downloadUrl: siteConfig.githubUrl,
   };
 
   return (
@@ -121,7 +121,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.className} ${inter.variable} ${serif.variable} antialiased`}>
+      <body className={`${body.className} ${body.variable} ${display.variable} antialiased`}>
         {children}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-JXBXKMH0VN"

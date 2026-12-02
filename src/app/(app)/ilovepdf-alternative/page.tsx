@@ -65,7 +65,7 @@ export default function CompetitorAlternativePage() {
 };
 
   return (
-    <div className="flex flex-col max-w-5xl mx-auto w-full space-y-12 py-8 px-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}
@@ -76,62 +76,63 @@ export default function CompetitorAlternativePage() {
       />
       
       {/* Header */}
-      <div className="space-y-4 pb-4 border-b border-slate-200/60 text-center">
-        <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-          The Best Free Alternative to <span className="text-blue-600">iLovePDF</span>
+      <div className="space-y-5 text-center">
+        <span className="kp-eyebrow"><span className="h-2 w-2 rounded-full bg-mint ring-2 ring-ink" aria-hidden="true" /> Free · No sign-up · No upload</span>
+        <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">
+          The Best Free Alternative to <span className="kp-highlight">iLovePDF</span>
         </h1>
-        <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+        <p className="mx-auto max-w-3xl text-lg leading-relaxed text-ink-soft">
           Tired of file size limits, daily usage caps, and uploading sensitive documents to third-party servers? 
-          <strong> {siteConfig.name}</strong> is a free, open-source alternative that processes everything securely on your device.
+          <strong> {siteConfig.name}</strong> is a free alternative that processes everything securely on your device.
         </p>
       </div>
 
       {/* Comparison Table */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-        <div className="grid grid-cols-3 bg-slate-50 border-b border-slate-200 p-4 font-bold text-slate-800">
+      <section className="kp-card overflow-x-auto">
+        <div className="grid min-w-[560px] grid-cols-3 border-b-2 border-ink bg-butter p-4 font-display font-extrabold text-ink">
           <div>Feature</div>
           <div className="text-center">iLovePDF</div>
-          <div className="text-center text-blue-600">{siteConfig.name}</div>
+          <div className="text-center">{siteConfig.name}</div>
         </div>
         
-        <div className="grid grid-cols-3 border-b border-slate-100 p-4 items-center">
-          <div className="font-medium text-slate-700">Privacy & Security</div>
-          <div className="text-center text-slate-500 flex justify-center items-center"><X className="text-red-500 mr-1.5 w-4 h-4 shrink-0"/> Uploads to remote server</div>
-          <div className="text-center font-semibold text-emerald-600 flex justify-center items-center"><Check className="mr-1.5 w-4 h-4 shrink-0"/> 100% Local (Browser)</div>
+        <div className="grid min-w-[560px] grid-cols-3 items-center border-b-2 border-ink/10 p-4">
+          <div className="font-display font-bold text-ink">Privacy & Security</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm text-ink-soft"><span className="kp-tile h-6 w-6 shrink-0 bg-coral" aria-hidden="true"><X className="h-3.5 w-3.5" strokeWidth={3} /></span> Uploads to remote server</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-ink"><span className="kp-tile h-6 w-6 shrink-0 bg-mint" aria-hidden="true"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span> 100% Local (Browser)</div>
         </div>
         
-        <div className="grid grid-cols-3 border-b border-slate-100 p-4 items-center">
-          <div className="font-medium text-slate-700">Pricing</div>
-          <div className="text-center text-slate-500 flex justify-center items-center"><X className="text-red-500 mr-1.5 w-4 h-4 shrink-0"/> Freemium / Premium tiers</div>
-          <div className="text-center font-semibold text-emerald-600 flex justify-center items-center"><Check className="mr-1.5 w-4 h-4 shrink-0"/> 100% Free (MIT)</div>
+        <div className="grid min-w-[560px] grid-cols-3 items-center border-b-2 border-ink/10 p-4">
+          <div className="font-display font-bold text-ink">Pricing</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm text-ink-soft"><span className="kp-tile h-6 w-6 shrink-0 bg-coral" aria-hidden="true"><X className="h-3.5 w-3.5" strokeWidth={3} /></span> Freemium / Premium tiers</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-ink"><span className="kp-tile h-6 w-6 shrink-0 bg-mint" aria-hidden="true"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span> 100% Free</div>
         </div>
 
-        <div className="grid grid-cols-3 border-b border-slate-100 p-4 items-center">
-          <div className="font-medium text-slate-700">Usage Limits</div>
-          <div className="text-center text-slate-500 flex justify-center items-center"><X className="text-red-500 mr-1.5 w-4 h-4 shrink-0"/> File size caps & batch limits</div>
-          <div className="text-center font-semibold text-emerald-600 flex justify-center items-center"><Check className="mr-1.5 w-4 h-4 shrink-0"/> Unlimited Usage</div>
+        <div className="grid min-w-[560px] grid-cols-3 items-center border-b-2 border-ink/10 p-4">
+          <div className="font-display font-bold text-ink">Usage Limits</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm text-ink-soft"><span className="kp-tile h-6 w-6 shrink-0 bg-coral" aria-hidden="true"><X className="h-3.5 w-3.5" strokeWidth={3} /></span> File size caps & batch limits</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-ink"><span className="kp-tile h-6 w-6 shrink-0 bg-mint" aria-hidden="true"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span> Unlimited Usage</div>
         </div>
 
-        <div className="grid grid-cols-3 p-4 items-center">
-          <div className="font-medium text-slate-700">Architecture</div>
-          <div className="text-center text-slate-500 flex justify-center items-center"><X className="text-red-500 mr-1.5 w-4 h-4 shrink-0"/> Closed source proprietary</div>
-          <div className="text-center font-semibold text-emerald-600 flex justify-center items-center"><Check className="mr-1.5 w-4 h-4 shrink-0"/> Client-Side WebAssembly</div>
+        <div className="grid min-w-[560px] grid-cols-3 items-center p-4">
+          <div className="font-display font-bold text-ink">Architecture</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm text-ink-soft"><span className="kp-tile h-6 w-6 shrink-0 bg-coral" aria-hidden="true"><X className="h-3.5 w-3.5" strokeWidth={3} /></span> Closed source proprietary</div>
+          <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-ink"><span className="kp-tile h-6 w-6 shrink-0 bg-mint" aria-hidden="true"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span> Client-Side WebAssembly</div>
         </div>
       </section>
 
       {/* Why Choose Us */}
       <section className="space-y-6">
-        <h2 className="text-2xl font-bold text-slate-900">Why choose {siteConfig.name} over iLovePDF?</h2>
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink">Why choose {siteConfig.name} over iLovePDF?</h2>
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="p-6 bg-blue-50 rounded-lg border border-blue-100">
-            <h3 className="font-bold text-blue-900 mb-2">1. Your Files Never Leave Your Device</h3>
-            <p className="text-blue-800 text-sm leading-relaxed">
+          <div className="kp-card bg-sky-soft p-6">
+            <h3 className="mb-2 font-display text-lg font-extrabold text-ink">1. Your Files Never Leave Your Device</h3>
+            <p className="text-sm leading-relaxed text-ink-soft">
               Unlike cloud services that require uploading documents to remote web servers, {siteConfig.name} uses advanced client-side WebAssembly to process PDFs directly in your web browser. This ensures maximum privacy for sensitive legal, financial, and personal records.
             </p>
           </div>
-          <div className="p-6 bg-emerald-50 rounded-lg border border-emerald-100">
-            <h3 className="font-bold text-emerald-900 mb-2">2. No Usage Quotas or Paywalls</h3>
-            <p className="text-emerald-800 text-sm leading-relaxed">
+          <div className="kp-card bg-mint-soft p-6">
+            <h3 className="mb-2 font-display text-lg font-extrabold text-ink">2. No Usage Quotas or Paywalls</h3>
+            <p className="text-sm leading-relaxed text-ink-soft">
               We do not limit how many files you can merge, compress, or edit per day. There are no hourly task quotas, premium subscriptions, or watermarks added to your exported files.
             </p>
           </div>
@@ -140,28 +141,29 @@ export default function CompetitorAlternativePage() {
 
       {/* FAQs */}
       <section className="space-y-6">
-        <h2 className="text-2xl font-bold text-slate-900">Frequently Asked Questions</h2>
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink">Frequently Asked Questions</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="bg-slate-50 p-5 rounded-lg border border-slate-100">
-            <h3 className="font-semibold text-slate-900 mb-2">What makes KissThePDF a better alternative to iLovePDF?</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">iLovePDF requires uploading your files to remote cloud servers and restricts batch processing and file sizes for free users. KissThePDF processes everything locally on your device with no limits.</p>
+          <div className="kp-card p-5">
+            <h3 className="mb-2 font-display font-extrabold text-ink">What makes KissThePDF a better alternative to iLovePDF?</h3>
+            <p className="text-sm leading-relaxed text-ink-soft">iLovePDF requires uploading your files to remote cloud servers and restricts batch processing and file sizes for free users. KissThePDF processes everything locally on your device with no limits.</p>
           </div>
-          <div className="bg-slate-50 p-5 rounded-lg border border-slate-100">
-            <h3 className="font-semibold text-slate-900 mb-2">Do I need to create an account like iLovePDF?</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">No account, email, or sign-in is required on KissThePDF. You can use all 100+ tools immediately.</p>
+          <div className="kp-card p-5">
+            <h3 className="mb-2 font-display font-extrabold text-ink">Do I need to create an account like iLovePDF?</h3>
+            <p className="text-sm leading-relaxed text-ink-soft">No account, email, or sign-in is required on KissThePDF. You can use all 100+ tools immediately.</p>
           </div>
-          <div className="bg-slate-50 p-5 rounded-lg border border-slate-100">
-            <h3 className="font-semibold text-slate-900 mb-2">Can KissThePDF merge, split, and compress PDFs like iLovePDF?</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">Yes. KissThePDF includes high-performance tools for merging, splitting, compressing, converting, and editing PDFs entirely inside your browser.</p>
+          <div className="kp-card p-5">
+            <h3 className="mb-2 font-display font-extrabold text-ink">Can KissThePDF merge, split, and compress PDFs like iLovePDF?</h3>
+            <p className="text-sm leading-relaxed text-ink-soft">Yes. KissThePDF includes high-performance tools for merging, splitting, compressing, converting, and editing PDFs entirely inside your browser.</p>
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="text-center space-y-6 bg-slate-900 text-white rounded-xl p-8 sm:p-12">
-        <h2 className="text-2xl sm:text-3xl font-bold">Ready to make the switch?</h2>
-        <p className="text-slate-300 max-w-2xl mx-auto">Try our suite of 100+ free PDF tools. No sign-up required, no installation, and completely free forever.</p>
-        <Link href="/tools" className="inline-block bg-white text-slate-900 px-6 py-3 rounded-md font-bold hover:bg-slate-100 transition-colors">
+      <section className="kp-card relative space-y-6 overflow-hidden bg-violet p-8 text-center text-white sm:p-12">
+        <div className="kp-dot-grid-light pointer-events-none absolute inset-0" aria-hidden="true" />
+        <h2 className="relative font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to make the switch?</h2>
+        <p className="relative mx-auto max-w-2xl text-white/85">Try our suite of 100+ free PDF tools. No sign-up required, no installation, and completely free forever.</p>
+        <Link href="/tools" className="kp-btn-butter relative">
           Explore All 100+ Free PDF Tools
         </Link>
       </section>

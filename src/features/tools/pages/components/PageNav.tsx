@@ -16,10 +16,10 @@ export function PageNav({
 }) {
   if (count < 2) return null;
   const btn =
-    "p-1.5 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed";
+    "p-1.5 rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed";
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-600">
-      <span className="font-semibold uppercase tracking-wider text-slate-500">{label}</span>
+    <div className="flex items-center gap-2 text-xs text-ink-soft">
+      <span className="font-semibold uppercase tracking-wider text-ink-muted">{label}</span>
       <button type="button" className={btn} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page">
         <ChevronLeft size={14} />
       </button>

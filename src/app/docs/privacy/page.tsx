@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Lock, CheckCircle2, AlertTriangle, EyeOff } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
-import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Privacy Model & Policy",
@@ -22,21 +21,21 @@ export default function PrivacyDocPage() {
     <div className="flex gap-10">
       <div className="flex-1 min-w-0 space-y-8">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
             Privacy Model & Policy
           </h1>
-          <p className="mt-2 text-base text-slate-600 leading-relaxed">
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
             KissThePDF was built on a simple technical principle: <em>the most secure way to handle private user data is never to receive it at all.</em>
           </p>
         </div>
 
         {/* Section 1: Philosophy */}
-        <section id="core-philosophy" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Privacy Philosophy</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="core-philosophy" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Privacy Philosophy</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             Most online document software relies on centralized servers that receive, store, process, and return user files. This model exposes confidential contracts, medical records, financial statements, and personal identity documents to server logs, data leaks, and third-party subprocessors.
           </p>
-          <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+          <div className="space-y-1 rounded-xl border-2 border-ink bg-mint-soft p-4 text-[15px] leading-relaxed text-ink shadow-chunky-sm">
             <div className="flex items-center gap-1.5 font-bold text-emerald-800">
               <ShieldCheck size={16} />
               <span>100% Client-Side Architecture</span>
@@ -48,18 +47,18 @@ export default function PrivacyDocPage() {
         </section>
 
         {/* Section 2: Data Flow */}
-        <section id="file-data-flow" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">File Data Flow Analysis</h2>
+        <section id="file-data-flow" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">File Data Flow Analysis</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-4 rounded-lg border border-emerald-300 bg-emerald-50/40 space-y-1">
+            <div className="space-y-1 rounded-xl border-2 border-ink bg-mint-soft p-4 shadow-chunky-sm">
               <span className="font-bold text-emerald-900 block text-sm">Client-Side Memory (RAM)</span>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-ink-soft leading-relaxed">
                 When you drag a file into KissThePDF, it is stored temporarily in your device&apos;s RAM buffer (`ArrayBuffer`). It is cleared as soon as you close or refresh the browser tab.
               </p>
             </div>
-            <div className="p-4 rounded-lg border border-red-300 bg-red-50/40 space-y-1">
+            <div className="space-y-1 rounded-xl border-2 border-ink bg-coral-soft p-4 shadow-chunky-sm">
               <span className="font-bold text-red-900 block text-sm">Remote Cloud Server</span>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-ink-soft leading-relaxed">
                 Files are <strong>NEVER</strong> transmitted over the network to any server, database, S3 bucket, or external API endpoint.
               </p>
             </div>
@@ -67,30 +66,29 @@ export default function PrivacyDocPage() {
         </section>
 
         {/* Section 3: Zero Uploads */}
-        <section id="zero-uploads" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Zero Upload Verification</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="zero-uploads" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Zero Upload Verification</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             We encourage users, security researchers, and developers to verify our claims:
           </p>
-          <ul className="list-disc list-inside space-y-1 text-xs text-slate-700 leading-relaxed">
-            <li>Inspect the open-source code on <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" className="text-orange-600 font-semibold hover:underline">GitHub</a>.</li>
+          <ul className="list-disc list-inside space-y-1 text-[15px] text-ink-soft leading-relaxed">
             <li>Monitor the browser&apos;s Network tab while processing sensitive documents.</li>
             <li>Use the web application in Offline Mode or Airplane Mode.</li>
           </ul>
         </section>
 
         {/* Section 4: Hosting & Infrastructure */}
-        <section id="third-parties" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Hosting & Infrastructure Transparency</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hosting & Infrastructure Transparency</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             The KissThePDF static web assets (HTML, CSS, compiled JS, WebAssembly binaries) are served over HTTPS via static web hosting providers (e.g. Vercel / GitHub Pages). These static CDN servers host web application assets only—they do not receive, store, or process user document files.
           </p>
         </section>
 
         {/* Section 5: No Accounts */}
-        <section id="no-accounts" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">No User Tracking & No Accounts</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="no-accounts" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">No User Tracking & No Accounts</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             KissThePDF requires no registration, sign-up, passwords, or personal identity information. There are no tracking scripts or cookies collecting user document contents.
           </p>
         </section>

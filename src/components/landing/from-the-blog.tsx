@@ -21,7 +21,7 @@ const POPULAR_GUIDES = [
 
 export function FromTheBlog() {
   // One post per category so the landing page shows the breadth of the blog.
-  const latest = (["Comparisons", "How-To", "Open Source", "Explainers"] as const)
+  const latest = (["Comparisons", "How-To", "Tools & Privacy", "Explainers"] as const)
     .map((c) => posts.find((p) => p.category === c))
     .filter((p) => p !== undefined)
     .slice(0, 3);
@@ -29,17 +29,16 @@ export function FromTheBlog() {
   if (latest.length === 0 && popular.length === 0) return null;
 
   return (
-    <section className="relative bg-white py-24 sm:py-28">
-      <div className="absolute inset-x-0 top-0 h-px bg-[var(--kp-border)]" aria-hidden="true" />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative border-b-2 border-ink bg-white py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="kp-label mb-3 text-[var(--kp-accent)]">Learn</p>
-            <h2 className="kp-heading text-[var(--kp-text)]">
-              Guides and <em>honest</em> comparisons.
+            <span className="kp-eyebrow mb-5">Learn</span>
+            <h2 className="kp-heading text-ink">
+              Guides and <span className="kp-highlight">honest</span> comparisons.
             </h2>
           </div>
-          <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--kp-text)] hover:text-[var(--kp-accent-hover)]">
+          <Link href="/blog" className="kp-btn-secondary !px-4 !py-2 text-sm">
             All articles <ArrowRight size={15} />
           </Link>
         </div>
@@ -53,17 +52,17 @@ export function FromTheBlog() {
         )}
 
         {popular.length > 0 && (
-          <div className="mt-12 rounded-2xl border border-[var(--kp-border)] bg-[var(--kp-bg)] p-6 sm:p-8">
+          <div className="kp-card mt-12 bg-butter-soft p-6 sm:p-8">
             <div className="mb-4 flex items-center justify-between gap-4">
-              <h3 className="font-serif text-2xl text-[var(--kp-text)]">Popular how-to guides</h3>
-              <Link href="/guides" className="text-sm font-semibold text-[var(--kp-accent-hover)] hover:underline">
+              <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink">Popular how-to guides</h3>
+              <Link href="/guides" className="font-display text-sm font-bold text-violet hover:underline">
                 All guides →
               </Link>
             </div>
             <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {popular.map((g) => (
                 <li key={g.slug}>
-                  <Link href={`/guides/${g.slug}`} className="text-[15px] text-[var(--kp-text-secondary)] hover:text-[var(--kp-text)] hover:underline">
+                  <Link href={`/guides/${g.slug}`} className="text-[15px] font-medium text-ink-soft hover:text-ink hover:underline">
                     {g.title}
                   </Link>
                 </li>

@@ -747,7 +747,7 @@ export function EditorCanvas(props: Props) {
       )}
 
       {tool === "polygon" && poly.length > 0 && (
-        <div className="pointer-events-none absolute left-2 top-2 rounded bg-slate-900/85 px-2 py-1 text-[11px] text-white">
+        <div className="pointer-events-none absolute left-2 top-2 rounded bg-ink/85 px-2 py-1 text-[11px] text-white">
           Click to add points · double-click, Enter or click the first point to finish · Esc cancels
         </div>
       )}
@@ -799,7 +799,7 @@ function TextEditor({
           ref.current?.blur();
         }
       }}
-      className="absolute m-0 resize-none overflow-hidden border-0 bg-white/60 p-0 outline outline-1 outline-dashed outline-blue-500 placeholder:text-slate-400"
+      className="absolute m-0 resize-none overflow-hidden border-0 bg-white/60 p-0 outline outline-1 outline-dashed outline-blue-500 placeholder:text-ink-muted"
       style={{
         left: p.x,
         top: p.y,
@@ -835,12 +835,12 @@ function NotePopup({
   const left = p.x + NOTE_PX + 6 + width > g.width && p.x - width - 6 > 0 ? p.x - width - 6 : p.x + NOTE_PX + 6;
   return (
     <div
-      className="absolute z-10 space-y-1.5 rounded-md border border-slate-300 bg-white p-2 shadow-lg"
+      className="absolute z-10 space-y-1.5 rounded-md border-2 border-ink bg-white p-2 shadow-lg"
       style={{ left, top: Math.max(0, p.y), width }}
       onPointerDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
         <span>{note.kind === "sticky" ? "Sticky note" : "Comment"}</span>
         <span className="font-normal normal-case tracking-normal">{note.author || "Anonymous"}</span>
       </div>
@@ -850,7 +850,7 @@ function NotePopup({
         autoFocus={autoFocus}
         placeholder="Write your note…"
         onChange={(e) => onChange({ contents: e.target.value })}
-        className="block h-20 w-full resize-y rounded border border-slate-200 p-1.5 text-xs text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+        className="block h-20 w-full resize-y rounded border-2 border-ink p-1.5 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
       />
     </div>
   );

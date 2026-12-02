@@ -41,27 +41,22 @@ export function DocsToc({ headings }: DocsTocProps) {
   if (!headings.length) return null;
 
   return (
-    <nav className="w-56 shrink-0 hidden xl:block pl-6 text-xs select-none">
-      <div className="sticky top-20 space-y-3 border-l border-slate-200 pl-4 py-1">
-        <div className="flex items-center gap-1.5 font-bold tracking-wider text-slate-400 uppercase text-[10px]">
-          <List size={12} />
-          <span>ON THIS PAGE</span>
-        </div>
-        <ul className="space-y-2">
+    <nav className="hidden w-56 shrink-0 select-none pl-6 text-[13px] xl:block" aria-label="On this page">
+      <div className="sticky top-24 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
+        <p className="mb-3 flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+          <List size={13} />
+          On this page
+        </p>
+        <ul className="space-y-1.5">
           {headings.map((h) => {
             const isActive = activeId === h.id;
             return (
-              <li
-                key={h.id}
-                style={{ paddingLeft: `${(h.level - 2) * 12}px` }}
-                className="leading-tight"
-              >
+              <li key={h.id} style={{ paddingLeft: `${(h.level - 2) * 12}px` }} className="leading-snug">
                 <a
                   href={`#${h.id}`}
-                  className={`block transition-colors line-clamp-2 ${
-                    isActive
-                      ? "text-orange-600 font-semibold"
-                      : "text-slate-500 hover:text-slate-900"
+                  aria-current={isActive ? "location" : undefined}
+                  className={`block rounded-md px-2 py-1 line-clamp-2 transition-colors ${
+                    isActive ? "bg-butter font-semibold text-ink" : "text-ink-soft hover:bg-butter-soft hover:text-ink"
                   }`}
                 >
                   {h.text}

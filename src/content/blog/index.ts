@@ -82,10 +82,14 @@ export function readingMinutes(post: BlogPost): number {
   return Math.max(3, Math.round(text.split(/\s+/).length / 220));
 }
 
-/** Visual identity per category, shared by cards, the post header and the generated cover. */
-export const CATEGORY_STYLE: Record<BlogCategory, { from: string; to: string; ink: string; glyph: string }> = {
-  "Open Source": { from: "#1f3b2d", to: "#2f5a43", ink: "#d9f2e1", glyph: "{ }" },
-  Comparisons: { from: "#2b2240", to: "#4a3a6b", ink: "#e7defb", glyph: "A vs B" },
-  "How-To": { from: "#8a2f1e", to: "#ef553b", ink: "#ffe4dc", glyph: "1 · 2 · 3" },
-  Explainers: { from: "#1d2f47", to: "#2f4c73", ink: "#dbe7f7", glyph: "¶" },
+/**
+ * Visual identity per blog category, shared by cards, the post header and the
+ * generated cover image. Pastels from the site palette (see globals.css):
+ * `hex` for the cover image, `band`/`soft` as Tailwind background classes.
+ */
+export const CATEGORY_STYLE: Record<BlogCategory, { hex: string; softHex: string; band: string; soft: string; glyph: string }> = {
+  "Tools & Privacy": { hex: "#9BEBC2", softHex: "#DDF8EA", band: "bg-mint", soft: "bg-mint-soft", glyph: "0 B" },
+  Comparisons: { hex: "#C8BCFF", softHex: "#EDE8FF", band: "bg-lilac", soft: "bg-lilac-soft", glyph: "A vs B" },
+  "How-To": { hex: "#FFD45C", softHex: "#FFF1C2", band: "bg-butter", soft: "bg-butter-soft", glyph: "1 · 2 · 3" },
+  Explainers: { hex: "#A9C8FF", softHex: "#E3EDFF", band: "bg-sky", soft: "bg-sky-soft", glyph: "¶" },
 };

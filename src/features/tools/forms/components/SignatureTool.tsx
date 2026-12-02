@@ -102,7 +102,7 @@ function Placer({
           );
         }}
       </PageViewer>
-      <p className="text-[11px] text-slate-500 text-center">
+      <p className="text-[11px] text-ink-muted text-center">
         Click or drag on the page to place it · drag a corner to resize (proportions are kept)
       </p>
     </div>
@@ -197,19 +197,19 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
                   setSpot={setSpot}
                 />
               ) : (
-                <div className="flex items-center justify-center py-10 text-slate-400">
+                <div className="flex items-center justify-center py-10 text-ink-muted">
                   <Loader2 className="w-5 h-5 animate-spin" />
                 </div>
               )}
               <PageTargets value={targets} onChange={setTargets} pageCount={doc.pageCount} current={page} />
               {targets.scope !== "this" && (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-ink-muted">
                   The same position (measured from the top-left corner) is used on every chosen page.
                 </p>
               )}
             </OptionsPanel>
           )}
-          <p className="text-[11px] text-slate-500 px-1">
+          <p className="text-[11px] text-ink-muted px-1">
             This adds a visible image of your signature to the page — not a cryptographic digital
             signature.
           </p>

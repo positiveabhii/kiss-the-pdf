@@ -748,7 +748,7 @@ export const tools: ToolDefinition[] = [
       ]
     },
     faqs: [
-      { question: "Is KissThePDF really 100% free with no limits?", answer: "Yes. KissThePDF is an open-source (MIT licensed) project. There are no paid tiers, daily usage quotas, file size limits, or watermark insertions." },
+      { question: "Is KissThePDF really 100% free with no limits?", answer: "Yes. There are no paid tiers, daily usage quotas, file size limits, or watermark insertions." },
       { question: "Can I add new text and customize the font?", answer: "Yes. You can place text boxes anywhere on the document, choose font families, adjust font size, change text colors, and align text." },
       { question: "Can I add my signature to PDF documents?", answer: "Yes. You can draw a signature freehand, upload a signature image, or type your name using our built-in signature tools." },
       { question: "Are my uploaded PDFs sent to any third-party server?", answer: "No. KissThePDF runs entirely in your browser using client-side JavaScript and WebAssembly. Your documents are never uploaded, logged, or shared." },
@@ -992,7 +992,7 @@ export const tools: ToolDefinition[] = [
       { question: "Can I change the circle border color and background fill?", answer: "Yes. You can customize the border color, border thickness, fill color, and the shape's opacity (from transparent to fully opaque) in the properties panel." },
       { question: "Can I move or resize the circle after placing it?", answer: "Yes. Switch to the Select tool (arrow icon), click on the circle, and use the bounding box handles to move, resize, or delete it." },
       { question: "Does adding circles work on multi-page PDFs?", answer: "Yes. You can navigate between pages in the document and add circles, annotations, and shapes across any page." },
-      { question: "Are my files uploaded or stored on any server?", answer: "No. KissThePDF is an open-source, client-side application. All PDF rendering and drawing happens 100% inside your web browser." },
+      { question: "Are my files uploaded or stored on any server?", answer: "No. KissThePDF is a client-side application. All PDF rendering and drawing happens 100% inside your web browser." },
     ],
     relatedTools: ["add-rectangle", "add-arrow", "add-line", "draw-on-pdf", "pen-tool", "add-shape"],
   },

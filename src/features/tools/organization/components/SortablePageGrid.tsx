@@ -32,7 +32,7 @@ export interface SortableTile {
 }
 
 const nudgeClass =
-  "p-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
+  "p-0.5 rounded text-ink-muted hover:text-ink hover:bg-paper opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
 
 const DRAG_TYPE = "application/x-kissthepdf-page";
 
@@ -105,7 +105,7 @@ export function SortablePageGrid({
   return (
     <div className="w-full min-w-0">
       {tiles.length > 50 && (
-        <p className="text-xs font-mono text-slate-500 mb-3 bg-slate-50 px-2.5 py-1 rounded border border-slate-200/60 inline-block">
+        <p className="text-xs font-mono text-ink-muted mb-3 bg-cream px-2.5 py-1 rounded border-2 border-ink inline-block">
           {tiles.length} pages. Thumbnails load as you scroll.
         </p>
       )}
@@ -229,8 +229,8 @@ function Tile({
   const ring =
     tone === "danger"
       ? "border-red-500 ring-2 ring-red-500/20"
-      : "border-slate-900 ring-2 ring-slate-900/15";
-  const accent = tone === "danger" ? "bg-red-600" : "bg-slate-900";
+      : "border-ink ring-2 ring-violet/15";
+  const accent = tone === "danger" ? "bg-red-600" : "bg-ink";
   const name = `${tile.label}, position ${position} of ${total}${selected ? ", selected" : ""}`;
 
   let sheet: React.ReactNode;
@@ -238,10 +238,10 @@ function Tile({
     const fit = fitInTile(tile.blank.width, tile.blank.height, rotation);
     sheet = (
       <div
-        className="bg-white border border-dashed border-slate-300 shadow-2xs flex items-center justify-center"
+        className="bg-white border border-dashed border-ink/20 shadow-chunky-sm flex items-center justify-center"
         style={{ width: fit.width, height: fit.height }}
       >
-        <span className="text-[10px] font-medium text-slate-400">Blank</span>
+        <span className="text-[10px] font-medium text-ink-muted">Blank</span>
       </div>
     );
   } else if (tile.thumb) {
@@ -252,7 +252,7 @@ function Tile({
         src={tile.thumb.url}
         alt=""
         draggable={false}
-        className="bg-white shadow-2xs transition-transform duration-200"
+        className="bg-white shadow-chunky-sm transition-transform duration-200"
         style={{
           width: fit.width,
           height: fit.height,
@@ -261,7 +261,7 @@ function Tile({
       />
     );
   } else {
-    sheet = <div className="w-[70%] h-[85%] bg-slate-100 animate-pulse rounded-xs" />;
+    sheet = <div className="w-[70%] h-[85%] bg-paper animate-pulse rounded-xs" />;
   }
 
   return (
@@ -297,17 +297,17 @@ function Tile({
         aria-label={name}
         aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
         title={selectable ? "Click to select or deselect · drag to move · Alt+← / Alt+→ to move" : "Drag to move · Alt+← / Alt+→ to move"}
-        className={`relative w-full aspect-[3/4] bg-slate-50 rounded-md border overflow-hidden transition-all cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${
-          selected ? ring : "border-slate-200 hover:border-slate-400"
+        className={`relative w-full aspect-[3/4] bg-cream rounded-md border overflow-hidden transition-all cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${
+          selected ? ring : "border-ink/20 hover:border-ink/20"
         }`}
       >
         <span className="absolute inset-0 flex items-center justify-center p-2">{sheet}</span>
         {selected && (
-          <span className={`absolute top-1.5 left-1.5 w-5 h-5 ${accent} text-white rounded-full flex items-center justify-center shadow-xs`}>
+          <span className={`absolute top-1.5 left-1.5 w-5 h-5 ${accent} text-white rounded-full flex items-center justify-center shadow-chunky-sm`}>
             <Check size={12} strokeWidth={3} aria-hidden="true" />
           </span>
         )}
-        <span className="absolute top-1.5 right-1.5 p-0.5 rounded bg-white/90 border border-slate-200 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute top-1.5 right-1.5 p-0.5 rounded bg-white/90 border-2 border-ink text-ink-muted opacity-0 group-hover:opacity-100 transition-opacity">
           <GripVertical size={12} aria-hidden="true" />
         </span>
       </button>
@@ -325,7 +325,7 @@ function Tile({
         <span className="min-w-0 text-center leading-tight">
           <span
             className={`block px-1.5 py-0.5 text-[10px] font-mono font-medium rounded ${
-              selected ? `${accent} text-white` : "bg-slate-100 text-slate-600 border border-slate-200/80"
+              selected ? `${accent} text-white` : "bg-paper text-ink-soft border-2 border-ink"
             }`}
           >
             {position}
@@ -342,7 +342,7 @@ function Tile({
         </button>
       </div>
       {tile.caption && (
-        <span className="mt-0.5 text-[10px] text-slate-400 truncate max-w-full" title={tile.caption}>
+        <span className="mt-0.5 text-[10px] text-ink-muted truncate max-w-full" title={tile.caption}>
           {tile.caption}
         </span>
       )}

@@ -9,26 +9,28 @@ interface ToolProcessingStateProps {
 }
 
 export function ToolProcessingState({ message, progress, onCancel }: ToolProcessingStateProps) {
+  const pct = progress && progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : null;
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="p-3 bg-slate-50 border border-slate-200 rounded-md mb-4 shadow-2xs">
-        <Loader2 className="w-6 h-6 text-slate-700 animate-spin" />
-      </div>
-      <p className="text-sm font-semibold text-slate-900">{message}</p>
+    <div className="flex flex-col items-center justify-center px-4 py-14 text-center" aria-live="polite">
+      <span className="kp-tile mb-5 h-14 w-14 rounded-2xl bg-lilac shadow-chunky">
+        <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
+      </span>
+      <p className="font-display text-lg font-extrabold tracking-tight text-ink">{message}</p>
       {progress ? (
-        <p className="text-xs font-mono text-slate-500 mt-1.5">
-          Processing page {progress.current} of {progress.total}
-        </p>
+        <>
+          <p className="mt-1.5 font-mono text-xs font-semibold text-ink-soft">
+            Processing page {progress.current} of {progress.total}
+          </p>
+          <div className="mt-3 h-3 w-64 max-w-full overflow-hidden rounded-full border-2 border-ink bg-white">
+            <div className="h-full bg-violet transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          </div>
+        </>
       ) : (
-        <p className="text-xs text-slate-400 mt-1 font-mono">Running local WASM/JS engine...</p>
+        <p className="mt-1.5 font-mono text-xs text-ink-muted">Working on your device…</p>
       )}
       {onCancel && (
-        <button
-          type="button"
-          onClick={onCancel}
-          className="mt-6 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-md transition-colors"
-        >
-          <X size={13} />
+        <button type="button" onClick={onCancel} className="kp-btn-secondary mt-6 !px-4 !py-2 text-xs">
+          <X size={13} aria-hidden="true" />
           Cancel
         </button>
       )}

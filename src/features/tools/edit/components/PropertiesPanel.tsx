@@ -42,12 +42,12 @@ function ColorRow({
           value={value ?? "#000000"}
           disabled={none}
           onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-11 p-0.5 bg-white border border-slate-200 rounded-md cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+          className="h-8 w-11 p-0.5 bg-white border-2 border-ink rounded-md cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
         />
         {allowNone ? (
           <Checkbox id={`${id}-none`} label="None" checked={none} onChange={(v) => onChange(v ? null : "#000000")} />
         ) : (
-          <span className="text-xs font-mono text-slate-500">{value}</span>
+          <span className="text-xs font-mono text-ink-muted">{value}</span>
         )}
       </div>
     </Field>
@@ -55,8 +55,8 @@ function ColorRow({
 }
 
 const iconBtn = (active: boolean) =>
-  `inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
-    active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+  `inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
+    active ? "border-ink bg-ink text-white" : "border-ink/20 bg-white text-ink-soft hover:bg-cream"
   }`;
 
 export function PropertiesPanel({
@@ -131,7 +131,7 @@ export function PropertiesPanel({
                   const v = parseFloat(e.target.value);
                   if (Number.isFinite(v) && v >= 1) onChange({ size: Math.min(400, v) });
                 }}
-                className="w-20 px-2 py-1.5 text-sm font-mono text-slate-900 bg-white border border-slate-200 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                className="w-20 px-2 py-1.5 text-sm font-mono text-ink bg-white border-2 border-ink rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
               />
             </Field>
             <div className="flex gap-1" role="group" aria-label="Style">
@@ -171,7 +171,7 @@ export function PropertiesPanel({
               These characters aren&apos;t in the standard PDF fonts and will be saved as &quot;?&quot;: {unsupportedChars.join(" ")}
             </Notice>
           )}
-          <p className="text-[11px] text-slate-500">Double-click the text to edit it. Drag a corner to resize.</p>
+          <p className="text-[11px] text-ink-muted">Double-click the text to edit it. Drag a corner to resize.</p>
         </>
       );
       break;
@@ -211,7 +211,7 @@ export function PropertiesPanel({
         <>
           <ColorRow id="ed-color" label="Highlight color" value={str("color")} onChange={(v) => onChange({ color: v ?? "#facc15" })} />
           {opacity}
-          {!selected && <p className="text-[11px] text-slate-500">Drag across text. On scanned pages without text, the dragged box is highlighted.</p>}
+          {!selected && <p className="text-[11px] text-ink-muted">Drag across text. On scanned pages without text, the dragged box is highlighted.</p>}
         </>
       );
       break;
@@ -226,7 +226,7 @@ export function PropertiesPanel({
             </Field>
           )}
           {opacity}
-          {!selected && <p className="text-[11px] text-slate-500">Drag across text; the line snaps to the text. Thickness follows the font size.</p>}
+          {!selected && <p className="text-[11px] text-ink-muted">Drag across text; the line snaps to the text. Thickness follows the font size.</p>}
         </>
       );
       break;
@@ -240,7 +240,7 @@ export function PropertiesPanel({
                 id="ed-contents"
                 value={str("contents") ?? ""}
                 onChange={(e) => onChange({ contents: e.target.value })}
-                className="w-full min-h-[72px] px-2 py-1.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                className="w-full min-h-[72px] px-2 py-1.5 text-sm text-ink bg-white border-2 border-ink rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
               />
             </Field>
           )}
@@ -251,11 +251,11 @@ export function PropertiesPanel({
               value={str("author") ?? ""}
               placeholder="Anonymous"
               onChange={(e) => onChange({ author: e.target.value })}
-              className="w-full px-2 py-1.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              className="w-full px-2 py-1.5 text-sm text-ink bg-white border-2 border-ink rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
             />
           </Field>
           <ColorRow id="ed-color" label="Color" value={str("color")} onChange={(v) => onChange({ color: v ?? "#fde047" })} />
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-ink-muted">
             Saved as a real PDF comment: it shows in the comments list of Acrobat, Preview and browser viewers.
           </p>
         </>
@@ -268,25 +268,25 @@ export function PropertiesPanel({
           {opacity}
         </>
       ) : (
-        <p className="text-[11px] text-slate-500">Click on the page where the image should go, then pick a PNG or JPG.</p>
+        <p className="text-[11px] text-ink-muted">Click on the page where the image should go, then pick a PNG or JPG.</p>
       );
       break;
     case "eraser":
       body = (
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-ink-muted">
           Click anything you added in this session to remove it, or drag across pen strokes to erase whole strokes. Content that was already in the PDF can&apos;t be erased.
         </p>
       );
       break;
     default:
-      body = <p className="text-[11px] text-slate-500">Click an object you added to select it. Drag to move, use the handles to resize, Delete to remove.</p>;
+      body = <p className="text-[11px] text-ink-muted">Click an object you added to select it. Drag to move, use the handles to resize, Delete to remove.</p>;
   }
 
   return (
     <div className="space-y-3">
       {body}
       {selected && (
-        <div className="flex flex-wrap gap-1 pt-3 border-t border-slate-100">
+        <div className="flex flex-wrap gap-1 pt-3 border-t border-ink/20">
           <button type="button" onClick={onDuplicate} title="Duplicate" aria-label="Duplicate" className={iconBtn(false)}>
             <Copy size={14} aria-hidden="true" />
           </button>

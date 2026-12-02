@@ -37,7 +37,7 @@ export function PdfFileSlot({
 
   return (
     <section className="space-y-2 min-w-0" aria-label={label}>
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{label}</h3>
       {value ? (
         <PdfDocumentHeader
           filename={value.file.name}

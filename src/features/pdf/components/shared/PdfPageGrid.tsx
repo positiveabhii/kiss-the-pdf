@@ -66,12 +66,12 @@ function PageTile({
         aria-label={`Page ${pageNumber}${selected ? ", selected" : ""}`}
         className={`relative w-full aspect-[3/4] bg-white rounded-md border transition-all overflow-hidden ${
           selected
-            ? "border-orange-600 ring-2 ring-orange-500/20 shadow-xs"
-            : "border-slate-200 hover:border-slate-300"
+            ? "border-orange-600 ring-2 ring-orange-500/20 shadow-chunky-sm"
+            : "border-ink/20 hover:border-ink/20"
         } ${selectable ? "cursor-pointer" : "cursor-default"}`}
       >
         <div
-          className="w-full h-full bg-slate-50/50 flex items-center justify-center p-1.5"
+          className="w-full h-full bg-cream flex items-center justify-center p-1.5"
           style={{ transform: `rotate(${rotation}deg)`, transition: "transform 0.2s ease" }}
         >
           {thumbnail ? (
@@ -79,17 +79,17 @@ function PageTile({
             <img
               src={thumbnail}
               alt=""
-              className="max-w-full max-h-full object-contain shadow-2xs bg-white"
+              className="max-w-full max-h-full object-contain shadow-chunky-sm bg-white"
               draggable={false}
             />
           ) : (
-            <div className="w-full h-full bg-slate-100/80 animate-pulse rounded-xs" />
+            <div className="w-full h-full bg-paper animate-pulse rounded-xs" />
           )}
         </div>
 
         {/* Selected Check Indicator */}
         {selected && (
-          <div className="absolute top-1.5 left-1.5 w-5 h-5 bg-orange-600 text-white rounded-full flex items-center justify-center shadow-xs">
+          <div className="absolute top-1.5 left-1.5 w-5 h-5 bg-orange-600 text-white rounded-full flex items-center justify-center shadow-chunky-sm">
             <Check size={12} strokeWidth={3} />
           </div>
         )}
@@ -101,7 +101,7 @@ function PageTile({
           className={`px-1.5 py-0.5 text-[10px] font-mono font-medium rounded ${
             selected
               ? "bg-orange-600 text-white"
-              : "bg-slate-100 text-slate-600 border border-slate-200/80"
+              : "bg-paper text-ink-soft border-2 border-ink"
           }`}
         >
           P. {pageNumber}
@@ -118,7 +118,7 @@ function PageTile({
               onRotatePage("cw");
             }}
             aria-label={`Rotate page ${pageNumber} clockwise`}
-            className="p-1 bg-white/95 hover:bg-white border border-slate-200 rounded shadow-2xs text-slate-700 hover:text-slate-900"
+            className="p-1 bg-white/95 hover:bg-white border-2 border-ink rounded shadow-chunky-sm text-ink-soft hover:text-ink"
           >
             <RotateCw className="w-3 h-3" />
           </button>
@@ -129,7 +129,7 @@ function PageTile({
               onRotatePage("ccw");
             }}
             aria-label={`Rotate page ${pageNumber} counter-clockwise`}
-            className="p-1 bg-white/95 hover:bg-white border border-slate-200 rounded shadow-2xs text-slate-700 hover:text-slate-900"
+            className="p-1 bg-white/95 hover:bg-white border-2 border-ink rounded shadow-chunky-sm text-ink-soft hover:text-ink"
           >
             <RotateCcw className="w-3 h-3" />
           </button>
@@ -161,7 +161,7 @@ export function PdfPageGrid({
   return (
     <div className="w-full min-w-0">
       {showLargeDocNote && (
-        <p className="text-xs font-mono text-slate-500 mb-3 bg-slate-50 px-2.5 py-1 rounded border border-slate-200/60 inline-block">
+        <p className="text-xs font-mono text-ink-muted mb-3 bg-cream px-2.5 py-1 rounded border-2 border-ink inline-block">
           Document has {pageCount} pages. Thumbnails load dynamically.
         </p>
       )}

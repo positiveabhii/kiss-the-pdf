@@ -113,7 +113,7 @@ export function CropOverlay({
   };
 
   const px = { l: rect.l * s, t: rect.t * s, r: rect.r * s, b: rect.b * s };
-  const shade = "absolute bg-slate-900/45 pointer-events-none";
+  const shade = "absolute bg-ink/45 pointer-events-none";
 
   return (
     <div

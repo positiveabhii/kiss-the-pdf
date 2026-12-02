@@ -6,7 +6,7 @@ import { Check, Copy, Eye, EyeOff } from "lucide-react";
 import { passwordStrength, type Strength } from "../ops/passwords";
 
 const inputClass =
-  "w-full pl-3 pr-10 py-2 text-sm text-slate-900 bg-white border border-slate-200 rounded-md shadow-2xs placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:border-slate-400 font-mono";
+  "w-full pl-3 pr-10 py-2 text-sm text-ink bg-white border-2 border-ink rounded-md shadow-chunky-sm placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:border-ink/20 font-mono";
 
 /** Password box with a show/hide toggle. Never autofilled from or saved to the browser's password manager. */
 export function PasswordInput({
@@ -57,7 +57,7 @@ export function PasswordInput({
         onClick={() => setVisible(!visible)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700"
+        className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink-soft"
       >
         {visible ? <EyeOff size={15} /> : <Eye size={15} />}
       </button>
@@ -66,7 +66,7 @@ export function PasswordInput({
 }
 
 const STRENGTH_STYLE: Record<Strength, { bars: number; color: string }> = {
-  empty: { bars: 0, color: "bg-slate-200" },
+  empty: { bars: 0, color: "bg-paper" },
   weak: { bars: 1, color: "bg-red-500" },
   fair: { bars: 2, color: "bg-amber-500" },
   good: { bars: 3, color: "bg-lime-600" },
@@ -81,10 +81,10 @@ export function StrengthMeter({ password }: { password: string }) {
     <div className="flex items-center gap-2" aria-live="polite">
       <div className="flex gap-1" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`h-1 w-8 rounded-full ${i < s.bars ? s.color : "bg-slate-200"}`} />
+          <span key={i} className={`h-1 w-8 rounded-full ${i < s.bars ? s.color : "bg-paper"}`} />
         ))}
       </div>
-      <span className="text-[11px] text-slate-500">{hint}</span>
+      <span className="text-[11px] text-ink-muted">{hint}</span>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function SecretValue({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <code className="flex-1 min-w-0 truncate px-2 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded select-all">
+      <code className="flex-1 min-w-0 truncate px-2 py-1.5 text-xs font-mono bg-cream border-2 border-ink rounded select-all">
         {value}
       </code>
       <button
@@ -105,7 +105,7 @@ export function SecretValue({ value }: { value: string }) {
             setTimeout(() => setCopied(false), 1500);
           });
         }}
-        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded hover:bg-slate-50"
+        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-ink-soft bg-white border-2 border-ink rounded hover:bg-cream"
       >
         {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
       </button>

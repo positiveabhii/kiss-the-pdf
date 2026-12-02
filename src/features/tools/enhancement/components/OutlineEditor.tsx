@@ -29,7 +29,7 @@ export function newId(): string {
 }
 
 const iconBtn =
-  "p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent";
+  "p-1 rounded text-ink-muted hover:text-ink hover:bg-paper disabled:opacity-30 disabled:hover:bg-transparent";
 
 export function OutlineEditor({
   items,
@@ -58,7 +58,7 @@ export function OutlineEditor({
   return (
     <div className="space-y-2">
       {items.length === 0 ? (
-        <p className="text-xs text-slate-500 py-3 text-center border border-dashed border-slate-200 rounded-md">{emptyText}</p>
+        <p className="text-xs text-ink-muted py-3 text-center border border-dashed border-ink/20 rounded-md">{emptyText}</p>
       ) : (
         <ol className="space-y-1 max-h-[28rem] overflow-y-auto pr-1">
           {items.map((it, i) => {
@@ -75,23 +75,23 @@ export function OutlineEditor({
             return (
               <li
                 key={it.id}
-                className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-md px-2 py-1.5"
+                className="flex items-center gap-1.5 bg-white border-2 border-ink rounded-md px-2 py-1.5"
                 style={{ marginLeft: Math.min(it.level, 8) * 16 }}
               >
                 <input
                   aria-label={`Title of bookmark ${i + 1}`}
                   value={it.title}
                   onChange={(e) => update(i, { title: e.target.value })}
-                  className="flex-1 min-w-0 px-2 py-1 text-sm text-slate-900 bg-transparent border border-transparent rounded hover:border-slate-200 focus:border-slate-400 focus:outline-none"
+                  className="flex-1 min-w-0 px-2 py-1 text-sm text-ink bg-transparent border border-transparent rounded hover:border-ink/20 focus:border-ink/20 focus:outline-none"
                 />
-                <label className="flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
+                <label className="flex items-center gap-1 text-[11px] text-ink-muted shrink-0">
                   p.
                   {it.page === null ? (
                     <button
                       type="button"
                       title="This bookmark points outside the document (a web link or another file). Click to point it at a page instead."
                       onClick={() => update(i, { page: 1 })}
-                      className="px-1.5 py-1 text-[11px] text-slate-500 border border-dashed border-slate-300 rounded"
+                      className="px-1.5 py-1 text-[11px] text-ink-muted border border-dashed border-ink/20 rounded"
                     >
                       link
                     </button>
@@ -106,7 +106,7 @@ export function OutlineEditor({
                         const v = parseInt(e.target.value, 10);
                         if (!Number.isNaN(v)) update(i, { page: Math.min(pageCount, Math.max(1, v)) });
                       }}
-                      className="w-14 px-1.5 py-1 text-xs font-mono text-slate-900 border border-slate-200 rounded focus:outline-none focus:border-slate-400"
+                      className="w-14 px-1.5 py-1 text-xs font-mono text-ink border-2 border-ink rounded focus:outline-none focus:border-ink/20"
                     />
                   )}
                 </label>

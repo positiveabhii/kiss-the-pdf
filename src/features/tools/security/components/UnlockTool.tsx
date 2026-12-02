@@ -86,14 +86,14 @@ export function UnlockTool({ variant }: { variant: "remove" | "decrypt" }) {
           <>
             <LockInspector doc={doc} onResult={setInspection} />
             {!ins && (
-              <div className="flex items-center gap-2 text-xs text-slate-500">
+              <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <Loader2 size={14} className="animate-spin" /> Checking how this PDF is protected…
               </div>
             )}
             {ins?.error && <Notice tone="error">{ins.error}</Notice>}
             {ins?.state?.kind === "owner-only" && (
               <OptionsPanel title="Restrictions only">
-                <p className="text-sm text-slate-700">
+                <p className="text-sm text-ink-soft">
                   This PDF opens without a password but carries restrictions (
                   {describeMethod(ins.state.info.method)}). You can remove them — no password needed.
                 </p>
@@ -110,7 +110,7 @@ export function UnlockTool({ variant }: { variant: "remove" | "decrypt" }) {
                   <PasswordInput id="unlock-pw" value={password} onChange={setPassword} autoFocus />
                 </Field>
                 {variant === "decrypt" && (
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-ink-muted">
                     Encryption: {describeMethod(ins.state.info.method)}
                     {ins.state.info.revision !== null ? ` (revision ${ins.state.info.revision})` : ""}
                   </p>

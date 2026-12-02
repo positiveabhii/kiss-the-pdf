@@ -29,7 +29,7 @@ export function InkPicker({ value, onChange }: { value: string; onChange: (v: st
           aria-label={c.label}
           aria-pressed={value === c.value}
           onClick={() => onChange(c.value)}
-          className={`h-7 w-7 rounded-full border-2 ${value === c.value ? "border-slate-900" : "border-white ring-1 ring-slate-200"}`}
+          className={`h-7 w-7 rounded-full border-2 ${value === c.value ? "border-ink" : "border-white ring-1 ring-violet"}`}
           style={{ backgroundColor: c.value }}
         />
       ))}
@@ -38,7 +38,7 @@ export function InkPicker({ value, onChange }: { value: string; onChange: (v: st
         aria-label="Custom colour"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-7 w-9 p-0.5 bg-white border border-slate-200 rounded cursor-pointer"
+        className="h-7 w-9 p-0.5 bg-white border-2 border-ink rounded cursor-pointer"
       />
     </div>
   );
@@ -102,7 +102,7 @@ export function TypedSignatureInput({
               aria-checked={family === f.family}
               onClick={() => setFamily(f.family)}
               className={`px-3 py-2 text-left rounded-md border bg-white truncate ${
-                family === f.family ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200 hover:border-slate-400"
+                family === f.family ? "border-ink ring-1 ring-violet" : "border-ink/20 hover:border-ink/20"
               }`}
               style={{ fontFamily: `${f.family}, cursive`, color, fontSize: 24 }}
               title={f.label}
@@ -112,7 +112,7 @@ export function TypedSignatureInput({
           ))}
         </div>
       )}
-      <p className="text-[11px] text-slate-500">Styles use fonts already on your device; nothing is downloaded.</p>
+      <p className="text-[11px] text-ink-muted">Styles use fonts already on your device; nothing is downloaded.</p>
     </div>
   );
 }
@@ -183,7 +183,7 @@ export function SignaturePreview({ img }: { img: SignatureImage | null }) {
   if (!img) return null;
   return (
     <div
-      className="flex items-center justify-center p-3 border border-slate-200 rounded-md"
+      className="flex items-center justify-center p-3 border-2 border-ink rounded-md"
       style={{
         backgroundImage:
           "linear-gradient(45deg,#f1f5f9 25%,transparent 25%),linear-gradient(-45deg,#f1f5f9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f1f5f9 75%),linear-gradient(-45deg,transparent 75%,#f1f5f9 75%)",

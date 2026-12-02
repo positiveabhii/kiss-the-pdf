@@ -1,21 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { getPost, isIndexableTag, posts, readingMinutes, tagLabel } from "@/content/blog";
 import { BlogBlock } from "@/components/blog/blog-block";
-import { PostCard, formatDate } from "@/components/blog/post-card";
-import { GuideText, guidePlainText } from "@/components/guides/guide-text";
+import { CategoryPill, PostCard, formatDate } from "@/components/blog/post-card";
+import {
+  ArticleTitle,
+  Breadcrumbs,
+  FaqList,
+  QuickAnswer,
+  SectionHeading,
+  TableOfContents,
+  TagChip,
+  ToolsPanel,
+  anchor,
+} from "@/components/blog/article-parts";
+import { guidePlainText } from "@/components/guides/guide-text";
 import type { ToolDefinition } from "@/types";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
-
-const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
@@ -109,27 +117,26 @@ export default async function BlogPostPage({ params }: Props) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-10 pb-10">
+    <div className="mx-auto w-full max-w-3xl space-y-12 pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="space-y-5">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500">
-          <Link href="/" className="hover:text-slate-900">Home</Link>
-          <span>/</span>
-          <Link href="/blog" className="hover:text-slate-900">Blog</Link>
-          <span>/</span>
-          <span>{post.category}</span>
-        </nav>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kp-accent)]">{post.category}</p>
-        <h1 className="font-serif text-4xl leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">{post.title}</h1>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+      <header className="space-y-6">
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: post.category }]} />
+        <CategoryPill category={post.category} />
+        <ArticleTitle>{post.title}</ArticleTitle>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-sm font-bold text-ink-muted">
           <span>
-            By <a href={siteConfig.author.url} className="font-medium text-slate-700 hover:underline">{siteConfig.author.name}</a>
+            By{" "}
+            <a href={siteConfig.author.url} className="text-ink underline decoration-2 decoration-butter underline-offset-4 hover:decoration-violet">
+              {siteConfig.author.name}
+            </a>
           </span>
           <span aria-hidden="true">·</span>
           <time dateTime={post.updated ?? post.published}>Updated {formatDate(post.updated ?? post.published)}</time>
           <span aria-hidden="true">·</span>
-          <span className="flex items-center gap-1"><Clock size={13} /> {minutes} min read</span>
+          <span className="flex items-center gap-1">
+            <Clock size={13} aria-hidden="true" /> {minutes} min read
+          </span>
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element -- generated static cover */}
         <img
@@ -138,126 +145,69 @@ export default async function BlogPostPage({ params }: Props) {
           width={1200}
           height={630}
           fetchPriority="high"
-          className="aspect-[1200/630] w-full rounded-2xl border border-[var(--kp-border)] object-cover"
+          className="kp-card aspect-[1200/630] w-full object-cover"
         />
-        <div className="rounded-2xl border border-[var(--kp-border)] bg-[var(--kp-bg)] px-6 py-5">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">In brief</p>
-          <p className="text-[17px] leading-relaxed text-slate-800">
-            <GuideText text={post.summary} />
-          </p>
+        <div className="pt-2">
+          <QuickAnswer label="In brief" text={post.summary} />
         </div>
       </header>
 
       {post.sections.length >= 4 && (
-        <nav aria-label="Contents" className="rounded-2xl border border-[var(--kp-border)] bg-white px-6 py-5">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">In this article</p>
-          <ol className="list-decimal space-y-1.5 pl-5 text-sm marker:text-slate-400">
-            {post.sections.map((s) => (
-              <li key={s.heading}>
-                <a href={`#${anchor(s.heading)}`} className="text-slate-700 hover:text-[var(--kp-accent-hover)] hover:underline">{s.heading}</a>
-              </li>
-            ))}
-            <li>
-              <a href="#faq" className="text-slate-700 hover:text-[var(--kp-accent-hover)] hover:underline">Frequently asked questions</a>
-            </li>
-          </ol>
-        </nav>
+        <TableOfContents title="In this article" headings={post.sections.map((s) => s.heading)} faqLabel="Frequently asked questions" />
       )}
 
-      <article className="space-y-12">
+      <article className="space-y-14">
         {post.sections.map((s) => (
           <section key={s.heading} id={anchor(s.heading)} className="scroll-mt-20 space-y-5">
-            <h2 className="font-serif text-[28px] leading-tight text-slate-900">{s.heading}</h2>
+            <SectionHeading>{s.heading}</SectionHeading>
             {s.blocks.map((b, i) => (
               <BlogBlock key={i} block={b} />
             ))}
           </section>
         ))}
 
-        <section id="faq" className="scroll-mt-20 space-y-5">
-          <h2 className="font-serif text-[28px] leading-tight text-slate-900">Frequently asked questions</h2>
-          <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
-            {post.faqs.map((f) => (
-              <div key={f.question} className="space-y-1.5 px-6 py-5">
-                <h3 className="font-semibold text-slate-900">{f.question}</h3>
-                <p className="leading-relaxed text-slate-700"><GuideText text={f.answer} /></p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FaqList faqs={post.faqs} />
       </article>
 
-      <footer className="space-y-4 border-t border-[var(--kp-border)] pt-8">
-        <div className="flex flex-wrap items-center gap-2">
-          {post.tags.map((t) =>
+      <footer className="space-y-5 border-t-2 border-ink pt-8">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {post.tags.map((t) => (
             // Only link tag pages that are indexable; thin ones render as plain labels.
-            isIndexableTag(t) ? (
-              <Link
-                key={t}
-                href={`/blog/tag/${t}`}
-                className="rounded-full border border-[var(--kp-border)] bg-white px-3 py-1 text-sm text-slate-700 transition-colors hover:border-[var(--kp-accent)] hover:text-[var(--kp-accent-hover)]"
-              >
-                #{tagLabel(t).replace(/\s+/g, "")}
-              </Link>
-            ) : (
-              <span key={t} className="rounded-full border border-[var(--kp-border)] bg-white px-3 py-1 text-sm text-slate-500">
-                #{tagLabel(t).replace(/\s+/g, "")}
-              </span>
-            )
-          )}
+            <TagChip key={t} label={`#${tagLabel(t).replace(/\s+/g, "")}`} href={isIndexableTag(t) ? `/blog/tag/${t}` : undefined} />
+          ))}
         </div>
-        <p className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
+        <p className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-ink-muted">
           Share:
-          <a
-            href={`https://x.com/intent/post?text=${shareText}&url=${encodeURIComponent(url)}&hashtags=${shareTags}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-slate-700 hover:underline"
-          >
-            X
-          </a>
-          <a
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-slate-700 hover:underline"
-          >
-            LinkedIn
-          </a>
-          <a
-            href={`https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${shareText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-slate-700 hover:underline"
-          >
-            Reddit
-          </a>
+          {[
+            { label: "X", href: `https://x.com/intent/post?text=${shareText}&url=${encodeURIComponent(url)}&hashtags=${shareTags}` },
+            { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+            { label: "Reddit", href: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${shareText}` },
+          ].map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border-2 border-ink bg-white px-3 py-0.5 text-ink shadow-chunky-sm transition-transform hover:-translate-y-0.5 hover:bg-butter"
+            >
+              {s.label}
+            </a>
+          ))}
         </p>
       </footer>
 
       {relatedTools.length > 0 && (
-        <section className="space-y-4 rounded-2xl bg-[var(--kp-text)] p-6 text-white sm:p-8">
-          <h2 className="font-serif text-2xl">Try it free, without uploading anything</h2>
-          <p className="text-sm text-white/70">These tools run in your browser. No account, no watermark.</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {relatedTools.map((t) => (
-              <Link
-                key={t.id}
-                href={t.href}
-                className="group flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium transition-colors hover:bg-white/10"
-              >
-                {t.name}
-                <ArrowRight size={16} className="text-white/60 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            ))}
-          </div>
-        </section>
+        <ToolsPanel
+          title="Try it free, without uploading anything"
+          subtitle="These tools run in your browser. No account, no watermark."
+          tools={relatedTools.map((t) => ({ id: t.id, name: t.name, href: t.href }))}
+        />
       )}
 
       {related.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="font-serif text-2xl text-slate-900">Keep reading</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+        <section className="space-y-5">
+          <SectionHeading>Keep reading</SectionHeading>
+          <div className="grid gap-6 sm:grid-cols-3">
             {related.map((p) => (
               <PostCard key={p.slug} post={p} />
             ))}

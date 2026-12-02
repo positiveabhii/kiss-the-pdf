@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, ChevronRight, Command, BookOpen } from "lucide-react";
-import { FaGithub } from "react-icons/fa";
-import { siteConfig } from "@/config/site";
+import { ChevronRight, Mail, Menu, Search } from "lucide-react";
+
 import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
 
@@ -16,11 +15,9 @@ interface DocsHeaderProps {
 export function DocsHeader({ onOpenMobileSidebar, onOpenSearch }: DocsHeaderProps) {
   const pathname = usePathname();
 
-  // Generate breadcrumb items
   const getBreadcrumbs = () => {
     const parts = pathname.split("/").filter(Boolean);
     const crumbs = [{ label: "Docs", href: "/docs" }];
-
     if (parts.length === 1) return crumbs;
 
     if (parts[1] === "tools") {
@@ -46,74 +43,71 @@ export function DocsHeader({ onOpenMobileSidebar, onOpenSearch }: DocsHeaderProp
         .join(" ");
       crumbs.push({ label: formatted, href: pathname });
     }
-
     return crumbs;
   };
 
   const crumbs = getBreadcrumbs();
 
   return (
-    <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 backdrop-blur-xs px-4 sm:px-6">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b-2 border-ink bg-cream/95 px-4 backdrop-blur-sm sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         <button
+          type="button"
           onClick={onOpenMobileSidebar}
-          className="md:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
+          className="rounded-lg border-2 border-ink bg-white p-1.5 shadow-chunky-sm md:hidden"
           aria-label="Open documentation sidebar"
         >
-          <Menu size={18} />
+          <Menu size={17} />
         </button>
 
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Documentation Breadcrumbs" className="flex items-center gap-1.5 text-xs font-medium text-slate-500 truncate">
-          <Link href="/" className="hover:text-slate-900 transition-colors shrink-0 font-semibold text-slate-700">
-            KissThePDF
-          </Link>
-          <ChevronRight size={12} className="text-slate-400 shrink-0" />
+        <Link href="/" className="hidden shrink-0 items-center gap-2 sm:flex" aria-label="KissThePDF home">
+          <span className="kp-tile h-8 w-8 bg-butter font-display text-[12px] font-extrabold">KP</span>
+          <span className="font-display text-lg font-extrabold tracking-tight">KissThePDF</span>
+          <span className="rounded-full border-2 border-ink bg-violet px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-white">
+            Docs
+          </span>
+        </Link>
+
+        <nav aria-label="Documentation breadcrumbs" className="flex min-w-0 items-center gap-1.5 truncate text-[13px] font-medium text-ink-muted sm:ml-3">
           {crumbs.map((crumb, idx) => {
             const isLast = idx === crumbs.length - 1;
             return (
-              <div key={crumb.href} className="flex items-center gap-1.5 truncate">
-                {idx > 0 && <ChevronRight size={12} className="text-slate-400 shrink-0" />}
+              <span key={crumb.href} className="flex min-w-0 items-center gap-1.5">
+                {idx > 0 && <ChevronRight size={13} className="shrink-0" />}
                 {isLast ? (
-                  <span className="text-slate-900 font-semibold truncate">{crumb.label}</span>
+                  <span className="truncate font-semibold text-ink">{crumb.label}</span>
                 ) : (
-                  <Link href={crumb.href} className="hover:text-slate-900 transition-colors shrink-0">
+                  <Link href={crumb.href} className="shrink-0 hover:text-ink hover:underline">
                     {crumb.label}
                   </Link>
                 )}
-              </div>
+              </span>
             );
           })}
         </nav>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
-        {/* Documentation Search Button */}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <button
+          type="button"
           onClick={onOpenSearch}
-          className="flex items-center gap-2 h-8 px-2.5 text-xs text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 rounded-md transition-all group"
+          className="flex h-9 items-center gap-2 rounded-lg border-2 border-ink bg-white px-2.5 text-[13px] text-ink-muted shadow-chunky-sm transition-transform hover:-translate-y-0.5"
           aria-label="Search documentation"
         >
-          <Search size={14} className="text-slate-400 group-hover:text-slate-600 transition-colors" />
-          <span className="hidden sm:inline text-slate-500">Search docs & 100 tools...</span>
-          <span className="sm:hidden text-slate-500">Search</span>
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-sans font-medium text-slate-400 bg-white border border-slate-200 rounded shadow-2xs ml-1">
-            <Command size={10} />K
-          </kbd>
+          <Search size={15} className="text-ink" />
+          <span className="hidden lg:inline">Search docs & tools…</span>
+          <span className="hidden items-center gap-0.5 sm:flex">
+            <kbd className="kp-kbd">⌘</kbd>
+            <kbd className="kp-kbd">K</kbd>
+          </span>
         </button>
-
-        <div className="h-4 w-px bg-slate-200 hidden sm:block" />
-
-        {/* GitHub Star Link */}
-        <a
-          href={siteConfig.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 px-2.5 py-1.5 rounded-md transition-colors"
+        <Link
+          href="/contact"
+          className="flex h-9 items-center gap-1.5 rounded-lg border-2 border-ink bg-ink px-2.5 text-[13px] font-semibold text-white shadow-chunky-sm transition-transform hover:-translate-y-0.5"
         >
-          <FaGithub size={15} />
-          <span className="hidden sm:inline font-semibold">Star on GitHub</span>
-        </a>
+          <Mail size={15} />
+          <span className="hidden sm:inline">Contact</span>
+        </Link>
       </div>
     </header>
   );

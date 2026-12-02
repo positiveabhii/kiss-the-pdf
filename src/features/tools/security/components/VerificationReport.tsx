@@ -9,16 +9,16 @@ import { SecretValue } from "./PasswordInput";
 
 export function PermissionTable({ permissions }: { permissions: Permissions }) {
   return (
-    <ul className="divide-y divide-slate-100 border border-slate-200 rounded-md bg-white">
+    <ul className="divide-y divide-ink/10 border-2 border-ink rounded-md bg-white">
       {describePermissions(permissions).map((l) => (
         <li key={l.key} className="flex items-center gap-2 px-3 py-2 text-xs">
           {l.allowed ? (
             <CheckCircle2 size={14} className="shrink-0 text-emerald-600" />
           ) : (
-            <MinusCircle size={14} className="shrink-0 text-slate-400" />
+            <MinusCircle size={14} className="shrink-0 text-ink-muted" />
           )}
-          <span className="flex-1 text-slate-700">{l.label}</span>
-          <span className={l.allowed ? "text-slate-500" : "font-semibold text-slate-800"}>{l.value}</span>
+          <span className="flex-1 text-ink-soft">{l.label}</span>
+          <span className={l.allowed ? "text-ink-muted" : "font-semibold text-ink"}>{l.value}</span>
         </li>
       ))}
     </ul>
@@ -38,8 +38,8 @@ export function VerificationReport({
 }) {
   return (
     <div className="space-y-4 max-w-xl">
-      <div className="p-3 bg-white border border-slate-200 rounded-md space-y-1.5 text-xs text-slate-700">
-        <p className="flex items-center gap-1.5 font-semibold text-slate-900">
+      <div className="p-3 bg-white border-2 border-ink rounded-md space-y-1.5 text-xs text-ink-soft">
+        <p className="flex items-center gap-1.5 font-semibold text-ink">
           <ShieldCheck size={14} className="text-emerald-600" /> Checked by re-opening the new file
         </p>
         <p>
@@ -59,11 +59,11 @@ export function VerificationReport({
 
       {generatedOwnerPassword && (
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
             Generated owner password
           </p>
           <SecretValue value={generatedOwnerPassword} />
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-ink-muted">
             Created on this device and not stored anywhere. Save it if you may need to change the
             restrictions later — it can&apos;t be recovered.
           </p>
@@ -72,9 +72,9 @@ export function VerificationReport({
 
       {showPermissions && (
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Permissions in the file</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Permissions in the file</p>
           <PermissionTable permissions={v.permissions} />
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-ink-muted">
             Permissions are honoured by compliant PDF readers; they are not cryptographic protection
             and some software ignores them.
           </p>

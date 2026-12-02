@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Layers, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Layers } from "lucide-react";
 import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
+import { categoryStyle } from "@/config/category-style";
 import { DocsCTA } from "@/components/docs/docs-cta";
+import { CategoryTile, DocsPageHeader } from "@/components/docs/docs-ui";
 
 export const metadata: Metadata = {
   title: "All PDF Tools Reference",
@@ -14,89 +16,92 @@ export default function AllToolsDocsPage() {
   const categoryKeys = Object.keys(CATEGORY_DETAILS);
 
   return (
-    <div className="space-y-10">
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-200 text-xs font-semibold mb-3">
-          <Layers size={13} />
-          <span>Centralized Tool Registry</span>
-        </div>
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          All 100 Tools Documentation
-        </h1>
-        <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
-          Documentation definitions are dynamically synchronized from the project&apos;s centralized tool registry (<code className="font-mono text-slate-800">src/config/tools.ts</code>). Every tool includes detailed usage steps, inputs, outputs, and privacy specs.
-        </p>
-      </div>
+    <div className="space-y-14">
+      <DocsPageHeader
+        eyebrow="Centralized tool registry"
+        eyebrowIcon={<Layers size={13} />}
+        title={`All ${tools.length} Tools Documentation`}
+        lead={
+          <>
+            Documentation definitions are dynamically synchronized from the project&apos;s centralized tool registry (
+            <code className="rounded border border-ink/20 bg-white px-1 font-mono text-[0.88em] text-ink">src/config/tools.ts</code>). Every tool includes
+            detailed usage steps, inputs, outputs, and privacy specs.
+          </>
+        }
+      />
 
-      {/* Category Sections */}
-      <div className="space-y-10">
-        {categoryKeys.map((catKey) => {
-          const catInfo = CATEGORY_DETAILS[catKey];
-          const catTools = tools.filter(
-            (t) => t.category.toLowerCase() === catInfo.name.toLowerCase()
-          );
+      {categoryKeys.map((catKey, index) => {
+        const catInfo = CATEGORY_DETAILS[catKey];
+        const catTools = tools.filter((t) => t.category.toLowerCase() === catInfo.name.toLowerCase());
+        const style = categoryStyle(catInfo.name);
 
-          return (
-            <section key={catKey} className="space-y-4 pt-6 border-t border-slate-200">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        return (
+          <section key={catKey} id={catInfo.slug} className="scroll-mt-24 space-y-4">
+            {/* Category band */}
+            <div className={`kp-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${style.band}`}>
+              <div className="flex items-start gap-4">
+                <CategoryTile category={catInfo.name} size="lg" />
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                    <span>{catInfo.name} Tools</span>
-                    <span className="text-xs font-mono text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-normal">
-                      {catTools.length} tools
-                    </span>
+                  <span className="mb-1 inline-flex items-center gap-1.5 rounded-md border-2 border-ink bg-white px-1.5 font-mono text-[11px] font-bold">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className={`font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl ${catInfo.name === "AI" ? "text-white" : "text-ink"}`}>
+                    {catInfo.name} Tools
                   </h2>
-                  <p className="text-xs text-slate-500 mt-1">{catInfo.description}</p>
+                  <p className={`mt-1.5 max-w-xl text-[14px] leading-snug ${catInfo.name === "AI" ? "text-white/90" : "text-ink-soft"}`}>{catInfo.description}</p>
                 </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-3 self-end sm:self-center">
+                <span className={`text-right ${catInfo.name === "AI" ? "text-white" : "text-ink"}`}>
+                  <span className="block font-display text-4xl font-extrabold leading-none">{catTools.length}</span>
+                  <span className="kp-label">tools</span>
+                </span>
                 <Link
                   href={`/docs/tools/${catInfo.slug}`}
-                  className="text-xs font-semibold text-orange-600 hover:underline shrink-0"
+                  className="kp-tile h-11 w-11 bg-white transition-transform hover:-translate-y-0.5"
+                  aria-label={`${catInfo.name} category guide`}
                 >
-                  View Category Guide →
+                  <ArrowRight size={18} strokeWidth={2.5} />
                 </Link>
               </div>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {catTools.map((tool) => {
-                  const isImplemented = tool.status === "implemented";
-                  return (
-                    <Link
-                      key={tool.id}
-                      href={`/docs/tools/${tool.id}`}
-                      className="group p-3.5 rounded-lg border border-slate-200 bg-white hover:border-orange-300 hover:shadow-2xs transition-all space-y-1.5 flex flex-col justify-between"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-xs font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                            {tool.name}
-                          </h3>
-                          {isImplemented ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded shrink-0">
-                              <CheckCircle2 size={10} /> Active
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded shrink-0">
-                              <AlertCircle size={10} /> Roadmap
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-tight">
-                          {tool.description}
-                        </p>
+            {/* Tool cards */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {catTools.map((tool) => {
+                const isImplemented = tool.status === "implemented";
+                return (
+                  <Link
+                    key={tool.id}
+                    href={`/docs/tools/${tool.id}`}
+                    className="kp-card kp-card-hover group flex flex-col justify-between gap-3 p-4"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-display text-[15px] font-extrabold leading-tight text-ink">{tool.name}</h3>
+                        {isImplemented ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-mint px-1.5 text-[10px] font-bold text-ink">
+                            <CheckCircle2 size={10} /> Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-butter px-1.5 text-[10px] font-bold text-ink">
+                            <AlertCircle size={10} /> Roadmap
+                          </span>
+                        )}
                       </div>
-
-                      <div className="pt-2 border-t border-slate-100 text-[10px] font-semibold text-slate-400 group-hover:text-orange-500 flex items-center justify-between">
-                        <span>Docs & Specifications</span>
-                        <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+                      <p className="line-clamp-2 text-[13px] leading-snug text-ink-soft">{tool.description}</p>
+                    </div>
+                    <span className="flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-2 font-display text-[11px] font-bold uppercase tracking-wide text-ink">
+                      Docs & specifications
+                      <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
 
       <DocsCTA />
     </div>

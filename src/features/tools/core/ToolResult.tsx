@@ -79,7 +79,7 @@ function PreviewLink({ data, fileName }: { data: Uint8Array; fileName: string })
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 underline-offset-2 hover:underline"
+      className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet underline-offset-2 hover:underline"
     >
       <ExternalLink size={13} /> Preview {fileName} in a new tab
     </a>
@@ -142,21 +142,21 @@ export function ToolResultView({
         }}
         secondaryAction={{ label: startOverLabel, onClick: onStartOver }}
       >
-        <ul className="w-full max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-md text-left">
+        <ul className="max-h-64 w-full divide-y-2 divide-ink/10 overflow-y-auto rounded-xl border-2 border-ink bg-white text-left shadow-chunky-sm">
           {output.files.map((f) => (
             <li key={f.fileName} className="flex items-center gap-2 px-3 py-2">
-              <FileText size={14} className="shrink-0 text-slate-400" />
-              <span className="flex-1 min-w-0 truncate text-xs text-slate-700" title={f.fileName}>
+              <FileText size={14} className="shrink-0 text-ink-muted" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink" title={f.fileName}>
                 {f.fileName}
               </span>
-              <span className="text-[10px] font-mono text-slate-400">
+              <span className="font-mono text-[10px] text-ink-muted">
                 {formatFileSize(f.data.byteLength)}
               </span>
               <button
                 type="button"
                 onClick={() => downloadBlob(f.data, f.fileName, mimeFor(f.fileName, f.mimeType))}
                 aria-label={`Download ${f.fileName}`}
-                className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded"
+                className="rounded-md border-2 border-transparent p-1 text-ink hover:border-ink hover:bg-butter"
               >
                 <Download size={14} />
               </button>
@@ -172,8 +172,8 @@ export function ToolResultView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-slate-900">{output.title}</h3>
-          {output.summary && <p className="text-xs text-slate-500 mt-0.5">{output.summary}</p>}
+          <h3 className="font-display text-xl font-extrabold tracking-tight text-ink">{output.title}</h3>
+          {output.summary && <p className="mt-0.5 text-xs text-ink-soft">{output.summary}</p>}
         </div>
         <div className="flex gap-2">
           {output.download && (
@@ -186,7 +186,7 @@ export function ToolResultView({
                   mimeFor(output.download!.fileName, output.download!.mimeType)
                 )
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-md"
+              className="kp-btn-primary !px-4 !py-2 text-xs"
             >
               <Download size={13} /> {output.download.label ?? "Download"}
             </button>
@@ -194,7 +194,7 @@ export function ToolResultView({
           <button
             type="button"
             onClick={onStartOver}
-            className="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-md"
+            className="kp-btn-secondary !px-4 !py-2 text-xs"
           >
             {startOverLabel}
           </button>

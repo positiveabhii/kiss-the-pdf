@@ -67,7 +67,7 @@ export const TOOL_KEYS: Record<string, ToolId> = {
 };
 
 const btn =
-  "inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-md text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:opacity-35 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-md text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-35 disabled:cursor-not-allowed";
 
 export function Toolbar({
   tools,
@@ -108,7 +108,7 @@ export function Toolbar({
       role="toolbar"
       aria-label="Editing tools"
       onKeyDown={onKeyDown}
-      className="flex flex-wrap items-center gap-1 p-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+      className="flex flex-wrap items-center gap-1 p-1.5 bg-cream border-2 border-ink rounded-lg"
     >
       {tools.map((t, i) => {
         const m = TOOL_META[t];
@@ -117,7 +117,7 @@ export function Toolbar({
         const sep = i > 0 && TOOL_META[tools[i - 1]].group !== m.group;
         return (
           <span key={t} className="contents">
-            {sep && <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-slate-200" />}
+            {sep && <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-paper" />}
             <button
               type="button"
               aria-pressed={active}
@@ -126,8 +126,8 @@ export function Toolbar({
               onClick={() => onTool(t)}
               className={`${btn} ${
                 active
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/70"
+                  ? "bg-ink text-white shadow-chunky-sm"
+                  : "text-ink-soft hover:text-ink hover:bg-paper"
               }`}
             >
               <Icon size={15} aria-hidden="true" />
@@ -137,10 +137,10 @@ export function Toolbar({
         );
       })}
       <span className="flex-1" />
-      <button type="button" aria-label="Undo" title="Undo (Ctrl/⌘+Z)" disabled={!canUndo} onClick={onUndo} className={`${btn} text-slate-600 hover:bg-slate-200/70`}>
+      <button type="button" aria-label="Undo" title="Undo (Ctrl/⌘+Z)" disabled={!canUndo} onClick={onUndo} className={`${btn} text-ink-soft hover:bg-paper`}>
         <Undo2 size={15} aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)" disabled={!canRedo} onClick={onRedo} className={`${btn} text-slate-600 hover:bg-slate-200/70`}>
+      <button type="button" aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)" disabled={!canRedo} onClick={onRedo} className={`${btn} text-ink-soft hover:bg-paper`}>
         <Redo2 size={15} aria-hidden="true" />
       </button>
     </div>

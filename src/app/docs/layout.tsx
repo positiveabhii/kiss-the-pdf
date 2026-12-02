@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     default: `Documentation — ${siteConfig.name}`,
   },
   description:
-    "Documentation for KissThePDF: how the browser-based PDF engine works, a reference for every tool, the architecture, and how to contribute.",
+    "Documentation for KissThePDF: how the browser-based PDF engine works, a reference for every tool, the architecture, and the privacy model.",
   openGraph: {
     ...baseOpenGraph,
     title: `Documentation — ${siteConfig.name}`,

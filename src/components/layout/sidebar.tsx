@@ -2,12 +2,12 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { PanelLeftClose, PanelLeftOpen, ShieldCheck, Search, X, BookOpen, GraduationCap, Newspaper } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Search, X, BookOpen, GraduationCap, Newspaper, Mail } from "lucide-react";
 import { tools } from "@/config/tools";
 import { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { SidebarGroup } from "./sidebar-group";
+import { BrandMark } from "./brand-mark";
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -45,69 +45,58 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "hidden md:flex flex-col border-r border-slate-200/80 bg-white transition-all duration-200 ease-out z-20 shrink-0 select-none",
-        isCollapsed ? "w-[64px]" : "w-64"
+        "z-20 hidden shrink-0 select-none flex-col border-r-2 border-ink bg-cream transition-all duration-200 ease-out md:flex",
+        isCollapsed ? "w-[68px]" : "w-64"
       )}
     >
-      {/* Sidebar Header / Brand */}
-      <div className="flex h-[52px] items-center border-b border-slate-200/80 px-3.5 justify-between bg-white shrink-0">
-        <Link href="/" className={cn("flex items-center gap-2.5 min-w-0 transition-opacity", isCollapsed && "hidden")}>
-          <div className="p-1 rounded bg-slate-900 shrink-0">
-            <Image src="/PDF.png" alt="KissThePDF Logo" width={18} height={18} className="rounded-2xs invert brightness-200" />
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-xs tracking-tight text-slate-900 truncate">
-              KissThePDF
-            </span>
-            <span className="text-[10px] font-mono text-slate-400 leading-none">
-              100 Tools Suite
-            </span>
-          </div>
-        </Link>
-
+      {/* Brand */}
+      <div className="flex h-[58px] shrink-0 items-center justify-between border-b-2 border-ink px-3.5">
+        {!isCollapsed && <BrandMark subtitle={`${tools.length} free tools`} />}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className={cn(
-            "p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors",
+            "rounded-lg border-2 border-transparent p-1.5 text-ink-soft transition-colors hover:border-ink hover:bg-white hover:text-ink",
             isCollapsed && "mx-auto"
           )}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          {isCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          {isCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
         </button>
       </div>
 
-      {/* Sidebar Tool Search Filter */}
+      {/* Tool filter */}
       {!isCollapsed && (
-        <div className="p-2 border-b border-slate-100 bg-slate-50/50">
+        <div className="border-b-2 border-ink/10 p-3">
           <div className="relative flex items-center">
-            <Search size={13} className="absolute left-2.5 text-slate-400 pointer-events-none" />
+            <Search size={14} className="pointer-events-none absolute left-3 text-ink-muted" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter 100 tools..."
-              className="w-full h-7 pl-7 pr-7 text-[12px] bg-white border border-slate-200/80 rounded outline-none focus:border-slate-900 placeholder:text-slate-400 font-sans"
+              placeholder={`Filter ${tools.length} tools…`}
+              aria-label="Filter tools"
+              className="h-9 w-full rounded-lg border-2 border-ink bg-white pl-8 pr-8 text-[13px] text-ink shadow-chunky-sm outline-none placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 text-slate-400 hover:text-slate-600 p-0.5 rounded"
+                className="absolute right-2 rounded p-0.5 text-ink-muted hover:text-ink"
+                aria-label="Clear filter"
               >
-                <X size={12} />
+                <X size={13} />
               </button>
             )}
           </div>
           {searchQuery && (
-            <div className="mt-1 px-1 flex items-center justify-between text-[10px] text-slate-400 font-mono">
-              <span>Showing {totalFilteredCount} of 100 tools</span>
-            </div>
+            <p className="mt-1.5 px-1 font-mono text-[10px] text-ink-muted">
+              Showing {totalFilteredCount} of {tools.length} tools
+            </p>
           )}
         </div>
       )}
 
-      {/* Sidebar Navigation */}
-      <div className="flex-1 overflow-y-auto py-2 space-y-0.5 scrollbar-thin">
+      {/* Navigation */}
+      <div className="flex-1 space-y-0.5 overflow-y-auto py-2.5 scrollbar-thin">
         {Object.keys(filteredToolsByCategory).length > 0 ? (
           Object.entries(filteredToolsByCategory).map(([category, toolsList]) => (
             <SidebarGroup
@@ -119,66 +108,44 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
             />
           ))
         ) : (
-          <div className="p-4 text-center text-xs text-slate-400">
-            No tools match &quot;{searchQuery}&quot;
-          </div>
+          <div className="p-4 text-center text-xs text-ink-muted">No tools match &quot;{searchQuery}&quot;</div>
         )}
       </div>
 
-      {/* Sidebar Footer */}
+      {/* Footer */}
       {!isCollapsed ? (
-        <div className="p-3 border-t border-slate-100 bg-slate-50/50 text-[11px] text-slate-500 space-y-2">
+        <div className="space-y-1.5 border-t-2 border-ink p-3 text-[12px]">
           <Link
             href="/docs"
-            className="flex items-center justify-between p-2 rounded-md bg-orange-50 hover:bg-orange-100/80 border border-orange-200/80 text-orange-700 font-semibold transition-colors group"
+            className="flex items-center justify-between rounded-lg border-2 border-ink bg-butter px-2.5 py-2 font-display font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
           >
-            <span className="flex items-center gap-1.5">
-              <BookOpen size={13} className="text-orange-600" />
-              <span>Documentation</span>
+            <span className="flex items-center gap-2">
+              <BookOpen size={14} aria-hidden="true" />
+              Documentation
             </span>
-            <span className="text-[10px] bg-orange-200/60 px-1.5 py-0.2 rounded font-mono text-orange-800">
-              /docs
-            </span>
+            <span className="kp-kbd">/docs</span>
           </Link>
-
-          <Link
-            href="/guides"
-            className="flex items-center gap-1.5 p-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold transition-colors"
-          >
-            <GraduationCap size={13} className="text-slate-500" />
-            <span>How-To Guides</span>
-          </Link>
-
-          <Link
-            href="/blog"
-            className="flex items-center gap-1.5 p-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold transition-colors"
-          >
-            <Newspaper size={13} className="text-slate-500" />
-            <span>Blog</span>
-          </Link>
-
-          <div className="flex items-center justify-between text-[10px] font-medium text-slate-400 pt-1 border-t border-slate-200/50">
-            <Link href="/open-source" className="hover:text-slate-900 transition-colors">
-              Open Source
+          <div className="grid grid-cols-2 gap-1.5">
+            <Link href="/guides" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-semibold text-ink-soft hover:bg-white hover:text-ink">
+              <GraduationCap size={14} aria-hidden="true" />
+              Guides
             </Link>
-            <a
-              href="https://github.com/positiveabhii/kiss-the-pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-slate-900 transition-colors"
-            >
-              GitHub
-            </a>
+            <Link href="/blog" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-semibold text-ink-soft hover:bg-white hover:text-ink">
+              <Newspaper size={14} aria-hidden="true" />
+              Blog
+            </Link>
+          </div>
+          <div className="flex items-center justify-between border-t border-ink/10 px-1 pt-2 text-[11px] font-medium text-ink-muted">
+            <span>Runs in your browser</span>
+            <Link href="/contact" className="flex items-center gap-1 hover:text-ink">
+              <Mail size={12} aria-hidden="true" /> Contact
+            </Link>
           </div>
         </div>
       ) : (
-        <div className="p-2 border-t border-slate-100 flex justify-center">
-          <Link
-            href="/docs"
-            className="p-2 text-orange-600 hover:bg-orange-50 rounded-md transition-colors"
-            title="Documentation (/docs)"
-          >
-            <BookOpen size={18} />
+        <div className="flex justify-center border-t-2 border-ink p-2">
+          <Link href="/docs" className="kp-tile h-9 w-9 bg-butter" title="Documentation (/docs)" aria-label="Documentation">
+            <BookOpen size={16} />
           </Link>
         </div>
       )}

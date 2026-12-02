@@ -6,9 +6,9 @@ Currently, the project is in early development. Only the latest `main` branch is
 
 ## Reporting a Vulnerability
 
-Security is a high priority, especially for a tool handling user documents. If you discover a security vulnerability within this project, please DO NOT report it by creating a public GitHub issue.
+Security is a high priority, especially for a tool handling user documents. If you discover a security vulnerability within this project, please DO NOT disclose it publicly.
 
-Instead, please email the maintainers directly.
+Instead, please email abhijain3002@gmail.com.
 
 ## Our Security Philosophy
 

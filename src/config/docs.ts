@@ -21,7 +21,7 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
       {
         title: "Overview",
         href: "/docs",
-        description: "Introduction to the KissThePDF open-source documentation system.",
+        description: "Introduction to the KissThePDF documentation.",
       },
       {
         title: "Getting Started",
@@ -123,16 +123,6 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
         description: "Technical architecture reference detailing framework stack, registry, and engines.",
       },
       {
-        title: "Development Setup",
-        href: "/docs/development",
-        description: "Step-by-step developer guide for local environment setup, build scripts, and linting.",
-      },
-      {
-        title: "Contributing Guide",
-        href: "/docs/contributing",
-        description: "Complete guide for submitting pull requests, writing code, and adding tools.",
-      },
-      {
         title: "Security Policy",
         href: "/docs/security",
         description: "Guidelines for reporting vulnerabilities and untrusted input sandboxing.",
@@ -143,9 +133,9 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
     groupName: "PROJECT",
     items: [
       {
-        title: "GitHub Repository",
-        href: siteConfig.githubUrl,
-        description: "View source code, star the repository, or open issues on GitHub.",
+        title: "Contact",
+        href: "/contact",
+        description: "Email and social links for bug reports, feature requests, and feedback.",
       },
       {
         title: "Changelog",

@@ -28,7 +28,7 @@ export type BlogSection = {
   blocks: BlogBlock[];
 };
 
-export const BLOG_CATEGORIES = ["Open Source", "Comparisons", "How-To", "Explainers"] as const;
+export const BLOG_CATEGORIES = ["Tools & Privacy", "Comparisons", "How-To", "Explainers"] as const;
 export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
 
 export type BlogPost = {

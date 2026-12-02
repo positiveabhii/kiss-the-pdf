@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileUp } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 
 /**
  * Drag-and-drop / click-to-browse file picker for any file type and count.
@@ -60,37 +60,41 @@ export function FileDropZone({
         setDragging(false);
         if (!disabled) handle(e.dataTransfer.files);
       }}
-      className={`relative w-full border border-dashed rounded-lg transition-all ${
-        dragging ? "border-slate-500 bg-slate-100" : "border-slate-300 bg-slate-50/50 hover:bg-slate-50/90 hover:border-slate-400"
-      } ${disabled ? "opacity-50 pointer-events-none" : ""}`}
+      className={`relative w-full overflow-hidden rounded-2xl border-2 border-ink transition-[transform,box-shadow,background-color] ${
+        dragging ? "-translate-x-0.5 -translate-y-0.5 bg-butter shadow-chunky-lg" : "bg-butter-soft shadow-chunky hover:bg-butter/60"
+      } ${disabled ? "pointer-events-none opacity-50" : ""}`}
     >
+      <div className="kp-stripes pointer-events-none absolute inset-0" aria-hidden="true" />
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className={`group flex w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-lg ${
-          compact ? "items-center justify-center gap-2 py-3 px-4" : "flex-col items-center justify-center py-10 px-6"
+        className={`group relative flex w-full cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac ${
+          compact ? "items-center justify-center gap-2.5 px-4 py-3.5" : "flex-col items-center justify-center px-6 py-9"
         }`}
       >
         {compact ? (
           <>
-            <FileUp className="w-4 h-4 text-slate-500" aria-hidden="true" />
-            <span className="text-xs font-semibold text-slate-700">{title}</span>
+            <span className="kp-tile h-7 w-7 bg-white">
+              <FileUp className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="font-display text-[13px] font-bold text-ink">{title}</span>
           </>
         ) : (
           <>
-            <div className="p-3 bg-white border border-slate-200 rounded-md shadow-2xs text-slate-500 group-hover:text-slate-900 group-hover:border-slate-300 transition-colors mb-3">
-              <FileUp className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <p className="text-sm font-semibold text-slate-800">{title}</p>
-            <p className="text-xs text-slate-500 mt-1">
+            <span className="kp-tile mb-4 h-14 w-14 -rotate-3 rounded-xl bg-white shadow-chunky transition-transform group-hover:rotate-0">
+              <Plus className="h-7 w-7" strokeWidth={2.75} aria-hidden="true" />
+            </span>
+            <p className="font-display text-xl font-extrabold tracking-tight text-ink">{title}</p>
+            <p className="mt-1 text-sm text-ink-soft">
               {subtitle ?? `Drag and drop ${multiple ? "files" : "a file"} here, or click to browse`}
             </p>
-            <span className="mt-4 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 font-medium text-xs rounded-md group-hover:bg-slate-100/80 shadow-2xs">
+            <span className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-ink px-5 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform group-hover:-translate-x-px group-hover:-translate-y-px">
               {multiple ? "Choose files" : "Choose file"}
             </span>
-            {formatsLabel && (
-              <span className="text-[11px] text-slate-400 mt-3 font-mono">{formatsLabel}</span>
-            )}
+            <span className="mt-3.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
+              <span className="h-2 w-2 rounded-full border border-ink bg-mint" aria-hidden="true" />
+              {formatsLabel ?? "Nothing leaves this device"}
+            </span>
           </>
         )}
       </button>

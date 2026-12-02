@@ -49,7 +49,7 @@ export function PageSelectGrid({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">
           {label}
         </label>
         <div className="flex flex-wrap items-center gap-2">
@@ -67,8 +67,8 @@ export function PageSelectGrid({
             placeholder={`e.g. 1-3, 5, 8- (1–${pageCount})`}
             aria-invalid={!!error}
             aria-describedby={`${inputId}-hint`}
-            className={`flex-1 min-w-[180px] px-3 py-2 text-sm font-mono text-slate-900 bg-white border rounded-md shadow-2xs placeholder:text-slate-400 placeholder:font-sans focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
-              error ? "border-red-300" : "border-slate-200"
+            className={`flex-1 min-w-[180px] px-3 py-2 text-sm font-mono text-ink bg-white border rounded-md shadow-chunky-sm placeholder:text-ink-muted placeholder:font-sans focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
+              error ? "border-red-300" : "border-ink/20"
             }`}
           />
           <SecondaryButton onClick={all}>Select all</SecondaryButton>
@@ -77,7 +77,7 @@ export function PageSelectGrid({
             Clear
           </SecondaryButton>
         </div>
-        <p id={`${inputId}-hint`} className={`text-[11px] ${error ? "text-red-600" : "text-slate-500"}`} aria-live="polite">
+        <p id={`${inputId}-hint`} className={`text-[11px] ${error ? "text-red-600" : "text-ink-muted"}`} aria-live="polite">
           {error ?? `${selected.size} of ${pageCount} page${pageCount === 1 ? "" : "s"} selected. Click thumbnails or type a range.`}
         </p>
       </div>

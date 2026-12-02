@@ -19,21 +19,26 @@ export function DocsCodeBlock({ code, language = "bash", filename }: DocsCodeBlo
   };
 
   return (
-    <div className="my-5 rounded-lg border border-slate-800 bg-slate-900 text-slate-100 overflow-hidden shadow-md font-mono text-xs">
-      {/* Code Header Bar */}
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-4 py-2 text-slate-400">
-        <span className="font-semibold text-slate-300">
+    <div className="my-5 overflow-hidden rounded-xl border-2 border-ink bg-ink font-mono text-xs text-white shadow-chunky">
+      <div className="flex items-center justify-between border-b-2 border-ink bg-violet-night px-4 py-2">
+        <span className="flex items-center gap-2 font-sans text-[12px] font-semibold text-white/85">
+          <span className="flex gap-1" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-coral" />
+            <span className="h-2 w-2 rounded-full bg-butter" />
+            <span className="h-2 w-2 rounded-full bg-mint" />
+          </span>
           {filename || language.toUpperCase()}
         </span>
         <button
+          type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1 text-[11px] font-sans font-medium text-slate-400 hover:text-slate-200 transition-colors p-1 rounded hover:bg-slate-800"
+          className="flex items-center gap-1 rounded-md border border-white/20 px-2 py-0.5 font-sans text-[11px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Copy code snippet"
         >
           {copied ? (
             <>
-              <Check size={13} className="text-emerald-400" />
-              <span className="text-emerald-400">Copied!</span>
+              <Check size={13} className="text-mint" />
+              <span className="text-mint">Copied!</span>
             </>
           ) : (
             <>
@@ -43,9 +48,7 @@ export function DocsCodeBlock({ code, language = "bash", filename }: DocsCodeBlo
           )}
         </button>
       </div>
-
-      {/* Code Content */}
-      <div className="p-4 overflow-x-auto leading-relaxed whitespace-pre font-mono text-[12px] text-slate-200">
+      <div className="overflow-x-auto whitespace-pre p-4 font-mono text-[12.5px] leading-relaxed text-white/90">
         <code>{code.trim()}</code>
       </div>
     </div>

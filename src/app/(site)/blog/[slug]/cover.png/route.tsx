@@ -8,13 +8,18 @@ export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
 }
 
+const INK = "#15112E";
+const CREAM = "#FFFBF2";
+const VIOLET = "#5B3DF5";
+const BUTTER = "#FFD45C";
+
 /** 1200×630 cover for a blog post: used as the hero image and the OG/Twitter card. */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
   const style = CATEGORY_STYLE[post.category];
-  const titleSize = post.title.length > 70 ? 54 : post.title.length > 48 ? 62 : 72;
+  const titleSize = post.title.length > 70 ? 52 : post.title.length > 48 ? 60 : 70;
 
   return new ImageResponse(
     (
@@ -23,115 +28,162 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           width: "100%",
           height: "100%",
           display: "flex",
-          background: `linear-gradient(135deg, ${style.from} 0%, ${style.to} 100%)`,
-          color: "white",
+          background: CREAM,
+          color: INK,
           fontFamily: "sans-serif",
-          padding: "64px 72px",
+          padding: 40,
           position: "relative",
         }}
       >
-        {/* Faint ruled lines, like a page */}
+        {/* Dot grid */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             display: "flex",
-            backgroundImage: "linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
-            backgroundSize: "100% 42px",
+            backgroundImage: "radial-gradient(rgba(21,17,46,0.14) 2px, transparent 2px)",
+            backgroundSize: "28px 28px",
           }}
         />
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 760, position: "relative" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                display: "flex",
-                padding: "8px 16px",
-                borderRadius: 999,
-                border: `1px solid ${style.ink}55`,
-                color: style.ink,
-                fontSize: 22,
-                letterSpacing: 2,
-                textTransform: "uppercase",
-              }}
-            >
-              {post.category}
+
+        {/* Main panel in the category colour */}
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            height: "100%",
+            position: "relative",
+            background: style.hex,
+            border: `5px solid ${INK}`,
+            borderRadius: 32,
+            boxShadow: `12px 12px 0 0 ${INK}`,
+            padding: "48px 56px",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 700 }}>
+            <div style={{ display: "flex" }}>
+              <div
+                style={{
+                  display: "flex",
+                  padding: "8px 18px",
+                  borderRadius: 999,
+                  border: `3px solid ${INK}`,
+                  background: "#FFFFFF",
+                  boxShadow: `4px 4px 0 0 ${INK}`,
+                  fontSize: 22,
+                  fontWeight: 800,
+                  letterSpacing: 2,
+                  textTransform: "uppercase",
+                }}
+              >
+                {post.category}
+              </div>
             </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <div style={{ display: "flex", fontSize: titleSize, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1.5 }}>
-              {post.title}
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
+                {post.title}
+              </div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 600, lineHeight: 1.3, color: "#3B3660" }}>{post.coverLine}</div>
             </div>
-            <div style={{ display: "flex", fontSize: 28, color: style.ink, lineHeight: 1.3 }}>{post.coverLine}</div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 700 }}>
-            <div
-              style={{
-                display: "flex",
-                width: 44,
-                height: 44,
-                borderRadius: 10,
-                background: "#ef553b",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 20,
-              }}
-            >
-              KP
-            </div>
-            {siteConfig.name}
-            <div style={{ display: "flex", fontSize: 20, fontWeight: 400, color: style.ink, marginLeft: 8 }}>
-              Free · Open source · No upload
+            <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 800 }}>
+              <div
+                style={{
+                  display: "flex",
+                  width: 46,
+                  height: 46,
+                  borderRadius: 12,
+                  background: BUTTER,
+                  border: `3px solid ${INK}`,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 18,
+                }}
+              >
+                KP
+              </div>
+              {siteConfig.name}
+              <div style={{ display: "flex", fontSize: 20, fontWeight: 600, color: "#3B3660", marginLeft: 6 }}>
+                Free · No upload · No sign-up
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Stylised document sheet */}
-        <div style={{ display: "flex", position: "absolute", right: 72, top: 110 }}>
+        {/* Chunky document illustration */}
+        <div style={{ display: "flex", position: "absolute", right: 96, top: 130 }}>
           <div
             style={{
               display: "flex",
-              width: 250,
-              height: 330,
-              background: "rgba(255,255,255,0.10)",
-              borderRadius: 14,
-              transform: "rotate(-7deg)",
+              width: 240,
+              height: 310,
+              background: style.softHex,
+              border: `4px solid ${INK}`,
+              borderRadius: 18,
+              transform: "rotate(-8deg)",
               position: "absolute",
-              left: -26,
-              top: 18,
+              left: -34,
+              top: 14,
             }}
           />
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              width: 250,
-              height: 330,
-              background: "#fffaf7",
-              borderRadius: 14,
+              width: 240,
+              height: 310,
+              background: "#FFFFFF",
+              border: `4px solid ${INK}`,
+              borderRadius: 18,
+              boxShadow: `10px 10px 0 0 ${INK}`,
               padding: 26,
-              gap: 12,
-              boxShadow: "0 30px 60px rgba(0,0,0,0.35)",
+              gap: 13,
             }}
           >
-            <div style={{ display: "flex", fontSize: 40, fontWeight: 700, color: style.from }}>{style.glyph}</div>
-            {[92, 100, 78, 100, 64, 88, 52].map((w, i) => (
-              <div key={i} style={{ display: "flex", height: 10, width: `${w}%`, borderRadius: 5, background: i === 2 ? "#ef553b" : "#e6dbd4" }} />
+            <div style={{ display: "flex", fontSize: 38, fontWeight: 800, color: VIOLET }}>{style.glyph}</div>
+            {[92, 100, 74, 100, 62, 86].map((w, i) => (
+              <div
+                key={i}
+                style={{ display: "flex", height: 11, width: `${w}%`, borderRadius: 6, background: i === 2 ? BUTTER : "#E6E1D3" }}
+              />
             ))}
             <div
               style={{
                 display: "flex",
                 marginTop: "auto",
                 alignSelf: "flex-end",
-                padding: "6px 12px",
-                borderRadius: 8,
-                background: "#211d1b",
-                color: "white",
-                fontSize: 16,
-                fontWeight: 700,
+                padding: "6px 14px",
+                borderRadius: 10,
+                background: INK,
+                color: "#FFFFFF",
+                fontSize: 18,
+                fontWeight: 800,
               }}
             >
               PDF
             </div>
+          </div>
+          {/* Sticker */}
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              right: -30,
+              top: -34,
+              width: 92,
+              height: 92,
+              borderRadius: 999,
+              background: BUTTER,
+              border: `4px solid ${INK}`,
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              fontSize: 16,
+              fontWeight: 800,
+              lineHeight: 1.05,
+              transform: "rotate(10deg)",
+            }}
+          >
+            0 B UPLOADED
           </div>
         </div>
       </div>

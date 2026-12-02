@@ -71,18 +71,18 @@ export function PageNav({
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label ?? "Preview"}</span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{label ?? "Preview"}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
           aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          className="p-1 rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream disabled:opacity-40"
         >
           <ChevronLeft size={14} />
         </button>
-        <span className="text-xs font-mono text-slate-600 px-1 tabular-nums">
+        <span className="text-xs font-mono text-ink-soft px-1 tabular-nums">
           {page} / {pageCount}
         </span>
         <button
@@ -90,7 +90,7 @@ export function PageNav({
           aria-label="Next page"
           disabled={page >= pageCount}
           onClick={() => onChange(page + 1)}
-          className="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          className="p-1 rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream disabled:opacity-40"
         >
           <ChevronRight size={14} />
         </button>

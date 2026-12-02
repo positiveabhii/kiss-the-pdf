@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Terminal, Layers, Cpu, Code, Database, FileCode } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCodeBlock } from "@/components/docs/docs-code-block";
 import { DocsCTA } from "@/components/docs/docs-cta";
@@ -22,52 +21,52 @@ export default function ArchitecturePage() {
     <div className="flex gap-10">
       <div className="flex-1 min-w-0 space-y-8">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
             Technical Architecture
           </h1>
-          <p className="mt-2 text-base text-slate-600 leading-relaxed">
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
             Developer documentation covering the codebase design, framework choices, state management, tool registry, and PDF processing engines.
           </p>
         </div>
 
         {/* Section 1: Tech Stack */}
-        <section id="tech-stack" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Technology Stack</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="tech-stack" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Technology Stack</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             KissThePDF is built using modern web architecture designed for maximum execution performance and small bundle sizes:
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
-            <div className="p-3.5 rounded-lg border border-slate-200 bg-white">
-              <span className="font-bold text-slate-900 block text-sm font-sans">Next.js 16</span>
-              <span className="text-slate-500 text-[11px]">App Router & Turbopack</span>
+            <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-chunky-sm">
+              <span className="font-bold text-ink block text-sm font-sans">Next.js 16</span>
+              <span className="text-ink-muted text-[11px]">App Router & Turbopack</span>
             </div>
-            <div className="p-3.5 rounded-lg border border-slate-200 bg-white">
-              <span className="font-bold text-slate-900 block text-sm font-sans">React 19</span>
-              <span className="text-slate-500 text-[11px]">Server & Client Components</span>
+            <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-chunky-sm">
+              <span className="font-bold text-ink block text-sm font-sans">React 19</span>
+              <span className="text-ink-muted text-[11px]">Server & Client Components</span>
             </div>
-            <div className="p-3.5 rounded-lg border border-slate-200 bg-white">
-              <span className="font-bold text-slate-900 block text-sm font-sans">TypeScript 5</span>
-              <span className="text-slate-500 text-[11px]">Strict Type Safety</span>
+            <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-chunky-sm">
+              <span className="font-bold text-ink block text-sm font-sans">TypeScript 5</span>
+              <span className="text-ink-muted text-[11px]">Strict Type Safety</span>
             </div>
-            <div className="p-3.5 rounded-lg border border-slate-200 bg-white">
-              <span className="font-bold text-slate-900 block text-sm font-sans">Tailwind CSS v4</span>
-              <span className="text-slate-500 text-[11px]">PostCSS Engine</span>
+            <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-chunky-sm">
+              <span className="font-bold text-ink block text-sm font-sans">Tailwind CSS v4</span>
+              <span className="text-ink-muted text-[11px]">PostCSS Engine</span>
             </div>
-            <div className="p-3.5 rounded-lg border border-slate-200 bg-white">
-              <span className="font-bold text-slate-900 block text-sm font-sans">pdf-lib 1.17</span>
-              <span className="text-slate-500 text-[11px]">PDF Binary Manipulation</span>
+            <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-chunky-sm">
+              <span className="font-bold text-ink block text-sm font-sans">pdf-lib 1.17</span>
+              <span className="text-ink-muted text-[11px]">PDF Binary Manipulation</span>
             </div>
-            <div className="p-3.5 rounded-lg border border-slate-200 bg-white">
-              <span className="font-bold text-slate-900 block text-sm font-sans">pdfjs-dist 6.3</span>
-              <span className="text-slate-500 text-[11px]">Mozilla Canvas Renderer</span>
+            <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-chunky-sm">
+              <span className="font-bold text-ink block text-sm font-sans">pdfjs-dist 6.3</span>
+              <span className="text-ink-muted text-[11px]">Mozilla Canvas Renderer</span>
             </div>
           </div>
         </section>
 
         {/* Section 2: Codebase Structure */}
-        <section id="directory-structure" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Codebase Structure</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="directory-structure" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Codebase Structure</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             The project adheres to standard Next.js App Router conventions:
           </p>
           <DocsCodeBlock
@@ -78,7 +77,7 @@ export default function ArchitecturePage() {
 │   ├── (app)/            # Application shell group
 │   │   ├── [tool]/       # Dynamic tool routing handler
 │   │   ├── tools/        # Tool directory pages
-│   │   └── open-source/  # Open-source landing page
+│   │   └── contact/      # Contact page
 │   ├── (landing)/        # Marketing homepage
 │   ├── docs/             # Documentation System (This Portal)
 │   ├── sitemap.ts        # Dynamic XML Sitemap Generator
@@ -90,7 +89,7 @@ export default function ArchitecturePage() {
 │   ├── pdf/              # Shared PDF canvas renderers & dropzone components
 │   └── tools/            # Individual tool interface controls
 ├── config/               # Centralized Application Configuration
-│   ├── site.ts           # Site metadata, GitHub URLs, SEO defaults
+│   ├── site.ts           # Site metadata, contact links, SEO defaults
 │   ├── tools.ts          # Central Tool Registry (100 Tool Definitions)
 │   └── docs.ts           # Documentation navigation & category maps
 ├── lib/                  # Helper Utilities & Core Engines
@@ -101,9 +100,9 @@ export default function ArchitecturePage() {
         </section>
 
         {/* Section 3: Tool Registry */}
-        <section id="tool-registry" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Centralized Tool Registry</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="tool-registry" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Centralized Tool Registry</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             To manage 100+ PDF tools cleanly without repeating UI boilerplate, tool definitions are stored centrally in <code>src/config/tools.ts</code>. The application sidebar, homepage grid, sitemap, documentation system, and LLM indices consume this single registry.
           </p>
           <DocsCodeBlock
@@ -125,20 +124,20 @@ export default function ArchitecturePage() {
         </section>
 
         {/* Section 4: PDF Engines */}
-        <section id="pdf-engines" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">PDF Engines & WASM Integration</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="pdf-engines" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">PDF Engines & WASM Integration</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             PDF manipulation is divided into two primary processing layers:
           </p>
-          <ul className="list-disc list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
+          <ul className="list-disc list-inside space-y-1.5 text-[15px] text-ink-soft leading-relaxed">
             <li><strong>Structural Modification Layer (pdf-lib)</strong>: Handles binary modification of PDF object trees, page copying, rotation attributes, page removal, field flattening, and password encryption.</li>
             <li><strong>Rendering & Preview Layer (PDF.js)</strong>: Uses Web Workers to compile PDF streams into PNG/JPEG image blobs or HTML5 Canvas layers for page previews.</li>
           </ul>
         </section>
 
         {/* Section 5: System Diagram */}
-        <section id="system-diagram" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Architecture Data Flow Diagram</h2>
+        <section id="system-diagram" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Architecture Data Flow Diagram</h2>
           <DocsCodeBlock
             language="text"
             filename="Data Flow Architecture"

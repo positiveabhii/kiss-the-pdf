@@ -30,7 +30,7 @@ export async function GET() {
 
   const content = `# KissThePDF — Full Capabilities, Documentation & Tool Catalogue Index
 
-This document provides a comprehensive, machine-readable specification of the KissThePDF open-source toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of 100 browser-local PDF processing utilities.
+This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of 100 browser-local PDF processing utilities.
 
 ---
 
@@ -39,8 +39,8 @@ This document provides a comprehensive, machine-readable specification of the Ki
 - **Project Name**: ${siteConfig.name} (${siteConfig.shortName})
 - **Website URL**: ${siteConfig.url}
 - **Documentation Portal**: ${siteConfig.url}/docs
-- **GitHub Repository**: ${siteConfig.githubUrl}
-- **License**: ${siteConfig.license} License (${siteConfig.licenseUrl})
+- **Price**: Free to use, no account required
+- **Contact**: ${siteConfig.contact.email}
 - **Rendering & Framework**: Next.js (App Router), React, TypeScript, Tailwind CSS v4
 - **Execution Model**: 100% Client-Side Web Browsing Environment. Zero backend server storage.
 - **Core Libraries**: WebAssembly, pdf-lib, PDF.js (pdfjs-dist), Canvas API, Web Workers.
@@ -55,8 +55,6 @@ This document provides a comprehensive, machine-readable specification of the Ki
 - **How It Works (Local Engine & WASM)**: ${siteConfig.url}/docs/how-it-works
 - **Privacy Model & Guarantee**: ${siteConfig.url}/docs/privacy
 - **Technical Architecture Reference**: ${siteConfig.url}/docs/architecture
-- **Development Setup Guide**: ${siteConfig.url}/docs/development
-- **Contributing Guide**: ${siteConfig.url}/docs/contributing
 - **Security Policy & Vulnerability Reporting**: ${siteConfig.url}/docs/security
 - **Frequently Asked Questions (FAQ)**: ${siteConfig.url}/docs/faq
 - **Changelog & Release Notes**: ${siteConfig.url}/docs/changelog
@@ -89,9 +87,11 @@ ${toolEntries}
 - **Homepage**: ${siteConfig.url}/
 - **Documentation Hub**: ${siteConfig.url}/docs
 - **Tool Directory**: ${siteConfig.url}/tools
-- **Open Source Page**: ${siteConfig.url}/open-source
-- **GitHub Repository**: ${siteConfig.githubUrl}
-- **Report Bug / Request Feature**: ${siteConfig.issuesUrl}
+- **Contact Page**: ${siteConfig.url}/contact
+- **Report Bug / Request Feature**: ${siteConfig.contact.email}
+- **LinkedIn**: ${siteConfig.contact.linkedin}
+- **Instagram**: ${siteConfig.contact.instagram}
+- **GitHub**: ${siteConfig.contact.github}
 - **Sitemap**: ${siteConfig.url}/sitemap.xml
 - **Robots Directives**: ${siteConfig.url}/robots.txt
 - **LLM Summary (llms.txt)**: ${siteConfig.url}/llms.txt

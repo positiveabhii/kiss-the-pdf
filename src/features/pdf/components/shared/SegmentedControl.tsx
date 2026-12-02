@@ -26,12 +26,12 @@ export function SegmentedControl<T extends string | number>({
   return (
     <div>
       {label && (
-        <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+        <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
           {label}
         </span>
       )}
       <div
-        className="inline-flex flex-wrap gap-0.5 p-0.5 bg-slate-100 border border-slate-200/80 rounded-md"
+        className="inline-flex flex-wrap gap-1 rounded-xl border-2 border-ink bg-white p-1 shadow-chunky-sm"
         role="group"
         aria-label={label}
       >
@@ -43,10 +43,10 @@ export function SegmentedControl<T extends string | number>({
               type="button"
               onClick={() => onChange(option.value)}
               aria-pressed={selected}
-              className={`inline-flex items-center gap-1.5 ${padding} font-medium rounded transition-all ${
+              className={`inline-flex items-center gap-1.5 ${padding} rounded-lg font-semibold transition-colors ${
                 selected
-                  ? "bg-white text-slate-900 font-semibold shadow-2xs border border-slate-200/60"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
+                  ? "bg-ink text-white"
+                  : "text-ink-soft hover:bg-butter-soft hover:text-ink"
               }`}
             >
               {option.icon}

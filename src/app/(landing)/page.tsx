@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} — Free Open-Source PDF Toolkit`,
+        alt: `${siteConfig.name} — Free, Privacy-First PDF Toolkit`,
       },
     ],
     type: "website",
@@ -46,8 +46,9 @@ export default function Home() {
     "url": siteConfig.url,
     "logo": `${siteConfig.url}${siteConfig.logo}`,
     "sameAs": [
-      siteConfig.githubUrl,
-      siteConfig.author.url
+      siteConfig.contact.linkedin,
+      siteConfig.contact.instagram,
+      siteConfig.contact.github
     ]
   };
 
@@ -77,7 +78,7 @@ export default function Home() {
       <LandingPage
         toolCount={tools.filter((t) => t.status === "implemented").length}
         learnSection={<FromTheBlog />}
-        featuredPosts={(["Comparisons", "Open Source", "How-To"] as const)
+        featuredPosts={(["Comparisons", "Tools & Privacy", "How-To"] as const)
           .map((c) => posts.find((p) => p.category === c))
           .filter((p) => p !== undefined)
           .map(({ slug, title, category }) => ({ slug, title, category }))}

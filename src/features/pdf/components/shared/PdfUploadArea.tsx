@@ -1,6 +1,6 @@
 "use client";
 
-import { Upload, FileUp } from "lucide-react";
+import { Plus } from "lucide-react";
 
 interface PdfUploadAreaProps {
   onFileSelect: (file: File) => void;
@@ -40,39 +40,25 @@ export function PdfUploadArea({
     <div
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      className={`relative flex flex-col items-center justify-center w-full py-10 px-6 border border-dashed border-slate-300 rounded-lg bg-slate-50/50 hover:bg-slate-50/90 hover:border-slate-400 transition-all ${
-        disabled ? "opacity-50 pointer-events-none" : "cursor-pointer group"
+      className={`relative w-full overflow-hidden rounded-2xl border-2 border-ink bg-butter-soft shadow-chunky transition-colors ${
+        disabled ? "pointer-events-none opacity-50" : "group cursor-pointer hover:bg-butter/60"
       }`}
     >
-      <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
-        <div className="p-3 bg-white border border-slate-200 rounded-md shadow-2xs text-slate-500 group-hover:text-slate-900 group-hover:border-slate-300 transition-colors mb-3">
-          <FileUp className="w-5 h-5" aria-hidden="true" />
-        </div>
-
-        <div className="text-center space-y-1">
-          <p className="text-sm font-semibold text-slate-800 group-hover:text-slate-900">
-            {label}
-          </p>
-          <p className="text-xs text-slate-500">
-            Drag and drop your PDF here, or click to browse
-          </p>
-        </div>
-
-        <div className="mt-4 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 font-medium text-xs rounded-md group-hover:bg-slate-100/80 group-hover:border-slate-300 transition-colors shadow-2xs">
+      <div className="kp-stripes pointer-events-none absolute inset-0" aria-hidden="true" />
+      <label className="relative flex h-full w-full cursor-pointer flex-col items-center justify-center px-6 py-9">
+        <span className="kp-tile mb-4 h-14 w-14 -rotate-3 rounded-xl bg-white shadow-chunky transition-transform group-hover:rotate-0">
+          <Plus className="h-7 w-7" strokeWidth={2.75} aria-hidden="true" />
+        </span>
+        <p className="font-display text-xl font-extrabold tracking-tight text-ink">{label}</p>
+        <p className="mt-1 text-sm text-ink-soft">Drag and drop your PDF here, or click to browse</p>
+        <span className="mt-4 inline-flex items-center rounded-full border-2 border-ink bg-ink px-5 py-2 font-display text-sm font-bold text-white shadow-chunky-sm">
           Choose file
-        </div>
-
-        <span className="text-[11px] text-slate-400 mt-3 font-mono">
+        </span>
+        <span className="mt-3.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
+          <span className="h-2 w-2 rounded-full border border-ink bg-mint" aria-hidden="true" />
           PDF format · Local processing
         </span>
-
-        <input
-          type="file"
-          accept={accept}
-          onChange={handleChange}
-          disabled={disabled}
-          className="sr-only"
-        />
+        <input type="file" accept={accept} onChange={handleChange} disabled={disabled} className="sr-only" />
       </label>
     </div>
   );

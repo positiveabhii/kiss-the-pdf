@@ -65,7 +65,7 @@ export async function GET() {
             border: "1px solid rgba(16, 185, 129, 0.3)",
           }}
         >
-          100% Client-Side Engine • Zero File Uploads • MIT Open Source
+          100% Client-Side Engine • Zero File Uploads • No Sign-Up
         </div>
       </div>
     ),

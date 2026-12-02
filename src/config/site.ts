@@ -2,22 +2,20 @@ export const siteConfig = {
   name: "KissThePDF",
   shortName: "KissPDF",
 
-  tagline: "Free, Open-Source, Privacy-First PDF Toolkit",
+  tagline: "Free, Privacy-First PDF Toolkit",
 
   description:
-    "Free, open-source PDF tools that run in your browser. Merge, split, compress, edit, convert and protect PDFs with no uploads and no sign-up.",
+    "Free PDF tools that run in your browser. Merge, split, compress, edit, convert and protect PDFs with no uploads and no sign-up.",
 
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.kissthepdf.space",
 
-  githubUrl: "https://github.com/positiveabhii/kiss-the-pdf",
-  issuesUrl: "https://github.com/positiveabhii/kiss-the-pdf/issues",
-  newIssueUrl: "https://github.com/positiveabhii/kiss-the-pdf/issues/new",
-  securityUrl:
-    "https://github.com/positiveabhii/kiss-the-pdf/blob/main/SECURITY.md",
-  licenseUrl:
-    "https://github.com/positiveabhii/kiss-the-pdf/blob/main/LICENSE",
-  contributingUrl:
-    "https://github.com/positiveabhii/kiss-the-pdf/blob/main/CONTRIBUTING.md",
+  /** Where to reach the maker. Shown on /contact and in footers. */
+  contact: {
+    email: "abhijain3002@gmail.com",
+    linkedin: "https://www.linkedin.com/in/abhijain03/",
+    instagram: "https://www.instagram.com/abhii__jainn/",
+    github: "https://github.com/positiveabhii",
+  },
 
   author: {
     name: "Abhi",
@@ -26,8 +24,6 @@ export const siteConfig = {
 
   logo: "/PDF.png",
   ogImage: "/og.png",
-
-  license: "MIT",
 
   /**
    * SEO keyword universe.
@@ -71,7 +67,6 @@ export const siteConfig = {
     "pdf solution",
     "pdf management",
     "secure pdf processing",
-    "open source pdf software",
     "browser pdf editor",
     "web based pdf tools",
     "pdf tools app",
@@ -417,20 +412,6 @@ export const siteConfig = {
     "free pdf tools no ads",
 
     // =========================================================
-    // OPEN SOURCE
-    // =========================================================
-
-    "open source pdf tools",
-    "open source pdf editor",
-    "open source pdf converter",
-    "open source pdf toolkit",
-    "free open source pdf editor",
-    "open source pdf tools online",
-    "privacy focused open source pdf tools",
-    "browser based open source pdf tools",
-    "self hosted pdf tools",
-
-    // =========================================================
     // USE-CASE SEARCHES
     // =========================================================
 
@@ -474,7 +455,6 @@ export const siteConfig = {
     "iLovePDF alternative free",
     "iLovePDF alternative no signup",
     "iLovePDF alternative no upload",
-    "iLovePDF alternative open source",
     "iLovePDF alternative privacy",
     "iLovePDF alternative free online",
     "iLovePDF vs KissThePDF",
@@ -492,7 +472,6 @@ export const siteConfig = {
     "Smallpdf alternative free",
     "Smallpdf alternative no signup",
     "Smallpdf alternative no upload",
-    "Smallpdf alternative open source",
     "Smallpdf alternative privacy",
     "Smallpdf vs KissThePDF",
     "KissThePDF vs Smallpdf",
@@ -615,7 +594,7 @@ export const siteConfig = {
     "KissThePDF vs PDFsam",
 
     // =========================================================
-    // Stirling PDF (fast-growing open-source competitor)
+    // Stirling PDF (self-hosted competitor)
     // =========================================================
 
     "Stirling PDF",
@@ -623,7 +602,6 @@ export const siteConfig = {
     "Stirling PDF alternative",
     "Stirling PDF alternatives",
     "free Stirling PDF alternative",
-    "open source Stirling PDF alternative",
     "Stirling PDF online alternative",
     "Stirling PDF vs KissThePDF",
     "KissThePDF vs Stirling PDF",
@@ -699,8 +677,6 @@ export const siteConfig = {
     "best online PDF tools alternative",
     "best free PDF tools alternative",
     "best privacy focused PDF tools",
-    "best open source PDF tools",
-    "best open source PDF editor",
     "best free PDF editor no signup",
     "best PDF tools without upload",
     "best iLovePDF alternative no upload",

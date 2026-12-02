@@ -1,19 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Clock, ShieldCheck } from "lucide-react";
+import { BookOpen, Clock } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { getGuide, guides, readingMinutes, type GuideBlock } from "@/content/guides";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
+import { CategoryTile } from "@/components/guides/category-icon";
+import { Steps, Tip, proseList, proseP } from "@/components/blog/blog-block";
+import {
+  ArticleTitle,
+  Breadcrumbs,
+  FaqList,
+  QuickAnswer,
+  SectionHeading,
+  TableOfContents,
+  TagChip,
+  ToolCta,
+  anchor,
+} from "@/components/blog/article-parts";
+import { ValueArt, valueKindFor } from "@/components/brand/value-art";
+import { categoryStyle } from "@/config/category-style";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
-
-const anchor = (s: string) =>
-  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
@@ -50,13 +62,13 @@ function Block({ block }: { block: GuideBlock }) {
   switch (block.type) {
     case "p":
       return (
-        <p className="leading-relaxed text-slate-700">
+        <p className={proseP}>
           <GuideText text={block.text} />
         </p>
       );
     case "list":
       return (
-        <ul className="list-disc space-y-2 pl-5 leading-relaxed text-slate-700 marker:text-slate-400">
+        <ul className={proseList}>
           {block.items.map((item, i) => (
             <li key={i}>
               <GuideText text={item} />
@@ -66,28 +78,12 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case "tip":
       return (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+        <Tip>
           <GuideText text={block.text} />
-        </div>
+        </Tip>
       );
     case "steps":
-      return (
-        <ol className="space-y-4">
-          {block.items.map((step, i) => (
-            <li key={i} className="flex gap-4">
-              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
-                {i + 1}
-              </span>
-              <div className="space-y-1 pt-1">
-                <h3 className="font-semibold text-slate-900">{step.title}</h3>
-                <p className="leading-relaxed text-slate-700">
-                  <GuideText text={step.text} />
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      );
+      return <Steps items={block.items} />;
   }
 }
 
@@ -141,110 +137,80 @@ export default async function GuidePage({ params }: Props) {
     },
   ];
 
-  const toolCta = tool && (
-    <Link
-      href={tool.href}
-      className="group flex items-center justify-between gap-4 rounded-lg border border-slate-900 bg-slate-900 px-5 py-4 text-white transition-colors hover:bg-slate-800"
-    >
-      <span className="space-y-0.5">
-        <span className="block font-semibold">Open the {tool.name} tool</span>
-        <span className="flex items-center gap-1.5 text-xs text-slate-300">
-          <ShieldCheck size={12} /> Free · No upload · No sign-up
-        </span>
-      </span>
-      <ArrowRight size={18} className="flex-shrink-0 transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  );
+  const toolCta = tool && <ToolCta href={tool.href} name={tool.name} />;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8">
+    <div className="mx-auto w-full max-w-3xl space-y-12 pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="space-y-4">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500">
-          <Link href="/" className="hover:text-slate-900">Home</Link>
-          <span>/</span>
-          <Link href="/guides" className="hover:text-slate-900">Guides</Link>
-          {tool && (
-            <>
-              <span>/</span>
-              <span>{tool.category}</span>
-            </>
-          )}
-        </nav>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{guide.title}</h1>
-        <p className="flex items-center gap-3 text-xs text-slate-500">
+      <header className="space-y-6">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Guides", href: "/guides" },
+            ...(tool ? [{ label: tool.category }] : []),
+          ]}
+        />
+        {tool && (
+          <span className={`inline-flex w-fit items-center gap-2 rounded-full border-2 border-ink py-0.5 pl-1 pr-3 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink ${categoryStyle(tool.category).soft}`}>
+            <CategoryTile category={tool.category} size={22} /> {tool.category} guide
+          </span>
+        )}
+        <ArticleTitle>{guide.title}</ArticleTitle>
+        <p className="flex flex-wrap items-center gap-3 font-display text-sm font-bold text-ink-muted">
           <span>Updated {formatDate(guide.updated ?? guide.published)}</span>
+          <span aria-hidden="true">·</span>
           <span className="flex items-center gap-1">
-            <Clock size={12} /> {minutes} min read
+            <Clock size={13} aria-hidden="true" /> {minutes} min read
           </span>
         </p>
-        <div className="rounded-lg border border-blue-100 bg-blue-50/60 px-5 py-4">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-blue-700">Quick answer</p>
-          <p className="leading-relaxed text-slate-800">
-            <GuideText text={guide.summary} />
-          </p>
+        <div className={`grid gap-6 pt-2 ${tool ? "sm:grid-cols-[1fr_15rem] sm:items-stretch" : ""}`}>
+          <QuickAnswer label="Quick answer" text={guide.summary} />
+          {tool && (
+            <ValueArt
+              kind={valueKindFor(tool.id, tool.category)}
+              tone={categoryStyle(tool.category).soft}
+              caption={`What ${tool.name} gives you`}
+              className="shadow-chunky"
+            />
+          )}
         </div>
         {toolCta}
       </header>
 
       {guide.sections.length >= 4 && (
-        <nav aria-label="Contents" className="rounded-lg border border-slate-200 bg-white px-5 py-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">In this guide</p>
-          <ol className="list-decimal space-y-1 pl-5 text-sm">
-            {guide.sections.map((s) => (
-              <li key={s.heading}>
-                <a href={`#${anchor(s.heading)}`} className="text-slate-700 hover:text-blue-700 hover:underline">
-                  {s.heading}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="#faq" className="text-slate-700 hover:text-blue-700 hover:underline">Frequently asked questions</a>
-            </li>
-          </ol>
-        </nav>
+        <TableOfContents title="In this guide" headings={guide.sections.map((s) => s.heading)} faqLabel="Frequently asked questions" />
       )}
 
-      <article className="space-y-10">
+      <article className="space-y-14">
         {guide.sections.map((s) => (
-          <section key={s.heading} id={anchor(s.heading)} className="scroll-mt-20 space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">{s.heading}</h2>
+          <section key={s.heading} id={anchor(s.heading)} className="scroll-mt-20 space-y-5">
+            <SectionHeading>{s.heading}</SectionHeading>
             {s.blocks.map((b, i) => (
               <Block key={i} block={b} />
             ))}
           </section>
         ))}
 
-        <section id="faq" className="scroll-mt-20 space-y-4">
-          <h2 className="text-xl font-bold text-slate-900">Frequently asked questions</h2>
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-            {guide.faqs.map((f) => (
-              <div key={f.question} className="space-y-1.5 px-5 py-4">
-                <h3 className="font-semibold text-slate-900">{f.question}</h3>
-                <p className="text-sm leading-relaxed text-slate-700">
-                  <GuideText text={f.answer} />
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FaqList faqs={guide.faqs} />
       </article>
 
       {toolCta}
 
       {related.length > 0 && (
-        <section className="space-y-3 border-t border-slate-200 pt-8">
-          <h2 className="text-lg font-bold text-slate-900">Related guides</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <section className="space-y-4 border-t-2 border-ink pt-10">
+          <SectionHeading>Related guides</SectionHeading>
+          <div className="grid gap-4 sm:grid-cols-2">
             {related.map((g) => (
               <Link
                 key={g.slug}
                 href={`/guides/${g.slug}`}
-                className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                className="kp-card kp-card-hover flex items-start gap-3 p-4 font-display text-sm font-extrabold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lilac"
               >
-                <BookOpen size={16} className="mt-0.5 flex-shrink-0 text-slate-400" />
-                {g.title}
+                <span className="kp-tile h-8 w-8 shrink-0 bg-butter" aria-hidden="true">
+                  <BookOpen size={15} strokeWidth={2.4} />
+                </span>
+                <span className="pt-1">{g.title}</span>
               </Link>
             ))}
           </div>
@@ -252,17 +218,11 @@ export default async function GuidePage({ params }: Props) {
       )}
 
       {sameCategoryTools.length > 0 && tool && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-slate-900">More {tool.category.toLowerCase()} tools</h2>
-          <div className="flex flex-wrap gap-2">
+        <section className="space-y-4">
+          <SectionHeading>More {tool.category.toLowerCase()} tools</SectionHeading>
+          <div className="flex flex-wrap gap-2.5">
             {sameCategoryTools.map((t) => (
-              <Link
-                key={t.id}
-                href={t.href}
-                className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-slate-200"
-              >
-                {t.name}
-              </Link>
+              <TagChip key={t.id} label={t.name} href={t.href} />
             ))}
           </div>
         </section>

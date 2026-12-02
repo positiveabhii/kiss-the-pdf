@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { HelpCircle, CheckCircle2 } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQ)",
-  description: "Answers to common questions about KissThePDF tools, local processing, privacy, supported browsers, offline usage, and open-source licensing.",
+  description: "Answers to common questions about KissThePDF tools, local processing, privacy, supported browsers, offline usage, and how to get in touch.",
 };
 
 const headings = [
@@ -15,8 +15,8 @@ const headings = [
   { id: "account-required", text: "Do I need an account to use KissThePDF?", level: 2 },
   { id: "supported-browsers", text: "Which browsers are supported?", level: 2 },
   { id: "offline-usage", text: "Can I use KissThePDF offline?", level: 2 },
-  { id: "open-source", text: "Is KissThePDF open source?", level: 2 },
-  { id: "how-to-contribute", text: "How can I contribute?", level: 2 },
+  { id: "is-it-free", text: "Is KissThePDF free to use?", level: 2 },
+  { id: "contact", text: "How do I report a bug or request a tool?", level: 2 },
 ];
 
 export default function FAQDocPage() {
@@ -52,15 +52,15 @@ export default function FAQDocPage() {
         "Yes! Because all PDF processing libraries are downloaded with the application bundle, once the page is loaded (or cached), you can disconnect from the internet or use Airplane Mode to process your files completely offline.",
     },
     {
-      id: "open-source",
-      question: "Is KissThePDF open source?",
-      answer: `Yes! KissThePDF is licensed under the OSI-approved MIT License. The complete codebase is publicly hosted on GitHub at ${siteConfig.githubUrl}.`,
+      id: "is-it-free",
+      question: "Is KissThePDF free to use?",
+      answer:
+        "Yes. Every tool is free, with no account, no watermark and no paid tier. KissThePDF is not open source, but you can confirm for yourself that files stay on your device by watching the browser's Network tab while a tool runs.",
     },
     {
-      id: "how-to-contribute",
-      question: "How can I contribute?",
-      answer:
-        "You can contribute by fixing bugs, adding new PDF tools, writing documentation, improving accessibility, or starring the GitHub repository. Check out our Contributing Guide for step-by-step instructions.",
+      id: "contact",
+      question: "How do I report a bug or request a tool?",
+      answer: `Email ${siteConfig.contact.email} or use the links on the Contact page. Describe what happened and which tool you used.`,
     },
   ];
 
@@ -68,23 +68,23 @@ export default function FAQDocPage() {
     <div className="flex gap-10">
       <div className="flex-1 min-w-0 space-y-8">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
             Frequently Asked Questions
           </h1>
-          <p className="mt-2 text-base text-slate-600 leading-relaxed">
-            Find answers to common questions about KissThePDF features, privacy guarantees, supported browsers, and open-source contributions.
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
+            Find answers to common questions about KissThePDF features, privacy guarantees, supported browsers, and how to get in touch.
           </p>
         </div>
 
         {/* FAQ Items */}
         <div className="space-y-6">
           {faqs.map((faq) => (
-            <section key={faq.id} id={faq.id} className="space-y-2 pt-4 border-t border-slate-200">
-              <h2 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                <HelpCircle size={16} className="text-orange-500 shrink-0" />
+            <section key={faq.id} id={faq.id} className="kp-card scroll-mt-24 space-y-3 p-5 sm:p-7">
+              <h2 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-ink">
+                <HelpCircle size={16} className="text-violet shrink-0" />
                 <span>{faq.question}</span>
               </h2>
-              <p className="text-xs text-slate-700 leading-relaxed pl-6">
+              <p className="pl-6 text-[15px] leading-[1.7] text-ink-soft">
                 {faq.answer}
               </p>
             </section>

@@ -14,18 +14,18 @@ export function GuideText({ text }: { text: string }) {
       const href = m[2];
       out.push(
         /^https?:\/\//.test(href) ? (
-          <a key={k++} href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">
+          <a key={k++} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] transition-colors hover:bg-butter-soft hover:decoration-violet">
             {m[1]}
           </a>
         ) : (
-          <Link key={k++} href={href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">
+          <Link key={k++} href={href} className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] transition-colors hover:bg-butter-soft hover:decoration-violet">
             {m[1]}
           </Link>
         )
       );
     } else {
       out.push(
-        <strong key={k++} className="font-semibold text-slate-900">
+        <strong key={k++} className="font-bold text-ink">
           {m[3]}
         </strong>
       );

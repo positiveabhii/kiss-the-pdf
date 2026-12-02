@@ -189,7 +189,7 @@ export function BoxOverlay({
       role="application"
       aria-label={ariaLabel}
       tabIndex={0}
-      className={`absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${onCreate ? "cursor-crosshair" : ""}`}
+      className={`absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-violet ${onCreate ? "cursor-crosshair" : ""}`}
       style={{ touchAction: "none" }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -264,12 +264,12 @@ export function PageNav({
 }) {
   if (count <= 1) return null;
   return (
-    <div className="flex items-center justify-center gap-2 text-xs text-slate-600">
+    <div className="flex items-center justify-center gap-2 text-xs text-ink-soft">
       <button
         type="button"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
-        className="px-2 py-1 border border-slate-200 rounded bg-white hover:bg-slate-50 disabled:opacity-40"
+        className="px-2 py-1 border-2 border-ink rounded bg-white hover:bg-cream disabled:opacity-40"
       >
         ‹ Prev
       </button>
@@ -284,7 +284,7 @@ export function PageNav({
             const v = parseInt(e.target.value, 10);
             if (v >= 1 && v <= count) onChange(v);
           }}
-          className="w-14 px-1.5 py-0.5 border border-slate-200 rounded text-center font-mono"
+          className="w-14 px-1.5 py-0.5 border-2 border-ink rounded text-center font-mono"
         />
         of {count}
       </label>
@@ -292,7 +292,7 @@ export function PageNav({
         type="button"
         disabled={page >= count}
         onClick={() => onChange(page + 1)}
-        className="px-2 py-1 border border-slate-200 rounded bg-white hover:bg-slate-50 disabled:opacity-40"
+        className="px-2 py-1 border-2 border-ink rounded bg-white hover:bg-cream disabled:opacity-40"
       >
         Next ›
       </button>

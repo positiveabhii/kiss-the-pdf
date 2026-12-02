@@ -53,7 +53,7 @@ export function MarginFields({
             type="button"
             onClick={() => onLinkedChange(!linked)}
             aria-pressed={!!linked}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream"
           >
             {linked ? <Link2 size={13} /> : <Link2Off size={13} />}
             {linked ? "Same on all sides" : "Each side separately"}
@@ -65,7 +65,7 @@ export function MarginFields({
           <div key={s.key} className="space-y-1 min-w-0">
             <label
               htmlFor={`margin-${s.key}`}
-              className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
             >
               {s.label}
             </label>

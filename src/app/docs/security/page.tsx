@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShieldCheck, AlertTriangle, Lock, FileCode, CheckCircle2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { siteConfig } from "@/config/site";
@@ -21,65 +21,65 @@ export default function SecurityDocPage() {
     <div className="flex gap-10">
       <div className="flex-1 min-w-0 space-y-8">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
             Security Policy & Reporting
           </h1>
-          <p className="mt-2 text-base text-slate-600 leading-relaxed">
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
             Security is paramount for KissThePDF. Because user documents may contain sensitive financial, medical, or legal data, our architecture is designed to minimize attack vectors.
           </p>
         </div>
 
         {/* Section 1: Security Policy */}
-        <section id="security-policy" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Security Policy</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
-            We actively support the latest release version on the <code>main</code> branch. For repository security policies, refer to the root <a href={siteConfig.securityUrl} target="_blank" rel="noopener noreferrer" className="text-orange-600 font-semibold hover:underline">SECURITY.md</a> file.
+        <section id="security-policy" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Security Policy</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            Security fixes are applied to the live site at {siteConfig.url}. There are no older versions to maintain: everyone uses the latest release.
           </p>
         </section>
 
         {/* Section 2: Reporting a Vulnerability */}
-        <section id="reporting-vulnerability" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Reporting a Vulnerability</h2>
-          <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+        <section id="reporting-vulnerability" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Reporting a Vulnerability</h2>
+          <div className="space-y-2 rounded-xl border-2 border-ink bg-butter-soft p-4 text-[15px] leading-relaxed text-ink shadow-chunky-sm">
             <div className="flex items-center gap-1.5 font-bold text-amber-800">
               <AlertTriangle size={16} />
               <span>Responsible Disclosure</span>
             </div>
             <p className="leading-relaxed">
-              If you discover a security vulnerability, please <strong>DO NOT</strong> report it by opening a public GitHub issue.
+              If you discover a security vulnerability, please <strong>DO NOT</strong> post the details publicly.
             </p>
-            <p className="leading-relaxed font-mono bg-amber-100/60 p-2 rounded border border-amber-300">
-              Please email the maintainers or open a private GitHub Advisory report at:<br />
-              <a href={siteConfig.newIssueUrl} target="_blank" rel="noopener noreferrer" className="text-orange-700 underline font-bold">
-                {siteConfig.githubUrl}/security/advisories
+            <p className="rounded-lg border-2 border-ink bg-white p-2 font-mono leading-relaxed">
+              Please email the details privately to:<br />
+              <a href={`mailto:${siteConfig.contact.email}`} className="text-violet-deep underline font-bold">
+                {siteConfig.contact.email}
               </a>
             </p>
           </div>
         </section>
 
         {/* Section 3: Principles */}
-        <section id="security-principles" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Security Principles</h2>
-          <ul className="space-y-2 text-xs text-slate-700">
-            <li className="p-3 rounded bg-slate-50 border border-slate-200 space-y-1">
-              <span className="font-bold text-slate-900 block">1. Client-Side Isolation</span>
+        <section id="security-principles" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Security Principles</h2>
+          <ul className="space-y-2 text-[15px] text-ink-soft">
+            <li className="rounded-xl border-2 border-ink bg-cream p-3 space-y-1">
+              <span className="font-bold text-ink block">1. Client-Side Isolation</span>
               <span>By processing files strictly within the client tab context, KissThePDF eliminates server-side storage vulnerabilities, database breaches, and cloud storage leaks.</span>
             </li>
-            <li className="p-3 rounded bg-slate-50 border border-slate-200 space-y-1">
-              <span className="font-bold text-slate-900 block">2. Dependency Auditing</span>
+            <li className="rounded-xl border-2 border-ink bg-cream p-3 space-y-1">
+              <span className="font-bold text-ink block">2. Dependency Auditing</span>
               <span>We audit npm dependencies routinely to keep packages updated and minimize external attack surfaces.</span>
             </li>
-            <li className="p-3 rounded bg-slate-50 border border-slate-200 space-y-1">
-              <span className="font-bold text-slate-900 block">3. Strict Content Security Policy</span>
+            <li className="rounded-xl border-2 border-ink bg-cream p-3 space-y-1">
+              <span className="font-bold text-ink block">3. Strict Content Security Policy</span>
               <span>Our headers enforce strict CSP rules preventing inline script injections or unauthorized external network connections.</span>
             </li>
           </ul>
         </section>
 
         {/* Section 4: Untrusted Input */}
-        <section id="untrusted-input" className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Untrusted Input Handling</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
+        <section id="untrusted-input" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Untrusted Input Handling</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
             Any file uploaded by a user is treated as untrusted input. Parsing engines (`pdf-lib`, `PDF.js`) handle malformed or corrupt PDF streams gracefully without compromising browser memory stability.
           </p>
         </section>

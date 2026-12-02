@@ -124,7 +124,7 @@ function Properties({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold text-slate-800">
+        <p className="text-xs font-semibold text-ink">
           {TYPES.find((t) => t.value === field.type)!.label} field · page {field.pageIndex + 1}
         </p>
         <button
@@ -209,7 +209,7 @@ function Properties({
             onChange={(checked) => update({ checked })}
             label="Selected by default"
           />
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-ink-muted">
             {all.filter((f) => f.type === "radio" && f.groupName === field.groupName).length} option(s) in this group.
           </p>
         </>
@@ -387,9 +387,9 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
             {r?.error && <Notice tone="error">{r.error}</Notice>}
             <OptionsPanel title="Field type">
               <SegmentedControl options={TYPES} value={type} onChange={setType} />
-              <p className="text-[11px] text-slate-500">{INTRO[type]}</p>
+              <p className="text-[11px] text-ink-muted">{INTRO[type]}</p>
               {existing.length > 0 && (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-ink-muted">
                   This PDF already has {existing.length} form field{existing.length === 1 ? "" : "s"}; they
                   are kept.
                 </p>
@@ -413,7 +413,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                 onDelete={remove}
               />
             ) : (
-              <div className="flex items-center justify-center py-16 text-slate-400">
+              <div className="flex items-center justify-center py-16 text-ink-muted">
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             )}
@@ -432,7 +432,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
 
             {fields.length > 0 && (
               <OptionsPanel title={`${fields.length} new field${fields.length === 1 ? "" : "s"}`}>
-                <ul className="divide-y divide-slate-100 text-xs">
+                <ul className="divide-y divide-ink/10 text-xs">
                   {fields.map((f) => (
                     <li key={f.id} className="flex items-center gap-2 py-1.5">
                       <button
@@ -441,10 +441,10 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                           setPage(f.pageIndex + 1);
                           setSelectedId(f.id);
                         }}
-                        className={`flex-1 min-w-0 text-left truncate ${f.id === selectedId ? "font-semibold text-slate-900" : "text-slate-700 hover:text-slate-900"}`}
+                        className={`flex-1 min-w-0 text-left truncate ${f.id === selectedId ? "font-semibold text-ink" : "text-ink-soft hover:text-ink"}`}
                       >
                         {boxLabel(f)}
-                        <span className="text-slate-400">
+                        <span className="text-ink-muted">
                           {" "}
                           · {TYPES.find((t) => t.value === f.type)!.label} · p.{f.pageIndex + 1}
                         </span>
@@ -453,7 +453,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                         type="button"
                         aria-label={`Delete ${boxLabel(f)}`}
                         onClick={() => remove(f.id)}
-                        className="p-1 text-slate-400 hover:text-red-600"
+                        className="p-1 text-ink-muted hover:text-red-600"
                       >
                         <Trash2 size={13} />
                       </button>

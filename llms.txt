@@ -1,24 +1,22 @@
 # KissThePDF
 
-> A free, open-source, privacy-first PDF toolkit that runs in-browser without uploads or signup.
+> A free, privacy-first PDF toolkit that runs in-browser without uploads or signup.
 
 ## Main
 
-- [KissThePDF — Free, Open-Source, Privacy-First PDF Toolkit](https://www.kissthepdf.space/): Free, open-source PDF tools that run locally in your browser. Merge, split, compress, edit, convert, organize, rotate, protect, and manage PDF files without uploads or signup
+- [KissThePDF — Free, Privacy-First PDF Toolkit](https://www.kissthepdf.space/): Free PDF tools that run locally in your browser. Merge, split, compress, edit, convert, organize, rotate, protect, and manage PDF files without uploads or signup
 
 ## Documentation
 
-- [Documentation](https://www.kissthepdf.space/docs): Official developer and user documentation for KissThePDF. Learn how the browser-first PDF engine works, explore 100 tools, inspect the technical architecture, or contribute to the
+- [Documentation](https://www.kissthepdf.space/docs): Official developer and user documentation for KissThePDF. Learn how the browser-first PDF engine works, explore 100 tools, inspect the technical architecture
 - [How KissThePDF Works](https://www.kissthepdf.space/docs/how-it-works): Deep dive into browser-first PDF processing, client-side WebAssembly execution, memory buffers, and zero server upload architecture
 - [Privacy Model & Policy](https://www.kissthepdf.space/docs/privacy): Comprehensive technical privacy documentation detailing local browser processing, zero file upload guarantees, and third-party service transparency
 - [All 100 Tools Documentation](https://www.kissthepdf.space/docs/tools): Complete technical documentation directory for all 100 KissThePDF tools across 8 functional domain categories
 - [Getting Started with KissThePDF | How to Use Our Free PDF Tools](https://www.kissthepdf.space/docs/getting-started): Your comprehensive guide to using KissThePDF's free, browser-based PDF tools. Learn how to upload files, process documents locally, and download results securely without uploads
 - [Technical Architecture](https://www.kissthepdf.space/docs/architecture): Technical reference for developers detailing framework stack, client-side execution, Web Worker isolation, and registry architecture
-- [Development Setup Guide](https://www.kissthepdf.space/docs/development): Step-by-step developer guide for cloning KissThePDF, installing dependencies, running local development server, building, and linting
 - [Changelog & Release Notes](https://www.kissthepdf.space/docs/changelog): Official release history and version changelog for KissThePDF releases
-- [Contributing Guide](https://www.kissthepdf.space/docs/contributing): Comprehensive open-source contribution guide for KissThePDF. Learn how to fork, clone, create feature branches, test, and submit pull requests
-- [Frequently Asked Questions (FAQ)](https://www.kissthepdf.space/docs/faq): Answers to common questions about KissThePDF tools, local processing, privacy, supported browsers, offline usage, and open-source licensing
-- [KissThePDF Security Policy & Vulnerability Reporting | Privacy-First PDF Tools](https://www.kissthepdf.space/docs/security): Understand KissThePDF's official security policy, client-side processing, and how to responsibly report vulnerabilities for our privacy-first, open-source PDF tools
+- [Frequently Asked Questions (FAQ)](https://www.kissthepdf.space/docs/faq): Answers to common questions about KissThePDF tools, local processing, privacy, supported browsers, offline usage, and how to get in touch
+- [KissThePDF Security Policy & Vulnerability Reporting | Privacy-First PDF Tools](https://www.kissthepdf.space/docs/security): Understand KissThePDF's official security policy, client-side processing, and how to responsibly report vulnerabilities for our privacy-first PDF tools
 - [Convert PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/convert): Tools for converting between PDFs, image formats (JPG, PNG, WebP, GIF, BMP, TIFF, SVG), and ZIP packages
 - [Pages PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/pages): Tools for rotating, resizing, cropping, and standardizing page dimensions
 - [Organization PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/organization): Tools for combining, splitting, reordering, deleting, and managing PDF document pages
@@ -55,7 +53,7 @@
 
 ## More
 
-- [Open Source Philosophy & GitHub Repository](https://www.kissthepdf.space/open-source): KissThePDF is a 100% free, open-source, browser-local PDF toolkit. Discover our privacy architecture, MIT license, and GitHub repository
+- [Contact](https://www.kissthepdf.space/contact): Email and social links for the maker of KissThePDF: bug reports, feature requests and feedback
 - [Merge PDF Files Online for Free | Kiss the PDF](https://www.kissthepdf.space/merge-pdf): Combine multiple PDF files into one document directly in your browser. Free, private, and easy to use
 - [Convert PDF to A3 Size | Kiss the PDF](https://www.kissthepdf.space/a3-pdf): Resize PDF pages to large format A3 size
 - [Crop PDF Pages Free Online | Kiss the PDF](https://www.kissthepdf.space/crop-pdf): Trim page margins or crop specific areas of your PDF pages

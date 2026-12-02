@@ -463,7 +463,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
         ))}
         <ToolResultView output={output} onStartOver={() => setPhase("edit")} startOverLabel="Edit again" />
         <div className="text-center">
-          <button type="button" onClick={startOver} className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline">
+          <button type="button" onClick={startOver} className="text-xs font-medium text-ink-muted underline-offset-2 hover:text-ink hover:underline">
             Open a different PDF
           </button>
         </div>
@@ -482,7 +482,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     setZoom(next);
   };
   const navBtn =
-    "inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400";
+    "inline-flex h-8 w-8 items-center justify-center rounded-md border-2 border-ink bg-white text-ink-soft hover:bg-cream disabled:opacity-35 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
   return (
     <div className="w-full min-w-0 space-y-3">
@@ -507,7 +507,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
               <button type="button" className={navBtn} aria-label="Previous page" title="Previous page" disabled={pageIndex <= 0} onClick={() => gotoPage(pageIndex - 1)}>
                 <ChevronLeft size={15} aria-hidden="true" />
               </button>
-              <label className="flex items-center gap-1.5 text-xs text-slate-600">
+              <label className="flex items-center gap-1.5 text-xs text-ink-soft">
                 <span className="sr-only">Page number</span>
                 <input
                   type="text"
@@ -522,7 +522,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") (e.target as HTMLInputElement).blur();
                   }}
-                  className="h-8 w-12 rounded-md border border-slate-200 bg-white text-center font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                  className="h-8 w-12 rounded-md border-2 border-ink bg-white text-center font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 />
                 <span>of {pageCount || "…"}</span>
               </label>
@@ -530,7 +530,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                 <ChevronRight size={15} aria-hidden="true" />
               </button>
               {onPage(pageIndex) > 0 && (
-                <span className="ml-1 text-[11px] text-slate-500">
+                <span className="ml-1 text-[11px] text-ink-muted">
                   {onPage(pageIndex)} {onPage(pageIndex) === 1 ? "edit" : "edits"} on this page
                 </span>
               )}
@@ -543,7 +543,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                 aria-label="Zoom level"
                 value={zoom === "fit" ? "fit" : String(zoom)}
                 onChange={(e) => setZoom(e.target.value === "fit" ? "fit" : parseFloat(e.target.value))}
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                className="h-8 rounded-md border-2 border-ink bg-white px-2 text-xs text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
               >
                 <option value="fit">Fit width</option>
                 {ZOOMS.map((z) => (
@@ -558,7 +558,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
             </div>
           </div>
 
-          <div className="max-h-[80vh] overflow-auto rounded-md border border-slate-200 bg-slate-100 p-3">
+          <div className="max-h-[80vh] overflow-auto rounded-md border-2 border-ink bg-paper p-3">
             {doc ? (
               <div className="mx-auto" style={{ width: zoom === "fit" || !info ? "100%" : Math.round(info.width * zoom) }}>
                 <PageViewer doc={doc} pageNumber={pageIndex + 1}>
@@ -586,7 +586,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                 </PageViewer>
               </div>
             ) : (
-              <div className="flex items-center justify-center py-24 text-slate-400">
+              <div className="flex items-center justify-center py-24 text-ink-muted">
                 <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading PDF" />
               </div>
             )}
@@ -629,7 +629,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
               {phase === "saving" ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
               {phase === "saving" ? "Saving…" : "Save PDF"}
             </PrimaryButton>
-            <p className="text-center text-[11px] text-slate-500">
+            <p className="text-center text-[11px] text-ink-muted">
               {objects.length
                 ? `${objects.length} ${objects.length === 1 ? "change" : "changes"} on ${pagesTouched} ${pagesTouched === 1 ? "page" : "pages"}`
                 : "Add something to the page to save."}

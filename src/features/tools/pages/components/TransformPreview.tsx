@@ -67,12 +67,12 @@ export function TransformPreview({
 
   return (
     <div
-      className="relative bg-white shadow-sm ring-1 ring-slate-200"
+      className="relative bg-white shadow-sm ring-1 ring-violet"
       style={{ width: outWidth * display, height: outHeight * display }}
     >
       <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
       {ready !== key && (
-        <div className="absolute inset-0 flex items-center justify-center text-slate-400 bg-white/60">
+        <div className="absolute inset-0 flex items-center justify-center text-ink-muted bg-white/60">
           <Loader2 className="w-4 h-4 animate-spin" />
         </div>
       )}

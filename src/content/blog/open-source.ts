@@ -6,13 +6,13 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "best-open-source-pdf-editors",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "The Best Open Source PDF Editors in 2026 (Honest Comparison)",
     seoTitle: "Best Open Source PDF Editors in 2026 (Compared)",
     description:
-      "LibreOffice Draw, Okular, Xournal++, PDF Arranger, PDFsam, Stirling-PDF and KissThePDF compared: what each edits, licenses, OCR and install needs.",
+      "LibreOffice Draw, Okular, Xournal++, PDF Arranger, PDFsam and Stirling-PDF compared: what each edits, licenses, OCR and install needs, plus a no-install option.",
     summary:
-      "There is no single open source Acrobat replacement. LibreOffice Draw edits existing text, Okular and Xournal++ annotate and sign, PDF Arranger and PDFsam Basic rearrange pages, Stirling-PDF adds OCR and conversions on a server you host, and KissThePDF covers about a hundred everyday tasks in the browser with nothing to install.",
+      "There is no single open source Acrobat replacement. LibreOffice Draw edits existing text, Okular and Xournal++ annotate and sign, PDF Arranger and PDFsam Basic rearrange pages, and Stirling-PDF adds OCR and conversions on a server you host. If you cannot install anything, KissThePDF is not open source, but it is free and covers about a hundred everyday tasks in the browser.",
     coverLine: "Seven free editors, what each one is actually good at",
     tags: ["open-source", "pdf-editor", "comparison", "free-tools", "alternatives"],
     keywords: [
@@ -23,6 +23,7 @@ export const openSourcePosts: BlogPost[] = [
       "foss pdf editor",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "What “PDF editor” means before you pick one",
@@ -60,7 +61,7 @@ export const openSourcePosts: BlogPost[] = [
               ["PDF Arranger", "Linux, Windows", "GPL-3.0", "Merging, splitting, reordering pages", "No", "Desktop app"],
               ["PDFsam Basic", "Windows, macOS, Linux", "AGPL-3.0", "Batch merge, split, rotate, mix", "No", "Desktop app"],
               ["Stirling-PDF", "Any browser (self-hosted server)", "MIT core, some paid parts", "Large toolbox incl. OCR and conversions", "Yes", "Docker server"],
-              ["KissThePDF", "Any modern browser", "MIT", "Everyday tasks with no upload", "No", "None"],
+              ["KissThePDF (not open source)", "Any modern browser", "Proprietary (free to use)", "Everyday tasks with no upload", "No", "None"],
             ],
           },
           {
@@ -132,11 +133,11 @@ export const openSourcePosts: BlogPost[] = [
         ],
       },
       {
-        heading: "KissThePDF: open source tools with nothing to install",
+        heading: "KissThePDF: not open source, but nothing to install",
         blocks: [
           {
             type: "p",
-            text: "KissThePDF is an MIT-licensed set of about a hundred PDF tools that run entirely in your browser. Files are read and processed on your own device with pdf.js, pdf-lib and a WebAssembly build of qpdf, so nothing is uploaded. You can [edit a PDF](/edit-pdf) with text, images, shapes and highlights, [merge](/merge-pdf), [compress](/compress-pdf), [fill forms](/fill-pdf-forms), [password-protect](/protect-pdf) and much more.",
+            text: "KissThePDF is not open source, so it does not strictly belong on this list. It is here because it is free and covers the case the desktop apps cannot: a computer where you cannot install anything. It is a set of about a hundred PDF tools that run entirely in your browser. Files are read and processed on your own device with the open source libraries pdf.js, pdf-lib and a WebAssembly build of qpdf, so nothing is uploaded. You can [edit a PDF](/edit-pdf) with text, images, shapes and highlights, [merge](/merge-pdf), [compress](/compress-pdf), [fill forms](/fill-pdf-forms), [password-protect](/protect-pdf) and much more.",
           },
           {
             type: "proscons",
@@ -150,6 +151,7 @@ export const openSourcePosts: BlogPost[] = [
               "No OCR, so scanned pages stay as images",
               "No conversion to Word or Excel",
               "Cannot retype the original text; you cover it and add new text instead",
+              "Closed source, so you cannot read or modify the code",
             ],
           },
         ],
@@ -165,7 +167,7 @@ export const openSourcePosts: BlogPost[] = [
               "**Read, comment and sign with a certificate on Linux**: Okular.",
               "**Batch merge or split hundreds of files**: PDFsam Basic.",
               "**Give a whole team OCR and conversions on your own server**: Stirling-PDF.",
-              "**Quick everyday edits on any device with no install**: [KissThePDF](/tools).",
+              "**Quick everyday edits on any device with no install**: [KissThePDF](/tools), which is free but not open source.",
             ],
           },
           {
@@ -179,7 +181,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Is there a free open source alternative to Adobe Acrobat?",
         answer:
-          "Not one tool that does everything, but a combination covers most needs: LibreOffice Draw for text changes, Okular for annotation and signing, PDFsam for page work, and a browser toolkit like KissThePDF for quick tasks.",
+          "Not one tool that does everything, but a combination covers most needs: LibreOffice Draw for text changes, Okular for annotation and signing, and PDFsam for page work. For quick tasks with no install, KissThePDF is free but not open source.",
       },
       {
         question: "Which open source PDF editor can edit existing text?",
@@ -197,9 +199,9 @@ export const openSourcePosts: BlogPost[] = [
           "Stirling-PDF includes OCR, and the command-line tool OCRmyPDF adds a searchable text layer to scanned PDFs. KissThePDF does not offer OCR.",
       },
       {
-        question: "Is KissThePDF really open source?",
+        question: "Is KissThePDF open source?",
         answer:
-          "Yes. The code is published on [GitHub](https://github.com/positiveabhii/kiss-the-pdf) under the MIT license, so you can read it, run it yourself or contribute.",
+          "No. KissThePDF is free to use, with no sign-up and no watermark, but its code is not public. It runs in your browser and does not upload your files, which you can check in the Network tab of your browser's developer tools.",
       },
     ],
     relatedTools: ["edit-pdf", "merge-pdf", "split-pdf", "compress-pdf", "fill-pdf-forms", "draw-signature"],
@@ -217,13 +219,13 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "free-open-source-pdf-tools",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "Free Open Source PDF Tools for Every Task (GUI, CLI and Browser)",
     seoTitle: "Free Open Source PDF Tools for Every Task",
     description:
       "The best free open source PDF tools by task: merge, split, compress, OCR, sign, convert and secure, with qpdf, Ghostscript, OCRmyPDF and browser options.",
     summary:
-      "For most PDF jobs there is a free open source tool: qpdf and pdftk for merging, splitting and encryption, Ghostscript for compression, OCRmyPDF for making scans searchable, Poppler for extracting text and images, LibreOffice for converting documents, and browser tools like KissThePDF when you cannot install anything.",
+      "For most PDF jobs there is a free open source tool: qpdf and pdftk for merging, splitting and encryption, Ghostscript for compression, OCRmyPDF for making scans searchable, Poppler for extracting text and images, and LibreOffice for converting documents. When you cannot install anything, KissThePDF is a free browser toolkit; it is not open source, but it processes files on your device.",
     coverLine: "Merge, compress, OCR, sign and convert without paying",
     tags: ["open-source", "free-tools", "developers", "conversion", "compression"],
     keywords: [
@@ -235,13 +237,14 @@ export const openSourcePosts: BlogPost[] = [
       "ocrmypdf",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "The open source PDF toolbox at a glance",
         blocks: [
           {
             type: "p",
-            text: "Commercial PDF suites bundle everything into one app. The open source world works differently: there are small, excellent tools that each do one job, plus a few graphical apps that wrap them. This table maps common tasks to a desktop app, a command-line tool and a browser option.",
+            text: "Commercial PDF suites bundle everything into one app. The open source world works differently: there are small, excellent tools that each do one job, plus a few graphical apps that wrap them. This table maps common tasks to a desktop app, a command-line tool and a browser option. The browser column links to KissThePDF, which is free and processes files on your device but is not open source.",
           },
           {
             type: "table",
@@ -426,7 +429,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Are open source PDF tools safe for confidential files?",
         answer:
-          "Desktop and command-line tools process files locally, so nothing leaves your computer. KissThePDF also processes files inside your browser without uploading them.",
+          "Desktop and command-line tools process files locally, so nothing leaves your computer. KissThePDF is not open source, but it also processes files inside your browser without uploading them.",
       },
       {
         question: "How do I install these tools on a Mac?",
@@ -458,7 +461,7 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "is-it-safe-to-upload-pdf-online",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "Is It Safe to Upload a PDF to an Online Converter?",
     seoTitle: "Is It Safe to Upload PDFs Online? Risks and Safer Options",
     description:
@@ -466,7 +469,7 @@ export const openSourcePosts: BlogPost[] = [
     summary:
       "Uploading a PDF hands a copy to someone else's server. Reputable services encrypt transfers and delete files within hours, but you still rely on their retention, security and sub-processors. For contracts, IDs, medical or financial records, use a desktop app or a browser tool that processes the file locally, and strip hidden metadata before sharing.",
     coverLine: "What happens to your file, and how to keep it private",
-    tags: ["privacy", "security", "free-tools", "metadata", "open-source"],
+    tags: ["privacy", "security", "free-tools", "metadata"],
     keywords: [
       "is it safe to upload pdf online",
       "online pdf converter safe",
@@ -475,6 +478,7 @@ export const openSourcePosts: BlogPost[] = [
       "secure pdf tools",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "What happens when you upload a PDF",
@@ -553,7 +557,7 @@ export const openSourcePosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "To be precise about what does leave your browser: the site loads its own code and uses an analytics script (Google Analytics) to count page visits. None of those requests contain your PDF, which you can confirm in the Network tab. The source code is public on [GitHub](https://github.com/positiveabhii/kiss-the-pdf) under the MIT license.",
+            text: "To be precise about what does leave your browser: the site loads its own code and uses an analytics script (Google Analytics) to count page visits. None of those requests contain your PDF, which you can confirm in the Network tab. You can also load a tool, switch off your connection and process a file to see that it still works.",
           },
           {
             type: "p",
@@ -628,7 +632,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Is KissThePDF safe for confidential documents?",
         answer:
-          "Files are processed in your browser and are not sent to any server. The code is open source under the MIT license, so anyone can audit how files are handled.",
+          "Files are processed in your browser and are not sent to any server. You can check this yourself: watch the Network tab in your browser's developer tools while you process a file, or go offline after the page has loaded and run the tool again.",
       },
       {
         question: "Does a white box over text remove it from a PDF?",
@@ -660,7 +664,7 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "how-browser-based-pdf-tools-work",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "How Browser-Based PDF Tools Work Without Uploading Your Files",
     seoTitle: "How Browser PDF Tools Work Without Uploading Files",
     description:
@@ -668,7 +672,7 @@ export const openSourcePosts: BlogPost[] = [
     summary:
       "A browser-based PDF tool downloads its code once, then reads your file locally with the File API, renders pages with pdf.js, changes the document with libraries like pdf-lib, runs heavier engines such as qpdf compiled to WebAssembly, and hands the result back as a download. You can confirm nothing is uploaded in the Network tab or by going offline.",
     coverLine: "WebAssembly, pdf.js and pdf-lib, explained plainly",
-    tags: ["privacy", "developers", "open-source", "security", "pdf-basics"],
+    tags: ["privacy", "developers", "security", "pdf-basics"],
     keywords: [
       "client side pdf processing",
       "pdf tools without upload",
@@ -677,6 +681,7 @@ export const openSourcePosts: BlogPost[] = [
       "offline pdf editor browser",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Server-side vs client-side PDF tools",
@@ -693,7 +698,7 @@ export const openSourcePosts: BlogPost[] = [
               ["Speed on big files", "Limited by upload speed", "Limited by your device"],
               ["Works offline", "No", "Often yes, once loaded"],
               ["Heavy features like OCR", "Easy to offer", "Harder, models are large"],
-              ["Privacy depends on", "The company's policy", "The code, which you can inspect"],
+              ["Privacy depends on", "The company's policy", "What the page sends, which you can watch"],
             ],
           },
         ],
@@ -826,14 +831,13 @@ export const openSourcePosts: BlogPost[] = [
         blocks: [
           {
             type: "p",
-            text: "Yes, in principle. A page could process your file locally and also quietly send a copy somewhere. That is why the checks above matter, and why open source code helps: the claim can be audited rather than trusted. Three signals that a “no upload” claim is credible:",
+            text: "Yes, in principle. A page could process your file locally and also quietly send a copy somewhere. That is why the checks above matter: the claim can be tested rather than trusted. Two signals that a “no upload” claim is credible:",
           },
           {
             type: "list",
             items: [
               "**It works offline.** A tool that keeps working with the network switched off cannot be relying on a server.",
               "**The Network tab stays quiet** while you process, apart from small analytics or code requests.",
-              "**The source is public**, so independent developers can read what the code does with your file.",
             ],
           },
         ],
@@ -853,11 +857,11 @@ export const openSourcePosts: BlogPost[] = [
         ],
       },
       {
-        heading: "Why open source matters here",
+        heading: "The open source libraries underneath",
         blocks: [
           {
             type: "p",
-            text: "Client-side processing is a claim about code. When the code is open, anyone can read exactly how files are handled and check that no hidden upload exists. KissThePDF's source is on [GitHub](https://github.com/positiveabhii/kiss-the-pdf) under the MIT license, built on open libraries described in [open source PDF libraries for JavaScript](/blog/open-source-pdf-libraries-javascript). You can even run your own copy; see [self-hosted PDF tools](/blog/self-hosted-pdf-tools).",
+            text: "Client-side tools are usually built on open source libraries. KissThePDF itself is not open source, but the engines that read and write your file are: pdf.js, pdf-lib and qpdf, described in [open source PDF libraries for JavaScript](/blog/open-source-pdf-libraries-javascript). Because you cannot read KissThePDF's own code, rely on the checks above rather than on our word.",
           },
           {
             type: "p",
@@ -902,13 +906,13 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "stirling-pdf-vs-kissthepdf",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "Stirling-PDF vs KissThePDF: Self-Hosted Server or Browser Toolkit?",
     seoTitle: "Stirling-PDF vs KissThePDF: Which Should You Use?",
     description:
-      "An honest comparison of Stirling-PDF and KissThePDF: setup, privacy model, OCR and conversions, licensing, and which open source PDF toolkit fits your needs.",
+      "An honest comparison of Stirling-PDF and KissThePDF: setup, privacy model, OCR and conversions, licensing, and which PDF toolkit fits your needs.",
     summary:
-      "Stirling-PDF is a self-hosted server app with the bigger feature set, including OCR, Office conversions, an API and multi-user features. KissThePDF needs no installation and processes files in your browser, which suits individuals and quick tasks. Teams with IT support and heavy needs should pick Stirling-PDF; everyone else can start with KissThePDF.",
+      "Stirling-PDF is an open source, self-hosted server app with the bigger feature set, including OCR, Office conversions, an API and multi-user features. KissThePDF is a free, closed-source website that needs no installation and processes files in your browser, which suits individuals and quick tasks. Teams with IT support and heavy needs should pick Stirling-PDF; everyone else can start with KissThePDF.",
     coverLine: "Self-hosted server vs zero-install browser toolkit",
     tags: ["comparison", "open-source", "self-hosting", "alternatives", "privacy"],
     keywords: [
@@ -919,13 +923,14 @@ export const openSourcePosts: BlogPost[] = [
       "self hosted pdf tools",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
-        heading: "Two open source PDF toolkits built differently",
+        heading: "Two PDF toolkits built differently",
         blocks: [
           {
             type: "p",
-            text: "Both projects aim to replace paid PDF suites with open source software, and both care about privacy. They get there in opposite ways. **Stirling-PDF** is a web application you install on a server, usually with Docker; your files go to that server, which you control. **KissThePDF** is a website whose code runs in each visitor's browser; files never go to any server at all.",
+            text: "Both aim to replace paid PDF suites with something free, and both care about privacy. They get there in opposite ways. **Stirling-PDF** is an open source web application you install on a server, usually with Docker; your files go to that server, which you control. **KissThePDF** is a closed-source website whose code runs in each visitor's browser; files never go to any server at all.",
           },
           {
             type: "p",
@@ -950,7 +955,9 @@ export const openSourcePosts: BlogPost[] = [
               ["API and automation pipelines", "Yes", "No"],
               ["Logins, teams, SSO", "Yes, some features on paid plans", "No accounts at all"],
               ["Works offline", "On your network", "Yes, once the page has loaded"],
-              ["License", "MIT core, some proprietary components", "MIT"],
+              ["License", "MIT core, some proprietary components", "Proprietary (free to use)"],
+              ["Open source", "Yes (core)", "No"],
+              ["Can be self-hosted", "Yes", "No"],
             ],
           },
         ],
@@ -967,6 +974,7 @@ export const openSourcePosts: BlogPost[] = [
               "REST API and pipelines let you automate repetitive jobs",
               "One central install for a whole organization, with user management",
               "Heavy processing runs on server hardware, not on users' laptops",
+              "Open source core that you can inspect, modify and run yourself",
             ],
             cons: [
               "Someone has to deploy, secure, update and monitor a server",
@@ -1000,6 +1008,7 @@ export const openSourcePosts: BlogPost[] = [
               "No OCR, no Office conversions and no API",
               "Large files depend on the memory of the device in use",
               "No central administration for teams",
+              "Closed source, and it cannot be self-hosted",
             ],
           },
           {
@@ -1037,7 +1046,7 @@ export const openSourcePosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "KissThePDF costs nothing to use and nothing to maintain, because each person's browser does the work. If you want your own copy, hosting it is cheap, since the server only serves static code and a few small routes; the heavy processing still happens on users' devices.",
+            text: "KissThePDF costs nothing to use and nothing to maintain, because each person's browser does the work. It cannot be self-hosted, so there is no server for you to run.",
           },
         ],
       },
@@ -1071,7 +1080,7 @@ export const openSourcePosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "Open [the tools page](/tools), pick a task and drop in a file. That is the whole setup. Bookmark the tools you use most, such as [Compress PDF](/compress-pdf) or [Edit PDF](/edit-pdf). If you later want your own branded copy, the MIT license allows it.",
+            text: "Open [the tools page](/tools), pick a task and drop in a file. That is the whole setup. Bookmark the tools you use most, such as [Compress PDF](/compress-pdf) or [Edit PDF](/edit-pdf).",
           },
         ],
       },
@@ -1080,7 +1089,7 @@ export const openSourcePosts: BlogPost[] = [
         blocks: [
           {
             type: "p",
-            text: "Plenty of teams run both. Stirling-PDF handles OCR, conversions and automated jobs centrally. KissThePDF covers the quick, everyday edits on any device, including when someone is away from the office network. Because KissThePDF is MIT-licensed, you can also host your own copy alongside Stirling; see [self-hosted PDF tools](/blog/self-hosted-pdf-tools).",
+            text: "Plenty of teams run both. Stirling-PDF handles OCR, conversions and automated jobs centrally. KissThePDF covers the quick, everyday edits on any device, including when someone is away from the office network. For other tools you can run on your own server, see [self-hosted PDF tools](/blog/self-hosted-pdf-tools).",
           },
         ],
       },
@@ -1091,6 +1100,7 @@ export const openSourcePosts: BlogPost[] = [
             type: "list",
             items: [
               "**You need OCR, PDF to Word or an API**: Stirling-PDF.",
+              "**You need open source code or want to host the tool yourself**: Stirling-PDF.",
               "**You are an IT team serving many users**: Stirling-PDF, possibly with KissThePDF for quick tasks.",
               "**You are one person, or cannot install software**: KissThePDF.",
               "**You handle very sensitive files and want zero transmission**: KissThePDF, or desktop tools.",
@@ -1145,13 +1155,13 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "best-pdf-tools-for-linux",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "The Best PDF Tools for Linux: Readers, Editors and Command Line",
     seoTitle: "Best PDF Tools for Linux in 2026 (Free and Open Source)",
     description:
       "The best PDF apps for Linux: Okular, Papers, Xournal++, PDF Arranger, LibreOffice Draw, qpdf, OCRmyPDF and more, with install commands and what each does.",
     summary:
-      "On Linux, use Okular or GNOME's Papers to read and annotate, Xournal++ for pen markup, PDF Arranger or PDFsam to reorganize pages, LibreOffice Draw to change existing text, and qpdf, Ghostscript, Poppler and OCRmyPDF on the command line. Browser tools like KissThePDF fill the gaps without installing anything.",
+      "On Linux, use Okular or GNOME's Papers to read and annotate, Xournal++ for pen markup, PDF Arranger or PDFsam to reorganize pages, LibreOffice Draw to change existing text, and qpdf, Ghostscript, Poppler and OCRmyPDF on the command line. KissThePDF, a free browser toolkit that is not open source, fills the gaps without installing anything.",
     coverLine: "Readers, editors and CLI tools that run on any distro",
     tags: ["linux", "open-source", "pdf-editor", "free-tools", "developers"],
     keywords: [
@@ -1162,6 +1172,7 @@ export const openSourcePosts: BlogPost[] = [
       "ubuntu pdf editor",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Quick picks",
@@ -1326,7 +1337,7 @@ export const openSourcePosts: BlogPost[] = [
         blocks: [
           {
             type: "p",
-            text: "Sometimes you are on a borrowed machine, a Chromebook's Linux container or an immutable distro where installing apps is a hassle. KissThePDF runs in Firefox or Chromium and processes files locally, so it behaves like a desktop app without an install. Useful starting points: [Edit PDF](/edit-pdf), [Merge PDF](/merge-pdf), [Compress PDF](/compress-pdf), [Fill PDF Forms](/fill-pdf-forms) and [Remove PDF Password](/remove-pdf-password).",
+            text: "Sometimes you are on a borrowed machine, a Chromebook's Linux container or an immutable distro where installing apps is a hassle. KissThePDF is not open source, unlike most of the tools above, but it is free, runs in Firefox or Chromium and processes files locally, so it behaves like a desktop app without an install. Useful starting points: [Edit PDF](/edit-pdf), [Merge PDF](/merge-pdf), [Compress PDF](/compress-pdf), [Fill PDF Forms](/fill-pdf-forms) and [Remove PDF Password](/remove-pdf-password).",
           },
         ],
       },
@@ -1377,7 +1388,7 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "open-source-pdf-libraries-javascript",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "Open Source PDF Libraries for JavaScript: pdf-lib, pdf.js, jsPDF and More",
     seoTitle: "Open Source JavaScript PDF Libraries Compared (2026)",
     description:
@@ -1394,6 +1405,7 @@ export const openSourcePosts: BlogPost[] = [
       "jspdf alternative",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "The short answer",
@@ -1533,7 +1545,7 @@ export const openSourcePosts: BlogPost[] = [
         blocks: [
           {
             type: "p",
-            text: "KissThePDF combines these libraries so every tool runs in the browser. It is a useful reference if you are building something similar, and the code is open on [GitHub](https://github.com/positiveabhii/kiss-the-pdf) under MIT.",
+            text: "KissThePDF combines these libraries so every tool runs in the browser. KissThePDF itself is not open source, but the stack below shows how the pieces fit together if you are building something similar.",
           },
           {
             type: "list",
@@ -1611,13 +1623,13 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "self-hosted-pdf-tools",
-    category: "Open Source",
-    title: "Self-Hosted PDF Tools: Stirling-PDF, Gotenberg, BentoPDF and KissThePDF",
+    category: "Tools & Privacy",
+    title: "Self-Hosted PDF Tools: Stirling-PDF, Gotenberg and BentoPDF Compared",
     seoTitle: "Self-Hosted PDF Tools: The Best Open Source Options",
     description:
-      "Run your own PDF tools: Stirling-PDF, Gotenberg, BentoPDF and KissThePDF compared, with licenses, what each needs to run, and quick setup notes.",
+      "Run your own PDF tools: Stirling-PDF, Gotenberg and BentoPDF compared, with licenses, what each needs to run, quick setup notes and a security checklist.",
     summary:
-      "To self-host PDF tools, run Stirling-PDF for a full-featured server with OCR, Gotenberg for an API that converts documents to PDF, or deploy a browser-based toolkit such as BentoPDF or KissThePDF, where your server only delivers code and files are processed on each user's device.",
+      "To self-host PDF tools, run Stirling-PDF for a full-featured server with OCR, Gotenberg for an API that converts documents to PDF, or deploy a browser-based toolkit such as BentoPDF, where your server only delivers code and files are processed on each user's device.",
     coverLine: "Run your own private PDF toolbox",
     tags: ["self-hosting", "open-source", "developers", "privacy", "comparison"],
     keywords: [
@@ -1628,6 +1640,7 @@ export const openSourcePosts: BlogPost[] = [
       "open source pdf server",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Why self-host your PDF tools",
@@ -1658,7 +1671,6 @@ export const openSourcePosts: BlogPost[] = [
               ["Stirling-PDF", "Full PDF web app", "MIT core, some proprietary parts", "Your server", "Teams needing OCR, conversions, API"],
               ["Gotenberg", "Conversion API", "MIT", "Your server", "Developers turning HTML and Office files into PDF"],
               ["BentoPDF", "Browser toolkit", "AGPL-3.0 or commercial", "User's browser", "Private toolbox with static hosting"],
-              ["KissThePDF", "Browser toolkit", "MIT", "User's browser", "Private toolbox with a permissive license"],
             ],
           },
         ],
@@ -1682,7 +1694,7 @@ export const openSourcePosts: BlogPost[] = [
         ],
       },
       {
-        heading: "Browser toolkits: BentoPDF and KissThePDF",
+        heading: "Browser toolkits: BentoPDF",
         blocks: [
           {
             type: "p",
@@ -1691,40 +1703,6 @@ export const openSourcePosts: BlogPost[] = [
           {
             type: "p",
             text: "**BentoPDF** is a client-side toolkit you can host with Docker or as static files. It is dual-licensed under AGPL-3.0 and a commercial license, so check the terms if you plan to modify and offer it publicly.",
-          },
-          {
-            type: "p",
-            text: "**KissThePDF** is MIT-licensed, which lets you modify and rebrand it without source-sharing obligations. It is a Next.js app with about a hundred tools covering pages, conversion to and from images, editing, forms, security and reading.",
-          },
-        ],
-      },
-      {
-        heading: "How to self-host KissThePDF",
-        blocks: [
-          {
-            type: "steps",
-            items: [
-              {
-                title: "Clone the repository",
-                text: "git clone https://github.com/positiveabhii/kiss-the-pdf and run npm install. You need a current Node.js LTS.",
-              },
-              {
-                title: "Set your site URL",
-                text: "Set NEXT_PUBLIC_SITE_URL to your own domain so canonical links, the sitemap and social images point to your deployment.",
-              },
-              {
-                title: "Remove the public site's analytics",
-                text: "The public site loads Google Analytics and Microsoft Clarity in src/app/layout.tsx. Delete those scripts or swap in your own analytics before deploying internally.",
-              },
-              {
-                title: "Build and run",
-                text: "Run npm run build, then npm run start to serve it with Node.js, or deploy to any platform that supports Next.js. PDF processing still happens in each user's browser.",
-              },
-            ],
-          },
-          {
-            type: "tip",
-            text: "The build step copies the qpdf WebAssembly engine into public/vendor. Make sure your hosting serves .wasm files with the application/wasm content type, or the encryption tools will fail to load.",
           },
         ],
       },
@@ -1779,12 +1757,12 @@ export const openSourcePosts: BlogPost[] = [
             items: [
               "**Need OCR, conversions and an API for many users**: Stirling-PDF.",
               "**Generating PDFs from templates in code**: Gotenberg.",
-              "**Want a private toolbox with almost no server load**: a browser toolkit, with KissThePDF if you want MIT terms.",
+              "**Want a private toolbox with almost no server load**: a browser toolkit such as BentoPDF, if its AGPL or commercial terms suit you.",
             ],
           },
           {
             type: "p",
-            text: "Not ready to run anything? The public [KissThePDF tools](/tools) already process files locally, so you get the same privacy without hosting. Learn how in [how browser-based PDF tools work](/blog/how-browser-based-pdf-tools-work).",
+            text: "Not ready to run anything? KissThePDF is not open source and cannot be self-hosted, but there is nothing to host: the [tools on the public site](/tools) run in your browser and do not upload your files. Learn how in [how browser-based PDF tools work](/blog/how-browser-based-pdf-tools-work).",
           },
         ],
       },
@@ -1793,27 +1771,17 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "What is the best self-hosted PDF editor?",
         answer:
-          "Stirling-PDF has the most features, including OCR. If you want a lighter deployment where the server never sees documents, a browser toolkit like KissThePDF is easier to run.",
+          "Stirling-PDF has the most features, including OCR. If you want a lighter deployment where the server never sees documents, a browser toolkit like BentoPDF is easier to run.",
       },
       {
         question: "Can I self-host KissThePDF for my company?",
         answer:
-          "Yes. It is MIT-licensed, so you can deploy, modify and rebrand it. Remove the public site's analytics scripts and set your own site URL first.",
+          "No. KissThePDF is not open source and runs only on its public site. It needs no server, because files are processed in your browser and are not uploaded. To run a toolkit on your own infrastructure, use Stirling-PDF or BentoPDF.",
       },
       {
         question: "Does a self-hosted browser toolkit need a powerful server?",
         answer:
           "No. The server only delivers the app's files. All PDF processing happens on users' devices.",
-      },
-      {
-        question: "Can I run KissThePDF offline on an internal network?",
-        answer:
-          "Yes. Once deployed on your own server, it needs no external services to process files. Remove the analytics scripts and nothing calls out to the internet.",
-      },
-      {
-        question: "Is BentoPDF or KissThePDF better for self-hosting?",
-        answer:
-          "Both process files in the browser. The main practical difference is licensing: BentoPDF is AGPL-3.0 or commercial, while KissThePDF is MIT, which allows closed modifications without source-sharing obligations.",
       },
       {
         question: "Is Gotenberg a PDF editor?",
@@ -1835,7 +1803,7 @@ export const openSourcePosts: BlogPost[] = [
   // ---------------------------------------------------------------------------
   {
     slug: "free-pdf-editor-no-sign-up",
-    category: "Open Source",
+    category: "Tools & Privacy",
     title: "Free PDF Editor With No Sign-Up and No Watermark: What Actually Works",
     seoTitle: "Free PDF Editor: No Sign-Up, No Watermark (2026)",
     description:
@@ -1843,7 +1811,7 @@ export const openSourcePosts: BlogPost[] = [
     summary:
       "You can edit a PDF free without an account or watermark using KissThePDF in any browser, the annotation tools built into Edge and Firefox, Preview on a Mac, or LibreOffice Draw on any desktop. Browser tools add text, images, highlights and signatures on top; to change the original words, use LibreOffice Draw.",
     coverLine: "Edit PDFs free, with no account and no watermark",
-    tags: ["pdf-editor", "free-tools", "privacy", "open-source", "alternatives"],
+    tags: ["pdf-editor", "free-tools", "privacy", "alternatives"],
     keywords: [
       "free pdf editor no sign up",
       "free online pdf editor no sign up",
@@ -1852,6 +1820,7 @@ export const openSourcePosts: BlogPost[] = [
       "edit pdf free without account",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Why so many “free” PDF editors are not really free",
@@ -1906,7 +1875,7 @@ export const openSourcePosts: BlogPost[] = [
         blocks: [
           {
             type: "p",
-            text: "KissThePDF is open source and has no accounts, watermarks or daily limits. Files are processed in your browser, so nothing is uploaded.",
+            text: "KissThePDF is free and has no accounts, watermarks or daily limits. Files are processed in your browser, so nothing is uploaded.",
           },
           {
             type: "steps",

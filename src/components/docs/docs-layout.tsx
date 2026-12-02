@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DocsSidebar } from "./docs-sidebar";
 import { DocsHeader } from "./docs-header";
 import { DocsSearchModal } from "./docs-search-modal";
@@ -13,39 +13,43 @@ export function DocsLayout({ children }: DocsLayoutProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 antialiased">
-      <DocsHeader
-        onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
+  // ⌘K / Ctrl+K opens search, matching the shortcut shown in the header.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        {/* Desktop Sidebar */}
-        <div className="hidden md:block">
+  return (
+    <div className="flex min-h-screen flex-col bg-cream text-ink antialiased">
+      <DocsHeader onOpenMobileSidebar={() => setMobileSidebarOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
+
+      <div className="mx-auto flex w-full max-w-7xl flex-1">
+        {/* Desktop sidebar */}
+        <div className="sticky top-16 hidden h-[calc(100dvh-4rem)] md:block">
           <DocsSidebar />
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile drawer */}
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
-            <div
-              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
-              onClick={() => setMobileSidebarOpen(false)}
-            />
-            <div className="relative z-10 w-64 bg-white">
+            <div className="fixed inset-0 bg-ink/50" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
+            <div className="relative z-10 h-full w-72 border-r-2 border-ink bg-cream">
               <DocsSidebar onCloseMobile={() => setMobileSidebarOpen(false)} />
             </div>
           </div>
         )}
 
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0 px-4 sm:px-8 py-8 md:py-10">
-          <div className="max-w-4xl mx-auto">{children}</div>
+        <main className="min-w-0 flex-1 px-4 py-8 sm:px-8 md:py-10">
+          <div className="mx-auto max-w-4xl">{children}</div>
         </main>
       </div>
 
-      {/* Global Search Modal */}
       <DocsSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );

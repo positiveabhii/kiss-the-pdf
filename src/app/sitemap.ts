@@ -67,8 +67,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/docs/how-it-works",
     "/docs/privacy",
     "/docs/architecture",
-    "/docs/development",
-    "/docs/contributing",
     "/docs/security",
     "/docs/faq",
     "/docs/changelog",
@@ -90,9 +88,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${siteConfig.url}/open-source`,
+      url: `${siteConfig.url}/contact`,
       changeFrequency: "monthly" as const,
-      priority: 0.8,
+      priority: 0.5,
     },
   ];
 

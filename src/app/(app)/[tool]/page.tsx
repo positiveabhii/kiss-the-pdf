@@ -7,7 +7,10 @@ import { getToolVariant, toolVariants, type ToolVariant } from "@/config/tool-va
 import { getGuideForTool } from "@/content/guides";
 import type { ToolDefinition } from "@/types";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import * as LucideIcons from "lucide-react";
+import { BookOpen, ShieldCheck } from "lucide-react";
+import { categoryStyle } from "@/config/category-style";
+import { ValueArt, valueKindFor } from "@/components/brand/value-art";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import { ToolInfoDrawer } from "@/components/tools/tool-info-drawer";
 
@@ -154,8 +157,12 @@ export default async function ToolPage({ params }: Props) {
     })),
   } : null;
 
+  const style = categoryStyle(toolConfig.category);
+  const ToolIcon = ((toolConfig.icon && (LucideIcons[toolConfig.icon as keyof typeof LucideIcons] as React.ElementType)) ||
+    LucideIcons.File) as React.ElementType;
+
   return (
-    <div className="flex flex-col max-w-5xl mx-auto w-full space-y-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col space-y-4">
       {/* Inject Structured Data */}
       <script
         type="application/ld+json"
@@ -168,16 +175,37 @@ export default async function ToolPage({ params }: Props) {
       {jsonLdFaq && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
       )}
-      {/* Compact title (kept as the single H1 for SEO), editor directly below */}
-      <div className="space-y-0.5">
-        <h1 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight">
-          {toolConfig.seoH1 || toolConfig.name}
-        </h1>
-        <p className="text-sm text-slate-500">{toolConfig.description}</p>
+      {/* Compact header (the single H1 for SEO) with a "what you get" preview; editor directly below */}
+      <div className="flex items-center gap-4">
+        <span className={`kp-tile h-12 w-12 shrink-0 rounded-xl shadow-chunky ${style.tile}`}>
+          <ToolIcon size={22} strokeWidth={2.1} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-x-2 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+            <span>{style.label}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck size={12} aria-hidden="true" /> Free · No upload
+            </span>
+          </p>
+          <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-[28px]">
+            {toolConfig.seoH1 || toolConfig.name}
+          </h1>
+          <p className="truncate text-sm text-ink-soft">{toolConfig.description}</p>
+        </div>
+        {/* Sell the output: a small scene of what this tool produces */}
+        <div className={`relative hidden h-[92px] w-[230px] shrink-0 overflow-hidden rounded-2xl border-2 border-ink shadow-chunky-sm lg:block ${style.soft}`} aria-hidden="true">
+          <div className="absolute left-0 top-0 h-[160px] w-[400px] origin-top-left scale-[0.575]">
+            <ValueArt kind={valueKindFor(baseId, toolConfig.category)} tone={style.soft} className="h-full w-full rounded-none border-0" />
+          </div>
+          <span className="absolute left-2 top-2 rounded-full border-2 border-ink bg-white px-2 py-px font-display text-[9px] font-extrabold uppercase tracking-wider text-ink">
+            What you get
+          </span>
+        </div>
       </div>
 
       {/* Tool Canvas Container */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 sm:p-8 shadow-2xs">
+      <div className="rounded-2xl border-2 border-ink bg-white p-5 shadow-chunky sm:p-7">
         <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
       </div>
 
@@ -185,29 +213,29 @@ export default async function ToolPage({ params }: Props) {
         {guide && (
           <Link
             href={`/guides/${guide.slug}`}
-            className="flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-900 hover:underline"
+            className="flex items-center gap-2 text-sm font-semibold text-violet underline-offset-4 hover:underline"
           >
             <BookOpen size={15} />
             Step-by-step guide: {guide.title}
           </Link>
         )}
         <ToolInfoDrawer title={`About ${toolConfig.name}`}>
-          <article className="space-y-8 text-slate-800">
+          <article className="space-y-8 text-ink">
             <section className="space-y-2">
-              <h2 className="text-lg font-bold">About {toolConfig.name}</h2>
-              <p className="text-sm leading-relaxed text-slate-600"><GuideText text={aboutText} /></p>
+              <h2 className="font-display text-lg font-extrabold tracking-tight">About {toolConfig.name}</h2>
+              <p className="text-sm leading-relaxed text-ink-soft"><GuideText text={aboutText} /></p>
             </section>
 
             {toolConfig.howTo && (
               <section className="space-y-3">
-                <h2 className="text-lg font-bold">{toolConfig.seoH2s?.[0] || toolConfig.howTo.name}</h2>
+                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[0] || toolConfig.howTo.name}</h2>
                 <ol className="space-y-3">
                   {toolConfig.howTo.steps.map((step, i) => (
                     <li key={i} className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">{i + 1}</span>
+                      <span className="kp-tile h-7 w-7 shrink-0 rounded-full bg-butter font-display text-xs font-extrabold">{i + 1}</span>
                       <div>
-                        <h3 className="text-sm font-semibold">{step.name}</h3>
-                        <p className="text-sm text-slate-600">{step.text}</p>
+                        <h3 className="text-sm font-bold">{step.name}</h3>
+                        <p className="text-sm text-ink-soft">{step.text}</p>
                       </div>
                     </li>
                   ))}
@@ -217,12 +245,12 @@ export default async function ToolPage({ params }: Props) {
 
             {faqs.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-lg font-bold">{toolConfig.seoH2s?.[1] || "Frequently asked questions"}</h2>
-                <div className="divide-y divide-slate-100">
+                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[1] || "Frequently asked questions"}</h2>
+                <div className="divide-y-2 divide-ink/10">
                   {faqs.map((faq) => (
                     <div key={faq.question} className="py-3">
-                      <h3 className="text-sm font-semibold">{faq.question}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600"><GuideText text={faq.answer} /></p>
+                      <h3 className="text-sm font-bold">{faq.question}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-soft"><GuideText text={faq.answer} /></p>
                     </div>
                   ))}
                 </div>
@@ -231,10 +259,10 @@ export default async function ToolPage({ params }: Props) {
 
             {relatedTools.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-lg font-bold">{toolConfig.seoH2s?.[2] || "Related tools"}</h2>
+                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[2] || "Related tools"}</h2>
                 <div className="flex flex-wrap gap-2">
                   {relatedTools.map((t) => (
-                    <Link key={t.id} href={t.href} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium hover:bg-slate-200">
+                    <Link key={t.id} href={t.href} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
                       {t.name}
                     </Link>
                   ))}

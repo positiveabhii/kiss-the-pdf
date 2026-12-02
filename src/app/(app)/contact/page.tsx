@@ -1,0 +1,122 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { ArrowRight, Lock, Mail, MessageSquare } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { baseOpenGraph } from "@/lib/og";
+
+const title = "Contact the Maker of KissThePDF";
+const description =
+  "Get in touch with Abhi, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn, Instagram and GitHub.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: `${siteConfig.url}/contact` },
+  openGraph: { ...baseOpenGraph, title: `${title} | ${siteConfig.name}`, description },
+  twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description },
+};
+
+const { email, linkedin, instagram, github } = siteConfig.contact;
+
+const socials = [
+  { label: "LinkedIn", handle: "in/abhijain03", href: linkedin, Icon: FaLinkedin },
+  { label: "Instagram", handle: "@abhii__jainn", href: instagram, Icon: FaInstagram },
+  { label: "GitHub", handle: "@positiveabhii", href: github, Icon: FaGithub },
+];
+
+export default function ContactPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: title,
+    url: `${siteConfig.url}/contact`,
+    mainEntity: {
+      "@type": "Person",
+      name: siteConfig.author.name,
+      email,
+      sameAs: [linkedin, instagram, github],
+    },
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-10 py-2 pb-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <div className="space-y-5 border-b-2 border-ink pb-10 text-center sm:text-left">
+        <div className="kp-eyebrow">
+          <MessageSquare size={13} className="text-violet" aria-hidden="true" />
+          <span>Contact</span>
+        </div>
+        <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">
+          Get in <span className="kp-highlight">touch</span>
+        </h1>
+        <p className="max-w-2xl text-lg leading-relaxed text-ink-soft">
+          KissThePDF is built and maintained by {siteConfig.author.name}. Found a bug, want a tool that is missing, or
+          spotted a security problem? Email is the fastest way to reach me.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-2 sm:justify-start">
+          <a
+            href={`mailto:${email}`}
+            className="kp-btn-primary"
+          >
+            <Mail size={15} />
+            <span>{email}</span>
+          </a>
+          <Link
+            href="/tools"
+            className="kp-btn-secondary"
+          >
+            <span>Explore all tools</span>
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        {socials.map(({ label, handle, href, Icon }) => (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="kp-card kp-card-hover group flex items-center gap-3 p-5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lilac"
+          >
+            <span className="kp-tile h-11 w-11 shrink-0 bg-butter" aria-hidden="true">
+              <Icon size={20} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-extrabold text-ink">{label}</h2>
+              <div className="truncate text-sm text-ink-soft">{handle}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div className="kp-card space-y-3 bg-lilac-soft p-6 sm:p-8">
+        <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-ink">
+          <span className="kp-tile h-8 w-8 bg-lilac" aria-hidden="true">
+            <Lock size={15} strokeWidth={2.4} />
+          </span>
+          Before you send a file
+        </h2>
+        <p className="text-sm leading-relaxed text-ink-soft">
+          The tools process PDFs in your browser and never upload them, so I cannot see your documents. If you report a
+          bug, describe what happened and which tool you used. Only attach a PDF if it contains nothing private.
+        </p>
+        <p className="text-sm leading-relaxed text-ink-soft">
+          For security issues, please email the details privately instead of posting them publicly. See the{" "}
+          <Link href="/docs/security" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
+            security policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/docs/privacy" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
+            privacy model
+          </Link>
+          .
+        </p>
+      </div>
+    </div>
+  );
+}

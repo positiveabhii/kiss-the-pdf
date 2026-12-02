@@ -4,6 +4,7 @@ import { useRef, useCallback, useEffect, type ReactNode } from "react";
 import { LandingHeader } from "./landing-header";
 import { LandingHero, TrustStrip, type FeaturedPost } from "./landing-hero";
 import { ToolDirectory } from "./tool-directory";
+import { QuickActions, Showcase } from "./showcase";
 import { WhyKissPdf } from "./why-kisspdf";
 import { PrivacySection } from "./privacy-section";
 import { FaqSection } from "./faq-section";
@@ -41,12 +42,14 @@ export function LandingPage({ toolCount, learnSection, featuredPosts }: LandingP
   }, [focusSearch]);
 
   return (
-    <div className="min-h-screen bg-(--kp-bg) text-(--kp-text) overflow-x-hidden">
+    <div className="min-h-screen overflow-x-clip bg-cream text-ink">
       <ScrollProgress />
       <LandingHeader onSearchFocus={focusSearch} />
       <main>
         <LandingHero toolCount={toolCount} onSearchFocus={focusSearch} featuredPosts={featuredPosts} />
         <TrustStrip toolCount={toolCount} />
+        <QuickActions />
+        <Showcase />
         <ToolDirectory searchInputRef={searchRef} />
         <WhyKissPdf />
         <PrivacySection />

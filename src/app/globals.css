@@ -1,51 +1,115 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fffaf7;
-  --foreground: #211d1b;
+/*
+ * KissThePDF design system — "chunky" neo-brutalist.
+ * Cream paper, ink outlines, hard offset shadows, violet actions, butter
+ * highlights and one pastel per tool category. Display type is Bricolage
+ * Grotesque, body is Plus Jakarta Sans (both loaded in src/app/layout.tsx).
+ *
+ * Use the Tailwind colors (bg-ink, bg-violet, bg-butter, bg-cream, bg-sky,
+ * bg-mint, bg-coral, bg-lilac, bg-peach, shadow-chunky …) or the component
+ * classes below (kp-card, kp-btn, kp-eyebrow, kp-highlight, kp-tile …).
+ */
 
-  /* KissPDF Desktop App Design Tokens — Restrained & Technical */
-  --kp-bg: #fffaf7;
-  --kp-bg-alt: #fff2ec;
-  --kp-app-bg: #fffaf7;
-  --kp-sidebar-bg: #ffffff;
-  --kp-header-bg: #ffffff;
+:root {
+  --background: #fffbf2;
+  --foreground: #15112e;
+
+  /* Legacy token names, remapped to the new palette so older components follow. */
+  --kp-bg: #fffbf2;
+  --kp-bg-alt: #fff4dc;
+  --kp-app-bg: #fffbf2;
+  --kp-sidebar-bg: #fffbf2;
+  --kp-header-bg: #fffbf2;
   --kp-surface: #ffffff;
-  --kp-text: #211d1b;
-  --kp-text-primary: #211d1b;
-  --kp-text-secondary: #675c56;
-  --kp-text-muted: #897d76;
-  --kp-border: #eadfd8;
-  --kp-border-hover: #d4c1b7;
-  --kp-border-subtle: #f5ede8;
-  --kp-accent: #ef553b;
-  --kp-accent-hover: #ce3f2a;
-  --kp-accent-soft: #fff0ea;
-  --kp-accent-border: #ffcfc2;
-  --kp-accent-glow: #ffe2d8;
-  --kp-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-  --kp-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
-  --kp-shadow-md: 0 12px 28px rgba(64, 37, 28, 0.08);
-  --kp-shadow-lg: 0 24px 55px rgba(64, 37, 28, 0.14);
-  --kp-duration-fast: 160ms;
+  --kp-text: #15112e;
+  --kp-text-primary: #15112e;
+  --kp-text-secondary: #3b3660;
+  --kp-text-muted: #6b6790;
+  --kp-border: #15112e;
+  --kp-border-hover: #15112e;
+  --kp-border-subtle: #e9e3d3;
+  --kp-accent: #5b3df5;
+  --kp-accent-hover: #3e22d6;
+  --kp-accent-soft: #f1eeff;
+  --kp-accent-border: #c8bcff;
+  --kp-accent-glow: #e3ddff;
+  --kp-shadow-xs: 2px 2px 0 0 #15112e;
+  --kp-shadow-sm: 3px 3px 0 0 #15112e;
+  --kp-shadow-md: 4px 4px 0 0 #15112e;
+  --kp-shadow-lg: 8px 8px 0 0 #15112e;
+  --kp-duration-fast: 150ms;
   --kp-duration: 500ms;
   --kp-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --kp-radius-sm: 6px;
-  --kp-radius-md: 8px;
-  --kp-radius-lg: 12px;
+  --kp-radius-sm: 8px;
+  --kp-radius-md: 12px;
+  --kp-radius-lg: 16px;
+}
+
+@theme {
+  --color-ink: #15112e;
+  --color-ink-soft: #3b3660;
+  --color-ink-muted: #6b6790;
+  --color-cream: #fffbf2;
+  --color-paper: #fff4dc;
+  --color-violet: #5b3df5;
+  --color-violet-deep: #3e22d6;
+  --color-violet-night: #1b1146;
+  --color-violet-soft: #f1eeff;
+  --color-butter: #ffd45c;
+  --color-butter-soft: #fff1c2;
+  --color-sky: #a9c8ff;
+  --color-sky-soft: #e3edff;
+  --color-mint: #9bebc2;
+  --color-mint-soft: #ddf8ea;
+  --color-coral: #ff8a6b;
+  --color-coral-soft: #ffe1d8;
+  --color-lilac: #c8bcff;
+  --color-lilac-soft: #ede8ff;
+  --color-peach: #ffbf7a;
+  --color-peach-soft: #ffead2;
+  --color-pink: #ff9ccf;
+  --color-pink-soft: #ffe3f1;
+  --color-teal: #7fdbe0;
+  --color-teal-soft: #dcf6f7;
+
+  --shadow-chunky-sm: 2px 2px 0 0 #15112e;
+  --shadow-chunky: 4px 4px 0 0 #15112e;
+  --shadow-chunky-lg: 8px 8px 0 0 #15112e;
+  --shadow-chunky-xl: 12px 12px 0 0 #15112e;
+
+  --animate-marquee: kp-marquee 45s linear infinite;
+  --animate-float: kp-float 5s ease-in-out infinite;
+  --animate-wobble: kp-wobble 4s ease-in-out infinite;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  /* `font-serif` was the old display face; keep it pointing at the display font. */
+  --font-serif: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@keyframes kp-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes kp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes kp-wobble {
+  0%, 100% { transform: rotate(-8deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.06); }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "ss01" 1, "cv11" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -54,161 +118,189 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Subtle dot grid texture */
+::selection {
+  background: #ffd45c;
+  color: #15112e;
+}
+
+/* ---------------------------------------------------------------- textures */
+
 .kp-dot-grid {
-  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(21, 17, 46, 0.12) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+.kp-dot-grid-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+.kp-stripes {
+  background-image: repeating-linear-gradient(135deg, rgba(21, 17, 46, 0.07) 0 2px, transparent 2px 12px);
+}
+.kp-mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
-/* Landing hero: warm paper with a faint ruled grid that fades out */
-.kp-paper {
-  background:
-    radial-gradient(70% 60% at 85% 10%, var(--kp-accent-glow) 0%, transparent 60%),
-    radial-gradient(50% 50% at 0% 100%, #f6e9df 0%, transparent 70%),
-    var(--kp-bg);
-}
+/* ------------------------------------------------------------- typography */
 
-.kp-paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(33, 29, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(33, 29, 27, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(80% 70% at 50% 30%, black 20%, transparent 80%);
-  pointer-events: none;
-}
-
-@keyframes kp-hero-bar-fill {
-  from { width: 8%; }
-  to { width: 100%; }
-}
-
-.kp-hero-bar {
-  width: 100%;
-  animation: kp-hero-bar-fill 1.6s var(--kp-ease-out) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kp-hero-bar { animation: none; }
-}
-
-/* Typography utilities */
 .kp-display {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  font-size: clamp(2.75rem, 6.2vw, 4.75rem);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.kp-heading {
+  font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.02;
 }
-
-.kp-heading {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  font-size: clamp(2.1rem, 4vw, 3.1rem);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
-}
-
 .kp-display em,
 .kp-heading em {
-  font-style: italic;
+  font-style: normal;
 }
-
 .kp-label {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-
 .kp-body-lg {
   font-size: 1.125rem;
   line-height: 1.65;
-  color: var(--kp-text-muted);
+  color: var(--kp-text-secondary);
 }
 
-/* Buttons */
-.kp-btn-primary {
+/* Hand-drawn highlighter under a word */
+.kp-highlight {
+  background-image: linear-gradient(transparent 60%, #ffd45c 60%, #ffd45c 92%, transparent 92%);
+  padding: 0 0.08em;
+}
+
+/* --------------------------------------------------------------- surfaces */
+
+.kp-card {
+  border: 2px solid #15112e;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 0 #15112e;
+}
+.kp-card-hover {
+  transition: transform 150ms var(--kp-ease-out), box-shadow 150ms var(--kp-ease-out);
+}
+.kp-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 #15112e;
+}
+
+/* Square icon tile with an ink outline; set the fill with a bg-* class. */
+.kp-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #15112e;
+  border-radius: 0.65rem;
+  box-shadow: 2px 2px 0 0 #15112e;
+  color: #15112e;
+}
+
+.kp-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: white;
-  background: var(--kp-accent);
-  border-radius: 0.5rem;
-  transition: transform var(--kp-duration-fast) var(--kp-ease-out),
-    box-shadow var(--kp-duration-fast) var(--kp-ease-out),
-    background var(--kp-duration-fast) var(--kp-ease-out);
+  border: 2px solid #15112e;
+  border-radius: 9999px;
+  background: #ffffff;
+  padding: 0.3rem 0.85rem;
+  font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #15112e;
+  box-shadow: 2px 2px 0 0 #15112e;
 }
 
-.kp-btn-primary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--kp-bg), 0 0 0 4px var(--kp-accent);
+.kp-kbd {
+  display: inline-flex;
+  min-width: 1.4rem;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #15112e;
+  border-radius: 0.35rem;
+  background: #ffffff;
+  padding: 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  box-shadow: 1px 1px 0 0 #15112e;
 }
 
-.kp-btn-primary:hover {
-  background: var(--kp-accent-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--kp-shadow-sm);
-}
+/* ---------------------------------------------------------------- buttons */
 
-.kp-btn-primary:active {
-  transform: translateY(0);
-}
-
-/* Dark "ink" button: the primary call to action on the landing page */
-.kp-btn-ink {
+.kp-btn,
+.kp-btn-primary,
+.kp-btn-ink,
+.kp-btn-secondary,
+.kp-btn-butter {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.35rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: white;
-  background: var(--kp-text);
-  border-radius: 0.6rem;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 8px 20px -8px rgba(33, 29, 27, 0.5);
-  transition: transform var(--kp-duration-fast) var(--kp-ease-out), background var(--kp-duration-fast) var(--kp-ease-out);
+  white-space: nowrap;
+  border: 2px solid #15112e;
+  border-radius: 9999px;
+  padding: 0.7rem 1.4rem;
+  font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 0 #15112e;
+  transition: transform 150ms var(--kp-ease-out), box-shadow 150ms var(--kp-ease-out), background 150ms var(--kp-ease-out);
 }
-
-.kp-btn-ink:hover {
-  background: #000;
-  transform: translateY(-1px);
+.kp-btn:hover,
+.kp-btn-primary:hover,
+.kp-btn-ink:hover,
+.kp-btn-secondary:hover,
+.kp-btn-butter:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 #15112e;
 }
-
-.kp-btn-ink:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--kp-bg), 0 0 0 4px var(--kp-accent);
+.kp-btn:active,
+.kp-btn-primary:active,
+.kp-btn-ink:active,
+.kp-btn-secondary:active,
+.kp-btn-butter:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 0 #15112e;
 }
+.kp-btn:focus-visible,
+.kp-btn-primary:focus-visible,
+.kp-btn-ink:focus-visible,
+.kp-btn-secondary:focus-visible,
+.kp-btn-butter:focus-visible {
+  outline: 3px solid #c8bcff;
+  outline-offset: 2px;
+}
+.kp-btn-primary { background: #5b3df5; color: #ffffff; }
+.kp-btn-ink { background: #15112e; color: #ffffff; }
+.kp-btn-secondary { background: #ffffff; color: #15112e; }
+.kp-btn-butter { background: #ffd45c; color: #15112e; }
 
-.kp-btn-secondary {
-  display: inline-flex;
+/* Small sticker that wobbles on top of a card ("0 uploads", "Live") */
+.kp-sticker {
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--kp-text);
-  background: var(--kp-surface);
-  border: 1px solid var(--kp-border);
-  border-radius: 0.5rem;
-  transition: transform var(--kp-duration-fast) var(--kp-ease-out),
-    border-color var(--kp-duration-fast) var(--kp-ease-out),
-    box-shadow var(--kp-duration-fast) var(--kp-ease-out);
-}
-
-.kp-btn-secondary:hover {
-  border-color: var(--kp-border-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--kp-shadow-xs);
-}
-
-.kp-btn-secondary:active {
-  transform: translateY(0);
+  justify-content: center;
+  border: 2px solid #15112e;
+  border-radius: 9999px;
+  background: #ffd45c;
+  text-align: center;
+  font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.05;
+  box-shadow: 2px 2px 0 0 #15112e;
 }
 
 /* Scroll reveal animations */

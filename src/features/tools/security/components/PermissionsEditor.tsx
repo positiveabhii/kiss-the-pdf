@@ -80,7 +80,7 @@ function Group({
             />
           </div>
           {value.annotate && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-ink-muted">
               The PDF standard always lets readers fill forms when comments are allowed.
             </p>
           )}
@@ -107,7 +107,7 @@ export function PermissionsEditor({
   const set = (patch: Partial<Permissions>) => onChange({ ...value, ...patch });
   const rest = ORDER.filter((k) => k !== focus);
   const footnote = (
-    <p className="text-[11px] text-slate-500">
+    <p className="text-[11px] text-ink-muted">
       Screen readers can always read the text — modern PDF encryption doesn&apos;t allow blocking
       accessibility.
     </p>
@@ -125,8 +125,8 @@ export function PermissionsEditor({
   return (
     <div className="space-y-4">
       <Group which={focus} value={value} set={set} />
-      <details className="group border-t border-slate-100 pt-3">
-        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-800">
+      <details className="group border-t border-ink/20 pt-3">
+        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink">
           Other permissions
         </summary>
         <div className="space-y-4 pt-3">

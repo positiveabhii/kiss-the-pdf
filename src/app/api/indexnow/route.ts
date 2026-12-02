@@ -17,7 +17,7 @@ export async function POST(request: Request) {
         `${siteConfig.url}/`,
         `${siteConfig.url}/tools`,
         `${siteConfig.url}/docs`,
-        `${siteConfig.url}/open-source`,
+        `${siteConfig.url}/contact`,
         ...tools.map((t) => `${siteConfig.url}${t.href}`),
       ];
     }

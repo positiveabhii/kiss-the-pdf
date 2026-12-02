@@ -136,12 +136,12 @@ export function PageViewer({ doc, pageNumber, maxWidth, className, children }: P
   return (
     <div ref={containerRef} className={className ?? "w-full"}>
       <div
-        className="relative mx-auto bg-white shadow-sm ring-1 ring-slate-200 select-none"
+        className="relative mx-auto bg-white shadow-sm ring-1 ring-violet select-none"
         style={geom ? { width: geom.width, height: geom.height } : { minHeight: 240 }}
       >
         <div ref={holderRef} aria-hidden="true" />
         {!geom && !error && (
-          <div className="absolute inset-0 flex items-center justify-center text-slate-400">
+          <div className="absolute inset-0 flex items-center justify-center text-ink-muted">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         )}

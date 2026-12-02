@@ -30,8 +30,8 @@ const posts = await load("src/content/blog", ["types.ts", "index.ts"]);
 const postSlugs = new Set(posts.map((p) => p.slug));
 
 const staticRoutes = new Set([
-  "/", "/tools", "/guides", "/blog", "/open-source", "/docs", "/docs/getting-started", "/docs/tools", "/docs/how-it-works",
-  "/docs/privacy", "/docs/architecture", "/docs/development", "/docs/contributing", "/docs/security", "/docs/faq",
+  "/", "/tools", "/guides", "/blog", "/contact", "/docs", "/docs/getting-started", "/docs/tools", "/docs/how-it-works",
+  "/docs/privacy", "/docs/architecture", "/docs/security", "/docs/faq",
   "/docs/changelog", ...["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].map((c) => `/${c}-alternative`),
   ...toolVariants.map((v) => `/${v.slug}`),
 ]);

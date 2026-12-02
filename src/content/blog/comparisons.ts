@@ -17,7 +17,7 @@ export const comparisonsPosts: BlogPost[] = [
     summary:
       "The best free Adobe Acrobat alternative depends on the job. For quick edits, signing, forms and compression without an account, use a browser tool such as KissThePDF. For OCR, use PDF24 Creator or Stirling-PDF. For editing existing text, try LibreOffice Draw. For simply reading and signing, Acrobat Reader, Preview on Mac or Microsoft Edge already cover it.",
     coverLine: "Edit, sign, fill and compress PDFs without a subscription",
-    tags: ["alternatives", "comparison", "pdf-editor", "free-tools", "open-source"],
+    tags: ["alternatives", "comparison", "pdf-editor", "free-tools"],
     keywords: [
       "adobe acrobat alternative",
       "free adobe acrobat alternative",
@@ -26,6 +26,7 @@ export const comparisonsPosts: BlogPost[] = [
       "best pdf editor without subscription",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Do you actually need Adobe Acrobat?",
@@ -72,13 +73,13 @@ export const comparisonsPosts: BlogPost[] = [
         blocks: [
           {
             type: "p",
-            text: "KissThePDF is an open-source toolkit of about 100 PDF tools that run inside your browser. Files are processed on your device with WebAssembly and JavaScript, so nothing is uploaded and there are no daily task limits or accounts. You can [merge](/merge-pdf), [split](/split-pdf), [compress](/compress-pdf), [edit](/edit-pdf), [sign](/draw-signature), [fill forms](/fill-pdf-forms), [password-protect](/protect-pdf) and [reorder pages](/organize-pdf) in the same place.",
+            text: "KissThePDF is a free toolkit of about 100 PDF tools that run inside your browser. Files are processed on your device with WebAssembly and JavaScript, so nothing is uploaded and there are no daily task limits or accounts. You can [merge](/merge-pdf), [split](/split-pdf), [compress](/compress-pdf), [edit](/edit-pdf), [sign](/draw-signature), [fill forms](/fill-pdf-forms), [password-protect](/protect-pdf) and [reorder pages](/organize-pdf) in the same place.",
           },
           {
             type: "proscons",
             title: "KissThePDF",
             pros: [
-              "Free and open source (MIT), with no sign-up, watermark or task cap",
+              "Free, with no sign-up, watermark or task cap",
               "Files stay on your device, which suits contracts, IDs and medical records",
               "Covers organizing, converting images, annotating, forms, signatures, security and metadata",
               "Works on Windows, Mac, Linux and Chromebook in any modern browser",
@@ -225,6 +226,7 @@ export const comparisonsPosts: BlogPost[] = [
       "best online pdf tool",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "The short answer",
@@ -258,7 +260,6 @@ export const comparisonsPosts: BlogPost[] = [
               ["PDF to Word/Excel/PPT", "Yes", "Yes", "No"],
               ["E-signature requests", "Yes", "Yes (Premium)", "Sign yourself; no request workflow"],
               ["Form field designer", "Limited", "Limited", "Yes (text, checkbox, radio, dropdown, date, signature)"],
-              ["Open source", "No", "No", "Yes (MIT)"],
             ],
           },
           {
@@ -353,7 +354,7 @@ export const comparisonsPosts: BlogPost[] = [
               "Free with no daily limit, account or watermark",
               "Files never leave your device",
               "About 100 focused tools, including form-field design, permissions and metadata cleanup",
-              "Open source, so you can audit or self-host it",
+              "You can confirm in your browser's Network tab that no file is uploaded",
             ],
             cons: ["No OCR", "No Office conversion", "No cloud storage or signature-request workflow"],
           },
@@ -428,6 +429,7 @@ export const comparisonsPosts: BlogPost[] = [
       "ilovepdf alternative without upload",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Why people look for an iLovePDF alternative",
@@ -454,7 +456,7 @@ export const comparisonsPosts: BlogPost[] = [
             caption: "As of November 2026",
             headers: ["Tool", "Type", "Free limits", "Uploads files?", "OCR", "Office conversion"],
             rows: [
-              ["KissThePDF", "Browser, open source", "None", "No", "No", "No"],
+              ["KissThePDF", "Browser", "None", "No", "No", "No"],
               ["PDF24 Tools / Creator", "Web + Windows app", "Free", "Web: yes; Creator: no", "Yes", "Yes"],
               ["Sejda", "Web + desktop", "Hourly task, size and page caps", "Web: yes", "Paid", "Yes"],
               ["Smallpdf", "Web + apps", "About 2 tasks/day (commonly reported)", "Yes", "Paid", "Yes"],
@@ -475,7 +477,7 @@ export const comparisonsPosts: BlogPost[] = [
           {
             type: "proscons",
             title: "KissThePDF",
-            pros: ["No limits or account", "Files stay on your device", "Open source (MIT)", "Form-field designer and permission controls"],
+            pros: ["No limits or account", "Files stay on your device", "Form-field designer and permission controls"],
             cons: ["No OCR", "No Word, Excel or PowerPoint conversion", "No desktop app (it runs in the browser)"],
           },
         ],
@@ -644,6 +646,7 @@ export const comparisonsPosts: BlogPost[] = [
       "sites like smallpdf",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Why Smallpdf stops you after a few tasks",
@@ -690,7 +693,6 @@ export const comparisonsPosts: BlogPost[] = [
               "No daily cap, account, watermark or ads in the tools",
               "Documents never leave your device",
               "Target-size compression presets for strict upload forms",
-              "Open source under the MIT license",
             ],
             cons: ["No OCR", "No PDF to Word, Excel or PowerPoint", "No cloud storage or signature requests"],
           },
@@ -1050,6 +1052,7 @@ export const comparisonsPosts: BlogPost[] = [
     tags: ["comparison", "alternatives", "free-tools", "windows", "privacy"],
     keywords: ["pdf24 alternative", "pdf24 vs", "pdf24 creator alternative", "pdf24 for mac", "pdf24 tools alternative"],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Two free toolkits with different designs",
@@ -1081,7 +1084,6 @@ export const comparisonsPosts: BlogPost[] = [
               ["PDF to Word/Office", "Yes", "Yes", "No"],
               ["Virtual PDF printer", "Yes", "No", "No"],
               ["Form-field designer", "Limited", "Limited", "Yes"],
-              ["Open source", "No", "No", "Yes (MIT)"],
             ],
           },
         ],
@@ -1121,7 +1123,7 @@ export const comparisonsPosts: BlogPost[] = [
               "Never uploads files, even though it is a website",
               "Fillable form designer: text fields, checkboxes, radio buttons, dropdowns, dates and signature fields",
               "Fine-grained permissions and AES encryption",
-              "Open source and auditable",
+              "You can check in the browser's Network tab that no file is uploaded",
             ],
             cons: ["No OCR", "No Office conversion", "No virtual printer"],
           },
@@ -1465,6 +1467,7 @@ export const comparisonsPosts: BlogPost[] = [
       "free pdf viewer windows",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Do you need a separate PDF reader on Windows 11?",
@@ -1492,7 +1495,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Acrobat Reader", "No", "Yes", "Yes", "No", "Forms and compatibility"],
               ["Foxit PDF Reader", "No", "Yes", "Yes", "No", "Feature-rich free reader"],
               ["Okular", "Yes", "Yes", "Yes", "EPUB, comics, images", "Open-source annotation"],
-              ["KissThePDF Reader", "Yes (MIT)", "Via Edit PDF", "Via Fill PDF Forms", "No", "Reading and presenting in a browser"],
+              ["KissThePDF Reader", "No", "Via Edit PDF", "Via Fill PDF Forms", "No", "Reading and presenting in a browser"],
             ],
           },
         ],
@@ -1619,7 +1622,7 @@ export const comparisonsPosts: BlogPost[] = [
       },
       {
         question: "Which free PDF reader is open source?",
-        answer: "SumatraPDF and Okular are both open source. KissThePDF's browser tools are open source under the MIT license.",
+        answer: "SumatraPDF and Okular are both open source. KissThePDF's browser tools are free to use but are not open source.",
       },
       {
         question: "Can I read a PDF on Windows without installing anything?",

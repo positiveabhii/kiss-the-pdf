@@ -68,41 +68,41 @@ export function FaqSection() {
   };
 
   return (
-    <section id="faq" className="relative scroll-mt-16 bg-[var(--kp-bg)] py-24 sm:py-28">
+    <section id="faq" className="relative scroll-mt-24 border-b-2 border-ink bg-sky-soft py-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-8">
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <div className="lg:sticky lg:top-28">
-            <p className="kp-label mb-3 text-[var(--kp-accent)]">Questions</p>
-            <h2 className="kp-heading text-[var(--kp-text)]">
-              Straight <em>answers</em>.
+            <span className="kp-eyebrow mb-5">Questions</span>
+            <h2 className="kp-heading text-ink">
+              Straight <span className="kp-highlight">answers.</span>
             </h2>
-            <p className="mt-4 max-w-sm leading-relaxed text-[var(--kp-text-secondary)]">
+            <p className="mt-4 max-w-sm leading-relaxed text-ink-soft">
               Still curious? The docs explain the architecture, and the blog compares us honestly with the alternatives.
             </p>
             <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
-              <Link href="/docs/faq" className="text-[var(--kp-text)] hover:text-[var(--kp-accent-hover)]">Full FAQ →</Link>
-              <Link href="/blog" className="text-[var(--kp-text)] hover:text-[var(--kp-accent-hover)]">Read the blog →</Link>
+              <Link href="/docs/faq" className="kp-btn-secondary !px-4 !py-2 text-sm">Full FAQ →</Link>
+              <Link href="/blog" className="kp-btn-secondary !px-4 !py-2 text-sm">Read the blog →</Link>
             </div>
           </div>
         </Reveal>
 
-        <div className="border-t border-[var(--kp-border)]">
+        <div className="space-y-3">
           {FAQ_ITEMS.map((item, index) => {
             const isOpen = openIndex === index;
             return (
-              <div key={item.question} className="border-b border-[var(--kp-border)]">
+              <div key={item.question} className="kp-card overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-6 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--kp-accent)]"
+                  className="flex w-full items-center justify-between gap-6 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-lilac"
                 >
-                  <span className="text-[17px] font-medium text-[var(--kp-text)]">{item.question}</span>
+                  <span className="font-display text-[17px] font-bold text-ink">{item.question}</span>
                   <Plus
                     className={cn(
-                      "h-5 w-5 shrink-0 text-[var(--kp-text-muted)] transition-transform duration-300 ease-out motion-reduce:transition-none",
-                      isOpen && "rotate-45 text-[var(--kp-accent)]"
+                      "h-5 w-5 shrink-0 text-ink transition-transform duration-300 ease-out motion-reduce:transition-none",
+                      isOpen && "rotate-45 text-violet"
                     )}
                     aria-hidden="true"
                   />
@@ -114,7 +114,7 @@ export function FaqSection() {
                   )}
                 >
                   <div className="overflow-hidden">
-                    <p className="max-w-2xl pb-6 leading-relaxed text-[var(--kp-text-secondary)]">{item.answer}</p>
+                    <p className="max-w-2xl px-5 pb-5 leading-relaxed text-ink-soft">{item.answer}</p>
                   </div>
                 </div>
               </div>

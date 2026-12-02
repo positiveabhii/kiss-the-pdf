@@ -234,7 +234,7 @@ export function SimplePdfTool({
             onRemove={startOver}
           />
           {doc.encrypted && (
-            <div className="flex items-center gap-2 text-xs text-slate-600">
+            <div className="flex items-center gap-2 text-xs text-ink-soft">
               <Lock size={13} /> This PDF is password-protected.
             </div>
           )}
@@ -243,7 +243,7 @@ export function SimplePdfTool({
           <PrimaryButton onClick={() => void execute()} disabled={!!blocked}>
             {actionLabel}
           </PrimaryButton>
-          {blocked && <p className="text-[11px] text-slate-500 text-center -mt-2">{blocked}</p>}
+          {blocked && <p className="text-[11px] text-ink-muted text-center -mt-2">{blocked}</p>}
           {phase === "error" && runError && <Notice tone="error">{runError}</Notice>}
         </>
       )}

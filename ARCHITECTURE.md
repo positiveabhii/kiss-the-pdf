@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the current and future architecture of the Open-Source PDF Toolkit.
+This document describes the current and future architecture of the KissThePDF toolkit.
 
 ## Current Architecture
 

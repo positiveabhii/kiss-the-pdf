@@ -17,7 +17,7 @@ export const baseOpenGraph: NonNullable<Metadata["openGraph"]> = {
       url: siteConfig.ogImage,
       width: 1200,
       height: 630,
-      alt: `${siteConfig.name} — Free Open-Source PDF Toolkit`,
+      alt: `${siteConfig.name} — Free, Privacy-First PDF Toolkit`,
     },
   ],
   locale: "en_US",

@@ -147,12 +147,12 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
               </div>
             )}
             {variant === "permissions" && !requireOpen && (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-ink-muted">
                 Anyone can open the PDF; the restrictions apply in compliant readers.
               </p>
             )}
 
-            <div className="space-y-2 border-t border-slate-100 pt-3">
+            <div className="space-y-2 border-t border-ink/20 pt-3">
               <Checkbox
                 id="custom-owner"
                 checked={customOwner}
@@ -167,7 +167,7 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
                   placeholder="Owner password (lifts restrictions)"
                 />
               ) : (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-ink-muted">
                   {variant === "permissions"
                     ? "A strong random owner password will be generated on this device and shown once so you can save it."
                     : "A strong random owner password will be generated on this device, so the open password alone can't be used to change the file's security."}
@@ -195,11 +195,11 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
                 label="Encrypt document metadata (title, author…)"
               />
               {!encryptMetadata && (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-ink-muted">
                   The XMP metadata stays readable without the password, e.g. for search indexing.
                 </p>
               )}
-              <div className="border-t border-slate-100 pt-3 space-y-3">
+              <div className="border-t border-ink/20 pt-3 space-y-3">
                 <Checkbox
                   id="enc-restrict"
                   checked={restrict}
@@ -212,7 +212,7 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
           )}
 
           {(variant === "permissions" || restrict) && (
-            <p className="text-[11px] text-slate-500 px-1">
+            <p className="text-[11px] text-ink-muted px-1">
               Permissions are enforced by compliant PDF readers, not by cryptography; some software
               ignores them.
             </p>
