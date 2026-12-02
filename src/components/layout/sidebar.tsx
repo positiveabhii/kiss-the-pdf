@@ -2,8 +2,9 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { PanelLeftClose, PanelLeftOpen, Search, X, BookOpen, GraduationCap, Newspaper, Mail } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Search, X, BookOpen, GraduationCap, Newspaper, Mail, Coffee } from "lucide-react";
 import { tools } from "@/config/tools";
+import { siteConfig } from "@/config/site";
 import { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { SidebarGroup } from "./sidebar-group";
@@ -135,6 +136,15 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
               Blog
             </Link>
           </div>
+          <a
+            href={siteConfig.contact.buyMeACoffee}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-semibold text-ink-soft hover:bg-white hover:text-ink"
+          >
+            <Coffee size={14} aria-hidden="true" />
+            Buy me a coffee
+          </a>
           <div className="flex items-center justify-between border-t border-ink/10 px-1 pt-2 text-[11px] font-medium text-ink-muted">
             <span>Runs in your browser</span>
             <Link href="/contact" className="flex items-center gap-1 hover:text-ink">

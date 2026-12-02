@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
-import { ArrowRight, Lock, Mail, MessageSquare } from "lucide-react";
+import { ArrowRight, Coffee, Lock, Mail, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { baseOpenGraph } from "@/lib/og";
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description },
 };
 
-const { email, linkedin, instagram, github } = siteConfig.contact;
+const { email, linkedin, instagram, github, buyMeACoffee } = siteConfig.contact;
 
 const socials = [
   { label: "LinkedIn", handle: "in/abhijain03", href: linkedin, Icon: FaLinkedin },
@@ -92,6 +92,25 @@ export default function ContactPage() {
             </div>
           </a>
         ))}
+      </div>
+
+      <div className="kp-card flex flex-col gap-4 bg-butter p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="space-y-1.5">
+          <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-ink">
+            <span className="kp-tile h-8 w-8 bg-white" aria-hidden="true">
+              <Coffee size={15} strokeWidth={2.4} />
+            </span>
+            Support KissThePDF
+          </h2>
+          <p className="max-w-xl text-sm leading-relaxed text-ink-soft">
+            Every tool is free, with no ads and no account. If KissThePDF saved you some time, a coffee helps cover the
+            hosting and keeps new tools coming.
+          </p>
+        </div>
+        <a href={buyMeACoffee} target="_blank" rel="noopener noreferrer" className="kp-btn-ink shrink-0">
+          <Coffee size={15} aria-hidden="true" />
+          <span>Buy me a coffee</span>
+        </a>
       </div>
 
       <div className="kp-card space-y-3 bg-lilac-soft p-6 sm:p-8">

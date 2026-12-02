@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Coffee, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "./landing-header";
 
@@ -56,6 +56,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
       { label: "Instagram", href: siteConfig.contact.instagram },
       { label: "GitHub", href: siteConfig.contact.github },
+      { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
       { label: "Architecture", href: "/docs/architecture" },
       { label: "Privacy", href: "/docs/privacy" },
       { label: "Security", href: "/docs/security" },
@@ -76,6 +77,14 @@ export function LandingFooter() {
             <p className="mt-4 text-sm leading-relaxed text-white/65">Free PDF tools that run entirely in your browser. No uploads, no accounts, no watermarks.</p>
             <a href={`mailto:${siteConfig.contact.email}`} className="kp-btn-butter mt-6 !px-4 !py-2 text-sm">
               <Mail size={15} /> {siteConfig.contact.email}
+            </a>
+            <a
+              href={siteConfig.contact.buyMeACoffee}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 flex w-fit items-center gap-2 text-sm font-semibold text-white/75 underline decoration-butter decoration-2 underline-offset-4 transition-colors hover:text-white"
+            >
+              <Coffee size={15} aria-hidden="true" /> Buy me a coffee
             </a>
           </div>
 
