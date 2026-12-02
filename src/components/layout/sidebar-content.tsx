@@ -48,7 +48,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
           <button
             type="button"
             onClick={openSearch}
-            className="mb-2 flex h-11 w-full items-center gap-2.5 rounded-xl border-2 border-ink bg-white px-3 text-left text-[14px] font-semibold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
+            className="mb-1.5 flex h-10 w-full items-center gap-2.5 rounded-xl border-2 border-ink bg-white px-3 text-left text-[13.5px] font-semibold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
           >
             <Search size={16} aria-hidden="true" />
             <span className="flex-1">{t("sidebar.searchEverything")}</span>
@@ -74,7 +74,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] font-bold transition-colors",
+                "flex items-center gap-3 rounded-xl px-3 py-1.5 text-[14px] font-bold transition-colors",
                 active ? "bg-ink text-white" : "text-ink hover:bg-white"
               )}
             >
@@ -85,7 +85,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
         })}
       </div>
 
-      {!isCollapsed && <p className="px-6 pb-1 pt-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("common.tools")}</p>}
+      {!isCollapsed && <p className="px-6 pb-1 pt-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("common.tools")}</p>}
 
       <nav aria-label={t("sidebar.toolCategories")} className={cn("min-h-0 flex-1 space-y-1 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
         {GROUPS.map(([category, list]) => (
@@ -93,7 +93,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
         ))}
       </nav>
 
-      <div className={cn("shrink-0 space-y-1 border-t-2 border-ink p-3", isCollapsed && "px-2")}>
+      <div className={cn("shrink-0 border-t-2 border-ink px-3 py-2", isCollapsed && "px-2")}>
         {isCollapsed ? (
           <>
             <a href={siteConfig.contact.buyMeACoffee} target="_blank" rel="noopener noreferrer" className="kp-tile mx-auto flex h-10 w-10 bg-butter" title={t("common.coffee")} aria-label={t("common.coffee")}>
@@ -102,7 +102,6 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
             <Link href="/contact" onClick={onNavigate} className="kp-tile mx-auto mt-2 flex h-10 w-10 bg-white" title={t("common.contact")} aria-label={t("common.contact")}>
               <Mail size={17} />
             </Link>
-            <ThemeToggle vertical className="mx-auto !mt-3 flex w-10" />
           </>
         ) : (
           <>
@@ -110,16 +109,19 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
               href={siteConfig.contact.buyMeACoffee}
               target="_blank"
               rel="noopener noreferrer"
-              className="mb-2 flex items-center gap-2.5 rounded-xl border-2 border-ink bg-butter px-3 py-2.5 font-display text-[14.5px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
+              className="flex items-center justify-center gap-2 rounded-lg border-2 border-ink bg-butter px-3 py-1.5 font-display text-[13px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
             >
               <Coffee size={17} aria-hidden="true" /> {t("common.coffee")}
             </a>
-            {FOOTER.map(({ label, href, icon: Icon }) => (
-              <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[14px] font-bold text-ink hover:bg-white">
-                <Icon size={16} aria-hidden="true" /> {t(label)}
-              </Link>
-            ))}
-            <div className="flex items-center justify-between px-3 pt-2">
+            <div className="mt-1.5 grid grid-cols-2 gap-x-1">
+              {FOOTER.map(({ label, href, icon: Icon }) => (
+                <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-2 rounded-lg px-2 py-1 text-[12.5px] font-bold text-ink hover:bg-white">
+                  <Icon size={14} aria-hidden="true" /> {t(label)}
+                </Link>
+              ))}
+            </div>
+            {/* The header carries the theme toggle from sm up; keep one here for phones only. */}
+            <div className="flex items-center justify-between px-2 pt-1.5 sm:hidden">
               <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Theme</span>
               <ThemeToggle />
             </div>
