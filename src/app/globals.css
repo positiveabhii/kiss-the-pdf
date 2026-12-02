@@ -169,6 +169,9 @@ html {
 @layer components {
   /* Thin ink scrollbars for scroll areas inside tools (outputs, tables). */
   .kp-scroll {
+    /* A containing block, so absolutely positioned children (e.g. sr-only
+       labels) are clipped by this scroll area instead of stretching the page. */
+    position: relative;
     scrollbar-width: thin;
     scrollbar-color: rgb(21 17 46 / 0.35) transparent;
   }

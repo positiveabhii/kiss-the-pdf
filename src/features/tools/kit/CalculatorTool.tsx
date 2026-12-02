@@ -89,7 +89,7 @@ export function CalculatorTool({
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
+      <div className="kp-scroll space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-170px)] lg:overflow-auto">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Inputs</h2>
           <button type="button" onClick={() => setRaw(initial(fields))} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
@@ -154,7 +154,7 @@ export function CalculatorTool({
         </div>
       </div>
 
-      <div className="min-w-0 space-y-3">
+      <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto lg:pb-2 lg:pr-2">
         {result.error ? (
           <Notice tone="warning">{result.error}</Notice>
         ) : (
