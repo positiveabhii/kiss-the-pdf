@@ -1,0 +1,177 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { tools } from "@/config/tools";
+import { siteConfig } from "@/config/site";
+import { CATEGORY_DETAILS } from "@/config/docs";
+import { categoryStyle } from "@/config/category-style";
+import { CATEGORIES, categoryFromSlug, categoryHref, categorySlug } from "@/config/categories";
+import { FEATURED, FeaturedCard } from "@/components/home/home-sections";
+import { ToolIcon } from "@/components/layout/tool-icon";
+import { baseOpenGraph } from "@/lib/og";
+import { cn } from "@/lib/utils";
+import { EN } from "@/i18n/core";
+import type { MessageKey } from "@/i18n/messages/en";
+import type { ToolCategory } from "@/types";
+
+interface Props {
+  params: Promise<{ category: string }>;
+}
+
+// Only the known categories exist; anything else under /tools/ is a 404.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return CATEGORIES.map((category) => ({ category: categorySlug(category) }));
+}
+
+const toolsIn = (category: ToolCategory) => tools.filter((tool) => tool.category === category);
+const heading = (category: ToolCategory) => EN.t(`home.catHeading.${category}` as MessageKey);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const category = categoryFromSlug((await params).category);
+  if (!category) return { title: { absolute: `Page Not Found (404) | ${siteConfig.name}` } };
+
+  const details = CATEGORY_DETAILS[categorySlug(category)];
+  const title = `${details.name} PDF Tools (${toolsIn(category).length} Free Tools)`;
+  const description = `${details.description} Free and private: every tool runs in your browser.`;
+  const url = `${siteConfig.url}${categoryHref(category)}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { ...baseOpenGraph, title: `${title} | ${siteConfig.name}`, description, url },
+    twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description, images: [siteConfig.ogImage] },
+  };
+}
+
+export default async function CategoryPage({ params }: Props) {
+  const category = categoryFromSlug((await params).category);
+  if (!category) notFound();
+
+  const slug = categorySlug(category);
+  const details = CATEGORY_DETAILS[slug];
+  const style = categoryStyle(category);
+  const list = toolsIn(category);
+  const featured = (FEATURED[category] ?? []).map((id) => list.find((tool) => tool.id === id)).filter((tool) => !!tool);
+  const index = CATEGORIES.indexOf(category);
+  const dark = category === "AI";
+  const number = (n: number) => String(n).padStart(2, "0");
+
+  return (
+    <div className="space-y-10">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">
+        <Link href="/tools" className="flex items-center gap-1.5 hover:text-violet">
+          <ArrowLeft size={14} aria-hidden="true" /> All tools
+        </Link>
+        <span className="h-4 w-0.5 bg-ink" aria-hidden="true" />
+        <span className="text-ink-muted">
+          {number(index + 1)} / {number(CATEGORIES.length)} · {details.name}
+        </span>
+      </nav>
+
+      <header className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-6 shadow-chunky sm:p-10", style.band, dark && "text-white")}>
+        <div className={cn("pointer-events-none absolute inset-0", dark ? "kp-dot-grid-light" : "kp-dot-grid")} aria-hidden="true" />
+        <div className="relative">
+          <p className="flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
+            <span className={cn("rounded-md border-2 px-1.5", dark ? "border-white" : "border-ink bg-white text-ink")}>{number(index + 1)}</span>
+            Category
+          </p>
+          <h1 className="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-[-0.045em] sm:text-7xl">{heading(category)}</h1>
+          <p className={cn("mt-4 max-w-2xl text-[17px] font-medium leading-snug", dark ? "text-white/85" : "text-ink")}>{details.description}</p>
+          <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
+            <span className={cn("rounded-lg px-3 py-2", dark ? "bg-white text-ink" : "bg-ink text-white")}>{list.length} tools</span>
+            <span className="flex items-center gap-2">
+              <span className={cn("h-2.5 w-2.5 rounded-full border-2 bg-mint", dark ? "border-white" : "border-ink")} aria-hidden="true" />
+              Everything runs in your browser
+            </span>
+          </p>
+        </div>
+      </header>
+
+      {featured.length > 0 && (
+        <section aria-labelledby="featured">
+          <SectionTitle id="featured">Featured</SectionTitle>
+          <div className="grid gap-4 md:grid-cols-3">
+            {featured.map((tool) => (
+              <FeaturedCard key={tool.id} tool={tool} i18n={EN} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="all-tools">
+        <SectionTitle id="all-tools">
+          All {list.length} {details.name.toLowerCase() === "ai" ? "AI" : details.name.toLowerCase()} tools
+        </SectionTitle>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((tool) => (
+            <li key={tool.id}>
+              <Link href={tool.href} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
+                <span className={cn("kp-tile h-10 w-10 shrink-0", style.tile)}>
+                  <ToolIcon name={tool.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-display text-[15.5px] font-extrabold tracking-tight text-ink">{tool.name}</span>
+                    <ArrowRight size={15} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-ink-soft">{tool.description}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="about" className="kp-card p-6 sm:p-8">
+        <h2 id="about" className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          What the {details.name === "AI" ? "AI" : details.name.toLowerCase()} tools do
+        </h2>
+        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{details.summary}</p>
+        <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          {details.workflows.map((workflow) => (
+            <li key={workflow} className="flex items-start gap-2.5 text-sm font-medium text-ink">
+              <span className={cn("kp-tile mt-0.5 h-5 w-5 shrink-0 !rounded-md !shadow-none", style.tile)}>
+                <Check size={12} strokeWidth={3} aria-hidden="true" />
+              </span>
+              {workflow}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="more-categories">
+        <SectionTitle id="more-categories">More categories</SectionTitle>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {CATEGORIES.filter((other) => other !== category).map((other) => {
+            const otherStyle = categoryStyle(other);
+            return (
+              <li key={other}>
+                <Link href={categoryHref(other)} className="kp-card kp-card-hover flex items-center gap-3 p-3">
+                  <span className={cn("kp-tile h-9 w-9 shrink-0", otherStyle.tile)}>
+                    <ToolIcon name={otherStyle.icon} size={16} strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                  <span className="flex-1 font-display text-[15px] font-extrabold tracking-tight text-ink">{heading(other)}</span>
+                  <span className="font-mono text-[11px] font-bold tabular-nums text-ink-muted">{toolsIn(other).length}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-5 flex items-center gap-4">
+      <h2 id={id} className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink sm:text-3xl">
+        {children}
+      </h2>
+      <span className="h-0.5 flex-1 bg-ink" aria-hidden="true" />
+    </div>
+  );
+}

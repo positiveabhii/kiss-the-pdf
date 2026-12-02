@@ -82,6 +82,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteConfig.name,
+    alternateName: [siteConfig.shortName, "Kiss PDF", "Kiss The PDF"],
     url: siteConfig.url,
     description: siteConfig.description,
     potentialAction: {
@@ -95,26 +96,10 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteConfig.name,
+    alternateName: [siteConfig.shortName, "Kiss PDF", "Kiss The PDF"],
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.logo}`,
     sameAs: [siteConfig.contact.linkedin, siteConfig.contact.instagram, siteConfig.contact.github],
-  };
-
-  const jsonLdSoftwareApp = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: siteConfig.name,
-    operatingSystem: "All (Browser-Based)",
-    applicationCategory: "UtilityApplication",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    url: siteConfig.url,
-    description: siteConfig.description,
-    softwareRequirements:
-      "Modern web browser with WebAssembly and Web Worker support.",
   };
 
   return (
@@ -131,12 +116,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLdOrganization),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLdSoftwareApp),
           }}
         />
       </head>

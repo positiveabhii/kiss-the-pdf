@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${siteConfig.url}/blog/tag/${tag}`;
   return {
     title: `${label} PDF Articles`,
-    description: `${items.length} articles about ${label.toLowerCase()} and PDFs: comparisons, explainers and step-by-step tutorials from KissThePDF.`,
+    description: `${items.length} ${items.length === 1 ? "article" : "articles"} on ${label} and PDF files: honest tool comparisons, plain-English explainers and step-by-step tutorials from KissThePDF.`,
     alternates: { canonical: url },
     // Thin tag pages compete with the posts they list; let them pass link equity without being indexed.
     robots: isIndexableTag(tag) ? undefined : { index: false, follow: true },

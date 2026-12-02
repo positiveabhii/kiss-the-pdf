@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
+import { CATEGORIES, categoryHref } from "@/config/categories";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
@@ -113,6 +114,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  const categoryRoutes = CATEGORIES.map((category) => ({
+    url: `${siteConfig.url}${categoryHref(category)}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.85,
+  }));
+
   const competitorRoutes = [
     "ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"
   ].map((comp) => ({
@@ -121,5 +128,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
 }

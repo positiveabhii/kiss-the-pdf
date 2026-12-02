@@ -34,7 +34,7 @@ export const tools: ToolDefinition[] = [
       { question: "Can I merge password-protected PDF files?", answer: "If a PDF has an open password, unlock it first using our Decrypt PDF tool before merging." },
       { question: "Are my merged PDF files uploaded to any server?", answer: "No. All processing happens 100% locally inside your web browser. Your confidential data never leaves your device." },
     ],
-    relatedTools: ["split-pdf", "organize-pdf", "reorder-pages", "compress-pdf", "images-to-pdf"],
+    relatedTools: ["split-pdf", "organize-pdf", "reorder-pages", "compress-pdf", "images-to-pdf", "pdf-to-word"],
   },
   {
     id: "split-pdf",
@@ -479,7 +479,7 @@ export const tools: ToolDefinition[] = [
       { question: "Is this JPG to PDF tool free?", answer: "Yes, it is completely free to use with no hidden limits." },
       { question: "Are my files secure?", answer: "Yes, all processing happens locally in your browser. Your files are never uploaded to any server." }
     ],
-    relatedTools: ["merge-pdf", "split-pdf", "compress-pdf"],
+    relatedTools: ["images-to-pdf", "pdf-to-jpg", "ocr-pdf", "merge-pdf", "compress-pdf"],
   },
   {
     id: "png-to-pdf",
@@ -612,7 +612,7 @@ export const tools: ToolDefinition[] = [
       { question: "Is this PDF to JPG tool free?", answer: "Yes, it is completely free to use with no hidden limits." },
       { question: "Are my files secure?", answer: "Yes, all processing happens locally in your browser. Your files are never uploaded to any server." }
     ],
-    relatedTools: ["merge-pdf", "split-pdf", "compress-pdf"],
+    relatedTools: ["jpg-to-pdf", "png-to-pdf", "ocr-pdf", "merge-pdf", "compress-pdf"],
   },
   {
     id: "pdf-to-png",
@@ -754,7 +754,7 @@ export const tools: ToolDefinition[] = [
       { question: "Are my uploaded PDFs sent to any third-party server?", answer: "No. KissThePDF runs entirely in your browser using client-side JavaScript and WebAssembly. Your documents are never uploaded, logged, or shared." },
       { question: "Which operating systems and browsers are supported?", answer: "KissThePDF works smoothly on Google Chrome, Apple Safari, Mozilla Firefox, Microsoft Edge, and modern mobile browsers across Windows, macOS, Linux, iOS, and Android." },
     ],
-    relatedTools: ["strikethrough-pdf", "add-text", "draw-on-pdf", "add-circle", "sticky-notes", "sign-pdf"],
+    relatedTools: ["add-text", "pdf-to-word", "strikethrough-pdf", "draw-on-pdf", "add-circle", "sticky-notes", "draw-signature"],
   },
   {
     id: "add-text",
@@ -823,7 +823,7 @@ export const tools: ToolDefinition[] = [
       { question: "Is there a limit on how many drawings or pages I can annotate?", answer: "No. KissThePDF is completely free and has no arbitrary page or file size limitations." },
       { question: "Does KissThePDF upload my PDF to any server?", answer: "No. All PDF processing and drawing happens 100% locally in your web browser." },
     ],
-    relatedTools: ["pen-tool", "eraser", "add-shape", "edit-pdf", "add-circle", "sign-pdf"],
+    relatedTools: ["pen-tool", "eraser", "add-shape", "edit-pdf", "add-circle", "draw-signature"],
   },
   {
     id: "pen-tool",
@@ -856,7 +856,7 @@ export const tools: ToolDefinition[] = [
       { question: "Does drawing with the pen tool reduce PDF sharpness or print quality?", answer: "No. Drawn strokes are embedded as crisp vector paths within the PDF, maintaining maximum resolution at any zoom level or print scale." },
       { question: "Are my drawn notes or files transmitted to any server?", answer: "No. All drawing computations and PDF compilation run entirely in your local browser sandbox." },
     ],
-    relatedTools: ["draw-on-pdf", "eraser", "edit-pdf", "add-circle", "highlight-pdf", "sign-pdf"],
+    relatedTools: ["draw-on-pdf", "eraser", "edit-pdf", "add-circle", "highlight-pdf", "draw-signature"],
   },
   {
     id: "eraser",
@@ -1393,7 +1393,7 @@ export const tools: ToolDefinition[] = [
       { question: "Does this tool support Adobe XFA forms?", answer: "Standard AcroForm PDF forms are fully supported. Proprietary XML-based Adobe XFA forms cannot be flattened directly in the browser; use Adobe Acrobat or print to PDF for XFA files." },
       { question: "Are my sensitive forms uploaded to external cloud servers?", answer: "No. KissThePDF flattens your PDF locally inside your browser memory using WebAssembly. Your confidential financial and personal data never leaves your device." },
     ],
-    relatedTools: ["add-checkbox", "add-text-field", "add-radio-button", "fill-pdf-forms", "edit-pdf-metadata", "lock-pdf"],
+    relatedTools: ["add-checkbox", "add-text-field", "add-radio-button", "fill-pdf-forms", "edit-pdf-metadata", "protect-pdf"],
   },
 
   // ==========================================
@@ -1619,7 +1619,7 @@ export const tools: ToolDefinition[] = [
       { question: "Is there a limit on the input PDF size?", answer: "No. Because processing is executed client-side using your computer hardware, you can compress large multi-megabyte PDFs without server timeout errors." },
       { question: "Are my files uploaded to any remote server?", answer: "No. All PDF optimization is performed locally in your web browser. Your confidential documents remain strictly on your device." },
     ],
-    relatedTools: ["merge-pdf", "pdf-to-jpg", "crop-pdf", "scale-pdf", "flatten-pdf-form"],
+    relatedTools: ["merge-pdf", "split-pdf", "pdf-to-jpg", "pdf-to-word", "crop-pdf", "flatten-pdf-form"],
   },
   // ==========================================
   // Added: text export, diff, redaction, repair
@@ -1652,7 +1652,7 @@ export const tools: ToolDefinition[] = [
       { question: "Will the text keep its formatting?", answer: "Plain text has no fonts or styles. Lines and paragraphs are kept in reading order, and Keep layout pads with spaces to keep columns aligned." },
       { question: "Is my PDF uploaded?", answer: "No. Text is extracted in your browser and the file never leaves your device." },
     ],
-    relatedTools: ["ocr-pdf", "pdf-search", "extract-pdf-pages", "chat-with-pdf", "pdf-to-png"],
+    relatedTools: ["pdf-to-word", "ocr-pdf", "pdf-search", "extract-pdf-pages", "chat-with-pdf", "pdf-to-png"],
   },
   {
     id: "ocr-pdf",

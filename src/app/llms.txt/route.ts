@@ -38,6 +38,10 @@ KissThePDF provides ${tools.length} free online PDF tools categorized across 9 g
   - Rotate PDF: ${siteConfig.url}/rotate-pdf
   - Delete PDF Pages: ${siteConfig.url}/delete-pdf-pages
   - Extract PDF Pages: ${siteConfig.url}/extract-pdf-pages
+  - PDF to Word: ${siteConfig.url}/pdf-to-word
+  - OCR PDF: ${siteConfig.url}/ocr-pdf
+  - Edit PDF: ${siteConfig.url}/edit-pdf
+  - Protect PDF: ${siteConfig.url}/protect-pdf
   - PDF to JPG: ${siteConfig.url}/pdf-to-jpg
   - PDF to PNG: ${siteConfig.url}/pdf-to-png
   - PDF to WebP: ${siteConfig.url}/pdf-to-webp

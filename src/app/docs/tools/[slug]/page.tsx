@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Layers, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { tools } from "@/config/tools";
+import { siteConfig } from "@/config/site";
 import { CATEGORY_DETAILS as CategoryMap } from "@/config/docs";
-import { findCategoryBySlug, getToolDocDetails } from "@/lib/docs-utils";
+import { findCategoryBySlug, getToolDocDetails, slugifyCategory } from "@/lib/docs-utils";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { CategoryTile, DocsCallout, DocsCard, DocsPageHeader } from "@/components/docs/docs-ui";
@@ -163,8 +164,20 @@ export default async function ToolOrCategoryDocPage({ params }: ToolOrCategoryDo
       { id: "related-tools", text: "Related Tools", level: 2 },
     ];
 
+    const jsonLdBreadcrumbs = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Documentation", item: `${siteConfig.url}/docs` },
+        { "@type": "ListItem", position: 2, name: "Tools", item: `${siteConfig.url}/docs/tools` },
+        { "@type": "ListItem", position: 3, name: `${tool.category} tools`, item: `${siteConfig.url}/docs/tools/${slugifyCategory(tool.category)}` },
+        { "@type": "ListItem", position: 4, name: tool.name, item: `${siteConfig.url}/docs/tools/${tool.id}` },
+      ],
+    };
+
     return (
       <div className="flex gap-10">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumbs) }} />
         <div className="min-w-0 flex-1 space-y-8">
           <Link
             href={`/docs/tools/${tool.category.toLowerCase()}`}

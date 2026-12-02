@@ -2,7 +2,7 @@ import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
-import type { ToolVariant } from "@/config/tool-variants";
+import { toolVariants, type ToolVariant } from "@/config/tool-variants";
 import { categoryStyle } from "@/config/category-style";
 import { getGuideForTool } from "@/content/guides";
 import { ToolRenderer } from "@/features/tools/ToolRenderer";
@@ -50,6 +50,9 @@ export function ToolPageView({
   )
     .filter((tool): tool is ToolDefinition => tool !== undefined)
     .map((tool) => i18n.tool(tool));
+
+  // Preset pages of this tool (e.g. /compress-pdf-to-100kb), cross-linked from the base tool and from each other.
+  const sizeVariants = localized ? [] : toolVariants.filter((v) => v.baseToolId === baseId && v.slug !== toolConfig.id);
 
   const canonicalUrl = `${siteConfig.url}${toolConfig.href}`;
 
@@ -173,6 +176,19 @@ export function ToolPageView({
                       <h3 className="text-sm font-bold">{faq.question}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft"><GuideText text={faq.answer} /></p>
                     </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {sizeVariants.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="font-display text-lg font-extrabold tracking-tight">Compress a PDF to a specific size</h2>
+                <div className="flex flex-wrap gap-2">
+                  {sizeVariants.map((v) => (
+                    <Link key={v.slug} href={`/${v.slug}`} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
+                      {v.definition.name}
+                    </Link>
                   ))}
                 </div>
               </section>

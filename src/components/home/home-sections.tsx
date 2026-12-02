@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { tools } from "@/config/tools";
 import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
+import { categoryHref } from "@/config/categories";
 import { ValueArt, valueKindFor } from "@/components/brand/value-art";
 import { ToolIcon, toolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,7 @@ export function MostUsed({ i18n = EN }: { i18n?: I18n }) {
 /* ------------------------------------------------------- category sections */
 
 /** Featured tools per category: the first one gets the big illustrated card. */
-const FEATURED: Partial<Record<ToolCategory, string[]>> = {
+export const FEATURED: Partial<Record<ToolCategory, string[]>> = {
   Organization: ["merge-pdf", "split-pdf", "organize-pdf"],
   Pages: ["rotate-pdf", "crop-pdf", "resize-pdf"],
   Convert: ["pdf-to-jpg", "jpg-to-pdf", "pdf-to-txt"],
@@ -69,7 +70,7 @@ const FEATURED: Partial<Record<ToolCategory, string[]>> = {
 
 // Each category's heading and blurb are the messages `home.catHeading.<Category>` and `home.catBlurb.<Category>`.
 
-function FeaturedCard({ tool: source, big, i18n }: { tool: ToolDefinition; big?: boolean; i18n: I18n }) {
+export function FeaturedCard({ tool: source, big, i18n }: { tool: ToolDefinition; big?: boolean; i18n: I18n }) {
   const tool = i18n.tool(source);
   const style = categoryStyle(tool.category);
   return (
@@ -122,7 +123,7 @@ export function CategorySections({ i18n = EN }: { i18n?: I18n }) {
                   </h2>
                   <p className={cn("mt-2 text-[15px] font-medium", dark ? "text-white/85" : "text-ink")}>{t(`home.catBlurb.${cat}` as MessageKey)}</p>
                 </div>
-                <Link href={href(`/tools#${slug}`)} className="flex items-center gap-3" aria-label={t("home.catAll", { count: list.length, label })}>
+                <Link href={href(categoryHref(cat))} className="flex items-center gap-3" aria-label={t("home.catAll", { count: list.length, label })}>
                   <span className="text-right">
                     <span className="block font-display text-5xl font-extrabold leading-none tracking-tight">{list.length}</span>
                     <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{t("common.tools")}</span>

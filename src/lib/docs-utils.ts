@@ -53,7 +53,7 @@ export function getDocSearchResults(query: string): SearchResultItem[] {
     });
   });
 
-  // Search 100 tools
+  // Search tools
   tools.forEach((tool) => {
     const keywords = tool.keywords || [];
     if (

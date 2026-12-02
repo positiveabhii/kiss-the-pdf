@@ -48,42 +48,25 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  const jsonLdOrg = {
+  // Organization and WebSite are emitted once for every page by the root layout.
+  const jsonLdApp = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["SoftwareApplication", "WebApplication"],
     "name": siteConfig.name,
     "alternateName": [siteConfig.shortName, "Kiss PDF", "Kiss The PDF"],
     "url": siteConfig.url,
-    "logo": `${siteConfig.url}${siteConfig.logo}`,
-    "sameAs": [
-      siteConfig.contact.linkedin,
-      siteConfig.contact.instagram,
-      siteConfig.contact.github
-    ]
-  };
-
-  const jsonLdWebSite = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": siteConfig.name,
-    "alternateName": [siteConfig.shortName, "Kiss PDF"],
-    "url": siteConfig.url,
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": `${siteConfig.url}/tools?q={search_term_string}`,
-      "query-input": "required name=search_term_string"
-    }
+    "description": siteConfig.description,
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "All (Modern Web Browsers)",
+    "browserRequirements": "Requires JavaScript and WebAssembly enabled.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdApp) }}
       />
       <HomeHero
         toolCount={tools.filter((t) => t.status === "implemented").length}

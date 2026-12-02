@@ -64,7 +64,7 @@ export default function GettingStartedPage() {
                 <h3 className="text-sm font-bold text-ink">Selecting a Tool</h3>
               </div>
               <p className="pl-8 text-[15px] leading-[1.7] text-ink-soft">
-                Browse our directory of 100 tools via the sidebar or press <kbd className="kp-kbd">Cmd + K</kbd> to search for specific utilities by name (e.g. &quot;Merge PDF&quot;, &quot;PDF to JPG&quot;, &quot;Protect PDF&quot;).
+                Browse our directory of 100+ tools via the sidebar or press <kbd className="kp-kbd">Cmd + K</kbd> to search for specific utilities by name (e.g. &quot;Merge PDF&quot;, &quot;PDF to JPG&quot;, &quot;Protect PDF&quot;).
               </p>
             </div>
 

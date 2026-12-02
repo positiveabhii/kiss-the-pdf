@@ -30,7 +30,7 @@ export async function GET() {
 
   const content = `# KissThePDF — Full Capabilities, Documentation & Tool Catalogue Index
 
-This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of 100 browser-local PDF processing utilities.
+This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of ${tools.length} browser-local PDF processing utilities.
 
 ---
 
@@ -74,7 +74,7 @@ ${docCategoryEntries}
 
 ---
 
-## 100 PDF Tools Catalogue & Documentation
+## PDF Tools Catalogue & Documentation
 
 Total Registered Tools: ${tools.length}
 

@@ -87,7 +87,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
 
       {!isCollapsed && <p className="px-6 pb-1 pt-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("common.tools")}</p>}
 
-      <nav aria-label={t("sidebar.toolCategories")} className={cn("min-h-0 flex-1 space-y-1 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
+      <nav aria-label={t("sidebar.toolCategories")} className={cn("min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
         {GROUPS.map(([category, list]) => (
           <SidebarGroup key={category} title={category} tools={list} isCollapsed={isCollapsed} onNavigate={onNavigate} />
         ))}
