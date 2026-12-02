@@ -111,7 +111,9 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
     let out = "";
     for (const ch of s.replace(/\r/g, "").replace(/\t/g, "    ")) {
       const cp = ch.codePointAt(0)!;
-      if (cp <= 32 || glyphs.has(cp)) out += ch;
+      // Scripts that need shaping (Indic, Arabic, Hebrew, Thai…) can't be laid out correctly by pdf-lib.
+      const complex = (cp >= 0x0590 && cp < 0x1000) || (cp >= 0x1780 && cp < 0x18b0) || (cp >= 0x1cd0 && cp < 0x1d00) || (cp >= 0xa8e0 && cp < 0xa900) || cp === 0x200c || cp === 0x200d;
+      if (cp <= 32 || (glyphs.has(cp) && !complex)) out += ch;
       else {
         missing.add(ch);
         out += "?";

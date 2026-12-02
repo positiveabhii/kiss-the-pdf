@@ -36,7 +36,7 @@ export const typeDefs: ToolDefinition[] = [
       { question: "How do I make the scale fluid between screen sizes?", answer: "Generate one scale for mobile and one for desktop, then interpolate each step with CSS clamp(). The [CSS Clamp Generator](/css-clamp-generator) builds those clamp() values for you." },
       { question: "What line height should headings use?", answer: "Large text needs less line height than body text. This tool suggests 1.5 for body sizes, 1.3 around 20–31px, 1.2 around 32–47px and 1.1 from 48px up, which you can adjust to taste." },
     ],
-    relatedTools: ["spacing-scale-generator", "font-pairing", "px-to-rem-converter", "css-clamp-generator", "color-palette-generator"],
+    relatedTools: ["spacing-scale-generator", "font-viewer", "px-to-rem-converter", "css-clamp-generator", "color-palette-generator"],
   },
   {
     id: "spacing-scale-generator",
@@ -73,41 +73,6 @@ export const typeDefs: ToolDefinition[] = [
     relatedTools: ["type-scale-generator", "grid-calculator", "px-to-rem-converter", "box-shadow-generator"],
   },
   {
-    id: "font-pairing",
-    name: "Font Pairing Tool",
-    description: "Preview heading and body font pairs with installed fonts or your own font files.",
-    category: "Design",
-    href: "/font-pairing",
-    icon: "Type",
-    status: "implemented",
-    seoTitle: "Font Pairing Tool: Preview Font Combinations",
-    seoDescription:
-      "Try heading and body font combinations on a realistic article using installed fonts or your own files. Curated pairs, light and dark, CSS output. Free.",
-    keywords: ["font pairing", "font pairing tool", "font combinations", "heading and body font pairs", "font pair generator", "best font combinations", "test fonts together"],
-    seoH1: "Font Pairing Tool",
-    seoH2s: ["How to Pair Fonts", "Frequently Asked Questions", "Related Tools"],
-    introParagraph:
-      "Choosing two fonts that work together is easier when you see them on real content rather than a single line of sample text. This tool sets a short article with a headline, subheading, paragraphs, emphasis, numbers and a list, so you can judge a heading font and a body font side by side in light or dark mode. Start from curated pairs such as Editorial (a high-contrast Didone with a humanist sans) or Technical (an industrial display face with a classical sans), or pick each font yourself. Everything uses fonts already on your device: the built-in list is a set of carefully ordered system font stacks that look right on Windows, macOS, Linux and Android. In Chrome and Edge you can also add every font installed on your computer, and anywhere you can upload TTF, OTF, WOFF or WOFF2 files to test fonts you've bought or downloaded. Nothing is fetched from a font service. Adjust heading weight, body size and heading scale, then copy CSS variables or a Tailwind fontFamily config.",
-    howTo: {
-      name: "How to Find a Font Pairing",
-      description: "Pick, preview and copy a heading and body font combination.",
-      steps: [
-        { name: "Pick a pair", text: "Click a curated pair, or choose a Heading font and a Body font from the lists. Use Random pair for ideas." },
-        { name: "Add your fonts", text: "Click Use installed fonts (Chrome and Edge) or Upload your own fonts to include fonts on your computer." },
-        { name: "Tune the preview", text: "Adjust heading weight, body size and heading scale, change the headline and switch between light and dark." },
-        { name: "Copy the CSS", text: "Copy the CSS variables or the Tailwind config for the pair you like." },
-      ],
-    },
-    faqs: [
-      { question: "What makes two fonts pair well?", answer: "Good pairs contrast in one clear way, such as serif with sans-serif or a display face with a quiet text face, while sharing proportions like x-height and width. Two fonts that are almost the same usually look like a mistake." },
-      { question: "Why don't I see Google Fonts here?", answer: "This tool never loads fonts from the internet, so it works offline and nothing about your visit is sent to a font service. Download a font file you want to test and upload it, or use fonts already installed on your computer." },
-      { question: "Why is the installed fonts button not working in my browser?", answer: "Listing installed fonts uses the Local Font Access API, which only Chrome and Edge on desktop support, and only after you allow it. In other browsers, upload the font files instead." },
-      { question: "How many fonts should a website use?", answer: "Two is usually enough: one for headings and one for body text. A monospace font for code is a common third. Use weights and sizes within those families for further hierarchy." },
-      { question: "Can I use an uploaded font on my website?", answer: "Only if its licence allows web use. To serve it, host the file yourself and add an @font-face rule. You can inspect a font file's names and licence text with the [Font Viewer](/font-viewer)." },
-    ],
-    relatedTools: ["font-viewer", "type-scale-generator", "color-contrast-checker", "color-palette-generator"],
-  },
-  {
     id: "font-viewer",
     name: "Font Viewer",
     description: "Open TTF, OTF, WOFF or WOFF2 fonts: specimen, waterfall, glyph map and font info.",
@@ -139,7 +104,7 @@ export const typeDefs: ToolDefinition[] = [
       { question: "How do I check which languages a font supports?", answer: "Open the Glyphs tab. The summary line counts characters per Unicode block, such as Latin, Greek, Cyrillic or Devanagari, so you can see which scripts are covered." },
       { question: "Is my font uploaded anywhere?", answer: "No. The file is read in your browser and never sent to a server." },
     ],
-    relatedTools: ["font-pairing", "type-scale-generator", "px-to-rem-converter", "svg-to-png"],
+    relatedTools: ["type-scale-generator", "spacing-scale-generator", "px-to-rem-converter", "svg-to-png"],
   },
   {
     id: "px-to-rem-converter",

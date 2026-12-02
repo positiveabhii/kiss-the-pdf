@@ -26,7 +26,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert metres, feet, inches, centimetres, kilometres, miles and more.",
       seoTitle: "Length Converter: m, ft, in, cm, km, mi",
       seoDescription:
-        "Convert length between metres, feet, inches, centimetres, kilometres, miles, yards and nautical miles using exact factors. See every unit at once. Free and private.",
+        "Convert length between metres, feet, inches, cm, kilometres, miles, yards and nautical miles with exact factors. See every unit at once. Free and private.",
       keywords: ["length converter", "meter to feet", "cm to inches", "feet to meters", "inches to cm", "km to miles", "length conversion calculator", "height converter"],
       seoH1: "Length Converter",
       introParagraph:
@@ -51,7 +51,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert kilograms, pounds, grams, ounces, stones, tonnes and tola.",
       seoTitle: "Weight Converter: kg to lbs, g, oz, Stone",
       seoDescription:
-        "Convert kg to lbs and back, plus grams, ounces, stones, tonnes, carats and tola, using the exact definition 1 lb = 0.45359237 kg. Every unit at once. Free, private.",
+        "Convert kg to lbs and back, plus grams, ounces, stones, tonnes, carats and tola, using the exact 1 lb = 0.45359237 kg. Every unit at once. Free, private.",
       keywords: ["kg to lbs", "lbs to kg", "weight converter", "kg to pounds", "grams to ounces", "stone to kg", "pounds to kg converter", "tola to grams"],
       seoH1: "Weight Converter: kg to lbs and More",
       introParagraph:
@@ -76,7 +76,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert Celsius, Fahrenheit, Kelvin, Rankine and Réaumur.",
       seoTitle: "Temperature Converter: °C to °F and Kelvin",
       seoDescription:
-        "Convert Celsius to Fahrenheit, Fahrenheit to Celsius and either to Kelvin, Rankine or Réaumur with the exact formulas. See every scale at once. Free and private.",
+        "Convert Celsius to Fahrenheit, Fahrenheit to Celsius and either to Kelvin, Rankine or Réaumur with exact formulas. See every scale at once. Free and private.",
       keywords: ["celsius to fahrenheit", "fahrenheit to celsius", "temperature converter", "c to f", "f to c", "celsius to kelvin", "body temperature converter", "oven temperature conversion"],
       seoH1: "Temperature Converter",
       introParagraph:
@@ -101,7 +101,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert sq ft, sq m, acres, hectares, sq yards (gaj), cents and guntha.",
       seoTitle: "Area Converter: Sq Ft, Sq M, Acre, Hectare",
       seoDescription:
-        "Convert square feet to square metres, acres, hectares, square yards (gaj), cents, guntha and grounds with exact factors. Honest notes on regional land units. Free.",
+        "Convert square feet to square metres, acres, hectares, square yards (gaj), cents, guntha and grounds with exact factors. Notes on regional land units. Free.",
       keywords: ["area converter", "sq ft to sq m", "square feet to square meters", "acre to sq ft", "hectare to acre", "sq yard to sq ft", "cent to sq ft", "guntha to sq ft"],
       seoH1: "Area Converter",
       introParagraph:
@@ -175,7 +175,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert bits, bytes, KB, MB, GB, TB and their binary KiB, MiB, GiB, TiB.",
       seoTitle: "Data Storage Converter: MB, GB, TB, GiB",
       seoDescription:
-        "Convert bytes, KB, MB, GB and TB, binary KiB, MiB, GiB and TiB, and bits. See why a 1 TB drive shows 931 GB. Every unit at once. Free and private, in your browser.",
+        "Convert bytes, KB, MB, GB and TB, binary KiB, MiB, GiB and TiB, and bits. See why a 1 TB drive shows 931 GB. Every unit at once. Free, runs in your browser.",
       keywords: ["data storage converter", "gb to mb", "mb to gb", "tb to gb", "gb to gib", "bytes to mb", "mbps to mb/s", "kb to mb converter"],
       seoH1: "Data Storage Converter",
       introParagraph:
@@ -228,7 +228,7 @@ export const utilitiesVariants: ToolVariant[] = [
       keywords: ["energy converter", "kcal to kj", "kj to kcal", "calories to joules", "kwh to joules", "btu to kwh", "joules to kwh", "energy unit conversion"],
       seoH1: "Energy Converter",
       introParagraph:
-        "Convert energy between joules, kilojoules and megajoules, calories and kilocalories, watt-hours and kilowatt-hours, British thermal units, US therms, foot-pounds, ergs and electronvolts. Food labels in some countries print kilojoules while others print kcal (the \"Calories\" you count), electricity bills charge per kWh or \"unit\", heating and air-conditioning specs use BTU, and physics uses joules and electronvolts, so this page lets you move between all of them. It uses the thermochemical calorie (exactly 4.184 J), the International Table BTU (1,055.05585262 J) and the exact definition 1 kWh = 3,600,000 J. Type a value to see the result, the conversion factor and a table of every unit, then swap, adjust the precision, copy or download as CSV. Nothing you enter leaves your browser.",
+        "Convert energy between joules, kilojoules and megajoules, calories and kilocalories, watt-hours and kilowatt-hours, British thermal units, US therms, foot-pounds, ergs and electronvolts. Food labels in some countries print kilojoules while others print kcal (the \"Calories\" you count), electricity bills charge per kWh or \"unit\", heating and air-conditioning specs use BTU, and physics uses joules and electronvolts, so this page lets you move between all of them. It uses the thermochemical calorie (exactly 4.184 J), the International Table BTU (1,055.05585262 J) and the exact definition 1 kWh = 3,600,000 J. Because every factor is exact, converting there and back returns the number you started with. Type a value to see the result, the conversion factor and a table of every unit, then swap, adjust the precision, copy or download as CSV. Nothing you enter leaves your browser.",
       howTo: converterSteps("Energy", "250"),
       faqs: [
         { question: "How do I convert kcal to kJ?", answer: "Multiply by 4.184. A 250 kcal snack is 1,046 kJ. To convert kJ to kcal, divide by 4.184." },
@@ -248,7 +248,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Percentage increase or decrease between two values, with the formula.",
       seoTitle: "Percentage Change Calculator (Increase/Decrease)",
       seoDescription:
-        "Find the percentage change between an old and a new value, as an increase or decrease, with the absolute change, multiplier and percentage difference. Free, private.",
+        "Find the percentage change between an old and a new value, as an increase or decrease, with the absolute change, multiplier and % difference. Free and private.",
       keywords: ["percentage change calculator", "percent change", "percentage increase calculator", "percentage decrease calculator", "percent change formula", "percentage difference calculator", "how to calculate percentage change"],
       seoH1: "Percentage Change Calculator",
       introParagraph:

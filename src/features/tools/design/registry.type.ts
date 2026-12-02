@@ -4,7 +4,6 @@ import type { ToolLoaders } from "../types";
 export const typeRegistry: ToolLoaders = {
   "type-scale-generator": () => import("./TypeScaleGenerator"),
   "spacing-scale-generator": () => import("./SpacingScaleGenerator"),
-  "font-pairing": () => import("./FontPairing"),
   "font-viewer": () => import("./FontViewer"),
   "px-to-rem-converter": () => import("./PxToRemConverter"),
   "viewport-unit-calculator": () => import("./ViewportUnitCalculator"),
