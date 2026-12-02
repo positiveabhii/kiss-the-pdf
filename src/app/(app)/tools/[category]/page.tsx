@@ -38,7 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `${details.description} Free and private: every tool runs in your browser.`;
   const url = `${siteConfig.url}${categoryHref(category)}`;
   return {
-    title,
+    // Absolute: the /tools layout sets a plain title, so the root "%s | KissThePDF" template does not reach this page.
+    title: { absolute: `${title} | ${siteConfig.name}` },
     description,
     alternates: { canonical: url },
     openGraph: { ...baseOpenGraph, title: `${title} | ${siteConfig.name}`, description, url },

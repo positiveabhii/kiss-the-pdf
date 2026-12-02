@@ -160,7 +160,7 @@ export function CategorySections({ i18n = EN }: { i18n?: I18n }) {
                   );
                 })}
                 {list.length > featured.length + rest.length && (
-                  <Link href={href(`/tools#${slug}`)} className={cn("kp-card kp-card-hover flex items-center justify-between p-4 font-display text-[15px] font-extrabold uppercase tracking-tight text-ink", style.soft)}>
+                  <Link href={href(categoryHref(cat))} className={cn("kp-card kp-card-hover flex items-center justify-between p-4 font-display text-[15px] font-extrabold uppercase tracking-tight text-ink", style.soft)}>
                     {t("home.catAll", { count: list.length, label })} <ArrowRight size={18} />
                   </Link>
                 )}
