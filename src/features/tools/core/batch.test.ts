@@ -6,6 +6,7 @@ import {
   batchResultFrom,
   countByStatus,
   dedupeFileNames,
+  describeSkipped,
   initialBatchState,
   overallProgress,
   queuedIds,
@@ -306,5 +307,24 @@ describe("batchResultFrom", () => {
     const r = batchResultFrom({ kind: "files", files: [{ fileName: "p1.pdf", data }], zipName: "x.zip" });
     expect(r.ok).toBe(false);
     expect(!r.ok && r.reason).toMatch(/several files/);
+  });
+});
+
+describe("describeSkipped", () => {
+  it("says nothing when everything was added", () => {
+    expect(describeSkipped([], [], 0)).toBeNull();
+  });
+
+  it("names what was left out and why", () => {
+    expect(describeSkipped(["a.png"], [], 0)).toBe('"a.png" isn\'t a PDF, so it was left out.');
+    expect(describeSkipped(["a.png", "b.txt", "c.doc", "d.gif", "e.gif"], [], 0)).toBe(
+      '5 files aren\'t PDFs, so they were left out: "a.png", "b.txt", "c.doc" and 2 more.'
+    );
+    expect(describeSkipped([], ["Photos"], 0)).toBe('No PDFs were found in the folder "Photos".');
+  });
+
+  it("reports files beyond the limit", () => {
+    expect(describeSkipped([], [], 1, 200)).toMatch(/up to 200 files, so 1 file was left out/);
+    expect(describeSkipped(["x.png"], ["Empty"], 12, 200)).toMatch(/x\.png.*Empty.*12 files were left out/);
   });
 });

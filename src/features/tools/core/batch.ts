@@ -321,3 +321,34 @@ export function summarize(counts: BatchCounts): string {
   if (counts.cancelled) parts.push(`${counts.cancelled} cancelled`);
   return parts.join(" · ");
 }
+
+function listNames(names: string[], max = 3): string {
+  const shown = names.slice(0, max).map((n) => `"${n}"`).join(", ");
+  return names.length > max ? `${shown} and ${names.length - max} more` : shown;
+}
+
+/**
+ * What to tell the person about the parts of a drop that were not added:
+ * files that aren't PDFs, folders with no PDF in them, and files beyond the
+ * batch limit. Null when everything was taken.
+ */
+export function describeSkipped(
+  rejectedNames: string[],
+  emptyFolders: string[],
+  overflow: number,
+  limit: number = BATCH_MAX_FILES
+): string | null {
+  const parts: string[] = [];
+  if (rejectedNames.length === 1) parts.push(`${listNames(rejectedNames)} isn't a PDF, so it was left out.`);
+  else if (rejectedNames.length > 1) {
+    parts.push(`${rejectedNames.length} files aren't PDFs, so they were left out: ${listNames(rejectedNames)}.`);
+  }
+  if (emptyFolders.length === 1) parts.push(`No PDFs were found in the folder ${listNames(emptyFolders)}.`);
+  else if (emptyFolders.length > 1) parts.push(`No PDFs were found in these folders: ${listNames(emptyFolders)}.`);
+  if (overflow > 0) {
+    parts.push(
+      `A batch takes up to ${limit} files, so ${overflow} ${overflow === 1 ? "file was" : "files were"} left out. Run them as a second batch.`
+    );
+  }
+  return parts.length ? parts.join(" ") : null;
+}
