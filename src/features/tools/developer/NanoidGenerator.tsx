@@ -28,7 +28,7 @@ export default function NanoidGenerator() {
   const [size, setSize] = useState(21);
   const [preset, setPreset] = useState("default");
   const [custom, setCustom] = useState("abcdef0123456789");
-  const [count, setCount] = useState(10);
+  const [count, setCount] = useState(5);
   const [rate, setRate] = useState(1000);
   const [rateUnit, setRateUnit] = useState("s");
 

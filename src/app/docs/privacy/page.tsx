@@ -89,9 +89,9 @@ export default function PrivacyDocPage() {
 
         {/* Section 5: No Accounts */}
         <section id="no-accounts" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">No User Tracking & No Accounts</h2>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">No Accounts, No Tracking of Your Files</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            KissThePDF requires no registration, sign-up, passwords, or personal identity information. There are no tracking scripts or cookies collecting user document contents.
+            KissThePDF requires no registration, sign-up, passwords, or personal identity information. No script or cookie ever reads the contents of your files. The site uses Google Analytics to count page visits (which pages are opened, from which country and device); it never receives your files, text or results.
           </p>
         </section>
 

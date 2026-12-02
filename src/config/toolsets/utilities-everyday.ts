@@ -452,7 +452,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Countdown to Date: Live Shareable Timer",
     seoDescription:
-      "Create a live countdown to any date and time: days, hours, minutes and seconds. Share it with a link, show it in the browser tab. Free, no account, no tracking.",
+      "Create a live countdown to any date and time: days, hours, minutes and seconds. Share it with a link, show it in the browser tab. Free, no account, no sign-up.",
     keywords: ["countdown to date", "countdown timer to date", "days until", "how many days until christmas", "new year countdown", "event countdown", "countdown clock online", "days left until"],
     seoH1: "Countdown to a Date",
     seoH2s: ["How to Create a Countdown", "Frequently Asked Questions", "Related Tools"],

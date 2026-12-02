@@ -203,7 +203,7 @@ const pack: LocalePack = {
     "home.favEmptyText": "Toque na estrela de qualquer ferramenta para mantê-la aqui. Os favoritos ficam salvos neste navegador.",
     "home.curated": "Seleção",
     "home.mostUsed": "Mais usadas",
-    "home.mostUsedText": "As ferramentas a que as pessoas recorrem todo dia. Escolhidas à mão; não rastreamos o que você abre.",
+    "home.mostUsedText": "As ferramentas que as pessoas usam todos os dias, escolhidas a dedo por nós.",
 
     "home.catHeading.Organization": "Organizar PDFs",
     "home.catHeading.Pages": "Ferramentas de página",

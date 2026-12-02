@@ -203,7 +203,7 @@ const pack: LocalePack = {
     "home.favEmptyText": "किसी भी टूल के स्टार पर टैप करें और वह यहाँ दिखने लगेगा। पसंदीदा इसी ब्राउज़र में सेव रहते हैं।",
     "home.curated": "चुने हुए",
     "home.mostUsed": "सबसे ज़्यादा इस्तेमाल",
-    "home.mostUsedText": "वे टूल जिनकी ज़रूरत रोज़ पड़ती है। हमने ख़ुद चुने हैं; आप क्या खोलते हैं, यह हम ट्रैक नहीं करते।",
+    "home.mostUsedText": "वे टूल जिनकी ज़रूरत रोज़ पड़ती है, हमने खुद चुने हैं।",
 
     "home.catHeading.Organization": "PDF व्यवस्थित करें",
     "home.catHeading.Pages": "पेज टूल",

@@ -114,7 +114,7 @@ export default function TimestampConverter() {
   return (
     <div className="w-full space-y-4 text-left">
       <LiveEpoch now={now} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <Panel title="Timestamp to date">
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -167,14 +167,21 @@ export default function TimestampConverter() {
             </Field>
             {reverse ? (
               <>
-                <StatGrid
-                  columns={2}
-                  items={[
-                    { label: "Unix seconds", value: String(Math.floor(reverse.ms / 1000)) },
-                    { label: "Milliseconds", value: String(reverse.ms) },
-                  ]}
-                />
-                <StatGrid columns={2} items={[{ label: "ISO 8601 (UTC)", value: isoInZone(reverse.ms, "UTC", false) }]} />
+                <ul className="divide-y-2 divide-ink/10 rounded-lg border-2 border-ink">
+                  {[
+                    ["Unix seconds", String(Math.floor(reverse.ms / 1000))],
+                    ["Milliseconds", String(reverse.ms)],
+                    ["ISO 8601 (UTC)", isoInZone(reverse.ms, "UTC", false)],
+                  ].map(([label, value]) => (
+                    <li key={label} className="flex items-center gap-2 px-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{label}</p>
+                        <p className="break-all font-mono text-[15px] font-bold text-ink">{value}</p>
+                      </div>
+                      <CopyButton text={value} size="icon" label={`Copy ${label}`} />
+                    </li>
+                  ))}
+                </ul>
                 {reverse.gap && <Notice tone="warning">This time does not exist in {zone2}: clocks jump forward here for daylight saving. It was moved forward to {isoInZone(reverse.ms, zone2, false)}.</Notice>}
                 {reverse.ambiguous && <Notice tone="warning">This time happens twice in {zone2} because clocks go back. The earlier of the two moments is shown.</Notice>}
               </>

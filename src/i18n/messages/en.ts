@@ -198,7 +198,7 @@ export const en = {
   "home.favEmptyText": "Tap the star on any tool to keep it here. Favorites are stored in this browser.",
   "home.curated": "Curated",
   "home.mostUsed": "Most used",
-  "home.mostUsedText": "The tools people reach for every day. Hand-picked; we don't track what you open.",
+  "home.mostUsedText": "The tools people reach for every day, hand-picked by us.",
 
   // Home: category sections
   "home.catHeading.Organization": "Organize PDFs",
