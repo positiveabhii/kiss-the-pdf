@@ -30,6 +30,8 @@ import { AiButton } from "@/features/tools/ai-kit/AiButton";
 const APP_CATEGORY: Partial<Record<string, string>> = {
   Design: "DesignApplication",
   Fonts: "DesignApplication",
+  Text: "UtilitiesApplication",
+  Social: "MultimediaApplication",
   Developer: "DeveloperApplication",
   Data: "DeveloperApplication",
   Business: "BusinessApplication",

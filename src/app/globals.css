@@ -111,6 +111,10 @@
   --color-sand-soft: #f8eedb;
   --color-plum: #e3a5f0;
   --color-plum-soft: #f8e8fc;
+  --color-fern: #b5e3a1;
+  --color-fern-soft: #eef9e8;
+  --color-tangerine: #ffad6b;
+  --color-tangerine-soft: #ffeedd;
 
   --shadow-chunky-sm: 2px 2px 0 0 var(--kp-shadow);
   --shadow-chunky: 4px 4px 0 0 var(--kp-shadow);

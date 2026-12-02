@@ -37,6 +37,8 @@ export const en = {
   "category.Business": "Business",
   "category.Utilities": "Utilities",
   "category.Fonts": "Fonts",
+  "category.Text": "Text",
+  "category.Social": "Social",
   "categoryLabel.Organization": "Organize",
   "categoryLabel.Pages": "Pages",
   "categoryLabel.Convert": "Convert",
@@ -52,6 +54,8 @@ export const en = {
   "categoryLabel.Business": "Business",
   "categoryLabel.Utilities": "Utilities",
   "categoryLabel.Fonts": "Fonts",
+  "categoryLabel.Text": "Text",
+  "categoryLabel.Social": "Social",
 
   // Language switcher
   "lang.label": "Language",
@@ -289,6 +293,8 @@ export const en = {
   "home.catHeading.Business": "Business",
   "home.catHeading.Utilities": "Everyday utilities",
   "home.catHeading.Fonts": "Free fonts",
+  "home.catHeading.Text": "Text tools",
+  "home.catHeading.Social": "Social media tools",
   "home.catBlurb.Organization": "Merge, split, reorder and extract pages across documents.",
   "home.catBlurb.Pages": "Rotate, crop, resize and fix individual pages.",
   "home.catBlurb.Convert": "Turn PDFs into images and text, and images into PDFs.",
@@ -304,6 +310,8 @@ export const en = {
   "home.catBlurb.Business": "Invoices, receipts, quotes and business calculators.",
   "home.catBlurb.Utilities": "Calculators, converters, QR codes, timers and more.",
   "home.catBlurb.Fonts": "Download free, open-licensed fonts and find free alternatives to premium typefaces.",
+  "home.catBlurb.Text": "Count, clean, convert, compare and rewrite text.",
+  "home.catBlurb.Social": "Captions, hashtags, bios, post previews and image sizes for every platform.",
   "home.catAll": "All {count} {label} tools",
   "home.open": "Open",
 

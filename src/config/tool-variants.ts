@@ -8,6 +8,8 @@ import { utilitiesVariants } from "./toolsets/utilities.variants";
 import { utilitiesEverydayVariants } from "./toolsets/utilities-everyday.variants";
 import { securityVariants } from "./toolsets/security.variants";
 import { fontsVariants } from "./toolsets/fonts.variants";
+import { textVariants } from "./toolsets/text.variants";
+import { socialVariants } from "./toolsets/social.variants";
 
 
 /**
@@ -249,6 +251,8 @@ export const toolVariants: ToolVariant[] = [
   ...utilitiesEverydayVariants,
   ...securityVariants,
   ...fontsVariants,
+  ...textVariants,
+  ...socialVariants,
 ];
 
 export function getToolVariant(slug: string): ToolVariant | undefined {

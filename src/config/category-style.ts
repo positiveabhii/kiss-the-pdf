@@ -35,6 +35,8 @@ export const CATEGORY_STYLE: Record<ActiveCategory, CategoryStyle> = {
   Data: { label: "Data", tile: "bg-rose", band: "bg-rose", soft: "bg-rose-soft", hex: "#FF8FA3", icon: "Sheet" },
   Business: { label: "Business", tile: "bg-cobalt", band: "bg-cobalt", soft: "bg-cobalt-soft", hex: "#8FA8FF", icon: "BriefcaseBusiness" },
   Fonts: { label: "Fonts", tile: "bg-plum", band: "bg-plum", soft: "bg-plum-soft", hex: "#E3A5F0", icon: "Type" },
+  Text: { label: "Text", tile: "bg-fern", band: "bg-fern", soft: "bg-fern-soft", hex: "#B5E3A1", icon: "TextCursorInput" },
+  Social: { label: "Social", tile: "bg-tangerine", band: "bg-tangerine", soft: "bg-tangerine-soft", hex: "#FFAD6B", icon: "Share2" },
   Utilities: { label: "Utilities", tile: "bg-sand", band: "bg-sand", soft: "bg-sand-soft", hex: "#EAD3A8", icon: "Calculator" },
 };
 

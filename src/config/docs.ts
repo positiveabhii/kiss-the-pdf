@@ -121,6 +121,18 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
         isCategory: true,
       },
       {
+        title: "Text",
+        href: "/docs/tools/text",
+        description: "Count, clean, convert, compare and rewrite text.",
+        isCategory: true,
+      },
+      {
+        title: "Social",
+        href: "/docs/tools/social",
+        description: "Captions, hashtags, bios, post previews and image sizes for social platforms.",
+        isCategory: true,
+      },
+      {
         title: "Utilities",
         href: "/docs/tools/utilities",
         description: "Calculators, unit converters, date and time tools, QR codes, barcodes, timers and more.",
@@ -345,6 +357,22 @@ export const CATEGORY_DETAILS: Record<
       "Work out the price for a target profit margin.",
       "Compare a SIP with a lump sum over ten years.",
     ],
+  },
+  text: {
+    name: "Text",
+    slug: "text",
+    description: "Count, clean, convert, compare and rewrite text in your browser.",
+    summary:
+      "Text tools handle everyday writing chores: counting and cleaning text, removing duplicates and line breaks, sorting lines, finding and replacing, converting case and encodings, and comparing versions. Everything runs in your browser, and optional AI actions (with your own key) can rewrite, summarize or translate.",
+    workflows: ["Clean pasted text: remove extra spaces, line breaks and duplicate lines.", "Sort, number or deduplicate a list.", "Find and replace across a long document.", "Rewrite or summarize a paragraph with your own AI key."],
+  },
+  social: {
+    name: "Social",
+    slug: "social",
+    description: "Captions, hashtags, bios, post previews and image sizes for social platforms.",
+    summary:
+      "Social tools help you publish: check character limits per platform, preview posts, size images for each network, build link-in-bio text and captions, and generate hashtags. Nothing you type is posted or sent anywhere unless you use the optional AI actions with your own key.",
+    workflows: ["Check a post fits X, LinkedIn or Instagram limits before you publish.", "Resize an image to the right size for each platform.", "Draft captions and hashtags with your own AI key.", "Preview how a link will look when shared."],
   },
   fonts: {
     name: "Fonts",
