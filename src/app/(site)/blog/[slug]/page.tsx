@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import { Clock } from "lucide-react";
 
@@ -111,7 +112,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-12 pb-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <header className="space-y-6">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: post.category }]} />

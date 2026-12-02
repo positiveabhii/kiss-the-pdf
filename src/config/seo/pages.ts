@@ -13,12 +13,12 @@ export const PAGE_SEO = {
     description: "Free PDF tools plus invoices, fonts, JSON, QR codes and calculators, all in your browser. Merge, compress and sign PDFs with no upload and no sign-up.",
   },
   "tools": {
-    title: "All Free PDF Tools – No Upload, No Sign-Up",
-    description: "Browse every free KissThePDF tool by category: organize, convert, edit, sign, protect and read PDFs in your browser. No upload, no sign-up, no watermark.",
+    title: "All Free Online Tools \u2013 PDF, Fonts, Invoices & More",
+    description: "Browse every free KissThePDF tool by category: PDF, business, fonts, design, developer, data, security and utilities. All run in your browser with no upload.",
   },
   "blog": {
-    title: "PDF Blog: Comparisons, Guides & Explainers",
-    description: "Honest PDF tool comparisons, privacy explainers and step-by-step tutorials. We say when another tool is the better pick, and why your files should stay local.",
+    title: "Blog: Free Tool Guides, Comparisons & Explainers",
+    description: "How-tos, honest comparisons and plain-English explainers on PDFs, invoices, fonts, privacy, developer tools and calculators, written by the KissThePDF team.",
   },
   "guides": {
     title: "PDF How-To Guides: Step-by-Step Tutorials",
@@ -54,35 +54,35 @@ export const PAGE_SEO = {
   },
   "docs": {
     title: "KissThePDF Documentation",
-    description: "Documentation for KissThePDF: how the in-browser PDF engine works, a reference page for every tool, the privacy model, architecture, security and the FAQ.",
+    description: "Documentation for KissThePDF: how the in-browser tools work, a reference page for every PDF, business, font, design, developer and data tool, privacy and FAQ.",
   },
   "docs/getting-started": {
-    title: "Getting Started: How to Use the PDF Tools",
-    description: "Get started with KissThePDF's free PDF tools in four steps: pick a tool, choose a file, process it in your browser and download the result. No sign-up needed.",
+    title: "Getting Started: How to Use KissThePDF",
+    description: "Get started with KissThePDF in four steps: find a tool, add a file or text, run it in your browser and download or copy the result. No sign-up, no upload.",
   },
   "docs/tools": {
-    title: "PDF Tools Reference: Every Tool Documented",
-    description: "Reference documentation for every KissThePDF tool, grouped by category: what each one does, supported formats, step-by-step usage, privacy notes and limits.",
+    title: "Tools Reference: Every Tool Documented",
+    description: "Reference docs for every KissThePDF tool in 15 categories, from PDF and invoices to fonts, JSON and calculators: what each does, how to use it and its limits.",
   },
   "docs/how-it-works": {
-    title: "How KissThePDF Works: PDFs in Your Browser",
-    description: "How KissThePDF processes PDFs without uploading them: files are read into browser memory and handled by pdf-lib, PDF.js and WebAssembly on your own device.",
+    title: "How KissThePDF Works: Tools in Your Browser",
+    description: "How KissThePDF runs PDF, data, crypto and design tools without uploads: pdf-lib, PDF.js, qpdf WebAssembly and Web Crypto work on your own device.",
   },
   "docs/privacy": {
-    title: "Privacy Model: Your PDFs Are Never Uploaded",
-    description: "KissThePDF's privacy model explained: files are processed in your browser and never uploaded, what the site does load, and how to check it in the Network tab.",
+    title: "Privacy Model: Your Files Are Never Uploaded",
+    description: "KissThePDF's privacy model: files and text are processed in your browser and never uploaded, what is stored locally, how AI tools differ and how to verify it.",
   },
   "docs/architecture": {
     title: "Technical Architecture",
-    description: "Technical reference for KissThePDF: the Next.js and TypeScript stack, the tool registry, client-side PDF engines, Web Workers and how a tool page is rendered.",
+    description: "Technical reference for KissThePDF: the Next.js stack, the tool registry and toolsets, preset pages, in-browser engines, Web Workers and how pages stay light.",
   },
   "docs/security": {
     title: "Security Policy & Vulnerability Reporting",
     description: "KissThePDF's security policy: how in-browser processing limits what an attacker can reach, how untrusted PDFs are handled, and how to report a vulnerability.",
   },
   "docs/faq": {
-    title: "KissThePDF FAQ: Privacy, Limits & Offline Use",
-    description: "Answers to common questions about KissThePDF: is it free, are files uploaded, which browsers work, can it run offline, and how to report a bug.",
+    title: "KissThePDF FAQ: Privacy, Fonts, Invoices & Limits",
+    description: "Answers to common questions about KissThePDF: is it free, are files uploaded, can you use the fonts commercially, GST invoices, browsers and offline use.",
   },
   "docs/changelog": {
     title: "Changelog & Release Notes",
@@ -109,8 +109,8 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Add text, images, shapes, highlights, notes and drawings to a PDF with free editing tools that run in your browser. No upload, no sign-up, no watermark.",
   },
   "security": {
-    title: "PDF Security Tools – Protect & Unlock Free",
-    description: "Password protect, encrypt, unlock and redact PDFs, or set print and copy permissions, with free tools that run in your browser. No upload, no sign-up.",
+    title: "PDF & File Security Tools \u2013 Free, No Upload",
+    description: "Protect, unlock and redact PDFs, encrypt files, generate passwords and 2FA codes, and strip photo metadata with free tools in your browser. No uploads.",
   },
   "forms": {
     title: "PDF Form & Signature Tools – Free, No Upload",
@@ -129,8 +129,8 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Chat with a PDF, summarize it, search it by meaning or compare two versions using your own AI key. Text goes from your browser to the provider; no sign-up.",
   },
   "design": {
-    title: "Free Design Tools Online – No Sign-Up",
-    description: "Free design tools that run in your browser: CSS gradients, colour utilities, patterns and SVG helpers with a live preview and copy-ready code. No sign-up.",
+    title: "Free Design Tools Online \u2013 Colours, CSS & Icons",
+    description: "Free design tools in your browser: colour converters and palettes, contrast checks, CSS gradients and effects, SVG tools and favicon sets. Copy-ready code.",
   },
   "developer": {
     title: "Free Developer Tools Online – No Sign-Up",
@@ -141,11 +141,15 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "View, clean, analyse, chart and convert CSV and JSON data with free tools that run in your browser. Your data is not uploaded and there is no sign-up at all.",
   },
   "business": {
-    title: "Free Business Document Tools – No Sign-Up",
-    description: "Create invoices, receipts and quotes, and run pricing and marketing calculations, with free tools that work in your browser. No sign-up and no watermark.",
+    title: "Free Invoice, GST & Business Calculator Tools",
+    description: "Make GST invoices, quotations and receipts as PDFs and run margin, GST, EMI, SIP and marketing calculators, free in your browser with no sign-up or watermark.",
   },
   "utilities": {
     title: "Free Online Utilities – Calculators & More",
     description: "Free everyday utilities that run in your browser: calculators, unit converters, date and time tools, QR codes, barcodes and timers. No sign-up, no install.",
+  },
+  "fonts": {
+    title: "Free Fonts for Commercial Use \u2013 Download & Pair",
+    description: "Preview and download 117 free open-licensed fonts, find free alternatives to Gotham, Helvetica and other paid fonts, pair fonts and make fancy text.",
   },
 };

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { tools } from "@/config/tools";
+import { pdfToolIds, tools } from "@/config/tools";
+import { toolVariants } from "@/config/tool-variants";
+import { posts } from "@/content/blog";
+import { guides } from "@/content/guides";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/config/site";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { categoryStyle } from "@/config/category-style";
@@ -29,6 +33,32 @@ export function generateStaticParams() {
 }
 
 const toolsIn = (category: ToolCategory) => tools.filter((tool) => tool.category === category);
+/** "Organization PDF Tools" for the PDF-only categories; the others (and Security, which mixes both) are plain "Fonts Tools". */
+const isPdfCategory = (category: ToolCategory) => toolsIn(category).some((tool) => pdfToolIds.has(tool.id));
+const hubName = (category: ToolCategory, name: string) => (isPdfCategory(category) && category !== "Security" ? `${name} PDF Tools` : `${name} Tools`);
+
+/** Hub → preset pages: every variant built on a tool in this category (capped so the hub stays scannable). */
+const MAX_PRESETS = 24;
+function presetsIn(category: ToolCategory) {
+  const ids = new Set(toolsIn(category).map((tool) => tool.id));
+  return toolVariants.filter((v) => ids.has(v.baseToolId));
+}
+
+/** Hub → articles: blog posts and guides that feature this category's tools, most relevant first. */
+function readingFor(category: ToolCategory) {
+  const ids = new Set(toolsIn(category).map((tool) => tool.id));
+  const scored = posts
+    .map((post) => ({ post, score: post.relatedTools.filter((id) => ids.has(id)).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map(({ post }) => ({ href: `/blog/${post.slug}`, title: post.title, kind: "Blog" as const }));
+  const guideLinks = guides
+    .filter((g) => ids.has(g.toolId))
+    .slice(0, 6 - Math.min(scored.length, 3))
+    .map((g) => ({ href: `/guides/${g.slug}`, title: g.title, kind: "Guide" as const }));
+  return [...scored.slice(0, 6 - guideLinks.length), ...guideLinks];
+}
 const heading = (category: ToolCategory) => EN.t(`home.catHeading.${category}` as MessageKey);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,7 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     ...copy,
     path: categoryHref(category),
-    keywords: [...new Set([`${details.name.toLowerCase()} pdf tools`, ...toolsIn(category).flatMap((tool) => tool.keywords?.slice(0, 2) ?? [])])].slice(0, 20),
+    keywords: [...new Set([hubName(category, details.name).toLowerCase(), ...toolsIn(category).flatMap((tool) => tool.keywords?.slice(0, 2) ?? [])])].slice(0, 20),
   });
 }
 
@@ -64,6 +94,8 @@ export default async function CategoryPage({ params }: Props) {
   const index = CATEGORIES.indexOf(category);
   const dark = category === "AI";
   const number = (n: number) => String(n).padStart(2, "0");
+  const presets = presetsIn(category);
+  const reading = readingFor(category);
 
   const url = `${siteConfig.url}${categoryHref(category)}`;
   const jsonLd = {
@@ -73,7 +105,7 @@ export default async function CategoryPage({ params }: Props) {
         "@type": "CollectionPage",
         "@id": url,
         url,
-        name: `${details.name} PDF Tools`,
+        name: hubName(category, details.name),
         description: details.description,
         isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
         mainEntity: {
@@ -101,7 +133,7 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <div className="space-y-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <nav aria-label="Breadcrumb" className="flex items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">
         <Link href="/tools" className="flex items-center gap-1.5 hover:text-violet">
           <ArrowLeft size={14} aria-hidden="true" /> All tools
@@ -166,6 +198,26 @@ export default async function CategoryPage({ params }: Props) {
         </ul>
       </section>
 
+      {presets.length > 0 && (
+        <section aria-labelledby="presets">
+          <SectionTitle id="presets">Ready-made presets</SectionTitle>
+          <ul className="flex flex-wrap gap-2">
+            {presets.slice(0, MAX_PRESETS).map((v) => (
+              <li key={v.slug}>
+                <Link href={`/${v.slug}`} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-bold text-ink transition-transform hover:-translate-y-px", style.soft)}>
+                  {v.definition.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {presets.length > MAX_PRESETS && (
+            <p className="mt-3 text-sm text-ink-muted">
+              And {presets.length - MAX_PRESETS} more, linked from each tool&apos;s page.
+            </p>
+          )}
+        </section>
+      )}
+
       <section aria-labelledby="about" className="kp-card p-6 sm:p-8">
         <h2 id="about" className="font-display text-2xl font-extrabold tracking-tight text-ink">
           What the {details.name === "AI" ? "AI" : details.name.toLowerCase()} tools do
@@ -182,6 +234,22 @@ export default async function CategoryPage({ params }: Props) {
           ))}
         </ul>
       </section>
+
+      {reading.length > 0 && (
+        <section aria-labelledby="reading">
+          <SectionTitle id="reading">Guides and articles</SectionTitle>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {reading.map((r) => (
+              <li key={r.href}>
+                <Link href={r.href} className="kp-card kp-card-hover flex h-full flex-col gap-1 p-4">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-violet">{r.kind}</span>
+                  <span className="font-display text-[15px] font-extrabold leading-snug text-ink">{r.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="more-categories">
         <SectionTitle id="more-categories">More categories</SectionTitle>

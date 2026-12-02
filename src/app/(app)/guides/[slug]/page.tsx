@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, Clock } from "lucide-react";
@@ -130,7 +131,7 @@ export default async function GuidePage({ params }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-12 pb-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <header className="space-y-6">
         <Breadcrumbs

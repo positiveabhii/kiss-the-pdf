@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Cpu, ExternalLink, Layers, ShieldCheck } from "lucide-react";
@@ -284,7 +285,7 @@ function ToolReference({ tool }: { tool: ToolDefinition }) {
 
   return (
     <div className="flex gap-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <div className="min-w-0 flex-1 space-y-8">
         {backLink}
 

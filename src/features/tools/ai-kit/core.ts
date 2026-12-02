@@ -6,6 +6,7 @@
  * Everything here is unit-testable in Node with a mocked `fetch`.
  */
 
+import type { ReactNode } from "react";
 import { PROVIDERS } from "./provider-meta";
 import { AiError, streamAnswer, type AiDocument, type AiImage, type ModelOption, type ProviderConfig, type StreamResult, type Usage } from "./providers";
 
@@ -58,6 +59,8 @@ export interface AiAction<R = string> {
   apply?: (result: R) => void;
   /** Label of the apply button: "Use this regex", "Add 4 line items". Can depend on the result. */
   applyLabel?: string | ((result: R) => string);
+  /** How to show the result in the assist panel (default: Markdown for text, a readable dump for JSON). */
+  render?: (result: R) => ReactNode;
   /** Output-token cap for this action (defaults to 4,000). */
   maxOutput?: number;
   /** Reasoning depth on models that support it (defaults to "low": assists are small jobs). */

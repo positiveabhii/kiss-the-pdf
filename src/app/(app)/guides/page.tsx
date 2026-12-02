@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -35,7 +36,7 @@ export default function GuidesIndex() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-12 pb-10">
       <BreadcrumbJsonLd trail={[{ name: "Guides", path: "/guides" }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <header className="space-y-4">
         <span className="kp-eyebrow">
           <span className="h-2 w-2 rounded-full bg-mint ring-2 ring-ink" aria-hidden="true" /> {guides.length} step-by-step guides

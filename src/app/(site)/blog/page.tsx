@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -36,17 +37,17 @@ export default function BlogIndex() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-16 pb-10">
       <BreadcrumbJsonLd trail={[{ name: "Blog", path: "/blog" }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <header className="max-w-3xl space-y-5 pt-2">
         <span className="kp-eyebrow">
           <span className="h-2 w-2 rounded-full bg-violet ring-2 ring-ink" aria-hidden="true" /> The KissThePDF blog
         </span>
         <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">
-          Notes on working with PDFs, <span className="kp-highlight">privately.</span>
+          Notes on getting work done, <span className="kp-highlight">privately.</span>
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-ink-soft">
-          Fair comparisons, practical picks and plain-English explainers. We say when another tool is the better choice.
+          How-tos for PDFs, invoices, fonts, code and everyday sums, fair comparisons and plain-English explainers. We say when another tool is the better choice.
         </p>
       </header>
 

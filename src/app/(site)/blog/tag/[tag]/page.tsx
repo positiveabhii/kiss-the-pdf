@@ -22,14 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (items.length === 0) return { title: "Topic Not Found" };
   const label = tagLabel(tag);
   const count = `${items.length} ${items.length === 1 ? "article" : "articles"}`;
-  const body = "honest tool comparisons, plain-English explainers and step-by-step tutorials";
+  const body = "how-tos, honest comparisons and plain-English explainers";
   return pageMetadata({
-    title: `${label} PDF Articles`,
+    title: `${label} Articles and Guides`,
     description: pickDescription([
-      `${count} on ${label} and PDF files: ${body} from the makers of KissThePDF's free in-browser tools.`,
-      `${count} on ${label} and PDF files: ${body} from the makers of KissThePDF.`,
-      `${count} on ${label} and PDF files: ${body} from KissThePDF, free to read.`,
-      `${count} on ${label} and PDF files: ${body} from KissThePDF.`,
+      `${count} on ${label}: ${body} from the makers of KissThePDF's free in-browser tools, with no upload needed.`,
+      `${count} on ${label}: ${body} from the makers of KissThePDF's free in-browser tools.`,
+      `${count} on ${label}: ${body} from the makers of KissThePDF.`,
+      `${count} on ${label}: ${body} from KissThePDF, free to read.`,
+      `${count} on ${label}: ${body} from KissThePDF.`,
     ]),
     path: `/blog/tag/${tag}`,
     // Thin tag pages compete with the posts they list; let them pass link equity without being indexed.
