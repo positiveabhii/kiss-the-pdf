@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   Circle,
   Eraser,
@@ -67,7 +67,10 @@ export const TOOL_KEYS: Record<string, ToolId> = {
 };
 
 const btn =
-  "inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-md text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-35 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-md text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet aria-disabled:opacity-35 aria-disabled:cursor-not-allowed";
+
+/** Single-letter shortcut of each tool, for `aria-keyshortcuts`. */
+const KEY_OF = Object.fromEntries(Object.entries(TOOL_KEYS).map(([k, t]) => [t, k.toUpperCase()])) as Partial<Record<ToolId, string>>;
 
 export function Toolbar({
   tools,
@@ -90,10 +93,20 @@ export function Toolbar({
   // Few tools: show their names. All tools: icons with tooltips.
   const showLabels = tools.length <= 7;
 
-  // Arrow keys move focus along the toolbar (WAI-ARIA toolbar pattern).
+  // WAI-ARIA toolbar: one Tab stop, arrow keys move along it. The stop is the
+  // button that has focus, or the active tool while focus is elsewhere.
+  // Undo / Redo use aria-disabled (not disabled) so they stay reachable and
+  // focus isn't thrown to the top of the page when one becomes unavailable.
+  const [roving, setRoving] = useState<string | null>(null);
+  const tabStop = roving ?? tool;
+  const stop = (key: string) => ({
+    tabIndex: key === tabStop ? 0 : -1,
+    onFocus: () => setRoving(key),
+  });
+
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-    const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     e.preventDefault();
@@ -108,6 +121,9 @@ export function Toolbar({
       role="toolbar"
       aria-label="Editing tools"
       onKeyDown={onKeyDown}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setRoving(null);
+      }}
       className="flex flex-wrap items-center gap-1 p-1.5 bg-cream border-2 border-ink rounded-lg"
     >
       {tools.map((t, i) => {
@@ -122,8 +138,10 @@ export function Toolbar({
               type="button"
               aria-pressed={active}
               aria-label={m.label}
+              aria-keyshortcuts={KEY_OF[t]}
               title={m.hint}
               onClick={() => onTool(t)}
+              {...stop(t)}
               className={`${btn} ${
                 active
                   ? "bg-ink text-white shadow-chunky-sm"
@@ -137,10 +155,32 @@ export function Toolbar({
         );
       })}
       <span className="flex-1" />
-      <button type="button" aria-label="Undo" title="Undo (Ctrl/⌘+Z)" disabled={!canUndo} onClick={onUndo} className={`${btn} text-ink-soft hover:bg-paper`}>
+      <button
+        type="button"
+        aria-label="Undo"
+        aria-keyshortcuts="Control+Z Meta+Z"
+        title="Undo (Ctrl/⌘+Z)"
+        aria-disabled={!canUndo}
+        onClick={() => {
+          if (canUndo) onUndo();
+        }}
+        {...stop("undo")}
+        className={`${btn} text-ink-soft hover:bg-paper`}
+      >
         <Undo2 size={15} aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)" disabled={!canRedo} onClick={onRedo} className={`${btn} text-ink-soft hover:bg-paper`}>
+      <button
+        type="button"
+        aria-label="Redo"
+        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+        title="Redo (Ctrl/⌘+Shift+Z)"
+        aria-disabled={!canRedo}
+        onClick={() => {
+          if (canRedo) onRedo();
+        }}
+        {...stop("redo")}
+        className={`${btn} text-ink-soft hover:bg-paper`}
+      >
         <Redo2 size={15} aria-hidden="true" />
       </button>
     </div>

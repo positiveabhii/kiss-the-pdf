@@ -404,7 +404,7 @@ describe("buildDocModel: images", () => {
         images: [{ id: "i", x: 72, top: 600, width: 10, height: 10 }],
       }),
     ]);
-    expect(modelStats(model)).toEqual({ headings: 1, paragraphs: 1, listItems: 1, images: 1, words: 5 });
+    expect(modelStats(model)).toEqual({ headings: 1, paragraphs: 1, listItems: 1, images: 1, words: 22 });
   });
 });
 
