@@ -1,8 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
+import type { Announce } from "../../core/a11y";
+import {
+  centredRect,
+  clampGrowDelta,
+  clampMoveDelta,
+  focusAfterDelete,
+  isEditableTarget,
+  keyIntent,
+  msgAdded,
+  msgDeleted,
+  msgMoved,
+  msgResized,
+  neighbourId,
+  pageLabel,
+  positionedName,
+  readingOrder,
+  visibleCenter,
+  type Rect,
+} from "../../core/keyboard";
 import type { PageGeometry } from "../../core/PageViewer";
+import { describeObject, typeName } from "../a11y";
 import {
   FONT_CSS,
   LINE_HEIGHT,
@@ -38,6 +58,7 @@ export interface ExistingMarker {
 interface Props {
   g: PageGeometry;
   page: number;
+  pageCount: number;
   /** Every object in the document (commits replace this list). */
   objects: EditObject[];
   tool: ToolId;
@@ -49,8 +70,17 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   history: HistoryApi;
-  /** Image tool clicked on the page: open the picker and place at `at`. */
-  onPlaceImage: (at: Pt, pageWidthPt: number) => void;
+  /**
+   * Image tool clicked on the page: open the picker and place at `at`.
+   * `centred` (keyboard placement): `at` is where the image's centre goes.
+   */
+  onPlaceImage: (at: Pt, pageWidthPt: number, centred?: boolean) => void;
+  /** Delete pressed on a focused object. */
+  onDelete: (id: string) => void;
+  /** Speaks through the editor's live region. */
+  announce: Announce;
+  /** Move keyboard focus to this object (e.g. an image placed from the keyboard). */
+  focusObjectId?: string | null;
   /** A note was just created: focus its text. */
   focusNoteId: string | null;
   onNoteCreated: (id: string) => void;
@@ -121,13 +151,26 @@ function pointsRect(list: Pt[]): ScreenRect {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
-const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+/** Size in points of a shape placed with a single click or from the keyboard. */
+const defaultBox = (t: ToolId) => (t === "whiteout" ? { w: 120, h: 24 } : { w: 120, h: 80 });
+const DEFAULT_LINE = 100;
+/** Sweep in points used to mark up text from the keyboard. */
+const KEY_MARKUP = { w: 160, h: 14 };
+
+/** Marks a pending "focus the page itself" request. */
+const ROOT = "\u0000root";
+/** Controls that own their arrow / Enter keys when they have focus. */
+const CONTROLS = "button, a[href], summary, [role='toolbar'], [role='button'], [role='slider'], [role='tab']";
+
+const findProxy = (root: HTMLElement | null, id: string) => root?.querySelector<HTMLElement>(`[data-okey="${id}"]`) ?? null;
 
 export function EditorCanvas(props: Props) {
-  const { g, page, objects, tool, protos, measure, imageUrls, textBoxes, selectedId, onSelect, history } = props;
+  const { g, page, objects, tool, protos, measure, imageUrls, textBoxes, selectedId, onSelect, history, announce, focusObjectId } = props;
   const s = g.scale;
+  const hintId = useId();
   const overlayRef = useRef<HTMLDivElement>(null);
+  /** Object id (or ROOT) to focus once it is on screen — set by keyboard actions only. */
+  const pendingFocus = useRef<string | null>(null);
   const gesture = useRef<Gesture | null>(null);
   const [draft, setDraft] = useState<EditObject | null>(null);
   const [dragRect, setDragRect] = useState<ScreenRect | null>(null);
@@ -150,12 +193,29 @@ export function EditorCanvas(props: Props) {
     const b = g.toPdf(dx, dy);
     return { x: b.x - a.x, y: b.y - a.y };
   };
+  /** `orig` moved by (dx, dy) screen px inside `base` — dragging and arrow keys both go through here. */
+  const moved = (base: EditObject[], orig: EditObject, dx: number, dy: number) => {
+    const d = pdfDelta(dx, dy);
+    return replace(base, translateObject(orig, d.x, d.y));
+  };
+  const pagePx = { width: g.width, height: g.height };
+  const asRect = (r: ScreenRect): Rect => ({ x: r.x, y: r.y, width: r.w, height: r.h });
+
+  // Tab order: reading order (top to bottom, left to right), not creation order.
+  const order = readingOrder(
+    pageObjects.map((o) => {
+      const r = screenBounds(o, g, measure);
+      return { id: o.id, x: r.x / s, y: r.y / s };
+    })
+  );
 
   // ---------------------------------------------------------------- creation
 
-  const add = (o: EditObject, select = true) => {
+  const add = (o: EditObject, select = true, viaKey = false) => {
     history.commit([...objects, o]);
     if (select) onSelect(o.id);
+    if (viaKey) pendingFocus.current = o.id;
+    announce(msgAdded(typeName(o), page + 1));
   };
 
   function boxFromRect(r: ScreenRect) {
@@ -173,14 +233,14 @@ export function EditorCanvas(props: Props) {
       let end = b;
       if (clickOnly) {
         if (!final) return null;
-        end = { x: a.x + 100 * s, y: a.y };
+        end = { x: a.x + DEFAULT_LINE * s, y: a.y };
       }
       return { ...protoFor(protos, t), id, page, type: t, a: toPdf(a), b: toPdf(end) } as EditObject;
     }
     let r = normRect(a, b);
     if (clickOnly) {
       if (!final) return null;
-      const size = t === "whiteout" ? { w: 120, h: 24 } : { w: 120, h: 80 };
+      const size = defaultBox(t);
       r = { x: a.x, y: a.y, w: size.w * s, h: size.h * s };
     }
     if (t === "rect" || t === "ellipse" || t === "whiteout") {
@@ -218,13 +278,45 @@ export function EditorCanvas(props: Props) {
     return segments.length ? ({ ...proto, id, page, type: t, segments, thickness } as EditObject) : null;
   }
 
-  function finishPolygon(points: Pt[]) {
+  function finishPolygon(points: Pt[], viaKey = false) {
     // Double-click adds duplicate points; drop near-duplicates.
     const clean = points.filter((p, i) => i === 0 || Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y) > 3);
     setPoly([]);
     setHover(null);
     if (clean.length < 3) return;
-    add({ ...protoFor(protos, "polygon"), id: newId(), page, type: "polygon", points: clean.map(toPdf) } as EditObject);
+    add({ ...protoFor(protos, "polygon"), id: newId(), page, type: "polygon", points: clean.map(toPdf) } as EditObject, true, viaKey);
+  }
+
+  /** A new sticky note / comment with its icon's top-left at screen point `p`. */
+  function addNote(kind: "sticky" | "comment", p: Pt) {
+    const note = {
+      ...protoFor(protos, kind),
+      id: newId(),
+      page,
+      type: "note",
+      kind,
+      at: toPdf(p),
+      contents: "",
+      createdAt: new Date().toISOString(),
+    } as NoteObj;
+    add(note);
+    props.onNoteCreated(note.id); // focuses the note's text
+  }
+
+  /** A new, empty text box being typed into, with its first line centred on screen y `p.y`. */
+  function newTextAt(p: Pt) {
+    const proto = protoFor(protos, "text") as Partial<TextObj>;
+    const size = proto.size ?? 16;
+    const obj = {
+      ...proto,
+      id: newId(),
+      page,
+      type: "text",
+      text: "",
+      // Put the caret's line roughly centred on the point.
+      at: toPdf({ x: p.x, y: p.y - size * LINE_HEIGHT * s * 0.5 }),
+    } as TextObj;
+    startEditing(obj, true);
   }
 
   // ---------------------------------------------------------------- text editing
@@ -234,23 +326,28 @@ export function EditorCanvas(props: Props) {
     onSelect(isNew ? null : obj.id);
   }
 
-  function finishEditing() {
+  /** `viaKey`: typing was ended with Escape / Ctrl+Enter, so focus goes back to the object. */
+  function finishEditing(viaKey: boolean) {
     if (!editing) return;
     const { obj, isNew } = editing;
     setEditing(null);
     const empty = !obj.text.trim();
     if (isNew) {
-      if (!empty) add(obj);
+      if (!empty) add(obj, true, viaKey);
+      else if (viaKey) pendingFocus.current = ROOT;
       return;
     }
     if (empty) {
       history.commit(objects.filter((o) => o.id !== obj.id));
       onSelect(null);
+      announce(msgDeleted(typeName(obj)));
+      if (viaKey) pendingFocus.current = ROOT;
       return;
     }
     const prev = objects.find((o) => o.id === obj.id);
     if (prev && prev.type === "text" && prev.text !== obj.text) history.commit(replace(objects, obj));
     onSelect(obj.id);
+    if (viaKey) pendingFocus.current = obj.id;
   }
 
   // ---------------------------------------------------------------- pointer
@@ -285,9 +382,32 @@ export function EditorCanvas(props: Props) {
     if (changed) history.preview(gs.base.filter((o) => !gs.removed.has(o.id)));
   }
 
+  /** The rectangle a resize scales from (no stroke padding); null when the object can't be resized. */
+  function resizeRect(o: EditObject): ScreenRect | null {
+    switch (o.type) {
+      case "polygon":
+      case "ink":
+        return pointsRect(o.points.map((q) => g.toScreen(q.x, q.y)));
+      case "highlight": {
+        if (o.rects.length !== 1) return null;
+        const p = g.toScreen(o.rects[0].at.x, o.rects[0].at.y);
+        return { x: p.x, y: p.y, w: o.rects[0].w * s, h: o.rects[0].h * s };
+      }
+      case "underline":
+      case "strikeout":
+        if (o.segments.length !== 1) return null;
+        return pointsRect([g.toScreen(o.segments[0].a.x, o.segments[0].a.y), g.toScreen(o.segments[0].b.x, o.segments[0].b.y)]);
+      case "note":
+        return null;
+      default:
+        return screenBounds(o, g, measure);
+    }
+  }
+
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
     if (editing) return; // the textarea's blur finishes editing first
+    pendingFocus.current = null;
     const p = local(e);
     const handleEl = (e.target as Element).closest?.("[data-handle]");
 
@@ -296,10 +416,7 @@ export function EditorCanvas(props: Props) {
       e.preventDefault();
       capturePointer(overlayRef.current, e.pointerId);
       const handle = handleEl.getAttribute("data-handle") as HandleId;
-      const rect =
-        selected.type === "polygon" || selected.type === "ink"
-          ? pointsRect(selected.points.map((q) => g.toScreen(q.x, q.y)))
-          : screenBounds(selected, g, measure);
+      const rect = resizeRect(selected) ?? screenBounds(selected, g, measure);
       history.begin();
       gesture.current = { kind: "resize", id: selected.id, handle, start: p, orig: selected, rect, base: objects };
       return;
@@ -345,18 +462,7 @@ export function EditorCanvas(props: Props) {
         startEditing(existing, false);
         return;
       }
-      const proto = protoFor(protos, "text") as Partial<TextObj>;
-      const size = proto.size ?? 16;
-      const obj = {
-        ...proto,
-        id: newId(),
-        page,
-        type: "text",
-        text: "",
-        // Put the caret's line roughly centred on the click.
-        at: toPdf({ x: p.x, y: p.y - size * LINE_HEIGHT * s * 0.5 }),
-      } as TextObj;
-      startEditing(obj, true);
+      newTextAt(p);
       return;
     }
 
@@ -367,18 +473,7 @@ export function EditorCanvas(props: Props) {
 
     if (tool === "sticky" || tool === "comment") {
       e.preventDefault();
-      const note = {
-        ...protoFor(protos, tool),
-        id: newId(),
-        page,
-        type: "note",
-        kind: tool === "sticky" ? "sticky" : "comment",
-        at: toPdf({ x: p.x - NOTE_PX / 2, y: p.y - NOTE_PX / 2 }),
-        contents: "",
-        createdAt: new Date().toISOString(),
-      } as NoteObj;
-      add(note);
-      props.onNoteCreated(note.id);
+      addNote(tool, { x: p.x - NOTE_PX / 2, y: p.y - NOTE_PX / 2 });
       return;
     }
 
@@ -447,8 +542,7 @@ export function EditorCanvas(props: Props) {
         const dy = p.y - gs.start.y;
         if (!gs.moved && Math.hypot(dx, dy) < 2) return;
         gs.moved = true;
-        const d = pdfDelta(dx, dy);
-        history.preview(replace(gs.base, translateObject(gs.orig, d.x, d.y)));
+        history.preview(moved(gs.base, gs.orig, dx, dy));
         break;
       }
       case "resize": {
@@ -564,6 +658,12 @@ export function EditorCanvas(props: Props) {
           }),
         };
       }
+      // Markup has no drag handles; a single box / line can be resized from the keyboard.
+      case "highlight":
+        return o.rects.length === 1 ? { ...o, rects: [{ at: toPdf({ x, y }), w: w / s, h: hh / s }] } : o;
+      case "underline":
+      case "strikeout":
+        return o.segments.length === 1 ? { ...o, segments: [{ a: toPdf({ x, y: r.y }), b: toPdf({ x: x + w, y: r.y }) }] } : o;
       default:
         return o;
     }
