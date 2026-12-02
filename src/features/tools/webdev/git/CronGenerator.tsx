@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Checkbox, Field, Notice, Select } from "@/features/tools/core/ui";
-import { CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
+import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import {
   buildField,
@@ -178,7 +178,10 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   const [use24, setUse24] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [showBuilder, setShowBuilder] = useState(!explain);
-  const zones = useMemo(() => timeZones(), []);
+  const zones = useMemo(() => {
+    const list = timeZones();
+    return list.includes(tz) ? list : [tz, ...list];
+  }, [tz]);
 
   const error = useMemo(() => validate(expr), [expr]);
   const split = useMemo(() => {
@@ -216,7 +219,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   const description = error ? null : describe(expr, use24);
 
   const exprPanel = (
-    <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
+    <div className="shrink-0 space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
       <Field label="Cron expression" htmlFor="cron-expr" hint="minute hour day-of-month month day-of-week (optionally seconds first)">
         <div className="flex gap-2">
           <input
@@ -245,7 +248,9 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
       {error ? (
         <Notice tone="error">{error}</Notice>
       ) : (
-        <ResultHero label="Runs" value={<span className="text-[clamp(1.1rem,2.4vw,1.6rem)]">{description}</span>} tone="bg-butter" />
+        <p className="rounded-lg border-2 border-ink bg-butter px-3 py-2 font-display text-[clamp(1rem,1.8vw,1.25rem)] font-extrabold leading-snug text-ink" aria-live="polite">
+          {description}
+        </p>
       )}
     </div>
   );
@@ -256,7 +261,8 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
       actions={
         <Checkbox id="cron-seconds" label="Seconds field" checked={withSeconds} onChange={toggleSeconds} />
       }
-      bodyClassName="kp-scroll overflow-auto lg:max-h-[calc(100dvh-420px)] lg:min-h-[240px]"
+      className="lg:min-h-[200px] lg:flex-1"
+      bodyClassName="kp-scroll overflow-auto"
     >
       {!split ? (
         <p className="text-sm text-ink-muted">Fix the expression above to edit it here, or pick a preset.</p>
@@ -311,7 +317,8 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   const runsPanel = (
     <Panel
       title="Next 10 runs"
-      bodyClassName="p-0"
+      className="lg:h-full"
+      bodyClassName="flex min-h-0 flex-col p-0"
       actions={
         <button type="button" onClick={() => setNow(new Date())} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
           <RefreshCw size={13} /> From now
@@ -326,7 +333,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
         </div>
         <Checkbox id="cron-24" label="24-hour" checked={use24} onChange={setUse24} />
       </div>
-      <ol className="kp-scroll max-h-[min(40vh,340px)] overflow-auto">
+      <ol className="kp-scroll max-h-[50vh] min-h-0 flex-1 overflow-auto lg:max-h-none">
         {runs.map((d, i) => (
           <li key={i} className="flex items-center gap-3 border-b border-ink/10 px-3 py-1.5 text-[13px] last:border-0 odd:bg-white even:bg-cream/60">
             <span className="w-5 text-right font-mono text-[11px] font-bold text-ink-muted">{i + 1}</span>
@@ -346,9 +353,9 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
 
   if (explain) {
     return (
-      <div className="w-full space-y-4 text-left">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <div className="min-w-0 space-y-4">
+      <div className="w-full text-left">
+        <div className="grid gap-4 lg:h-[calc(100dvh-190px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="kp-scroll flex min-h-0 min-w-0 flex-col gap-3 lg:overflow-auto">
             {exprPanel}
             {breakdown}
             <button type="button" onClick={() => setShowBuilder((s) => !s)} className="text-xs font-bold text-violet underline-offset-2 hover:underline">
@@ -356,19 +363,19 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
             </button>
             {showBuilder && builder}
           </div>
-          <div className="min-w-0">{runsPanel}</div>
+          <div className="min-h-0 min-w-0">{runsPanel}</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full space-y-4 text-left">
-      {exprPanel}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-        <div className="min-w-0">{builder}</div>
-        <div className="min-w-0 space-y-4">{runsPanel}</div>
+    <div className="grid w-full gap-4 text-left lg:h-[calc(100dvh-190px)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <div className="flex min-h-0 min-w-0 flex-col gap-3">
+        {exprPanel}
+        {builder}
       </div>
+      <div className="min-h-0 min-w-0">{runsPanel}</div>
     </div>
   );
 }

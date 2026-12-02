@@ -310,7 +310,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "fonts similar to indie flower",
     ],
     intro:
-      "Indie Flower is a carefree, upright handwriting with round, bubbly letters. Kimberly Geswein drew it from her own writing and released it in 2011, and it has been one of the most-used handwriting fonts on the web ever since. The stroke is a little heavier than her other fonts, the letters are unconnected, and dots, loops and counters are drawn as soft circles, so the overall look is friendly and easy to read rather than elegant. Spacing is loose, which keeps words clear even at smaller sizes. It is a natural fit for classroom materials, kids’ party invitations, craft blogs, planner stickers, handwritten-style captions and casual brand graphics. Indie Flower has one Regular weight; the character set covers Latin, Central European accents and Vietnamese. When pairing, keep the other font simple and rounded: [Nunito](/nunito-font) or [Quicksand](/quicksand-font) for body text, or [Fredoka]-style rounded sans like [Varela Round](/varela-round-font). Its neater sibling [Shadows Into Light](/shadows-into-light-font) suits quieter designs.",
+      "Indie Flower is a carefree, upright handwriting with round, bubbly letters. Kimberly Geswein drew it from her own writing and released it in 2011, and it has been one of the most-used handwriting fonts on the web ever since. The stroke is a little heavier than her other fonts, the letters are unconnected, and dots, loops and counters are drawn as soft circles, so the overall look is friendly and easy to read rather than elegant. Spacing is loose, which keeps words clear even at smaller sizes. It is a natural fit for classroom materials, kids’ party invitations, craft blogs, planner stickers, handwritten-style captions and casual brand graphics. Indie Flower has one Regular weight; the character set covers Latin, Central European accents and Vietnamese. When pairing, keep the other font simple and rounded: [Nunito](/nunito-font) or [Quicksand](/quicksand-font) for body text, or [Varela Round](/varela-round-font) for short headings. Its neater sibling [Shadows Into Light](/shadows-into-light-font) suits quieter designs.",
     faqs: [
       {
         question: "Is Indie Flower free for commercial use?",
@@ -349,7 +349,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "jetbrains mono vs fira code",
     ],
     intro:
-      "JetBrains Mono was made by the company behind IntelliJ IDEA and PyCharm for people who read code all day. Philipp Nurullin and Konstantin Bulenkov designed it, and it was released in 2020. The letters are upright and simple, with a tall x-height so lowercase looks large at small sizes, and the glyphs are kept narrow-ish and rectangular so more code fits on a line without feeling cramped. Characters that are easy to mix up, such as 0 and O, 1, l and I, get clearly different shapes, and the zero has a dot inside. It includes programming ligatures that merge sequences like ->, != or >= into single symbols, while the underlying text stays plain ASCII; you can switch them off in your editor. The family runs from Thin (100) to ExtraBold (800), is a variable font, and has matching italics. Scripts covered are Latin, Cyrillic, Greek and Vietnamese. In docs and dev sites, pair it with [Inter](/inter-font) or [IBM Plex Sans](/ibm-plex-sans-font) for prose.",
+      "JetBrains Mono was made by the company behind IntelliJ IDEA and PyCharm for people who read code all day. Philipp Nurullin and Konstantin Bulenkov designed it, and it was released in 2020. The letters are upright and simple, with a tall x-height so lowercase looks large at small sizes, and the glyphs are kept narrow-ish and rectangular so more code fits on a line without feeling cramped. Characters that are easy to mix up, such as 0 and O, 1, l and I, get clearly different shapes. It includes programming ligatures that merge sequences like ->, != or >= into single symbols, while the underlying text stays plain ASCII; you can switch them off in your editor. The family runs from Thin (100) to ExtraBold (800), is a variable font, and has matching italics. Scripts covered are Latin, Cyrillic, Greek and Vietnamese. In docs and dev sites, pair it with [Inter](/inter-font) or [IBM Plex Sans](/ibm-plex-sans-font) for prose.",
     faqs: [
       {
         question: "Does JetBrains Mono have ligatures?",
@@ -364,7 +364,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       {
         question: "JetBrains Mono or Fira Code: which is better?",
         answer:
-          "Both are free and have ligatures. JetBrains Mono has a taller x-height and italics; [Fira Code](/fira-code-font) has a slightly softer, rounder look and a bigger ligature set. Try both in the tester with your own code.",
+          "Both are free and have ligatures. JetBrains Mono has a taller x-height and italics; [Fira Code](/fira-code-font) has a slightly softer, rounder look and no italic. Try both in the tester with your own code.",
       },
       {
         question: "How do I use JetBrains Mono in VS Code?",
@@ -389,7 +389,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "fira code vs code",
     ],
     intro:
-      "Fira Code is the font that made programming ligatures mainstream. Nikita Prokopov started it as an extension of Fira Mono, the monospaced member of the Fira family that Mozilla commissioned for Firefox OS. The idea is simple: sequences such as ->, =>, <=, != and === are single ideas, so the font draws them as joined symbols that are quicker to scan, while the file you save still contains ordinary ASCII characters. Beyond the ligatures it keeps Fira Mono’s character: slightly rounded, humanist letterforms, a large x-height, a dotted or slashed-style zero that never looks like O, and comfortable spacing for long sessions. The Google Fonts version is a variable font from Light (300) to Bold (700); there is no italic, so editors fall back to slanted or regular text for italic themes. It covers Latin, Cyrillic and Greek, plus extra symbols. For a documentation site, pair it with [Fira Sans](/fira-sans-font) for a matched family look, or with [Inter](/inter-font).",
+      "Fira Code is the font that made programming ligatures mainstream. Nikita Prokopov started it as an extension of Fira Mono, the monospaced member of the Fira family that Mozilla commissioned for Firefox OS. The idea is simple: sequences such as ->, =>, <=, != and === are single ideas, so the font draws them as joined symbols that are quicker to scan, while the file you save still contains ordinary ASCII characters. Beyond the ligatures it keeps Fira Mono’s character: slightly rounded, humanist letterforms, a large x-height, a zero that never looks like O, and comfortable spacing for long sessions. The Google Fonts version is a variable font from Light (300) to Bold (700); there is no italic, so editors fall back to slanted or regular text for italic themes. It covers Latin, Cyrillic and Greek, plus extra symbols. For a documentation site, pair it with [Fira Sans](/fira-sans-font) for a matched family look, or with [Inter](/inter-font).",
     faqs: [
       {
         question: "How do I enable Fira Code ligatures in VS Code?",
@@ -428,7 +428,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "ibm plex mono css",
     ],
     intro:
-      "IBM Plex Mono is the monospaced member of IBM Plex, the open-source typeface IBM adopted as its corporate font in 2017 to replace Helvetica in its branding. Mike Abbink led the design with the Dutch foundry Bold Monday. The Mono shares the family’s neutral grotesque skeleton but adds engineered details: squared-off curves where bowls meet stems, slab-like serifs on narrow letters like i, l and r to even out their width, and a slashed zero. The result is crisp and a little mechanical, a nod to IBM’s typewriter and terminal past, without feeling cold. It works for code editors and terminals, but it is also popular outside programming, for data tables, technical documentation, receipts, product labels and editorial designs that want a typewriter tone. Seven weights run from Thin (100) to Bold (700), each with a true italic, and it covers Latin, Cyrillic and Vietnamese. It has no programming ligatures. Its natural partners are its siblings: [IBM Plex Sans](/ibm-plex-sans-font) for interface and body text.",
+      "IBM Plex Mono is the monospaced member of IBM Plex, the open-source typeface IBM adopted as its corporate font in 2017 to replace Helvetica in its branding. Mike Abbink led the design with the Dutch foundry Bold Monday. The Mono shares the family’s neutral grotesque skeleton but adds engineered details: squared-off curves where bowls meet stems, slab-like serifs on narrow letters like i, l and r to even out their width, and a clearly marked zero. The result is crisp and a little mechanical, a nod to IBM’s typewriter and terminal past, without feeling cold. It works for code editors and terminals, but it is also popular outside programming, for data tables, technical documentation, receipts, product labels and editorial designs that want a typewriter tone. Seven weights run from Thin (100) to Bold (700), each with a true italic, and it covers Latin, Cyrillic and Vietnamese. It has no programming ligatures. Its natural partners are its siblings: [IBM Plex Sans](/ibm-plex-sans-font) for interface and body text.",
     faqs: [
       {
         question: "Is IBM Plex Mono free for commercial use?",
@@ -462,7 +462,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "monospace font for headings",
     ],
     intro:
-      "Space Mono reads more like a display face than a terminal font. The London studio Colophon Foundry designed it in 2016, and its shapes draw on mid-century geometric grotesques: round bowls, flat terminals, a two-storey a and g with a distinctly retro cut, and a slightly heavy, inky color. Because every letter has the same width, wide shapes like m and w get squeezed while i and l spread out, and Colophon leans into that unevenness rather than hiding it. The effect is quirky and futuristic in an old-science-fiction way. Designers use it for headlines, portfolios, startup and tech branding, posters, album art and editorial pull quotes far more often than for code. The family is small: Regular and Bold, each with an italic, covering Latin, Central European accents and Vietnamese. Since it is mono and characterful, pair it with something calm. [Space Grotesk](/space-grotesk-font) grew out of Space Mono and is the obvious match for body copy; [Work Sans](/work-sans-font) or [Inter](/inter-font) also sit well under it.",
+      "Space Mono reads more like a display face than a terminal font. The London studio Colophon Foundry designed it in 2016, and its shapes draw on mid-century geometric grotesques: round bowls, flat terminals, a two-storey a with a distinctly retro cut, and a slightly heavy, inky color. Because every letter has the same width, wide shapes like m and w get squeezed while i and l spread out, and Colophon leans into that unevenness rather than hiding it. The effect is quirky and futuristic in an old-science-fiction way. Designers use it for headlines, portfolios, startup and tech branding, posters, album art and editorial pull quotes far more often than for code. The family is small: Regular and Bold, each with an italic, covering Latin, Central European accents and Vietnamese. Since it is mono and characterful, pair it with something calm. [Space Grotesk](/space-grotesk-font) grew out of Space Mono and is the obvious match for body copy; [Work Sans](/work-sans-font) or [Inter](/inter-font) also sit well under it.",
     faqs: [
       {
         question: "Is Space Mono related to Space Grotesk?",
@@ -491,7 +491,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Monospaced Roboto, tuned for screens, with variable weights from Thin to Bold and italics.",
     seoTitle: "Roboto Mono Font: Free Download and Preview",
     seoDescription:
-      "Preview the Roboto Mono font with your own code or numbers, then download free TTF and WOFF2 web fonts. Variable weights with italics, self-hosted, no sign-up.",
+      "Preview the Roboto Mono font with your own code or numbers, then download free TTF and WOFF2 web fonts. Variable weights and italics, self-hosted, no sign-up.",
     keywords: [
       "roboto mono font",
       "roboto mono download",
@@ -574,7 +574,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "inconsolata vs consolas",
     ],
     intro:
-      "Inconsolata is one of the oldest open-source programming fonts still in wide use. Raph Levien began it in 2006 as his first serious original typeface, aiming at code listings that look good at high resolution, not just on low-res screens. He has said he was struck by Lucas de Groot’s Consolas, and the influence shows: compact, humanist letterforms, gently rounded stroke ends, a slashed zero and clearly separated 1, l and I. The texture is tidy and slightly condensed, so long lines stay readable without looking crowded. It is a good fit for editors, terminals, printed code samples, technical books, and tabular data in reports. The current version is a variable font running from ExtraLight (200) to Black (900); there is no italic. Character coverage includes Latin, Central European accents and Vietnamese. If you liked Consolas but need something free to embed on the web, Inconsolata is the usual answer. For prose around the code, try [Source Sans 3](/source-sans-3-font) or [Lato](/lato-font).",
+      "Inconsolata is one of the oldest open-source programming fonts still in wide use. Raph Levien began it in 2006 as his first serious original typeface, aiming at code listings that look good at high resolution, not just on low-res screens. He has said he was struck by Lucas de Groot’s Consolas, and the influence shows: compact, humanist letterforms, a slashed zero and clearly separated 1, l and I. The texture is tidy and slightly condensed, so long lines stay readable without looking crowded. It is a good fit for editors, terminals, printed code samples, technical books, and tabular data in reports. The current version is a variable font running from ExtraLight (200) to Black (900); there is no italic. Character coverage includes Latin, Central European accents and Vietnamese. If you liked Consolas but need something free to embed on the web, Inconsolata is the usual answer. For prose around the code, try [Source Sans 3](/source-sans-3-font) or [Lato](/lato-font).",
     faqs: [
       {
         question: "Is Inconsolata the same as Consolas?",
@@ -648,7 +648,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
       "unicode hindi font",
     ],
     intro:
-      "Noto Sans Devanagari is part of Google’s Noto project, which aims to cover every script in Unicode so that text never falls back to empty boxes. This member handles Devanagari, the script used for Hindi, Marathi, Nepali, Sanskrit, Konkani and more, with a matching Latin set for English. The design is unmodulated: strokes have an even thickness, the headline (shirorekha) is solid and straight, and the letters are open and simple, so it reads clearly on phones, signs, forms and dense documents. It includes the conjuncts and vowel signs needed for correct Unicode Hindi, which makes it a safe default for websites, apps, government and exam forms, PDFs and subtitles where getting every akshara right matters more than personality. It is a variable font with nine weights from Thin (100) to Black (900); our ZIP ships Regular and Bold TTFs plus WOFF2 files. For Latin headlines next to it, [Noto Sans](/open-sans-font)-style sans fonts like [Open Sans](/open-sans-font) or [Inter](/inter-font) blend in; for a Hindi serif contrast try [Martel](/martel-font).",
+      "Noto Sans Devanagari is part of Google’s Noto project, which aims to cover every script in Unicode so that text never falls back to empty boxes. This member handles Devanagari, the script used for Hindi, Marathi, Nepali, Sanskrit, Konkani and more, with a matching Latin set for English. The design is unmodulated: strokes have an even thickness, the headline (shirorekha) is solid and straight, and the letters are open and simple, so it reads clearly on phones, signs, forms and dense documents. It includes the conjuncts and vowel signs needed for correct Unicode Hindi, which makes it a safe default for websites, apps, government and exam forms, PDFs and subtitles where getting every akshara right matters more than personality. It is a variable font with nine weights from Thin (100) to Black (900); our ZIP ships Regular and Bold TTFs plus WOFF2 files. For Latin text next to it, plain sans fonts like [Open Sans](/open-sans-font) or [Inter](/inter-font) blend in; for a Hindi serif contrast try [Martel](/martel-font).",
     faqs: [
       {
         question: "Can I type Hindi with Noto Sans Devanagari?",
@@ -677,7 +677,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Humanist Hindi and Latin sans for user interfaces, with flat stroke ends and five weights.",
     seoTitle: "Hind Font: Free Hindi Font Download",
     seoDescription:
-      "Try the Hind font with your own Hindi or English text, then download free TTF and WOFF2 web fonts. A Devanagari UI sans in five weights, self-hosted, no sign-up.",
+      "Try the Hind font with your own Hindi or English text, then download free TTF and WOFF2 web fonts. A Hindi UI sans in five weights, self-hosted, no sign-up.",
     keywords: [
       "hind font",
       "hind font download",

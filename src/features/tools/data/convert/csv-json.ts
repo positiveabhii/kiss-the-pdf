@@ -31,7 +31,7 @@ export type CsvToJsonResult = {
 };
 
 function cellValue(v: string, types: boolean, empty: EmptyAs): unknown {
-  if (v.trim() === "" && v === "") return empty === "empty" ? "" : null;
+  if (v === "") return empty === "empty" ? "" : null;
   if (!types) return v;
   return typedValue(v, { emptyAs: empty === "empty" ? "empty" : "null" });
 }

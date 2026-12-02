@@ -39,7 +39,7 @@ export default function TextRedactor() {
   const result = useMemo(() => redactText(deferred, { categories: cats, style, customWords: dWords, customRegex: dRegex }), [deferred, cats, style, dWords, dRegex]);
   const toggle = (c: Category) => setCats((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
   const countEntries = Object.entries(result.counts) as [RedactType, number][];
-  const paneH = "h-[clamp(220px,calc(100dvh-470px),560px)]";
+  const paneH = "h-[clamp(220px,calc(100dvh-550px),560px)]";
 
   return (
     <div className="w-full space-y-3 text-left">
@@ -125,7 +125,7 @@ export default function TextRedactor() {
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Panel title="What was found" bodyClassName="p-0">
             {result.findings.length ? (
-              <div className="kp-scroll max-h-56 overflow-auto">
+              <div className="kp-scroll max-h-40 overflow-auto">
                 <table className="w-full border-collapse text-left text-[12px]">
                   <thead className="sticky top-0 bg-butter-soft">
                     <tr>

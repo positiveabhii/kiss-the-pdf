@@ -69,16 +69,22 @@ export function validateCsv(text: string, opts: { delimiter?: string; header?: b
   });
   if (!records.length) throw new Error("No rows found.");
 
+  // Trailing delimiter: every row has one extra empty last cell.
+  const trailing = records.length > 1 && records.every((r) => r.cells.length > 1 && r.cells[r.cells.length - 1] === "" && !r.quoted[r.quoted.length - 1]);
+  if (trailing)
+    add("trailing-delimiter", "warning", "Trailing delimiter on every line", `Each line ends with a ${delimiterName(scan.delimiter)}, which creates an extra empty column. Remove the final delimiter from each line.`);
+
   // Headers
   const head = header ? records[0] : undefined;
   const width = head ? head.cells.length : Math.max(...records.slice(0, 1000).map((r) => r.cells.length));
   const body = header ? records.slice(1) : records;
+  const expected = width;
   if (head) {
     const seen = new Map<string, number>();
     head.cells.forEach((h, i) => {
       const name = h.trim();
       if (!name) {
-        if (i === head.cells.length - 1 && head.cells.length > 1) return; // handled as trailing delimiter
+        if (trailing && i === head.cells.length - 1) return; // reported as a trailing delimiter
         add("header-blank", "warning", "Blank column names", "A header cell is empty, so the column has no name in databases or JSON. Give every column a name.", {
           line: head.line,
           text: `Column ${i + 1} has no name.`,
@@ -95,12 +101,6 @@ export function validateCsv(text: string, opts: { delimiter?: string; header?: b
       if (name !== h) add("header-space", "warning", "Spaces around column names", "Leading or trailing spaces in a header make the column hard to reference. Trim them.", { line: head.line, text: `"${h}"` });
     });
   }
-
-  // Trailing delimiter: every row has one extra empty last cell.
-  const trailing = records.length > 1 && records.every((r) => r.cells.length > 1 && r.cells[r.cells.length - 1] === "" && !r.quoted[r.quoted.length - 1]);
-  if (trailing)
-    add("trailing-delimiter", "warning", "Trailing delimiter on every line", `Each line ends with a ${delimiterName(scan.delimiter)}, which creates an extra empty column. Remove the final delimiter from each line.`);
-  const expected = trailing ? width : width;
 
   // Ragged rows
   for (const r of body) {
