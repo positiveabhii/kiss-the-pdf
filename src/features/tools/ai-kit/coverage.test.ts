@@ -30,12 +30,17 @@ function componentFiles(): Map<string, string[]> {
     const src = readFileSync(reg, "utf8");
     // A factory such as `imageToPdf("PngToPdf")` or `doc("invoice")` imports a module declared once in the file.
     const fileImports = [...src.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)].map((m) => resolveModule(m[1], reg)).filter(Boolean) as string[];
-    for (const m of src.matchAll(/["']?([a-z0-9][a-z0-9-]*)["']?\s*:\s*([^\n]*(?:\n\s+[^\n]*)?)/g)) {
-      const [, id, rest] = m;
+    const lines = src.split("\n");
+    lines.forEach((line, i) => {
+      // One entry per line: `"tool-id": () => import("./X")`, `"tool-id": factory("X")`, or an import on the next line.
+      const m = /^\s*["']?([a-z0-9][a-z0-9-]*)["']?\s*:\s*(.*)$/.exec(line);
+      if (!m || /^\s*(?:\/\/|\*)/.test(line)) return;
+      const [, id, first] = m;
+      const rest = /import\(/.test(first) ? first : `${first} ${lines[i + 1] ?? ""}`;
       const direct = /import\(\s*["']([^"']+)["']\s*\)/.exec(rest);
       const file = direct ? resolveModule(direct[1], reg) : undefined;
       if (!map.has(id) || file) map.set(id, file ? [file] : fileImports);
-    }
+    });
   }
   return map;
 }

@@ -87,7 +87,7 @@ function Drawer({ actions, title, onClose, initialAction }: { actions: readonly 
   // What would be sent right now, for the token hint. Never throws.
   let preview: { tokens: number; problem?: string } = { tokens: 0 };
   try {
-    if (action.input?.required && !input.trim()) preview = { tokens: 0, problem: `${action.input.label} first.` };
+    if (action.input?.required && !input.trim()) preview = { tokens: 0, problem: `Fill in “${action.input.label}” first.` };
     else {
       const text = action.prompt(input.trim());
       preview = { tokens: estimateTokens(text) + 250 };

@@ -333,7 +333,7 @@ export default function DiffPdf() {
               <dd className="font-semibold text-red-700">−{current.stats.removed.toLocaleString()}</dd>
             </div>
           </dl>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {changes.length > 0 && (
               <>
                 <span className="mr-1 text-xs tabular-nums text-slate-500" aria-live="polite">

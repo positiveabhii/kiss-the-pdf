@@ -209,7 +209,7 @@ export interface AiRunResult<R> {
 
 /** Build the request for `action` (throws AiInputError when the tool has nothing to send). */
 export async function buildRequest(action: AnyAiAction, input: string) {
-  if (action.input?.required && !input.trim()) throw new AiInputError(`${action.input.label} first.`);
+  if (action.input?.required && !input.trim()) throw new AiInputError(`Fill in “${action.input.label}” first.`);
   const userText = action.prompt(input.trim());
   const [images, documents] = await Promise.all([action.images?.() ?? [], action.documents?.() ?? []]);
   return { system: systemFor(action), userText, images, documents };
