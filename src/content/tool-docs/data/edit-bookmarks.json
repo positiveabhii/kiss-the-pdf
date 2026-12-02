@@ -1,0 +1,139 @@
+{
+  "id": "edit-bookmarks",
+  "index": true,
+  "sources": [
+    "src/features/tools/enhancement/EditBookmarks.tsx",
+    "src/features/tools/enhancement/BookmarksTool.tsx",
+    "src/features/tools/enhancement/components/OutlineEditor.tsx",
+    "src/features/tools/enhancement/ops/outline.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Edit Bookmarks reference: what is kept from the original outline, when a destination is rewritten, how link bookmarks behave, limits and messages.",
+  "intro": "This reference covers editing an outline a PDF already has: which properties of each original bookmark survive a save, when a bookmark's destination is replaced, how bookmarks that point outside the document are shown, and how to remove an outline completely.",
+  "howItWorks": {
+    "engine": ["pdf-lib"],
+    "body": [
+      "The existing outline is read into a flat list with an indent level per row. For each bookmark the tool resolves which page it points to, following direct destinations, go-to actions and named destinations. A bookmark that does not resolve to a page in this file, such as one that opens a web address or another file, is shown with a link label in place of a page number.",
+      "On Save bookmarks the old outline objects are deleted and a new tree is written from the list. A row that came from the original file and still targets the same page keeps its original destination or action exactly, so its scroll position, zoom or web link survives. Its colour and its bold or italic flag are carried over as well, and so is whether it was shown expanded or collapsed.",
+      "A row whose page number you changed, and any row you added, gets a fresh destination: the top of the target page with the viewer's zoom unchanged. If the list is empty when you save, the outline is removed and the document is no longer set to open with the bookmarks panel."
+    ]
+  },
+  "options": [
+    {
+      "name": "Title",
+      "default": "The bookmark's existing title",
+      "description": "Free text, stored as Unicode. A blank title blocks saving."
+    },
+    {
+      "name": "Target page (p.)",
+      "default": "The page the bookmark resolves to",
+      "description": "1 to the page count. Changing it replaces the bookmark's original destination with the top of the new page."
+    },
+    {
+      "name": "link",
+      "default": "Shown for bookmarks that point outside the document",
+      "description": "Left alone, the bookmark keeps its original action. Clicking the label converts it to a normal bookmark pointing at page 1, which you can then change."
+    },
+    {
+      "name": "Indent / Outdent",
+      "default": "The level read from the file",
+      "description": "Changes nesting. Children move with their parent. A row can be at most one level deeper than the row above."
+    },
+    {
+      "name": "Move up / Move down",
+      "default": "The order read from the file",
+      "description": "Moves a row and its children past the neighbouring row at the same level."
+    },
+    {
+      "name": "Delete",
+      "default": "Not applied",
+      "description": "Removes one bookmark. Its children are kept and move up a level."
+    },
+    {
+      "name": "Add bookmark",
+      "default": "Not applied",
+      "description": "Appends a top-level row titled Page N, pointing one page after the last row's page."
+    },
+    {
+      "name": "One bookmark per page",
+      "default": "Not applied",
+      "description": "Replaces the whole list with Page 1, Page 2 and so on, after a confirmation."
+    },
+    {
+      "name": "Undo all changes",
+      "default": "Not applied",
+      "description": "Reloads the outline as it was when the file was opened. Shown only when the file had bookmarks."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF file at a time. There is no batch mode.",
+    "output": "One PDF named after the input with -bookmarked added, for example handbook-bookmarked.pdf.",
+    "fileSize": "40 MB. At most 20,000 bookmarks are read from a file.",
+    "browsers": "Needs only JavaScript file APIs.",
+    "mobile": "Rows are edited with fields and buttons. Nothing requires dragging.",
+    "notes": [
+      "Changing a bookmark's page discards its original scroll position and zoom. Leave the page number alone to keep them.",
+      "Colour and style are preserved for existing bookmarks but cannot be edited.",
+      "There is no page preview, so page numbers have to be known in advance.",
+      "The outline is rewritten as a whole. Bookmarks cannot be merged in from another PDF.",
+      "A PDF with no bookmarks can still be opened here; you can create them and save, which is the same as using the Bookmarks tool.",
+      "Page content, links and form fields are not changed."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Every bookmark needs a title.",
+      "cause": "A row's title is blank, either typed that way or blank in the original file. The button is disabled.",
+      "fix": "Give the row a title or delete it."
+    },
+    {
+      "message": "Add at least one bookmark.",
+      "cause": "The file had no bookmarks and the list is still empty, so there is nothing to save.",
+      "fix": "Add a bookmark first."
+    },
+    {
+      "message": "Saving now removes all bookmarks from this PDF.",
+      "cause": "Every bookmark of a file that had some has been deleted from the list. This is a warning, not a block.",
+      "fix": "Save to strip the outline, or press Undo all changes to get the original list back."
+    },
+    {
+      "message": "This PDF has no bookmarks yet. Create some below and they'll be added.",
+      "cause": "The opened file has no outline.",
+      "fix": "Add rows and save, or pick a different file."
+    },
+    {
+      "message": "Reading bookmarks…",
+      "cause": "The outline is still being read from the file.",
+      "fix": "Wait for the list to appear."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted.",
+      "fix": "Unlock it with Remove PDF Password, then edit the unlocked copy."
+    },
+    {
+      "message": "\"handbook.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The file is over the 40 MB limit.",
+      "fix": "Compress the file first."
+    }
+  ],
+  "privacy": {
+    "summary": "The outline is read and rewritten inside the page with pdf-lib. No request is made with the file or the bookmark titles.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer().",
+      "pdf-lib parses it and the existing outline is listed in the editor.",
+      "On Save bookmarks, a copy is parsed again, the outline is replaced and a new file is saved in memory.",
+      "The download goes through a temporary blob: URL. Process another file clears everything from memory. No browser storage is used."
+    ]
+  },
+  "useCases": [
+    "Fixing typos in bookmark titles produced by an automatic export.",
+    "Re-pointing bookmarks after pages were inserted at the front of a document.",
+    "Flattening a deep outline to two levels so it is easier to scan.",
+    "Stripping all bookmarks from a file before publishing it."
+  ],
+  "related": ["bookmarks", "table-of-contents", "organize-pdf", "edit-pdf-metadata"]
+}

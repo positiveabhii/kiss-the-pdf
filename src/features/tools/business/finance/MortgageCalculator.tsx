@@ -1,7 +1,7 @@
 "use client";
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
-import { money, num } from "@/features/tools/kit/format";
+import { money } from "@/features/tools/kit/format";
 import { amortize } from "./formulas";
 import { currencyField, need } from "./shared";
 

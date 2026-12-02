@@ -1,0 +1,90 @@
+{
+  "id": "extract-links",
+  "index": true,
+  "sources": [
+    "src/features/tools/enhancement/ExtractLinks.tsx",
+    "src/features/tools/enhancement/ops/extract-links.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Extract Links reference: the four link types reported, how addresses in plain text are found and de-duplicated, CSV and JSON columns, and limits.",
+  "intro": "This page explains what the link report contains: the four types of entry, how addresses that are only written in the text are detected, the rules that avoid listing the same address twice, and the exact shape of the CSV and JSON downloads.",
+  "howItWorks": {
+    "engine": ["PDF.js (annotations and text content)", "pdf-lib (opening check)", "Clipboard API"],
+    "body": [
+      "Each page is read with PDF.js in two ways. First its link annotations are listed. A link with a web or e-mail address is reported as a Web / email link. A link with a destination inside the document is reported as an Internal link with the page it resolves to, or as unresolved when the destination cannot be found. Links PDF.js exposes no address for, such as viewer actions, attached files or scripts, are reported as Other with a short description.",
+      "Second, the page's text is rebuilt into lines and searched with a pattern for http and https addresses, addresses starting with www., and e-mail addresses. Trailing punctuation and an unmatched closing bracket are trimmed. A www. address gets https:// in front and an e-mail address gets mailto:. These are reported as Address in text (not clickable).",
+      "An address found in the text is skipped when the same page already has a clickable link to it, or when it was already found in the text of that page. The comparison ignores letter case and a trailing slash. Clickable links are not de-duplicated, so a link repeated on every page appears once per page."
+    ]
+  },
+  "options": [],
+  "limits": {
+    "inputs": "One PDF file at a time. The tool has no settings and no batch mode.",
+    "output": "An on-screen table with Page, Type and Target columns. Download CSV saves name-links.csv with the columns page, type, target and target_page. Download JSON saves name-links.json with the same entries as an array. The copy button puts the unique web, e-mail and text addresses on the clipboard, one per line.",
+    "fileSize": "40 MB.",
+    "browsers": "Needs PDF.js running in a Web Worker. Copying uses the asynchronous Clipboard API; if the browser refuses, nothing is copied and no error is shown.",
+    "mobile": "One button starts the scan. The results table scrolls sideways on narrow screens.",
+    "notes": [
+      "No PDF is produced. The tool only reports; it does not remove or change links.",
+      "Scanned pages have no text, so addresses printed on them are not found. Clickable links on such pages are still listed.",
+      "An address broken across two lines may be cut short, because text is searched line by line.",
+      "Addresses without http, https or www. at the start, such as example.com/page, are not picked up from plain text.",
+      "The CSV type column uses the internal values web, internal, text and other.",
+      "Links are listed in page order. There is no filter or sort in the table.",
+      "Web and text addresses in the table are clickable; opening one loads that address in a new tab."
+    ]
+  },
+  "errors": [
+    {
+      "message": "No links found",
+      "cause": "The document has no link annotations and no web or e-mail address in its page text.",
+      "fix": "If the pages are scans, run OCR PDF first so the text can be searched."
+    },
+    {
+      "message": "Destination in this document (unresolved)",
+      "cause": "An internal link names a destination that PDF.js could not resolve to a page. It appears as the target of that row.",
+      "fix": "Nothing to fix in this tool. The link is broken in the source document."
+    },
+    {
+      "message": "Link without a web address (script, file or other document)",
+      "cause": "A link annotation has an action PDF.js exposes no address for.",
+      "fix": "Open the PDF in a desktop viewer to inspect that link's action."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted and is refused when added.",
+      "fix": "Unlock it with Remove PDF Password first."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "The file could not be parsed when added.",
+      "fix": "Try Repair PDF first."
+    },
+    {
+      "message": "\"catalogue.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The file is over the 40 MB limit.",
+      "fix": "Split the file and scan the parts separately."
+    }
+  ],
+  "privacy": {
+    "summary": "The scan makes no network request. The tool lists addresses but does not visit or check them; an address is only loaded if you click it in the table.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer() and checked with pdf-lib.",
+      "On Find links, PDF.js opens a copy of the bytes in its worker and reads each page's annotations and text.",
+      "The PDF.js document is closed when the scan ends and the report stays on screen.",
+      "CSV and JSON files are built in memory and downloaded through temporary blob: URLs. The copy button writes text to your clipboard.",
+      "Process another file clears the file and the report. Nothing is saved in browser storage."
+    ]
+  },
+  "useCases": [
+    "Collecting every reference URL from a research paper into a spreadsheet.",
+    "Checking which addresses in a brochure are printed but not clickable before sending it out.",
+    "Auditing a contract or policy for links to external sites.",
+    "Listing internal cross-reference links and the pages they jump to."
+  ],
+  "related": ["add-hyperlinks", "ocr-pdf", "pdf-search", "pdf-to-txt"]
+}

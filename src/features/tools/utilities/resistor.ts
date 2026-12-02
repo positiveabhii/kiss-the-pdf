@@ -94,9 +94,9 @@ export function encode(ohms: number, bandCount: 4 | 5 | 6, toleranceId: string, 
   for (let exp = -2; exp <= 9; exp++) {
     const digits = ohms / 10 ** exp;
     const rounded = Math.round(digits);
-    if (Math.abs(digits - rounded) < 1e-9 * Math.max(1, digits) && rounded < 10 ** sig && rounded >= (sig === 2 ? 1 : 1)) {
+    if (Math.abs(digits - rounded) < 1e-9 * Math.max(1, digits) && rounded < 10 ** sig) {
       const ds = String(rounded).padStart(sig, "0").split("").map(Number);
-      if (ds[0] === 0 && exp > -2) continue; // prefer a non-zero first digit
+      if (ds[0] === 0) continue; // the first band is never black
       const mult = COLOURS.find((c) => c.multiplier !== undefined && Math.abs(c.multiplier - 10 ** exp) < 1e-12);
       if (!mult) break;
       const bands = ds.map((d) => (COLOURS.find((c) => c.digit === d) as Colour).id);

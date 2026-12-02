@@ -220,20 +220,21 @@ function EncodeFile({ opts, asDataUrl }: { opts: Base64Options; asDataUrl: boole
 
 function DecodeFile() {
   const [input, setInput] = useState("");
-  const result = useMemo(() => {
+  type Decoded = { ok: true; bytes: Uint8Array; type: string; ext: string; label: string } | { ok: false; error: string };
+  const result = useMemo((): Decoded | null => {
     if (!input.trim()) return null;
     try {
       const { bytes, mime } = decodeInput(input);
       const sniffed = sniffFileType(bytes);
       const type = sniffed?.mime ?? mime ?? (utf8Text(bytes).valid ? "text/plain" : "application/octet-stream");
       const ext = sniffed?.ext ?? (type === "text/plain" ? "txt" : "bin");
-      return { bytes, type, ext, label: sniffed?.label ?? (type === "text/plain" ? "Plain text" : mime ?? "Unknown binary data"), error: null as string | null };
+      return { ok: true, bytes, type, ext, label: sniffed?.label ?? (type === "text/plain" ? "Plain text" : mime ?? "Unknown binary data") };
     } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e) } as const;
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }
   }, [input]);
 
-  const ok = result && !result.error && "bytes" in result ? result : null;
+  const ok = result?.ok ? result : null;
 
   return (
     <div className="space-y-3">
@@ -269,7 +270,7 @@ function DecodeFile() {
           )}
         </Panel>
       </div>
-      {result?.error && <Notice tone="error">{result.error}</Notice>}
+      {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
     </div>
   );
 }

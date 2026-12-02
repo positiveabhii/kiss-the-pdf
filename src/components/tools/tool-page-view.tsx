@@ -27,6 +27,7 @@ import { ToolPreviewProvider } from "./tool-preview-context";
 /** schema.org applicationCategory per tool category (Google's documented values). */
 const APP_CATEGORY: Partial<Record<string, string>> = {
   Design: "DesignApplication",
+  Fonts: "DesignApplication",
   Developer: "DeveloperApplication",
   Data: "DeveloperApplication",
   Business: "BusinessApplication",

@@ -7,7 +7,8 @@
 //   ... --only merge-pdf,split-pdf                   limit to some tools
 //
 // Fails (exit 1) when an indexable docs page has under 300 words of its own data, shares more than 40% of
-// its text with its tool page, or its data is malformed. Writes reports/tool-docs-report.md.
+// its text with its tool page, shares more than 60% of its data with another indexable docs page (tools
+// built on the same code), or its data is malformed. Writes reports/tool-docs-report.md.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +22,7 @@ const only = typeof flag("--only") === "string" ? new Set(flag("--only").split("
 
 const MAX_OVERLAP = 0.4;
 const MIN_WORDS = 300;
+const MAX_SIBLING_OVERLAP = 0.6;
 const SHINGLE = 4;
 
 // ------------------------------------------------------------------ tools
@@ -92,6 +94,20 @@ for (const file of existsSync(dataDir) ? readdirSync(dataDir).filter((f) => f.en
 
 // ---------------------------------------------------------------- overlap
 
+/** A doc's prose as one string (the same fields docWords counts). */
+function docText(doc) {
+  return [
+    doc.intro,
+    ...doc.howItWorks.body,
+    ...doc.options.flatMap((o) => [o.name, o.default, o.description]),
+    ...Object.values(doc.limits).flat(),
+    ...doc.errors.flatMap((e) => [e.message, e.cause, e.fix]),
+    doc.privacy.summary,
+    ...doc.privacy.steps,
+    ...doc.useCases,
+  ].join(" . ").toLowerCase();
+}
+
 function mainText(html) {
   const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(html)?.[1] ?? html;
   // <aside> stays: the tool page's About / how-to / FAQ copy lives in a drawer that is an <aside> inside <main>.
@@ -115,6 +131,25 @@ function overlap(docsHtml, toolHtml) {
   let shared = 0;
   for (const s of a) if (b.has(s)) shared++;
   return { words: docsWords.length, overlap: a.size ? shared / a.size : 0 };
+}
+
+// Docs pages against each other: tools that share one component must not publish the same reference twice.
+const siblings = new Map();
+if (errors.length === 0) {
+  const sets = [...docs].filter(([, d]) => d.index === true).map(([id, d]) => ({ id, set: shingles(tokens(docText(d))) }));
+  for (const a of sets) {
+    let best = { id: "", share: 0 };
+    for (const b of sets) {
+      if (a === b) continue;
+      let shared = 0;
+      for (const s of a.set) if (b.set.has(s)) shared++;
+      if (shared / a.set.size > best.share) best = { id: b.id, share: shared / a.set.size };
+    }
+    siblings.set(a.id, best);
+    if (best.share > MAX_SIBLING_OVERLAP && (!only || only.has(a.id))) {
+      errors.push(`${a.id}: ${(best.share * 100).toFixed(0)}% of its reference is also in ${best.id} (limit ${MAX_SIBLING_OVERLAP * 100}%); keep one indexable and set the other to "index": false`);
+    }
+  }
 }
 
 async function page(path) {
@@ -171,8 +206,8 @@ const report = [
   "",
   "## Indexable pages",
   "",
-  "| Tool | Words in data | Text shared with tool page |\n| --- | --- | --- |",
-  ...indexable.map((t) => `| ${t.id} | ${docWords(docs.get(t.id))} | ${pct(row(t.id))} |`),
+  "| Tool | Words in data | Text shared with tool page | Closest other docs page |\n| --- | --- | --- | --- |",
+  ...indexable.map((t) => `| ${t.id} | ${docWords(docs.get(t.id))} | ${pct(row(t.id))} | ${siblings.get(t.id)?.id ? `${siblings.get(t.id).id} (${(siblings.get(t.id).share * 100).toFixed(0)}%)` : "-"} |`),
   "",
   ...(rows.some((r) => r.label.startsWith("category:"))
     ? ["## Category pages", "", "| Category | Text shared with /tools/<category> |\n| --- | --- |", ...rows.filter((r) => r.label.startsWith("category:")).map((r) => `| ${r.label.slice(10)} | ${pct(r)} |`), ""]

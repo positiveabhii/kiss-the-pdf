@@ -1,0 +1,126 @@
+{
+  "id": "table-of-contents",
+  "index": true,
+  "sources": [
+    "src/features/tools/enhancement/TableOfContents.tsx",
+    "src/features/tools/enhancement/ops/toc.ts",
+    "src/features/tools/enhancement/ops/outline.ts",
+    "src/features/tools/enhancement/ops/page-draw.ts",
+    "src/features/tools/enhancement/components/OutlineEditor.tsx",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Table of Contents reference: where entries come from, page layout and numbering rules, text size range, insertion point, limits and error messages.",
+  "intro": "This page documents where the entries of the generated contents page come from, how the page is laid out and numbered, and which settings control it. Entries come from the PDF's bookmarks or from a list you type; the tool does not read headings from the page text.",
+  "howItWorks": {
+    "engine": ["pdf-lib"],
+    "body": [
+      "When the file opens, its bookmarks are read. If any of them point to a page, Entries starts on From bookmarks; otherwise it starts on Type my own. Bookmarks that point outside the document are left out.",
+      "On insert, new pages are created at the chosen position. They take the visible size of the page they follow, or of the first page when inserted at the front. The title is drawn in Helvetica Bold at 1.8 times the text size. Each entry is one line: the title on the left, indented 18 pt per level up to six levels, and the page number right-aligned. Top-level entries are bold. A title too long for the line is cut and ends with an ellipsis. The page margin is 72 pt and the line height is 1.7 times the text size; when the entries do not fit, more contents pages are added.",
+      "The printed page numbers are the positions the pages will have after the contents pages are inserted, so a target that sits after the insertion point is shifted by the number of contents pages. Every line is also a link annotation covering the full line width that jumps to the top of its target page. The original pages and the document's bookmarks are not modified."
+    ]
+  },
+  "options": [
+    {
+      "name": "Entries",
+      "default": "From bookmarks when the PDF has usable bookmarks, otherwise Type my own",
+      "description": "From bookmarks lists the outline. Type my own opens an editable list of title, page and indent level. Switching to Type my own for the first time copies the bookmarks in as a starting point."
+    },
+    {
+      "name": "Levels to include",
+      "default": "Two levels",
+      "description": "From bookmarks only: Top level only, Two levels, Three levels or All levels."
+    },
+    {
+      "name": "Title",
+      "default": "Contents",
+      "description": "The heading on the first contents page. If left blank, Contents is used."
+    },
+    {
+      "name": "Insert",
+      "default": "At the front",
+      "description": "At the front, or After page with a page number from 1 to the page count (default 1)."
+    },
+    {
+      "name": "Text size",
+      "default": "11 pt",
+      "description": "7 to 18 pt. Controls entry text, line spacing and, proportionally, the title."
+    },
+    {
+      "name": "Dotted leaders",
+      "default": "On",
+      "description": "Draws a row of grey dots between each title and its page number."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF file at a time. There is no batch mode.",
+    "output": "One PDF named after the input with -toc added, for example report-toc.pdf. It has the original pages plus the inserted contents pages.",
+    "fileSize": "40 MB.",
+    "browsers": "Needs only JavaScript file APIs.",
+    "mobile": "Standard fields and buttons. The manual entry list is edited with buttons, not by dragging.",
+    "notes": [
+      "Headings are not detected from the document's text. A PDF without bookmarks needs entries typed by hand, or bookmarks added first.",
+      "Page numbers in the list refer to physical page positions in the output file, not to any numbers printed on the pages.",
+      "The contents text uses Helvetica, which covers Latin (WinAnsi) characters only. Other characters are replaced with a question mark.",
+      "There is no preview of the contents page before it is inserted.",
+      "The font, colours and margins are fixed. Only the text size, title and leaders can be changed.",
+      "In Type my own, rows with a blank title are left out without a message.",
+      "No bookmark is added for the contents page itself."
+    ]
+  },
+  "errors": [
+    {
+      "message": "No bookmarks to list.",
+      "cause": "Entries is set to From bookmarks, and the PDF has no bookmarks that point to a page at the chosen levels. The button is disabled.",
+      "fix": "Switch to Type my own, or add bookmarks with the Bookmarks tool and come back."
+    },
+    {
+      "message": "Add at least one entry.",
+      "cause": "Type my own is selected and the list has no row with both a title and a page.",
+      "fix": "Press Add entry and fill in a title."
+    },
+    {
+      "message": "This PDF has no bookmarks to build a table of contents from. Choose “Type my own”, or add bookmarks first with the Bookmarks tool.",
+      "cause": "From bookmarks is selected for a file without usable bookmarks.",
+      "fix": "Do one of the two things the notice suggests."
+    },
+    {
+      "message": "Add at least one entry that points at a page in this PDF.",
+      "cause": "Every entry targets a page outside the document.",
+      "fix": "Correct the page numbers in the list."
+    },
+    {
+      "message": "Reading bookmarks…",
+      "cause": "The outline is still being read. The button is disabled until it finishes.",
+      "fix": "Wait for the options to appear."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted.",
+      "fix": "Unlock it with Remove PDF Password first."
+    },
+    {
+      "message": "Some characters were replaced with “?”.",
+      "cause": "A title contains characters Helvetica cannot draw. Shown in the result summary.",
+      "fix": "Use Type my own and rewrite those titles in Latin characters."
+    }
+  ],
+  "privacy": {
+    "summary": "The contents pages are generated in the page with pdf-lib. The file and its bookmark titles are not sent anywhere.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer() and parsed by pdf-lib.",
+      "Its outline is read and counted for the From bookmarks option.",
+      "On Insert table of contents, new pages are drawn and linked, and a new file is saved in memory.",
+      "The download uses a temporary blob: URL. Process another file clears the file, entries and result. Nothing is kept in browser storage."
+    ]
+  },
+  "useCases": [
+    "Adding a clickable contents page to a report that already has bookmarks from its export.",
+    "Placing a contents page after the cover of a merged bundle, with entries typed by hand.",
+    "Producing a printable index of sections for a long manual, since the page numbers are printed as well as linked.",
+    "Listing only top-level chapters of a deeply bookmarked document."
+  ],
+  "related": ["bookmarks", "edit-bookmarks", "page-numbers", "merge-pdf", "add-hyperlinks"]
+}

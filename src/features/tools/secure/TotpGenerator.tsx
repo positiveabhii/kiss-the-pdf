@@ -10,7 +10,7 @@ import { base32Encode, buildOtpauth, parseSecretInput, timeStep, totp, type OtpA
 type Mode = "use" | "create";
 
 const ALG_OPTIONS: { value: OtpAlgorithm; label: string }[] = [
-  { value: "SHA-1", label: "SHA-1 (standard)" },
+  { value: "SHA-1", label: "SHA-1" },
   { value: "SHA-256", label: "SHA-256" },
   { value: "SHA-512", label: "SHA-512" },
 ];

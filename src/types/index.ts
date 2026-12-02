@@ -12,7 +12,8 @@ export type ToolCategory =
   | "Developer"
   | "Data"
   | "Business"
-  | "Utilities";
+  | "Utilities"
+  | "Fonts";
 
 export type ToolStatus = "implemented" | "partially_implemented" | "planned" | "active" | "placeholder";
 

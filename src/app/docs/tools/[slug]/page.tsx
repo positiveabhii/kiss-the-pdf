@@ -66,7 +66,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const doc = getToolDoc(tool.id);
     return pageMetadata({
       title: pickTitle([`${tool.name} – Settings, Limits & Troubleshooting`, `${tool.name} – Settings, Limits & Fixes`, `${tool.name} – Settings & Limits`, `${tool.name} Reference`]),
-      description: doc?.metaDescription ?? `Reference page for ${tool.name}. Open the tool to use it.`,
+      // The reference data's own description, topped up when it is a little short of a full snippet.
+      description: doc?.metaDescription
+        ? pickDescription([
+            doc.metaDescription,
+            `${doc.metaDescription} Runs in your browser, no upload.`,
+            `${doc.metaDescription} Runs in your browser.`,
+            `${doc.metaDescription} No upload.`,
+          ])
+        : `Reference page for ${tool.name}. Open the tool to use it.`,
       path,
       titleSuffix: DOCS_SUFFIX,
       noindex: !isToolDocIndexable(tool.id),

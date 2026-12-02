@@ -16,6 +16,7 @@ import { utilitiesTools } from "./utilities/registry";
 import { secureTools } from "./secure/registry";
 import { webdevTools } from "./webdev/registry";
 import { everydayTools } from "./everyday/registry";
+import { fontsTools } from "./fonts/registry";
 
 /** Every implemented tool, by id. A tool id with no entry renders the "coming soon" panel. */
 export const toolLoaders: ToolLoaders = {
@@ -36,6 +37,7 @@ export const toolLoaders: ToolLoaders = {
   ...secureTools,
   ...webdevTools,
   ...everydayTools,
+  ...fontsTools,
 };
 
 export function getToolLoader(id: string): ToolLoader | undefined {

@@ -49,7 +49,8 @@ export function sentenceCount(text: string): number {
   if (!t) return 0;
   // Split on terminators followed by space/end, but not after common abbreviations or initials.
   const cleaned = t.replace(/\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|Inc|Ltd|No|Fig|approx)\./gi, (m) => m.replace(/\./g, "§")).replace(/\b([A-Z])\.(?=\s?[A-Z]\.)/g, "$1§");
-  const parts = cleaned.split(/(?<=[.!?…。！？]+["'”’)\]]?)\s+|(?<=[。！？])/u).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
+  // A terminator followed by a lower-case word ("e.g. this") is not a sentence end.
+  const parts = cleaned.split(/(?<=[.!?…]+["'”’)\]]?)\s+(?!\p{Ll})|(?<=[。！？])/u).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
   return parts.length;
 }
 
@@ -63,7 +64,7 @@ export function syllables(word: string): number {
   if (!w) return 0;
   if (w.length <= 3) return 1;
   const trimmed = w.replace(/(?:[^laeiouy]es|[^laeiouy]ed|[^laeiouy]e)$/, "").replace(/^y/, "");
-  const groups = trimmed.match(/[aeiouy]{1,2}/g);
+  const groups = trimmed.match(/[aeiouy]+/g);
   return Math.max(1, groups ? groups.length : 1);
 }
 

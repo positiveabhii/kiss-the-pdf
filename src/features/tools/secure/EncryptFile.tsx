@@ -54,7 +54,7 @@ export default function EncryptFile() {
   if (!file) {
     return (
       <Workbench>
-        <FileDropZone accept="*/*" onFiles={(f) => setFile(f[0])} title="Choose a file to encrypt" formatsLabel="Any file type · Encrypted on your device" />
+        <FileDropZone accept="" onFiles={(f) => setFile(f[0])} title="Choose a file to encrypt" formatsLabel="Any file type · Encrypted on your device" />
         <ProtectsNotice />
       </Workbench>
     );

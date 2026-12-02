@@ -159,7 +159,8 @@ function Decode() {
   const [input, setInput] = useState("");
   const [dims, setDims] = useState<{ width: number; height: number } | null>(null);
 
-  const result = useMemo(() => {
+  type Decoded = { ok: true; bytes: Uint8Array; mime: string; ext: string; uri: string } | { ok: false; error: string };
+  const result = useMemo((): Decoded | null => {
     if (!input.trim()) return null;
     try {
       const d = parseDataUrl(input);
@@ -167,15 +168,16 @@ function Decode() {
       const sniffed = sniffFileType(bytes);
       const mime = sniffed?.mime ?? d?.mime ?? "";
       if (!isImageMime(mime)) {
-        return { error: sniffed ? `This decodes to a ${sniffed.label}, not an image. Use the Base64 Encoder to download it as a file.` : "This decodes fine, but the data isn't a recognised image format (PNG, JPG, GIF, WebP, SVG, BMP, ICO or AVIF)." };
+        return { ok: false, error: sniffed ? `This decodes to a ${sniffed.label}, not an image. Use the Base64 Encoder to download it as a file.` : "This decodes fine, but the data isn't a recognised image format (PNG, JPG, GIF, WebP, SVG, BMP, ICO or AVIF)." };
       }
-      return { bytes, mime, ext: sniffed?.ext ?? mime.split("/")[1].replace("svg+xml", "svg"), uri: `data:${mime};base64,${bytesToBase64(bytes)}` };
+      return { ok: true, bytes, mime, ext: sniffed?.ext ?? mime.split("/")[1].replace("svg+xml", "svg"), uri: `data:${mime};base64,${bytesToBase64(bytes)}` };
     } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e) };
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }
   }, [input]);
 
-  const uri = result && "uri" in result ? result.uri : "";
+  const ok = result?.ok ? result : null;
+  const uri = ok?.uri ?? "";
   useEffect(() => {
     let live = true;
     if (uri) void measure(uri).then((d) => live && setDims(d));
@@ -183,8 +185,6 @@ function Decode() {
       live = false;
     };
   }, [uri]);
-
-  const ok = result && "uri" in result ? result : null;
 
   return (
     <div className="space-y-3">
@@ -224,7 +224,7 @@ function Decode() {
           )}
         </Panel>
       </div>
-      {result && "error" in result && result.error && <Notice tone="error">{result.error}</Notice>}
+      {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
     </div>
   );
 }

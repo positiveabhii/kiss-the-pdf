@@ -57,6 +57,7 @@ const BY_CATEGORY: Record<string, ValueKind> = {
   Data: "convert",
   Business: "forms",
   Utilities: "pages",
+  Fonts: "edit",
 };
 export function valueKindFor(toolId: string, category: string): ValueKind {
   return BY_TOOL[toolId] ?? BY_CATEGORY[category] ?? "edit";

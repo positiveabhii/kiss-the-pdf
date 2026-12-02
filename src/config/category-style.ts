@@ -32,6 +32,7 @@ export const CATEGORY_STYLE: Record<ToolCategory, CategoryStyle> = {
   Developer: { label: "Developer", tile: "bg-stone", band: "bg-stone", soft: "bg-stone-soft", hex: "#D9D2C5", icon: "Code2" },
   Data: { label: "Data", tile: "bg-rose", band: "bg-rose", soft: "bg-rose-soft", hex: "#FF8FA3", icon: "Sheet" },
   Business: { label: "Business", tile: "bg-cobalt", band: "bg-cobalt", soft: "bg-cobalt-soft", hex: "#8FA8FF", icon: "BriefcaseBusiness" },
+  Fonts: { label: "Fonts", tile: "bg-plum", band: "bg-plum", soft: "bg-plum-soft", hex: "#E3A5F0", icon: "Type" },
   Utilities: { label: "Utilities", tile: "bg-sand", band: "bg-sand", soft: "bg-sand-soft", hex: "#EAD3A8", icon: "Calculator" },
 };
 

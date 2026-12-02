@@ -1,0 +1,134 @@
+{
+  "id": "bookmarks",
+  "index": true,
+  "sources": [
+    "src/features/tools/enhancement/BookmarksTool.tsx",
+    "src/features/tools/enhancement/components/OutlineEditor.tsx",
+    "src/features/tools/enhancement/ops/outline.ts",
+    "src/features/tools/enhancement/registry.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Bookmarks reference: how the outline is written, the editor controls, what happens to bookmarks a PDF already has, limits and validation messages.",
+  "intro": "Reference for creating a PDF outline from scratch: what each editor control does, how nesting is stored, what the written bookmarks point at, and what happens when the file already has bookmarks.",
+  "howItWorks": {
+    "engine": ["pdf-lib"],
+    "body": [
+      "When a file is opened, its existing outline is read so the tool can tell you how many bookmarks it already has. The editor itself starts empty. You build a flat list of rows, each with a title, a target page and an indent level.",
+      "On Add bookmarks, the whole outline of the document is replaced. Every object of the old outline is deleted from the file, then a new outline tree is written from your list with the parent, sibling and child links PDF viewers expect. Indent levels are normalised first: the first row is always top level and a row can be at most one level deeper than the row above it.",
+      "Each new bookmark points to the top of its target page with the viewer's current zoom kept. Titles are stored as Unicode text, so they are not limited to Latin characters. The document is also set to open with the bookmarks panel showing. Page content is not touched and the file is saved with object streams."
+    ]
+  },
+  "options": [
+    {
+      "name": "Add bookmark",
+      "default": "First row: title Page 1, page 1",
+      "description": "Adds a top-level row. Its page is one after the previous row's page, capped at the last page, and its title is Page N."
+    },
+    {
+      "name": "One bookmark per page",
+      "default": "Not applied",
+      "description": "Replaces the list with one top-level bookmark for every page, titled Page 1, Page 2 and so on. Asks for confirmation if the list is not empty."
+    },
+    {
+      "name": "Title",
+      "default": "Page N",
+      "description": "Free text. A blank title blocks saving."
+    },
+    {
+      "name": "Target page (p.)",
+      "default": "The page chosen when the row was added",
+      "description": "A page number from 1 to the document's page count. Values outside that are pulled back into range."
+    },
+    {
+      "name": "Indent / Outdent",
+      "default": "Top level",
+      "description": "Indent makes a row a child of the row above it. Outdent moves it up a level. A row's children move with it."
+    },
+    {
+      "name": "Move up / Move down",
+      "default": "Order added",
+      "description": "Swaps a row, together with its children, with the previous or next row at the same level."
+    },
+    {
+      "name": "Delete",
+      "default": "Not applied",
+      "description": "Removes the row. Its children move up one level and stay in the list."
+    },
+    {
+      "name": "Load them here to keep and extend them",
+      "default": "Not applied",
+      "description": "Appears only when the PDF already has bookmarks. Loads the existing outline into the editor so you can add to it."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF file at a time. There is no batch mode.",
+    "output": "One PDF named after the input with -bookmarked added, for example manual-bookmarked.pdf.",
+    "fileSize": "40 MB.",
+    "browsers": "Needs only JavaScript file APIs. The confirmation for One bookmark per page uses the browser's built-in confirm dialog.",
+    "mobile": "Every action is a button or a field, so the editor works with touch. There is no drag-and-drop reordering to depend on; rows move with the arrow buttons.",
+    "notes": [
+      "Saving replaces any bookmarks the PDF already has unless you load them into the editor first.",
+      "Bookmarks are not detected from headings or font sizes. Titles are typed, or generated as Page N.",
+      "There is no page preview in this tool. You need to know the page numbers you want to target.",
+      "A new bookmark always targets the top of a page. A position within a page or a zoom level cannot be set.",
+      "Bookmark colour and bold or italic style cannot be set here.",
+      "The list is not saved between visits. Leaving the page discards it."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Add at least one bookmark.",
+      "cause": "The list is empty. The button is disabled.",
+      "fix": "Press Add bookmark or One bookmark per page."
+    },
+    {
+      "message": "Every bookmark needs a title.",
+      "cause": "At least one row has a blank title.",
+      "fix": "Type a title in the empty row or delete it."
+    },
+    {
+      "message": "Reading bookmarks…",
+      "cause": "The existing outline of the opened file is still being read.",
+      "fix": "Wait for it to finish. The editor appears when it does."
+    },
+    {
+      "message": "This PDF already has 12 bookmarks. Saving replaces them.",
+      "cause": "The opened file has an outline and the editor has not loaded it.",
+      "fix": "Use the link in the notice to load them, or open the file in Edit Bookmarks instead."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted.",
+      "fix": "Unlock it with Remove PDF Password first."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, then add the repaired file."
+    },
+    {
+      "message": "\"manual.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The file is over the 40 MB limit.",
+      "fix": "Compress the file first."
+    }
+  ],
+  "privacy": {
+    "summary": "The file never leaves the page. Reading the old outline and writing the new one are both done by pdf-lib in the browser.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer().",
+      "pdf-lib parses it once to count pages and again to read the existing outline.",
+      "On Add bookmarks, pdf-lib writes the new outline and saves a new file in memory.",
+      "The result downloads through a temporary blob: URL. Process another file clears the file, the list and the result. Nothing is stored in the browser."
+    ]
+  },
+  "useCases": [
+    "Adding chapter bookmarks to a scanned book so readers can jump between chapters.",
+    "Giving a merged bundle one bookmark per source document.",
+    "Building a two-level outline, parts and sections, for a long policy document.",
+    "Adding one bookmark per page to a slide deck exported without an outline."
+  ],
+  "related": ["edit-bookmarks", "table-of-contents", "merge-pdf", "add-hyperlinks"]
+}

@@ -52,6 +52,7 @@ const pack: LocalePack = {
     "category.Data": "डेटा",
     "category.Business": "बिज़नेस",
     "category.Utilities": "यूटिलिटी",
+    "category.Fonts": "फ़ॉन्ट",
     "categoryLabel.Organization": "व्यवस्थित",
     "categoryLabel.Pages": "पेज",
     "categoryLabel.Convert": "कन्वर्ट",
@@ -66,6 +67,7 @@ const pack: LocalePack = {
     "categoryLabel.Data": "डेटा",
     "categoryLabel.Business": "बिज़नेस",
     "categoryLabel.Utilities": "यूटिलिटी",
+    "categoryLabel.Fonts": "फ़ॉन्ट",
 
     "lang.label": "भाषा",
     "lang.available": "यह पेज {language} में उपलब्ध है।",
@@ -217,6 +219,7 @@ const pack: LocalePack = {
     "home.catHeading.Data": "डेटा और CSV",
     "home.catHeading.Business": "बिज़नेस",
     "home.catHeading.Utilities": "रोज़ के काम के टूल",
+    "home.catHeading.Fonts": "मुफ़्त फ़ॉन्ट",
     "home.catBlurb.Organization": "डॉक्यूमेंट के पेज मर्ज करें, स्प्लिट करें, क्रम बदलें और निकालें।",
     "home.catBlurb.Pages": "अलग-अलग पेज रोटेट, क्रॉप, रीसाइज़ और ठीक करें।",
     "home.catBlurb.Convert": "PDF को इमेज और टेक्स्ट में बदलें, और इमेज को PDF में।",
@@ -231,6 +234,7 @@ const pack: LocalePack = {
     "home.catBlurb.Data": "CSV और JSON को साफ़ करें, समझें, चार्ट बनाएं और बदलें।",
     "home.catBlurb.Business": "इनवॉइस, रसीद, कोटेशन और बिज़नेस कैलकुलेटर।",
     "home.catBlurb.Utilities": "कैलकुलेटर, कन्वर्टर, QR कोड, टाइमर और बहुत कुछ।",
+    "home.catBlurb.Fonts": "ओपन-लाइसेंस फ़ॉन्ट मुफ़्त डाउनलोड करें और प्रीमियम फ़ॉन्ट के मुफ़्त विकल्प खोजें।",
     "home.catAll": "{label} के सभी {count} टूल",
     "home.open": "खोलें",
 

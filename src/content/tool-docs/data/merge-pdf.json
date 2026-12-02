@@ -47,7 +47,7 @@
   },
   "errors": [
     {
-      "message": "\"name.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "message": "\"name.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
       "cause": "The file is over the 40 MB per-file limit.",
       "fix": "Compress the file first, or split it into parts under 40 MB and add the parts."
     },

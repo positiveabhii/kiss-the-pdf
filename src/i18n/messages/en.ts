@@ -36,6 +36,7 @@ export const en = {
   "category.Data": "Data",
   "category.Business": "Business",
   "category.Utilities": "Utilities",
+  "category.Fonts": "Fonts",
   "categoryLabel.Organization": "Organize",
   "categoryLabel.Pages": "Pages",
   "categoryLabel.Convert": "Convert",
@@ -50,6 +51,7 @@ export const en = {
   "categoryLabel.Data": "Data",
   "categoryLabel.Business": "Business",
   "categoryLabel.Utilities": "Utilities",
+  "categoryLabel.Fonts": "Fonts",
 
   // Language switcher
   "lang.label": "Language",
@@ -213,6 +215,7 @@ export const en = {
   "home.catHeading.Data": "Data & CSV",
   "home.catHeading.Business": "Business",
   "home.catHeading.Utilities": "Everyday utilities",
+  "home.catHeading.Fonts": "Free fonts",
   "home.catBlurb.Organization": "Merge, split, reorder and extract pages across documents.",
   "home.catBlurb.Pages": "Rotate, crop, resize and fix individual pages.",
   "home.catBlurb.Convert": "Turn PDFs into images and text, and images into PDFs.",
@@ -227,6 +230,7 @@ export const en = {
   "home.catBlurb.Data": "Clean, analyse, chart and convert CSV and JSON.",
   "home.catBlurb.Business": "Invoices, receipts, quotes and business calculators.",
   "home.catBlurb.Utilities": "Calculators, converters, QR codes, timers and more.",
+  "home.catBlurb.Fonts": "Download free, open-licensed fonts and find free alternatives to premium typefaces.",
   "home.catAll": "All {count} {label} tools",
   "home.open": "Open",
 

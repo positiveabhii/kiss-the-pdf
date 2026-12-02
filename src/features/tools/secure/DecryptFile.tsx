@@ -71,7 +71,7 @@ export default function DecryptFile() {
   if (!picked) {
     return (
       <Workbench>
-        <FileDropZone accept="*/*" onFiles={(f) => void pick(f[0])} title="Choose an encrypted file" formatsLabel=".ktpv files · Decrypted on your device" />
+        <FileDropZone accept="" onFiles={(f) => void pick(f[0])} title="Choose an encrypted file" formatsLabel=".ktpv files · Decrypted on your device" />
         <Notice>
           Opens files made with <Link href="/encrypt-file" className="font-bold underline">Encrypt File</Link> on this site (the <code className="font-mono">.ktpv</code> format). It can&apos;t open
           files from other programs such as 7-Zip, GPG or VeraCrypt.

@@ -8,6 +8,7 @@ import { utilitiesTools } from "./toolsets/utilities";
 import { securityKitTools } from "./toolsets/security";
 import { developerWebTools } from "./toolsets/developer-web";
 import { utilitiesEverydayTools } from "./toolsets/utilities-everyday";
+import { fontsTools } from "./toolsets/fonts";
 
 /** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
 const pdfTools: ToolDefinition[] = [
@@ -1967,6 +1968,7 @@ export const tools: ToolDefinition[] = [
   ...businessTools,
   ...utilitiesTools,
   ...utilitiesEverydayTools,
+  ...fontsTools,
 ].map(applyToolSeo);
 
 export const getToolsByCategory = (): Record<string, ToolDefinition[]> => {

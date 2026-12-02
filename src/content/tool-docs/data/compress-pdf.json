@@ -59,7 +59,7 @@
     "browsers": "The structural pass needs only JavaScript file APIs. Image re-encoding needs createImageBitmap and OffscreenCanvas with convertToBlob. Where those are missing or fail for an image, that image is left as it is and no error is shown.",
     "mobile": "Standard buttons and a number field; nothing depends on a mouse or keyboard. Dropping a folder is drag-and-drop only.",
     "notes": [
-      "Only images stored as plain JPEG data are re-encoded. Images stored with Flate (PNG-style), JPEG 2000, JBIG2 or CCITT compression are not found by the scan and stay as they are.",
+      "Only images stored as plain JPEG data are re-encoded. An image stored in any other form is not found by the scan and stays as it is.",
       "Text, fonts and vector drawings are never rasterised or changed. Fonts are not subset or merged, and metadata is not removed.",
       "A PDF made mostly of text, vector graphics or non-JPEG images can only gain from the structural pass, which is often small.",
       "In Target size mode a file that cannot reach the target is still returned at the smallest size reached, with a note in the result that the target was not met.",

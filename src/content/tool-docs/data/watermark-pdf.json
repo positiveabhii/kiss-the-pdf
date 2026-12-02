@@ -78,8 +78,8 @@
     },
     {
       "message": "That image couldn't be read. Use a PNG or JPG file.",
-      "cause": "pdf-lib could not embed the image, for example a PNG or JPEG variant it does not support.",
-      "fix": "Re-export the image as a standard 8-bit PNG or baseline JPEG."
+      "cause": "The image passed the browser's check but pdf-lib could not embed it when the watermark was applied.",
+      "fix": "Export the image again as PNG or JPG from an image editor and pick the new file."
     },
     {
       "message": "Use page numbers between 1 and 12, like 1-3, 5, 8-.",

@@ -51,6 +51,7 @@ const pack: LocalePack = {
     "category.Data": "Dados",
     "category.Business": "Negócios",
     "category.Utilities": "Utilitários",
+    "category.Fonts": "Fontes",
     "categoryLabel.Organization": "Organizar",
     "categoryLabel.Pages": "Páginas",
     "categoryLabel.Convert": "Converter",
@@ -65,6 +66,7 @@ const pack: LocalePack = {
     "categoryLabel.Data": "Dados",
     "categoryLabel.Business": "Negócios",
     "categoryLabel.Utilities": "Utilitários",
+    "categoryLabel.Fonts": "Fontes",
 
     "lang.label": "Idioma",
     "lang.available": "Esta página está disponível em {language}.",
@@ -217,6 +219,7 @@ const pack: LocalePack = {
     "home.catHeading.Data": "Dados e CSV",
     "home.catHeading.Business": "Negócios",
     "home.catHeading.Utilities": "Utilitários do dia a dia",
+    "home.catHeading.Fonts": "Fontes grátis",
     "home.catBlurb.Organization": "Junte, divida, reordene e extraia páginas dos seus documentos.",
     "home.catBlurb.Pages": "Gire, recorte, redimensione e corrija páginas individuais.",
     "home.catBlurb.Convert": "Transforme PDFs em imagens e texto, e imagens em PDFs.",
@@ -231,6 +234,7 @@ const pack: LocalePack = {
     "home.catBlurb.Data": "Limpe, analise, crie gráficos e converta CSV e JSON.",
     "home.catBlurb.Business": "Faturas, recibos, orçamentos e calculadoras de negócios.",
     "home.catBlurb.Utilities": "Calculadoras, conversores, QR codes, timers e mais.",
+    "home.catBlurb.Fonts": "Baixe fontes gratuitas de licença aberta e encontre alternativas grátis a fontes premium.",
     "home.catAll": "Todas as {count} ferramentas · {label}",
     "home.open": "Abrir",
 

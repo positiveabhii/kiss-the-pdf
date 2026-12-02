@@ -117,6 +117,12 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
         isCategory: true,
       },
       {
+        title: "Fonts",
+        href: "/docs/tools/fonts",
+        description: "Free open-licensed fonts to preview and download, plus free alternatives to premium fonts.",
+        isCategory: true,
+      },
+      {
         title: "Utilities",
         href: "/docs/tools/utilities",
         description: "Calculators, unit converters, date and time tools, QR codes, barcodes, timers and more.",
@@ -334,6 +340,14 @@ export const CATEGORY_DETAILS: Record<
     summary:
       "Business tools create professional documents and answer everyday money questions. Build invoices, receipts, quotes, purchase orders, credit notes and packing slips and download them as PDFs, then calculate margins, markups, break-even points, ROI, ROAS, CTR, CPM and CPC. Client details and figures are processed in your browser and never stored on a server.",
     workflows: ["Create a GST-ready invoice with line items, tax and discount and download the PDF.", "Turn timesheet hours into an invoice.", "Work out the selling price for a target margin.", "Check campaign ROAS, CTR and CPC in one place."],
+  },
+  fonts: {
+    name: "Fonts",
+    slug: "fonts",
+    description: "Free, open-licensed fonts to preview and download, and free alternatives to premium typefaces.",
+    summary:
+      "The font library lets you preview free fonts with your own text, compare weights and pair headings with body text, then download them with their licence or copy ready-made CSS. Every font is released under an open licence such as the SIL Open Font License, so it can be used in personal and commercial work. The premium-alternatives finder suggests free fonts that look like well-known paid typefaces.",
+    workflows: ["Preview a font with your own headline and download it for a logo or poster.", "Find a free font that looks like a paid brand typeface.", "Pair a heading font with a body font and copy the CSS.", "Generate fancy Unicode text for social media bios."],
   },
   utilities: {
     name: "Utilities",
