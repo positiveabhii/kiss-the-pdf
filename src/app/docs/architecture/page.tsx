@@ -114,7 +114,7 @@ export default function ArchitecturePage() {
   id: string;            // also the URL: /json-formatter
   name: string;
   description: string;   // one line for cards and search
-  category: ToolCategory; // 15 categories, from "Organization" to "Fonts"
+  category: ToolCategory; // 14 categories, from "Organization" to "Utilities"
   href: string;
   icon: string;          // lucide icon name
   status: ToolStatus;

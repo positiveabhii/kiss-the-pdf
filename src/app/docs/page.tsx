@@ -18,7 +18,7 @@ const QUICK_START = [
   {
     href: "/docs/tools",
     title: `${tools.length} Tools Directory`,
-    text: "A reference page for every tool in all 15 categories: what it does, inputs and outputs, steps, privacy notes and limits.",
+    text: "A reference page for every tool in all 14 categories: what it does, inputs and outputs, steps, privacy notes and limits.",
     icon: Layers,
     tone: "bg-sky",
   },

@@ -62,7 +62,7 @@ export function FeaturedCard({ tool: source, big, i18n }: { tool: ToolDefinition
 /* ------------------------------------------------------------ PDF spotlight */
 
 /** The PDF categories, in sidebar order: the part of the site people know us for. */
-const PDF_CATEGORIES: ToolCategory[] = ["Organization", "Pages", "Convert", "Edit", "Security", "Forms", "Enhancement", "Reading", "AI"];
+const PDF_CATEGORIES: ToolCategory[] = ["Organization", "Pages", "Convert", "Edit", "Security", "Forms", "Enhancement", "Reading"];
 const PDF_BIG = ["merge-pdf", "compress-pdf", "draw-signature"];
 const PDF_MORE = ["split-pdf", "edit-pdf", "redact-pdf", "protect-pdf", "pdf-to-word", "pdf-to-jpg", "jpg-to-pdf", "ocr-pdf", "chat-with-pdf"];
 

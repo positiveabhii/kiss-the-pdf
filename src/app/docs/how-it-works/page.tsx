@@ -102,7 +102,7 @@ export default function HowItWorksPage() {
         <section id="ai-tools" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">The AI exception</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The <Link href="/tools/ai" className="font-semibold text-violet underline">AI tools</Link> (chat with a PDF, summarize, search and compare) need a language model. You bring your own API key for Claude, ChatGPT or Gemini, and the browser sends the document straight to that provider. There is no KissThePDF server in between, and the provider&apos;s own terms apply to what you send.
+            The <Link href="/ai-tools" className="font-semibold text-violet underline">AI tools</Link> (chat with a PDF, summarize, search and compare) need a language model. You bring your own API key for Claude, ChatGPT or Gemini, and the browser sends the document straight to that provider. There is no KissThePDF server in between, and the provider&apos;s own terms apply to what you send.
           </p>
         </section>
 

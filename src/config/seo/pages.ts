@@ -62,7 +62,7 @@ export const PAGE_SEO = {
   },
   "docs/tools": {
     title: "Tools Reference: Every Tool Documented",
-    description: "Reference docs for every KissThePDF tool in 15 categories, from PDF and invoices to fonts, JSON and calculators: what each does, how to use it and its limits.",
+    description: "Reference docs for every KissThePDF tool in 14 categories, from PDF and invoices to fonts, JSON and calculators: what each does, how to use it and its limits.",
   },
   "docs/how-it-works": {
     title: "How KissThePDF Works: Tools in Your Browser",
@@ -123,10 +123,6 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
   "reading": {
     title: "PDF Reader, Search & Compress Tools – Free",
     description: "Read, search, present, compare and compress PDFs with free tools that run in your browser. No upload, no sign-up, and nothing to install on your computer.",
-  },
-  "ai": {
-    title: "AI PDF Tools – Chat, Summarize, Search",
-    description: "Chat with a PDF, summarize it, search it by meaning or compare two versions using your own AI key. Text goes from your browser to the provider; no sign-up.",
   },
   "design": {
     title: "Free Design Tools Online \u2013 Colours, CSS & Icons",

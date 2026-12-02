@@ -71,7 +71,7 @@ const FAMILIES: { title: string; text: string; href: string }[] = [
   { title: "Data", text: "View, clean, analyse, chart and convert CSV and JSON, generate SQL and mock data.", href: "/tools/data" },
   { title: "Security", text: "Encrypt files and text, generate passwords and 2FA codes, create key pairs, remove photo metadata and redact images.", href: "/tools/security" },
   { title: "Utilities", text: "Unit converters, date and time tools, QR codes and barcodes, timers, word counter and everyday calculators.", href: "/tools/utilities" },
-  { title: "AI", text: "Chat with, summarize, search and compare PDFs using your own API key for Claude, ChatGPT or Gemini.", href: "/tools/ai" },
+  { title: "AI", text: "Chat with, summarize, search and compare PDFs using your own API key for Claude, ChatGPT or Gemini.", href: "/ai-tools" },
 ];
 
 export default function GettingStartedPage() {
@@ -122,7 +122,7 @@ export default function GettingStartedPage() {
         <section id="tool-families" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">What you can do</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The tools are grouped into 15 categories. These are the main families; each links to its category page.
+            The tools are grouped into 14 categories. These are the main families; each links to its category page.
           </p>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {FAMILIES.map((f) => (
