@@ -109,6 +109,7 @@ export type DiceTerm =
  * (drop lowest), "1d8+1d6-1", "d%" (= d100), "3dF" is not supported.
  */
 export function parseDice(expr: string): DiceTerm[] {
+  if (/[\dd%]\s+\d/i.test(expr)) throw new Error("Put + or - between terms, e.g. 2d6 + 3.");
   const s = expr.replace(/\s+/g, "").toLowerCase();
   if (!s) throw new Error("Type a roll such as 3d6+2.");
   const re = /([+-])?(?:(\d*)d(\d+|%)((?:k|kh|kl|d|dh|dl)\d+)?|(\d+))/gy;

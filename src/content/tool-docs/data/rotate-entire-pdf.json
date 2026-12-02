@@ -1,0 +1,118 @@
+{
+  "id": "rotate-entire-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/pages/RotateEntirePdf.tsx",
+    "src/features/tools/pages/ops/rotate.ts",
+    "src/features/tools/pages/ops/geometry.ts",
+    "src/features/tools/core/BatchRunner.tsx",
+    "src/features/tools/core/batch.ts",
+    "src/features/tools/core/dropped-files.ts",
+    "src/features/pdf/utils/zip-utils.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/tools/core/FileDropZone.tsx",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Rotate Entire PDF reference: the three angles, batch mode with up to 200 files and a ZIP, the 40 MB per-file limit, and every error message.",
+  "intro": "Reference for whole-document rotation. It covers the single angle setting, how existing page rotation is treated, and batch mode, which this tool supports and most page tools do not.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (writes the page /Rotate entry)",
+      "JSZip (batch download)",
+      "File.arrayBuffer()"
+    ],
+    "body": [
+      "The file is opened with pdf-lib to count pages. No preview is rendered, so PDF.js is not loaded.",
+      "On run, every page's existing /Rotate value is read, normalised to 0, 90, 180 or 270, and the chosen angle is added modulo 360. A page that was already rotated therefore keeps its relative direction and turns further, instead of being forced to one absolute angle. The document is saved in place with object streams; content, annotations and bookmarks are untouched.",
+      "Dropping more than one PDF, or a folder, switches to batch mode. The first file that opens is used to show the options. Files are then read and processed strictly one at a time, each in its own turn, and the outputs are kept as Blobs. A file that cannot be processed is marked failed with its reason and the batch continues. Cancel lets the current file finish and stops before the next one."
+    ]
+  },
+  "options": [
+    {
+      "name": "Rotation",
+      "default": "90° right",
+      "description": "One of 90° right (a quarter turn clockwise), 180° (upside down) or 90° left (a quarter turn counter-clockwise). The same angle is added to every page."
+    }
+  ],
+  "limits": {
+    "inputs": "PDF files (application/pdf or a .pdf extension). One file runs in single mode. Several files, or a dropped folder, start batch mode; PDFs inside a folder are found at any depth and other files in it are ignored.",
+    "output": "Single mode: one PDF named after the source with -rotated added, for example scan-rotated.pdf. Batch mode: one such PDF per input, downloadable one by one or together as rotated-pdfs.zip. Duplicate names inside the ZIP get (2), (3) and so on.",
+    "fileSize": "40 MB per file. A batch takes up to 200 files; anything beyond that is left out and reported. Finished outputs stay in memory until you download or leave the batch.",
+    "browsers": "Standard JavaScript file and Blob APIs. No canvas, Web Worker or WebAssembly. Folder drops rely on the browser's drag-and-drop directory entry API (webkitGetAsEntry).",
+    "mobile": "The controls are a three-way switch and a button, which work on touch screens. Folders can only be added by drag and drop, so on a phone pick the files through the file chooser instead.",
+    "notes": [
+      "All pages get the same angle. To turn only some pages, use Rotate PDF.",
+      "The angle is added to each page's current rotation. It does not make every page face the same way if they did not to begin with.",
+      "Rotation is stored as a page attribute; nothing is re-rendered or recompressed.",
+      "Password-protected files are refused, in batch mode per file."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"scan.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The file is larger than the 40 MB limit that every single-PDF tool applies before reading the file.",
+      "fix": "Compress the PDF, or split it and process the parts separately."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file declares encryption. pdf-lib cannot decrypt, so the tool refuses the file when it is opened.",
+      "fix": "Remove the password with the Remove PDF Password tool and load the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib failed to parse the file for a reason other than encryption.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"notes.docx\" isn't a PDF, so it was left out.",
+      "cause": "A dropped or chosen file is not a PDF. With several rejected files the message lists the first three names.",
+      "fix": "Add only PDFs. The rest of the drop is still accepted."
+    },
+    {
+      "message": "No PDFs were found in the folder \"Invoices\".",
+      "cause": "A dropped folder contains no file with a PDF type or extension.",
+      "fix": "Drop the folder that actually holds the PDFs, or pick the files directly."
+    },
+    {
+      "message": "A batch takes up to 200 files, so 12 files were left out. Run them as a second batch.",
+      "cause": "More than 200 PDFs were added to one batch.",
+      "fix": "Process the first 200, then start again with the remainder."
+    },
+    {
+      "message": "The ZIP couldn't be built — the browser may have run out of memory. Download the files one by one instead.",
+      "cause": "JSZip failed while packing the finished outputs.",
+      "fix": "Use the download button on each row of the batch list."
+    },
+    {
+      "message": "Something went wrong: <technical message>",
+      "cause": "An unexpected error was thrown while setting the rotation or saving. The technical message from the library is appended and the error is logged to the browser console.",
+      "fix": "Try the file again. If it keeps failing, run it through Repair PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "The tool makes no network request with the file. Rotation and saving run in the page with pdf-lib, and in batch mode the ZIP is built in the page with JSZip.",
+    "steps": [
+      "Each file is read into memory with File.arrayBuffer(). In batch mode a file is read only when its turn comes.",
+      "pdf-lib parses the bytes, changes the rotation entries and serialises the result in memory.",
+      "Single mode offers the result through a temporary blob: URL that is revoked about 100 ms after the click.",
+      "Batch mode keeps each output as a Blob in memory and, for Download all, packs them into a ZIP in the page.",
+      "Process another file, leaving the batch, or closing the tab drops the data. The tool code writes nothing to browser storage."
+    ]
+  },
+  "useCases": [
+    "A whole document fed into the scanner sideways.",
+    "A folder of landscape drawings that every viewer opens in portrait.",
+    "Upside-down output from a sheet-fed scanner, fixed with the 180° setting.",
+    "Applying the same quarter turn to dozens of exported reports in one batch."
+  ],
+  "related": [
+    "rotate-pdf",
+    "change-page-orientation",
+    "reverse-pages",
+    "remove-pdf-password",
+    "repair-pdf"
+  ]
+}

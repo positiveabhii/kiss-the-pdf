@@ -1,0 +1,107 @@
+{
+  "id": "insert-blank-page",
+  "index": true,
+  "sources": [
+    "src/features/tools/organization/InsertBlankPage.tsx",
+    "src/features/tools/organization/ops/insert.ts",
+    "src/features/tools/organization/ops/assemble.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Insert Blank Page reference: position and count settings, how Match adjacent page picks a size, the A4 and Letter dimensions, limits and errors.",
+  "intro": "Reference for blank page insertion: the four positions, the 1 to 100 count, how the blank page's size is chosen, and what each validation message means.",
+  "howItWorks": {
+    "engine": ["pdf-lib", "File.arrayBuffer()", "Blob download"],
+    "body": [
+      "The file is parsed with pdf-lib. The position setting is converted to an insertion index: At the start is before page 1, At the end is after the last page, Before page N and After page N are relative to the page number you enter.",
+      "The blank page size is then fixed. A4 is 595.28 by 841.89 points and Letter is 612 by 792 points, both portrait. Match adjacent page uses the size of the page the blanks sit next to, as that page is displayed: if it carries a 90 or 270 degree rotation, width and height are swapped so the blank has the same visible shape. For Before and At the start, the adjacent page is the one that follows the blanks. For After and At the end, it is the one before them.",
+      "A new document is assembled: the original pages are copied with one pdf-lib copyPages call and the blank pages are added at the insertion index. All blanks from one run have the same size and sit together. Existing pages keep their content, annotations and rotation and are not re-rendered. The result summary reports the blank size in points."
+    ]
+  },
+  "options": [
+    {
+      "name": "Position",
+      "default": "After page…",
+      "description": "After page…, Before page…, At the start or At the end."
+    },
+    {
+      "name": "Page",
+      "default": "1",
+      "description": "Shown for After page… and Before page…. The reference page, from 1 to the page count."
+    },
+    {
+      "name": "How many",
+      "default": "1",
+      "description": "Number of blank pages to insert at that position, from 1 to 100. The button label follows it, for example Insert 3 blank pages."
+    },
+    {
+      "name": "Page size",
+      "default": "Match adjacent page",
+      "description": "Match adjacent page, A4 (595.28 × 841.89 pt) or Letter (612 × 792 pt). A4 and Letter are always portrait."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension).",
+    "output": "One PDF named after the source with -with-blank added, for example booklet-with-blank.pdf.",
+    "fileSize": "40 MB for the input file. Up to 100 blank pages per run.",
+    "browsers": "Standard JavaScript file and Blob APIs only. This tool does not render thumbnails, so PDF.js and canvas are not used.",
+    "mobile": "The settings are a drop-down, two number fields and a three-way switch, all standard controls that work on touch screens.",
+    "notes": [
+      "Blanks go in at one position per run. To add blanks in several places, run the tool again on the result, or use Organize PDF, which adds blanks one at a time next to a selected page.",
+      "The blank page has no content at all: no background colour, lines, page number or text.",
+      "There is no landscape A4 or Letter option and no custom size. Match adjacent page is the way to get a landscape blank next to a landscape page.",
+      "The tool shows no page previews, so check the page number in another viewer if you are unsure.",
+      "The output is a new document, so document-level bookmarks (the outline) are not carried over."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Choose a page between 1 and 12.",
+      "cause": "Position is After page… or Before page… and the Page field is empty, not a whole number, or outside the document.",
+      "fix": "Enter a page number within the range shown under the field."
+    },
+    {
+      "message": "Insert between 1 and 100 pages.",
+      "cause": "How many is empty, below 1 or above 100.",
+      "fix": "Enter a whole number from 1 to 100. For more, run the tool again on the output."
+    },
+    {
+      "message": "\"scan.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The file is over the 40 MB limit.",
+      "fix": "Compress the file first."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted and pdf-lib cannot open it.",
+      "fix": "Unlock it with the Remove PDF Password tool."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the file again."
+    },
+    {
+      "message": "\"photo.jpg\" isn't a PDF.",
+      "cause": "The dropped file is not a PDF by type or extension.",
+      "fix": "Convert it to PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "No network request is made with the file. The document is parsed, extended and saved in the page.",
+    "steps": [
+      "The browser reads the file into memory with File.arrayBuffer().",
+      "pdf-lib parses the bytes, copies the pages into a new document and adds the blank pages.",
+      "The result is saved to bytes in memory and offered through a temporary blob: URL that is released shortly after the download starts.",
+      "Process another file, or closing the tab, drops the file and the result and returns the four settings to their defaults. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Padding a chapter so the next one starts on a right-hand page in double-sided printing.",
+    "Adding a notes page after each section of a handout.",
+    "Bringing a booklet's page count up to a multiple of four before imposition.",
+    "Leaving a blank back for a cover page that should print alone on its sheet."
+  ],
+  "related": ["organize-pdf", "insert-pdf-pages", "duplicate-pages", "remove-blank-pages", "remove-pdf-password"]
+}

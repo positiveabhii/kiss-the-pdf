@@ -7,7 +7,7 @@ import { need } from "./shared";
 
 const FIELDS: CalcField[] = [
   { key: "yearly", label: "Yearly deposit", kind: "number", default: 150000, min: 500, max: 150000, step: 500, prefix: "₹", hint: "₹500 to ₹1,50,000 a financial year." },
-  { key: "rate", label: "Interest rate", kind: "number", default: 7.1, min: 0, max: 15, step: 0.1, suffix: "% p.a.", hint: "Set by the government every quarter. 7.1% has applied since April 2020; check the current rate." },
+  { key: "rate", label: "Interest rate", kind: "number", default: 7.1, min: 0, max: 15, step: 0.1, suffix: "% p.a.", hint: "Set by the government every quarter. Check the current rate before you rely on the result." },
   {
     key: "years",
     label: "Term",

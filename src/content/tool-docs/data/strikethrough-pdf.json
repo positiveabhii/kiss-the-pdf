@@ -1,0 +1,138 @@
+{
+  "id": "strikethrough-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/edit/modes.ts",
+    "src/features/tools/edit/model.ts",
+    "src/features/tools/edit/export.ts",
+    "src/features/tools/edit/components/PdfEditor.tsx",
+    "src/features/tools/edit/components/EditorCanvas.tsx",
+    "src/features/tools/edit/components/PropertiesPanel.tsx",
+    "src/features/tools/edit/components/protos.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/tools/edit/text-snap.ts",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "Strikethrough PDF reference: where the line crosses the text, automatic thickness, why the text underneath stays in the file, limits and errors.",
+  "intro": "Reference for the Strikethrough tool: the height at which the line crosses the text, how thickness is derived, how drags map to text, and the fact that struck text remains fully present in the file.",
+  "howItWorks": {
+    "engine": [
+      "PDF.js getTextContent (text positions)",
+      "pdf-lib drawLine",
+      "SVG overlay with Pointer Events"
+    ],
+    "body": [
+      "When the tool is active, PDF.js reads the text of the current page with its positions. A drag behaves like a text selection: on one line it takes the characters between the start and end of the drag; across several lines it takes the first line from the start point to its end, whole lines in between, and the last line up to the end point. Character edges are estimated by dividing each text run's width evenly by its number of characters, so on proportional fonts the ends can be off by part of a character.",
+      "For each selected line of text one straight segment is drawn across the selection, 28 percent of the font size above the baseline. That is roughly the middle of lowercase letters. Thickness is 7 percent of the largest font size in the selection.",
+      "If the drag touches no text, a single 1.5 pt line is drawn through the vertical middle of the dragged box. On save each segment becomes a stroked vector line in the page content. The text under it is not altered: it can still be selected, searched and copied in the saved file."
+    ]
+  },
+  "options": [
+    {
+      "name": "Color",
+      "default": "#dc2626",
+      "description": "Color of the strikethrough line."
+    },
+    {
+      "name": "Thickness",
+      "default": "7 percent of the text's font size, rounded to 0.1 pt, never under 0.75 pt. 1.5 pt when the drag is not on text.",
+      "description": "Shown only after a line is selected with the Select tool. A slider from 0.5 to 6 pt in steps of 0.25. Before that, thickness is set automatically from the text size."
+    },
+    {
+      "name": "Opacity",
+      "default": "100 percent",
+      "description": "A slider from 5 to 100 percent in steps of 5. Applied to the line."
+    },
+    {
+      "name": "Zoom level",
+      "default": "Fit width",
+      "description": "Fit width, or a fixed 50, 75, 100, 125, 150, 200 or 300 percent. It changes only the view. Positions are stored in PDF points, so zooming never moves anything in the saved file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or .pdf).",
+    "output": "One PDF named after the source with -strikethrough added, for example draft-strikethrough.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per PDF, checked before the file is read. One PDF at a time. There is no page-count limit in the code; the page preview is rendered one page at a time.",
+    "browsers": "Canvas 2D and a Web Worker (PDF.js draws the page), Pointer Events for placing and dragging, and ResizeObserver for fitting the page to the window. No WebAssembly is used.",
+    "mobile": "Drag a finger across the text. The page does not scroll while the tool is active. Marks have no drag handles; to adjust one, delete it and drag again, or resize a single-line mark with Alt + arrow keys on a keyboard.",
+    "notes": [
+      "Struck text is still in the file. This is a visual mark, not deletion and not redaction.",
+      "The line is page content, not a /StrikeOut annotation, so readers do not list it as a comment or tracked deletion.",
+      "Only text that reads left to right on screen is snapped to. Vertical or steeply rotated text is ignored and the drag falls back to a plain mark.",
+      "A click without a drag (under 4 pixels) creates nothing.",
+      "A multi-line strikethrough cannot be resized. A single-line one can be lengthened with Alt + left or right arrow.",
+      "This page offers Select and Strikethrough only. A replacement-text note needs the full editor or Add Text."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"draft.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit checked before the file is read.",
+      "fix": "Run it through Compress PDF first, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "pdf-lib reported that the file is encrypted. The check runs before the editor opens, because pdf-lib cannot write into an encrypted file.",
+      "fix": "Unlock a copy with Remove PDF Password, then open that copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"draft.docx\" isn't a PDF.",
+      "cause": "The dropped file does not match application/pdf or a .pdf extension.",
+      "fix": "Convert the file to PDF first, then open the PDF."
+    },
+    {
+      "message": "This PDF couldn't be displayed: Invalid PDF structure.",
+      "cause": "pdf-lib accepted the file but PDF.js, which draws the page preview, could not open it. The text after the colon comes from PDF.js.",
+      "fix": "Run the file through Repair PDF and open the repaired copy."
+    },
+    {
+      "message": "No selectable text on this page (it may be scanned). Drag a box and it will be marked as drawn.",
+      "cause": "PDF.js returned no text for this page, so there is nothing to snap to. Typical for scans and photos.",
+      "fix": "Drag exactly where the mark should go, or run the file through OCR PDF first so marks snap to the recognised text."
+    },
+    {
+      "message": "Strikethrough can't be resized",
+      "cause": "Alt + arrow was pressed on a strikethrough that spans more than one line of text. Announced to screen readers.",
+      "fix": "Delete it and drag again."
+    },
+    {
+      "message": "Add something to the page to save.",
+      "cause": "Shown under the disabled Save PDF button while the document has no strikethroughs.",
+      "fix": "Place at least one strikethrough. The line then changes to a count such as \"2 changes on 1 page\"."
+    },
+    {
+      "message": "Saving failed: (error text from pdf-lib)",
+      "cause": "pdf-lib threw while writing the edits into the file. The part in brackets is replaced by pdf-lib's own message, so it varies with the file.",
+      "fix": "Your edits stay in the editor. Run the original through Repair PDF, open the repaired copy and repeat the edits."
+    }
+  ],
+  "privacy": {
+    "summary": "The editor makes no network request with your PDF. The file is read, drawn and rewritten by scripts running in the page. PDF.js and its worker script are loaded from this site's own bundle the first time a PDF is opened, and that request carries no file data.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer(). pdf-lib opens it once to refuse encrypted or damaged files.",
+      "PDF.js renders the current page to a canvas inside the page. It also asks PDF.js for the text positions of pages you mark. That text stays in memory and is used only for snapping.",
+      "Save PDF passes the original bytes and your list of edits to pdf-lib, which returns the new file as bytes in memory.",
+      "Download creates a temporary blob: URL that is revoked 100 ms after the click. The Preview link uses a second blob: URL, revoked when the result screen closes.",
+      "Edit again returns to the editor with every edit intact. Open a different PDF, or Remove in the file header, clears the file, the edits and the undo history from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Showing which clauses are proposed for deletion in a contract draft while keeping them readable.",
+    "Crossing out a superseded price or date on a quote.",
+    "Marking completed items on a checklist PDF.",
+    "Striking a wrong answer on a marked exam script."
+  ],
+  "related": [
+    "redact-pdf",
+    "underline-pdf",
+    "highlight-pdf",
+    "add-text",
+    "edit-pdf"
+  ]
+}

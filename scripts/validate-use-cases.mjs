@@ -26,7 +26,7 @@ const OFFICIAL_HOSTS = [
   /(^|\.)proteantech\.in$/, /(^|\.)protean-tinpan\.com$/, /(^|\.)utiitsl\.com$/,
   /(^|\.)samarth\.ac\.in$/, /(^|\.)iimcat\.ac\.in$/,
 ];
-const TOOLS = ["compress-pdf", "jpg-to-pdf", "redact-pdf"];
+const TOOLS = ["compress-pdf", "jpg-to-pdf", "redact-pdf", "merge-pdf"];
 const KINDS = ["document", "exam", "format"];
 const HUB_SLUG = "government-exam-pdf-tools";
 const TITLE_MAX = 60;

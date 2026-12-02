@@ -43,7 +43,7 @@ const overline = (s: string) => s.split("").map((c) => c + BAR).join("");
 export function toRoman(n: number, vinculum = false): string {
   if (!Number.isInteger(n)) throw new Error("Roman numerals only exist for whole numbers.");
   if (n < 1) throw new Error("Roman numerals have no zero or negative numbers. Enter 1 or more.");
-  if (n <= MAX_STANDARD && !(vinculum && n >= 4000)) return basic(n);
+  if (n <= MAX_STANDARD) return basic(n);
   if (!vinculum) throw new Error(`Standard Roman numerals stop at 3,999 (MMMCMXCIX). Turn on the vinculum (overline) option for numbers up to ${MAX_VINCULUM.toLocaleString("en-US")}.`);
   if (n > MAX_VINCULUM) throw new Error(`The largest number this notation can show is ${MAX_VINCULUM.toLocaleString("en-US")}.`);
   const thousands = Math.floor(n / 1000);
@@ -82,6 +82,7 @@ export function fromRoman(input: string): number {
   const hi = barred ? value(barred) : 0;
   const lo = value(plain);
   const n = hi * 1000 + lo;
+  if (!barred && lo > MAX_STANDARD) throw new Error(`A letter can repeat at most three times, so plain numerals stop at 3,999. ${lo.toLocaleString("en-US")} is written ${toRoman(lo, true)}.`);
   if (n < 1) throw new Error("That is not a valid Roman numeral.");
   // Validate by regenerating the canonical form.
   const canonical = barred ? overline(basic(hi)) + basic(lo) : basic(lo);

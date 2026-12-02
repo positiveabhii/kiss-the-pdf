@@ -1,0 +1,190 @@
+{
+  "id": "edit-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/edit/modes.ts",
+    "src/features/tools/edit/model.ts",
+    "src/features/tools/edit/export.ts",
+    "src/features/tools/edit/components/PdfEditor.tsx",
+    "src/features/tools/edit/components/EditorCanvas.tsx",
+    "src/features/tools/edit/components/PropertiesPanel.tsx",
+    "src/features/tools/edit/components/protos.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/tools/edit/components/Toolbar.tsx",
+    "src/features/tools/edit/fonts.ts",
+    "src/features/tools/edit/components/images.ts",
+    "src/features/tools/edit/text-snap.ts",
+    "src/features/tools/edit/components/CommentsPanel.tsx",
+    "src/features/tools/edit/components/useHistory.ts",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "Edit PDF reference: all 17 editor tools and their defaults, the 40 MB limit, what is drawn into pages versus saved as annotations, and every error.",
+  "intro": "This page lists what the full editor contains: the 17 tools in its toolbar, the default style of each, which edits become page content and which become PDF annotations, the limits the code enforces, and the messages it can show.",
+  "howItWorks": {
+    "engine": [
+      "PDF.js (page rendering, text positions, existing annotations)",
+      "pdf-lib (writing the edits)",
+      "SVG overlay with Pointer Events",
+      "Canvas 2D"
+    ],
+    "body": [
+      "The PDF is checked by pdf-lib, then PDF.js renders one page at a time to a canvas. Everything you add is kept as a list of objects in PDF points and drawn as an SVG overlay above the canvas. The file itself is not touched until you press Save PDF.",
+      "This mode starts on the Select tool and shows all tools as icons: Select, Text, Image, Rectangle, Ellipse, Line, Arrow, Polygon, Draw, Pen, Eraser, Highlight, Underline, Strikethrough, Whiteout, Sticky note and Comment. Each has a single-letter shortcut (V, T, I, R, O, L, A, G, D, P, E, H, U, K, W, N, C). The side panel shows the style of the selected object, or the style the current tool will use next. Changing a selected object's style also becomes the default for the next object of that kind.",
+      "On save, pdf-lib loads the original bytes and draws each object in the order it appears in the editor (Bring to front and Send to back change that order). Text, images, shapes, ink, highlights, underlines, strikethroughs and whiteout boxes are drawn into the page content, so they show in every viewer and print. Sticky notes and comments are the exception: each becomes a /Text annotation on its page.",
+      "Pages with a /Rotate value are handled: box-shaped objects are drawn rotated by the page rotation so they appear upright, as they did on screen. The result screen reports the split, for example \"3 edits drawn onto the pages, 1 comment added\"."
+    ]
+  },
+  "options": [
+    {
+      "name": "Text: Font, Size, Bold, Italic, Alignment, Color",
+      "default": "Helvetica, 16 pt, regular, left, #111827",
+      "description": "Three families (Helvetica, Times, Courier), each in regular, bold, italic and bold italic. Size accepts 1 to 400 pt. Text does not wrap; a new line starts only where you press Enter. Line height is 1.2 times the size."
+    },
+    {
+      "name": "Image: Keep aspect ratio",
+      "default": "On",
+      "description": "Applies to the corner handles. Side handles always stretch. A placed image starts at 0.75 pt per pixel, capped at 60 percent of the page width."
+    },
+    {
+      "name": "Rectangle, Ellipse, Polygon: Stroke, Fill, Stroke width",
+      "default": "Stroke #dc2626 (polygon #2563eb), Fill None, 2 pt",
+      "description": "Stroke and Fill each have a None checkbox. Stroke width runs from 0.5 to 24 pt."
+    },
+    {
+      "name": "Line, Arrow: Color, Line width",
+      "default": "#dc2626, 2 pt",
+      "description": "Line width runs from 0.5 to 24 pt. The arrowhead grows with the width."
+    },
+    {
+      "name": "Draw, Pen: Color, Pen width",
+      "default": "#1d4ed8, 2.5 pt",
+      "description": "Draw keeps straight segments between sampled points. Pen smooths the stroke with Catmull-Rom curves. Both share one style."
+    },
+    {
+      "name": "Highlight color",
+      "default": "#facc15 at 40 percent opacity",
+      "description": "Drawn with the Multiply blend mode so the text under it stays readable."
+    },
+    {
+      "name": "Underline, Strikethrough: Color, Thickness",
+      "default": "#dc2626; thickness is 7 percent of the text size, at least 0.75 pt",
+      "description": "Thickness (0.5 to 6 pt) appears only after a line is selected."
+    },
+    {
+      "name": "Whiteout: Cover color",
+      "default": "#ffffff",
+      "description": "The fill of the opaque box. It has no border and no opacity control."
+    },
+    {
+      "name": "Sticky note, Comment: Author, Color",
+      "default": "Author blank (saved as Anonymous); sticky #fde047, comment #93c5fd",
+      "description": "The author is stored in the annotation's T entry and the color in its C entry."
+    },
+    {
+      "name": "Opacity",
+      "default": "100 percent, except Highlight at 40",
+      "description": "A slider from 5 to 100 percent in steps of 5. Shown for every object type except whiteout boxes, sticky notes and comments."
+    },
+    {
+      "name": "Duplicate, Bring to front, Send to back, Delete",
+      "default": "Not applicable",
+      "description": "Buttons shown for the selected object. Duplicate places the copy 12 pt right and down."
+    },
+    {
+      "name": "Zoom level",
+      "default": "Fit width",
+      "description": "Fit width, or a fixed 50, 75, 100, 125, 150, 200 or 300 percent. It changes only the view. Positions are stored in PDF points, so zooming never moves anything in the saved file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or .pdf). Images for the Image tool: PNG, JPEG, WebP or GIF, up to 25 MB each.",
+    "output": "One PDF named after the source with -edited added, for example contract-edited.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per PDF, checked before the file is read. One PDF at a time. There is no page-count limit in the code; the page preview is rendered one page at a time. Each placed image is limited to 25 MB.",
+    "browsers": "Canvas 2D and a Web Worker (PDF.js draws the page), Pointer Events for placing and dragging, and ResizeObserver for fitting the page to the window. No WebAssembly is used. The Image tool also needs createImageBitmap.",
+    "mobile": "All tools use Pointer Events, so finger and stylus work. With Select active and nothing selected, one finger scrolls the page; with any other tool, or with an object selected, touch edits instead of scrolling. Resize handles have a 22 px touch target.",
+    "notes": [
+      "Existing text, images and shapes in the PDF cannot be changed, moved or deleted. Every tool adds on top of the page.",
+      "Text uses the standard PDF fonts only. Characters outside their character set are saved as a question mark.",
+      "Whiteout covers content but does not remove it from the file.",
+      "Existing annotations are listed read-only in the Comments panel and cannot be edited or removed here.",
+      "Undo keeps the last 200 steps. Style changes to the same object made within 800 ms of each other count as one step.",
+      "There is no rotate control for objects, no text wrapping and no way to add or delete pages."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"contract.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit checked before the file is read.",
+      "fix": "Run it through Compress PDF first, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "pdf-lib reported that the file is encrypted. The check runs before the editor opens, because pdf-lib cannot write into an encrypted file.",
+      "fix": "Unlock a copy with Remove PDF Password, then open that copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"contract.docx\" isn't a PDF.",
+      "cause": "The dropped file does not match application/pdf or a .pdf extension.",
+      "fix": "Convert the file to PDF first, then open the PDF."
+    },
+    {
+      "message": "This PDF couldn't be displayed: Invalid PDF structure.",
+      "cause": "pdf-lib accepted the file but PDF.js, which draws the page preview, could not open it. The text after the colon comes from PDF.js.",
+      "fix": "Run the file through Repair PDF and open the repaired copy."
+    },
+    {
+      "message": "Add something to the page to save.",
+      "cause": "Shown under the disabled Save PDF button while the document has no edits.",
+      "fix": "Place at least one edit. The line then changes to a count such as \"2 changes on 1 page\"."
+    },
+    {
+      "message": "Saving failed: (error text from pdf-lib)",
+      "cause": "pdf-lib threw while writing the edits into the file. The part in brackets is replaced by pdf-lib's own message, so it varies with the file.",
+      "fix": "Your edits stay in the editor. Run the original through Repair PDF, open the repaired copy and repeat the edits."
+    },
+    {
+      "message": "These characters aren't in the standard PDF fonts and will be saved as \"?\": ż 你",
+      "cause": "A selected text box contains characters the standard fonts cannot encode. The same list is repeated on the result screen after saving.",
+      "fix": "Replace those characters, or add the text as an image instead."
+    },
+    {
+      "message": "\"scan.png\" is 31.2 MB. Images are limited to 25 MB.",
+      "cause": "The picked image is over the per-image limit.",
+      "fix": "Resize or compress the image, then place it again."
+    },
+    {
+      "message": "No selectable text on this page (it may be scanned). Drag a box and it will be marked as drawn.",
+      "cause": "A markup tool is active and PDF.js found no text on the page.",
+      "fix": "Drag where the mark should go, or run OCR PDF first so the marks can snap to text."
+    }
+  ],
+  "privacy": {
+    "summary": "The editor makes no network request with your PDF. The file is read, drawn and rewritten by scripts running in the page. PDF.js and its worker script are loaded from this site's own bundle the first time a PDF is opened, and that request carries no file data.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer(). pdf-lib opens it once to refuse encrypted or damaged files.",
+      "PDF.js renders the current page to a canvas inside the page. For the markup tools it also reads text positions, and for the Comments panel it reads each page's annotations. Images you place are read with File.arrayBuffer() and shown through blob: URLs.",
+      "Save PDF passes the original bytes and your list of edits to pdf-lib, which returns the new file as bytes in memory.",
+      "Download creates a temporary blob: URL that is revoked 100 ms after the click. The Preview link uses a second blob: URL, revoked when the result screen closes.",
+      "Edit again returns to the editor with every edit intact. Open a different PDF, or Remove in the file header, clears the file, the edits and the undo history from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Marking up a draft with several kinds of edit at once: a typed correction, an arrow, a highlight and a comment.",
+    "Filling a flat, non-interactive form by typing into the blanks and drawing a tick with the Pen.",
+    "Adding a logo image and a typed reference number to a quote before sending it.",
+    "Reviewing a PDF that already carries comments, with the existing ones listed beside your new ones."
+  ],
+  "related": [
+    "pdf-comments",
+    "fill-pdf-forms",
+    "redact-pdf",
+    "remove-pdf-password",
+    "compress-pdf"
+  ]
+}

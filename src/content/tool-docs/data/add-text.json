@@ -1,0 +1,152 @@
+{
+  "id": "add-text",
+  "index": true,
+  "sources": [
+    "src/features/tools/edit/modes.ts",
+    "src/features/tools/edit/model.ts",
+    "src/features/tools/edit/export.ts",
+    "src/features/tools/edit/components/PdfEditor.tsx",
+    "src/features/tools/edit/components/EditorCanvas.tsx",
+    "src/features/tools/edit/components/PropertiesPanel.tsx",
+    "src/features/tools/edit/components/protos.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/tools/edit/fonts.ts",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "Add Text reference: the three standard fonts, size range, line breaks, characters that cannot be saved, the 40 MB limit and each error message.",
+  "intro": "Reference for the Text tool on its own page: which fonts exist, how a text box is measured and positioned, which characters cannot be written, and what the saved text is inside the PDF.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (standard fonts, drawText)",
+      "PDF.js (page rendering)",
+      "HTML textarea over an SVG overlay"
+    ],
+    "body": [
+      "Clicking the page opens an inline text area with the first line centred on the click. Clicking an existing text box with the Text tool, or double-clicking it with Select, reopens it. Escape, Ctrl/Cmd + Enter or clicking elsewhere finishes typing. A box left empty is discarded, and emptying an existing box deletes it.",
+      "Text does not wrap. A line ends only where you press Enter, and the box is as wide as its longest line. Widths come from pdf-lib's metrics for the 12 standard PDF fonts (Helvetica, Times and Courier in four styles each). The metrics ship inside pdf-lib, so no font file is fetched. On screen the browser shows a system font from a fallback list (Helvetica or Arial, Times New Roman, Courier New), laid out with those same metrics.",
+      "On save each line is written with pdf-lib's drawText at its baseline, which sits 0.93 of the font size below the top of a line 1.2 times the size tall. Center and right alignment shift each line inside the box. On a rotated page the text is rotated by the page's rotation so it reads upright. Tabs are saved as single spaces."
+    ]
+  },
+  "options": [
+    {
+      "name": "Font",
+      "default": "Helvetica (sans-serif)",
+      "description": "Helvetica (sans-serif), Times (serif) or Courier (monospace)."
+    },
+    {
+      "name": "Size",
+      "default": "16",
+      "description": "In points. The field accepts 1 to 400. Dragging a corner handle scales the size instead, between 4 and 400 pt, rounded to 0.1."
+    },
+    {
+      "name": "Bold / Italic",
+      "default": "Both off",
+      "description": "Toggle buttons. Together they pick one of the four styles of the chosen family."
+    },
+    {
+      "name": "Alignment",
+      "default": "Left",
+      "description": "Left, center or right. It aligns the lines of one box with each other; it does not align the box to the page."
+    },
+    {
+      "name": "Color",
+      "default": "#111827",
+      "description": "Any color from the browser's color picker."
+    },
+    {
+      "name": "Opacity",
+      "default": "100 percent",
+      "description": "A slider from 5 to 100 percent in steps of 5. Applied to the text when it is drawn."
+    },
+    {
+      "name": "Zoom level",
+      "default": "Fit width",
+      "description": "Fit width, or a fixed 50, 75, 100, 125, 150, 200 or 300 percent. It changes only the view. Positions are stored in PDF points, so zooming never moves anything in the saved file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or .pdf).",
+    "output": "One PDF named after the source with -text added, for example form-text.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per PDF, checked before the file is read. One PDF at a time. There is no page-count limit in the code; the page preview is rendered one page at a time.",
+    "browsers": "Canvas 2D and a Web Worker (PDF.js draws the page), Pointer Events for placing and dragging, and ResizeObserver for fitting the page to the window. No WebAssembly is used.",
+    "mobile": "Tap to place a box and type with the on-screen keyboard. Tapping an existing box with the Text tool reopens it, so double-tap is not needed. Corner handles have a 22 px touch target.",
+    "notes": [
+      "Only characters in the standard fonts' character set can be saved. Anything else, including most non-Latin scripts and emoji, becomes a question mark.",
+      "A text box has four corner handles and always keeps its proportions, because resizing changes the font size.",
+      "One box has one font, size, color and style. Mixed formatting needs separate boxes.",
+      "Existing text in the PDF cannot be edited with this tool.",
+      "The result is page content, not an annotation. After saving it cannot be selected or removed by opening the new file in this editor again."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"form.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit checked before the file is read.",
+      "fix": "Run it through Compress PDF first, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "pdf-lib reported that the file is encrypted. The check runs before the editor opens, because pdf-lib cannot write into an encrypted file.",
+      "fix": "Unlock a copy with Remove PDF Password, then open that copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"form.docx\" isn't a PDF.",
+      "cause": "The dropped file does not match application/pdf or a .pdf extension.",
+      "fix": "Convert the file to PDF first, then open the PDF."
+    },
+    {
+      "message": "This PDF couldn't be displayed: Invalid PDF structure.",
+      "cause": "pdf-lib accepted the file but PDF.js, which draws the page preview, could not open it. The text after the colon comes from PDF.js.",
+      "fix": "Run the file through Repair PDF and open the repaired copy."
+    },
+    {
+      "message": "These characters aren't in the standard PDF fonts and will be saved as \"?\": ł 中",
+      "cause": "The selected text box contains characters the standard fonts cannot encode. Shown in the side panel while the box is selected.",
+      "fix": "Retype the text without those characters before saving."
+    },
+    {
+      "message": "Some characters can't be written with the standard PDF fonts and were replaced with \"?\": ł 中",
+      "cause": "The same problem, reported on the result screen after the file was saved with the replacements.",
+      "fix": "Press Edit again, correct the text and save once more."
+    },
+    {
+      "message": "Add something to the page to save.",
+      "cause": "Shown under the disabled Save PDF button while the document has no text boxes.",
+      "fix": "Place at least one text boxe. The line then changes to a count such as \"2 changes on 1 page\"."
+    },
+    {
+      "message": "Saving failed: (error text from pdf-lib)",
+      "cause": "pdf-lib threw while writing the edits into the file. The part in brackets is replaced by pdf-lib's own message, so it varies with the file.",
+      "fix": "Your edits stay in the editor. Run the original through Repair PDF, open the repaired copy and repeat the edits."
+    }
+  ],
+  "privacy": {
+    "summary": "The editor makes no network request with your PDF. The file is read, drawn and rewritten by scripts running in the page. PDF.js and its worker script are loaded from this site's own bundle the first time a PDF is opened, and that request carries no file data.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer(). pdf-lib opens it once to refuse encrypted or damaged files.",
+      "PDF.js renders the current page to a canvas inside the page. The text you type stays in the page's memory until you save.",
+      "Save PDF passes the original bytes and your list of edits to pdf-lib, which returns the new file as bytes in memory.",
+      "Download creates a temporary blob: URL that is revoked 100 ms after the click. The Preview link uses a second blob: URL, revoked when the result screen closes.",
+      "Edit again returns to the editor with every edit intact. Open a different PDF, or Remove in the file header, clears the file, the edits and the undo history from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Typing answers onto a scanned or flat form that has no fillable fields.",
+    "Adding a date, a reference number or a \"Paid\" note to an invoice.",
+    "Labelling parts of a drawing or floor plan with short captions.",
+    "Adding a typed name under a signature line."
+  ],
+  "related": [
+    "fill-pdf-forms",
+    "edit-pdf",
+    "watermark-pdf",
+    "ocr-pdf",
+    "remove-pdf-password"
+  ]
+}

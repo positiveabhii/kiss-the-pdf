@@ -1,0 +1,111 @@
+{
+  "id": "insert-pdf-pages",
+  "index": true,
+  "sources": [
+    "src/features/tools/organization/InsertPdfPages.tsx",
+    "src/features/tools/organization/ops/insert.ts",
+    "src/features/tools/organization/ops/assemble.ts",
+    "src/features/tools/organization/ops/ranges.ts",
+    "src/features/tools/organization/components/PdfFileSlot.tsx",
+    "src/features/tools/organization/components/open-pdf.ts",
+    "src/features/tools/organization/components/useToolRun.tsx",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Insert PDF Pages reference: the two file slots, the page range and position settings, the output name, the 40 MB per-file limit and each error.",
+  "intro": "Reference for inserting pages from one PDF into another: what the two file slots are for, how the range and position settings are read, what the output is called and what each message means.",
+  "howItWorks": {
+    "engine": ["pdf-lib", "File.arrayBuffer()", "Blob download"],
+    "body": [
+      "The tool has two slots: 1. Main PDF, the document that receives pages, and 2. PDF to insert pages from. Each file is read and parsed with pdf-lib as soon as it is added, so a locked, damaged or oversized file is refused in its slot straight away. Each slot can be replaced or removed independently.",
+      "When both files are present, the options appear. The page range of the second file is parsed into a sorted list without repeats; a blank field means all pages. The position becomes an insertion index in the main document: 0 for At the start, the page count for At the end, or the entered page number for After page….",
+      "A new document is assembled from a plan that lists the main document's pages with the chosen pages of the second file placed at the insertion index. pdf-lib's copyPages is called once per source file. Pages from both files keep their own size, rotation, content and annotations; mixed page sizes are left as they are and nothing is re-rendered."
+    ]
+  },
+  "options": [
+    {
+      "name": "Pages of (second file)",
+      "default": "Blank, meaning all pages of the second file",
+      "description": "A range list such as 1-3, 5, 8-. 8- means page 8 to the end and -3 means pages 1 to 3. The list is sorted and de-duplicated, so the inserted pages always arrive in their original order."
+    },
+    {
+      "name": "Insert into (main file)",
+      "default": "After page…",
+      "description": "After page…, At the start or At the end of the main PDF."
+    },
+    {
+      "name": "Page",
+      "default": "1",
+      "description": "Shown for After page…. A page of the main PDF, from 1 to its page count. The inserted pages follow that page."
+    }
+  ],
+  "limits": {
+    "inputs": "Exactly two PDFs (application/pdf or a .pdf extension), one per slot.",
+    "output": "One PDF named after the main file with -with-inserted-pages added, for example contract-with-inserted-pages.pdf.",
+    "fileSize": "40 MB for each of the two files. Both are held in memory together with the result.",
+    "browsers": "Standard JavaScript file and Blob APIs only. No thumbnails are rendered, so PDF.js and canvas are not used.",
+    "mobile": "The controls are two file pickers, a text field, a drop-down and a number field, which all work on touch screens.",
+    "notes": [
+      "There is one insertion point per run. To insert at several places, run the tool again with the result as the main PDF.",
+      "There is no Before page… option. To insert before page 1, choose At the start; otherwise use After page… with the previous page number.",
+      "The inserted pages cannot be reordered or repeated through the range field.",
+      "The tool does not resize inserted pages to match the main document.",
+      "No page previews are shown.",
+      "The output is a new document, so the bookmarks (outline) of both files are not carried over."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Add both PDFs.",
+      "cause": "One of the two slots is still empty, so the button is disabled.",
+      "fix": "Add the missing file."
+    },
+    {
+      "message": "Fix the page range.",
+      "cause": "The range field is invalid. The detailed reason is shown under the field, for example: \"9\" isn't a valid page or range for a 6-page PDF. Use numbers between 1 and 6, like 1-3, 5, 8-.",
+      "fix": "Correct the range, or clear it to insert every page of the second file."
+    },
+    {
+      "message": "Choose a page between 1 and 24.",
+      "cause": "Position is After page… and the Page value is empty or outside the main PDF.",
+      "fix": "Enter a page number of the main PDF. The valid range is shown under the field."
+    },
+    {
+      "message": "\"annex.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "A file is over the 40 MB per-file limit.",
+      "fix": "Compress it, or extract just the pages you need into a smaller file first."
+    },
+    {
+      "message": "\"annex.pdf\" is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file in that slot is encrypted.",
+      "fix": "Unlock it with the Remove PDF Password tool and add the unlocked copy."
+    },
+    {
+      "message": "\"annex.pdf\" couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the file again."
+    },
+    {
+      "message": "\"annex.docx\" isn't a PDF.",
+      "cause": "The file dropped on a slot is not a PDF by type or extension.",
+      "fix": "Convert it to PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "No network request is made with either file. Both are read, combined and saved in the page.",
+    "steps": [
+      "The browser reads each file into memory with File.arrayBuffer() when it is added to its slot.",
+      "pdf-lib parses each one to count pages, and again on insert to copy pages into a new document.",
+      "The result is saved to bytes in memory and offered through a temporary blob: URL that is released shortly after the download starts.",
+      "Start over clears both slots, the range, the position and the result. Closing the tab does the same. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Putting a signed signature page, scanned separately, back into the contract after the right clause.",
+    "Adding an updated price list in the middle of a catalogue.",
+    "Placing a cover page from one file at the start of a report.",
+    "Inserting three pages of supporting evidence after the page that refers to them."
+  ],
+  "related": ["merge-pdf", "move-pages-between-pdfs", "organize-pdf", "insert-blank-page", "remove-pdf-password"]
+}

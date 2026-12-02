@@ -15,6 +15,7 @@ import { CategoryTile, DocsCallout, DocsCard, DocsPageHeader } from "@/component
 import type { ToolDefinition } from "@/types";
 import { pageMetadata, pickDescription, pickTitle } from "@/lib/seo";
 import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
 /**
  * /docs/tools/<slug>: a category index or one tool's reference page.
@@ -50,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return pageMetadata({
       title: `${cat.name} Tools Reference: Engines & Limits`,
       description: pickDescription([
+        `${lead}, with a link to every tool's own settings and troubleshooting page.`,
         `${lead}, with a link to every tool's settings and troubleshooting page.`,
         `${lead}, with a link to each tool's settings and troubleshooting notes.`,
         `${lead}, plus links to each tool's settings and troubleshooting.`,
@@ -107,6 +109,7 @@ function CategoryReference({ cat }: { cat: { name: string; slug: string } }) {
 
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Tools reference", path: "/docs/tools" }, { name: `${cat.name} tools`, path: `/docs/tools/${cat.slug}` }]} />
       <div className="min-w-0 flex-1 space-y-8">
         <DocsPageHeader
           eyebrow="Category reference"

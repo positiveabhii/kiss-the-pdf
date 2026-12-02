@@ -1,0 +1,137 @@
+{
+  "id": "add-polygon",
+  "index": true,
+  "sources": [
+    "src/features/tools/edit/modes.ts",
+    "src/features/tools/edit/model.ts",
+    "src/features/tools/edit/export.ts",
+    "src/features/tools/edit/components/PdfEditor.tsx",
+    "src/features/tools/edit/components/EditorCanvas.tsx",
+    "src/features/tools/edit/components/PropertiesPanel.tsx",
+    "src/features/tools/edit/components/protos.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/tools/edit/components/Toolbar.tsx",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "Add Polygon reference: placing corners, the three ways to close a shape, the minimum of three points, stroke and fill defaults, limits and errors.",
+  "intro": "Reference for the Polygon tool: how corners are placed and removed while drawing, the three ways to close the shape, when a polygon is discarded, and how it is saved.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (drawSvgPath)",
+      "PDF.js (page rendering)",
+      "SVG overlay with Pointer Events"
+    ],
+    "body": [
+      "Each click adds a corner. A dashed preview follows the pointer from the last corner, and the first corner is drawn as a larger white dot. While corners are being placed a hint reads: \"Click to add points · double-click, Enter or click the first point to finish · Esc cancels\".",
+      "There are three ways to close the shape: double-click, press Enter, or, once three corners exist, click within 10 pixels of the first corner. Backspace or Delete removes the last corner. Escape discards the shape in progress. On closing, corners within 3 pixels of the previous one are dropped (a double-click adds duplicates), and if fewer than three remain nothing is created.",
+      "The finished polygon is a list of points in PDF coordinates. On save pdf-lib writes it as one closed path with straight edges and round joins, stroked and filled according to the settings. Edges may cross each other; the path is written as drawn."
+    ]
+  },
+  "options": [
+    {
+      "name": "Stroke",
+      "default": "#2563eb",
+      "description": "Outline color. Tick None to remove the outline."
+    },
+    {
+      "name": "Fill",
+      "default": "None",
+      "description": "Untick None to choose a fill color; the picker then starts at black (#000000)."
+    },
+    {
+      "name": "Stroke width",
+      "default": "2 pt",
+      "description": "0.5 to 24 pt in steps of 0.5. Has no effect while Stroke is None."
+    },
+    {
+      "name": "Opacity",
+      "default": "100 percent",
+      "description": "A slider from 5 to 100 percent in steps of 5. One value for outline and fill together. Lower it to make a filled shape see-through."
+    },
+    {
+      "name": "Zoom level",
+      "default": "Fit width",
+      "description": "Fit width, or a fixed 50, 75, 100, 125, 150, 200 or 300 percent. It changes only the view. Positions are stored in PDF points, so zooming never moves anything in the saved file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or .pdf).",
+    "output": "One PDF named after the source with -polygons added, for example site-plan-polygons.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per PDF, checked before the file is read. One PDF at a time. There is no page-count limit in the code; the page preview is rendered one page at a time. There is no limit on the number of corners.",
+    "browsers": "Canvas 2D and a Web Worker (PDF.js draws the page), Pointer Events for placing and dragging, and ResizeObserver for fitting the page to the window. No WebAssembly is used.",
+    "mobile": "Tap to place each corner, then tap the first corner again to close. That closes the shape without needing a double-tap.",
+    "notes": [
+      "Corners cannot be moved, added or removed after the polygon is closed. The eight handles scale the whole shape.",
+      "Edges are straight. There are no curved segments.",
+      "The shape is always closed. For an open multi-segment path, use several lines.",
+      "From the keyboard, Enter on the page places a regular pentagon fitted in a 100 pt square, because corners cannot be placed one by one without a pointer.",
+      "Switching pages while corners are being placed discards the unfinished shape."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"site-plan.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit checked before the file is read.",
+      "fix": "Run it through Compress PDF first, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "pdf-lib reported that the file is encrypted. The check runs before the editor opens, because pdf-lib cannot write into an encrypted file.",
+      "fix": "Unlock a copy with Remove PDF Password, then open that copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"site-plan.docx\" isn't a PDF.",
+      "cause": "The dropped file does not match application/pdf or a .pdf extension.",
+      "fix": "Convert the file to PDF first, then open the PDF."
+    },
+    {
+      "message": "This PDF couldn't be displayed: Invalid PDF structure.",
+      "cause": "pdf-lib accepted the file but PDF.js, which draws the page preview, could not open it. The text after the colon comes from PDF.js.",
+      "fix": "Run the file through Repair PDF and open the repaired copy."
+    },
+    {
+      "message": "Click to add points · double-click, Enter or click the first point to finish · Esc cancels",
+      "cause": "Not a failure: the on-page hint shown while a polygon has corners but is not closed yet. Save PDF does not include an unclosed polygon.",
+      "fix": "Close the polygon before saving. If nothing appears after closing, fewer than three distinct corners were placed; start again."
+    },
+    {
+      "message": "Add something to the page to save.",
+      "cause": "Shown under the disabled Save PDF button while the document has no polygons.",
+      "fix": "Place at least one polygon. The line then changes to a count such as \"2 changes on 1 page\"."
+    },
+    {
+      "message": "Saving failed: (error text from pdf-lib)",
+      "cause": "pdf-lib threw while writing the edits into the file. The part in brackets is replaced by pdf-lib's own message, so it varies with the file.",
+      "fix": "Your edits stay in the editor. Run the original through Repair PDF, open the repaired copy and repeat the edits."
+    }
+  ],
+  "privacy": {
+    "summary": "The editor makes no network request with your PDF. The file is read, drawn and rewritten by scripts running in the page. PDF.js and its worker script are loaded from this site's own bundle the first time a PDF is opened, and that request carries no file data.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer(). pdf-lib opens it once to refuse encrypted or damaged files.",
+      "PDF.js renders the current page to a canvas inside the page. Polygon corners exist only as coordinates in the page's memory until you save.",
+      "Save PDF passes the original bytes and your list of edits to pdf-lib, which returns the new file as bytes in memory.",
+      "Download creates a temporary blob: URL that is revoked 100 ms after the click. The Preview link uses a second blob: URL, revoked when the result screen closes.",
+      "Edit again returns to the editor with every edit intact. Open a different PDF, or Remove in the file header, clears the file, the edits and the undo history from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Outlining an irregular plot or room on a site plan or floor plan.",
+    "Shading a non-rectangular region of a chart with a part-transparent fill.",
+    "Drawing a triangle or other marker shape that the rectangle and ellipse tools cannot make.",
+    "Marking a zone on a map page by clicking around its boundary."
+  ],
+  "related": [
+    "add-shape",
+    "add-rectangle",
+    "add-circle",
+    "draw-on-pdf",
+    "edit-pdf"
+  ]
+}

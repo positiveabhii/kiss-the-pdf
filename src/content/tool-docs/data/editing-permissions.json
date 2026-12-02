@@ -1,0 +1,162 @@
+{
+  "id": "editing-permissions",
+  "index": true,
+  "sources": [
+    "src/features/tools/security/EditingPermissions.tsx",
+    "src/features/tools/security/components/EncryptTool.tsx",
+    "src/features/tools/security/components/PermissionsEditor.tsx",
+    "src/features/tools/security/components/PasswordInput.tsx",
+    "src/features/tools/security/components/VerificationReport.tsx",
+    "src/features/tools/security/ops/qpdf-args.ts",
+    "src/features/tools/security/ops/qpdf-ops.ts",
+    "src/features/tools/security/ops/permissions.ts",
+    "src/features/tools/security/ops/passwords.ts",
+    "src/features/tools/security/ops/encryption-info.ts",
+    "src/features/tools/core/qpdf.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Editing Permissions reference: the modify and assemble flags the tool writes with qpdf, their defaults, what stays allowed, limits and error messages.",
+  "intro": "Reference for the Editing Permissions tool. It documents the two flags that make up an editing restriction, which actions each one covers, what remains allowed by default, and the tool's limits and messages.",
+  "howItWorks": {
+    "engine": [
+      "qpdf (WebAssembly)",
+      "pdf-lib",
+      "crypto.getRandomValues",
+      "Blob download"
+    ],
+    "body": [
+      "Editing is two separate flags, and the tool opens with both unticked: \"Allow editing page content\" and \"Allow inserting, rotating and deleting pages\". Printing, copying, commenting and form filling start as allowed.",
+      "Restrictions in a PDF only exist inside an encrypted file, so the tool encrypts the document with qpdf (WebAssembly) using --bits=256, which is AES-256, and an owner password. If you do not ask for an open password, none is set: the file opens for everyone and the flags tell the reader what to disallow.",
+      "The first checkbox is passed to qpdf as --modify-other=n (bit 4 of the permission value: changes other than commenting, form filling and assembly). The second is passed as --assemble=n (bit 11: inserting, rotating and deleting pages, bookmarks and thumbnails). Each can be set on its own.",
+      "After writing, the file is re-opened with qpdf and its encryption dictionary is read back with pdf-lib. The permissions found in the file must equal the ones requested or no file is offered. The result screen lists all seven permission lines as stored, and shows the generated owner password once with a Copy button."
+    ]
+  },
+  "options": [
+    {
+      "name": "Allow editing page content",
+      "description": "Passed to qpdf as --modify-other=y or n. It covers changes to the document other than commenting, form filling and page assembly, which have their own flags.",
+      "default": "Off (not allowed)"
+    },
+    {
+      "name": "Allow inserting, rotating and deleting pages",
+      "description": "Passed to qpdf as --assemble=y or n. This is the page assembly flag: inserting, rotating and deleting pages, plus bookmarks and thumbnails.",
+      "default": "Off (not allowed)"
+    },
+    {
+      "name": "Other permissions",
+      "default": "Collapsed, with every other permission allowed",
+      "description": "Opens the printing, copy and comment controls. They are the same controls as in PDF Permissions and all start as allowed. Comments and form filling therefore remain possible unless you untick them here."
+    },
+    {
+      "name": "Also require a password to open the PDF",
+      "default": "Off. Anyone can open the file and the restrictions apply in compliant readers",
+      "description": "Ticked, the Open password and Confirm password fields appear and the file cannot be opened without that password."
+    },
+    {
+      "name": "Open password / Confirm password",
+      "default": "Empty",
+      "description": "Shown when the box above is ticked. Both fields must match. A strength meter (Weak, Fair, Good, Strong) rates length and character variety, but it is only a hint: any non-empty password is accepted, and there is no minimum length."
+    },
+    {
+      "name": "Set my own owner password",
+      "default": "Off. A random 24-character owner password is generated and shown once on the result screen",
+      "description": "The owner password opens the file with full rights and is needed to change its security later. Ticked, you type your own; it must not be empty and must differ from the open password. Unticked, one is drawn with crypto.getRandomValues from a 57-character alphabet that leaves out look-alikes (0, O, 1, l, I)."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). PDFs that are already encrypted, including ones that only carry restrictions, are refused.",
+    "output": "One PDF named after the source with -restricted added, for example policy-restricted.pdf.",
+    "fileSize": "40 MB. One file at a time; there is no batch mode because each result shows its own generated owner password.",
+    "browsers": "Needs WebAssembly (qpdf runs as a .wasm module loaded by a script tag) and crypto.getRandomValues for the generated owner password. Downloads use a Blob URL. The Copy button for the owner password uses the Clipboard API when the browser provides it.",
+    "mobile": "Standard checkboxes, segmented buttons and text fields. The other permissions sit in a collapsible section that opens with a tap. Password fields are marked autocomplete=\"new-password\" with password-manager ignore attributes, and have auto-capitalisation, autocorrect and spell check switched off.",
+    "notes": [
+      "Permission flags are honoured by compliant PDF readers. They are not enforced by the encryption, and software that ignores them can still do the restricted action.",
+      "A file that opens without a password can have its restrictions removed by Remove PDF Password on this site with no password at all. Require an open password if that matters.",
+      "Text access for screen readers cannot be switched off. The tool never passes an accessibility flag to qpdf, and the result table always lists it as Allowed.",
+      "With the defaults, readers can still add comments and fill form fields. Untick those under Other permissions to block them too.",
+      "There is no separate flag for extracting pages into a new file. The assembly flag covers inserting, rotating and deleting pages."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Everything is still allowed — restrict at least one permission.",
+      "cause": "No open password is required and every permission is set to allowed, so the output would have no effect. The button is disabled with this reason.",
+      "fix": "Restrict at least one permission, or tick \"Also require a password to open the PDF\"."
+    },
+    {
+      "message": "Enter a password to open the PDF.",
+      "cause": "The Open password field is empty. The action button stays disabled and shows this reason under it.",
+      "fix": "Type the password in Open password and again in Confirm password."
+    },
+    {
+      "message": "The two passwords don't match.",
+      "cause": "Open password and Confirm password differ. A red \"Doesn't match yet.\" note also appears under the confirm field.",
+      "fix": "Retype both. Use the eye button to show what was typed; it reveals both fields together."
+    },
+    {
+      "message": "Enter an owner password, or let us generate one.",
+      "cause": "\"Set my own owner password\" is ticked but the owner password field is empty.",
+      "fix": "Type an owner password, or untick the box so a random one is generated."
+    },
+    {
+      "message": "Use a different owner password from the open password.",
+      "cause": "The owner password you typed is identical to the open password.",
+      "fix": "Choose a different owner password, or untick the box to have one generated."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file already has an encryption dictionary, including files that open freely but carry restrictions. This tool does not open encrypted input.",
+      "fix": "Remove the existing protection with Remove PDF Password, then apply the new settings to the unlocked copy."
+    },
+    {
+      "message": "\"policy.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The file is larger than the 40 MB limit that is checked before the file is read.",
+      "fix": "Compress the PDF or split it into parts under 40 MB, then process each part."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file when it was opened, and the failure was not about encryption.",
+      "fix": "Run the file through Repair PDF, or export it again from the program that made it."
+    },
+    {
+      "message": "Something went wrong: The encrypted file failed verification: the permissions differ.",
+      "cause": "After writing, the tool re-opens the result and compares it with what was requested: which passwords open it, the cipher, the permission flags and the metadata setting. One of them did not match, so no file is offered. The text after the colon names the mismatch.",
+      "fix": "Run it again. If it repeats for the same file, pass the file through Repair PDF first and encrypt the repaired copy."
+    },
+    {
+      "message": "Something went wrong: Encryption failed (qpdf exit code 2).",
+      "cause": "qpdf could not write an output file from this input. Exit codes 0 and 3 (success with warnings) are accepted; anything else is reported like this.",
+      "fix": "The input is probably structurally damaged. Repair it with Repair PDF and try again."
+    },
+    {
+      "message": "Something went wrong: Failed to load the PDF security engine.",
+      "cause": "The qpdf script at /vendor/qpdf/qpdf.js could not be loaded, for example because the connection dropped after the page opened.",
+      "fix": "Check the connection and press the button again. A failed load is not cached, so the next attempt requests the engine again."
+    }
+  ],
+  "privacy": {
+    "summary": "The file is restricted inside the page and is not sent to a server. The only requests are for the qpdf engine files from this site's /vendor/qpdf/ folder.",
+    "steps": [
+      "The browser reads the chosen file into memory with File.arrayBuffer(). pdf-lib parses it in the page to count pages and to check that it is not already encrypted.",
+      "On the first run the page adds a script tag for /vendor/qpdf/qpdf.js, which then loads qpdf.wasm from the same /vendor/qpdf/ folder on this site. These two requests fetch the engine only. They carry no file data and no password.",
+      "The PDF bytes are written to qpdf's in-memory file system as /runN/in.pdf, and the passwords are passed to qpdf as command-line arguments inside the page. After each run the input, the output and the run folder are deleted from that in-memory file system.",
+      "The result is re-opened in memory for verification, then offered as a download through a temporary blob: URL that is revoked shortly after the download starts.",
+      "The generated owner password exists only in the page. It is shown once on the result screen and is lost when you start over or close the tab.",
+      "Starting over clears the password fields and drops the file from memory. The tool writes nothing to browser storage."
+    ]
+  },
+  "useCases": [
+    "Issuing a final policy or contract text that compliant editors should not alter.",
+    "Keeping the page order of a report fixed while still letting reviewers comment.",
+    "Sending a form whose layout must stay as it is while the fields remain fillable."
+  ],
+  "related": [
+    "pdf-permissions",
+    "comment-permissions",
+    "flatten-pdf-form",
+    "remove-pdf-password"
+  ]
+}

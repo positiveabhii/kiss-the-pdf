@@ -1,0 +1,154 @@
+{
+  "id": "draw-signature",
+  "index": true,
+  "sources": [
+    "src/features/tools/forms/components/SignatureTool.tsx",
+    "src/features/tools/forms/components/SignaturePad.tsx",
+    "src/features/tools/forms/components/SignatureSources.tsx",
+    "src/features/tools/forms/components/signature-image.ts",
+    "src/features/tools/forms/components/PageTargets.tsx",
+    "src/features/tools/forms/components/BoxOverlay.tsx",
+    "src/features/tools/forms/ops/stamp.ts",
+    "src/features/tools/forms/ops/geometry.ts",
+    "src/features/tools/forms/ops/pdf-objects.ts",
+    "src/features/pdf/utils/page-range-parser.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Draw Signature reference: it stamps a drawn or typed signature image on the page, not a digital signature. Pad settings, page options, limits and errors.",
+  "intro": "Reference for the signature pad tool: what kind of signature it produces, how the drawing becomes an image in the PDF, the pad and placement settings, and the messages you can run into.",
+  "howItWorks": {
+    "engine": [
+      "Canvas 2D",
+      "Pointer Events",
+      "pdf-lib (embedPng, drawImage)",
+      "PDF.js (page preview)"
+    ],
+    "body": [
+      "In Draw mode the pad records each stroke as a list of points using Pointer Events and redraws them with quadratic smoothing. With a pen that reports pressure, pressure varies the line width; a mouse or finger uses a constant width. Each time the drawing, ink or thickness changes, the strokes are rendered to an off-screen canvas of 1800 x 600 pixels, cropped to the inked area plus a few pixels of padding, and encoded as a PNG with a transparent background.",
+      "In Type mode the name you enter is rendered to a canvas in a handwriting-style font and trimmed the same way. Only fonts already installed on the device are offered, from a fixed list of eight (Snell Roundhand, Brush Script, Segoe Script, Lucida Handwriting, Apple Chancery, Zapfino, Savoye, Bradley Hand). No font is downloaded, and the text ends up as an image, not as text in the PDF.",
+      "On Sign PDF, the PNG is embedded in the document once with pdf-lib and drawn at the chosen rectangle on every selected page. It is drawn into the page content, not added as an annotation or form field, so it prints and cannot be hidden or switched off in a reader. Each page's existing content is first wrapped in a saved graphics state so that the signature lands where you placed it, and on rotated pages the image is rotated to read upright. Nothing else on the page is re-rendered.",
+      "The result is a picture of a signature on the page. The tool states this itself under the options: it adds a visible image, not a cryptographic digital signature. No certificate is involved, the file is not sealed against later changes, and a reader's signature panel will show no signature."
+    ]
+  },
+  "options": [
+    {
+      "name": "Draw / Type",
+      "default": "Draw",
+      "description": "Draw uses the pad. Type renders a typed name in an installed handwriting-style font. Switching between them clears the current signature."
+    },
+    {
+      "name": "Ink",
+      "default": "Black (#111827)",
+      "description": "Black, Blue (#1d3fb8), Navy (#0b2a6f), or any colour from the custom picker. Changing it recolours the existing drawing."
+    },
+    {
+      "name": "Thickness",
+      "default": "3",
+      "description": "Draw mode only. 1 to 8 in steps of 0.5, measured on the pad's 600 x 200 drawing space."
+    },
+    {
+      "name": "Undo / Clear",
+      "default": "Disabled until something is drawn",
+      "description": "Undo removes the last stroke. Clear removes all strokes."
+    },
+    {
+      "name": "Your name and Style",
+      "default": "Empty; the first installed font in the list",
+      "description": "Type mode only. The name to render and the font to render it in."
+    },
+    {
+      "name": "Position and size",
+      "default": "Lower right of the page: 180 pt wide or 35% of the page width if that is smaller, with a margin of 48 pt or 8% of the page width",
+      "description": "Click the page to move the signature there, drag it to move it, or drag a corner to resize. Proportions are always kept. With the page focused, arrow keys move it, Alt plus arrow keys resize it and Enter centres it; Shift makes bigger steps."
+    },
+    {
+      "name": "Pages",
+      "default": "This page (the page shown in the preview)",
+      "description": "This page, All pages, or Custom with a list such as 1-3, 5. On several pages the same position, measured from the top-left corner, is used on each; on a page of another size the signature is moved, and shrunk if needed, to stay on the page."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). The signature itself comes from the pad or the keyboard; this tool takes no image file.",
+    "output": "One PDF named after the source with -signed added, for example lease-signed.pdf. Characters in the name other than letters, digits, dots, underscores and hyphens become hyphens.",
+    "fileSize": "40 MB per PDF, checked before the file is read. No other limit is coded.",
+    "browsers": "Needs Canvas 2D (pad, export and PDF.js preview), Pointer Events, ResizeObserver for the pad, and a Web Worker for PDF.js. Writing the PDF is plain JavaScript with pdf-lib; no WebAssembly is involved.",
+    "mobile": "The pad is built for touch and pen: it uses Pointer Events with touch scrolling disabled over the pad and over the page preview, so scroll from outside those areas. Keyboard placement needs a physical keyboard.",
+    "notes": [
+      "It is not a digital signature: no certificate, no tamper detection, nothing for a reader to validate.",
+      "One signature and one position per run. To sign in two different places, run the tool again on the result.",
+      "It does not fill an existing signature form field; the image is placed on the page independently of any field.",
+      "Type mode depends on fonts installed on the device. If none of the eight is found, the tool shows a notice and you draw instead.",
+      "A typed signature is stored as an image, so it is not selectable or searchable text."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Draw or type your signature first.",
+      "cause": "The pad is empty, or Type mode has no name yet, so Sign PDF is disabled.",
+      "fix": "Draw on the pad or type a name."
+    },
+    {
+      "message": "No handwriting-style fonts are installed on this device, and we don't download any. Draw your signature instead.",
+      "cause": "Type mode found none of its eight script fonts on the device.",
+      "fix": "Switch to Draw, or sign on a device that has one of those fonts."
+    },
+    {
+      "message": "Enter the pages, e.g. 1-3, 5.",
+      "cause": "Pages is set to Custom and the range box is empty.",
+      "fix": "Type the page numbers, or switch Pages to All pages."
+    },
+    {
+      "message": "Invalid page number: 12",
+      "cause": "The custom range names a page the document does not have, or something that is not a number. A range written backwards or left open, such as 5-2 or 8-, shows \"Invalid page range: 8-\" instead.",
+      "fix": "Use numbers between 1 and the page count, separated by commas, with closed ranges such as 2-4."
+    },
+    {
+      "message": "\"lease.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit that every single-PDF tool applies before reading the file.",
+      "fix": "Compress the PDF, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted. pdf-lib cannot decrypt, so the tool refuses the file when it is opened.",
+      "fix": "Remove the password with Remove PDF Password, then open the unlocked copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file. It is damaged, cut short, or another format with a .pdf name.",
+      "fix": "Try Repair PDF, or export the file again from the program that made it."
+    },
+    {
+      "message": "\"notes.docx\" isn't a PDF.",
+      "cause": "The dropped file has neither the application/pdf type nor a .pdf extension.",
+      "fix": "Choose a PDF. Convert other documents to PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "Neither the PDF nor the signature image is sent anywhere. Both are handled in the page; the only thing fetched is the PDF.js code used for the page preview.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer() and pdf-lib parses it to count pages.",
+      "The strokes you draw are kept as points in the page and rendered to a PNG on a canvas in the browser. The PNG is shown through a temporary blob: URL, which is released when the drawing changes.",
+      "For the page preview, the page loads the PDF.js library and its worker script from this site's own files. That request fetches code only. The PDF bytes are passed to the worker inside the browser.",
+      "On Sign PDF, pdf-lib embeds the PNG and draws it on the selected pages of a copy held in memory.",
+      "The saved PDF exists as bytes in memory and is offered through a temporary blob: URL, both for the download and for the optional preview in a new tab.",
+      "Process another file drops the PDF and the result, and the pad starts empty again. The signature is not saved for next time; nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Signing a rental agreement with a finger on a phone and sending it back.",
+    "Putting the same drawn signature on every page of a short contract with All pages.",
+    "Signing a delivery note or timesheet where a visible signature is all that is asked for.",
+    "Adding a typed name in a script font when you have no pen or touch screen."
+  ],
+  "related": [
+    "upload-signature",
+    "add-initials",
+    "add-signature-field",
+    "flatten-pdf-form",
+    "remove-pdf-password"
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "id": "fill-pdf-forms",
+  "index": true,
+  "sources": [
+    "src/features/tools/forms/FillPdfForms.tsx",
+    "src/features/tools/forms/ops/form-fields.ts",
+    "src/features/tools/forms/ops/pdf-objects.ts",
+    "src/features/tools/forms/ops/geometry.ts",
+    "src/features/tools/forms/components/inspect.tsx",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Fill PDF Forms reference: supported field types, what is written on save, the flatten option, XFA handling, the 40 MB limit and every error message.",
+  "intro": "Reference for the form filler: which field types it can set, how values are written and drawn, what the flatten option changes, how XFA forms are treated, and what its messages mean.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (AcroForm API)",
+      "PDF.js (page preview)"
+    ],
+    "body": [
+      "When a PDF is opened, the tool first checks the raw AcroForm dictionary for XFA data, then lists the fields with pdf-lib: name, type, current value, options, read-only and required flags, character limit, and where each widget sits. Push buttons are left out because they hold no value. The fields are shown as a list grouped by page, next to a PDF.js preview in which every field is outlined; clicking an outline jumps to its input.",
+      "On save, only fields whose value you changed are written. Read-only fields are skipped and signature fields are never touched. pdf-lib then regenerates the field appearances, the font is registered in the form's default resources, and the NeedAppearances flag is set so readers also rebuild appearances themselves. Fields that use automatic font size keep that setting.",
+      "If a value contains characters the built-in font cannot draw, the tool starts again from a clean copy, stores the values without drawing them, and relies on NeedAppearances; the result screen then says that readers will render those values. With Flatten after filling, the values are instead drawn into the page and the fields removed, and such characters stop the save with an error.",
+      "A form that has both standard fields and an XFA version loses the XFA version on save, so that every reader shows the values entered here. A form that is XFA only cannot be filled."
+    ]
+  },
+  "options": [
+    {
+      "name": "Text fields",
+      "default": "The field's current value",
+      "description": "A single-line input, or a text area for multi-line fields. A field's character limit is applied to the input."
+    },
+    {
+      "name": "Checkbox fields",
+      "default": "The field's current state",
+      "description": "One Checked box per field."
+    },
+    {
+      "name": "Choice (radio group) fields",
+      "default": "The currently selected option, if any",
+      "description": "One radio input per option of the group."
+    },
+    {
+      "name": "Dropdown fields",
+      "default": "The current selection, or a dash for none",
+      "description": "A select list of the field's options. Dropdowns that allow free text get an input with the options as suggestions."
+    },
+    {
+      "name": "List fields",
+      "default": "The current selection",
+      "description": "Checkboxes when the list allows several selections, radio inputs when it allows one."
+    },
+    {
+      "name": "Flatten after filling (values become part of the page and can't be edited)",
+      "default": "Off",
+      "description": "After the values are set, every field is drawn into its page and removed, as in Flatten PDF Form. With it on, saving is allowed even if you changed nothing."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF with AcroForm fields (application/pdf or a .pdf extension). Password-protected PDFs and XFA-only forms are refused.",
+    "output": "One PDF named after the source with -filled added, or -filled-flat when flattening is on, for example w9-filled.pdf.",
+    "fileSize": "40 MB per PDF, checked before the file is read. No limit on the number of fields is coded.",
+    "browsers": "Needs Canvas and a Web Worker for the PDF.js preview. Reading and writing fields is plain JavaScript with pdf-lib; no WebAssembly is involved.",
+    "mobile": "Fields are filled through standard inputs, checkboxes, radio buttons and select lists below the preview, not by typing on the page image, so it works on touch screens. Tapping an outlined field in the preview scrolls to its input.",
+    "notes": [
+      "Signature fields are listed but cannot be signed here. The tool points to a reader with digital signatures, or to Draw Signature for a visible one.",
+      "Required fields are not enforced. A line under the list names required fields that are still empty, and saving stays possible.",
+      "Read-only fields are shown disabled and are never changed.",
+      "The PDF must already have fields. For a form without any, the tool links to the six Add field tools."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Fill in at least one field.",
+      "cause": "No value differs from what the PDF already holds and flattening is off, so Save filled PDF is disabled.",
+      "fix": "Change a field, or turn on Flatten after filling."
+    },
+    {
+      "message": "This PDF has no form fields.",
+      "cause": "The PDF has no AcroForm fields that hold a value.",
+      "fix": "Add fields with Add Text Field, Add Checkbox or the other field tools, then fill the result."
+    },
+    {
+      "message": "XFA forms can't be filled here.",
+      "cause": "The form is XFA only, an Adobe format whose fields are not standard PDF form fields.",
+      "fix": "Open it in Adobe Acrobat or Reader."
+    },
+    {
+      "message": "\"zip\" allows at most 5 characters.",
+      "cause": "A text value is longer than the field's own character limit.",
+      "fix": "Shorten the value."
+    },
+    {
+      "message": "Couldn't set \"state\": (reason from pdf-lib)",
+      "cause": "pdf-lib rejected the value, for example an option the field does not offer.",
+      "fix": "Pick one of the listed options for that field."
+    },
+    {
+      "message": "Some values use characters the built-in PDF font can't draw (for example non-Latin scripts or emoji), so they can't be flattened into the page. Fill without flattening, or use Latin characters.",
+      "cause": "Flatten after filling is on and a value cannot be drawn with the built-in font.",
+      "fix": "Turn flattening off, or change the value."
+    },
+    {
+      "message": "Required but empty: name, date.",
+      "cause": "A warning, not a block: these fields carry the Required flag and have no value.",
+      "fix": "Fill them if the recipient needs them."
+    },
+    {
+      "message": "This PDF couldn't be read.",
+      "cause": "Listing the fields failed. A notice above shows the detailed reason.",
+      "fix": "Try Repair PDF, or export the form again."
+    },
+    {
+      "message": "\"w9.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit that every single-PDF tool applies before reading the file.",
+      "fix": "Compress the PDF, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted. pdf-lib cannot decrypt, so the tool refuses the file when it is opened.",
+      "fix": "Remove the password with Remove PDF Password, then open the unlocked copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file. It is damaged, cut short, or another format with a .pdf name.",
+      "fix": "Try Repair PDF, or export the file again from the program that made it."
+    },
+    {
+      "message": "\"notes.docx\" isn't a PDF.",
+      "cause": "The dropped file has neither the application/pdf type nor a .pdf extension.",
+      "fix": "Choose a PDF. Convert other documents to PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "The form and the values you type are not sent anywhere. The tool makes no network request with them; the only thing fetched is the PDF.js code used for the preview.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer().",
+      "pdf-lib parses it in the page to list the fields and their current values.",
+      "For the page preview, the page loads the PDF.js library and its worker script from this site's own files. That request fetches code only. The PDF bytes are passed to the worker inside the browser.",
+      "Typed values are held in the page's state until you save, then written into a copy of the document in memory.",
+      "The saved PDF exists as bytes in memory and is offered through a temporary blob: URL, both for the download and for the optional preview in a new tab.",
+      "Process another file drops the PDF, the values and the result. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Completing a tax or benefits form that was published as a fillable PDF.",
+    "Filling a job application and flattening it so the answers cannot be changed afterwards.",
+    "Correcting one field in a form that someone else already filled.",
+    "Checking which fields a form has, and which are required or read-only, before sending it out."
+  ],
+  "related": [
+    "flatten-pdf-form",
+    "add-text-field",
+    "add-checkbox",
+    "draw-signature",
+    "remove-pdf-password"
+  ]
+}

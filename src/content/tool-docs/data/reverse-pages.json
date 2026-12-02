@@ -1,0 +1,97 @@
+{
+  "id": "reverse-pages",
+  "index": true,
+  "sources": [
+    "src/features/tools/pages/ReversePages.tsx",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/tools/core/FileDropZone.tsx",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/download-utils.ts",
+    "src/features/pdf/utils/sanitize-filename.ts"
+  ],
+  "metaDescription": "Reverse Pages reference: what is copied into the reversed PDF, the 40 MB limit, the output file name, and the errors the tool can show.",
+  "intro": "Reference for the page reversal tool. It has no settings, so this page is mostly about what the output contains, what it leaves behind, and the messages you can run into.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib",
+      "File.arrayBuffer()",
+      "Blob download"
+    ],
+    "body": [
+      "When the file is added it is read into memory and opened with pdf-lib to get the page count. A note under the file states which page will become page 1.",
+      "On run, the tool creates a new empty document, asks pdf-lib to copy every page of the source in reverse index order with a single copyPages call, and adds the copies one by one. The result is saved with object streams enabled.",
+      "Pages are copied as objects, not re-rendered. Each page keeps its content, size, rotation and its own annotations. Because the output is a new document, document-level data that is not part of a page, such as the bookmark outline, is not carried over."
+    ]
+  },
+  "options": [],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). If several files are dropped at once, only the first is used.",
+    "output": "One PDF named after the source with -reversed added, for example report-reversed.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per file, checked before the file is read. No page-count limit is enforced; the whole file is held in memory while you work.",
+    "browsers": "Standard JavaScript file and Blob APIs only. This tool does not render pages, so it uses no canvas, Web Worker or WebAssembly.",
+    "mobile": "The tool is a file picker and one button, so it works the same on touch screens. There is no page preview.",
+    "notes": [
+      "A one-page PDF cannot be reversed. The button is disabled.",
+      "There are no options: the whole document is reversed. To reverse only part of a file, or to put pages in an arbitrary order, use Organize PDF.",
+      "Bookmarks are not kept, because pages are copied into a new document.",
+      "Batch mode is not enabled for this tool. One file is processed at a time."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"scan.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The file is larger than the 40 MB limit that every single-PDF tool applies before reading the file.",
+      "fix": "Compress the PDF, or split it and process the parts separately."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file declares encryption. pdf-lib cannot decrypt, so the tool refuses the file when it is opened.",
+      "fix": "Remove the password with the Remove PDF Password tool and load the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib failed to parse the file for a reason other than encryption.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"photo.jpg\" isn't a PDF.",
+      "cause": "The dropped or chosen file has neither the application/pdf type nor a .pdf extension.",
+      "fix": "Choose a PDF. Convert other formats to PDF first."
+    },
+    {
+      "message": "This PDF has only one page.",
+      "cause": "The loaded file has a single page, so there is no order to reverse. The text appears under the disabled button.",
+      "fix": "Load a file with two or more pages."
+    },
+    {
+      "message": "Something went wrong: <technical message>",
+      "cause": "An unexpected error was thrown while copying the pages or saving. The technical message from the library is appended and the error is logged to the browser console.",
+      "fix": "Try the file again. If it keeps failing, run it through Repair PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "The tool makes no network request with the file. Reading, reordering and saving all happen in the page with pdf-lib.",
+    "steps": [
+      "The browser reads the chosen file into memory with File.arrayBuffer().",
+      "pdf-lib parses the bytes in the page to count the pages and check for encryption.",
+      "When you run the tool, pdf-lib builds the result as bytes in memory.",
+      "The download is offered through a temporary blob: URL that is revoked about 100 ms after the click. The optional preview link opens the same bytes from a blob: URL in a new tab.",
+      "Process another file, removing the file, or closing the tab drops the bytes from the page's state. The tool code writes nothing to browser storage."
+    ]
+  },
+  "useCases": [
+    "A stack scanned face down, so the last sheet came out as page 1.",
+    "The back sides of a double-sided document scanned in one pass, which arrive in reverse order and need flipping before interleaving.",
+    "Preparing a file for a printer that delivers sheets face up, so the printed pile ends up in reading order."
+  ],
+  "related": [
+    "organize-pdf",
+    "extract-odd-pages",
+    "extract-even-pages",
+    "rotate-entire-pdf",
+    "remove-pdf-password"
+  ]
+}

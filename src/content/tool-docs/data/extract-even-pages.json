@@ -1,0 +1,101 @@
+{
+  "id": "extract-even-pages",
+  "index": true,
+  "sources": [
+    "src/features/tools/pages/ExtractEvenPages.tsx",
+    "src/features/tools/pages/ExtractOddEven.tsx",
+    "src/features/tools/pages/ops/select.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/tools/core/FileDropZone.tsx",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/download-utils.ts",
+    "src/features/pdf/utils/sanitize-filename.ts"
+  ],
+  "metaDescription": "Extract Even Pages reference: which pages count as even, the one-page case, what the new PDF keeps and drops, the output name and error messages.",
+  "intro": "Reference for pulling pages 2, 4, 6 and so on into a new file. The tool has no settings, so this page covers how pages are counted, why a one-page file is refused, and what the copy contains.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib",
+      "File.arrayBuffer()",
+      "Blob download"
+    ],
+    "body": [
+      "Odd and even refer to a page's position in the file, counting from 1. Printed page numbers and PDF page labels are ignored. The even pages are the 2nd, 4th, 6th and so on, so the first page is never included.",
+      "After the file loads, a note states how many pages the new PDF will hold and lists the first six page numbers. This tool and its counterpart are one component with a different parameter.",
+      "On run, pdf-lib creates a new document and copies the chosen pages into it in their original order with one copyPages call, then saves with object streams. Pages are copied as objects, so content, size, rotation and each page's own annotations are kept and nothing is re-rendered. The bookmark outline is not carried into the new document."
+    ]
+  },
+  "options": [],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). If several files are dropped at once, only the first is used.",
+    "output": "One PDF named after the source with -even-pages added, for example scan-even-pages.pdf. The summary reads, for example, 3 of 7 pages kept.",
+    "fileSize": "40 MB per file, checked before the file is read. No page-count limit is enforced; the whole file is held in memory while you work.",
+    "browsers": "Standard JavaScript file and Blob APIs only. This tool does not render pages, so it uses no canvas, Web Worker or WebAssembly.",
+    "mobile": "The tool is a file picker and one button, so it works the same on touch screens. There is no page preview.",
+    "notes": [
+      "With an odd page count the result has one page fewer than the odd half: 7 pages give 3 even pages.",
+      "A one-page PDF is refused.",
+      "The other half is not produced. Run Extract Odd Pages on the same file to get it.",
+      "The original file is not modified, and bookmarks are not kept in the copy.",
+      "Batch mode is not enabled for this tool."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"scan.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The file is larger than the 40 MB limit that every single-PDF tool applies before reading the file.",
+      "fix": "Compress the PDF, or split it and process the parts separately."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file declares encryption. pdf-lib cannot decrypt, so the tool refuses the file when it is opened.",
+      "fix": "Remove the password with the Remove PDF Password tool and load the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib failed to parse the file for a reason other than encryption.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"photo.jpg\" isn't a PDF.",
+      "cause": "The dropped or chosen file has neither the application/pdf type nor a .pdf extension.",
+      "fix": "Choose a PDF. Convert other formats to PDF first."
+    },
+    {
+      "message": "This PDF has only one page, so it has no even pages.",
+      "cause": "The file has a single page, which is page 1, an odd page. The button is disabled and a warning explains it.",
+      "fix": "Load a file with two or more pages."
+    },
+    {
+      "message": "Something went wrong: <technical message>",
+      "cause": "An unexpected error was thrown while copying the pages or saving. The technical message from the library is appended and the error is logged to the browser console.",
+      "fix": "Try the file again. If it keeps failing, run it through Repair PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "The tool makes no network request with the file. Reading, page selection and saving all happen in the page with pdf-lib.",
+    "steps": [
+      "The browser reads the chosen file into memory with File.arrayBuffer().",
+      "pdf-lib parses the bytes in the page to count the pages and check for encryption.",
+      "When you run the tool, pdf-lib builds the result as bytes in memory.",
+      "The download is offered through a temporary blob: URL that is revoked about 100 ms after the click. The optional preview link opens the same bytes from a blob: URL in a new tab.",
+      "Process another file, removing the file, or closing the tab drops the bytes from the page's state. The tool code writes nothing to browser storage."
+    ]
+  },
+  "useCases": [
+    "Getting the back sides out of a double-sided scan.",
+    "The second pass of manual duplex printing, after the odd pages have been printed.",
+    "Keeping only the answer pages of a workbook that alternates questions and answers.",
+    "Splitting a bilingual document where the translation sits on the even pages."
+  ],
+  "related": [
+    "extract-odd-pages",
+    "reverse-pages",
+    "extract-pdf-pages",
+    "delete-pdf-pages",
+    "split-pdf"
+  ]
+}

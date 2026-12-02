@@ -43,8 +43,217 @@ export const securityKitTools: ToolDefinition[] = [
   // <generators>
   // </generators>
   // <crypto>
+  {
+    id: "encrypt-file",
+    name: "Encrypt File",
+    description: "Lock any file with a password using AES-256-GCM, right in your browser.",
+    category: "Security",
+    href: "/encrypt-file",
+    icon: "FileLock2",
+    status: "implemented",
+    seoTitle: "Encrypt File with Password (AES-256, Free)",
+    seoDescription:
+      "Encrypt any file with a password using AES-256-GCM, in your browser. Works with photos, documents, ZIPs and large files. Free, and nothing is ever uploaded.",
+    keywords: ["encrypt file", "encrypt file with password", "password protect file", "file encryption online", "aes 256 file encryption", "encrypt file online free", "how to encrypt a file", "lock file with password"],
+    seoH1: "Encrypt a File with a Password",
+    seoH2s: ["How to Encrypt a File", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Lock any file behind a password before you email it, put it on a USB stick or leave it in cloud storage. Encrypt File works with every format: photos, spreadsheets, ZIP archives, videos, backups. It uses AES-256-GCM, the authenticated cipher behind HTTPS and disk encryption, with a key stretched from your password by PBKDF2-SHA-256 over 600,000 rounds, so each password guess is expensive for an attacker. Every file gets a fresh random salt and nonce. The original file name and type are sealed inside, so you can also hide the name from the outside. Large files are processed in 4 MB pieces with a progress bar and a cancel button, and every piece is authenticated: if a single byte is changed, or the file is cut short, decryption refuses instead of returning damaged data. The format is documented, versioned and opened with our Decrypt File tool. Encryption happens entirely in your browser with the Web Crypto API. Neither the file nor the password ever leaves your device.",
+    howTo: {
+      name: "How to Encrypt a File",
+      description: "Protect any file with a password in four steps.",
+      steps: [
+        { name: "Choose a file", text: "Drop any file on the page or click Choose file." },
+        { name: "Set a password", text: "Type a strong password in Password and again in Confirm password. Tick Hide the file name if the name itself is sensitive." },
+        { name: "Encrypt", text: "Click Encrypt file and wait for the progress bar to finish." },
+        { name: "Download and keep the password", text: "Click Download encrypted file to save the .ktpv file, and store the password somewhere safe, such as a password manager." },
+      ],
+    },
+    faqs: [
+      { question: "How secure is this file encryption?", answer: "Files are encrypted with AES-256-GCM. The key comes from your password through PBKDF2-SHA-256 with 600,000 iterations (the OWASP recommendation) and a random 16-byte salt. With a long, unique password, the file can't be opened without it. The weak point is a short or reused password, which can be guessed offline." },
+      { question: "What if I forget the password?", answer: "The file can't be recovered. There is no back door, reset link or master key, and we never see your password. Save it in a password manager before you delete the original." },
+      { question: "What does the encrypted file reveal?", answer: "Only its approximate size and that it was made with this tool (it starts with the bytes KTPV). The contents, the original file name and the file type are encrypted. Tick Hide the file name so the outer name gives nothing away either." },
+      { question: "What is the .ktpv file format?", answer: "A 42-byte header (the letters KTPV, version, PBKDF2 iteration count, chunk size, salt and nonce), then an encrypted block holding the file name, type and size, then the file in 4 MB AES-256-GCM chunks. Each chunk is bound to the header and its position, and the last chunk is marked as final, so tampering, reordering and truncation are all detected." },
+      { question: "Can I encrypt large files?", answer: "Yes. Files are read and encrypted 4 MB at a time, so a multi-gigabyte file works on most computers. The finished file is held in memory until you save it, so very large files need enough free RAM." },
+      { question: "Is the file uploaded to a server?", answer: "No. Encryption runs in your browser with the built-in Web Crypto API. The file and the password never leave your device, and you can disconnect from the internet after the page loads. To protect a PDF so it still opens in any PDF reader, use [Protect PDF](/protect-pdf) instead." },
+    ],
+    relatedTools: ["decrypt-file", "encrypt-text", "protect-pdf", "password-generator"],
+  },
+  {
+    id: "decrypt-file",
+    name: "Decrypt File",
+    description: "Open a file you encrypted with Encrypt File, with its original name.",
+    category: "Security",
+    href: "/decrypt-file",
+    icon: "FileKey2",
+    status: "implemented",
+    seoTitle: "Decrypt File with Password (AES-256, Free)",
+    seoDescription:
+      "Decrypt a .ktpv file made with our Encrypt File tool. Enter the password to restore the original file and name, checked for tampering. Private, no upload.",
+    keywords: ["decrypt file", "decrypt file online", "decrypt file with password", "open encrypted file", "aes file decryption", "unlock encrypted file", "ktpv file", "decrypt aes 256 file"],
+    seoH1: "Decrypt a Password-Protected File",
+    seoH2s: ["How to Decrypt a File", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Got a .ktpv file from a colleague, or one you encrypted yourself months ago? Drop it here, type the password and you get back the exact original file, with its original name and type, ready to save. Before asking for the password, the tool reads the file's header and tells you whether it really is a KissThePDF encrypted file, which format version it uses and how many key-derivation rounds protect it. Decryption runs in 4 MB pieces with a progress bar, so large archives and videos work too, and every piece is checked with AES-GCM's built-in authentication. If anything was changed, swapped or cut off since encryption, you get a clear error instead of a silently corrupted file. The same check means a wrong password is caught immediately. Everything happens locally in your browser using the Web Crypto API: the encrypted file, the password and the decrypted result never touch a server, and nothing is stored after you close the tab.",
+    howTo: {
+      name: "How to Decrypt a File",
+      description: "Restore an encrypted file in three steps.",
+      steps: [
+        { name: "Choose the encrypted file", text: "Drop the .ktpv file on the page or click Choose file. The header is checked straight away." },
+        { name: "Enter the password", text: "Type the password used when the file was encrypted and click Decrypt file." },
+        { name: "Download the original", text: "Click Download file to save it under its original name." },
+      ],
+    },
+    faqs: [
+      { question: "Why does it say wrong password or the file was changed?", answer: "AES-GCM verifies every chunk with an authentication tag. A wrong password and a modified file both make that check fail, and the cipher can't tell which happened. Check Caps Lock and the keyboard layout first, then make sure the file downloaded completely." },
+      { question: "Can it open files encrypted by other programs?", answer: "No. It reads the KTPV format made by [Encrypt File](/encrypt-file) and [Encrypt Text](/encrypt-text) on this site. Files from 7-Zip, WinRAR, GPG, VeraCrypt or Office use their own formats and need those programs. For password-protected PDFs, use [Remove PDF Password](/remove-pdf-password)." },
+      { question: "Can a forgotten password be recovered?", answer: "No. There is no master key or reset. The only way in is the original password; for a long random password that is practically impossible to guess." },
+      { question: "Is the decrypted file exactly the same as the original?", answer: "Yes, byte for byte. The tool also checks that the decrypted size matches the size recorded inside the encrypted file before it offers the download." },
+      { question: "Is my file or password sent anywhere?", answer: "No. Decryption runs entirely in your browser. Nothing is uploaded, logged or saved." },
+    ],
+    relatedTools: ["encrypt-file", "decrypt-text", "remove-pdf-password", "decrypt-pdf"],
+  },
+  {
+    id: "encrypt-text",
+    name: "Encrypt Text",
+    description: "Turn a message into password-protected AES-256 ciphertext you can paste anywhere.",
+    category: "Security",
+    href: "/encrypt-text",
+    icon: "LockKeyhole",
+    status: "implemented",
+    seoTitle: "Encrypt Text with Password Online (AES-256)",
+    seoDescription:
+      "Encrypt text or a message with a password using AES-256-GCM. Get Base64 to paste into email or chat; only the password opens it. Free, in your browser.",
+    keywords: ["encrypt text", "encrypt text with password", "text encryption online", "encrypt message", "aes text encryption", "encrypt text online free", "password protect text", "secret message encoder"],
+    seoH1: "Encrypt Text with a Password",
+    seoH2s: ["How to Encrypt Text", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Need to send a Wi-Fi password, a bank detail or a private note through a channel you don't fully trust? Encrypt Text turns any message into a block of Base64 characters that is meaningless without the password. Paste the block into an email, a chat, a ticket or a sticky note, then share the password another way, such as in person or by phone. The message is encrypted with AES-256-GCM using a key derived from your password with PBKDF2-SHA-256 and 600,000 iterations, and a new random salt and nonce every time, so encrypting the same message twice gives completely different output. Because GCM authenticates the data, the recipient's Decrypt Text page will notice if even one character was altered. Any language and emoji work, since text is stored as UTF-8. Unlike Base64 or ROT13 \"encoders\", this is real encryption. It runs in your browser with the Web Crypto API; the message and password are never uploaded.",
+    howTo: {
+      name: "How to Encrypt Text",
+      description: "Encrypt a message in four steps.",
+      steps: [
+        { name: "Write the message", text: "Type or paste your text into the Message box." },
+        { name: "Choose a password", text: "Enter it in Password and again in Confirm password." },
+        { name: "Encrypt", text: "Click Encrypt text. The Base64 result appears under Encrypted text." },
+        { name: "Share it safely", text: "Copy or download the encrypted text and send it. Give the password to the recipient through a different channel." },
+      ],
+    },
+    faqs: [
+      { question: "Is this real encryption or just encoding?", answer: "Real encryption. The text is encrypted with AES-256-GCM using a key derived from your password (PBKDF2-SHA-256, 600,000 iterations). Base64 is only used afterwards so the binary result can be pasted as plain text." },
+      { question: "How does the recipient read it?", answer: "They open [Decrypt Text](/decrypt-text), paste the block and type the password. It works in any modern browser, with nothing to install." },
+      { question: "Why is the output different every time?", answer: "Each encryption uses a new random salt and nonce. That is deliberate: someone watching can't tell whether two messages are the same." },
+      { question: "How should I share the password?", answer: "Never in the same message as the encrypted text. Say it in person or on a call, or send it through a different app. Use a long passphrase; short passwords can be guessed offline." },
+      { question: "What does encrypted text not hide?", answer: "Roughly how long the message is, and that you sent something. It also can't protect a message that is read on an infected device or seen over your shoulder." },
+    ],
+    relatedTools: ["decrypt-text", "encrypt-file", "password-generator", "protect-pdf"],
+  },
+  {
+    id: "decrypt-text",
+    name: "Decrypt Text",
+    description: "Read a message encrypted with Encrypt Text by entering its password.",
+    category: "Security",
+    href: "/decrypt-text",
+    icon: "LockKeyholeOpen",
+    status: "implemented",
+    seoTitle: "Decrypt Text with Password Online (AES-256)",
+    seoDescription:
+      "Decrypt text encrypted with our Encrypt Text tool. Paste the Base64 block, enter the password and read the message, verified as unaltered. Free and private.",
+    keywords: ["decrypt text", "decrypt text online", "decrypt message with password", "aes text decryption", "decode encrypted message", "decrypt text with key", "decrypt base64 text"],
+    seoH1: "Decrypt Text with a Password",
+    seoH2s: ["How to Decrypt Text", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Someone sent you a block of characters starting with S1RQV and a password? Paste it here to read the message. Decrypt Text reverses Encrypt Text: it decodes the Base64, reads the header to find the salt, nonce and number of PBKDF2 rounds, derives the key from your password and decrypts with AES-256-GCM. Because GCM is authenticated, a successful result proves the message is exactly what the sender wrote: no character was changed, added or removed on the way. Line breaks and spaces that email clients sometimes insert are ignored, and both standard and URL-safe Base64 are accepted. If the password is wrong or the text was altered, you get a clear message rather than gibberish. Try the Sample button to see how it works with a known password. The whole process runs in your browser through the Web Crypto API, so the encrypted text, the password and the decrypted message never leave your device and nothing is kept after you close the page.",
+    howTo: {
+      name: "How to Decrypt Text",
+      description: "Read an encrypted message in three steps.",
+      steps: [
+        { name: "Paste the encrypted text", text: "Paste the whole Base64 block into the Encrypted text box, or click Sample to try it." },
+        { name: "Enter the password", text: "Type the password the sender gave you and click Decrypt text." },
+        { name: "Read or save", text: "The message appears under Decrypted message. Copy it or download it as a .txt file." },
+      ],
+    },
+    faqs: [
+      { question: "Why do I get \"wrong password, or the file was changed\"?", answer: "Either the password is not the one used to encrypt, or the text was altered or cut short when it was copied. AES-GCM rejects both the same way. Check Caps Lock, then copy the whole block again, including the last characters." },
+      { question: "Can I decrypt text from other encryption websites?", answer: "No. Every tool uses its own format. This page reads text made with [Encrypt Text](/encrypt-text) and files made with [Encrypt File](/encrypt-file) (opened with [Decrypt File](/decrypt-file))." },
+      { question: "Can you recover the message without the password?", answer: "No. There is no master key, and with a strong password the message can't be read without it. That is the point of encryption." },
+      { question: "Is the message sent to your server?", answer: "No. Decryption happens in your browser. The text and password are never uploaded or stored." },
+    ],
+    relatedTools: ["encrypt-text", "decrypt-file", "password-generator", "decrypt-pdf"],
+  },
   // </crypto>
   // <keys>
+  {
+    id: "totp-generator",
+    name: "TOTP Generator",
+    description: "Live 2FA codes from a secret key or otpauth:// link, and new secrets with a setup QR code.",
+    category: "Security",
+    href: "/totp-generator",
+    icon: "Timer",
+    status: "implemented",
+    seoTitle: "TOTP Generator: 2FA Codes Online, Private",
+    seoDescription:
+      "Generate TOTP 2FA codes from a secret key or otpauth:// link, or create a new secret with a setup QR code. Free and private: it runs entirely in your browser.",
+    keywords: ["totp generator", "2fa code generator", "totp code generator online", "authenticator code generator", "google authenticator online", "otpauth qr code generator", "generate 2fa secret key", "one time password generator"],
+    seoH1: "TOTP Generator (2FA Codes)",
+    seoH2s: ["How to Generate TOTP Codes", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "See the six-digit code an authenticator app would show, without the app. Paste a Base32 secret key or a complete otpauth://totp/ link and the generator shows the current time-based one-time password with a countdown ring, plus the previous and next codes so you can tell whether a rejected code is a clock problem. It follows RFC 6238 exactly: HMAC-SHA-1, SHA-256 or SHA-512, 6 or 8 digits and any period, and settings inside an otpauth link are picked up automatically. Developers adding two-factor login can switch to Create a new secret to get a 160-bit random key, an otpauth link with issuer and account, and a QR code to scan with Google Authenticator, Microsoft Authenticator, Authy or a password manager. Codes are computed with your browser's Web Crypto API and the QR code is drawn locally. The secret never leaves this tab and is not stored, but treat it like a password: anyone who has it can produce your codes.",
+    howTo: {
+      name: "How to Generate TOTP Codes",
+      description: "Get live two-factor codes from a secret key in three steps.",
+      steps: [
+        { name: "Enter the secret", text: "Under Use my secret, paste the Base32 secret key or the full otpauth:// link. Spaces and lowercase are fine." },
+        { name: "Check the settings", text: "Leave Algorithm on SHA-1, Digits on 6 and Period on 30 seconds unless the service says otherwise. Links set these for you." },
+        { name: "Copy the code", text: "Copy the current code before the countdown runs out, or use the next code if you are close to the end." },
+        { name: "Or create a new secret", text: "Choose Create a new secret, add an issuer and account, and scan the QR code with your authenticator app." },
+      ],
+    },
+    faqs: [
+      { question: "What is a TOTP code?", answer: "A time-based one-time password (RFC 6238). The code is HMAC(secret, floor(Unix time ÷ 30)) truncated to 6 digits, so the server and your app produce the same number without talking to each other, and it changes every 30 seconds." },
+      { question: "Why doesn't my code match the authenticator app?", answer: "Almost always the clock: TOTP depends on the device time, so set it to update automatically. Also check the algorithm, digits and period. Some services use SHA-256 or 8 digits, and an otpauth link states which." },
+      { question: "Is it safe to paste my 2FA secret here?", answer: "The code is computed in your browser with Web Crypto and nothing is sent, logged or saved. Still, the secret is as sensitive as a password, so only paste it on a device you trust and close the tab afterwards." },
+      { question: "Where do I find my secret key?", answer: "When you turn on two-factor login, most services offer a \"can't scan the code?\" option that shows the key as text. The QR code itself contains an otpauth:// link with the same key." },
+      { question: "Can I use this instead of an authenticator app?", answer: "It is meant for testing, recovery checks and developers. For daily logins keep the secret in an authenticator app or password manager rather than a browser tab." },
+      { question: "How long should a TOTP secret be?", answer: "RFC 4226 requires at least 128 bits and recommends 160 bits, which is what Create a new secret generates: 20 random bytes shown as 32 Base32 characters." },
+    ],
+    relatedTools: ["password-generator", "key-pair-generator", "protect-pdf"],
+  },
+  {
+    id: "key-pair-generator",
+    name: "Key Pair Generator",
+    description: "Ed25519, ECDSA and RSA key pairs in OpenSSH, PEM and JWK formats, generated in your browser.",
+    category: "Security",
+    href: "/key-pair-generator",
+    icon: "KeySquare",
+    status: "implemented",
+    seoTitle: "Key Pair Generator: Ed25519, ECDSA & RSA",
+    seoDescription:
+      "Generate Ed25519, ECDSA P-256/P-384 or RSA 2048–4096 key pairs and export OpenSSH, PEM or JWK, with the SHA-256 fingerprint. Free: keys stay in your browser.",
+    keywords: ["key pair generator", "public private key generator", "ed25519 key generator", "ecdsa key generator", "generate public and private key online", "pem key generator", "jwk generator", "ssh key pair generator"],
+    seoH1: "Public/Private Key Pair Generator",
+    seoH2s: ["How to Generate a Key Pair", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Create a fresh public and private key without installing OpenSSL. Pick Ed25519, ECDSA on the P-256 or P-384 curve, or RSA at 2048, 3072 or 4096 bits, and the key pair is generated by your browser's Web Crypto API. Export it the way your software expects: OpenSSH (an authorized_keys line and an id_ed25519-style private key file), PEM (SPKI public key and PKCS#8 private key, as used by OpenSSL, Node.js, Java and TLS tooling) or JSON Web Key for JWT and JOSE libraries. The SHA-256 fingerprint is shown in the same form as ssh-keygen and GitHub, so you can confirm the right key was added. Our OpenSSH encoder was checked against ssh-keygen, which reads and signs with the files it writes. Nothing is uploaded: the private key exists only in this tab until you copy or download it. Private keys are exported unencrypted, so add a passphrase or store them in a secrets manager before you rely on them.",
+    howTo: {
+      name: "How to Generate a Key Pair",
+      description: "Create and save a public/private key pair in four steps.",
+      steps: [
+        { name: "Choose the algorithm", text: "Pick Ed25519 for SSH and signatures, ECDSA P-256 for ES256 JWTs, or RSA when older systems need it." },
+        { name: "Choose the format", text: "Select OpenSSH, PEM or JWK. For OpenSSH, add a Comment such as you@laptop." },
+        { name: "Generate", text: "A key pair is created as soon as you pick the algorithm. Click Generate new key pair for another one." },
+        { name: "Save both keys", text: "Copy or download the public key and the private key. Keep the private key secret and never share it." },
+      ],
+    },
+    faqs: [
+      { question: "Which key type should I choose?", answer: "Ed25519 for SSH and new signing systems: it is fast, short and resistant to implementation mistakes. ECDSA P-256 for JWT ES256 and TLS. RSA 3072 or 4096 only when a system doesn't support elliptic curves." },
+      { question: "Are keys generated in the browser secure?", answer: "Yes. Web Crypto uses the operating system's cryptographically secure random generator and the browser's audited crypto library, the same code that protects HTTPS. The keys are never sent anywhere." },
+      { question: "What is the difference between PEM, OpenSSH and JWK?", answer: "They are encodings of the same key. PEM wraps DER (SPKI for public, PKCS#8 for private) in Base64 armour; OpenSSH uses its own wire format for authorized_keys and id_* files; JWK is JSON (RFC 7517) for web token libraries." },
+      { question: "Is the private key encrypted?", answer: "No, it is exported in plain form so every tool can read it. Protect it afterwards, for example with ssh-keygen -p for OpenSSH keys or openssl pkcs8 -topk8 -v2 aes-256-cbc for PEM keys." },
+      { question: "How is the fingerprint calculated?", answer: "SHA-256 of the OpenSSH public key blob, Base64-encoded without padding and prefixed with SHA256:, exactly as ssh-keygen -lf and GitHub's SSH keys page display it." },
+    ],
+    relatedTools: ["password-generator", "totp-generator", "encrypt-pdf"],
+  },
   // </keys>
   // <images>
   // </images>

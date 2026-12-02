@@ -1,0 +1,132 @@
+{
+  "id": "draw-on-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/edit/modes.ts",
+    "src/features/tools/edit/model.ts",
+    "src/features/tools/edit/export.ts",
+    "src/features/tools/edit/components/PdfEditor.tsx",
+    "src/features/tools/edit/components/EditorCanvas.tsx",
+    "src/features/tools/edit/components/PropertiesPanel.tsx",
+    "src/features/tools/edit/components/protos.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/tools/edit/components/Toolbar.tsx",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "Draw on PDF reference: how freehand strokes are sampled and saved as unsmoothed vector paths, pen width and color defaults, limits and errors.",
+  "intro": "Reference for the Draw tool, the unsmoothed freehand mode. It explains how a stroke is sampled, what is kept of it, how it differs from the Pen tool, and what ends up in the saved file.",
+  "howItWorks": {
+    "engine": [
+      "Pointer Events with getCoalescedEvents",
+      "pdf-lib (drawSvgPath)",
+      "PDF.js (page rendering)"
+    ],
+    "body": [
+      "While you drag, the editor records pointer positions, including the coalesced events the browser batches between frames where that API exists, so fast strokes keep their detail. When you lift, points closer than 0.75 screen pixels to the previous kept point are dropped and the rest are converted to PDF points.",
+      "Draw joins those points with straight segments. Nothing is smoothed, so the saved line follows your hand exactly, including small wobbles. This is the difference from the Pen tool, which thins points more and fits curves through them. A single tap leaves a round dot.",
+      "Each stroke is one object, listed in the side panel as Drawing. After a stroke the tool stays active so you can keep drawing; switch to Select (V) to move, resize or restyle a stroke. On save pdf-lib writes each stroke as a stroked vector path with round caps and round joins."
+    ]
+  },
+  "options": [
+    {
+      "name": "Color",
+      "default": "#1d4ed8",
+      "description": "Stroke color for the next stroke, or for the selected one."
+    },
+    {
+      "name": "Pen width",
+      "default": "2.5 pt",
+      "description": "0.5 to 24 pt in steps of 0.5. The width is in PDF points, so a stroke keeps the same thickness on the page whatever zoom you drew it at."
+    },
+    {
+      "name": "Opacity",
+      "default": "100 percent",
+      "description": "A slider from 5 to 100 percent in steps of 5. Applied to the whole stroke."
+    },
+    {
+      "name": "Zoom level",
+      "default": "Fit width",
+      "description": "Fit width, or a fixed 50, 75, 100, 125, 150, 200 or 300 percent. It changes only the view. Positions are stored in PDF points, so zooming never moves anything in the saved file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or .pdf).",
+    "output": "One PDF named after the source with -drawing added, for example sketch-drawing.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per PDF, checked before the file is read. One PDF at a time. There is no page-count limit in the code; the page preview is rendered one page at a time. There is no limit on the number of strokes or points.",
+    "browsers": "Canvas 2D and a Web Worker (PDF.js draws the page), Pointer Events for placing and dragging, and ResizeObserver for fitting the page to the window. No WebAssembly is used. getCoalescedEvents is used when present and skipped when not.",
+    "mobile": "Works with a finger or stylus. While Draw is active the page does not scroll under your finger; switch to Select with nothing selected to scroll, or use the page arrows.",
+    "notes": [
+      "Pen pressure and tilt are not recorded. Every stroke has one constant width.",
+      "This page offers Select and Draw only. There is no eraser here: remove a stroke with Undo, or select it and press Delete.",
+      "Resizing a stroke scales its points; the stroke width stays the same.",
+      "Strokes are saved as vector paths in the page content, not as Ink annotations.",
+      "Undo keeps the last 200 steps. Style changes to the same object made within 800 ms of each other count as one step."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"sketch.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit checked before the file is read.",
+      "fix": "Run it through Compress PDF first, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "pdf-lib reported that the file is encrypted. The check runs before the editor opens, because pdf-lib cannot write into an encrypted file.",
+      "fix": "Unlock a copy with Remove PDF Password, then open that copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"sketch.docx\" isn't a PDF.",
+      "cause": "The dropped file does not match application/pdf or a .pdf extension.",
+      "fix": "Convert the file to PDF first, then open the PDF."
+    },
+    {
+      "message": "This PDF couldn't be displayed: Invalid PDF structure.",
+      "cause": "pdf-lib accepted the file but PDF.js, which draws the page preview, could not open it. The text after the colon comes from PDF.js.",
+      "fix": "Run the file through Repair PDF and open the repaired copy."
+    },
+    {
+      "message": "Freehand drawing needs a mouse, finger or pen. The line and shape tools work from the keyboard.",
+      "cause": "Enter was pressed on the page with the freehand tool active. This is announced to screen readers; a stroke cannot be made from the keyboard.",
+      "fix": "Draw with a pointer. Strokes that already exist can still be moved, resized and deleted with the keyboard."
+    },
+    {
+      "message": "Add something to the page to save.",
+      "cause": "Shown under the disabled Save PDF button while the document has no strokes.",
+      "fix": "Place at least one stroke. The line then changes to a count such as \"2 changes on 1 page\"."
+    },
+    {
+      "message": "Saving failed: (error text from pdf-lib)",
+      "cause": "pdf-lib threw while writing the edits into the file. The part in brackets is replaced by pdf-lib's own message, so it varies with the file.",
+      "fix": "Your edits stay in the editor. Run the original through Repair PDF, open the repaired copy and repeat the edits."
+    }
+  ],
+  "privacy": {
+    "summary": "The editor makes no network request with your PDF. The file is read, drawn and rewritten by scripts running in the page. PDF.js and its worker script are loaded from this site's own bundle the first time a PDF is opened, and that request carries no file data.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer(). pdf-lib opens it once to refuse encrypted or damaged files.",
+      "PDF.js renders the current page to a canvas inside the page. Stroke points are kept in the page's memory only.",
+      "Save PDF passes the original bytes and your list of edits to pdf-lib, which returns the new file as bytes in memory.",
+      "Download creates a temporary blob: URL that is revoked 100 ms after the click. The Preview link uses a second blob: URL, revoked when the result screen closes.",
+      "Edit again returns to the editor with every edit intact. Open a different PDF, or Remove in the file header, clears the file, the edits and the undo history from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Circling a figure and scribbling a short margin note on a report.",
+    "Sketching a quick diagram or route on a map page where exact hand movement matters.",
+    "Ticking boxes or crossing out a line on a printed-style form.",
+    "Marking corrections on a student's worksheet with a stylus."
+  ],
+  "related": [
+    "pen-tool",
+    "eraser",
+    "draw-signature",
+    "add-shape",
+    "edit-pdf"
+  ]
+}

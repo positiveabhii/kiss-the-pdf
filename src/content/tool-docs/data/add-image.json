@@ -1,0 +1,143 @@
+{
+  "id": "add-image",
+  "index": true,
+  "sources": [
+    "src/features/tools/edit/modes.ts",
+    "src/features/tools/edit/model.ts",
+    "src/features/tools/edit/export.ts",
+    "src/features/tools/edit/components/PdfEditor.tsx",
+    "src/features/tools/edit/components/EditorCanvas.tsx",
+    "src/features/tools/edit/components/PropertiesPanel.tsx",
+    "src/features/tools/edit/components/protos.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/tools/edit/components/images.ts",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "Add Image reference: accepted formats, the 25 MB image and 40 MB PDF limits, how images are sized and embedded, and what each error means.",
+  "intro": "Reference for placing pictures on a PDF page: which image formats are accepted, when the image bytes are re-encoded, the starting size, and the limits and errors specific to images.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (embedPng, embedJpg, drawImage)",
+      "createImageBitmap",
+      "Canvas 2D (re-encoding)",
+      "PDF.js (page rendering)"
+    ],
+    "body": [
+      "With the Image tool active, a click on the page opens the file picker and the image is placed with its top-left corner at the click. The tool then switches to Select with the new image selected. To add another image, choose the Image tool again.",
+      "PNG and JPEG files are embedded with their original bytes, so there is no quality loss. Two cases are re-encoded on a canvas first: a JPEG with an EXIF rotation is redrawn upright on white and saved as JPEG at quality 0.92, because PDF viewers ignore EXIF rotation; WebP, GIF and any other format the browser can decode are converted to PNG, which keeps transparency.",
+      "The starting size treats the image as 96 dpi: each pixel becomes 0.75 pt. If that is wider than 60 percent of the page, the image is scaled down to that width. On save the image is drawn with pdf-lib at the size and position shown, rotated with the page if the page has a /Rotate value. An image duplicated in the editor is embedded once and drawn twice."
+    ]
+  },
+  "options": [
+    {
+      "name": "Keep aspect ratio",
+      "default": "On",
+      "description": "Shown once an image is selected. When on, dragging a corner handle scales the image proportionally. The four side handles stretch it in one direction whether this is on or off."
+    },
+    {
+      "name": "Opacity",
+      "default": "100 percent",
+      "description": "A slider from 5 to 100 percent in steps of 5. Shown once an image is selected. Makes the whole image translucent."
+    },
+    {
+      "name": "Duplicate, Bring to front, Send to back, Delete",
+      "default": "Not applicable",
+      "description": "Buttons for the selected image. Order matters when images overlap: later objects are drawn on top."
+    },
+    {
+      "name": "Zoom level",
+      "default": "Fit width",
+      "description": "Fit width, or a fixed 50, 75, 100, 125, 150, 200 or 300 percent. It changes only the view. Positions are stored in PDF points, so zooming never moves anything in the saved file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF, plus images picked one at a time: PNG, JPEG, WebP or GIF.",
+    "output": "One PDF named after the source with -image added, for example letter-image.pdf. Characters other than letters, digits, dot, underscore and hyphen in the name become hyphens, and the base name is cut at 100 characters.",
+    "fileSize": "40 MB per PDF, checked before the file is read. One PDF at a time. There is no page-count limit in the code; the page preview is rendered one page at a time. Each image is limited to 25 MB. There is no limit on how many images you place.",
+    "browsers": "Canvas 2D and a Web Worker (PDF.js draws the page), Pointer Events for placing and dragging, and ResizeObserver for fitting the page to the window. No WebAssembly is used. Reading an image needs createImageBitmap, and re-encoding needs canvas.toBlob.",
+    "mobile": "Tap the page to open the file picker. Drag to move and use the handles to resize. Arrow-key nudging and Alt + arrow resizing need a keyboard.",
+    "notes": [
+      "The image cannot be rotated or cropped in the editor. Rotate or crop it before placing it.",
+      "Minimum size while resizing is 4 screen pixels per side.",
+      "The picker offers PNG, JPEG, WebP and GIF only. SVG is not on the list.",
+      "Picking the same file twice embeds it twice. Use Duplicate to reuse one embedded copy.",
+      "The result is page content, not an annotation. After saving it cannot be selected or removed by opening the new file in this editor again."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"letter.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit checked before the file is read.",
+      "fix": "Run it through Compress PDF first, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "pdf-lib reported that the file is encrypted. The check runs before the editor opens, because pdf-lib cannot write into an encrypted file.",
+      "fix": "Unlock a copy with Remove PDF Password, then open that copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file.",
+      "fix": "Try Repair PDF, or export the document again from the program that made it."
+    },
+    {
+      "message": "\"letter.docx\" isn't a PDF.",
+      "cause": "The dropped file does not match application/pdf or a .pdf extension.",
+      "fix": "Convert the file to PDF first, then open the PDF."
+    },
+    {
+      "message": "This PDF couldn't be displayed: Invalid PDF structure.",
+      "cause": "pdf-lib accepted the file but PDF.js, which draws the page preview, could not open it. The text after the colon comes from PDF.js.",
+      "fix": "Run the file through Repair PDF and open the repaired copy."
+    },
+    {
+      "message": "\"photo.jpg\" is 31.2 MB. Images are limited to 25 MB.",
+      "cause": "The picked image is over the 25 MB per-image limit.",
+      "fix": "Reduce its dimensions or compress it, then place it again."
+    },
+    {
+      "message": "\"logo.png\" couldn't be read as an image.",
+      "cause": "createImageBitmap could not decode the file. It is damaged, or in a format this browser does not support.",
+      "fix": "Open the image in an image editor and export it again as PNG or JPEG."
+    },
+    {
+      "message": "Couldn't add \"logo.gif\".",
+      "cause": "Any other failure while preparing the image, for example the canvas could not encode it.",
+      "fix": "Convert the image to PNG and try again."
+    },
+    {
+      "message": "Add something to the page to save.",
+      "cause": "Shown under the disabled Save PDF button while the document has no images.",
+      "fix": "Place at least one image. The line then changes to a count such as \"2 changes on 1 page\"."
+    },
+    {
+      "message": "Saving failed: (error text from pdf-lib)",
+      "cause": "pdf-lib threw while writing the edits into the file. The part in brackets is replaced by pdf-lib's own message, so it varies with the file.",
+      "fix": "Your edits stay in the editor. Run the original through Repair PDF, open the repaired copy and repeat the edits."
+    }
+  ],
+  "privacy": {
+    "summary": "The editor makes no network request with your PDF. The file is read, drawn and rewritten by scripts running in the page. PDF.js and its worker script are loaded from this site's own bundle the first time a PDF is opened, and that request carries no file data. Images you place are handled the same way and are not sent anywhere.",
+    "steps": [
+      "The browser reads the chosen PDF into memory with File.arrayBuffer(). pdf-lib opens it once to refuse encrypted or damaged files.",
+      "PDF.js renders the current page to a canvas inside the page. Each image you pick is read with File.arrayBuffer() and shown through a blob: URL, which is revoked when the editor is reset or closed.",
+      "Save PDF passes the original bytes and your list of edits to pdf-lib, which returns the new file as bytes in memory.",
+      "Download creates a temporary blob: URL that is revoked 100 ms after the click. The Preview link uses a second blob: URL, revoked when the result screen closes.",
+      "Edit again returns to the editor with every edit intact. Open a different PDF, or Remove in the file header, clears the file, the edits and the undo history from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Putting a company logo in the corner of a quote or invoice.",
+    "Dropping a scanned signature or stamp image onto a signature line.",
+    "Adding a product photo or a screenshot next to a paragraph in a report.",
+    "Placing a QR code image on a flyer that is already a PDF."
+  ],
+  "related": [
+    "upload-signature",
+    "watermark-pdf",
+    "edit-pdf",
+    "compress-pdf",
+    "remove-pdf-password"
+  ]
+}

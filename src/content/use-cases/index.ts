@@ -17,7 +17,7 @@ import data from "./use-cases.json";
 export type UseCaseKind = "document" | "exam" | "format";
 export type UseCaseLocale = "en" | "hi";
 /** Tools a use-case page may embed. They are existing tools, mounted unchanged. */
-export type UseCaseToolId = "compress-pdf" | "jpg-to-pdf" | "redact-pdf";
+export type UseCaseToolId = "compress-pdf" | "jpg-to-pdf" | "redact-pdf" | "merge-pdf";
 
 export interface UseCaseCopy {
   /** The full <title>, at most 60 characters (no brand suffix is added). */

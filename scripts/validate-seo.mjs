@@ -83,6 +83,11 @@ const toolPaths = new Set();
     .join("\n");
   for (const m of cfg.matchAll(/\bhref: "(\/[^"\/]+)"/g)) toolPaths.add(m[1]);
   for (const m of cfg.matchAll(/\bslug: [`"]([a-z0-9-]+)[`"]/g)) toolPaths.add(`/${m[1]}`);
+  // Size presets are generated from a template (compress-pdf-to-${size}).
+  for (const m of cfg.matchAll(/\bkb: (\d+)/g)) {
+    const kb = Number(m[1]);
+    toolPaths.add(`/compress-pdf-to-${kb >= 1024 ? `${kb / 1024}mb` : `${kb}kb`}`);
+  }
 }
 
 const rows = [];
@@ -169,7 +174,9 @@ for (const r of indexable) {
   if (r.schemaInvalid) add(r, "invalid JSON-LD");
   if (r.schema.length === 0) add(r, "no JSON-LD");
   if (!isHome && !r.schema.includes("BreadcrumbList")) add(r, "no BreadcrumbList schema");
-  if ((r.kind === "tool" || (r.kind === "localized" && !isHome)) && !r.schema.includes("SoftwareApplication")) add(r, "tool page without SoftwareApplication schema");
+  // A localized page is a tool page when its English counterpart is one (/hi/merge-pdf → /merge-pdf).
+  const isTool = r.kind === "tool" || (r.kind === "localized" && toolPaths.has(r.path.replace(/^\/(hi|pt)/, "")));
+  if (isTool && !r.schema.includes("SoftwareApplication")) add(r, "tool page without SoftwareApplication schema");
   if ((r.kind === "blog" || r.kind === "guide") && !r.schema.some((t) => /Article|BlogPosting/.test(t))) add(r, "no Article schema");
   // Pages in every locale list all of them; the use-case pages exist in en + hi only.
   const HREFLANGS = ["en", "hi", "pt-BR", "x-default"];

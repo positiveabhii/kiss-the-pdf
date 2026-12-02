@@ -1,0 +1,123 @@
+{
+  "id": "remove-pdf-metadata",
+  "index": true,
+  "sources": [
+    "src/features/tools/forms/RemovePdfMetadata.tsx",
+    "src/features/tools/forms/ops/metadata.ts",
+    "src/features/tools/forms/ops/pdf-objects.ts",
+    "src/features/tools/forms/components/MetadataTable.tsx",
+    "src/features/tools/forms/components/inspect.tsx",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/batch.ts",
+    "src/features/tools/core/BatchRunner.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Remove PDF Metadata reference: exactly which objects are deleted, the page-level option, the before and after check, batch mode, limits and errors.",
+  "intro": "Reference for metadata removal: which parts of a PDF count as metadata here, what the one option adds, how the result is verified, what is deliberately left alone, and the tool's messages.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (low-level object access)",
+      "JSZip (batch download)"
+    ],
+    "body": [
+      "After a file is opened, the tool lists what it found: every entry of the Info dictionary (title, author, subject, keywords, creator, producer, dates and any custom keys), the size of the document's XMP metadata stream with a few readable properties from it, and counts of pages that carry their own metadata or private application data.",
+      "On removal, the whole Info dictionary is deleted and unlinked from the trailer, and the catalog's XMP stream is deleted. With the page-level option on, the catalog's PieceInfo entry and each page's Metadata and PieceInfo entries are deleted too. The tool then walks the document from its root and deletes every object that can no longer be reached, so removed data, and leftovers from earlier incremental saves, are not written to the new file.",
+      "The file is saved with object streams, and the saved bytes are parsed again to build the After table shown next to the Before table. The result screen states that it was checked by re-reading the saved file. The file is opened so that pdf-lib does not add its own producer or modification date."
+    ]
+  },
+  "options": [
+    {
+      "name": "Also remove page-level metadata and private app data (PieceInfo)",
+      "default": "On",
+      "description": "Deletes each page's own Metadata stream and PieceInfo entry, and the document-level PieceInfo. PieceInfo is where some editors store private data. With it off, those items are listed as kept."
+    }
+  ],
+  "limits": {
+    "inputs": "PDF files (application/pdf or a .pdf extension). One file, or several files or a folder for batch mode. Password-protected PDFs are refused.",
+    "output": "One PDF per input named after the source with -no-metadata added, for example report-no-metadata.pdf. In batch mode the combined download is pdfs-without-metadata.zip.",
+    "fileSize": "40 MB per PDF, checked before each file is read. Up to 200 files in one batch; files beyond that are reported and left out.",
+    "browsers": "Needs only standard JavaScript file APIs. No WebAssembly, canvas or worker is used.",
+    "mobile": "One checkbox and one button, both standard controls that work on touch screens. The before and after tables stack on narrow screens.",
+    "notes": [
+      "Dropping several PDFs or a folder starts batch mode: files are processed one at a time with a result line each, and the outputs can be downloaded together as a ZIP. A batch takes up to 200 files.",
+      "Text inside the pages is not metadata and stays. A name printed on a page is still there.",
+      "EXIF data inside embedded images stays; images are not rewritten.",
+      "Page content, bookmarks and form fields are untouched. Comments keep their author names, since annotations are not processed.",
+      "The before and after tables are shown for a single file only. In a batch, a file where something could not be removed is reported as failed instead.",
+      "PDF/A files identify themselves through XMP, so removing it also removes that identification."
+    ]
+  },
+  "errors": [
+    {
+      "message": "No metadata found — there's nothing to remove.",
+      "cause": "The file has no Info dictionary and no XMP stream, and, with the option on, no page-level metadata or PieceInfo. The button is disabled for a single file; in a batch the file is reported and left out of the ZIP.",
+      "fix": "Nothing needs doing. If page-level items are listed as kept, turn the option on to remove them."
+    },
+    {
+      "message": "Some metadata could not be removed from this file. Process it on its own to see what is left.",
+      "cause": "Batch mode only: re-reading the saved file still found metadata.",
+      "fix": "Open that file alone and compare the Before and After tables."
+    },
+    {
+      "message": "This PDF's metadata couldn't be read.",
+      "cause": "Inspecting the file failed. A notice in the Found in this PDF panel shows the detailed reason.",
+      "fix": "Try Repair PDF, then process the repaired copy."
+    },
+    {
+      "message": "Reading metadata…",
+      "cause": "The file is still being inspected; the button is disabled for that moment.",
+      "fix": "Wait for the table to appear."
+    },
+    {
+      "message": "\"report.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is larger than the 40 MB limit that every single-PDF tool applies before reading the file.",
+      "fix": "Compress the PDF, or split it and work on the part you need."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted. pdf-lib cannot decrypt, so the tool refuses the file when it is opened.",
+      "fix": "Remove the password with Remove PDF Password, then open the unlocked copy here."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file. It is damaged, cut short, or another format with a .pdf name.",
+      "fix": "Try Repair PDF, or export the file again from the program that made it."
+    },
+    {
+      "message": "\"notes.docx\" isn't a PDF, so it was left out.",
+      "cause": "A dropped file is not a PDF. Other files in the same drop are still taken.",
+      "fix": "Drop PDFs only, or ignore the notice."
+    },
+    {
+      "message": "A batch takes up to 200 files, so 12 files were left out. Run them as a second batch.",
+      "cause": "More than 200 PDFs were dropped at once.",
+      "fix": "Process the remaining files in another batch."
+    }
+  ],
+  "privacy": {
+    "summary": "Removal makes no network request. The file is read, cleaned and re-checked in the page with pdf-lib, and no preview library is loaded for this tool.",
+    "steps": [
+      "The browser reads each chosen PDF into memory with File.arrayBuffer().",
+      "pdf-lib parses it in the page and the metadata found is shown in a table. That table exists only on screen.",
+      "The metadata objects are deleted, unreachable objects are dropped, and the document is saved to bytes in memory.",
+      "The saved bytes are parsed once more in the page to produce the After table.",
+      "The download uses a temporary blob: URL. In batch mode the outputs are packed into a ZIP in the browser with JSZip.",
+      "Process another file drops the file, the tables and the result. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Removing your name and the authoring software from a document before submitting it for anonymous review.",
+    "Clearing creation and modification dates from a file before publishing it on a website.",
+    "Checking what a PDF reveals about its origin, using the Found in this PDF table, before deciding whether to share it.",
+    "Stripping metadata from a folder of reports in one batch."
+  ],
+  "related": [
+    "edit-pdf-metadata",
+    "redact-pdf",
+    "flatten-pdf-form",
+    "remove-pdf-password",
+    "repair-pdf"
+  ]
+}
