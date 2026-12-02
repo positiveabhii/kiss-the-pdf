@@ -46,6 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: toolConfig.seoTitle,
     description: toolConfig.seoDescription,
+    // The tool's own search phrases only (see the note on siteConfig.keywords).
+    keywords: toolConfig.keywords,
     alternates: {
       canonical: canonicalUrl,
       // hreflang, for the tools that have localized pages (see src/i18n/locales.ts).

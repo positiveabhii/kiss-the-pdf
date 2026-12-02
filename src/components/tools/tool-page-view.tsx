@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { toolVariants, type ToolVariant } from "@/config/tool-variants";
 import { categoryStyle } from "@/config/category-style";
+import { categoryHref } from "@/config/categories";
 import { getGuideForTool } from "@/content/guides";
 import { ToolRenderer } from "@/features/tools/ToolRenderer";
 import { valueKindFor } from "@/components/brand/value-art";
@@ -86,8 +87,8 @@ export function ToolPageView({
       {
         "@type": "ListItem",
         "position": 2,
-        "name": t("common.tools"),
-        "item": `${siteConfig.url}/tools`
+        "name": t(`category.${toolConfig.category}` as MessageKey),
+        "item": `${siteConfig.url}${categoryHref(toolConfig.category)}`
       },
       {
         "@type": "ListItem",
@@ -108,6 +109,22 @@ export function ToolPageView({
     })),
   } : null;
 
+  // The steps as structured data, so search and AI assistants can quote them. English copy only.
+  const jsonLdHowTo = toolConfig.howTo && !localized ? {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": toolConfig.howTo.name,
+    "description": toolConfig.howTo.description,
+    "tool": { "@type": "HowToTool", "name": `${siteConfig.name} ${toolConfig.name}` },
+    "step": toolConfig.howTo.steps.map((step, i) => ({
+      "@type": "HowToStep",
+      "position": i + 1,
+      "name": step.name,
+      "text": step.text,
+      "url": canonicalUrl,
+    })),
+  } : null;
+
   const style = categoryStyle(toolConfig.category);
   const ToolIcon = ((toolConfig.icon && (LucideIcons[toolConfig.icon as keyof typeof LucideIcons] as React.ElementType)) ||
     LucideIcons.File) as React.ElementType;
@@ -123,6 +140,12 @@ export function ToolPageView({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumbs) }}
       />
+      {jsonLdHowTo && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdHowTo) }}
+        />
+      )}
       {jsonLdFaq && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
       )}

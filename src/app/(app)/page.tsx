@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     absolute: `${siteConfig.name} (${siteConfig.shortName}) – Free PDF Tools, No Upload or Sign-Up`,
   },
   description: siteConfig.description,
+  // A short list of head terms; each tool page carries its own (see the note on siteConfig.keywords).
+  keywords: ["free pdf tools", "online pdf editor", "merge pdf", "split pdf", "compress pdf", "pdf converter", "pdf to word", "sign pdf", "redact pdf", "pdf tools without upload", "private pdf editor", "ilovepdf alternative"],
   alternates: {
     canonical: siteConfig.url,
     // hreflang: the home page exists in every locale (see src/i18n/locales.ts).

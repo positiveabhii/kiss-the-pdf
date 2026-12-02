@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Absolute: the /tools layout sets a plain title, so the root "%s | KissThePDF" template does not reach this page.
     title: { absolute: `${title} | ${siteConfig.name}` },
     description,
+    keywords: [...new Set([`${details.name.toLowerCase()} pdf tools`, ...toolsIn(category).flatMap((tool) => tool.keywords?.slice(0, 2) ?? [])])].slice(0, 20),
     alternates: { canonical: url },
     openGraph: { ...baseOpenGraph, title: `${title} | ${siteConfig.name}`, description, url },
     twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description, images: [siteConfig.ogImage] },
@@ -60,8 +61,43 @@ export default async function CategoryPage({ params }: Props) {
   const dark = category === "AI";
   const number = (n: number) => String(n).padStart(2, "0");
 
+  const url = `${siteConfig.url}${categoryHref(category)}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url,
+        url,
+        name: `${details.name} PDF Tools`,
+        description: details.description,
+        isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: list.length,
+          itemListElement: list.map((tool, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: tool.name,
+            description: tool.description,
+            url: `${siteConfig.url}${tool.href}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+          { "@type": "ListItem", position: 2, name: "Tools", item: `${siteConfig.url}/tools` },
+          { "@type": "ListItem", position: 3, name: details.name, item: url },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="space-y-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav aria-label="Breadcrumb" className="flex items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">
         <Link href="/tools" className="flex items-center gap-1.5 hover:text-violet">
           <ArrowLeft size={14} aria-hidden="true" /> All tools
