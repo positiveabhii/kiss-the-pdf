@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { siteConfig } from "@/config/site";
 import { allTags, isIndexableTag, postsWithTag, tagLabel } from "@/content/blog";
 import { PostCard } from "@/components/blog/post-card";
 import { Breadcrumbs } from "@/components/blog/article-parts";

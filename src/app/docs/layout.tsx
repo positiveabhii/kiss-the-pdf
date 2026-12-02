@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { DocsLayout } from "@/components/docs/docs-layout";
-import { siteConfig } from "@/config/site";
-import { baseOpenGraph } from "@/lib/og";
 import { pageMetadata } from "@/lib/seo";
 import { DOCS_SUFFIX, PAGE_SEO } from "@/config/seo/pages";
 

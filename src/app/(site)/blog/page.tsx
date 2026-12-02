@@ -6,12 +6,11 @@ import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { BLOG_CATEGORIES, CATEGORY_STYLE, MIN_TAG_POSTS, allTags, posts, tagLabel } from "@/content/blog";
 import { CategoryPill, PostCard } from "@/components/blog/post-card";
-import { baseOpenGraph } from "@/lib/og";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-const { title, description } = PAGE_SEO.blog;
+const { description } = PAGE_SEO.blog;
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.blog, path: "/blog" });
 

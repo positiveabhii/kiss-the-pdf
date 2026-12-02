@@ -9,7 +9,6 @@ import { CATEGORY_DETAILS as CategoryMap } from "@/config/docs";
 import { categoryHref } from "@/config/categories";
 import { findCategoryBySlug, slugifyCategory } from "@/lib/docs-utils";
 import { getToolDoc, isToolDocIndexable } from "@/lib/tool-docs";
-import { baseOpenGraph } from "@/lib/og";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { CategoryTile, DocsCallout, DocsCard, DocsPageHeader } from "@/components/docs/docs-ui";
