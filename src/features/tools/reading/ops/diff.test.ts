@@ -69,7 +69,7 @@ describe("diffSeq", () => {
     expect(diffSeq(["a", "b", "c"], ["a", "c"])).toEqual([
       { t: "=", i: 0, j: 0 },
       { t: "-", i: 1 },
-      { t: "=", i: 1, j: 1 },
+      { t: "=", i: 2, j: 1 },
     ]);
   });
 
@@ -120,11 +120,13 @@ describe("diffSeq", () => {
   });
 
   it("falls back to a plain replace when the distance exceeds maxD", () => {
-    const a = ["x", "x", "y"];
-    const b = ["y", "x", "x"];
+    // No line is unique on both sides, so there are no anchors and Myers runs.
+    const a = ["x", "x", "y", "y"];
+    const b = ["y", "y", "x", "x"];
+    expect(edits(diffSeq(a, b))).toBe(4);
     const ops = diffSeq(a, b, 1);
     expectValidScript(a, b, ops);
-    expect(shape(ops)).toBe("---+++");
+    expect(shape(ops)).toBe("----++++");
   });
 });
 

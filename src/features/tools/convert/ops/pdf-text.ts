@@ -12,7 +12,8 @@ export interface TextOptions {
   keepLayout: boolean;
 }
 
-interface Piece {
+/** One positioned text fragment. Exported so richer converters (PDF to Word) can reuse the line grouping. */
+export interface Piece {
   str: string;
   x: number;
   y: number;
@@ -22,10 +23,10 @@ interface Piece {
   eol: boolean;
 }
 
-interface Line {
+export interface Line<P extends Piece = Piece> {
   y: number;
   size: number;
-  pieces: Piece[];
+  pieces: P[];
 }
 
 interface TextItem {
@@ -51,9 +52,9 @@ function pieces(items: unknown[]): Piece[] {
 }
 
 /** Group pieces into lines: same baseline within ~40% of the font size. */
-function toLines(ps: Piece[]): Line[] {
+export function toLines<P extends Piece = Piece>(ps: P[]): Line<P>[] {
   const sorted = [...ps].sort((p, q) => q.y - p.y || p.x - q.x);
-  const lines: Line[] = [];
+  const lines: Line<P>[] = [];
   for (const p of sorted) {
     const line = lines.find((l) => Math.abs(l.y - p.y) <= Math.max(l.size, p.size) * 0.4);
     if (line) {

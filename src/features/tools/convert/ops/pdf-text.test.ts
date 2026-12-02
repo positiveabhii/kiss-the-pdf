@@ -43,7 +43,7 @@ describe("pageText (flowing)", () => {
   });
 
   it("groups slightly offset baselines into one line (within 40% of the font size)", () => {
-    expect(pageText([item("H", 50, 700, 5), item("2", 56, 697, 5), item("O", 62, 700, 5)], FLOW)).toBe("H 2 O");
+    expect(pageText([item("H", 50, 700, 5), item("2", 58, 697, 5), item("O", 66, 700, 5)], FLOW)).toBe("H 2 O");
   });
 
   it("splits baselines further apart than the tolerance into separate lines", () => {

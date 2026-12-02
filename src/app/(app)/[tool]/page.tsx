@@ -8,9 +8,10 @@ import { getGuideForTool } from "@/content/guides";
 import type { ToolDefinition } from "@/types";
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
-import { BookOpen, ShieldCheck } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
-import { ValueArt, valueKindFor } from "@/components/brand/value-art";
+import { valueKindFor } from "@/components/brand/value-art";
+import { FavoriteStar, MobileNavButton, RelatedMenu } from "@/components/tools/tool-topbar";
+import { ToolPreviewProvider } from "@/components/tools/tool-preview-context";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import { ToolInfoDrawer } from "@/components/tools/tool-info-drawer";
 
@@ -162,7 +163,7 @@ export default async function ToolPage({ params }: Props) {
     LucideIcons.File) as React.ElementType;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col space-y-4">
+    <>
       {/* Inject Structured Data */}
       <script
         type="application/ld+json"
@@ -175,50 +176,23 @@ export default async function ToolPage({ params }: Props) {
       {jsonLdFaq && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
       )}
-      {/* Compact header (the single H1 for SEO) with a "what you get" preview; editor directly below */}
-      <div className="flex items-center gap-4">
-        <span className={`kp-tile h-12 w-12 shrink-0 rounded-xl shadow-chunky ${style.tile}`}>
-          <ToolIcon size={22} strokeWidth={2.1} aria-hidden="true" />
+      {/* Editor top bar: category, tool name (the page's single H1), favorite, related, about */}
+      <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">
+        <MobileNavButton />
+        <span className={`kp-tile h-11 w-11 shrink-0 rounded-xl ${style.tile}`}>
+          <ToolIcon size={20} strokeWidth={2.2} aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-x-2 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
-            <span>{style.label}</span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck size={12} aria-hidden="true" /> Free · No upload
-            </span>
-          </p>
-          <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-[28px]">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{style.label}</p>
+          <h1 className="mt-1 truncate font-display text-[17px] font-extrabold uppercase leading-none tracking-tight text-ink sm:text-[19px]">
             {toolConfig.seoH1 || toolConfig.name}
           </h1>
-          <p className="truncate text-sm text-ink-soft">{toolConfig.description}</p>
         </div>
-        {/* Sell the output: a small scene of what this tool produces */}
-        <div className={`relative hidden h-[92px] w-[230px] shrink-0 overflow-hidden rounded-2xl border-2 border-ink shadow-chunky-sm lg:block ${style.soft}`} aria-hidden="true">
-          <div className="absolute left-0 top-0 h-[160px] w-[400px] origin-top-left scale-[0.575]">
-            <ValueArt kind={valueKindFor(baseId, toolConfig.category)} tone={style.soft} className="h-full w-full rounded-none border-0" />
-          </div>
-          <span className="absolute left-2 top-2 rounded-full border-2 border-ink bg-white px-2 py-px font-display text-[9px] font-extrabold uppercase tracking-wider text-ink">
-            What you get
-          </span>
+        <FavoriteStar toolId={baseId} name={toolConfig.name} />
+        <div className="hidden sm:block">
+          <RelatedMenu related={relatedTools.map((t) => ({ name: t.name, href: t.href }))} guide={guide ? { title: guide.title, href: `/guides/${guide.slug}` } : undefined} />
         </div>
-      </div>
-
-      {/* Tool Canvas Container */}
-      <div className="rounded-2xl border-2 border-ink bg-white p-5 shadow-chunky sm:p-7">
-        <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        {guide && (
-          <Link
-            href={`/guides/${guide.slug}`}
-            className="flex items-center gap-2 text-sm font-semibold text-violet underline-offset-4 hover:underline"
-          >
-            <BookOpen size={15} />
-            Step-by-step guide: {guide.title}
-          </Link>
-        )}
+        <div className="ml-auto flex items-center gap-2">
         <ToolInfoDrawer title={`About ${toolConfig.name}`}>
           <article className="space-y-8 text-ink">
             <section className="space-y-2">
@@ -271,7 +245,33 @@ export default async function ToolPage({ params }: Props) {
             )}
           </article>
         </ToolInfoDrawer>
+          <span
+            className="hidden h-9 items-center gap-2 rounded-lg border-2 border-ink bg-mint px-3 font-mono text-[12px] font-bold uppercase tracking-wider text-ink shadow-chunky-sm lg:flex"
+            title="This tool runs in your browser. Nothing is uploaded."
+          >
+            <span className="h-2.5 w-2.5 rounded-full border-2 border-ink" aria-hidden="true" />
+            Local
+          </span>
+        </div>
       </div>
-    </div>
+
+      {/* Canvas: the tool, centred in the available space */}
+      <div className="flex flex-1 items-center justify-center px-3 py-6 sm:px-8 sm:py-8">
+        <div className="w-full max-w-5xl">
+          <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
+            <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
+          </ToolPreviewProvider>
+        </div>
+      </div>
+
+      {/* Status bar */}
+      <div className="sticky bottom-0 z-10 flex h-9 shrink-0 items-center justify-between gap-4 border-t-2 border-ink bg-white px-4 font-mono text-[12px] text-ink">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ink bg-mint" aria-hidden="true" />
+          <span className="truncate">{toolConfig.description}</span>
+        </span>
+        <span className="hidden shrink-0 text-ink-muted sm:block">Runs in this browser · nothing uploaded</span>
+      </div>
+    </>
   );
 }
