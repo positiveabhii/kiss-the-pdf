@@ -66,8 +66,8 @@ export function BlogBlock({ block }: { block: Block }) {
       return <Steps items={block.items} />;
     case "table":
       return (
-        <figure className="space-y-2">
-          <div className="kp-card overflow-x-auto">
+        <figure className="min-w-0 max-w-full space-y-2">
+          <div className="kp-card max-w-full overflow-x-auto">
             <table className="w-full min-w-[520px] border-collapse text-left text-sm">
               <thead className="bg-butter">
                 <tr>

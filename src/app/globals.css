@@ -852,7 +852,7 @@ pre.bg-ink,
    instead of pushing the page wider than a phone screen. Tables and code
    blocks keep their own scrolling. */
 @layer base {
-  main :is(p, li, dd, dt, blockquote, h1, h2, h3, h4, figcaption) {
+  main :is(p, li, dd, dt, blockquote, aside, h1, h2, h3, h4, figcaption, :not(pre) > code) {
     overflow-wrap: anywhere;
   }
 }
