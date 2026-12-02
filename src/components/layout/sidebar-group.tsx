@@ -39,15 +39,18 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
   const style = categoryStyle(title);
   const CategoryIcon = CATEGORY_ICONS[title] ?? FALLBACK_ICON;
 
-  const [isOpen, setIsOpen] = useState(hasActiveTool);
+  const slug = categorySlug(title);
+  const allHref = categoryHref(title);
+  /** On the category's own page (/tools/convert) or on one of its tools. */
+  const onCategoryPage = pathname === allHref;
+  const isCurrent = hasActiveTool || onCategoryPage;
+
+  const [isOpen, setIsOpen] = useState(isCurrent);
   const [lastPathname, setLastPathname] = useState(pathname);
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
-    if (hasActiveTool) setIsOpen(true);
+    if (isCurrent) setIsOpen(true);
   }
-
-  const slug = categorySlug(title);
-  const allHref = categoryHref(title);
   const panelId = `sidebar-group-${slug}`;
 
   // Icon-only rail: one tile per category, linking to the category page.
@@ -57,7 +60,7 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
         href={allHref}
         title={t("sidebar.groupTitle", { category: name, count: tools.length })}
         aria-label={t("sidebar.groupLabel", { category: name })}
-        className={cn("kp-tile mx-auto my-1 flex h-10 w-10", style.tile, hasActiveTool && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
+        className={cn("kp-tile mx-auto my-1 flex h-10 w-10", style.tile, isCurrent && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
       >
         <CategoryIcon size={17} strokeWidth={2.2} />
       </Link>
@@ -70,25 +73,41 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
 
   return (
     <div className="px-3">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        disabled={forceOpen}
-        aria-expanded={expanded}
-        aria-controls={panelId}
+      {/* The row opens the category page (and its list here); the chevron only folds the list. */}
+      <div
         className={cn(
-          "group flex w-full items-center gap-2.5 rounded-lg border-2 px-1.5 py-1 text-left transition-colors",
+          "flex w-full items-center rounded-lg border-2 transition-colors",
           // Open: filled with the category's colour (a light island in dark mode; violet takes white text).
           expanded && !forceOpen ? cn("border-ink shadow-chunky-sm", style.band, title === "AI" ? "text-white" : "text-ink") : "border-transparent text-ink hover:border-ink hover:bg-white"
         )}
       >
-        <span className={cn("kp-tile h-6 w-6 shrink-0 !rounded-md !shadow-none", style.tile)}>
-          <CategoryIcon size={13} strokeWidth={2.2} aria-hidden="true" />
-        </span>
-        <span className="flex-1 font-display text-[14px] font-extrabold tracking-tight">{style.label === "AI" ? "AI" : name}</span>
-        <span className="font-mono text-[11px] font-bold tabular-nums opacity-70">{tools.length}</span>
-        {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
-      </button>
+        <Link
+          href={allHref}
+          onClick={() => {
+            setIsOpen(true);
+            onNavigate?.();
+          }}
+          aria-current={onCategoryPage ? "page" : undefined}
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md py-1 pl-1.5 text-left"
+        >
+          <span className={cn("kp-tile h-6 w-6 shrink-0 !rounded-md !shadow-none", style.tile)}>
+            <CategoryIcon size={13} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <span className="flex-1 truncate font-display text-[14px] font-extrabold tracking-tight">{style.label === "AI" ? "AI" : name}</span>
+          <span className="font-mono text-[11px] font-bold tabular-nums opacity-70">{tools.length}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          disabled={forceOpen}
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          aria-label={t("sidebar.groupLabel", { category: name })}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+        >
+          {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+        </button>
+      </div>
 
       {expanded && (
         <ul id={panelId} className="mb-1.5 ml-[18px] mt-1 border-l-2 border-ink pl-2">

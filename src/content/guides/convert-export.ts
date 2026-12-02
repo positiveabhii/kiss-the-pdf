@@ -356,4 +356,299 @@ export const convertExportGuides: Guide[] = [
     ],
     relatedGuides: ["how-to-convert-pdf-to-tiff", "how-to-convert-png-to-pdf", "how-to-combine-images-into-one-pdf", "how-to-view-pdf-in-full-screen"],
   },
+  {
+    slug: "how-to-convert-pdf-to-word",
+    toolId: "pdf-to-word",
+    title: "How to Convert a PDF to an Editable Word Document (Without Uploading It)",
+    seoTitle: "How to Convert PDF to Word Without Uploading (Free)",
+    description:
+      "Convert a PDF to an editable Word (.docx) file in your browser. Keeps headings, bold, lists and images. Free, no sign-up, no watermark, nothing uploaded.",
+    summary:
+      "To convert a PDF to Word, open KissThePDF's PDF to Word tool, choose your PDF, pick the pages and whether to include images, then click **Convert to Word** and download the .docx. Headings, bold, italic and simple lists are kept, the layout is approximated, and the file is never uploaded.",
+    published: "2026-12-02",
+    sections: [
+      {
+        heading: "Convert PDF to Word online in 4 steps",
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              {
+                title: "Choose your PDF",
+                text: "Open [PDF to Word](/pdf-to-word) and drop your file onto **Select a PDF file**, or click **Choose file** to browse. The PDF is read by your browser and stays on your device.",
+              },
+              {
+                title: "Pick the pages",
+                text: "Under **Options**, leave **Pages** blank to convert the whole document, or type the pages you need, such as 1-3, 5, 8- (8- means page 8 to the end).",
+              },
+              {
+                title: "Decide about images",
+                text: "Keep **Include images, placed roughly where they appear** ticked to carry the pictures across. Untick it when you only want the text, which also gives a smaller file.",
+              },
+              {
+                title: "Convert and download",
+                text: "Click **Convert to Word**. When **Word document ready** appears, read the summary of words, paragraphs, headings and list items, then click **Download .docx**.",
+              },
+            ],
+          },
+          {
+            type: "tip",
+            text: "Open the .docx next to the original PDF and compare them once before you start editing. It takes a minute and shows you straight away where the layout was simplified.",
+          },
+        ],
+      },
+      {
+        heading: "What is kept in the Word file",
+        blocks: [
+          {
+            type: "p",
+            text: "A PDF records where each character sits on the page, not how the document is structured. The converter works the structure out again, so you get real paragraphs you can edit instead of one text box per line.",
+          },
+          {
+            type: "list",
+            items: [
+              "**Paragraphs:** lines are joined back into paragraphs that reflow when you edit them.",
+              "**Headings:** text that is clearly larger than the body text becomes a Word heading, in up to three levels.",
+              "**Bold and italic:** kept, based on the fonts used in the PDF.",
+              "**Lists:** simple bulleted and numbered lists become Word lists, and a list that starts at 3 still starts at 3.",
+              "**Page breaks:** each PDF page starts on a new page in Word.",
+              "**Images:** placed in the text roughly where they appear and scaled to fit, when the option is ticked.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What does not convert exactly",
+        blocks: [
+          {
+            type: "p",
+            text: "The result is an editable document, not a copy of the page. These are the limits to expect:",
+          },
+          {
+            type: "list",
+            items: [
+              "**Tables:** the text of each row is kept, but as plain paragraphs, not a Word table.",
+              "**Multi-column pages and forms:** these also come out as plain paragraphs, so check the reading order.",
+              "**Fonts:** replaced with one standard font, so line breaks and page lengths will differ from the PDF.",
+              "**Headers, footers and page numbers:** they arrive as ordinary text in the body, and you may want to delete them.",
+              "**Rotated text:** a diagonal watermark or a sideways label is left out, and the tool tells you how many pieces it skipped.",
+            ],
+          },
+          {
+            type: "p",
+            text: "If the layout matters more than the wording, for example a brochure or a form, it is usually better to keep the PDF and change it directly with [Edit PDF](/edit-pdf). If you only need the words, [PDF to TXT](/pdf-to-txt) gives you plain text, and its Keep layout option keeps table columns lined up with spaces.",
+          },
+        ],
+      },
+      {
+        heading: "How to convert a scanned PDF to Word",
+        blocks: [
+          {
+            type: "p",
+            text: "A scanned PDF is a set of photos of pages. It has no text to convert, so the tool shows **No text found** and makes no file instead of handing you an empty document. Recognise the text first:",
+          },
+          {
+            type: "steps",
+            items: [
+              {
+                title: "Run OCR on the scan",
+                text: "Open [OCR PDF](/ocr-pdf), choose the scan, tick the languages it contains and click **Make PDF searchable**. Download the searchable PDF.",
+              },
+              {
+                title: "Convert the searchable PDF",
+                text: "Bring that new file back to PDF to Word and convert it as usual. The recognised text becomes editable paragraphs.",
+              },
+            ],
+          },
+          {
+            type: "p",
+            text: "Expect plainer formatting and a few misread words from a scan, so proofread names and numbers. The full OCR steps are in [how to make a scanned PDF searchable](/guides/how-to-make-a-scanned-pdf-searchable). When only some pages are scanned, the tool lists the page numbers that had no text.",
+          },
+        ],
+      },
+      {
+        heading: "Convert PDF to Word without uploading the file",
+        blocks: [
+          {
+            type: "p",
+            text: "Most online converters send your PDF to a server and return the Word file. Here the PDF is read and the .docx is built inside your browser, so contracts, CVs and statements never leave your device. There is no sign-up and no watermark. The download is a standard .docx that opens in Microsoft Word, LibreOffice Writer and Google Docs.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Is PDF to Word free?",
+        answer: "Yes. There is no account, no watermark and no limit on the number of conversions.",
+      },
+      {
+        question: "Is my PDF uploaded?",
+        answer: "No. The PDF is read and the Word file is built in your browser, so the document never leaves your device.",
+      },
+      {
+        question: "Will the Word file look exactly like my PDF?",
+        answer: "No. Text, headings, bold and italic, simple lists and images are rebuilt so you can edit them, but the layout is approximated. Tables, forms and multi-column pages become plain paragraphs, and fonts are replaced with a standard one.",
+      },
+      {
+        question: "Why does it say no text was found?",
+        answer: "The PDF is scanned, so its pages are pictures of text. Run it through [OCR PDF](/ocr-pdf) first, then convert the searchable PDF it gives you.",
+      },
+      {
+        question: "Can I convert only a few pages?",
+        answer: "Yes. Type them in **Pages**, for example 2-4, 7. To save those pages as a separate PDF instead, use [Extract PDF Pages](/extract-pdf-pages).",
+      },
+      {
+        question: "Which apps can open the .docx?",
+        answer: "Microsoft Word, LibreOffice Writer, Google Docs and Apple Pages all open it. It is the standard Word format, not a special one.",
+      },
+    ],
+    relatedGuides: ["how-to-make-a-scanned-pdf-searchable", "how-to-edit-a-pdf", "how-to-extract-pages-from-pdf", "how-to-convert-pdf-to-png"],
+  },
+  {
+    slug: "how-to-make-a-scanned-pdf-searchable",
+    toolId: "ocr-pdf",
+    title: "How to Make a Scanned PDF Searchable with OCR (Without Uploading It)",
+    seoTitle: "How to Make a Scanned PDF Searchable (Free OCR)",
+    description:
+      "Make a scanned PDF searchable with free OCR that runs in your browser. Adds an invisible text layer in 8 languages, plus a .txt copy. Nothing is uploaded.",
+    summary:
+      "To make a scanned PDF searchable, open KissThePDF's OCR PDF tool, choose the scan, tick the languages in the document and click **Make PDF searchable**. You get the same pages with an invisible text layer you can search, select and copy, plus the text as a .txt file. The document is not uploaded.",
+    published: "2026-12-02",
+    sections: [
+      {
+        heading: "OCR a scanned PDF online in 4 steps",
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              {
+                title: "Choose your scanned PDF",
+                text: "Open [OCR PDF](/ocr-pdf) and drop your file onto **Select a PDF file**, or click **Choose file** to browse. The pages are read on your device.",
+              },
+              {
+                title: "Tick the languages",
+                text: "Under **Languages in the document**, tick every language that appears: English, Hindi, Spanish, French, German, Portuguese, Indonesian or Italian. English is ticked to start with. Pick only the ones you need, because each extra language makes recognition slower.",
+              },
+              {
+                title: "Run OCR",
+                text: "Click **Make PDF searchable**. Progress is shown page by page, usually a few seconds per page on a laptop and longer on a phone. You can cancel at any time.",
+              },
+              {
+                title: "Download the result",
+                text: "Click **Download searchable PDF**. To take just the words, use **Download text (.txt)** or **Copy text** under the preview.",
+              },
+            ],
+          },
+          {
+            type: "tip",
+            text: "Not sure whether a PDF is scanned? Try to select a word with your mouse. If you can only draw a box over the page, like on a photo, it is a scan and needs OCR.",
+          },
+        ],
+      },
+      {
+        heading: "What you get after OCR",
+        blocks: [
+          {
+            type: "list",
+            items: [
+              "**A searchable PDF:** the original page images are left untouched and the recognised words are added as invisible text on top of them, in the same positions. The pages look exactly as before, but Ctrl+F, select and copy now work.",
+              "**A plain text file:** all the recognised text, with a separator line before each page so you know where it came from.",
+              "**A page report:** the tool tells you which pages it found hard to read (confidence under 60%), which had no text at all, and which were skipped.",
+            ],
+          },
+          {
+            type: "p",
+            text: "Once the PDF has a text layer, the other text tools work on it: find words with [PDF Search](/pdf-search), pull the text out again with [PDF to TXT](/pdf-to-txt), or turn it into an editable document with [PDF to Word](/pdf-to-word).",
+          },
+        ],
+      },
+      {
+        heading: "How to get more accurate OCR",
+        blocks: [
+          {
+            type: "p",
+            text: "The tool reads each page as it is. It does not straighten, sharpen or clean the scan first, so the quality of the result depends on the quality of the scan.",
+          },
+          {
+            type: "list",
+            items: [
+              "**Scan sharp and straight:** 300 DPI is a good setting for normal print. Blurry phone photos, tilted pages and shadows cause most mistakes.",
+              "**Turn pages the right way up:** fix sideways or upside-down pages with [Rotate PDF](/rotate-pdf) before you run OCR.",
+              "**Tick the right languages:** a Hindi page read as English comes out as nonsense. For mixed documents, tick each language that appears.",
+              "**Expect less from handwriting:** the engine is built for printed text. Handwriting, very small print and decorative fonts are often misread.",
+            ],
+          },
+          {
+            type: "p",
+            text: "OCR makes mistakes even on good scans, typically in names, numbers and similar-looking characters such as 0 and O. Check anything important against the page before relying on it.",
+          },
+        ],
+      },
+      {
+        heading: "Can I edit the text of a scanned PDF after OCR?",
+        blocks: [
+          {
+            type: "p",
+            text: "Not in place. OCR makes a scan searchable and copyable, but what you see on each page is still the original picture, so the printed words cannot be retyped. You have two honest options:",
+          },
+          {
+            type: "list",
+            items: [
+              "**Rewrite the document:** run the searchable PDF through [PDF to Word](/pdf-to-word) to get the recognised text as an editable .docx. The steps are in [how to convert a PDF to Word](/guides/how-to-convert-pdf-to-word).",
+              "**Add to the page:** use [Edit PDF](/edit-pdf) to put new text, highlights or notes on top of the scan.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Pages that already have text",
+        blocks: [
+          {
+            type: "p",
+            text: "Pages with selectable text are skipped, so a file that mixes typed and scanned pages only has the scanned ones read. If every page already has text, the tool says so instead of giving you an unchanged file.",
+          },
+          {
+            type: "p",
+            text: "Tick **Force OCR on all pages** only when the existing text is wrong or garbled, for example after a poor earlier OCR pass. It adds a second text layer to those pages, so a search there can match twice.",
+          },
+        ],
+      },
+      {
+        heading: "OCR a PDF without uploading it",
+        blocks: [
+          {
+            type: "p",
+            text: "Text recognition runs in your browser with the Tesseract engine, so the PDF, its page images and the recognised text stay on your device. Two things are downloaded: the OCR engine, from this site, and the language files you tick, from the jsDelivr CDN. Each language is a 1 to 3 MB download the first time, and your browser keeps it for later runs. Nothing from your document is sent with those requests.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Is OCR PDF free?",
+        answer: "Yes. There is no account, no watermark and no limit on the number of files.",
+      },
+      {
+        question: "Is my scanned document uploaded?",
+        answer: "No. The pages are read in your browser. Only the OCR engine and the language files you select are downloaded, and your browser stores them for next time.",
+      },
+      {
+        question: "Does OCR change how my PDF looks?",
+        answer: "No. The original pages are kept as they are. The recognised words are added as invisible text over the same positions.",
+      },
+      {
+        question: "Which languages can it read?",
+        answer: "English, Hindi, Spanish, French, German, Portuguese, Indonesian and Italian. You can tick more than one for mixed documents.",
+      },
+      {
+        question: "Why did OCR find no text?",
+        answer: "Usually the wrong language is ticked, or the scan is blurry, very faint or sideways. Fix the scan or the language and run it again. When nothing is recognised, no searchable PDF is made, because it would be the same as your original.",
+      },
+      {
+        question: "Can I OCR a photo or a JPG?",
+        answer: "Turn it into a PDF first with [JPG to PDF](/jpg-to-pdf), then run OCR on that PDF.",
+      },
+    ],
+    relatedGuides: ["how-to-convert-pdf-to-word", "how-to-convert-jpg-to-pdf", "how-to-combine-images-into-one-pdf", "how-to-edit-a-pdf"],
+  },
 ];
