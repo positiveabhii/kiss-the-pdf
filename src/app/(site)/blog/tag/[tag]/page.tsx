@@ -26,9 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${label} Articles and Guides`,
     description: pickDescription([
       `${count} on ${label}: ${body} from the makers of KissThePDF's free in-browser tools, with no upload needed.`,
+      `${count} on ${label}: ${body} from the makers of KissThePDF's free in-browser tools, no upload needed.`,
+      `${count} on ${label}: ${body} from the makers of KissThePDF's free in-browser tools. No upload.`,
       `${count} on ${label}: ${body} from the makers of KissThePDF's free in-browser tools.`,
+      `${count} on ${label}: ${body} from the makers of KissThePDF's free tools.`,
       `${count} on ${label}: ${body} from the makers of KissThePDF.`,
-      `${count} on ${label}: ${body} from KissThePDF, free to read.`,
       `${count} on ${label}: ${body} from KissThePDF.`,
     ]),
     path: `/blog/tag/${tag}`,

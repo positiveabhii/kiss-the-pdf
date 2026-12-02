@@ -105,10 +105,10 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         actions={
           <>
             <button type="button" onClick={() => setText(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <Sparkles size={13} /> Sample
+              <Sparkles size={13} /> <span className="max-sm:sr-only">Sample</span>
             </button>
             <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <FileUp size={13} /> Open
+              <FileUp size={13} /> <span className="max-sm:sr-only">Open</span>
             </button>
             <CopyButton text={text} />
             {beforeAi !== null && (
