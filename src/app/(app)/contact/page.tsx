@@ -7,6 +7,7 @@ import { baseOpenGraph } from "@/lib/og";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { jsonLd as toJsonLd } from "@/lib/json-ld";
 
 const title = "Contact the Maker of KissThePDF";
 const description =
@@ -39,7 +40,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10 py-2 pb-10">
       <BreadcrumbJsonLd trail={[{ name: "Contact", path: "/contact" }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
 
       <div className="space-y-5 border-b-2 border-ink pb-10 text-center sm:text-left">
         <div className="kp-eyebrow">

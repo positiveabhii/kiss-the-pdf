@@ -6,6 +6,7 @@ import { baseOpenGraph } from "@/lib/og";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { jsonLd } from "@/lib/json-ld";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/ilovepdf"], path: "/ilovepdf-alternative" });
 
@@ -53,11 +54,11 @@ export default function CompetitorAlternativePage() {
       <BreadcrumbJsonLd trail={[{ name: "iLovePDF alternative", path: "/ilovepdf-alternative" }]} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdArticle) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdFaq) }}
       />
       
       {/* Header */}

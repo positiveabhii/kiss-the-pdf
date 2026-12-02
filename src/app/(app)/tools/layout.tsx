@@ -5,6 +5,7 @@ import { tools } from "@/config/tools";
 import { baseOpenGraph } from "@/lib/og";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
+import { jsonLd as toJsonLd } from "@/lib/json-ld";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.tools, path: "/tools" });
 
@@ -28,7 +29,7 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <BreadcrumbJsonLd trail={[{ name: "All tools", path: "/tools" }]} />
       {children}
     </>

@@ -17,6 +17,7 @@ import type { ToolDefinition } from "@/types";
 import { FavoriteStar, MobileNavButton, RelatedMenu } from "./tool-topbar";
 import { ToolInfoDrawer } from "./tool-info-drawer";
 import { ToolPreviewProvider } from "./tool-preview-context";
+import { jsonLd } from "@/lib/json-ld";
 
 /**
  * A tool page: structured data, the top bar (the page's H1), the tool itself
@@ -141,20 +142,20 @@ export function ToolPageView({
       {/* Inject Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdApp) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdApp) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumbs) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdBreadcrumbs) }}
       />
       {jsonLdHowTo && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdHowTo) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdHowTo) }}
         />
       )}
       {jsonLdFaq && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdFaq) }} />
       )}
       {/* Editor top bar: category, tool name (the page's single H1), favorite, related, about */}
       <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">

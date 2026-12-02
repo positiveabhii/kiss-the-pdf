@@ -11,6 +11,7 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { PrivacySection } from "@/components/landing/privacy-section";
 import { QuickActions } from "@/components/landing/showcase";
 import { loadLocale, localizedMetadata } from "@/i18n/server";
+import { jsonLd } from "@/lib/json-ld";
 
 /**
  * The home page in a locale, e.g. /hi (served here through the rewrite in
@@ -42,7 +43,7 @@ export default async function LocalizedHome({ params }: PageProps<"/i18n/[lang]"
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdWebSite) }} />
       <HomeHero
         toolCount={tools.filter((t) => t.status === "implemented").length}
         categoryCount={new Set(tools.map((t) => t.category)).size}

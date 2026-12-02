@@ -9,6 +9,7 @@ import { HtmlRoot } from "@/i18n/html-root";
 import { THEME_COLOR, themeInitScript } from "@/lib/theme";
 import { buildToolIndex } from "@/config/tool-index";
 import { ToolIndexProvider } from "@/components/tool-index-provider";
+import { jsonLd } from "@/lib/json-ld";
 
 // Display: chunky grotesque for headings. Body: friendly geometric sans.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
@@ -112,12 +113,12 @@ export default function RootLayout({
         <meta name="msvalidate.01" content="0A3C6705B3F00C42AC17B790B5C5E6E8" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdWebSite) }}
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLdOrganization),
+            __html: jsonLd(jsonLdOrganization),
           }}
         />
       </head>

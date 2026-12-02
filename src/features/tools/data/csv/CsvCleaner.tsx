@@ -126,7 +126,7 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
       <div className="grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="kp-scroll overflow-auto rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:max-h-[clamp(340px,calc(100dvh-250px),1060px)]" aria-label="Cleaning steps">
           <ul>
-            {OPS.map((o) => {
+            {(initial === "trim" ? OPS : [...OPS.filter((o) => o.id === initial), ...OPS.filter((o) => o.id !== initial)]).map((o) => {
               const open = op === o.id;
               return (
                 <li key={o.id} className="border-b-2 border-ink/10 last:border-b-0">
@@ -515,7 +515,7 @@ function SplitOp({ table, apply }: OpProps) {
 }
 
 function MergeOp({ table, apply }: OpProps) {
-  const [cols, setCols] = useState<number[]>(table.headers.length > 1 ? [0, 1] : []);
+  const [cols, setCols] = useState<number[]>([]);
   const [sep, setSep] = useState(" ");
   const [name, setName] = useState("");
   const [keep, setKeep] = useState(false);
