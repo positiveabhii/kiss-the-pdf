@@ -847,3 +847,12 @@ pre.bg-ink,
     transform: none;
   }
 }
+
+/* Long unbreakable strings in prose (URLs, file paths, API endpoints) wrap
+   instead of pushing the page wider than a phone screen. Tables and code
+   blocks keep their own scrolling. */
+@layer base {
+  main :is(p, li, dd, dt, blockquote, h1, h2, h3, h4, figcaption) {
+    overflow-wrap: anywhere;
+  }
+}
