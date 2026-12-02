@@ -5,7 +5,8 @@ import { Checkbox } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { bytes } from "@/features/tools/kit/format";
-import { parseJson, sortKeys, stringify, type Indent } from "./json-core";
+import { sortKeys, stringify, type Indent } from "./json-core";
+import { parseJsonLoc as parseJson } from "@/features/tools/data/json/validate";
 
 const SAMPLE = `{"name":"KissThePDF","free":true,"tools":["merge","split","compress"],"limits":null,"stats":{"categories":14,"uploads":0}}`;
 
