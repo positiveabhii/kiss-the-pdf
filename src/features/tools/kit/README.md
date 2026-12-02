@@ -141,3 +141,83 @@ with Playwright at
 `/Users/abhijain/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs`)
 to confirm they render with no console errors and fit 1440×900 and 390×844.
 Don't run `next build` (other agents are editing in parallel).
+
+## AI assist (`src/features/tools/ai-kit/`)
+
+AI on KissThePDF is **bring your own key** and **optional**. The user connects
+a provider once in the global AI settings (header, sidebar and tool bar
+"AI" button; `openAiSettings()` opens it from code): Anthropic Claude,
+OpenAI, Google Gemini, DeepSeek, OpenRouter, or any OpenAI-compatible
+endpoint (Groq, Together, Mistral, local Ollama / LM Studio). Requests go
+from the browser straight to that provider; there is no KissThePDF server.
+Every tool must work exactly as before without a key.
+
+A tool adds AI with one component and one or more **actions**:
+
+```tsx
+import { AiAssist } from "../ai-kit/AiAssist";
+import { asObject, asString, dataBlock, defineAiAction, AiInputError, optString } from "../ai-kit/core";
+
+// Pure, tested logic lives next to the tool (regex-ai.ts):
+export const writeRegex = (setPattern: (p: string, flags: string) => void) =>
+  defineAiAction({
+    id: "write",
+    label: "Write regex",
+    description: "Describe what to match; you get a pattern you can test right here.",
+    input: { label: "Describe the pattern", required: true, examples: ["Indian mobile numbers", "Dates like 2026-12-02"] },
+    system: "You write JavaScript regular expressions. Prefer clear, linear-time patterns.",
+    prompt: (input) => `Write a regex for: ${input}`,
+    output: {
+      schema: { type: "object", properties: { pattern: { type: "string" }, flags: { type: "string" }, explanation: { type: "string" } }, required: ["pattern"] },
+      parse: (v) => {
+        const o = asObject(v);
+        return { pattern: asString(o.pattern, "a pattern"), flags: optString(o.flags), explanation: optString(o.explanation) };
+      },
+    },
+    apply: (r) => setPattern(r.pattern, r.flags),
+    applyLabel: "Use this regex",
+    render: (r) => <code>/{r.pattern}/{r.flags}</code>,
+  });
+
+// In the component, next to the tool's own actions:
+<AiAssist actions={[writeRegex(setPattern), explainRegex(pattern)]} />;
+```
+
+What `AiAssist` gives you: the "AI" button (lucide `Sparkles`, no emoji), a
+side panel with the actions, an instruction box with examples, a token and
+cost hint before sending, streaming output, Stop, Apply / Copy / Discard,
+and errors a person can act on (no key → "Open AI settings"; rejected key,
+quota, retired model and unreachable endpoint are explained). Structured
+actions stream silently and show the parsed result.
+
+Rules:
+
+1. **Only where it genuinely helps**, and never for secrets (passwords, keys,
+   tokens, TOTP, hashes, encryption). Record the decision for every tool in
+   `ai-kit/coverage.ts`; `coverage.test.ts` checks that each tool listed with
+   AI really renders `AiAssist`.
+2. **Send only what the action needs.** Build the prompt from the tool's
+   current state, wrapping user content in `dataBlock(label, text)` (it is
+   capped at 60k characters with a visible note). Throw `AiInputError("Paste
+   some SQL first")` from `prompt` when there is nothing to work on: nothing
+   is sent and the message is shown.
+3. **Structured output**: `output.schema` is a JSON Schema whose root is an
+   object (`{ type: "object", … }`); `parse` must validate with the helpers
+   (`asObject`, `asString`, `optString`, `asNumber`, `optNumber`, `asArray`,
+   `asStringArray`, `asEnum`) and never trust the shape. Bad replies become a
+   clear "try again" error.
+4. **Apply back into the tool** with `apply` (fill fields, replace text, add
+   rows). Never apply automatically; the person clicks Apply. Destructive
+   replacements should be undoable by the tool's own undo or by keeping the
+   original visible.
+5. **The deterministic path stays primary.** E.g. Redact runs its own pattern
+   detection first; AI only adds candidates the person reviews.
+6. **Test the logic, not the network.** Put `buildPrompt` / `parse` / action
+   factories in a `.ts` file and test them with `runWithReply(action, reply,
+   input)` from `ai-kit/test-utils.ts` (mocked provider stream), checking the
+   prompt contains the tool state and the parsed value is right — including a
+   malformed reply.
+7. **Copy**: where AI changes what the page offers, add one sentence to
+   `introParagraph` (stay within 130–200 words) and an FAQ like "Can AI help
+   me write a regex?" that says it is optional, uses the visitor's own key and
+   what is sent. Keep every existing SEO test passing.

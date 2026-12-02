@@ -296,7 +296,7 @@ export const en = {
   "home.catBlurb.Security": "Redact, protect, unlock and set permissions.",
   "home.catBlurb.Forms": "Sign, fill and build fillable forms.",
   "home.catBlurb.Enhancement": "Page numbers, watermarks, headers and bookmarks.",
-  "home.catBlurb.Reading": "View, present, search, compare and compress.",
+  "home.catBlurb.Reading": "View, present, search, compare and compress PDFs, or chat with one using your own AI key.",
   "home.catBlurb.AI": "Chat, summarize, search and compare with your own AI key.",
   "home.catBlurb.Design": "Colours, gradients, CSS generators, SVG and favicons.",
   "home.catBlurb.Developer": "Formatters, encoders, converters and code generators.",

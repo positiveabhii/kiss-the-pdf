@@ -296,7 +296,7 @@ const pack: LocalePack = {
     "home.catBlurb.Security": "Oculte dados, proteja, desbloqueie e defina permissões.",
     "home.catBlurb.Forms": "Assine, preencha e crie formulários preenchíveis.",
     "home.catBlurb.Enhancement": "Números de página, marcas d'água, cabeçalhos e marcadores.",
-    "home.catBlurb.Reading": "Visualize, apresente, pesquise, compare e comprima.",
+    "home.catBlurb.Reading": "Veja, apresente, pesquise, compare e comprima PDFs, ou converse com um usando sua chave de IA.",
     "home.catBlurb.AI": "Converse, resuma, pesquise e compare usando sua própria chave de IA.",
     "home.catBlurb.Design": "Cores, gradientes, geradores de CSS, SVG e favicons.",
     "home.catBlurb.Developer": "Formatadores, codificadores, conversores e geradores de código.",

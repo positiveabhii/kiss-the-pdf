@@ -160,7 +160,8 @@ export function optString(v: unknown, fallback = ""): string {
 }
 
 export function asNumber(v: unknown, what = "a number"): number {
-  const n = typeof v === "string" ? Number(v.replace(/[^\d.eE+-]/g, "")) : v;
+  const cleaned = typeof v === "string" ? v.replace(/[^\d.eE+-]/g, "") : "";
+  const n = typeof v === "string" ? (/\d/.test(cleaned) ? Number(cleaned) : NaN) : v;
   if (typeof n !== "number" || !Number.isFinite(n)) throw formatError(what);
   return n;
 }

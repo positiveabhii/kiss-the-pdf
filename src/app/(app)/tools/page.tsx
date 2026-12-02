@@ -46,10 +46,10 @@ export default function AllToolsPage() {
           {tools.length} browser-local tools
         </span>
         <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
-          PDF Tool <span className="kp-highlight">Directory</span>
+          Tool <span className="kp-highlight">Directory</span>
         </h1>
         <p className="max-w-2xl text-sm text-ink-soft sm:text-base">
-          Browse and access all {tools.length} client-side PDF features. Processing happens 100% locally inside your browser.
+          Browse and access all {tools.length} client-side features. Processing happens 100% locally inside your browser.
         </p>
       </div>
 
