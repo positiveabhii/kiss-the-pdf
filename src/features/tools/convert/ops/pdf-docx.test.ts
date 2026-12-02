@@ -497,7 +497,6 @@ describe("writeDocx", () => {
     (model.blocks[0] as { runs: { text: string }[] }).runs[0].text = "bad\u0001\u000Bchars";
     const xml = await (await unzip(await writeDocx(model))).read("word/document.xml");
     expect(xml).toContain("badchars");
-    // eslint-disable-next-line no-control-regex
     expect(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(xml)).toBe(false);
   });
 });
