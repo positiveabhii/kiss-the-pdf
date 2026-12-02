@@ -4,12 +4,12 @@
   "sources": [
     "src/features/tools/ai/SummarizePdf.tsx",
     "src/features/tools/ai/AiPdfTool.tsx",
-    "src/features/tools/ai/providers.ts",
+    "src/features/tools/ai-kit/providers.ts",
     "src/features/tools/ai/pdf-text.ts",
-    "src/features/tools/ai/settings.ts",
-    "src/features/tools/ai/models-store.ts",
-    "src/features/tools/ai/AiSetupPanel.tsx",
-    "src/features/tools/ai/ModelSwitcher.tsx",
+    "src/features/tools/ai-kit/settings.ts",
+    "src/features/tools/ai-kit/models-store.ts",
+    "src/features/tools/ai-kit/AiSettingsPanel.tsx",
+    "src/features/tools/ai-kit/ModelSwitcher.tsx",
     "src/features/tools/core/pdfjs.ts",
     "src/features/tools/core/pdf-io.ts",
     "src/hooks/use-online.ts"

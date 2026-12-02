@@ -1,6 +1,6 @@
 /** Search titles and meta descriptions for the static pages and the category pages.
  * Titles are given without the site name; pageMetadata() appends it when the result fits in 60 characters.
- * Descriptions are 140–158 characters (enforced by scripts/validate-seo.mjs).
+ * Descriptions are 140–158 characters here (the site-wide hard limit is 160, enforced by scripts/validate-seo.mjs).
  */
 /** Appended to documentation titles when the result fits in 60 characters. */
 export const DOCS_SUFFIX = "KissThePDF Docs";

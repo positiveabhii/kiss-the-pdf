@@ -44,12 +44,12 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
       title={status}
       className={cn(
         "relative kp-tile shrink-0 bg-white",
-        variant === "rail" ? "mx-auto flex h-10 w-10" : "h-9 gap-1.5 px-2.5 font-mono text-[12px] font-bold uppercase tracking-wider",
+        variant === "rail" ? "mx-auto flex h-10 w-10" : "h-9 min-w-9 gap-1.5 px-2 sm:px-2.5 font-mono text-[12px] font-bold uppercase tracking-wider",
         className
       )}
     >
       <Sparkles size={variant === "rail" ? 17 : 15} aria-hidden="true" />
-      {variant === "tile" && <span>{t("ai.button")}</span>}
+      {variant === "tile" && <span className="hidden sm:inline">{t("ai.button")}</span>}
       {dot}
     </button>
   );

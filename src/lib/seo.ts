@@ -11,7 +11,7 @@ import { siteConfig } from "@/config/site";
 export const TITLE_MAX = 60;
 /** Meta description range that fills a snippet without being cut. */
 export const DESCRIPTION_MIN = 140;
-export const DESCRIPTION_MAX = 158;
+export const DESCRIPTION_MAX = 160;
 
 /**
  * The full <title>: the page title plus the site name, unless that would run
