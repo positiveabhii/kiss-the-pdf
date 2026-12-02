@@ -6,6 +6,8 @@ import { Checkbox } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Chip, downloadFile, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { writePlayground } from "./play-ai";
 import { buildDocument, isConsoleMessage, SAMPLES, type Lang, type LogLevel } from "./playground-core";
 
 type Layout = "split" | "stacked" | "preview";
@@ -251,6 +253,20 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
           <Checkbox id="pg-auto" label="Auto-run" checked={autoRun} onChange={setAutoRun} />
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <AiAssist
+            title="AI for the playground"
+            className="!py-1 text-xs"
+            actions={[
+              writePlayground(
+                () => code,
+                (next) => {
+                  setCode(next);
+                  setTab(next.html.trim() ? "html" : next.css.trim() ? "css" : "js");
+                  execute(next);
+                }
+              ),
+            ]}
+          />
           <button
             type="button"
             onClick={() => execute(code)}

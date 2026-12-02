@@ -13,7 +13,6 @@ import { categoryStyle } from "@/config/category-style";
 import { CATEGORIES, categoryFromSlug, categoryHref, categorySlug } from "@/config/categories";
 import { FEATURED, FeaturedCard } from "@/components/home/home-sections";
 import { ToolIcon } from "@/components/layout/tool-icon";
-import { baseOpenGraph } from "@/lib/og";
 import { cn } from "@/lib/utils";
 import { EN } from "@/i18n/core";
 import type { MessageKey } from "@/i18n/messages/en";

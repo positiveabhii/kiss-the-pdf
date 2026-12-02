@@ -31,6 +31,8 @@ import {
   type TaxMode,
 } from "./model";
 import { currencySymbol, docMoney, renderDocument } from "./pdf";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { appendItems, docAiActions, type DraftItems, type DraftWording } from "./doc-ai";
 import {
   deleteDraft,
   imageToDataUrl,
@@ -393,6 +395,25 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
   const placeOfSupply = (doc.showShipTo && doc.shipTo.state) || doc.to.state;
   const sym = currencySymbol(doc.currency);
 
+  // Optional AI assist: drafts lines or wording from a description; the person reviews and applies.
+  const aiActions = docAiActions(doc, {
+    hourly,
+    addItems: (items) => {
+      setDoc((d) => appendItems(d, items));
+      setOpen((o) => ({ ...o, items: true }));
+      say(`Added ${items.length} line${items.length === 1 ? "" : "s"} from AI. Check them before you send.`);
+    },
+    applyWording: (w) => {
+      setDoc((d) => ({ ...d, notes: w.notes || d.notes, terms: w.terms || d.terms, ...(d.kind === "credit-note" && w.reason ? { extra1: w.reason } : {}) }));
+      setOpen((o) => ({ ...o, notes: true }));
+      say("Notes updated from AI. Edit them as you like.");
+    },
+  }).map((a) =>
+    a.id === "wording"
+      ? { ...a, render: (w: DraftWording) => <AiWording w={w} kind={kind} /> }
+      : { ...a, render: (r: DraftItems) => <AiItems r={r} currency={doc.currency} mode={mode} /> }
+  );
+
   // ---------------- Items editor ----------------
   function itemRow(it: Item, i: number) {
     const id = `it-${it.id}`;
@@ -621,9 +642,12 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
           </div>
         )}
         <ul className="space-y-2">{doc.items.map(itemRow)}</ul>
-        <button type="button" onClick={addItem} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-butter-soft">
-          <Plus size={14} /> {mode === "time" ? "Add time entry" : mode === "expense" ? "Add expense" : "Add item"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={addItem} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-butter-soft">
+            <Plus size={14} /> {mode === "time" ? "Add time entry" : mode === "expense" ? "Add expense" : "Add item"}
+          </button>
+          <AiAssist actions={aiActions} title={`AI for this ${cfg.title.toLowerCase()}`} label={mode === "time" || mode === "expense" ? "Fill with AI" : "Draft with AI"} className="!py-1 !text-xs" />
+        </div>
       </Section>
 
       {/* Tax & totals */}
@@ -897,6 +921,54 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
         <div className={cn("h-[75vh] min-h-0 overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:block lg:h-auto", tab === "preview" ? "block" : "hidden")}>
           {previewPane}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** AI result previews (the drawer shows these before anything is applied). */
+function AiItems({ r, currency, mode }: { r: DraftItems; currency: string; mode: string }) {
+  if (!r.items.length) return <p className="text-sm text-ink-soft">No lines found in that description. Try describing each item with a quantity.</p>;
+  return (
+    <div className="space-y-2">
+      <ul className="divide-y divide-ink/10 text-[13px]">
+        {r.items.map((it) => (
+          <li key={it.id} className="flex items-start justify-between gap-3 py-1.5">
+            <span className="min-w-0">
+              <span className="block text-ink">{it.description}</span>
+              <span className="block font-mono text-[11px] text-ink-muted">
+                {[it.date, mode === "expense" ? it.category : `${it.qty} ${it.unit}`.trim(), it.code].filter(Boolean).join(" · ")}
+              </span>
+            </span>
+            {mode !== "packing" && (
+              <span className={cn("shrink-0 font-mono text-[12px]", it.rate ? "text-ink" : "text-amber-700")}>{it.rate ? docMoney(it.rate, currency) : "no price"}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {r.unpriced > 0 && <p className="text-xs text-amber-700">{r.unpriced} line{r.unpriced === 1 ? " has" : "s have"} no price because the description didn&apos;t give one. Fill it in after adding.</p>}
+      {r.note && <p className="text-xs text-ink-soft">{r.note}</p>}
+    </div>
+  );
+}
+
+function AiWording({ w, kind }: { w: DraftWording; kind: DocKind }) {
+  const other = kind === "packing-slip" || kind === "expense-report" ? "Other details" : "Terms";
+  return (
+    <div className="space-y-2 text-[13px] text-ink">
+      {kind === "credit-note" && w.reason && (
+        <p>
+          <span className="font-bold">Reason: </span>
+          {w.reason}
+        </p>
+      )}
+      <div>
+        <p className="font-bold">Notes</p>
+        <p className="whitespace-pre-wrap text-ink-soft">{w.notes || "(empty)"}</p>
+      </div>
+      <div>
+        <p className="font-bold">{other}</p>
+        <p className="whitespace-pre-wrap text-ink-soft">{w.terms || "(empty)"}</p>
       </div>
     </div>
   );

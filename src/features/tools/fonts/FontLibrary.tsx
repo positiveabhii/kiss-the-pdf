@@ -1,13 +1,15 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, Search, Sparkles, X } from "lucide-react";
+import { AiAssist } from "../ai-kit/AiAssist";
 import { Checkbox, Field, RangeInput, Select, TextInput } from "@/features/tools/core/ui";
 import { Chip, Workbench } from "@/features/tools/kit/ui";
 import { CATEGORY_LABELS, FONTS, FONT_BY_SLUG, SCRIPT_LABELS, WEIGHT_NAMES, type FontFamily } from "./catalog";
 import { filterFonts, INDIAN, type CatFilter, type Sort, type WeightFilter } from "./search";
 import { FamilyDetail } from "./FamilyDetail";
 import { Specimen, Tag, ZipButton, nearestWeight, sampleFor } from "./fonts-ui";
+import { recommendFontsAction, type FontPick } from "./fonts-ai";
 
 const DEFAULT_TEXT = "Whereas recognition of the inherent dignity";
 const SCRIPTS = Object.keys(SCRIPT_LABELS);
@@ -28,11 +30,15 @@ export default function FontLibrary({ family }: { family?: string }) {
   const [weight, setWeight] = useState(400);
   const dq = useDeferredValue(q);
   const dtext = useDeferredValue(text);
+  // AI recommendations replace the filtered list until cleared.
+  const [aiPicks, setAiPicks] = useState<FontPick[] | null>(null);
 
-  const list = useMemo(
+  const filtered = useMemo(
     () => filterFonts(FONTS, { q: dq, cat, script, weights, popularOnly, italicOnly, sort }),
     [dq, cat, script, weights, popularOnly, italicOnly, sort]
   );
+  const list = aiPicks ? aiPicks.map((p) => FONT_BY_SLUG.get(p.slug)!).filter(Boolean) : filtered;
+  const reasons = new Map(aiPicks?.map((p) => [p.slug, p.reason]) ?? []);
 
   const current = selected ? FONT_BY_SLUG.get(selected) : undefined;
   if (current) {
@@ -113,10 +119,22 @@ export default function FontLibrary({ family }: { family?: string }) {
           </select>
           <Checkbox id="fl-pop" checked={popularOnly} onChange={setPopularOnly} label="Popular" />
           <Checkbox id="fl-ital" checked={italicOnly} onChange={setItalicOnly} label="Has italic" />
-          <span className="ml-auto font-mono text-[11px] font-bold text-ink-muted" aria-live="polite">
-            {list.length} of {FONTS.length} families
+          <span className="ml-auto flex items-center gap-2">
+            <span className="font-mono text-[11px] font-bold text-ink-muted" aria-live="polite">
+              {list.length} of {FONTS.length} families
+            </span>
+            <AiAssist title="Find fonts with AI" actions={[recommendFontsAction(setAiPicks)]} />
           </span>
         </div>
+        {aiPicks && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-ink bg-lilac-soft px-3 py-1.5 text-xs font-semibold text-ink">
+            <Sparkles size={13} aria-hidden="true" />
+            Showing {aiPicks.length} AI recommendations from this library. Filters are paused.
+            <button type="button" onClick={() => setAiPicks(null)} className="ml-auto inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2.5 py-0.5 font-bold">
+              <X size={12} aria-hidden="true" /> Show all fonts
+            </button>
+          </div>
+        )}
       </section>
 
       <div className="kp-scroll min-h-0 flex-1 overflow-y-auto rounded-xl border-2 border-ink bg-cream p-3 max-lg:max-h-[75vh]">
@@ -130,7 +148,7 @@ export default function FontLibrary({ family }: { family?: string }) {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((f) => (
-              <FontCard key={f.slug} f={f} text={dtext} size={size} weight={weight} onOpen={() => setSelected(f.slug)} />
+              <FontCard key={f.slug} f={f} text={dtext} size={size} weight={weight} onOpen={() => setSelected(f.slug)} note={reasons.get(f.slug)} />
             ))}
           </ul>
         )}
@@ -142,7 +160,7 @@ export default function FontLibrary({ family }: { family?: string }) {
   );
 }
 
-function FontCard({ f, text, size, weight, onOpen }: { f: FontFamily; text: string; size: number; weight: number; onOpen: () => void }) {
+function FontCard({ f, text, size, weight, onOpen, note }: { f: FontFamily; text: string; size: number; weight: number; onOpen: () => void; note?: string }) {
   const w = nearestWeight(f, weight);
   const scripts = f.subsets.filter((s) => INDIAN.has(s));
   return (
@@ -155,6 +173,7 @@ function FontCard({ f, text, size, weight, onOpen }: { f: FontFamily; text: stri
         <p className="truncate text-[11.5px] text-ink-muted">
           {f.style} · {f.designer}
         </p>
+        {note && <p className="rounded-md bg-lilac-soft px-2 py-1 text-[11.5px] leading-snug text-ink">{note}</p>}
         <div className="flex min-h-[84px] items-center overflow-hidden">
           <Specimen slug={f.slug} text={sampleFor(f, text, DEFAULT_TEXT)} size={size} weight={w} className="line-clamp-3 leading-[1.15] text-ink" />
         </div>

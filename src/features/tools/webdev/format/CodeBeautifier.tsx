@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { Checkbox, Field, Select } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { bytes, pct } from "@/features/tools/kit/format";
 import { balanceWarning, beautify, DEFAULT_BEAUTIFY, type BeautifyIndent, type BeautifyOptions, type WebLang } from "./beautify";
+import { explainCode, fixCode, reviewJs, type CodeSource } from "./format-ai";
+import { useAiTextBridge } from "./useAiTextBridge";
 import { minifyCss, minifyHtml, minifyJs } from "./web-min";
 
 const SAMPLES: Record<WebLang, string> = {
@@ -65,101 +68,117 @@ export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?
     [lang, minify, opts, keepLicense, interTag, inline]
   );
 
+  const { containerRef, getText, getError, replaceInput, track, toolKey, initialInput } = useAiTextBridge();
+  const tracked = useMemo(() => track(transform), [track, transform]);
+  const source: CodeSource = { lang, getText: getText, getError: getError };
+  // HTML: explain + fix; CSS: explain; JavaScript: explain + likely bugs.
+  const aiActions =
+    lang === "html"
+      ? [explainCode(source, { label: "Explain markup" }), fixCode(source, replaceInput)]
+      : lang === "css"
+        ? [explainCode(source, { label: "Explain stylesheet", focus: "Explain selectors, layout and specificity issues where relevant." })]
+        : [explainCode(source, { label: "Explain code" }), reviewJs(source)];
+
   return (
-    <TextTransformTool
-      transform={transform}
-      sample={SAMPLES[lang]}
-      inputLabel={meta.label}
-      outputLabel={minify ? `Minified ${meta.label}` : `Formatted ${meta.label}`}
-      inputPlaceholder={meta.placeholder}
-      outputFileName={minify ? `minified.min.${meta.ext}` : `formatted.${meta.ext}`}
-      outputMime={meta.mime}
-      acceptFile={meta.accept}
-      belowOutput={minify ? () => <MinifyScope lang={lang} /> : undefined}
-      options={
-        <>
-          <SegmentedControl
-            label="Mode"
-            size="sm"
-            value={minify ? "min" : "fmt"}
-            onChange={(v) => setMinify(v === "min")}
-            options={[
-              { value: "fmt", label: "Beautify" },
-              { value: "min", label: "Minify" },
-            ]}
-          />
-          {!minify ? (
-            <>
-              <SegmentedControl
-                label="Indent"
-                size="sm"
-                value={opts.indent}
-                onChange={(v: BeautifyIndent) => set("indent", v)}
-                options={[
-                  { value: "2", label: "2 spaces" },
-                  { value: "4", label: "4 spaces" },
-                  { value: "tab", label: "Tabs" },
-                ]}
-              />
-              {lang !== "css" && (
-                <Field label="Braces" htmlFor={`${lang}-brace`}>
-                  <Select
-                    id={`${lang}-brace`}
-                    value={opts.braceStyle}
-                    onChange={(v) => set("braceStyle", v)}
-                    options={[
-                      { value: "collapse", label: "Same line" },
-                      { value: "expand", label: "Own line" },
-                      { value: "end-expand", label: "Own line for else" },
-                    ]}
-                  />
-                </Field>
-              )}
-              {lang === "html" && (
-                <Field label="Attributes" htmlFor="html-attrs">
-                  <Select
-                    id="html-attrs"
-                    value={opts.wrapAttributes}
-                    onChange={(v) => set("wrapAttributes", v)}
-                    options={[
-                      { value: "auto", label: "Wrap when long" },
-                      { value: "force", label: "One per line" },
-                      { value: "force-aligned", label: "One per line, aligned" },
-                      { value: "force-expand-multiline", label: "Expanded" },
-                    ]}
-                  />
-                </Field>
-              )}
-              <Field label="Wrap at" htmlFor={`${lang}-wrap`}>
-                <Select
-                  id={`${lang}-wrap`}
-                  value={String(opts.wrap)}
-                  onChange={(v) => set("wrap", Number(v))}
+    <div ref={containerRef} className="w-full">
+      <TextTransformTool
+        key={toolKey}
+        initialInput={initialInput}
+        transform={tracked}
+        sample={SAMPLES[lang]}
+        inputLabel={meta.label}
+        outputLabel={minify ? `Minified ${meta.label}` : `Formatted ${meta.label}`}
+        inputPlaceholder={meta.placeholder}
+        outputFileName={minify ? `minified.min.${meta.ext}` : `formatted.${meta.ext}`}
+        outputMime={meta.mime}
+        acceptFile={meta.accept}
+        belowOutput={minify ? () => <MinifyScope lang={lang} /> : undefined}
+        options={
+          <>
+            <SegmentedControl
+              label="Mode"
+              size="sm"
+              value={minify ? "min" : "fmt"}
+              onChange={(v) => setMinify(v === "min")}
+              options={[
+                { value: "fmt", label: "Beautify" },
+                { value: "min", label: "Minify" },
+              ]}
+            />
+            {!minify ? (
+              <>
+                <SegmentedControl
+                  label="Indent"
+                  size="sm"
+                  value={opts.indent}
+                  onChange={(v: BeautifyIndent) => set("indent", v)}
                   options={[
-                    { value: "0", label: "Never" },
-                    { value: "80", label: "80 chars" },
-                    { value: "100", label: "100 chars" },
-                    { value: "120", label: "120 chars" },
+                    { value: "2", label: "2 spaces" },
+                    { value: "4", label: "4 spaces" },
+                    { value: "tab", label: "Tabs" },
                   ]}
                 />
-              </Field>
-              <div className="pb-1">
-                <Checkbox id={`${lang}-blank`} label="Keep blank lines" checked={opts.maxBlankLines > 0} onChange={(v) => set("maxBlankLines", v ? 1 : 0)} />
+                {lang !== "css" && (
+                  <Field label="Braces" htmlFor={`${lang}-brace`}>
+                    <Select
+                      id={`${lang}-brace`}
+                      value={opts.braceStyle}
+                      onChange={(v) => set("braceStyle", v)}
+                      options={[
+                        { value: "collapse", label: "Same line" },
+                        { value: "expand", label: "Own line" },
+                        { value: "end-expand", label: "Own line for else" },
+                      ]}
+                    />
+                  </Field>
+                )}
+                {lang === "html" && (
+                  <Field label="Attributes" htmlFor="html-attrs">
+                    <Select
+                      id="html-attrs"
+                      value={opts.wrapAttributes}
+                      onChange={(v) => set("wrapAttributes", v)}
+                      options={[
+                        { value: "auto", label: "Wrap when long" },
+                        { value: "force", label: "One per line" },
+                        { value: "force-aligned", label: "One per line, aligned" },
+                        { value: "force-expand-multiline", label: "Expanded" },
+                      ]}
+                    />
+                  </Field>
+                )}
+                <Field label="Wrap at" htmlFor={`${lang}-wrap`}>
+                  <Select
+                    id={`${lang}-wrap`}
+                    value={String(opts.wrap)}
+                    onChange={(v) => set("wrap", Number(v))}
+                    options={[
+                      { value: "0", label: "Never" },
+                      { value: "80", label: "80 chars" },
+                      { value: "100", label: "100 chars" },
+                      { value: "120", label: "120 chars" },
+                    ]}
+                  />
+                </Field>
+                <div className="pb-1">
+                  <Checkbox id={`${lang}-blank`} label="Keep blank lines" checked={opts.maxBlankLines > 0} onChange={(v) => set("maxBlankLines", v ? 1 : 0)} />
+                </div>
+              </>
+            ) : lang === "html" ? (
+              <div className="flex flex-col gap-1.5 pb-1">
+                <Checkbox id="html-inline" label="Minify inline <style> and <script>" checked={inline} onChange={setInline} />
+                <Checkbox id="html-intertag" label="Remove spaces between tags" checked={interTag} onChange={setInterTag} />
               </div>
-            </>
-          ) : lang === "html" ? (
-            <div className="flex flex-col gap-1.5 pb-1">
-              <Checkbox id="html-inline" label="Minify inline <style> and <script>" checked={inline} onChange={setInline} />
-              <Checkbox id="html-intertag" label="Remove spaces between tags" checked={interTag} onChange={setInterTag} />
-            </div>
-          ) : (
-            <div className="pb-1">
-              <Checkbox id={`${lang}-license`} label="Keep /*! licence */ comments" checked={keepLicense} onChange={setKeepLicense} />
-            </div>
-          )}
-        </>
-      }
-    />
+            ) : (
+              <div className="pb-1">
+                <Checkbox id={`${lang}-license`} label="Keep /*! licence */ comments" checked={keepLicense} onChange={setKeepLicense} />
+              </div>
+            )}
+            <AiAssist className="ml-auto self-end" title={`AI for ${meta.label}`} actions={aiActions} />
+          </>
+        }
+      />
+    </div>
   );
 }
 

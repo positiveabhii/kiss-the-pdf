@@ -12,6 +12,8 @@ import { parseColor, readableOn } from "./color";
 import { OG_HEIGHT as H, OG_WIDTH as W, fitFontSize, ogMetaTags, wrapText } from "./img-og";
 import { FONT_STACKS, readIconFile, stackFor } from "./icon-render";
 import { CodeTabs, ErrorText, ExportButton } from "./icon-ui";
+import { DesignAiRow } from "./ai-preview";
+import { ogTextAction } from "./design-ai";
 
 type Layout = "classic" | "centered" | "split" | "bold";
 type Pattern = "none" | "dots" | "grid";
@@ -249,6 +251,23 @@ export default function OgImageGenerator() {
       wide
       controls={
         <>
+          <DesignAiRow
+            title="AI card text"
+            hint="Describe the page to write the title, subtitle and tag."
+            actions={[
+              {
+                ...ogTextAction({ title: o.title, subtitle: o.subtitle, tag: o.tag, site: o.site }, (r) => setO((p) => ({ ...p, title: r.title, subtitle: r.subtitle, tag: r.tag }))),
+                render: (r) => (
+                  <div className="space-y-1.5">
+                    {r.tag && <span className="inline-block rounded-full bg-butter px-2 py-0.5 text-[11px] font-bold text-ink">{r.tag}</span>}
+                    <p className="font-display text-[17px] font-extrabold leading-tight text-ink">{r.title}</p>
+                    {r.subtitle && <p className="text-[13px] text-ink-soft">{r.subtitle}</p>}
+                    <p className="font-mono text-[10px] text-ink-muted">Title {r.title.length} characters</p>
+                  </div>
+                ),
+              },
+            ]}
+          />
           <SegmentedControl
             label="Layout"
             size="sm"

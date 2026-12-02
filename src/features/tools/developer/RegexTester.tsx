@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { compileRegex, parseRegexLiteral, RegexSyntaxError, toCsv, type RegexJob, type TestJobResult } from "./regex-core";
 import { useRegexJob } from "./regex-runner";
 import { GROUP_TEXT_TONES, HighlightTextarea, MatchValue, PatternInput } from "./regex-ui";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { explainRegexAction, writeRegexAction } from "./regex-ai";
 
 const SAMPLE = {
   pattern: "(?<year>\\d{4})-(?<month>0[1-9]|1[0-2])-(?<day>\\d{2})",
@@ -171,6 +173,20 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
             options={[
               { value: "match", label: "Match" },
               { value: "replace", label: "Replace" },
+            ]}
+          />
+          <AiAssist
+            title="AI regex assist"
+            initialAction={pattern ? "explain" : "write"}
+            actions={[
+              writeRegexAction({
+                sampleText: text,
+                apply: (r) => {
+                  setPattern(r.pattern);
+                  setFlags(r.flags);
+                },
+              }),
+              explainRegexAction(pattern, flags),
             ]}
           />
         </div>

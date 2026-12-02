@@ -8,6 +8,8 @@ import { CopyButton, DownloadButton, Panel, Workbench } from "@/features/tools/k
 import { num, pct } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { collapseRows, inlineDiff, lineDiff, unifiedLines, unifiedPatch, type Gap, type Part, type Row } from "./diff-core";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { summarizeDiffAction } from "./diff-ai";
 
 const SAMPLE_A = `# Release checklist
 1. Run the unit tests
@@ -218,7 +220,8 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
           {granularity === "line" && <Checkbox id="diff-blank" label="Ignore blank lines" checked={ignoreBlankLines} onChange={setIgnoreBlankLines} />}
           {granularity === "line" && view === "split" && <Checkbox id="diff-collapse" label="Hide unchanged lines" checked={collapse} onChange={setCollapse} />}
         </div>
-        <div className="ml-auto flex gap-1.5 pb-0.5">
+        <div className="ml-auto flex flex-wrap gap-1.5 pb-0.5">
+          <AiAssist className="!py-1 text-xs" title="AI diff summary" actions={[summarizeDiffAction({ a, b, nameA: names.a, nameB: names.b })]} />
           <button
             type="button"
             onClick={() => {

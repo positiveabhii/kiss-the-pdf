@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { Checkbox } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { bytes, num } from "@/features/tools/kit/format";
+import { fixCode } from "./format-ai";
+import { useAiTextBridge } from "./useAiTextBridge";
 import { checkXml, formatXml, minifyXml } from "./xml-core";
 
 type Mode = "format" | "minify" | "validate";
@@ -53,53 +56,62 @@ export default function XmlFormatter({ mode: initial = "format" }: { mode?: stri
     [mode, indent, wrapAttrs, keepComments]
   );
 
+  const { containerRef, getText, getError, replaceInput, track, toolKey, initialInput } = useAiTextBridge();
+  const tracked = useMemo(() => track(transform), [track, transform]);
+  const source = { lang: "xml" as const, getText: getText, getError: getError };
+
   return (
-    <TextTransformTool
-      transform={transform}
-      sample={SAMPLE}
-      inputLabel="XML"
-      outputLabel={mode === "minify" ? "Minified XML" : "Formatted XML"}
-      inputPlaceholder={'Paste XML, e.g. <note><to>Ana</to></note>'}
-      outputFileName={mode === "minify" ? "minified.xml" : "formatted.xml"}
-      outputMime="application/xml"
-      acceptFile=".xml,.svg,.rss,.atom,.xsd,.xsl,.xslt,.plist,.csproj,.config,application/xml,text/xml,text/plain"
-      options={
-        <>
-          <SegmentedControl
-            label="Mode"
-            size="sm"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "format", label: "Format" },
-              { value: "minify", label: "Minify" },
-              { value: "validate", label: "Validate" },
-            ]}
-          />
-          {mode !== "minify" ? (
-            <>
-              <SegmentedControl
-                label="Indentation"
-                size="sm"
-                value={indent}
-                onChange={setIndent}
-                options={[
-                  { value: "2", label: "2 spaces" },
-                  { value: "4", label: "4 spaces" },
-                  { value: "tab", label: "Tabs" },
-                ]}
-              />
+    <div ref={containerRef} className="w-full">
+      <TextTransformTool
+        key={toolKey}
+        initialInput={initialInput}
+        transform={tracked}
+        sample={SAMPLE}
+        inputLabel="XML"
+        outputLabel={mode === "minify" ? "Minified XML" : "Formatted XML"}
+        inputPlaceholder={'Paste XML, e.g. <note><to>Ana</to></note>'}
+        outputFileName={mode === "minify" ? "minified.xml" : "formatted.xml"}
+        outputMime="application/xml"
+        acceptFile=".xml,.svg,.rss,.atom,.xsd,.xsl,.xslt,.plist,.csproj,.config,application/xml,text/xml,text/plain"
+        options={
+          <>
+            <SegmentedControl
+              label="Mode"
+              size="sm"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "format", label: "Format" },
+                { value: "minify", label: "Minify" },
+                { value: "validate", label: "Validate" },
+              ]}
+            />
+            {mode !== "minify" ? (
+              <>
+                <SegmentedControl
+                  label="Indentation"
+                  size="sm"
+                  value={indent}
+                  onChange={setIndent}
+                  options={[
+                    { value: "2", label: "2 spaces" },
+                    { value: "4", label: "4 spaces" },
+                    { value: "tab", label: "Tabs" },
+                  ]}
+                />
+                <div className="pb-1">
+                  <Checkbox id="xml-wrap" label="One attribute per line" checked={wrapAttrs} onChange={setWrapAttrs} />
+                </div>
+              </>
+            ) : (
               <div className="pb-1">
-                <Checkbox id="xml-wrap" label="One attribute per line" checked={wrapAttrs} onChange={setWrapAttrs} />
+                <Checkbox id="xml-comments" label="Keep comments" checked={keepComments} onChange={setKeepComments} />
               </div>
-            </>
-          ) : (
-            <div className="pb-1">
-              <Checkbox id="xml-comments" label="Keep comments" checked={keepComments} onChange={setKeepComments} />
-            </div>
-          )}
-        </>
-      }
-    />
+            )}
+            <AiAssist className="ml-auto self-end" title="AI for XML" actions={[fixCode(source, replaceInput)]} />
+          </>
+        }
+      />
+    </div>
   );
 }

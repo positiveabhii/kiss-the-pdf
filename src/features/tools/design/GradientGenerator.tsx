@@ -5,6 +5,8 @@ import { Plus, Shuffle, X } from "lucide-react";
 import { ColorInput, Field, RangeInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
+import { AiPreviewBox, DesignAiRow } from "./ai-preview";
+import { gradientAction } from "./design-ai";
 
 type Stop = { color: string; at: number };
 type Kind = "linear" | "radial" | "conic";
@@ -39,6 +41,20 @@ export default function GradientGenerator() {
       background="white"
       controls={
         <>
+          <DesignAiRow
+            title="AI gradient"
+            hint="Describe a mood or brand to get a starting gradient."
+            actions={[
+              {
+                ...gradientAction({ kind, angle, stops }, (r) => {
+                  setKind(r.kind);
+                  setAngle(r.angle);
+                  setStops(r.stops);
+                }),
+                render: (r) => <AiPreviewBox style={{ background: gradientCss(r.kind, r.angle, r.stops) }} caption={r.name} />,
+              },
+            ]}
+          />
           <SegmentedControl
             label="Type"
             size="sm"

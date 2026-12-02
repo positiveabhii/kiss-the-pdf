@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { Checkbox } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
+import { explainCode, fixCode } from "./format-ai";
+import { useAiTextBridge } from "./useAiTextBridge";
 import { formatYaml, parseYamlDocs, yamlWarnings, type YamlIndent } from "./yaml-core";
 
 const SAMPLE = `# docker-compose style config
@@ -42,34 +45,43 @@ export default function YamlFormatter() {
     [indent, sortKeys, block]
   );
 
+  const { containerRef, getText, getError, replaceInput, track, toolKey, initialInput } = useAiTextBridge();
+  const tracked = useMemo(() => track(transform), [track, transform]);
+  const source = { lang: "yaml" as const, getText: getText, getError: getError };
+
   return (
-    <TextTransformTool
-      transform={transform}
-      sample={SAMPLE}
-      inputLabel="YAML"
-      outputLabel="Formatted YAML"
-      inputPlaceholder={"Paste YAML, e.g.\nname: app\nreplicas: 3"}
-      outputFileName="formatted.yaml"
-      outputMime="application/yaml"
-      acceptFile=".yaml,.yml,text/yaml,application/yaml,text/plain"
-      options={
-        <>
-          <SegmentedControl
-            label="Indentation"
-            size="sm"
-            value={indent}
-            onChange={setIndent}
-            options={[
-              { value: 2, label: "2 spaces" },
-              { value: 4, label: "4 spaces" },
-            ]}
-          />
-          <div className="flex flex-col gap-1.5 pb-1">
-            <Checkbox id="yaml-block" label="Expand [inline] lists and {maps}" checked={block} onChange={setBlock} />
-            <Checkbox id="yaml-sort" label="Sort keys A–Z (drops comments)" checked={sortKeys} onChange={setSortKeys} />
-          </div>
-        </>
-      }
-    />
+    <div ref={containerRef} className="w-full">
+      <TextTransformTool
+        key={toolKey}
+        initialInput={initialInput}
+        transform={tracked}
+        sample={SAMPLE}
+        inputLabel="YAML"
+        outputLabel="Formatted YAML"
+        inputPlaceholder={"Paste YAML, e.g.\nname: app\nreplicas: 3"}
+        outputFileName="formatted.yaml"
+        outputMime="application/yaml"
+        acceptFile=".yaml,.yml,text/yaml,application/yaml,text/plain"
+        options={
+          <>
+            <SegmentedControl
+              label="Indentation"
+              size="sm"
+              value={indent}
+              onChange={setIndent}
+              options={[
+                { value: 2, label: "2 spaces" },
+                { value: 4, label: "4 spaces" },
+              ]}
+            />
+            <div className="flex flex-col gap-1.5 pb-1">
+              <Checkbox id="yaml-block" label="Expand [inline] lists and {maps}" checked={block} onChange={setBlock} />
+              <Checkbox id="yaml-sort" label="Sort keys A–Z (drops comments)" checked={sortKeys} onChange={setSortKeys} />
+            </div>
+            <AiAssist className="ml-auto self-end" title="AI for YAML" actions={[fixCode(source, replaceInput), explainCode(source, { label: "Explain config" })]} />
+          </>
+        }
+      />
+    </div>
   );
 }

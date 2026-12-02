@@ -9,6 +9,8 @@ import { assertCanvasSize, canvasToBlob, makeCanvas } from "./canvas";
 import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { meshCss, randomMesh, type MeshPoint } from "./gen-mesh";
 import { drawGrain, drawMesh } from "./gen-render";
+import { AiPreviewBox, DesignAiRow } from "./ai-preview";
+import { meshAction } from "./design-ai";
 
 const SIZES = [
   { label: "1920 × 1080", w: 1920, h: 1080 },
@@ -73,6 +75,20 @@ export default function MeshGradientGenerator() {
       previewHeight={PREVIEW_H}
       controls={
         <>
+          <DesignAiRow
+            title="AI mesh gradient"
+            hint="Describe a mood to place the colour points."
+            actions={[
+              {
+                ...meshAction({ points, softness, grain }, (r) => {
+                  setPoints(r.points);
+                  setSoftness(r.softness);
+                  setGrain(r.grain);
+                }),
+                render: (r) => <AiPreviewBox style={{ background: meshCss(r.points, r.softness) }} caption="CSS approximation; the PNG export is smoother." />,
+              },
+            ]}
+          />
           <div className="flex flex-wrap gap-2">
             <SmallButton onClick={() => setPoints(randomMesh(Math.floor(Math.random() * 1e6), points.length))}>
               <Shuffle size={13} /> Randomise

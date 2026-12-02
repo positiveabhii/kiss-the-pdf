@@ -24,6 +24,8 @@ import {
 } from "./color-palette";
 import { canvasToBlob, makeCanvas, slugName } from "./canvas";
 import { ColorField, SplitTool } from "./design-ui";
+import { AiSwatches, DesignAiRow } from "./ai-preview";
+import { paletteAction } from "./design-ai";
 
 type Exported = "css" | "tailwind4" | "tailwind3" | "scss" | "json";
 
@@ -118,6 +120,29 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
       title="Base colour"
       controls={
         <>
+          <DesignAiRow
+            title="AI palette"
+            hint="Describe a brand or mood to pick the base colour and harmony."
+            actions={[
+              {
+                ...paletteAction({ base, harmony: kind, name }, (r) => {
+                  setBase(r.base);
+                  setKind(r.harmony);
+                  setName(r.name);
+                }),
+                render: (r) => (
+                  <AiSwatches
+                    colors={[{ hex: r.base, name: "base" }, ...r.swatches]}
+                    caption={
+                      <>
+                        <strong className="text-ink">{r.name}</strong> · {HARMONIES.find((h) => h.value === r.harmony)?.label} harmony. {r.notes}
+                      </>
+                    }
+                  />
+                ),
+              },
+            ]}
+          />
           <ColorField id="pal-base" label="Base colour" value={base} onChange={setBase} />
           <button
             type="button"

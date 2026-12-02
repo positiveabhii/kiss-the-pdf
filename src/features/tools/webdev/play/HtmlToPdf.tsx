@@ -6,6 +6,8 @@ import { Eraser, FileUp, Printer, Sparkles } from "lucide-react";
 import { Checkbox, Field, Notice, Select } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { writeDocumentHtml } from "./play-ai";
 import { buildPrintDocument, DEFAULT_PAGE, guessTitle, pageSizeMm, sanitizeHtmlString, sanitizeWithDom, type Orientation, type PageOptions, type PageSize } from "./html-pdf-core";
 
 const SAMPLE = `<!doctype html>
@@ -109,6 +111,7 @@ export default function HtmlToPdf() {
           className="h-[clamp(220px,calc(100dvh-520px),460px)]"
           actions={
             <>
+              <AiAssist title="AI for HTML to PDF" className="!px-2 !py-0.5 text-xs !shadow-none" actions={[writeDocumentHtml(() => html, setHtml)]} />
               <button type="button" onClick={() => setHtml(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
                 <Sparkles size={13} /> Sample
               </button>

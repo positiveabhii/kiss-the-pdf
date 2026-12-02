@@ -7,6 +7,8 @@ import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { cn } from "@/lib/utils";
 import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { boxShadowCss, twArbitrary, type ShadowLayer } from "./css-core";
+import { DesignAiRow } from "./ai-preview";
+import { shadowAction } from "./design-ai";
 
 const L = (x: number, y: number, blur: number, spread: number, opacity: number, color = "#000000", inset = false): ShadowLayer => ({ x, y, blur, spread, color, opacity, inset });
 
@@ -38,6 +40,25 @@ export default function BoxShadowGenerator() {
       background="cream"
       controls={
         <>
+          <DesignAiRow
+            title="AI shadow"
+            hint="Describe the look, e.g. soft floating card."
+            actions={[
+              {
+                ...shadowAction(layers, (r) => {
+                  setLayers(r.layers);
+                  setSel(0);
+                  if (r.box) setBox(r.box);
+                  if (r.stage) setStage(r.stage);
+                }),
+                render: (r) => (
+                  <div className="flex h-32 items-center justify-center rounded-lg" style={{ background: r.stage ?? stage }}>
+                    <div className="h-16 w-28" style={{ background: r.box ?? box, borderRadius: radius, boxShadow: boxShadowCss(r.layers) }} />
+                  </div>
+                ),
+              },
+            ]}
+          />
           <div className="space-y-2">
             <GroupLabel>Presets</GroupLabel>
             <div className="flex flex-wrap gap-1.5">

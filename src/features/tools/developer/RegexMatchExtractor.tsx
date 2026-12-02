@@ -8,6 +8,8 @@ import { num } from "@/features/tools/kit/format";
 import { compileRegex, formatValues, normalizeFlags, parseRegexLiteral, RegexSyntaxError, type ExtractOptions, type ExtractResult, type ListFormat, type RegexJob } from "./regex-core";
 import { useRegexJob } from "./regex-runner";
 import { PatternInput } from "./regex-ui";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { explainRegexAction, writeRegexAction } from "./regex-ai";
 
 const PRESETS: { id: string; label: string; pattern: string; flags: string }[] = [
   { id: "emails", label: "Email addresses", pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", flags: "g" },
@@ -155,6 +157,23 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
             {unique && <Checkbox id="rxe-ci" label="Ignore case for duplicates" checked={ci} onChange={setCi} />}
             <Checkbox id="rxe-trim" label="Trim spaces" checked={trim} onChange={setTrim} />
           </div>
+          <AiAssist
+            className="mb-1 ml-auto"
+            title="AI pattern assist"
+            actions={[
+              writeRegexAction({
+                sampleText: text,
+                extract: true,
+                apply: (r) => {
+                  setPattern(r.pattern);
+                  setFlags(r.flags);
+                  setPresetId("custom");
+                  setGroup("0");
+                },
+              }),
+              explainRegexAction(pattern, flags),
+            ]}
+          />
         </div>
       </div>
 

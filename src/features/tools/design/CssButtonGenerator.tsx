@@ -6,6 +6,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { buttonCss, buttonTailwind, type ButtonOptions, type ButtonState, type ShadowKind } from "./css-core";
+import { DesignAiRow } from "./ai-preview";
+import { buttonAction } from "./design-ai";
 
 type Tab = "normal" | "hover" | "active" | "focus";
 
@@ -50,6 +52,28 @@ export default function CssButtonGenerator() {
       background="white"
       controls={
         <>
+          <DesignAiRow
+            title="AI button"
+            hint="Describe the brand or style to set every state at once."
+            actions={[
+              {
+                ...buttonAction(o, label, (r) => {
+                  setO(r.options);
+                  if (r.label) setLabel(r.label);
+                }),
+                render: (r) => (
+                  <div className="flex flex-col items-center gap-3 py-3">
+                    <style>{buttonCss(r.options, "kp-btn-ai", { hover: ".is-hover" })}</style>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                      <span className="kp-btn-ai">{r.label || label || "Button"}</span>
+                      <span className="kp-btn-ai is-hover">{r.label || label || "Button"}</span>
+                    </div>
+                    <span className="font-mono text-[10px] text-ink-muted">Normal · Hover</span>
+                  </div>
+                ),
+              },
+            ]}
+          />
           <div className="space-y-2">
             <GroupLabel>Presets</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
