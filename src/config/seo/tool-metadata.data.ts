@@ -864,10 +864,10 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   "chat-with-pdf": {
     title: "Chat with PDF Online Free – Your Own AI Key",
     description: "Ask a PDF questions and get answers with page citations. It goes straight from your browser to the AI provider you choose, on your own API key. No sign-up.",
-    h1: "Chat with PDF Using Claude, ChatGPT or Gemini",
+    h1: "Chat with PDF Using Your Own AI Key",
     primaryKeyword: "chat with pdf",
     secondaryKeywords: ["ask pdf questions", "pdf ai chat", "talk to pdf"],
-    lead: "Chat with PDF documents using your own Claude, ChatGPT, or Gemini API key, and get answers that cite the page they came from.",
+    lead: "Chat with PDF documents using your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter API key, and get answers that cite the page they came from.",
   },
   "summarize-pdf": {
     title: "Summarize PDF Online Free – Your Own AI Key",

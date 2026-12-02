@@ -22,7 +22,7 @@
     "body": [
       "The tool has two slots, A (original) and B (revised). Each PDF is read into memory and its text is extracted per page with PDF.js when it is added. Compare becomes available when both slots are filled.",
       "The comparison is not computed in the browser. Pressing Compare sends both documents to the model in a single request, with a fixed instruction naming the two files and asking for these sections: Overview (two or three sentences), Key differences as a table with the columns Topic, Document A and Document B, Only in A, Only in B, Changed numbers, dates and terms, and What stayed the same. Pages are to be cited as (A p. 3) or (B p. 5). The differences are the model's reading of the documents, not a character-level diff.",
-      "Each document is packaged on its own. For Claude, a document goes as the PDF file when it is at most 30 MB and has at most 100 pages or no extractable text, otherwise as text. For Gemini, a document goes as the PDF file when it is at most 14 MB, otherwise as text. For ChatGPT both always go as text. So one request can carry one document as a PDF and the other as text.",
+      "Each document is packaged on its own. For Claude, a document goes as the PDF file when it is at most 30 MB and has at most 100 pages or no extractable text, otherwise as text. For Gemini, a document goes as the PDF file when it is at most 14 MB, otherwise as text. For OpenAI both always go as text. So one request can carry one document as a PDF and the other as text.",
       "The 600,000 character text budget also applies to each document separately. An over-long document is reduced to its first two pages plus the pages sharing the most words with your Focus and the comparison instruction, and a notice names that file. After the report you can ask follow-up questions; each sends both documents again."
     ]
   },
@@ -35,7 +35,7 @@
     {
       "name": "AI provider, API key and Model",
       "default": "Claude (Anthropic), no key",
-      "description": "Claude, ChatGPT or Gemini with your own API key. Models are listed from your account once the key is entered; any model id can be typed."
+      "description": "Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a custom OpenAI-compatible endpoint, with your own API key, set once in the site-wide AI settings. Models are listed from your account once the key is entered; any model id can be typed."
     },
     {
       "name": "Remember keys on this device",
@@ -71,21 +71,21 @@
   "limits": {
     "inputs": "Exactly two PDFs (application/pdf or a .pdf extension). Files of another type are ignored without a message.",
     "output": "No file. A report in Markdown, including a differences table, appears in the page; the copy button puts the last answer on the clipboard. No marked-up or redlined PDF is produced.",
-    "fileSize": "The tool enforces no file size limit and does not apply the 40 MB limit of the other PDF tools. Per document: Claude receives the PDF up to 30 MB and 100 pages, Gemini up to 14 MB, and otherwise, and always with ChatGPT, text up to 600,000 characters. Two large PDFs in one request can still exceed the provider's own request or context limit, which the provider reports as an error. Claude output is capped at 64,000 tokens or the model's maximum if lower.",
+    "fileSize": "The tool enforces no file size limit and does not apply the 40 MB limit of the other PDF tools. Per document: Claude receives the PDF up to 30 MB and 100 pages, Gemini up to 14 MB, and otherwise, and always with OpenAI, text up to 600,000 characters. Two large PDFs in one request can still exceed the provider's own request or context limit, which the provider reports as an error. Claude output is capped at 64,000 tokens or the model's maximum if lower.",
     "browsers": "Needs an internet connection, fetch with streamed responses, PDF.js in a Web Worker, and sessionStorage or localStorage for the key. Copying uses the Clipboard API.",
     "mobile": "The two file pickers stack on narrow screens, and the settings sit above the report. A table wider than the screen scrolls sideways inside the report.",
     "notes": [
       "There is no Pages in context setting in this tool; both documents are always sent whole, subject to the thresholds above.",
       "Only two documents can be compared at a time.",
-      "When a document is sent as text, the model receives only its extracted wording, not its layout or images. That is always the case with ChatGPT.",
-      "With ChatGPT, a scanned PDF without a text layer arrives empty.",
+      "When a document is sent as text, the model receives only its extracted wording, not its layout or images. That is always the case with OpenAI, DeepSeek, OpenRouter and custom endpoints.",
+      "With a text-only provider (OpenAI, DeepSeek, OpenRouter or a custom endpoint), a scanned PDF without a text layer arrives empty.",
       "The model can miss changes. For a deterministic word-by-word comparison that makes no network request, use Compare PDF Text.",
       "Password-protected PDFs are refused."
     ]
   },
   "errors": [
     {
-      "message": "Connect a model in the panel on the left first.",
+      "message": "Connect your AI key in AI settings first",
       "cause": "No working key and model are set, so Compare is disabled.",
       "fix": "Paste an API key for the selected provider and choose a model."
     },
@@ -95,8 +95,8 @@
       "fix": "Extract the matching sections from both files with Extract Pages and compare those, or set a Focus."
     },
     {
-      "message": "\"scan-v1.pdf\" has no extractable text (it may be scanned), so ChatGPT could only see an empty document. Claude or Gemini can read scanned PDFs directly.",
-      "cause": "ChatGPT receives text only and that file has no text layer.",
+      "message": "\"scan-v1.pdf\" has no extractable text (it may be scanned), so OpenAI could only see an empty document. Claude or Gemini can read scanned PDFs directly, or run OCR PDF first.",
+      "cause": "Text-only providers (OpenAI, DeepSeek, OpenRouter, custom) receive text only and that file has no text layer.",
       "fix": "Switch to Claude or Gemini, or run OCR PDF on the scanned file first."
     },
     {
@@ -132,7 +132,7 @@
       "The API key is held in sessionStorage (kp-ai-keys) until the tab closes, or in localStorage when Remember keys on this device is on. Provider, model and the remember setting are saved in localStorage (kp-ai-prefs).",
       "The key is sent to its provider's model-list endpoint to validate it: Anthropic through the Anthropic SDK, https://api.openai.com/v1/models, or https://generativelanguage.googleapis.com/v1beta/models. No document data is included.",
       "Claude: one request through the Anthropic SDK to the Anthropic Messages API. Each document is included as a whole base64 PDF (at most 30 MB and 100 pages, or a scanned file up to 30 MB) or as extracted text.",
-      "ChatGPT: one POST to https://api.openai.com/v1/chat/completions with the extracted text of both documents. The PDF files are never sent to OpenAI.",
+      "OpenAI (and DeepSeek, OpenRouter and custom endpoints, at their own URLs): one POST to https://api.openai.com/v1/chat/completions with the extracted text of both documents. The PDF files are never sent to OpenAI.",
       "Gemini: one POST to https://generativelanguage.googleapis.com/v1beta/models/(model):streamGenerateContent. Each document is included as a whole base64 PDF (at most 14 MB) or as extracted text.",
       "Both file names, the system prompt with your Focus and Background text, and the conversation so far are part of each request. Follow-up questions send both documents again.",
       "The report exists only in page memory and is gone on reload. Retention at the provider follows that provider's API terms."

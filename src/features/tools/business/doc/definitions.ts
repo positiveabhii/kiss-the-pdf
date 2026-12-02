@@ -75,7 +75,7 @@ export const docDefinitions: ToolDefinition[] = [
       { question: "Is anything uploaded?", answer: "No. The PDF is created in your browser, and drafts stay in this browser's local storage." },
       { question: "Can AI help me write a receipt?", answer: "Optionally. Draft with AI turns a description such as \"2 hours tutoring at 800 and a workbook 350\" into items, and can write the note. You review everything before it is added. Only your description and the current items are sent to your AI provider. Uses your own AI key (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), set once in AI settings; KissThePDF never sees it." },
     ],
-    relatedTools: ["invoice-generator", "bill-generator", "amount-in-words", "upi-qr-code-generator"],
+    relatedTools: ["invoice-generator", "bill-generator", "amount-in-words", "qr-code-generator"],
   },
   {
     id: "quotation-generator",
@@ -250,7 +250,7 @@ export const docDefinitions: ToolDefinition[] = [
       { question: "Is it free?", answer: "Yes, with no sign-up, no watermark and nothing uploaded." },
       { question: "Can AI help me write a credit note?", answer: "Optionally. Describe what is being credited and why; Draft with AI suggests the lines and Write notes & terms drafts the reason and how the credit is applied. You review it before applying. Only your description and current lines are sent to your AI provider. Uses your own AI key (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), set once in AI settings; KissThePDF never sees it." },
     ],
-    relatedTools: ["invoice-generator", "gst-invoice-generator", "receipt-generator", "gst-calculator"],
+    relatedTools: ["invoice-generator", "receipt-generator", "gst-calculator", "quotation-generator"],
   },
   {
     id: "packing-slip-generator",

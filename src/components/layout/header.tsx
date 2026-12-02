@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { BookOpen, Mail, Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useAppPathname, useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";

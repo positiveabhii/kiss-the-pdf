@@ -14,7 +14,7 @@ const headings = [
   { id: "core-philosophy", text: "Privacy philosophy", level: 2 },
   { id: "file-data-flow", text: "Where your data goes", level: 2 },
   { id: "stored-locally", text: "What is kept in your browser", level: 2 },
-  { id: "ai-tools", text: "AI tools and your API key", level: 2 },
+  { id: "ai-tools", text: "AI features and your API key", level: 2 },
   { id: "zero-uploads", text: "Verify it yourself", level: 2 },
   { id: "third-parties", text: "Hosting and third parties", level: 2 },
   { id: "no-accounts", text: "No accounts, no file tracking", level: 2 },
@@ -43,7 +43,7 @@ export default function PrivacyDocPage() {
               <span>Client-side by design</span>
             </div>
             <p className="leading-relaxed">
-              Every tool runs inside your web browser. Files, pasted text, form values and results are processed on your device and are not sent to a KissThePDF server. The only exception is the optional AI tools, described below.
+              Every tool runs inside your web browser. Files, pasted text, form values and results are processed on your device and are not sent to a KissThePDF server. The only exception is the optional AI features, described below.
             </p>
           </div>
         </section>
@@ -80,10 +80,31 @@ export default function PrivacyDocPage() {
         </section>
 
         <section id="ai-tools" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">AI tools and your API key</h2>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">AI features and your API key</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The <Link href="/tools/reading" className="font-semibold text-violet underline">AI tools</Link> are the one place where a document leaves your device, because a language model has to read it. You paste your own API key for Claude, ChatGPT or Gemini and your browser sends the document directly to that provider. Nothing passes through a KissThePDF server, conversations are not saved by the site, and the provider&apos;s terms apply to what you send. Every other tool works without any network request for your data.
+            AI is optional and works across the site (see <Link href="/ai-tools" className="font-semibold text-violet underline">AI tools</Link>). It is the one case where content leaves your device, because a language model has to read it. This is exactly what happens:
           </p>
+          <ul className="list-inside list-disc space-y-1.5 text-[15px] leading-relaxed text-ink-soft">
+            <li>
+              <strong className="text-ink">You connect your own key once</strong> in AI settings, for Anthropic Claude, OpenAI, Google Gemini, DeepSeek, OpenRouter or an OpenAI-compatible endpoint (including a local Ollama or LM Studio server). KissThePDF has no account system, backend or database, and never sees or stores the key.
+            </li>
+            <li>
+              <strong className="text-ink">The key stays in your browser.</strong> By default it is kept in this tab&apos;s memory and session storage and is erased when the tab closes. If you tick &quot;Remember keys on this device&quot; it is saved in local storage until you click &quot;Forget all keys&quot;.
+            </li>
+            <li>
+              <strong className="text-ink">Only what an AI action needs is sent, and only when you click it:</strong> for example the PDF in Chat with PDF, the SQL in SQL Formatter, a bounded sample of CSV rows, or the description you type. The panel shows roughly how many tokens will be sent first. Nothing is sent in the background.
+            </li>
+            <li>
+              <strong className="text-ink">It goes straight from your browser to the provider you chose</strong>, signed with your key. It does not pass through a KissThePDF server, and the site does not save prompts, answers or conversations.
+            </li>
+            <li>
+              <strong className="text-ink">The provider&apos;s terms apply.</strong> It bills your key and handles what you send under its own privacy policy (for example, Google may use content sent on the Gemini free tier to improve its products, and DeepSeek stores data in China). You can revoke the key at any time in the provider&apos;s dashboard.
+            </li>
+            <li>
+              <strong className="text-ink">Some tools never offer AI:</strong> password, passphrase, key, TOTP, hash, JWT and encryption tools handle secrets that must not reach any third party.
+            </li>
+          </ul>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">Without a key, nothing changes: every tool works fully and makes no network request for your data.</p>
         </section>
 
         <section id="zero-uploads" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
@@ -99,7 +120,7 @@ export default function PrivacyDocPage() {
         <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hosting and third parties</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The site&apos;s pages, scripts, WebAssembly engines and the font library are served over HTTPS by a static hosting provider; they deliver code and assets, not your files. The fonts are self-hosted rather than loaded from a third-party font CDN. Two downloads come from elsewhere: the OCR tool fetches its language model from a public CDN the first time you run it (the model, never your pages), and the AI tools talk to the provider you pick.
+            The site&apos;s pages, scripts, WebAssembly engines and the font library are served over HTTPS by a static hosting provider; they deliver code and assets, not your files. The fonts are self-hosted rather than loaded from a third-party font CDN. Two downloads come from elsewhere: the OCR tool fetches its language model from a public CDN the first time you run it (the model, never your pages), and the optional AI features talk directly to the provider you pick.
           </p>
         </section>
 

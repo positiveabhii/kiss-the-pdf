@@ -134,6 +134,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${siteConfig.url}/ai-tools`,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    },
+    {
       url: `${siteConfig.url}/contact`,
       changeFrequency: "monthly" as const,
       priority: 0.5,

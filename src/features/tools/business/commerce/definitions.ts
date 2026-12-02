@@ -39,7 +39,7 @@ export const commerceDefinitions: ToolDefinition[] = [
       { question: "Can I make a GST invoice with these figures?", answer: "Yes. The [GST invoice generator](/gst-invoice-generator) adds GSTIN, HSN/SAC codes and the CGST/SGST or IGST split for you and downloads a PDF." },
       { question: "Is anything I type saved or uploaded?", answer: "No. The calculator runs entirely in your browser and nothing is sent to a server or stored." },
     ],
-    relatedTools: ["gst-invoice-generator", "invoice-generator", "profit-margin-calculator", "discount-calculator", "amount-in-words"],
+    relatedTools: ["invoice-generator", "profit-margin-calculator", "discount-calculator", "amount-in-words"],
   },
   {
     id: "profit-margin-calculator",
