@@ -246,8 +246,10 @@ export function describeField(spec: FieldSpec, text: string): string {
       return `every ${spec.unit}`;
     case "step":
       return `every ${s.step} ${spec.unit}s${s.start !== spec.min ? ` starting at ${name(s.start)}` : ""}`;
-    case "specific":
-      return s.values.map(name).join(", ");
+    case "specific": {
+      const lead = { second: "at second", minute: "at minute", hour: "at hour", dom: "on day", month: "in", dow: "on" }[spec.key];
+      return `${lead} ${s.values.map(name).join(", ")}`;
+    }
     case "range":
       return `${name(s.from)} through ${name(s.to)}`;
   }

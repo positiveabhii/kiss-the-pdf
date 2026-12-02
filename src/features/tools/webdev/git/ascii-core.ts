@@ -11,7 +11,7 @@ export type AsciiRow = {
   /** Unicode code point the byte maps to (differs from `code` in Windows-1252 128–159). */
   codePoint: number | null;
   char: string;
-  /** Glyph to show for invisible characters (control pictures). */
+  /** What to show for the character: caret notation or an abbreviation for invisible ones. */
   display: string;
   abbr?: string;
   name?: string;
@@ -157,17 +157,17 @@ export function row(code: number, charset: Charset = "ascii"): AsciiRow {
   const r: AsciiRow = { code, codePoint: cp, char, display: char, entities: [], kind };
   if (code < 32) {
     [r.abbr, r.name] = C0[code];
-    r.display = String.fromCodePoint(0x2400 + code);
     r.caret = `^${String.fromCharCode(code + 64)}`;
+    r.display = r.caret;
   } else if (code === 32) {
     r.abbr = "SP";
     r.name = "Space";
-    r.display = "␠";
+    r.display = "SP";
   } else if (code === 127) {
     r.abbr = "DEL";
     r.name = "Delete";
-    r.display = "␡";
     r.caret = "^?";
+    r.display = r.caret;
   } else if (code >= 128 && code < 160 && charset !== "cp1252") {
     r.abbr = C1[code - 128];
     r.name = "C1 control character";
@@ -175,7 +175,7 @@ export function row(code: number, charset: Charset = "ascii"): AsciiRow {
   } else if (code === 160) {
     r.name = "No-break space";
     r.abbr = "NBSP";
-    r.display = "⍽";
+    r.display = "NBSP";
   } else if (code === 173) {
     r.name = "Soft hyphen";
     r.abbr = "SHY";

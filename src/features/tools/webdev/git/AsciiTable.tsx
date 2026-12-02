@@ -133,7 +133,7 @@ export default function AsciiTable() {
                     <td className="px-2.5 py-1 text-ink">{hex(r.code)}</td>
                     <td className="px-2.5 py-1 text-ink-soft">{oct(r.code)}</td>
                     <td className="px-2.5 py-1 text-ink-soft">{bin(r.code)}</td>
-                    <td className={cn("px-2.5 py-1 text-[15px] font-bold text-ink", KIND_TONE[r.kind] && "text-[11px]", KIND_TONE[r.kind])}>{r.display}</td>
+                    <td className={cn("px-2.5 py-1 text-[15px] font-bold", KIND_TONE[r.kind] ?? "text-ink")}>{r.display}</td>
                     <td className="whitespace-nowrap px-2.5 py-1 text-ink-soft">{r.entities[0] ?? ""}</td>
                     <td className="whitespace-nowrap px-2.5 py-1 font-sans text-ink-soft">
                       {r.abbr && <span className="mr-1.5 font-mono font-bold text-ink">{r.abbr}</span>}
@@ -156,7 +156,7 @@ export default function AsciiTable() {
 
       <div className="kp-scroll min-w-0 space-y-3 overflow-auto lg:max-h-[calc(100dvh-190px)]">
         <div className="flex items-center gap-3 rounded-xl border-2 border-ink bg-butter p-3 shadow-chunky-sm">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white font-mono text-3xl font-bold text-ink">{sel.display || "—"}</span>
+          <span className={cn("flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white font-mono font-bold text-ink", sel.display.length > 1 ? "text-base" : "text-3xl")}>{sel.display || "—"}</span>
           <div className="min-w-0">
             <p className="font-display text-lg font-extrabold text-ink">
               {sel.code} · 0x{hex(sel.code)}

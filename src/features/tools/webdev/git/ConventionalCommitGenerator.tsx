@@ -104,7 +104,7 @@ export default function ConventionalCommitGenerator() {
 
       <div className="flex min-w-0 flex-col gap-3">
         <Panel title="Commit message" bodyClassName="p-0" actions={<CopyButton text={msg.full} />}>
-          <pre className="kp-scroll max-h-[min(34vh,300px)] overflow-auto whitespace-pre-wrap break-words p-3 font-mono text-[13px] leading-relaxed text-ink">
+          <pre className="kp-scroll max-h-[min(34vh,300px)] overflow-auto whitespace-pre p-3 font-mono text-[13px] leading-relaxed text-ink">
             <span className="font-bold">{msg.header}</span>
             {msg.body && `\n\n${msg.body}`}
             {msg.footer && `\n\n${msg.footer}`}

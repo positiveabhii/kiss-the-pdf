@@ -69,7 +69,7 @@ export default function GitBranchNameGenerator() {
           <Field label="Max length" htmlFor="br-max" hint="0 = no limit">
             <NumberInput id="br-max" value={o.maxLength} onChange={(v) => set("maxLength", Math.max(0, Math.round(v)))} min={0} max={250} suffix="chars" />
           </Field>
-          <div className="space-y-2 pb-1">
+          <div className="flex flex-col gap-2 pb-1">
             <Checkbox id="br-lower" label="Lower case" checked={o.lowercase} onChange={(v) => set("lowercase", v)} />
             <Checkbox id="br-stop" label="Drop filler words (the, a, for…)" checked={o.stopWords} onChange={(v) => set("stopWords", v)} />
           </div>

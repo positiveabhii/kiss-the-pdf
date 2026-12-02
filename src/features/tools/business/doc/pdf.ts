@@ -78,8 +78,9 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
   const cfg = KINDS[d.kind];
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  const R = await doc.embedFont(reg, { subset: true });
-  const B = await doc.embedFont(bold, { subset: true });
+  // Full fonts, not subsets: pdf-lib's subsetting drops glyphs in Apple's PDF renderer (Preview, iOS Mail).
+  const R = await doc.embedFont(reg, { subset: false });
+  const B = await doc.embedFont(bold, { subset: false });
   const glyphs = new Set(R.getCharacterSet());
   const missing = new Set<string>();
 
@@ -417,8 +418,11 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
     rows.push({ k: cfg.totalLabel, v: money(t.total), strong: true, big: true });
   }
   if (cfg.paidLabel && t.paid > 0) {
-    rows.push({ k: cfg.paidLabel, v: `− ${money(t.paid)}` });
-    rows.push({ k: cfg.balanceLabel, v: money(t.balance), strong: true });
+    if (d.kind === "receipt" && t.balance <= 0) rows.push({ k: cfg.paidLabel, v: money(t.paid), strong: true });
+    else {
+      rows.push({ k: cfg.paidLabel, v: `− ${money(t.paid)}` });
+      rows.push({ k: cfg.balanceLabel, v: money(t.balance), strong: true });
+    }
   }
   const totalsH = rows.reduce((s, r) => s + (r.big ? 28 : 17), 0) + 4;
 
@@ -456,7 +460,11 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
     if (b.accountName.trim()) bankLines.push(["Account name", b.accountName.trim()]);
     if (b.bankName.trim()) bankLines.push(["Bank", b.bankName.trim()]);
     if (b.accountNumber.trim()) bankLines.push(["Account no.", b.accountNumber.trim()]);
-    if (b.code.trim()) for (const l of b.code.trim().split("\n")) bankLines.push(["", l]);
+    // "IFSC: SBIN0001234" / "SWIFT: …" lines become label + value; a bare code gets a generic label.
+    for (const l of b.code.trim().split("\n").filter((x) => x.trim())) {
+      const m = /^([^:]{1,16}):\s*(.+)$/.exec(l.trim());
+      bankLines.push(m ? [m[1].trim(), m[2].trim()] : ["Bank code", l.trim()]);
+    }
     if (b.upi.trim()) bankLines.push(["UPI ID", b.upi.trim()]);
   }
   if (bankLines.length) {
@@ -466,10 +474,8 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
       draw: (x, yy) => {
         blockTitle(mode === "expense" ? "Reimburse to" : "Payment details", x, yy);
         bankLines.forEach(([k, v], i) => {
-          if (k) {
-            text(page, k, x, yy - 13 - i * 12.5, { size: 8.5, color: muted });
-            text(page, v, x + 74, yy - 13 - i * 12.5, { size: 9, f: B });
-          } else text(page, v, x, yy - 13 - i * 12.5, { size: 9, f: B });
+          text(page, k, x, yy - 13 - i * 12.5, { size: 8.5, color: muted });
+          text(page, v, x + 74, yy - 13 - i * 12.5, { size: 9, f: B });
         });
       },
     });
@@ -495,12 +501,13 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
       ty -= 17;
     }
   }
-  // "PAID" stamp on settled receipts and invoices.
+  // "PAID" stamp under the totals of settled receipts and invoices.
   if (cfg.paidLabel && t.total > 0 && t.paid >= t.total && mode !== "expense") {
-    const sx = tx - 120;
-    const sy = top - 40;
-    page.drawRectangle({ x: sx, y: sy, width: 84, height: 30, borderColor: accent, borderWidth: 2, rotate: degrees(12), opacity: 0.85, borderOpacity: 0.85 });
-    text(page, "PAID", sx + 13, sy + 11, { f: B, size: 17, color: accent, rotate: 12 });
+    const sx = tx + totW - 96;
+    const sy = ty - 34;
+    page.drawRectangle({ x: sx, y: sy, width: 84, height: 30, borderColor: accent, borderWidth: 2, rotate: degrees(8), borderOpacity: 0.85 });
+    text(page, "PAID", sx + 15, sy + 10, { f: B, size: 17, color: accent, rotate: 8 });
+    ty -= 46;
   }
   let ly2 = top - 2;
   for (const bl of left) {

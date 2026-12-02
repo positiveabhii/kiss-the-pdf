@@ -267,6 +267,7 @@ function ParseTab() {
             </p>
             <p>
               <span className="font-bold text-ink">Next patch / minor / major:</span> <span className="font-mono">{format(inc(v, "patch"))} / {format(inc(v, "minor"))} / {format(inc(v, "major"))}</span>
+              {v.prerelease.length > 0 && <span className="block text-[11.5px] text-ink-muted">A prerelease bumps to its own release first, as npm version does.</span>}
             </p>
           </div>
         )}
@@ -274,7 +275,7 @@ function ParseTab() {
       <div className="min-w-0 space-y-3">
         {v && (
           <>
-            <ResultHero label="Normalized" value={<span className="font-mono">{format(v, true)}</span>} sub={v.build.length ? `Precedence version: ${format(v)} (build metadata ignored)` : undefined} />
+            <ResultHero label="Normalized" value={<span className="break-all font-mono text-[clamp(1.2rem,2.6vw,1.9rem)]">{format(v, true)}</span>} sub={v.build.length ? `Precedence version: ${format(v)} (build metadata ignored)` : undefined} />
             <StatGrid
               columns={3}
               items={[

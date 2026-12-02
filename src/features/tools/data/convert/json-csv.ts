@@ -104,6 +104,8 @@ export function collectColumns(rows: Record<string, string>[]): string[] {
 export type JsonToCsvOptions = FlattenOptions & {
   /** Columns to output, in order; undefined = all. */
   columns?: string[];
+  /** Columns to leave out (applied after `columns`); new keys stay included. */
+  exclude?: string[];
   delimiter?: string;
   quote?: QuoteStyle;
   header?: boolean;
@@ -116,7 +118,8 @@ export function jsonToCsv(text: string, opts: JsonToCsvOptions = {}) {
   const { records, note } = toRecords(value);
   const flat = records.map((r) => flattenRecord(r, opts));
   const allColumns = collectColumns(flat);
-  const columns = opts.columns ? opts.columns.filter((c) => allColumns.includes(c)) : allColumns;
+  const skip = new Set(opts.exclude ?? []);
+  const columns = (opts.columns ? opts.columns.filter((c) => allColumns.includes(c)) : allColumns).filter((c) => !skip.has(c));
   if (!columns.length) throw new Error("No columns selected. Tick at least one column to include.");
   const body = flat.map((r) => columns.map((c) => r[c] ?? ""));
   const rows = opts.header === false ? body : [columns, ...body];

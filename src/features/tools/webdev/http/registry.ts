@@ -8,4 +8,7 @@ export const httpLoaders: ToolLoaders = {
   "url-cleaner": () => import("./UrlCleaner"),
   "query-string-builder": () => import("./QueryStringBuilder"),
   "utm-builder": () => import("./UtmBuilder"),
+  "http-status-codes": () => import("./HttpStatusCodes"),
+  "mime-type-lookup": () => import("./MimeTypeLookup"),
+  "http-headers-reference": () => import("./HttpHeadersReference"),
 };

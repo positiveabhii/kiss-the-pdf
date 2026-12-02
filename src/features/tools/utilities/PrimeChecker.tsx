@@ -33,7 +33,7 @@ function compute(v: CalcValues): CalcResult {
       sub: prime ? "Its only divisors are 1 and itself." : smallest ? `Divisible by ${group(smallest)} (and ${group(n / smallest)}).` : undefined,
     },
     items: [
-      { label: "Prime factorisation", value: prime ? group(n) : factorString(f!) },
+      { label: "Prime factorization", value: prime ? group(n) : factorString(f!) },
       { label: "Number of divisors", value: info ? group(info.count) : "—" },
       { label: "Previous prime", value: prev ? group(prev) : "None" },
       { label: "Next prime", value: group(next) },

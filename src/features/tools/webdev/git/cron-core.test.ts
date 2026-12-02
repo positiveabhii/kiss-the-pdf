@@ -68,6 +68,8 @@ group("describe", () => {
     expect(describeField(FIELDS.minute, "*/15")).toBe("every 15 minutes");
     expect(describeField(FIELDS.dom, "L")).toBe("the last day of the month");
     expect(describeField(FIELDS.dow, "1#2")).toBe("the second Monday of the month");
+    expect(describeField(FIELDS.dom, "1,15")).toBe("on day 1, 15");
+    expect(describeField(FIELDS.month, "1,7")).toBe("in January, July");
   });
 });
 

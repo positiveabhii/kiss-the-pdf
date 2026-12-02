@@ -6,7 +6,7 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("http definitions", () => {
   const pages = [
-    ...httpDefinitions.map((d) => ({ id: d.id, ...d })),
+    ...httpDefinitions,
     ...httpVariants.map((v) => ({ id: v.slug, ...v.definition })),
   ];
 

@@ -3,7 +3,7 @@ import { bin, codesToText, hex, matchRow, oct, row, table, textToCodes } from ".
 
 describe("rows", () => {
   it("describes control characters", () => {
-    expect(row(0)).toMatchObject({ abbr: "NUL", name: "Null", caret: "^@", escape: "\\0", display: "␀", kind: "control" });
+    expect(row(0)).toMatchObject({ abbr: "NUL", name: "Null", caret: "^@", escape: "\\0", display: "^@", kind: "control" });
     expect(row(10)).toMatchObject({ abbr: "LF", escape: "\\n", entities: ["&NewLine;", "&#10;", "&#xA;"] });
     expect(row(27)).toMatchObject({ abbr: "ESC", caret: "^[" });
     expect(row(127)).toMatchObject({ abbr: "DEL", caret: "^?" });

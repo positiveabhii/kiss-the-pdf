@@ -28,6 +28,7 @@ export type CsvToJsonResult = {
   columns: string[];
   delimiter: string;
   warnings: string[];
+  notes: string[];
 };
 
 function cellValue(v: string, types: boolean, empty: EmptyAs): unknown {
@@ -82,6 +83,10 @@ export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonR
   if (parsed.issues.length) warnings.push(`Row ${parsed.issues[0].row}: ${parsed.issues[0].message}`);
   if (parsed.ragged) warnings.push(`${parsed.ragged} row${parsed.ragged === 1 ? " has" : "s have"} a different number of cells than the header; missing cells were left empty.`);
 
+  // A column with any leading-zero number (zip codes, IDs) stays text in every row, so types are consistent.
+  const textCols = headers.map((_, c) => types && rows.some((r) => /^[-+]?0\d+(\.\d+)?$/.test((r[c] ?? "").trim())));
+  const notes: string[] = [];
+  if (textCols.some(Boolean)) notes.push(`Kept as text because of leading zeros: ${headers.filter((_, c) => textCols[c]).join(", ")}.`);
   const paths = headers.map((h) => (opts.nested && h.includes(".") ? h.split(".").filter(Boolean) : [h]));
   let blocked = 0;
 
@@ -90,7 +95,7 @@ export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonR
     for (let c = 0; c < headers.length; c++) {
       const raw = r[c] ?? "";
       if (empty === "omit" && raw === "") continue;
-      const v = cellValue(raw, types, empty);
+      const v = cellValue(raw, types && !textCols[c], empty);
       if (paths[c].length > 1) {
         if (!setPath(o, paths[c], v)) {
           blocked++;
@@ -103,7 +108,7 @@ export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonR
 
   let values: unknown[] | Record<string, unknown>;
   if (shape === "arrays") {
-    const body = rows.map((r) => r.map((v) => cellValue(v, types, empty)));
+    const body = rows.map((r) => r.map((v, c) => cellValue(v, types && !textCols[c], empty)));
     values = header ? [headers, ...body] : body;
   } else if (shape === "keyed") {
     const k = Math.max(0, opts.keyColumn ? headers.indexOf(opts.keyColumn) : 0);
@@ -132,5 +137,5 @@ export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonR
     const list = Array.isArray(values) ? values : Object.entries(values).map(([key, v]) => ({ key, value: v }));
     output = list.map((v) => JSON.stringify(v)).join("\n");
   } else output = JSON.stringify(values, null, indentArg(indent));
-  return { output, rows: rows.length, columns: headers, delimiter: parsed.delimiter, warnings };
+  return { output, rows: rows.length, columns: headers, delimiter: parsed.delimiter, warnings, notes };
 }

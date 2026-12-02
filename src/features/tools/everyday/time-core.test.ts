@@ -65,3 +65,15 @@ describe("bestRelativeUnit", () => {
     expect(bestRelativeUnit(400 * 86400_000)).toEqual({ value: 1, unit: "year" });
   });
 });
+
+describe("parseInstant", () => {
+  it("reads timestamps, ISO and zone-less local times", async () => {
+    const { parseInstant } = await import("./DateFormatter");
+    expect(parseInstant("1796202307", "UTC", 0)).toBe(1796202307000);
+    expect(parseInstant("1796202307089", "UTC", 0)).toBe(1796202307089);
+    expect(parseInstant("2026-12-02T09:05:07Z", "Asia/Kolkata", 0)).toBe(Date.UTC(2026, 11, 2, 9, 5, 7));
+    expect(parseInstant("2026-12-02 14:35:07", "Asia/Kolkata", 0)).toBe(Date.UTC(2026, 11, 2, 9, 5, 7));
+    expect(parseInstant("Wed, 02 Dec 2026 09:05:07 GMT", "UTC", 0)).toBe(Date.UTC(2026, 11, 2, 9, 5, 7));
+    expect(parseInstant("garbage", "UTC", 0)).toBeNull();
+  });
+});
