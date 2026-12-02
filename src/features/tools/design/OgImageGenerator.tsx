@@ -124,8 +124,14 @@ export function drawOg(ctx: CanvasRenderingContext2D, o: Og, logo: HTMLImageElem
       for (let y = 18; y < H; y += 30) for (let x = 18; x < W; x += 30) ctx.fillRect(x - 2, y - 2, 4, 4);
     } else {
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 50) (ctx.moveTo(x, 0), ctx.lineTo(x, H));
-      for (let y = 0; y <= H; y += 50) (ctx.moveTo(0, y), ctx.lineTo(W, y));
+      for (let x = 0; x <= W; x += 50) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+      }
+      for (let y = 0; y <= H; y += 50) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+      }
       ctx.stroke();
     }
     ctx.restore();

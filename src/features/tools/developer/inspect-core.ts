@@ -220,6 +220,7 @@ export function splitGraphemes(text: string): string[] {
 }
 
 const LATIN = /\p{Script=Latin}/u;
+const PICTO = /\p{Extended_Pictographic}/u;
 const CYR_GREEK = /[\p{Script=Cyrillic}\p{Script=Greek}]/u;
 
 /** Inspects up to `limit` code points (totals always cover the whole text). */
@@ -231,6 +232,8 @@ export function inspect(text: string, limit = 2000): Inspection {
   let flagged = 0;
   for (let i = 0; i < all.length && used < limit; i++) {
     const cps = Array.from(all[i]).map((c) => describeCodePoint(c, latinContext));
+    // A joiner inside an emoji sequence is how the emoji is built, not a hidden character.
+    if (PICTO.test(all[i])) for (const c of cps) if (c.cp === 0x200d) c.flags = [];
     used += cps.length;
     flagged += cps.filter((c) => c.flags.length).length;
     graphemes.push({ text: all[i], index: i, codePoints: cps });

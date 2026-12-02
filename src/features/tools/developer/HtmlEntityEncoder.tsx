@@ -21,7 +21,9 @@ function browserDecode(entities: string[]): Map<string, string> {
   const parser = new DOMParser();
   for (const e of entities) {
     const value = parser.parseFromString(`<p>${e}</p>`, "text/html").body.textContent ?? e;
-    if (value !== e) out.set(e, value);
+    // A whole-name match yields one or two characters; legacy prefix matches
+    // (e.g. "&notreal;" → "¬real;") keep the rest of the name, so reject those.
+    if (value !== e && Array.from(value).length <= 2) out.set(e, value);
   }
   return out;
 }

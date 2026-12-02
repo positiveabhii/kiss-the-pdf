@@ -1,6 +1,7 @@
 {
   "id": "scale-pdf",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as add-margins, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/add-margins.",
   "sources": [
     "src/features/tools/pages/ScalePdf.tsx",
     "src/features/tools/pages/ops/scale.ts",

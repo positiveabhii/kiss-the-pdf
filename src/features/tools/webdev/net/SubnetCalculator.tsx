@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Field, Notice, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
-import { CopyButton, DataTable, Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { CopyButton, DataTable, Panel, ResultHero } from "@/features/tools/kit/ui";
+import { KeyValueList } from "./KeyValueList";
 import { num } from "@/features/tools/kit/format";
 import {
   formatIpv4,
@@ -119,8 +120,8 @@ function Details() {
   const table = prefixTable();
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-      <div className="min-w-0 space-y-3">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr]">
+      <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
         <Panel title="Network">
           <div className="space-y-3">
             <Field label="IP address (with /prefix or mask)" htmlFor="subnet-ip" hint="e.g. 10.0.0.5/22, 10.0.0.5 255.255.252.0 or just 10.0.0.5">
@@ -132,6 +133,8 @@ function Details() {
             {parsed.error && <Notice tone="error">{parsed.error}</Notice>}
           </div>
         </Panel>
+      </div>
+      <div className="order-last min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
         <DataTable
           caption="All IPv4 prefixes"
           columns={["Prefix", "Mask", "Wildcard", "Addresses", "Usable"]}
@@ -141,7 +144,7 @@ function Details() {
         />
       </div>
 
-      <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-230px)] lg:overflow-auto lg:pr-1">
+      <div className="kp-scroll min-w-0 space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-230px)] lg:overflow-auto lg:pr-1">
         {info && type && (
           <>
             <ResultHero
@@ -151,7 +154,7 @@ function Details() {
               tone={type.scope === "public" ? "bg-sky-soft" : type.scope === "private" ? "bg-mint-soft" : "bg-butter"}
             />
             {info.special && <Notice>{info.special}</Notice>}
-            <StatGrid items={items} columns={3} />
+            <KeyValueList title="Details" items={items} />
             <Panel title="Binary" bodyClassName="p-0" actions={<CopyButton text={`${toBinary(info.ip)}\n${toBinary(info.mask)}`} />}>
               <div className="kp-scroll overflow-x-auto p-3">
                 <table className="font-mono text-[12.5px] text-ink">

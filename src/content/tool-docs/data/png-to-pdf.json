@@ -1,6 +1,7 @@
 {
   "id": "png-to-pdf",
-  "index": true,
+  "index": false,
+  "noindexReason": "Runs on the same component as the other image-to-PDF tools with identical layout settings, limits and messages, so most of this reference repeats images-to-pdf. Only the PNG pass-through behaviour is specific.",
   "sources": [
     "src/features/tools/convert/ImageToPdfTools.tsx",
     "src/features/tools/convert/ImagesToPdfTool.tsx",

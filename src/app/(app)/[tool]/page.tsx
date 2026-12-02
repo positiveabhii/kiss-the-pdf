@@ -9,7 +9,7 @@ import { ToolPageView } from "@/components/tools/tool-page-view";
 import { isTranslatedToolId, languageAlternates } from "@/i18n/locales";
 import { getUseCase, useCases } from "@/content/use-cases";
 import { UseCasePage } from "@/components/use-cases/use-case-page";
-import { useCaseMetadata } from "@/components/use-cases/metadata";
+import { caseMetadata } from "@/components/use-cases/metadata";
 
 interface Props {
   params: Promise<{
@@ -39,7 +39,7 @@ function resolve(slug: string):
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
   // Use-case landing pages (/compress-neet-…-pdf) share this single-segment route.
-  const useCaseMeta = useCaseMetadata(resolvedParams.tool, "en");
+  const useCaseMeta = caseMetadata(resolvedParams.tool, "en");
   if (useCaseMeta) return useCaseMeta;
   const toolConfig = resolve(resolvedParams.tool)?.toolConfig;
   if (!toolConfig) {

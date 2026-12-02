@@ -9,6 +9,7 @@ import {
   groupNamesByNumber,
   normalizeFlags,
   parseRegexLiteral,
+  patternSnippet,
   pyString,
   RegexSyntaxError,
   replaceWith,
@@ -192,5 +193,21 @@ describe("splitText", () => {
   });
   it("trims and removes empty pieces", () => {
     expect(splitText("\\n", "", " a \n\n b ", { ...o, trim: true, removeEmpty: true })).toEqual(["a", "b"]);
+  });
+});
+
+describe("patternSnippet", () => {
+  it("converts named groups and flags for Python", () => {
+    const { code } = patternSnippet("(?<y>\\d{4})-\\k<y>", "gi", "python");
+    expect(code).toContain('re.compile(r"(?P<y>\\d{4})-(?P=y)", re.IGNORECASE)');
+    expect(code).toContain("re.findall");
+  });
+  it("escapes slashes for a JS literal but not inside classes", () => {
+    expect(patternSnippet("a/b[/]", "g", "js").code).toBe("const re = /a\\/b[/]/g;");
+    expect(patternSnippet("a\\/b", "", "js").code).toBe("const re = /a\\/b/;");
+  });
+  it("builds Java and PHP calls", () => {
+    expect(patternSnippet("\\d+", "i", "java").code).toBe('Pattern re = Pattern.compile("\\\\d+", Pattern.CASE_INSENSITIVE);');
+    expect(patternSnippet("\\d+", "gi", "php").code).toBe("preg_match_all('~\\d+~i', $text, $matches);");
   });
 });

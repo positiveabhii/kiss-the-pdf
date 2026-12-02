@@ -16,6 +16,9 @@ export const secureTools: ToolLoaders = {
   "key-pair-generator": () => import("./KeyPairGenerator"),
   // </keys>
   // <images>
+  "exif-viewer": () => import("./ExifViewer"),
+  "exif-remover": () => import("./ExifRemover"),
+  "image-redact": () => import("./ImageRedact"),
   // </images>
   // <files>
   // </files>

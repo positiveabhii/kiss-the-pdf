@@ -1,6 +1,7 @@
 {
   "id": "change-page-size",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as resize-pdf, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/resize-pdf.",
   "sources": [
     "src/features/tools/pages/ChangePageSize.tsx",
     "src/features/tools/pages/PageSizeTool.tsx",

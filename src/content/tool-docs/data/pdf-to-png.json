@@ -45,7 +45,7 @@
     {
       "name": "Resolution (DPI)",
       "default": "300",
-      "description": "72, 150, 300 or 600. The page is rendered at DPI / 72 times its size in points, so a Letter page is 2550 x 3300 px at 300 and 5100 x 6600 px at 600. PNG files of full pages at 600 DPI are large."
+      "description": "72, 150, 300 or 600, as pixels per inch of page. An A4 page comes out at about 595 x 842 px at 72, 1240 x 1754 at 150, 2480 x 3508 at 300 and 4961 x 7016 at 600."
     },
     {
       "name": "Background",
@@ -94,13 +94,13 @@
     }
   ],
   "privacy": {
-    "summary": "The PDF is rendered to pixels by PDF.js inside the page and its worker. The tool makes no network request with the file or the images, and writes nothing to browser storage.",
+    "summary": "Rendering and PNG encoding happen in the page and the PDF.js worker. No request carrying the PDF or the PNGs is made, and browser storage is not used.",
     "steps": [
-      "The chosen file is read into memory with File.arrayBuffer(). pdf-lib counts the pages and PDF.js opens a copy of the bytes for rendering.",
-      "Thumbnails are rendered on demand at 160 px wide and kept as JPEG data URLs in memory.",
-      "On convert, pages are rendered one at a time to a canvas and encoded. Each canvas is released as soon as its page is encoded; the encoded images stay in memory until you leave the result.",
-      "Download creates a temporary blob: URL that is released about 100 ms after the click.",
-      "Convert another file removes the document, the thumbnails and the results from memory. Cancel stops after the page in progress."
+      "File.arrayBuffer() loads the PDF into memory. pdf-lib reads the page count and PDF.js receives its own copy of the bytes.",
+      "Page thumbnails, 160 px wide, are drawn lazily and held as data URLs.",
+      "During conversion one page at a time is drawn to a canvas and exported with canvas.toBlob as image/png, after which the canvas is cleared.",
+      "The PNG files wait in memory. A single page is saved directly; several are zipped by JSZip at download time. Either way the save goes through a blob: URL released after roughly 100 ms.",
+      "Convert another file discards the PDF, the thumbnails and the PNGs. Cancel takes effect before the next page."
     ]
   },
   "useCases": [

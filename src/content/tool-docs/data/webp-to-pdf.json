@@ -1,6 +1,7 @@
 {
   "id": "webp-to-pdf",
-  "index": true,
+  "index": false,
+  "noindexReason": "Runs on the same component as the other image-to-PDF tools with identical layout settings, limits and messages. Only the WebP decode and re-encode step is specific, which is too little for a page of its own.",
   "sources": [
     "src/features/tools/convert/ImageToPdfTools.tsx",
     "src/features/tools/convert/ImagesToPdfTool.tsx",

@@ -61,7 +61,6 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
     const key = nextQueued.key;
     const want = algos;
     const patch = (p: Partial<Item>) => setItems((list) => list.map((it) => (it.key === key ? { ...it, ...p } : it)));
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- starting the next job in the queue
     patch({ status: "hashing", done: 0, error: undefined, startedAt: performance.now() });
     worker.current ??= new HashWorker();
     worker.current

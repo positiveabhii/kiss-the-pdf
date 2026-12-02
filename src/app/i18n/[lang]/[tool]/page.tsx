@@ -4,8 +4,8 @@ import { tools } from "@/config/tools";
 import { ToolPageView } from "@/components/tools/tool-page-view";
 import { UseCaseHub } from "@/components/use-cases/use-case-hub";
 import { UseCasePage } from "@/components/use-cases/use-case-page";
-import { useCaseMetadata } from "@/components/use-cases/metadata";
-import { getUseCase, HUB_SLUG, useCasesIn } from "@/content/use-cases";
+import { caseMetadata } from "@/components/use-cases/metadata";
+import { getUseCase, HUB_SLUG, casesIn } from "@/content/use-cases";
 import { TRANSLATED_TOOL_IDS } from "@/i18n/locales";
 import { loadLocale, localizedMetadata, localizeTool } from "@/i18n/server";
 
@@ -20,12 +20,12 @@ import { loadLocale, localizedMetadata, localizeTool } from "@/i18n/server";
 export const dynamicParams = false;
 
 export function generateStaticParams({ params }: { params: { lang: string } }) {
-  const useCasePages = params.lang === "hi" ? [HUB_SLUG, ...useCasesIn("hi").map((u) => u.slug)] : [];
+  const useCasePages = params.lang === "hi" ? [HUB_SLUG, ...casesIn("hi").map((u) => u.slug)] : [];
   return [...TRANSLATED_TOOL_IDS, ...useCasePages].map((tool) => ({ tool }));
 }
 
 /** The use-case page or hub at this URL, when the locale has one. */
-function useCaseRoute(lang: string, slug: string) {
+function caseRoute(lang: string, slug: string) {
   if (lang !== "hi") return undefined;
   if (slug === HUB_SLUG) return { hub: true as const };
   const useCase = getUseCase(slug);
@@ -42,7 +42,7 @@ async function resolve(params: PageProps<"/i18n/[lang]/[tool]">["params"]) {
 
 export async function generateMetadata({ params }: PageProps<"/i18n/[lang]/[tool]">): Promise<Metadata> {
   const { lang, tool: slug } = await params;
-  if (useCaseRoute(lang, slug)) return useCaseMetadata(slug, "hi") ?? {};
+  if (caseRoute(lang, slug)) return caseMetadata(slug, "hi") ?? {};
   const resolved = await resolve(params);
   if (!resolved) return {};
   const { bundle, source, toolConfig } = resolved;
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: PageProps<"/i18n/[lang]/[tool
 
 export default async function LocalizedToolPage({ params }: PageProps<"/i18n/[lang]/[tool]">) {
   const { lang, tool: slug } = await params;
-  const useCase = useCaseRoute(lang, slug);
+  const useCase = caseRoute(lang, slug);
   if (useCase) return useCase.hub ? <UseCaseHub locale="hi" /> : <UseCasePage useCase={useCase.useCase} locale="hi" />;
   const resolved = await resolve(params);
   if (!resolved) notFound();

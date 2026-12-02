@@ -8,7 +8,7 @@ import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
 import { allTags, MIN_TAG_POSTS, posts } from "@/content/blog";
 import { isTranslatedToolId, languageAlternates, LOCALES, localizePath } from "@/i18n/locales";
-import { HUB_SLUG, useCasePath, useCases } from "@/content/use-cases";
+import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // hreflang alternates for a page that exists in every locale (the same set on each language's entry).
@@ -42,12 +42,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Use-case landing pages and their hub, in English and (when translated) Hindi.
   // lastModified is the date the official requirement was last verified.
-  const useCasePair = (slug: string, hasHindi: boolean, lastModified?: string) => {
+  const casePair = (slug: string, hasHindi: boolean, lastModified?: string) => {
     const languages = hasHindi
-      ? { en: `${siteConfig.url}${useCasePath("en", slug)}`, hi: `${siteConfig.url}${useCasePath("hi", slug)}`, "x-default": `${siteConfig.url}${useCasePath("en", slug)}` }
+      ? { en: `${siteConfig.url}${casePath("en", slug)}`, hi: `${siteConfig.url}${casePath("hi", slug)}`, "x-default": `${siteConfig.url}${casePath("en", slug)}` }
       : undefined;
     const entry = (locale: "en" | "hi") => ({
-      url: `${siteConfig.url}${useCasePath(locale, slug)}`,
+      url: `${siteConfig.url}${casePath(locale, slug)}`,
       ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
       changeFrequency: "monthly" as const,
       priority: slug === HUB_SLUG ? 0.85 : 0.75,
@@ -55,9 +55,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
     return hasHindi ? [entry("en"), entry("hi")] : [entry("en")];
   };
-  const useCaseRoutes = [
-    ...useCasePair(HUB_SLUG, true),
-    ...useCases.flatMap((u) => useCasePair(u.slug, Boolean(u.hi), u.last_verified)),
+  const caseRoutes = [
+    ...casePair(HUB_SLUG, true),
+    ...useCases.flatMap((u) => casePair(u.slug, Boolean(u.hi), u.last_verified)),
   ];
 
   const guideRoutes = [
@@ -151,5 +151,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...useCaseRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
 }

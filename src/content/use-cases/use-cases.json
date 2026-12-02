@@ -763,6 +763,115 @@
     }
   },
   {
+    "slug": "compress-rrb-sc-st-certificate-pdf",
+    "kind": "exam",
+    "exam": "RRB (ALP, Group D)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 390
+    },
+    "target": {
+      "format": "PDF",
+      "max_kb": 400,
+      "label": "PDF under 400 KB"
+    },
+    "requirement_item": "SC/ST certificate for the free railway travel pass, RRB CEN 01/2026 (ALP)",
+    "requirement_text": "The document must be in PDF format only. File size should be less than 400 KB.",
+    "source_url": "https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf",
+    "source_title": "Railway Recruitment Boards – Detailed CEN No. 01/2026 (ALP), para 13.5.2",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-neet-category-certificate-pdf",
+      "compress-ibps-10th-certificate-pdf",
+      "compress-jee-main-disability-certificate-pdf"
+    ],
+    "en": {
+      "title": "RRB SC/ST Certificate PDF Under 400KB – Free Travel Pass",
+      "description": "Compress your SC/ST certificate to a PDF under 400 KB for the RRB free railway travel pass upload (ALP, Group D), as the CEN requires. Free, never uploaded.",
+      "h1": "Compress your SC/ST certificate under 400 KB for RRB",
+      "intro": "SC/ST candidates who want the free railway travel pass to attend the RRB exam upload their caste certificate as a PDF of less than 400 KB. The compressor below is preset just under that limit.",
+      "steps": [
+        {
+          "name": "Add the SC/ST certificate",
+          "text": "Drop the scanned certificate onto the tool above. If it is a phone photo, convert it to PDF first with [JPG to PDF](/jpg-to-pdf), since RRB accepts only PDF here."
+        },
+        {
+          "name": "Keep the 390 KB target",
+          "text": "390 KB is under 400 KB whether the RRB form counts 1 KB as 1,000 or 1,024 bytes. The tool keeps as much quality as it can within that."
+        },
+        {
+          "name": "Compress, check and upload",
+          "text": "Click Compress PDF, check that your name, caste and the issuing officer's seal are readable, then download and upload it in the travel-pass section of the form."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What are the RRB rules for the SC/ST certificate upload?",
+          "answer": "CEN 01/2026 (ALP) says: \"The document must be in PDF format only. File size should be less than 400 KB.\" CEN 09/2025 (Level 1 / Group D) uses the same wording."
+        },
+        {
+          "question": "Is this certificate compulsory?",
+          "answer": "Only if you are an SC/ST candidate and want the free railway travel pass for the exam. It is uploaded for the pass, not as proof of eligibility."
+        },
+        {
+          "question": "Can I upload the certificate as a JPG?",
+          "answer": "No. The notice says \"PDF format only\". Convert a photo with [JPG to PDF](/jpg-to-pdf) and then compress it here."
+        },
+        {
+          "question": "Why is the target 390 KB?",
+          "answer": "The notice says less than 400 KB. 390 KB here is about 399,400 bytes, so it is under the limit by either definition of a kilobyte."
+        },
+        {
+          "question": "Does RRB also need a photo and signature?",
+          "answer": "Yes, but not as PDFs: the photograph is captured live during the application and the signature is a JPG/JPEG of 30–49 KB, per the same notice."
+        }
+      ]
+    },
+    "hi": {
+      "title": "RRB SC/ST सर्टिफ़िकेट PDF 400KB से कम – फ्री यात्रा पास",
+      "description": "RRB फ्री रेलवे यात्रा पास (ALP, ग्रुप D) के लिए अपने SC/ST सर्टिफ़िकेट को CEN के अनुसार 400 KB से कम की PDF में कंप्रेस करें। फ्री, फ़ाइल कभी अपलोड नहीं होती।",
+      "h1": "RRB के लिए SC/ST सर्टिफ़िकेट 400 KB से कम करें",
+      "intro": "जो SC/ST उम्मीदवार RRB परीक्षा में जाने के लिए फ्री रेलवे यात्रा पास चाहते हैं, वे अपना जाति प्रमाण-पत्र 400 KB से कम की PDF में अपलोड करते हैं। नीचे का कंप्रेसर इस सीमा से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "SC/ST सर्टिफ़िकेट डालें",
+          "text": "सर्टिफ़िकेट का स्कैन ऊपर के टूल पर डालें। अगर मोबाइल की फ़ोटो है, तो पहले [JPG से PDF](/hi/jpg-to-pdf) से PDF बनाएँ, क्योंकि यहाँ RRB केवल PDF लेता है।"
+        },
+        {
+          "name": "390 KB का लक्ष्य रहने दें",
+          "text": "390 KB, 400 KB से कम है, चाहे RRB फ़ॉर्म 1 KB को 1,000 बाइट गिने या 1,024। टूल इस सीमा में जितनी हो सके क्वालिटी बचाता है।"
+        },
+        {
+          "name": "कंप्रेस करें, जाँचें, अपलोड करें",
+          "text": "Compress PDF पर क्लिक करें, देखें कि आपका नाम, जाति और जारी करने वाले अधिकारी की मुहर पढ़ी जा रही है, फिर डाउनलोड करके फ़ॉर्म के यात्रा पास वाले हिस्से में अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "RRB में SC/ST सर्टिफ़िकेट अपलोड के नियम क्या हैं?",
+          "answer": "CEN 01/2026 (ALP) के अनुसार दस्तावेज़ केवल PDF फ़ॉर्मेट में होना चाहिए और फ़ाइल 400 KB से कम होनी चाहिए। CEN 09/2025 (लेवल 1 / ग्रुप D) में भी यही शब्द हैं।"
+        },
+        {
+          "question": "क्या यह सर्टिफ़िकेट अनिवार्य है?",
+          "answer": "केवल तब, जब आप SC/ST उम्मीदवार हैं और परीक्षा के लिए फ्री रेलवे यात्रा पास चाहते हैं। यह पास के लिए अपलोड होता है, पात्रता के प्रमाण के लिए नहीं।"
+        },
+        {
+          "question": "क्या सर्टिफ़िकेट JPG में अपलोड कर सकते हैं?",
+          "answer": "नहीं। अधिसूचना में \"PDF format only\" लिखा है। फ़ोटो को [JPG से PDF](/hi/jpg-to-pdf) से बदलें और फिर यहाँ कंप्रेस करें।"
+        },
+        {
+          "question": "लक्ष्य 390 KB क्यों है?",
+          "answer": "अधिसूचना 400 KB से कम कहती है। यहाँ 390 KB लगभग 3,99,400 बाइट है, इसलिए KB की किसी भी परिभाषा में यह सीमा से कम है।"
+        },
+        {
+          "question": "क्या RRB को फ़ोटो और हस्ताक्षर भी चाहिए?",
+          "answer": "हाँ, लेकिन PDF में नहीं: उसी अधिसूचना के अनुसार फ़ोटो आवेदन के दौरान लाइव ली जाती है और हस्ताक्षर 30–49 KB की JPG/JPEG फ़ाइल होता है।"
+        }
+      ]
+    }
+  },
+  {
     "slug": "rpsc-combine-documents-single-pdf",
     "kind": "exam",
     "exam": "RPSC",

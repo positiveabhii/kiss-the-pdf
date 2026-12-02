@@ -109,14 +109,12 @@
     }
   ],
   "privacy": {
-    "summary": "The PDF is rendered to pixels by PDF.js inside the page and its worker. The tool makes no network request with the file or the images, and writes nothing to browser storage.",
+    "summary": "Pages are rendered and zipped in the browser. Neither the PDF nor the images are sent over the network, and nothing is written to browser storage.",
     "steps": [
-      "The chosen file is read into memory with File.arrayBuffer(). pdf-lib counts the pages and PDF.js opens a copy of the bytes for rendering.",
-      "Thumbnails are rendered on demand at 160 px wide and kept as JPEG data URLs in memory.",
-      "On convert, pages are rendered one at a time to a canvas and encoded. Each canvas is released as soon as its page is encoded; the encoded images stay in memory until you leave the result.",
-      "The ZIP is assembled in memory by JSZip at download time.",
-      "Download creates a temporary blob: URL that is released about 100 ms after the click.",
-      "Convert another file removes the document, the thumbnails and the results from memory. Cancel stops after the page in progress."
+      "The PDF is loaded into memory with File.arrayBuffer(); pdf-lib supplies the page count and PDF.js does the rendering.",
+      "Each selected page is drawn and encoded in turn in the chosen format, and the encoded files accumulate in memory.",
+      "Pressing the download button makes JSZip build the archive in memory, which is then saved through a temporary blob: URL.",
+      "Convert another file clears the document, the thumbnails, the images and the archive."
     ]
   },
   "useCases": [

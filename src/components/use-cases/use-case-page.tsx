@@ -17,8 +17,8 @@ import {
   getUseCase,
   HUB_SLUG,
   UC_TEXT,
-  useCaseCopy,
-  useCasePath,
+  caseCopy,
+  casePath,
   type UseCase,
   type UseCaseCopy,
   type UseCaseLocale,
@@ -27,7 +27,7 @@ import {
 /** JSON-LD for a use-case page: the app, the page (with its verification date), breadcrumbs, steps and FAQs. */
 function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
   const text = UC_TEXT[locale];
-  const url = `${siteConfig.url}${useCasePath(locale, u.slug)}`;
+  const url = `${siteConfig.url}${casePath(locale, u.slug)}`;
   const homeUrl = locale === "en" ? siteConfig.url : `${siteConfig.url}/${locale}`;
   const lang = locale === "en" ? "en" : "hi";
   return [
@@ -59,7 +59,7 @@ function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: text.home, item: homeUrl },
-        { "@type": "ListItem", position: 2, name: text.hub, item: `${siteConfig.url}${useCasePath(locale)}` },
+        { "@type": "ListItem", position: 2, name: text.hub, item: `${siteConfig.url}${casePath(locale)}` },
         { "@type": "ListItem", position: 3, name: copy.h1, item: url },
       ],
     },
@@ -83,16 +83,16 @@ function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
 }
 
 export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: UseCaseLocale }) {
-  const copy = useCaseCopy(u, locale)!;
+  const copy = caseCopy(u, locale)!;
   const text = UC_TEXT[locale];
   const tool = tools.find((t) => t.id === u.tool)!;
   const style = categoryStyle(tool.category);
   const otherLocale: UseCaseLocale = locale === "en" ? "hi" : "en";
-  const hasOther = Boolean(useCaseCopy(u, otherLocale));
+  const hasOther = Boolean(caseCopy(u, otherLocale));
   const related = u.related
     .map(getUseCase)
     .filter((r): r is UseCase => r !== undefined)
-    .map((r) => ({ slug: r.slug, copy: useCaseCopy(r, locale) }))
+    .map((r) => ({ slug: r.slug, copy: caseCopy(r, locale) }))
     .filter((r): r is { slug: string; copy: UseCaseCopy } => r.copy !== undefined);
   const privacy = copy.privacy ?? (u.kind === "document" ? text.privacyId : text.privacyExam);
 
@@ -106,12 +106,12 @@ export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: 
           <Breadcrumbs
             items={[
               { label: text.home, href: locale === "en" ? "/" : `/${locale}` },
-              { label: text.hub, href: useCasePath(locale) },
+              { label: text.hub, href: casePath(locale) },
             ]}
           />
           {hasOther && (
             <Link
-              href={useCasePath(otherLocale, u.slug)}
+              href={casePath(otherLocale, u.slug)}
               hrefLang={otherLocale}
               className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-0.5 font-display text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
             >
@@ -195,9 +195,9 @@ export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: 
         <SectionHeading>{text.relatedHeading}</SectionHeading>
         <div className="flex flex-wrap gap-2.5">
           {related.map((r) => (
-            <TagChip key={r.slug} label={r.copy.h1} href={useCasePath(locale, r.slug)} />
+            <TagChip key={r.slug} label={r.copy.h1} href={casePath(locale, r.slug)} />
           ))}
-          <TagChip label={text.hub} href={useCasePath(locale, HUB_SLUG)} />
+          <TagChip label={text.hub} href={casePath(locale, HUB_SLUG)} />
           <TagChip label={format(text.openTool, { name: tool.name })} href={localizePath(locale, tool.href)} />
         </div>
       </section>

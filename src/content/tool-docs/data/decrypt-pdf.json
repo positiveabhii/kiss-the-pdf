@@ -1,6 +1,7 @@
 {
   "id": "decrypt-pdf",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as remove-pdf-password, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/remove-pdf-password.",
   "sources": [
     "src/features/tools/security/DecryptPdf.tsx",
     "src/features/tools/security/components/UnlockTool.tsx",

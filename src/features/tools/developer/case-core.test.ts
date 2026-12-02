@@ -81,3 +81,9 @@ describe("alternating and inverse", () => {
     expect(convertCase("ÉCOLE", "lower")).toBe("école");
   });
 });
+
+describe("titleCase compounds", () => {
+  it("capitalises a small word that starts a compound", () => {
+    expect(titleCase("an up-to-date guide")).toBe("An Up-to-Date Guide");
+  });
+});

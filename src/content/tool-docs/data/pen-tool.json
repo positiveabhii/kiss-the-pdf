@@ -1,6 +1,7 @@
 {
   "id": "pen-tool",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as draw-on-pdf, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/draw-on-pdf.",
   "sources": [
     "src/features/tools/edit/modes.ts",
     "src/features/tools/edit/model.ts",

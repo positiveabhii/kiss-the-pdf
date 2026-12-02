@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Eraser, FileUp, Printer, Sparkles } from "lucide-react";
 import { Checkbox, Field, Notice, Select } from "@/features/tools/core/ui";
@@ -65,6 +65,16 @@ export default function HtmlToPdf() {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [printError, setPrintError] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 500, h: 400 });
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth - 24, h: el.clientHeight - 24 }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const title = useMemo(() => guessTitle(deferred), [deferred]);
   const { doc, removed } = useMemo(() => {
@@ -75,6 +85,8 @@ export default function HtmlToPdf() {
 
   const [pw] = pageSizeMm(opts.size, opts.orientation);
   const contentWidthPx = Math.round((pw - 2 * Math.max(0, Math.min(50, opts.marginMm || 0))) * MM_TO_PX);
+  // Lay the page out at its real printable width, then shrink it to fit the panel.
+  const scale = Math.min(1, Math.max(0.2, box.w / contentWidthPx));
 
   const print = () => {
     setPrintError(null);
@@ -161,21 +173,23 @@ export default function HtmlToPdf() {
 
       <div className="flex min-w-0 flex-col gap-3">
         <Panel
-          title="Preview"
+          title={`Preview · ${Math.round(scale * 100)}%`}
           bodyClassName="p-0"
           className="h-[clamp(260px,calc(100dvh-430px),560px)]"
           actions={<DownloadButton data={doc} fileName={`${title.replace(/[^\w.-]+/g, "-")}.html`} mime="text/html;charset=utf-8" label="Clean .html" />}
         >
-          <div className="kp-scroll h-full overflow-auto bg-cream p-3">
+          <div ref={boxRef} className="h-full overflow-hidden bg-cream p-3">
             {doc ? (
-              <iframe
-                ref={frameRef}
-                title="Printable preview"
-                sandbox="allow-same-origin allow-modals"
-                srcDoc={doc}
-                className="mx-auto block h-full min-h-[240px] border-2 border-ink bg-white shadow-chunky-sm"
-                style={{ width: contentWidthPx, maxWidth: "none" }}
-              />
+              <div className="mx-auto overflow-hidden border-2 border-ink bg-white shadow-chunky-sm" style={{ width: contentWidthPx * scale + 4, height: box.h }}>
+                <iframe
+                  ref={frameRef}
+                  title="Printable preview"
+                  sandbox="allow-same-origin allow-modals"
+                  srcDoc={doc}
+                  className="block origin-top-left bg-white"
+                  style={{ width: contentWidthPx, height: (box.h - 4) / scale, maxWidth: "none", transform: `scale(${scale})` }}
+                />
+              </div>
             ) : (
               <p className="p-6 text-center text-sm text-ink-muted">Paste some HTML to see the page.</p>
             )}

@@ -1,6 +1,7 @@
 {
   "id": "add-line",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as add-arrow, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/add-arrow.",
   "sources": [
     "src/features/tools/edit/modes.ts",
     "src/features/tools/edit/model.ts",

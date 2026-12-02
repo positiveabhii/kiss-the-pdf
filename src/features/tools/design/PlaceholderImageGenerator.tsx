@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { Checkbox, Field, NumberInput, Select, TextArea } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -32,7 +32,7 @@ export default function PlaceholderImageGenerator() {
   const height = Math.max(1, Math.min(8000, Math.round(h) || 1));
   const opts = { width, height, bg, fg, text, fontSize, font: stackFor(font), weight: bold ? 700 : 400, border };
   const svg = placeholderSvg(opts);
-  const uri = useMemo(() => svgDataUri(svg), [svg]);
+  const uri = svgDataUri(svg);
   const autoSize = autoFontSize(width, height, placeholderLabel(opts));
   const name = `placeholder-${width}x${height}.${format}`;
 

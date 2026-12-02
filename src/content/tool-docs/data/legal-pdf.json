@@ -1,6 +1,7 @@
 {
   "id": "legal-pdf",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as letter-pdf, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/a4-pdf.",
   "sources": [
     "src/features/tools/pages/LegalPdf.tsx",
     "src/features/tools/pages/PageSizeTool.tsx",

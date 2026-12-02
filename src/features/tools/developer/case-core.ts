@@ -89,6 +89,7 @@ export function titleCase(input: string): string {
           if (!tok || /^\s+$/.test(tok)) return tok;
           const forceCap = i === first || i === last || afterBreak;
           afterBreak = /[:.!?—]["'”’)]?$/.test(tok) || tok === "-" || tok === "–" || tok === "—";
+          const compound = /\p{L}-\p{L}/u.test(tok);
           return tok
             .split(/(-)/)
             .map((part, pi) => {
@@ -98,7 +99,7 @@ export function titleCase(input: string): string {
               if (hasInnerUpper(core) || isTechnical(core)) return part;
               const lower = core.toLowerCase();
               const small = SMALL_WORDS.has(lower);
-              if (small && !(forceCap && pi === 0)) return pre + lower + post;
+              if (small && !(pi === 0 && (forceCap || compound))) return pre + lower + post;
               return pre + capFirst(lower) + post;
             })
             .join("");

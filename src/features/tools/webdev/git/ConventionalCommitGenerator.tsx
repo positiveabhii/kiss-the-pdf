@@ -1,0 +1,134 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Checkbox, Field, Notice, Select, TextInput } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { CopyButton, Panel } from "@/features/tools/kit/ui";
+import { cn } from "@/lib/utils";
+import { buildMessage, COMMIT_TYPES, gitCommand, header, impliedBump, lint, type CommitInput } from "./commit-core";
+
+const areaClass =
+  "kp-scroll w-full resize-y rounded-lg border-2 border-ink bg-white p-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+
+/** Conventional Commits message builder with lint hints and a ready git command. */
+export default function ConventionalCommitGenerator() {
+  const [c, setC] = useState<CommitInput>({
+    type: "feat",
+    scope: "auth",
+    subject: "add password reset by email",
+    body: "Users can request a reset link from the sign-in page. The link expires after 30 minutes and can be used once.",
+    breaking: false,
+    breakingNote: "",
+    issues: "142",
+    issueKeyword: "Closes",
+    coAuthors: "",
+    wrap: 72,
+  });
+  const set = <K extends keyof CommitInput>(k: K, v: CommitInput[K]) => setC((s) => ({ ...s, [k]: v }));
+
+  const msg = useMemo(() => buildMessage(c), [c]);
+  const issues = useMemo(() => lint(c), [c]);
+  const cmd = gitCommand(msg);
+  const headLen = header(c).length;
+  const bump = impliedBump(c);
+
+  return (
+    <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-190px)]">
+        <div>
+          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Type</span>
+          <div className="grid grid-cols-3 gap-1 sm:grid-cols-4" role="group" aria-label="Commit type">
+            {COMMIT_TYPES.map((t) => (
+              <button
+                key={t.type}
+                type="button"
+                title={t.desc}
+                aria-pressed={c.type === t.type}
+                onClick={() => set("type", t.type)}
+                className={cn("rounded-lg border-2 border-ink px-2 py-1 font-mono text-xs font-bold", c.type === t.type ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
+              >
+                {t.type}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[11.5px] text-ink-muted">{COMMIT_TYPES.find((t) => t.type === c.type)?.desc}</p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)]">
+          <Field label="Scope (optional)" htmlFor="cc-scope">
+            <TextInput id="cc-scope" value={c.scope} onChange={(e) => set("scope", e.target.value)} placeholder="api" className="font-mono" />
+          </Field>
+          <Field label={`Subject · ${headLen}/72`} htmlFor="cc-subject">
+            <TextInput id="cc-subject" value={c.subject} onChange={(e) => set("subject", e.target.value)} placeholder="add password reset by email" className={cn(headLen > 72 && "ring-2 ring-coral")} />
+          </Field>
+        </div>
+
+        <Field label="Body (optional)" htmlFor="cc-body" hint="Explain what and why. Wrapped automatically; blank lines start new paragraphs, - starts a list.">
+          <textarea id="cc-body" value={c.body} onChange={(e) => set("body", e.target.value)} rows={4} className={areaClass} />
+        </Field>
+
+        <div className="space-y-2 rounded-lg border-2 border-ink/20 p-3">
+          <Checkbox id="cc-breaking" label="Breaking change (adds ! and a BREAKING CHANGE footer)" checked={c.breaking} onChange={(v) => set("breaking", v)} />
+          {c.breaking && (
+            <Field label="What breaks and how to migrate" htmlFor="cc-breaking-note">
+              <TextInput id="cc-breaking-note" value={c.breakingNote} onChange={(e) => set("breakingNote", e.target.value)} placeholder="The token query parameter is no longer accepted; send it in the Authorization header." />
+            </Field>
+          )}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+          <Field label="Issue footer" htmlFor="cc-kw">
+            <Select id="cc-kw" value={c.issueKeyword} onChange={(v) => set("issueKeyword", v)} options={["Closes", "Fixes", "Resolves", "Refs"].map((k) => ({ value: k, label: k }))} />
+          </Field>
+          <Field label="Issues" htmlFor="cc-issues" hint="Numbers or keys, separated by commas or spaces">
+            <TextInput id="cc-issues" value={c.issues} onChange={(e) => set("issues", e.target.value)} placeholder="142, PROJ-7" className="font-mono" />
+          </Field>
+        </div>
+
+        <Field label="Co-authors (one per line)" htmlFor="cc-co" hint="Name <email>. GitHub credits each one on the commit.">
+          <textarea id="cc-co" value={c.coAuthors} onChange={(e) => set("coAuthors", e.target.value)} rows={2} placeholder="Ana Lima <ana@example.com>" className={cn(areaClass, "font-mono")} />
+        </Field>
+
+        <SegmentedControl
+          label="Wrap body at"
+          size="sm"
+          value={String(c.wrap)}
+          onChange={(v) => set("wrap", Number(v))}
+          options={[
+            { value: "72", label: "72" },
+            { value: "100", label: "100" },
+            { value: "0", label: "Don't wrap" },
+          ]}
+        />
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-3">
+        <Panel title="Commit message" bodyClassName="p-0" actions={<CopyButton text={msg.full} />}>
+          <pre className="kp-scroll max-h-[min(34vh,300px)] overflow-auto whitespace-pre-wrap break-words p-3 font-mono text-[13px] leading-relaxed text-ink">
+            <span className="font-bold">{msg.header}</span>
+            {msg.body && `\n\n${msg.body}`}
+            {msg.footer && `\n\n${msg.footer}`}
+          </pre>
+        </Panel>
+        <Panel title="Terminal command" bodyClassName="p-0" actions={<CopyButton text={cmd} />}>
+          <pre className="kp-scroll max-h-[min(22vh,180px)] overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-[12.5px] text-ink">{cmd}</pre>
+          <p className="border-t-2 border-ink/10 px-3 py-1.5 text-[11px] text-ink-muted">Quoted for bash, zsh and Git Bash. In PowerShell or cmd, paste the message into your editor instead.</p>
+        </Panel>
+        <div className="space-y-2">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            Release impact (semantic-release): {bump === "none" ? "no version bump" : `${bump} version bump`}
+          </p>
+          {issues.length === 0 ? (
+            <Notice>Looks good: valid Conventional Commits format.</Notice>
+          ) : (
+            issues.map((i) => (
+              <Notice key={i.message} tone={i.level === "error" ? "error" : "warning"}>
+                {i.message}
+              </Notice>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

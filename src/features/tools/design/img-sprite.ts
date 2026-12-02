@@ -36,6 +36,9 @@ export function packSprites(inputs: SpriteInput[], layout: SpriteLayout, padding
       // Centre smaller sprites in their cell.
       items.push({ ...s, x: p + col * (cw + p) + Math.floor((cw - s.w) / 2), y: p + row * (ch + p) + Math.floor((ch - s.h) / 2) });
     });
+    // The sheet is whole cells, so frame n always sits at a predictable spot.
+    const rows = Math.ceil(inputs.length / cols);
+    return { items, width: p + cols * (cw + p), height: p + rows * (ch + p) };
   } else {
     const area = inputs.reduce((n, s) => n + (s.w + p) * (s.h + p), 0);
     const widest = Math.max(...inputs.map((s) => s.w));

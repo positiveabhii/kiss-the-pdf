@@ -447,3 +447,41 @@ export function runRegexJob(job: RegexJob): RegexJobResult {
       return splitText(job.source, job.flags, job.text, job.options);
   }
 }
+
+/* ---------------------------------------------------------------- snippets */
+
+export type SnippetLang = "js" | "js-new" | "python" | "php" | "java";
+
+/** Ready-to-paste code for a JavaScript pattern in other languages, with the differences converted. */
+export function patternSnippet(pattern: string, flags: string, lang: SnippetLang): { code: string; caveat?: string } {
+  const unicodeProps = /\\[pP]\{/.test(pattern);
+  switch (lang) {
+    case "js": {
+      const body = pattern.replace(/(^|[^\\])\/(?![^[]*\])/g, "$1\\/");
+      return { code: `const re = /${body}/${flags};` };
+    }
+    case "js-new":
+      return { code: `const re = new RegExp(${jsString(pattern)}, ${jsString(flags)});` };
+    case "python": {
+      const py = pattern.replace(/\(\?<([A-Za-z_]\w*)>/g, "(?P<$1>").replace(/\\k<([A-Za-z_]\w*)>/g, "(?P=$1)");
+      const map: Record<string, string> = { i: "re.IGNORECASE", m: "re.MULTILINE", s: "re.DOTALL" };
+      const pf = flags.split("").filter((f) => map[f]).map((f) => map[f]);
+      const call = flags.includes("g") ? "re.findall(pattern, text)" : "re.search(pattern, text)";
+      return {
+        code: `import re\n\npattern = re.compile(${pyString(py)}${pf.length ? `, ${pf.join(" | ")}` : ""})\n# ${call}`,
+        caveat: unicodeProps ? "Python's built-in re module has no \\p{…} classes; install the regex package and use regex.compile instead." : undefined,
+      };
+    }
+    case "php": {
+      const delim = pattern.includes("~") ? "#" : "~";
+      const pf = flags.split("").filter((f) => "imsu".includes(f)).join("") + (unicodeProps && !flags.includes("u") ? "u" : "");
+      const fn = flags.includes("g") ? "preg_match_all" : "preg_match";
+      return { code: `${fn}('${delim}${pattern.replace(/'/g, "\\'")}${delim}${pf}', $text, $matches);` };
+    }
+    case "java": {
+      const map: Record<string, string> = { i: "Pattern.CASE_INSENSITIVE", m: "Pattern.MULTILINE", s: "Pattern.DOTALL", u: "Pattern.UNICODE_CASE" };
+      const pf = flags.split("").filter((f) => map[f]).map((f) => map[f]);
+      return { code: `Pattern re = Pattern.compile(${jsString(pattern)}${pf.length ? `, ${pf.join(" | ")}` : ""});` };
+    }
+  }
+}

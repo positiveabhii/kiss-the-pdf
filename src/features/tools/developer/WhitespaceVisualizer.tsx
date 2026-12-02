@@ -79,7 +79,7 @@ export default function WhitespaceVisualizer() {
   return (
     <div className="w-full space-y-3 text-left">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-3">
           <Checkbox id="ws-inv" label="Remove zero-width & BOM" checked={o.invisible} onChange={(v) => set("invisible", v)} />
           <Checkbox id="ws-bidi" label="Remove bidi controls" checked={o.bidi} onChange={(v) => set("bidi", v)} />
           <Checkbox id="ws-nbsp" label="NBSP → space" checked={o.unicodeSpaces} onChange={(v) => set("unicodeSpaces", v)} />
@@ -93,7 +93,7 @@ export default function WhitespaceVisualizer() {
             onChange={(v) => set("lineEndings", v)}
             options={[
               { value: "keep", label: "Keep" },
-              { value: "lf", label: "LF (Unix, macOS)" },
+              { value: "lf", label: "LF (Unix, Mac)" },
               { value: "crlf", label: "CRLF (Windows)" },
             ]}
           />
@@ -101,24 +101,16 @@ export default function WhitespaceVisualizer() {
         <Field label="Tabs" htmlFor="ws-tabs">
           <Select
             id="ws-tabs"
-            value={o.tabs}
-            onChange={(v) => set("tabs", v)}
+            value={o.tabs === "keep" ? "keep" : `${o.tabs}-${o.tabWidth}`}
+            onChange={(v) => {
+              if (v === "keep") return set("tabs", "keep");
+              const [, dir, w] = v.match(/^(to-spaces|to-tabs)-(\d)$/)!;
+              setO((p) => ({ ...p, tabs: dir as CleanOptions["tabs"], tabWidth: Number(w) }));
+            }}
             options={[
-              { value: "keep", label: "Keep" },
-              { value: "to-spaces", label: "Tabs → spaces" },
-              { value: "to-tabs", label: "Indent spaces → tabs" },
-            ]}
-          />
-        </Field>
-        <Field label="Tab width" htmlFor="ws-width">
-          <Select
-            id="ws-width"
-            value={String(o.tabWidth) as "2" | "4" | "8"}
-            onChange={(v) => set("tabWidth", Number(v))}
-            options={[
-              { value: "2", label: "2" },
-              { value: "4", label: "4" },
-              { value: "8", label: "8" },
+              { value: "keep", label: "Keep as they are" },
+              ...[2, 4, 8].map((w) => ({ value: `to-spaces-${w}`, label: `Tabs \u2192 ${w} spaces` })),
+              ...[2, 4, 8].map((w) => ({ value: `to-tabs-${w}`, label: `Indent of ${w} spaces \u2192 tab` })),
             ]}
           />
         </Field>
@@ -128,7 +120,7 @@ export default function WhitespaceVisualizer() {
         <Panel
           title="Text"
           bodyClassName="p-0"
-          className="h-[clamp(220px,calc(100dvh-430px),560px)]"
+          className="h-[clamp(220px,calc(100dvh-480px),560px)]"
           actions={
             <>
               <button type="button" onClick={() => setInput(SAMPLE)} className={btn}>
@@ -173,7 +165,7 @@ export default function WhitespaceVisualizer() {
             </span>
           }
           bodyClassName="p-0"
-          className="h-[clamp(220px,calc(100dvh-430px),560px)]"
+          className="h-[clamp(220px,calc(100dvh-480px),560px)]"
           actions={
             <>
               <DownloadButton data={cleaned} fileName="cleaned.txt" label="Cleaned" />

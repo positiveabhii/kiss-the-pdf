@@ -38,7 +38,7 @@ export function splitList(text: string): string[] {
   const t = text.replace(/\r\n?/g, "\n");
   const hasOther = /[\n,;\t]/.test(t.trim());
   const parts = hasOther ? t.split(/[\n,;\t]/) : t.split(/\s+/);
-  return parts.map((p) => p.trim().replace(/^(['"`])(.*)\1$/s, "$2")).filter((p) => p !== "");
+  return parts.map((p) => p.trim().replace(/^(['"`])([\s\S]*)\1$/, "$2")).filter((p) => p !== "");
 }
 
 const NUM = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;

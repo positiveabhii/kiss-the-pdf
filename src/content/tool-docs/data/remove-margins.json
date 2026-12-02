@@ -1,6 +1,7 @@
 {
   "id": "remove-margins",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as fit-content-to-page, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/fit-content-to-page.",
   "sources": [
     "src/features/tools/pages/RemoveMargins.tsx",
     "src/features/tools/pages/ContentTool.tsx",

@@ -256,6 +256,109 @@ export const securityKitTools: ToolDefinition[] = [
   },
   // </keys>
   // <images>
+  {
+    id: "exif-viewer",
+    name: "EXIF Viewer",
+    description: "See a photo's hidden EXIF, GPS, XMP and IPTC data, with a privacy check.",
+    category: "Security",
+    href: "/exif-viewer",
+    icon: "ScanEye",
+    status: "implemented",
+    seoTitle: "EXIF Viewer: See Photo Metadata & GPS Online",
+    seoDescription:
+      "Free EXIF viewer: see the camera, lens, settings, date and GPS location hidden in a photo, plus every tag and a privacy check. Runs in your browser, no upload.",
+    keywords: ["exif viewer", "exif data viewer", "view exif data online", "photo metadata viewer", "check photo location", "exif reader", "where was this photo taken", "gps from photo"],
+    seoH1: "EXIF Viewer",
+    seoH2s: ["How to View EXIF Data", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Photos carry far more than pixels. Most phones and cameras write EXIF data into every picture: the device model, lens, shutter speed, aperture, ISO, the exact time it was taken and, often, GPS coordinates precise enough to find a house. Editing apps add XMP and IPTC fields with names, captions and software history. This viewer reads all of it from JPEG, PNG, WebP, HEIC, AVIF and TIFF files and shows it three ways: a summary of the camera details people usually look for, the location in decimal degrees and degrees-minutes-seconds with an optional OpenStreetMap link, and a full table of every tag grouped by where it is stored, which you can export as CSV. A privacy check ranks what the file gives away, from exact location and serial numbers down to software names. The photo is read entirely in your browser; it is not uploaded and no map service is contacted unless you click the link yourself.",
+    howTo: {
+      name: "How to View EXIF Data",
+      description: "Read a photo's hidden metadata in three steps.",
+      steps: [
+        { name: "Choose a photo", text: "Drop a JPEG, PNG, WebP, HEIC or TIFF image onto the page, or click Choose a photo." },
+        { name: "Read the summary", text: "Check the camera details, the Location panel and the Privacy check for anything you'd rather not share." },
+        { name: "See every tag", text: "Open All tags for the full list, grouped by EXIF, GPS, XMP and IPTC, and download it as CSV if you need it." },
+      ],
+    },
+    faqs: [
+      { question: "What is EXIF data?", answer: "EXIF (Exchangeable Image File Format) is a block of information a camera or phone stores inside a photo: device make and model, exposure settings, date and time, orientation and, if location services were on, GPS coordinates." },
+      { question: "Can a photo reveal where it was taken?", answer: "Yes, if it contains GPS tags. Phones add them when the camera app has location access. The coordinates are often accurate to a few metres, which is why photos taken at home can reveal an address." },
+      { question: "Why does my photo show no EXIF data?", answer: "Many services remove metadata when you upload or send a photo, including most social networks and messaging apps. Screenshots and images exported for the web usually have none either." },
+      { question: "Is my photo uploaded to read the metadata?", answer: "No. The file is read by JavaScript in your browser. Nothing is sent anywhere, and the map link is only a link: no map is loaded unless you open it." },
+      { question: "How do I remove EXIF data from a photo?", answer: "Use the [EXIF Remover](/exif-remover). It deletes EXIF, GPS, XMP and IPTC data from JPEG, PNG and WebP files without re-compressing the image." },
+    ],
+    relatedTools: ["exif-remover", "image-redact", "remove-pdf-metadata", "edit-pdf-metadata"],
+  },
+  {
+    id: "exif-remover",
+    name: "EXIF Remover",
+    description: "Strip EXIF, GPS, XMP and IPTC data from photos without losing quality.",
+    category: "Security",
+    href: "/exif-remover",
+    icon: "ImageMinus",
+    status: "implemented",
+    seoTitle: "Remove EXIF Data from Photos (Lossless, Free)",
+    seoDescription:
+      "Remove EXIF data, GPS location and other metadata from JPEG, PNG and WebP photos without re-compressing them. Batch and ZIP download. Free and fully in-browser.",
+    keywords: ["remove exif data", "exif remover", "strip metadata from photo", "remove metadata from image", "delete exif online", "remove gps from photo", "exif scrubber", "remove exif data online free"],
+    seoH1: "Remove EXIF Data from Photos",
+    seoH2s: ["How to Remove EXIF Data", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Before you post a photo, sell something online or send pictures to a stranger, strip out the data your camera hid inside them. This tool removes EXIF (camera, settings, dates and GPS), XMP, IPTC and Photoshop blocks, comments, embedded thumbnails and extra data appended after the image, such as depth maps or motion-photo video. It works losslessly: the metadata segments are cut out of the file and the compressed picture data is copied byte for byte, so there is no re-encoding and no quality loss. You can keep the colour profile so colours look the same, and keep just the rotation flag so portrait photos don't turn sideways. Prefer to keep camera details? Switch to Location only. Clean one photo or a whole batch, see exactly what was removed from each file with sizes, and download them one by one or as a ZIP. Each result is double-checked with an independent metadata reader, and nothing is uploaded.",
+    howTo: {
+      name: "How to Remove EXIF Data",
+      description: "Clean photo metadata in three steps.",
+      steps: [
+        { name: "Pick what to remove", text: "Choose All metadata or Location only, and decide whether to keep the colour profile and rotation." },
+        { name: "Choose photos", text: "Drop one or more JPEG, PNG or WebP files onto the page. Each is cleaned straight away." },
+        { name: "Download", text: "Check the list of removed items for each photo, then click Download, or Download all (ZIP) for a batch." },
+      ],
+    },
+    faqs: [
+      { question: "Does removing EXIF data reduce image quality?", answer: "No. This tool doesn't decode or re-save the image. It removes the metadata segments and copies the compressed picture data unchanged, so the pixels are identical." },
+      { question: "Why might my photo look rotated after removing EXIF?", answer: "Phones often save photos sideways and add an Orientation tag telling apps to rotate them. Keep rotation (on by default) keeps only that one harmless tag so the photo still displays the right way up." },
+      { question: "Does it work with iPhone HEIC photos?", answer: "Not yet: HEIC metadata can't be removed losslessly in a browser. Export the photo as JPEG first (in the Photos app or with Settings > Camera > Formats > Most Compatible), then clean it here." },
+      { question: "Do social networks remove EXIF data anyway?", answer: "Many do, but not all, and not in every case: files shared by email, cloud links, marketplaces or as documents usually keep their metadata. Removing it yourself means you don't have to rely on the service." },
+      { question: "Is anything uploaded?", answer: "No. The photos are processed in your browser and never leave your device. You can check what a photo contains first with the [EXIF Viewer](/exif-viewer)." },
+    ],
+    relatedTools: ["exif-viewer", "image-redact", "remove-pdf-metadata", "redact-pdf"],
+  },
+  {
+    id: "image-redact",
+    name: "Image Redaction",
+    description: "Black out, pixelate or blur parts of a photo or screenshot and save it clean.",
+    category: "Security",
+    href: "/image-redact",
+    icon: "SquareDashed",
+    status: "implemented",
+    seoTitle: "Redact Image Online: Blur, Pixelate, Black Out",
+    seoDescription:
+      "Redact images online: draw boxes to black out, pixelate or blur names, faces and numbers in photos or screenshots, then save as PNG or JPG. Free, no upload.",
+    keywords: ["redact image", "blur part of image", "pixelate image online", "black out text in image", "censor screenshot", "hide information in screenshot", "redact screenshot", "blur faces in photo"],
+    seoH1: "Redact an Image",
+    seoH2s: ["How to Redact an Image", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Screenshots and photos often show more than you meant to share: an email address in a browser tab, a card number on a receipt, a face in the background, a house number or a licence plate. Draw a box over each area and choose how to hide it: a solid black box, coarse pixelation, or a heavy blur. Every area can have its own style, and you can move boxes by dragging, nudge or resize them with the keyboard, undo mistakes and switch between fit-to-screen and actual size for precise work. The redaction is destructive: covered pixels are replaced in the saved file, not hidden under a layer someone could remove. Pixelation and blur use deliberately large blocks, because fine pixelation of text can sometimes be reversed; for text, black boxes are the safest. The image is saved as a new PNG or JPG, which also leaves out EXIF, GPS and other metadata from the original. Everything happens in your browser.",
+    howTo: {
+      name: "How to Redact an Image",
+      description: "Hide sensitive parts of an image in four steps.",
+      steps: [
+        { name: "Choose an image", text: "Drop a screenshot or photo (PNG, JPEG or WebP) onto the page, or click Choose an image." },
+        { name: "Pick a style", text: "Under Style for new areas, choose Black box, Pixelate or Blur." },
+        { name: "Draw the areas", text: "Drag over each part you want to hide. Drag a box to move it, change its style in the Areas list, or press Delete to remove it." },
+        { name: "Download", text: "Choose PNG or JPG under Save as, then click Download redacted image." },
+      ],
+    },
+    faqs: [
+      { question: "Is blurring or pixelating text safe?", answer: "Not always. Light blur or small pixel blocks over text can sometimes be reversed by comparing against rendered fonts. This tool uses coarse blocks, but for passwords, account numbers and similar text a solid black box is the safe choice." },
+      { question: "Can someone remove the redaction from the saved image?", answer: "No. The covered pixels are overwritten in the exported file. There are no layers or hidden originals, unlike drawing a shape over an image in some editors and saving in their own format." },
+      { question: "Does the redacted image keep the original metadata?", answer: "No. The download is encoded fresh from the edited pixels, so EXIF, GPS location, camera details and thumbnails from the original are not carried over. Check any image with the [EXIF Viewer](/exif-viewer)." },
+      { question: "PNG or JPG: which should I save as?", answer: "PNG for screenshots and text, since it keeps edges sharp and has no compression artefacts. JPG for photos, where it gives much smaller files." },
+      { question: "Can I redact a PDF the same way?", answer: "Yes, use [Redact PDF](/redact-pdf), which removes the text under each box as well as covering it." },
+    ],
+    relatedTools: ["redact-pdf", "exif-remover", "exif-viewer", "remove-pdf-metadata"],
+  },
   // </images>
   // <files>
   // </files>

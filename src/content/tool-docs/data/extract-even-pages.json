@@ -1,6 +1,7 @@
 {
   "id": "extract-even-pages",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as extract-odd-pages, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/extract-odd-pages.",
   "sources": [
     "src/features/tools/pages/ExtractEvenPages.tsx",
     "src/features/tools/pages/ExtractOddEven.tsx",

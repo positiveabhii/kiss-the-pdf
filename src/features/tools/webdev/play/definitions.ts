@@ -2,7 +2,336 @@ import type { ToolDefinition } from "@/types";
 import type { ToolVariant } from "@/config/tool-variants";
 
 /** Tool definitions (full SEO copy) for webdev/play, category "Developer". */
-export const playDefinitions: ToolDefinition[] = [];
+export const playDefinitions: ToolDefinition[] = [
+  {
+    id: "html-css-js-playground",
+    name: "HTML, CSS & JS Playground",
+    description: "Write HTML, CSS and JavaScript and see a live, sandboxed preview with a console.",
+    category: "Developer",
+    href: "/html-css-js-playground",
+    icon: "CodeXml",
+    status: "implemented",
+    seoTitle: "HTML, CSS & JS Playground: Live Online Editor",
+    seoDescription:
+      "Free online HTML, CSS and JavaScript playground with a live preview, console output and error capture. Runs in a sandbox in your browser, with no sign-up.",
+    keywords: [
+      "html css js playground",
+      "online html editor",
+      "live html preview",
+      "codepen alternative",
+      "javascript playground online",
+      "html editor with live preview",
+      "test html css js online",
+      "frontend code sandbox",
+    ],
+    seoH1: "HTML, CSS & JavaScript Playground",
+    seoH2s: ["How to Use the Playground", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Try out an idea, reproduce a bug or teach a concept without setting up a project. Type HTML, CSS and JavaScript into their own tabs and the preview rebuilds a moment after you stop typing, or turn off Auto-run and press Run when you are ready. Everything your script sends to console.log, console.warn, console.error or console.table shows up in the console panel under the preview, along with uncaught errors and rejected promises and the line they came from, so you don't need DevTools open. Switch the layout between side by side, stacked and preview only to suit your screen. The preview runs in a sandboxed iframe with its own isolated origin, so the code you write can't read this site's cookies or storage. Your work is saved in this browser between visits, and Download .html bundles all three parts into one file you can open anywhere. Nothing is uploaded, shared or stored on a server.",
+    howTo: {
+      name: "How to Test HTML, CSS and JavaScript Online",
+      description: "Write code and see it run in four steps.",
+      steps: [
+        { name: "Write your code", text: "Use the HTML, CSS and JS tabs, or click Sample to start from a working example." },
+        { name: "Watch the preview", text: "With Auto-run on, the preview updates as you type. Otherwise press Run or Ctrl/Cmd + Enter." },
+        { name: "Check the console", text: "Logs, warnings and uncaught errors appear in the Console panel. Click Clear to empty it." },
+        { name: "Save your work", text: "Pick a layout that suits your screen, then click .html to download a single self-contained file." },
+      ],
+    },
+    faqs: [
+      { question: "Is it safe to run JavaScript here?", answer: "Yes. The preview is an iframe with sandbox=\"allow-scripts\" and without allow-same-origin, so your code runs in an isolated origin. It cannot read this site's cookies, local storage or page, and nothing is sent to a server." },
+      { question: "Can I use npm packages or external libraries?", answer: "You can add a <script src> or <link> tag pointing to a CDN in the HTML tab and the preview will load it like any web page would. There is no npm install or bundler; for build steps use a local project." },
+      { question: "Why doesn't my console.log show up?", answer: "Make sure the Console panel is shown and that the code actually runs: with Auto-run off, press Run. Syntax errors stop the whole script, and they appear in the console as an uncaught error with a line number." },
+      { question: "Is my code saved?", answer: "Your latest code is saved in this browser's local storage so it is still there when you come back. It never leaves your device. Use the .html download to keep a copy or share it." },
+      { question: "Can I paste a complete HTML document?", answer: "Yes. If the HTML tab contains <html> or a doctype, the CSS and JavaScript tabs are injected into that document instead of wrapping it again." },
+    ],
+    relatedTools: ["html-formatter", "css-formatter", "javascript-formatter", "html-to-pdf", "json-formatter"],
+  },
+  {
+    id: "html-to-pdf",
+    name: "HTML to PDF",
+    description: "Turn HTML into a PDF with your browser's print engine: page size, margins, no upload.",
+    category: "Developer",
+    href: "/html-to-pdf",
+    icon: "Printer",
+    status: "implemented",
+    seoTitle: "HTML to PDF Converter (Free, No Upload)",
+    seoDescription:
+      "Convert HTML to PDF in your browser. Paste code or open an .html file, set page size and margins, preview, then save as PDF. Scripts removed, nothing uploaded.",
+    keywords: [
+      "html to pdf",
+      "convert html to pdf",
+      "html to pdf converter online",
+      "html code to pdf",
+      "save html as pdf",
+      "html file to pdf",
+      "html to pdf free",
+      "print html to pdf",
+    ],
+    seoH1: "HTML to PDF Converter",
+    seoH2s: ["How to Convert HTML to PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Paste HTML, drop in an .html file, or start from the sample invoice, and see it laid out at the real printable width of the page you choose: A4, US Letter, Legal, A3 or A5, in portrait or landscape, with margins from 0 to 50 mm. When it looks right, Save as PDF opens your browser's own print dialog, where you choose Save as PDF as the destination. That is the same engine browsers use to print web pages, so text stays selectable and sharp, CSS layouts, web fonts embedded as data and tables come through, and page-break rules such as break-inside: avoid are respected. Before anything is shown, the HTML is cleaned: scripts, inline event handlers, javascript: links, iframes and embedded objects are removed, and the preview runs with scripts disabled. Remote images and stylesheets are blocked unless you allow them. The conversion happens entirely on your device, so contracts, invoices and reports are never uploaded.",
+    howTo: {
+      name: "How to Convert HTML to PDF",
+      description: "Make a PDF from HTML code in four steps.",
+      steps: [
+        { name: "Add your HTML", text: "Paste HTML into the HTML panel, click Open to load an .html file, or click Sample." },
+        { name: "Set up the page", text: "Choose the Page size, Orientation and Margins, and whether to print backgrounds and colours." },
+        { name: "Check the preview", text: "The Preview shows the content at the printable width of your page. Anything removed for safety is listed below it." },
+        { name: "Save as PDF", text: "Click Save as PDF and, in the print dialog that opens, choose Save as PDF as the destination." },
+      ],
+    },
+    faqs: [
+      { question: "How do I convert an HTML file to PDF for free?", answer: "Open the .html file here (or paste its code), choose a page size and margins, click Save as PDF and pick Save as PDF as the printer. The PDF is created by your browser on your device, with no upload and no watermark." },
+      { question: "Why does it use the print dialog?", answer: "Browsers don't let web pages write PDFs from HTML directly, but every modern browser can print to PDF with excellent text and CSS fidelity. Using that engine gives you selectable text and correct layout without sending your file to a server." },
+      { question: "Why are my images missing?", answer: "Remote images are blocked by default so the page makes no network requests. Turn on Load remote images and CSS, or embed images as data URLs, then save again." },
+      { question: "How do I control page breaks?", answer: "Use CSS in your HTML: break-before: page on an element starts a new page, and break-inside: avoid keeps tables, figures and code blocks together. The tool already avoids splitting images, tables and headings where it can." },
+      { question: "Will JavaScript in my HTML run?", answer: "No. Scripts and event handlers are removed and the preview runs with scripting disabled, so content that is built by JavaScript will not appear. Render it first, then copy the resulting HTML here." },
+      { question: "Can I edit the PDF afterwards?", answer: "Yes. Use [Merge PDF](/merge-pdf) to combine it with other files, [Page Numbers](/page-numbers) to number the pages, [Watermark PDF](/watermark-pdf) to stamp it, or [Compress PDF](/compress-pdf) to shrink it." },
+    ],
+    relatedTools: ["merge-pdf", "compress-pdf", "page-numbers", "html-formatter", "html-css-js-playground"],
+  },
+  {
+    id: "hex-viewer",
+    name: "Hex Viewer",
+    description: "Open any file and inspect its bytes in hex and ASCII, with search and offset jump.",
+    category: "Developer",
+    href: "/hex-viewer",
+    icon: "Binary",
+    status: "implemented",
+    seoTitle: "Hex Viewer Online: Inspect Any File's Bytes",
+    seoDescription:
+      "Free online hex viewer. Open any file to see offset, hex and ASCII columns, jump to an offset, search bytes or text and decode values. Runs locally, no upload.",
+    keywords: [
+      "hex viewer",
+      "hex viewer online",
+      "online hex editor",
+      "view file in hex",
+      "binary file viewer",
+      "hex dump online",
+      "file signature checker",
+      "magic number file type",
+    ],
+    seoH1: "Online Hex Viewer",
+    seoH2s: ["How to View a File in Hex", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "See exactly what is inside a file, byte by byte. Open or drop any file, from a PNG or PDF to a firmware image or an unknown download, and the viewer lays it out in the classic three columns: the offset in hex, sixteen bytes per row in hexadecimal, and their printable ASCII characters. Only the rows on screen are drawn, so files of hundreds of megabytes scroll smoothly. Type an offset such as 0x1F40 or 8000 to jump straight to it, or search for text in UTF-8 or a hex byte pattern with ?? wildcards and step through every match. Click a byte to read it as a signed or unsigned 8, 16 or 32-bit integer in little and big endian, or as a float, and Shift-click to select a range you can copy as hex, as text or as a hex dump. The viewer also identifies the file type from its magic number. Files are read into your browser's memory only and never uploaded.",
+    howTo: {
+      name: "How to View a File in Hex",
+      description: "Inspect the bytes of any file in four steps.",
+      steps: [
+        { name: "Open a file", text: "Click Open any file or drop a file onto the page. The File panel shows its size and detected type." },
+        { name: "Move around", text: "Scroll the byte grid, use the arrow keys, or type an offset in Go to offset and press Go." },
+        { name: "Search", text: "Choose Text or Hex bytes under Find, type what you are looking for, and use the arrows to step between matches." },
+        { name: "Inspect and copy", text: "Click a byte (Shift-click for a range) to see its numeric values, then Copy hex, Copy text or download a Dump." },
+      ],
+    },
+    faqs: [
+      { question: "What is a hex viewer used for?", answer: "It shows the raw bytes of a file. Developers use it to check file signatures, debug binary formats and protocols, find embedded strings, confirm encodings such as a UTF-8 BOM, and see why a file won't open." },
+      { question: "How do I find out a file's real type?", answer: "Most formats start with a fixed signature, called a magic number: PNG files begin with 89 50 4E 47, PDFs with %PDF-, ZIP files (including DOCX and XLSX) with 50 4B 03 04. The viewer checks dozens of these and shows the detected type, whatever the file extension says." },
+      { question: "What does little endian vs big endian mean?", answer: "It is the order in which a multi-byte number is stored. Little endian puts the least significant byte first, so the bytes 01 02 read as 0x0201 = 513; big endian reads them as 0x0102 = 258. x86 and ARM CPUs use little endian; many file formats and network protocols use big endian." },
+      { question: "Can I edit bytes?", answer: "No, this is a read-only viewer, which makes it safe to open any file. You can copy any selection as hex or text." },
+      { question: "How large a file can I open?", answer: "Anything your device has memory for, up to about 2 GB per file, because a browser tab can't hold more in one buffer. Scrolling stays fast at any size; searching a very large file can take a few seconds." },
+      { question: "Is my file uploaded?", answer: "No. The file is read straight from your disk into this browser tab and is never sent anywhere." },
+    ],
+    relatedTools: ["ascii-table", "mime-type-lookup", "repair-pdf", "json-formatter"],
+  },
+  {
+    id: "keyboard-event-tester",
+    name: "Keyboard Event Tester",
+    description: "Press any key to see event.key, code, keyCode, modifiers and location, with a log.",
+    category: "Developer",
+    href: "/keyboard-event-tester",
+    icon: "Keyboard",
+    status: "implemented",
+    seoTitle: "Keyboard Event Tester: key, code & keyCode",
+    seoDescription:
+      "Press any key to see its JavaScript event.key, event.code, keyCode, modifiers and location, with a copyable event log. Free key code finder in your browser.",
+    keywords: [
+      "keyboard event tester",
+      "javascript keycode",
+      "keycode finder",
+      "event.key vs event.code",
+      "keyboard tester online",
+      "js key codes list",
+      "what key code is",
+      "keydown event viewer",
+    ],
+    seoH1: "Keyboard Event Tester",
+    seoH2s: ["How to Test Keyboard Events", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Building a keyboard shortcut, a game control or an accessible widget means knowing exactly what the browser reports when a key is pressed. Click the capture area and press any key: it shows event.key in large type, the shortcut as people would write it (Ctrl + Shift + K, or Cmd + S on a Mac), and every property of the KeyboardEvent: key, code, the deprecated keyCode and which, location (standard, left, right or numpad), the four modifier flags, repeat for held keys and isComposing for IME input. A ready-made if condition for the key you pressed can be copied straight into your handler. The event log records keydown and keyup, plus keypress if you want to see the legacy event, newest first, and can be copied as an aligned text table. Turn on Block browser shortcuts to call preventDefault so combinations such as Ctrl + S or F5 reach the page instead of the browser. Nothing you type is stored or sent anywhere.",
+    howTo: {
+      name: "How to Find a JavaScript Key Code",
+      description: "See the properties of any key press in three steps.",
+      steps: [
+        { name: "Focus the capture area", text: "Click the yellow area that says Click here, then press any key." },
+        { name: "Read the properties", text: "The key, code, keyCode, location, modifiers and repeat values of the last key appear below, with a copyable if condition." },
+        { name: "Use the log", text: "Every keydown and keyup is listed in the Event log. Turn on Block browser shortcuts to test combinations the browser normally catches, and Copy the log when you're done." },
+      ],
+    },
+    faqs: [
+      { question: "What is the difference between event.key and event.code?", answer: "event.key is the character or named key produced, which depends on the keyboard layout and Shift (\"a\", \"A\", \"Enter\"). event.code is the physical key position, which stays the same across layouts (\"KeyA\", \"Enter\"). Use key for text and shortcuts, code for game-style controls such as WASD." },
+      { question: "Is keyCode deprecated?", answer: "Yes. keyCode and which are deprecated and inconsistent across layouts and browsers. They still work for compatibility, but new code should use event.key or event.code." },
+      { question: "How do I tell the left and right Shift keys apart?", answer: "Check event.location (1 is left, 2 is right) or event.code (\"ShiftLeft\" or \"ShiftRight\"). The numpad reports location 3." },
+      { question: "Why can't I capture Ctrl + W or Cmd + Q?", answer: "Some shortcuts are reserved by the browser or operating system and never reach the page, even with preventDefault. Others, such as Ctrl + S or F5, can be captured when Block browser shortcuts is on." },
+      { question: "What is isComposing?", answer: "It is true while an input method editor (IME) is composing text, for example when typing Japanese, Chinese or Korean. Shortcut handlers should usually ignore events where isComposing is true." },
+    ],
+    relatedTools: ["ascii-table", "browser-info", "html-css-js-playground", "user-agent-parser"],
+  },
+  {
+    id: "browser-info",
+    name: "What Is My Browser",
+    description: "See your browser, version, OS, screen, viewport, time zone and supported features.",
+    category: "Developer",
+    href: "/browser-info",
+    icon: "MonitorSmartphone",
+    status: "implemented",
+    seoTitle: "What Is My Browser? Version, Screen & Features",
+    seoDescription:
+      "See which browser and version you use, your OS, screen resolution, pixel ratio, viewport, time zone and feature support, then copy a report. Free and private.",
+    keywords: [
+      "what is my browser",
+      "what browser am i using",
+      "browser version check",
+      "my screen resolution",
+      "what is my viewport size",
+      "device pixel ratio test",
+      "browser feature detection",
+      "check webgpu support",
+    ],
+    seoH1: "What Is My Browser?",
+    seoH2s: ["How to Check Your Browser Details", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "When a site misbehaves, support teams and developers ask the same questions: which browser and version, which operating system, what screen size, what time zone? This page answers all of them at once. It reads your browser name, version and engine, your operating system and device type, your screen resolution in CSS pixels and physical pixels, the device pixel ratio, colour depth and the current viewport size, which updates live as you resize the window. It lists your preferred languages, time zone and UTC offset, CPU threads, approximate memory, touch support and pointer type, plus privacy settings such as cookies, Do Not Track and Global Privacy Control. A feature panel checks WebGPU, WebAssembly, WebGL 2, service workers, IndexedDB, the Clipboard API, WebRTC and more. Copy report or Download .txt gives you a tidy plain-text summary to paste into a bug report. The information is read on this page only and never sent anywhere.",
+    howTo: {
+      name: "How to Check Your Browser Version and Screen Size",
+      description: "Get a full browser report in three steps.",
+      steps: [
+        { name: "Open the page", text: "Your browser, version and operating system appear at the top as soon as the page loads." },
+        { name: "Review the panels", text: "Screen and window, Language and time, Device and network, Privacy and preferences, and Features list everything the browser exposes. Resize the window to see the viewport update." },
+        { name: "Share the report", text: "Click Copy report or Download .txt and paste the summary into your bug report or support ticket." },
+      ],
+    },
+    faqs: [
+      { question: "What browser am I using?", answer: "The top of this page shows your browser name and major version, the rendering engine and your operating system, detected from your browser's user agent." },
+      { question: "What is the difference between screen size and viewport?", answer: "Screen size is the whole display in CSS pixels. The viewport is the visible area of the page inside the browser window, which is smaller because of toolbars and changes when you resize the window. Responsive CSS breakpoints use the viewport width." },
+      { question: "What is device pixel ratio?", answer: "It is how many physical screen pixels make up one CSS pixel. A ratio of 2 (common on Retina and phone screens) means a 390 × 844 CSS-pixel viewport is drawn with 780 × 1688 physical pixels, so images need twice the resolution to look sharp." },
+      { question: "Why does it say Windows 10 when I have Windows 11?", answer: "Chromium browsers freeze the Windows version in the user agent at 10.0, so Windows 10 and 11 look the same to websites. Sites that need the exact version must use User-Agent Client Hints." },
+      { question: "Does this page track me?", answer: "No. Everything is read by JavaScript on this page and shown only to you. Nothing is logged, stored or sent to a server." },
+    ],
+    relatedTools: ["user-agent-parser", "keyboard-event-tester", "html-css-js-playground", "http-headers-reference"],
+  },
+  {
+    id: "user-agent-parser",
+    name: "User Agent Parser",
+    description: "Parse a user agent string into browser, version, engine, OS and device, one or in bulk.",
+    category: "Developer",
+    href: "/user-agent-parser",
+    icon: "Fingerprint",
+    status: "implemented",
+    seoTitle: "User Agent Parser: Decode Any UA String",
+    seoDescription:
+      "Parse any user agent string into browser, version, engine, OS and device type. Shows your own UA, with samples and bulk CSV export. Free, runs locally.",
+    keywords: [
+      "user agent parser",
+      "user agent string parser",
+      "parse user agent online",
+      "what is my user agent",
+      "user agent lookup",
+      "decode user agent",
+      "bulk user agent parser",
+      "user agent analyzer",
+    ],
+    seoH1: "User Agent Parser",
+    seoH2s: ["How to Parse a User Agent", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "A user agent string like Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 … is hard to read at a glance. Paste one here and it is broken down into the browser and its version, the rendering engine, the operating system and version (including names such as Windows 10 or macOS Sonoma where they can be inferred), and the device type, vendor and model. Crawlers such as Googlebot and command-line clients such as curl are recognised as bots. The page starts with your own user agent, and samples cover Chrome, Safari on iPhone, Firefox on Linux, Edge, Samsung Internet and more. Switch to Bulk to paste a column of user agents from server logs or an analytics export and get a table you can download as CSV. The parser also tells you when a string is a reduced Chromium user agent whose minor version and OS version are frozen placeholders. Parsing runs in your browser; nothing is uploaded.",
+    howTo: {
+      name: "How to Parse a User Agent String",
+      description: "Decode one or many user agents in three steps.",
+      steps: [
+        { name: "Enter a user agent", text: "Paste a string into User agent string, click Use my user agent, or pick one of the Samples." },
+        { name: "Read the result", text: "The browser, version, engine, operating system, device type, vendor and model appear on the right. Copy any value with its copy button." },
+        { name: "Parse in bulk", text: "Switch Mode to Bulk, paste one user agent per line, and download the table with the CSV button." },
+      ],
+    },
+    faqs: [
+      { question: "What is a user agent string?", answer: "It is a line of text browsers and other HTTP clients send in the User-Agent request header to identify themselves: the app name and version, the rendering engine and the operating system. Servers use it for analytics, compatibility fixes and bot detection." },
+      { question: "What is my user agent?", answer: "The parser starts with your own browser's user agent filled in. Click Use my user agent to restore it at any time. For screen size, time zone and feature support, see [What Is My Browser](/browser-info)." },
+      { question: "Why does every browser's user agent start with Mozilla/5.0?", answer: "For historical compatibility. In the 1990s sites served better pages to Netscape (Mozilla), so other browsers copied the token, and it has stayed ever since. It carries no information today." },
+      { question: "Why is the Chrome version 131.0.0.0?", answer: "Chromium browsers now send a reduced user agent: only the major version is real and the rest is zeros, and the OS version is frozen (Windows always appears as 10.0, macOS as 10_15_7). Exact values are available through User-Agent Client Hints." },
+      { question: "Can a user agent be faked?", answer: "Yes. Any client can send any user agent, and browsers' developer tools can change it. Treat it as a hint for analytics and compatibility, never for security decisions." },
+    ],
+    relatedTools: ["browser-info", "http-headers-reference", "curl-converter", "keyboard-event-tester"],
+  },
+];
 
 /** Preset pages of the tools above. */
-export const playVariants: ToolVariant[] = [];
+export const playVariants: ToolVariant[] = [
+  {
+    slug: "css-playground",
+    baseToolId: "html-css-js-playground",
+    label: "CSS",
+    toolProps: { focus: "css", layout: "split" },
+    definition: {
+      name: "CSS Playground",
+      description: "Write CSS against your own HTML and see the result live as you type.",
+      seoTitle: "CSS Playground: Live CSS Editor Online",
+      seoDescription:
+        "Free online CSS playground. Write CSS against your own HTML and watch the preview update as you type: animations, flexbox, grid. No sign-up, runs locally.",
+      keywords: ["css playground", "online css editor", "live css editor", "css tester", "test css online", "css sandbox", "css live preview"],
+      seoH1: "CSS Playground",
+      introParagraph:
+        "Experiment with CSS and see every change the moment you make it. The playground opens on the CSS tab with a small animated example built on flexbox, custom properties and keyframes, so you can start tweaking straight away: change a colour, a gap or a timing function and the preview redraws a moment after you stop typing. Switch to the HTML tab to paste the markup you are styling, or to the JS tab if you need a little behaviour. It is a quick place to prototype a component, check how grid or clamp() behaves, reproduce a layout bug for a colleague, or try a snippet from documentation before adding it to your project. The preview runs in an isolated sandbox, and any errors from scripts show in the console panel underneath. Your code is kept in this browser between visits, and the .html button downloads everything as one file. Nothing is uploaded.",
+      howTo: {
+        name: "How to Test CSS Online",
+        description: "Try CSS with a live preview in three steps.",
+        steps: [
+          { name: "Edit the CSS", text: "Change the CSS in the CSS tab, or click Clear all to start from nothing." },
+          { name: "Add your markup", text: "Open the HTML tab and paste the elements you want to style. The preview updates as you type." },
+          { name: "Keep the result", text: "Choose Side by side, Stacked or Preview only, and click .html to download your page." },
+        ],
+      },
+      faqs: [
+        { question: "Can I use CSS variables, grid and container queries?", answer: "Yes. The preview is rendered by your own browser, so any CSS your browser supports works, including custom properties, grid, :has(), nesting and container queries." },
+        { question: "Can I use Sass or Tailwind?", answer: "Not directly; the playground runs plain CSS with no build step. You can load the Tailwind Play CDN script with a <script> tag in the HTML tab if you want to try utility classes." },
+        { question: "Why isn't my style applied?", answer: "Check that your selectors match the HTML tab and look for a missing brace or semicolon, which makes the browser skip the rest of a rule. The [CSS Formatter](/css-formatter) can tidy the code so mistakes are easier to spot." },
+        { question: "Is my CSS saved?", answer: "Yes, in this browser's local storage, so it is still there next time. It never leaves your device." },
+      ],
+    },
+  },
+  {
+    slug: "javascript-playground",
+    baseToolId: "html-css-js-playground",
+    label: "JavaScript",
+    toolProps: { focus: "js", layout: "split" },
+    definition: {
+      name: "JavaScript Playground",
+      description: "Run JavaScript in your browser and see console output and errors instantly.",
+      seoTitle: "JavaScript Playground: Run JS Online",
+      seoDescription:
+        "Run JavaScript online in a sandboxed playground. See console.log, console.table, warnings and uncaught errors as you type, with HTML and CSS too. Free, private.",
+      keywords: ["javascript playground", "run javascript online", "js playground", "online javascript console", "test javascript online", "javascript sandbox", "js compiler online"],
+      seoH1: "JavaScript Playground",
+      introParagraph:
+        "Run a snippet of JavaScript without opening a project or the browser's developer tools. The playground opens on the JS tab with an example that uses arrays, async code and console.table, and the console panel under the preview shows everything your code prints: console.log, info, warn, error and table, with repeated lines grouped and objects, arrays, maps, sets and errors formatted readably. Uncaught exceptions and rejected promises appear with the line number they came from, which makes it handy for checking how a method behaves, testing a regular expression, debugging an algorithm or teaching the basics. Modern syntax runs as-is because the code executes in your own browser, inside a sandboxed iframe that can't access this site's data. Use the HTML tab if your script needs elements to work with. Turn off Auto-run to execute only when you press Run or Ctrl/Cmd + Enter. Your code stays in this browser and is never uploaded.",
+      howTo: {
+        name: "How to Run JavaScript Online",
+        description: "Execute JavaScript and read its output in three steps.",
+        steps: [
+          { name: "Write JavaScript", text: "Type in the JS tab, or click Sample for a working example." },
+          { name: "Run it", text: "With Auto-run on, it runs as you type. Otherwise press Run or Ctrl/Cmd + Enter." },
+          { name: "Read the console", text: "Output and errors appear in the Console panel. Click Clear to empty it before the next run." },
+        ],
+      },
+      faqs: [
+        { question: "Which JavaScript version is supported?", answer: "Whatever your browser supports, which for any current browser includes modern syntax such as async/await, optional chaining, classes, private fields and recent array methods." },
+        { question: "Can I use import or npm packages?", answer: "There is no bundler or npm. You can load a library from a CDN with a <script src> tag in the HTML tab, or use a dynamic import() of an ES module URL." },
+        { question: "Can I run Node.js code here?", answer: "No. The code runs in a browser, so Node APIs such as fs, process and require are not available. Browser APIs such as fetch, setTimeout and the DOM are." },
+        { question: "Is it safe to run code I found online?", answer: "The code runs in a sandboxed iframe with its own origin, so it can't read this site's cookies or storage. It can still use the network like any web page, so don't run code you don't understand with secrets in it." },
+      ],
+    },
+  },
+];

@@ -90,7 +90,7 @@ export default function ImageRedact() {
   const [format, setFormat] = useState<"png" | "jpg">("png");
   const [quality, setQuality] = useState(92);
   const [fit, setFit] = useState(true);
-  const [draft, setDraft] = useState<Rect | null>(null);
+  const [draft, setDraft] = useState<{ kind: "draw" | "move"; id?: number; r: Rect } | null>(null);
   const [exporting, setExporting] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -128,12 +128,10 @@ export default function ImageRedact() {
   );
 
   const undo = useCallback(() => {
-    setHistory((h) => {
-      if (!h.length) return h;
-      setRegions(h[h.length - 1]);
-      return h.slice(0, -1);
-    });
-  }, []);
+    if (!history.length) return;
+    setRegions(history[history.length - 1]);
+    setHistory(history.slice(0, -1));
+  }, [history]);
 
   /** Pointer position in image pixels. */
   const toImage = (e: React.PointerEvent) => {
@@ -156,19 +154,19 @@ export default function ImageRedact() {
     }
     setSelected(null);
     drag.current = { kind: "draw", ax: p.x, ay: p.y };
-    setDraft({ x: p.x, y: p.y, w: 0, h: 0 });
+    setDraft({ kind: "draw", r: { x: p.x, y: p.y, w: 0, h: 0 } });
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || !src) return;
     const p = toImage(e);
-    if (d.kind === "draw") setDraft(rectFromPoints(d.ax, d.ay, p.x, p.y, src.width, src.height));
+    if (d.kind === "draw") setDraft({ kind: "draw", r: rectFromPoints(d.ax, d.ay, p.x, p.y, src.width, src.height) });
     else if (d.start) {
       const s = d.start;
       const x = Math.round(Math.max(0, Math.min(src.width - s.w, s.x + p.x - d.ax)));
       const y = Math.round(Math.max(0, Math.min(src.height - s.h, s.y + p.y - d.ay)));
-      setDraft({ x, y, w: s.w, h: s.h });
+      setDraft({ kind: "move", id: d.id, r: { x, y, w: s.w, h: s.h } });
     }
   };
 
@@ -176,7 +174,7 @@ export default function ImageRedact() {
     const d = drag.current;
     drag.current = null;
     if (!d || !src) return;
-    const r = draft;
+    const r = draft?.r;
     setDraft(null);
     if (!r) return;
     if (d.kind === "draw") {
@@ -268,7 +266,7 @@ export default function ImageRedact() {
     );
   }
 
-  const shown = draft && drag.current?.kind === "move" ? regions.map((r) => (r.id === drag.current?.id ? { ...r, ...draft } : r)) : regions;
+  const shown = draft?.kind === "move" ? regions.map((r) => (r.id === draft.id ? { ...r, ...draft.r } : r)) : regions;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
   const sel = regions.find((r) => r.id === selected) ?? null;
 
@@ -288,12 +286,18 @@ export default function ImageRedact() {
           </>
         }
       >
-        <div className={cn("kp-scroll kp-checker flex max-h-[min(62vh,640px)] min-h-[200px] rounded-lg", fit ? "items-center justify-center overflow-hidden" : "overflow-auto")}>
-          <div className="relative inline-block shrink-0 leading-none">
+        <div className={cn("kp-scroll kp-checker flex max-h-[min(62vh,640px)] min-h-[200px] rounded-lg", fit ? "overflow-hidden" : "overflow-auto")}>
+          <div
+            className="relative m-auto shrink-0"
+            style={
+              fit
+                ? { aspectRatio: `${src.width} / ${src.height}`, width: `min(100%, calc(min(60vh, 620px) * ${src.width / src.height}))` }
+                : { width: src.width, height: src.height }
+            }
+          >
             <canvas
               ref={canvasRef}
-              className={cn("block", fit && "h-auto max-h-[min(60vh,620px)] w-auto max-w-full")}
-              style={fit ? undefined : { width: src.width, height: src.height }}
+              className="absolute inset-0 block h-full w-full"
               aria-label="Image with redactions"
               role="img"
             />
@@ -324,10 +328,10 @@ export default function ImageRedact() {
                   style={{ left: pct(r.x, src.width), top: pct(r.y, src.height), width: pct(r.w, src.width), height: pct(r.h, src.height) }}
                 />
               ))}
-              {draft && drag.current?.kind === "draw" && (
+              {draft?.kind === "draw" && (
                 <div
                   className="pointer-events-none absolute border-2 border-violet bg-violet/20"
-                  style={{ left: pct(draft.x, src.width), top: pct(draft.y, src.height), width: pct(draft.w, src.width), height: pct(draft.h, src.height) }}
+                  style={{ left: pct(draft.r.x, src.width), top: pct(draft.r.y, src.height), width: pct(draft.r.w, src.width), height: pct(draft.r.h, src.height) }}
                 />
               )}
             </div>

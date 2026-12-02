@@ -64,6 +64,7 @@ export default function FileTypeChecker() {
   const [dumpLen, setDumpLen] = useState<128 | 256>(128);
   const worker = useRef<HashWorker | null>(null);
   const chain = useRef<Promise<void>>(Promise.resolve());
+  const alive = useRef(new Set<string>());
 
   useEffect(() => () => worker.current?.cancel(), []);
 
@@ -72,12 +73,14 @@ export default function FileTypeChecker() {
   const addFiles = (files: File[]) => {
     const added = files.map((file) => ({ key: `t${++seq}`, file }));
     setResults((list) => [...added, ...list]);
+    for (const a of added) alive.current.add(a.key);
     for (const { key, file } of added) {
       // Identify immediately; hash one file at a time behind it.
       analyse(file)
         .then((a) => patch(key, a))
         .catch((e: unknown) => patch(key, { error: e instanceof Error ? e.message : "This file couldn't be read." }));
       chain.current = chain.current.then(async () => {
+        if (!alive.current.has(key)) return;
         patch(key, { hashing: true });
         try {
           worker.current ??= new HashWorker();
@@ -92,7 +95,7 @@ export default function FileTypeChecker() {
 
   const clear = () => {
     worker.current?.cancel();
-    chain.current = Promise.resolve();
+    alive.current.clear();
     setResults([]);
   };
 
@@ -131,7 +134,10 @@ export default function FileTypeChecker() {
                     <button
                       type="button"
                       aria-label={`Remove ${r.file.name}`}
-                      onClick={() => setResults((list) => list.filter((x) => x.key !== r.key))}
+                      onClick={() => {
+                        alive.current.delete(r.key);
+                        setResults((list) => list.filter((x) => x.key !== r.key));
+                      }}
                       className="shrink-0 rounded-md p-1 text-ink-muted hover:bg-butter-soft hover:text-ink"
                     >
                       <XCircle size={14} />

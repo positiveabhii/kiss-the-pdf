@@ -90,6 +90,9 @@ describe("inspect", () => {
     const r = inspect("a\u202eb\u200b");
     expect(r.flagged).toBe(2);
   });
+  it("does not flag joiners inside emoji", () => {
+    expect(inspect("\u{1F468}\u200d\u{1F469}").flagged).toBe(0);
+  });
   it("truncates long text but keeps totals", () => {
     const r = inspect("x".repeat(50), 10);
     expect(r.graphemes.length).toBe(10);

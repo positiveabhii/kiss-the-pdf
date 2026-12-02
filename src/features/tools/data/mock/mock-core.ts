@@ -120,7 +120,7 @@ export function generateRows(faker: Faker, fields: MockField[], count: number, s
   return rows;
 }
 
-function value(faker: Faker, f: MockField, i: number, p: { sex: "female" | "male"; first: string; last: string }): string | number | boolean {
+function value(faker: Faker, f: MockField, i: number, p: { sex: ReturnType<Faker["person"]["sexType"]>; first: string; last: string }): string | number | boolean {
   const lo = Number.isFinite(f.min) ? (f.min as number) : 0;
   const hi = Number.isFinite(f.max) ? (f.max as number) : 100;
   const [min, max] = lo <= hi ? [lo, hi] : [hi, lo];
@@ -144,7 +144,7 @@ function value(faker: Faker, f: MockField, i: number, p: { sex: "female" | "male
     case "phone":
       return faker.phone.number();
     case "gender":
-      return p.sex === "female" ? "Female" : "Male";
+      return p.sex === "female" ? "Female" : p.sex === "male" ? "Male" : "Other";
     case "jobTitle":
       return faker.person.jobTitle();
     case "company":

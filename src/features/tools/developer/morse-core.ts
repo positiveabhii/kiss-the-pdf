@@ -40,7 +40,7 @@ export function textToMorse(text: string, opts: { symbols?: MorseSymbols; wordGa
   const encoded = words
     .map((word) => {
       const letters: string[] = [];
-      const re = /<([A-Za-z]{2,3})>|./gsu;
+      const re = /<([A-Za-z]{2,3})>|[\s\S]/gu;
       let m: RegExpExecArray | null;
       while ((m = re.exec(word))) {
         if (m[1] && PROSIGNS[m[1].toUpperCase()]) {

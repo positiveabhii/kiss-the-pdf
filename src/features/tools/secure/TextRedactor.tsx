@@ -1,0 +1,173 @@
+"use client";
+
+import { useDeferredValue, useMemo, useState } from "react";
+import { Eraser, Sparkles } from "lucide-react";
+import { Field, Notice, Select, TextInput } from "@/features/tools/core/ui";
+import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { CATEGORIES, CATEGORY_LABEL, TYPE_INFO, redactText, type Category, type MaskStyle, type RedactType } from "./text-redact";
+
+const SAMPLE = `Hi team,
+
+Customer: Priya Sharma, priya.sharma@example.com, +91 98765 43210
+Billing: card 4111 1111 1111 1111 (exp 08/27), IBAN GB82 WEST 1234 5698 7654 32
+KYC: PAN ABCPE1234F, Aadhaar 4987 1234 5679
+US contact: (555) 123-4567, SSN 123-45-6789
+
+Logs from 192.168.1.20 and 2001:db8::8a2e:370:7334 show the deploy used
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE and password = "S3cr3t-Pa55word!".
+
+Thanks, Rahul`;
+
+const STYLES: { value: MaskStyle; label: string }[] = [
+  { value: "label", label: "Type label: [EMAIL]" },
+  { value: "pseudonym", label: "Numbered: [EMAIL_1]" },
+  { value: "redacted", label: "[REDACTED]" },
+  { value: "block", label: "Black bars: ████" },
+  { value: "partial", label: "Partial: ****1111" },
+];
+
+export default function TextRedactor() {
+  const [input, setInput] = useState("");
+  const [cats, setCats] = useState<Category[]>([...CATEGORIES]);
+  const [style, setStyle] = useState<MaskStyle>("label");
+  const [words, setWords] = useState("");
+  const [regex, setRegex] = useState("");
+  const deferred = useDeferredValue(input);
+  const dWords = useDeferredValue(words);
+  const dRegex = useDeferredValue(regex);
+
+  const result = useMemo(() => redactText(deferred, { categories: cats, style, customWords: dWords, customRegex: dRegex }), [deferred, cats, style, dWords, dRegex]);
+  const toggle = (c: Category) => setCats((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
+  const countEntries = Object.entries(result.counts) as [RedactType, number][];
+  const paneH = "h-[clamp(220px,calc(100dvh-470px),560px)]";
+
+  return (
+    <div className="w-full space-y-3 text-left">
+      <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="What to find">
+          <span className="mr-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Find</span>
+          {CATEGORIES.map((c) => (
+            <Chip key={c} active={cats.includes(c)} onClick={() => toggle(c)}>
+              {CATEGORY_LABEL[c]}
+            </Chip>
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Mask style" htmlFor="rd-style">
+            <Select id="rd-style" value={style} onChange={setStyle} options={STYLES} />
+          </Field>
+          <Field label="Custom words" htmlFor="rd-words" hint="Comma-separated, whole words, any case">
+            <TextInput id="rd-words" value={words} onChange={(e) => setWords(e.target.value)} placeholder="Project Falcon, Acme Ltd" />
+          </Field>
+          <Field label="Custom regex" htmlFor="rd-regex" hint="JavaScript syntax, no slashes">
+            <TextInput id="rd-regex" value={regex} onChange={(e) => setRegex(e.target.value)} placeholder="ORD-\d{6}" className="font-mono" spellCheck={false} />
+          </Field>
+        </div>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel
+          title="Original text"
+          bodyClassName="p-0"
+          className={paneH}
+          actions={
+            <>
+              <button type="button" onClick={() => setInput(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
+                <Sparkles size={13} /> Sample
+              </button>
+              <button type="button" onClick={() => setInput("")} disabled={!input} aria-label="Clear input" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+                <Eraser size={14} />
+              </button>
+            </>
+          }
+        >
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Paste an email, chat log, support ticket or config…"
+            spellCheck={false}
+            aria-label="Original text"
+            className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
+          />
+        </Panel>
+        <Panel
+          title={`Redacted${result.findings.length ? ` · ${result.findings.length} masked` : ""}`}
+          bodyClassName="p-0"
+          className={paneH}
+          actions={
+            <>
+              <DownloadButton data={result.output} fileName="redacted.txt" />
+              <CopyButton text={result.output} />
+            </>
+          }
+        >
+          <div className="kp-scroll h-full overflow-auto whitespace-pre-wrap break-words p-3 font-mono text-[13px] leading-relaxed text-ink" aria-label="Redacted text" aria-live="polite">
+            {result.output ? (
+              result.segments.map((s, i) =>
+                s.finding ? (
+                  <mark key={i} title={TYPE_INFO[s.finding.type].label} className="rounded-sm bg-butter px-0.5 text-ink">
+                    {s.text}
+                  </mark>
+                ) : (
+                  <span key={i}>{s.text}</span>
+                )
+              )
+            ) : (
+              <span className="text-ink-muted">The redacted text appears here as you type.</span>
+            )}
+          </div>
+        </Panel>
+      </div>
+
+      {result.warning && <Notice tone="warning">{result.warning}</Notice>}
+
+      {input && (
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <Panel title="What was found" bodyClassName="p-0">
+            {result.findings.length ? (
+              <div className="kp-scroll max-h-56 overflow-auto">
+                <table className="w-full border-collapse text-left text-[12px]">
+                  <thead className="sticky top-0 bg-butter-soft">
+                    <tr>
+                      {["Type", "Original", "Replaced with"].map((h) => (
+                        <th key={h} scope="col" className="border-b-2 border-ink px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wide text-ink">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.findings.map((f, i) => (
+                      <tr key={i} className="border-b border-ink/10 odd:bg-white even:bg-cream/60 align-top">
+                        <td className="whitespace-nowrap px-3 py-1 font-semibold text-ink">{TYPE_INFO[f.type].label}</td>
+                        <td className="max-w-[16rem] break-all px-3 py-1 font-mono text-ink">{f.value.length > 80 ? `${f.value.slice(0, 80)}…` : f.value}</td>
+                        <td className="break-all px-3 py-1 font-mono text-ink-soft">{f.replacement.length > 40 ? `${f.replacement.slice(0, 40)}…` : f.replacement}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="p-3 text-sm text-ink-soft">Nothing matched the selected types.</p>
+            )}
+          </Panel>
+          <div className="space-y-2">
+            {countEntries.length > 0 && (
+              <ul className="flex flex-wrap gap-1.5" aria-label="Counts by type">
+                {countEntries.map(([t, n]) => (
+                  <li key={t} className="rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-xs font-bold text-ink">
+                    {TYPE_INFO[t].label} <span className="text-ink-muted">{n}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Notice tone="warning">
+              Pattern matching finds structured data (numbers with checksums, emails, keys). It does not find names, addresses, dates of birth or anything written in free form. Read the result before you share it, and add missed terms as custom words.
+            </Notice>
+            <p className="text-[11px] text-ink-muted">Your text is processed in this tab only. Nothing is uploaded or saved.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

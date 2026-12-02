@@ -1,6 +1,7 @@
 {
   "id": "pdf-comments",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as sticky-notes, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/sticky-notes.",
   "sources": [
     "src/features/tools/edit/modes.ts",
     "src/features/tools/edit/model.ts",

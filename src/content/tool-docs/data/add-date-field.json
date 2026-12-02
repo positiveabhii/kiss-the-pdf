@@ -1,6 +1,7 @@
 {
   "id": "add-date-field",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as add-text-field, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/add-text-field.",
   "sources": [
     "src/features/tools/forms/components/FormDesigner.tsx",
     "src/features/tools/forms/ops/add-fields.ts",

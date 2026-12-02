@@ -7,9 +7,9 @@ import { format } from "@/i18n/core";
 import {
   formatVerified,
   UC_TEXT,
-  useCaseCopy,
-  useCasePath,
-  useCasesIn,
+  caseCopy,
+  casePath,
+  casesIn,
   type UseCaseKind,
   type UseCaseLocale,
 } from "@/content/use-cases";
@@ -19,8 +19,8 @@ const KIND_ORDER: UseCaseKind[] = ["exam", "document", "format"];
 /** /government-exam-pdf-tools (and /hi/…): every use-case page, grouped by kind. */
 export function UseCaseHub({ locale }: { locale: UseCaseLocale }) {
   const text = UC_TEXT[locale];
-  const pages = useCasesIn(locale);
-  const url = `${siteConfig.url}${useCasePath(locale)}`;
+  const pages = casesIn(locale);
+  const url = `${siteConfig.url}${casePath(locale)}`;
   const homeUrl = locale === "en" ? siteConfig.url : `${siteConfig.url}/${locale}`;
 
   const jsonLd = [
@@ -31,7 +31,7 @@ export function UseCaseHub({ locale }: { locale: UseCaseLocale }) {
       description: text.hubDescription,
       url,
       inLanguage: locale,
-      hasPart: pages.map((u) => ({ "@type": "WebPage", name: useCaseCopy(u, locale)!.title, url: `${siteConfig.url}${useCasePath(locale, u.slug)}` })),
+      hasPart: pages.map((u) => ({ "@type": "WebPage", name: caseCopy(u, locale)!.title, url: `${siteConfig.url}${casePath(locale, u.slug)}` })),
     },
     {
       "@context": "https://schema.org",
@@ -50,7 +50,7 @@ export function UseCaseHub({ locale }: { locale: UseCaseLocale }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Breadcrumbs items={[{ label: text.home, href: locale === "en" ? "/" : `/${locale}` }, { label: text.hub }]} />
           <Link
-            href={useCasePath(locale === "en" ? "hi" : "en")}
+            href={casePath(locale === "en" ? "hi" : "en")}
             hrefLang={locale === "en" ? "hi" : "en"}
             className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-0.5 font-display text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
           >
@@ -71,10 +71,10 @@ export function UseCaseHub({ locale }: { locale: UseCaseLocale }) {
             <SectionHeading>{text.groups[kind]}</SectionHeading>
             <ul className="grid gap-3 sm:grid-cols-2">
               {group.map((u) => {
-                const copy = useCaseCopy(u, locale)!;
+                const copy = caseCopy(u, locale)!;
                 return (
                   <li key={u.slug}>
-                    <Link href={useCasePath(locale, u.slug)} className="kp-card kp-card-hover group flex h-full flex-col gap-2 p-4">
+                    <Link href={casePath(locale, u.slug)} className="kp-card kp-card-hover group flex h-full flex-col gap-2 p-4">
                       <span className="flex items-start justify-between gap-3 font-display text-base font-extrabold leading-snug text-ink">
                         {copy.h1}
                         <ArrowRight size={16} className="mt-1 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

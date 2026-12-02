@@ -85,3 +85,16 @@ describe("lists and teams", () => {
     expect(caps.map((x) => x[0]).sort()).toEqual(["P0", "P1"]);
   });
 });
+
+describe("wheel", () => {
+  it("lands the chosen segment under the pointer", async () => {
+    const { spinTarget, segmentAt } = await import("./random-core");
+    for (const n of [2, 3, 7, 12, 50]) {
+      let rot = 0;
+      for (let i = 0; i < n; i++) {
+        rot = spinTarget(rot, i, n, 5, 0.5);
+        expect(segmentAt(rot, n)).toBe(i);
+      }
+    }
+  });
+});

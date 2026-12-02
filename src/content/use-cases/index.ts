@@ -68,16 +68,16 @@ export function getUseCase(slug: string): UseCase | undefined {
 }
 
 /** The pages that exist in a locale (English: all; Hindi: those with Hindi copy). */
-export function useCasesIn(locale: UseCaseLocale): UseCase[] {
+export function casesIn(locale: UseCaseLocale): UseCase[] {
   return locale === "en" ? useCases : useCases.filter((u) => u.hi);
 }
 
-export function useCaseCopy(u: UseCase, locale: UseCaseLocale): UseCaseCopy | undefined {
+export function caseCopy(u: UseCase, locale: UseCaseLocale): UseCaseCopy | undefined {
   return locale === "en" ? u.en : u.hi;
 }
 
 /** Public path of a use-case page (or the hub, with no slug) in a locale. */
-export function useCasePath(locale: UseCaseLocale, slug: string = HUB_SLUG): string {
+export function casePath(locale: UseCaseLocale, slug: string = HUB_SLUG): string {
   return locale === "en" ? `/${slug}` : `/${locale}/${slug}`;
 }
 

@@ -1,6 +1,7 @@
 {
   "id": "printing-permissions",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as pdf-permissions, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/pdf-permissions.",
   "sources": [
     "src/features/tools/security/PrintingPermissions.tsx",
     "src/features/tools/security/components/EncryptTool.tsx",

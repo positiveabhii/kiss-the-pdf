@@ -78,6 +78,71 @@ export const securityVariants: ToolVariant[] = [
   },
   // </keys>
   // <images>
+  {
+    slug: "image-metadata-viewer",
+    baseToolId: "exif-viewer",
+    label: "All metadata",
+    toolProps: { initialTab: "tags" },
+    definition: {
+      name: "Image Metadata Viewer",
+      description: "List every metadata tag in an image: EXIF, GPS, XMP, IPTC, ICC and more.",
+      seoTitle: "Image Metadata Viewer: Read All Tags Online",
+      seoDescription:
+        "See all the metadata inside an image: EXIF, GPS, XMP, IPTC, ICC profile and PNG text, in one searchable table with CSV export. Free and private, no upload.",
+      keywords: ["image metadata viewer", "view image metadata", "photo metadata online", "check image metadata", "xmp viewer", "iptc viewer", "png metadata viewer", "image info viewer"],
+      seoH1: "Image Metadata Viewer",
+      introParagraph:
+        "Need to know exactly what an image file contains? This viewer opens straight to the complete list of metadata tags, grouped by the block they live in: the main image directory, EXIF camera data, GPS, the thumbnail directory, XMP from editing software, IPTC captions and credits, the ICC colour profile, JFIF and PNG header fields. Nested XMP structures are flattened into readable names, dates are shown in a consistent format, and binary fields show their size instead of filling the screen. It reads JPEG, PNG, WebP, HEIC, AVIF and TIFF. Useful for photographers checking copyright and credit fields before delivery, developers debugging image pipelines, and anyone verifying that a file was properly cleaned. Download the whole table as CSV, or switch to the Summary for camera settings, location and a privacy check. The file is read in your browser and nothing is uploaded.",
+      howTo: {
+        name: "How to View Image Metadata",
+        description: "List every metadata tag in an image in three steps.",
+        steps: [
+          { name: "Choose an image", text: "Drop a JPEG, PNG, WebP, HEIC or TIFF file onto the page, or click Choose a photo." },
+          { name: "Read the tags", text: "The All tags table lists each tag with its group and value. Scroll inside the table to see more." },
+          { name: "Export or summarise", text: "Click CSV to download the table, or switch to Summary for camera details, GPS and the privacy check." },
+        ],
+      },
+      faqs: [
+        { question: "What is the difference between EXIF, XMP and IPTC?", answer: "EXIF is written by the camera (settings, date, GPS). XMP is an XML block used by editing software for ratings, edits and rights. IPTC holds captions, keywords, credits and copyright used by news and stock agencies." },
+        { question: "Can PNG and WebP images have metadata?", answer: "Yes. PNG can hold text chunks, an eXIf chunk and XMP; WebP can hold EXIF and XMP chunks. Screenshots usually have very little, but exported photos can carry full camera data." },
+        { question: "Why are some values shown as bytes of binary data?", answer: "Some tags, such as maker notes, thumbnails and colour profiles, are binary rather than text. The viewer shows their size instead of unreadable characters." },
+        { question: "Is my image uploaded?", answer: "No. Everything is read in your browser and the file never leaves your device. To remove what you find, use the [EXIF Remover](/exif-remover)." },
+      ],
+    },
+  },
+  {
+    slug: "remove-photo-location",
+    baseToolId: "exif-remover",
+    label: "Location only",
+    toolProps: { mode: "location" },
+    definition: {
+      name: "Remove Location from Photo",
+      description: "Delete GPS coordinates from photos while keeping camera details and dates.",
+      seoTitle: "Remove Location from Photo (GPS, No Upload)",
+      seoDescription:
+        "Remove GPS location from photos before you share them. Keeps camera details and quality, works on JPEG, PNG and WebP in batches. Free and runs in your browser.",
+      keywords: ["remove location from photo", "remove gps from photo", "delete photo location", "remove geotag from photo", "strip gps data", "remove location data from picture", "how to remove location from photo"],
+      seoH1: "Remove Location from a Photo",
+      introParagraph:
+        "A photo taken with location services on stores the exact spot where it was taken, often accurate to a few metres. Share it from home and you may be sharing your address. This tool removes only the location: it deletes the GPS block from the photo's EXIF data and drops the XMP and IPTC blocks, which can also hold coordinates and place names such as city or street. Everything else stays, including camera model, lens, exposure settings, capture date and rotation, so photographers keep the details they rely on. No re-compression happens: the picture data is copied unchanged, so quality and file size stay the same. Clean a single photo or a batch of JPEG, PNG and WebP files, see a checked result for each one, and download them individually or as a ZIP. Want to remove everything instead? Switch to All metadata. Your photos are processed on your device and never uploaded.",
+      howTo: {
+        name: "How to Remove Location from a Photo",
+        description: "Delete GPS data from photos in three steps.",
+        steps: [
+          { name: "Keep Location only selected", text: "Under Remove, Location only is selected. Switch to All metadata if you want to strip everything." },
+          { name: "Choose photos", text: "Drop one or more JPEG, PNG or WebP photos onto the page." },
+          { name: "Download", text: "Each photo shows Location removed (checked). Click Download, or Download all (ZIP)." },
+        ],
+      },
+      faqs: [
+        { question: "How do I know if my photo has a location?", answer: "Open it in the [EXIF Viewer](/exif-viewer). If it has GPS data you'll see the coordinates and a link to the spot on a map." },
+        { question: "What is kept when I remove only the location?", answer: "Camera make and model, lens, exposure, aperture, ISO, date and time, and rotation. GPS, XMP and IPTC blocks are removed, because the last two can hold place names or coordinates too." },
+        { question: "How do I stop my phone adding location to photos?", answer: "On iPhone: Settings > Privacy & Security > Location Services > Camera > Never. On Android: open the Camera app settings and turn off Location tags (the name varies by maker)." },
+        { question: "Does it work on HEIC photos from an iPhone?", answer: "Not yet. Export HEIC photos as JPEG first, then remove the location here. Sharing from the Photos app with Options > Location turned off also removes it." },
+        { question: "Are my photos uploaded?", answer: "No. The GPS data is removed in your browser and the photos never leave your device." },
+      ],
+    },
+  },
   // </images>
   // <files>
   // </files>

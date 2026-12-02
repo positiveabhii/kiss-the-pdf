@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, Landmark } from "lucide-react";
-import { useCasePath, useCasesIn, type UseCaseLocale } from "@/content/use-cases";
+import { casePath, casesIn, type UseCaseLocale } from "@/content/use-cases";
 
 const COPY: Record<UseCaseLocale, { title: string; text: string; cta: string }> = {
   en: {
     title: "Exam forms & ID documents",
-    text: "Tools already set to official upload rules: NEET, JEE, SSC, UPSC, scholarships, driving licence, masked Aadhaar. Each quotes the official spec and when it was last checked.",
+    text: "Tools already set to official upload rules: NEET, JEE Main, CUET, GATE, IBPS, RRB, RPSC, scholarships, driving licence, masked Aadhaar. Each quotes the official spec and when it was last checked.",
     cta: "See all {count} pages",
   },
   hi: {
@@ -18,12 +18,12 @@ const COPY: Record<UseCaseLocale, { title: string; text: string; cta: string }> 
 /** Home page link to the use-case hub (English and Hindi homes only). */
 export function GovtExamCallout({ locale }: { locale: UseCaseLocale }) {
   const copy = COPY[locale];
-  const count = useCasesIn(locale).length;
+  const count = casesIn(locale).length;
   if (count === 0) return null;
   return (
     <section className="px-4 pb-4 sm:px-8">
       <Link
-        href={useCasePath(locale)}
+        href={casePath(locale)}
         className="kp-card kp-card-hover group flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:gap-5"
       >
         <span className="kp-tile h-12 w-12 shrink-0 bg-butter" aria-hidden="true">

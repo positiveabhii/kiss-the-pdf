@@ -1,6 +1,7 @@
 {
   "id": "copy-permissions",
-  "index": true,
+  "index": false,
+  "noindexReason": "Built on the same code as comment-permissions, so most of this reference repeats another page. The indexed reference for this group is /docs/tools/comment-permissions.",
   "sources": [
     "src/features/tools/security/CopyPermissions.tsx",
     "src/features/tools/security/components/EncryptTool.tsx",

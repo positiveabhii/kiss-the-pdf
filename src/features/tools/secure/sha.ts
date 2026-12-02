@@ -21,20 +21,29 @@ function primes(n: number): number[] {
   return out;
 }
 
+// BigInt(…) rather than literals: the project's TS target predates ES2020.
+const B0 = BigInt(0);
+const B1 = BigInt(1);
+const B32 = BigInt(32);
+const MASK32 = BigInt(0xffffffff);
+const MASK64 = (MASK32 << B32) | MASK32;
+
 /** floor(n^(1/k)) for BigInt n (Newton's method from above). */
 function iroot(n: bigint, k: bigint): bigint {
-  let x = 1n << BigInt(Math.ceil(n.toString(2).length / Number(k)) + 1);
+  let x = B1 << BigInt(Math.ceil(n.toString(2).length / Number(k)) + 1);
   for (;;) {
-    const y = ((k - 1n) * x + n / x ** (k - 1n)) / k;
-    if (y >= x) return x;
+    let pow = B1;
+    for (let i = B1; i < k; i += B1) pow *= x;
+    const y = ((k - B1) * x + n / pow) / k;
+    if (y >= x || y === B0) return x;
     x = y;
   }
 }
 
 /** First 64 bits of the fractional part of p^(1/k), as [hi, lo] 32-bit words. */
 function frac64(p: number, k: 2 | 3): [number, number] {
-  const r = iroot(BigInt(p) << BigInt(64 * k), BigInt(k)) & 0xffffffffffffffffn;
-  return [Number(r >> 32n) | 0, Number(r & 0xffffffffn) | 0];
+  const r = iroot(BigInt(p) << BigInt(64 * k), BigInt(k)) & MASK64;
+  return [Number(r >> B32) | 0, Number(r & MASK32) | 0];
 }
 
 const P = primes(80);

@@ -12,7 +12,7 @@ export const defs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Base64 Encode & Decode Online (Text & Files)",
     seoDescription:
-      "Base64 encode or decode text and files instantly. UTF-8 safe, URL-safe alphabet, MIME line breaks and data URLs. Free, and nothing is uploaded from your browser.",
+      "Base64 encode or decode text and files instantly. UTF-8 safe, with URL-safe alphabet, MIME line breaks and data URLs. Free, and nothing leaves your browser.",
     keywords: ["base64 encode", "base64 decode", "base64 encoder", "base64 encode online", "file to base64", "base64 url safe", "base64 to file", "utf-8 base64"],
     seoH1: "Base64 Encoder & Decoder",
     seoH2s: ["How to Encode and Decode Base64", "Frequently Asked Questions", "Related Tools"],
@@ -394,7 +394,7 @@ export const variants: ToolVariant[] = [
         ],
       },
       faqs: [
-        { question: "What does &amp;amp; mean?", answer: "The text was escaped twice: & became &amp;, and then that & was escaped again. Decode it twice (click Swap, then Decode again) to get back to a single &." },
+        { question: "What does &amp;amp; mean?", answer: "The text was escaped twice: & became &amp;, and then that & was escaped again. Decode it, then paste the result back in and decode again to get back to a single &." },
         { question: "What is &nbsp;?", answer: "A non-breaking space (U+00A0). It looks like a space but stops a line break and isn't collapsed by HTML. The [Whitespace Visualizer](/whitespace-visualizer) can show and replace them." },
         { question: "What is &#8217;?", answer: "The right single quotation mark (’), often produced by word processors in place of an apostrophe. &rsquo; is the named form of the same character." },
         { question: "Will decoding run any HTML or scripts?", answer: "No. Only character references are replaced; tags are left as plain text and nothing is rendered or executed." },

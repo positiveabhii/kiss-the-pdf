@@ -241,3 +241,19 @@ export function makeTeams(people: string[], by: "teams" | "size", n: number, rng
   }
   return out;
 }
+
+/* ---------------------------------- Wheel --------------------------------- */
+
+/** Pure: final rotation (degrees, clockwise) that stops segment `index` of `n` under the top pointer. */
+export function spinTarget(current: number, index: number, n: number, turns: number, fraction: number): number {
+  const seg = 360 / n;
+  const want = (360 - (index + fraction) * seg + 360) % 360;
+  const now = ((current % 360) + 360) % 360;
+  return current + turns * 360 + ((want - now + 360) % 360);
+}
+
+/** Pure: which segment sits under the pointer for a rotation. */
+export function segmentAt(rotation: number, n: number): number {
+  const a = (360 - (((rotation % 360) + 360) % 360)) % 360;
+  return Math.min(n - 1, Math.floor(a / (360 / n)));
+}

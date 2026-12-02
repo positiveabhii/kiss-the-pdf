@@ -3,7 +3,8 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { Eraser, Sparkles } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
-import { DataTable, Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { DataTable, Panel, ResultHero } from "@/features/tools/kit/ui";
+import { KeyValueList } from "./KeyValueList";
 import { allFormats, detectIpv4, type IpFormat } from "./ipv4";
 
 const FORMAT_LABEL: Record<IpFormat, string> = {
@@ -79,8 +80,8 @@ export default function IpAddressConverter() {
           <>
             <ResultHero label={`Detected: ${FORMAT_LABEL[single.format]}`} value={single.formats.dotted} sub={single.formats.integer} tone="bg-mint-soft" />
             {single.warning && <Notice tone="warning">{single.warning}</Notice>}
-            <StatGrid
-              columns={2}
+            <KeyValueList
+              title="All formats"
               items={[
                 { label: "Dotted decimal", value: single.formats.dotted },
                 { label: "32-bit integer", value: single.formats.integer },

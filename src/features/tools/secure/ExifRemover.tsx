@@ -5,7 +5,7 @@ import { CheckCircle2, Loader2, MapPinOff, Trash2, TriangleAlert } from "lucide-
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Checkbox, Notice, SecondaryButton } from "@/features/tools/core/ui";
-import { DownloadButton, Panel, downloadFile } from "@/features/tools/kit/ui";
+import { DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { bytes as fmtBytes, num } from "@/features/tools/kit/format";
 import { cleanName, stripImageMetadata, type StripMode, type StripOptions, type StripResult } from "./image-metadata";
 
@@ -90,8 +90,7 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
     const zip = new JSZip();
     const names = uniqueNames(done.map((d) => d.o.fileName));
     done.forEach((d, i) => zip.file(names[i], d.o.result.data));
-    const blob = await zip.generateAsync({ type: "blob" });
-    downloadFile(blob, mode === "location" ? "photos-no-location.zip" : "photos-clean.zip", "application/zip");
+    return zip.generateAsync({ type: "uint8array" });
   };
 
   const options = (
@@ -154,7 +153,7 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
             >
               Clear
             </SecondaryButton>
-            {done.length > 1 && <DownloadButton data={downloadZip} fileName="photos.zip" label="Download all (ZIP)" />}
+            {done.length > 1 && <DownloadButton data={downloadZip} fileName={mode === "location" ? "photos-no-location.zip" : "photos-clean.zip"} mime="application/zip" label="Download all (ZIP)" />}
           </>
         }
       >

@@ -1,4 +1,11 @@
 import type { ToolLoaders } from "../../types";
 
 /** Tool id → lazy component import for webdev/http. */
-export const httpLoaders: ToolLoaders = {};
+export const httpLoaders: ToolLoaders = {
+  "curl-converter": () => import("./CurlConverter"),
+  "http-request-code-generator": () => import("./HttpRequestCodeGenerator"),
+  "url-parser": () => import("./UrlParser"),
+  "url-cleaner": () => import("./UrlCleaner"),
+  "query-string-builder": () => import("./QueryStringBuilder"),
+  "utm-builder": () => import("./UtmBuilder"),
+};

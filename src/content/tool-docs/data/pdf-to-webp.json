@@ -1,6 +1,7 @@
 {
   "id": "pdf-to-webp",
-  "index": true,
+  "index": false,
+  "noindexReason": "Same component as pdf-to-jpg and pdf-to-png, and its settings are the union of theirs. Only the WebP encoder check is specific, so the reference would largely repeat those two pages.",
   "sources": [
     "src/features/pdf/components/PdfToWebpTool.tsx",
     "src/features/pdf/components/PdfToImageTool.tsx",

@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Field, Notice, Select, TextInput } from "@/features/tools/core/ui";
-import { CopyButton, Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
+import { KeyValueList } from "./KeyValueList";
 import { compressIpv6, embeddedIpv4, expandIpv6, groupDigits, ipv6Network, ipv6Reverse, ipv6Subnets, ipv6Type, parseIpv6 } from "./ipv6";
 
 const PAGE = 16;
@@ -78,7 +79,7 @@ export default function Ipv6Calculator() {
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <div className="min-w-0 space-y-3">
+      <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-230px)] lg:overflow-auto lg:pr-1">
         <Panel title="Address">
           <div className="space-y-3">
             <Field label="IPv6 address (optional /prefix)" htmlFor="v6-ip" hint="Compressed or full form, with an embedded IPv4 tail or %zone if you have one.">
@@ -128,7 +129,7 @@ export default function Ipv6Calculator() {
               </Field>
               <p className="pb-2 text-xs font-semibold text-ink-soft">{groupDigits(subnets.total)} subnets of /{effectiveSub}</p>
             </div>
-            <ol className="kp-scroll max-h-[min(28vh,260px)] divide-y divide-ink/10 overflow-auto">
+            <ol className="kp-scroll max-h-[min(22vh,220px)] divide-y divide-ink/10 overflow-auto">
               {subnets.subnets.map((s) => (
                 <li key={s.index.toString()} className="group flex items-center gap-2 px-3 py-1.5 font-mono text-[12.5px] text-ink">
                   <span className="w-16 shrink-0 text-[11px] text-ink-muted">#{groupDigits(s.index + BigInt(1))}</span>
@@ -158,7 +159,7 @@ export default function Ipv6Calculator() {
         {ip && net && (
           <>
             <ResultHero label="Network" value={<span className="break-all text-[clamp(1.2rem,3vw,2rem)]">{compressIpv6(net.network)}/{prefix}</span>} sub={ipv6Type(ip.value)} tone="bg-lilac-soft" />
-            <StatGrid items={items} columns={2} />
+            <KeyValueList title="Details" items={items} />
           </>
         )}
       </div>

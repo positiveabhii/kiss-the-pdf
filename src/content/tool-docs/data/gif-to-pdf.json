@@ -43,7 +43,7 @@
     {
       "name": "Animated GIFs",
       "default": "Every frame as a page",
-      "description": "Shown only when the list contains a GIF with more than one frame. First frame only gives one page per GIF. Every frame as a page gives one page per frame and needs the WebCodecs ImageDecoder; without it the tool warns and uses the first frame."
+      "description": "Appears once a GIF with two or more frames is in the list. Every frame as a page writes the animation out frame by frame, and the convert button shows the resulting page total. First frame only writes a single page per GIF and records the dropped frames in the result summary. Frame splitting depends on the WebCodecs ImageDecoder."
     },
     {
       "name": "Page size",
@@ -127,14 +127,13 @@
     }
   ],
   "privacy": {
-    "summary": "The images are read, decoded and written into the PDF inside the page. The tool makes no network request with the files, and nothing is written to browser storage.",
+    "summary": "GIF data is decoded and written into the PDF in the page. No network request is made with the files and browser storage is not used.",
     "steps": [
-      "When a file is added, its first 4 KB are read to detect the format and up to 256 KB to read the pixel size from the header. Up to four files are examined at a time.",
-      "A GIF is read in full when added, because counting frames requires walking the whole file.",
-      "Thumbnails in the list are temporary blob: URLs. They are revoked when an image is removed, when the list is cleared and when you leave the page.",
-      "On convert, files are read into memory and decoded one at a time, and each result is embedded in a pdf-lib document.",
-      "The finished PDF is held in memory. Download uses a temporary blob: URL that is released about 100 ms after the click, and the preview link opens a second blob: URL in a new tab.",
-      "Convert another file, or Clear all, empties the list and drops the result. Cancel during processing stops the job at the next image."
+      "Adding a GIF reads the entire file so its frames can be counted. The card thumbnail is a blob: URL pointing at the file itself.",
+      "On convert, the bytes are given to createImageBitmap or to an ImageDecoder, both of which run in the browser.",
+      "Each decoded frame is drawn on a canvas, encoded and embedded by pdf-lib, and the frame is closed before the next one is requested.",
+      "The PDF stays in memory until you download it through a short-lived blob: URL or press Convert another file, which also revokes the thumbnails.",
+      "Cancel aborts between frames."
     ]
   },
   "useCases": [
