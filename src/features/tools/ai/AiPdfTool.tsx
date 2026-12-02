@@ -362,7 +362,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
   ].filter(Boolean) as string[];
 
   return (
-    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-340px)] lg:min-h-[520px] lg:flex-row">
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-180px)] lg:min-h-[520px] lg:flex-row">
       {/* ------------------------------------------------------------ Context panel */}
       <aside className="flex w-full flex-col gap-3 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:pr-1">
         {!online && (

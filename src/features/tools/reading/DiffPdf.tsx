@@ -195,7 +195,7 @@ export default function DiffPdf() {
     downloadBlob(new TextEncoder().encode(report), outputName(docA?.name ?? "comparison.pdf", "comparison", "txt"), "text/plain;charset=utf-8");
 
   return (
-    <div className={`flex flex-col gap-3 ${mode === "visual" ? "lg:h-[calc(100dvh-140px)] lg:min-h-[680px]" : "lg:h-[calc(100dvh-300px)] lg:min-h-[520px]"}`}>
+    <div className={`flex flex-col gap-3 ${mode === "visual" ? "lg:h-[calc(100dvh-180px)] lg:min-h-[560px]" : "lg:h-[calc(100dvh-180px)] lg:min-h-[520px]"}`}>
       {/* Files */}
       <div className="grid shrink-0 gap-3 sm:grid-cols-2">
         {docs.map((doc, slot) => {

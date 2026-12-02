@@ -32,4 +32,5 @@ export const convertTools: ToolLoaders = {
   "photo-album-pdf": () => import("./PhotoAlbumPdf"),
   "contact-sheet-pdf": () => import("./ContactSheetPdf"),
   "pdf-to-txt": () => import("./PdfToTxt"),
+  "ocr-pdf": () => import("./OcrPdf"),
 };

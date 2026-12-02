@@ -136,7 +136,7 @@ export default function OcrPdf() {
         </Notice>
       }
       validate={() => (languages.length ? null : "Choose at least one language.")}
-      options={(doc) => (
+      options={() => (
         <OptionsPanel title="Options">
           <Field
             label="Languages in the document"
@@ -157,9 +157,8 @@ export default function OcrPdf() {
           <div className="space-y-1">
             <Checkbox id="ocr-force" checked={force} onChange={setForce} label="Force OCR on all pages" />
             <p className="text-[11px] text-ink-muted">
-              {doc.pageCount === 1 ? "A page" : "Pages"} that already {doc.pageCount === 1 ? "has" : "have"} selectable
-              text {doc.pageCount === 1 ? "is" : "are"} skipped. Forcing OCR adds a second text layer to{" "}
-              {doc.pageCount === 1 ? "it" : "them"}, so searches there can match twice.
+              Pages that already have selectable text are normally skipped. Forcing OCR adds a second text layer to
+              those pages, so searches there can match twice.
             </p>
           </div>
           <Notice>

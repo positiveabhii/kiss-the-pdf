@@ -128,7 +128,6 @@ describe("addTextLayers", () => {
     const src = await PDFDocument.create();
     const font = await src.embedFont(StandardFonts.Helvetica);
     const first = src.addPage([A4.width, A4.height]);
-    // Content that ends with a changed transform: the layer must not inherit it.
     first.drawText("Original", { x: 300, y: 300, size: 12, font });
     src.addPage([A4.width, A4.height]).drawText("Untouched", { x: 72, y: 72, size: 12, font });
     const bytes = await src.save();
