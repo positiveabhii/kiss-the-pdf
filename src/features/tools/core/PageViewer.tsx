@@ -139,7 +139,7 @@ export function PageViewer({ doc, pageNumber, maxWidth, className, children }: P
         className="relative mx-auto bg-white shadow-sm ring-1 ring-violet select-none"
         style={geom ? { width: geom.width, height: geom.height } : { minHeight: 240 }}
       >
-        <div ref={holderRef} aria-hidden="true" />
+        <div ref={holderRef} role="img" aria-label={`Page ${pageNumber} of ${doc.numPages}`} />
         {!geom && !error && (
           <div className="absolute inset-0 flex items-center justify-center text-ink-muted">
             <Loader2 className="w-5 h-5 animate-spin" />

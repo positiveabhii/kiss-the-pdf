@@ -94,6 +94,10 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
       actionLabel={actionLabel}
       processingMessage={variant === "permissions" ? "Applying permissions…" : "Encrypting…"}
       onReset={reset}
+      // Only "protect": its result screen shows nothing that has to be read.
+      // The other variants show a generated owner password once, per file,
+      // which a batch has nowhere to put.
+      batch={variant === "protect" ? { zipName: "protected-pdfs.zip" } : false}
       validate={validate}
       intro={
         <Notice>

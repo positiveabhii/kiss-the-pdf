@@ -364,7 +364,9 @@ function groupParagraphs(lines: TextLine[], bodySize: number): TextLine[][] {
     const para = paras[paras.length - 1];
     const inList = listMarker(para[0].text) !== null;
     let split = false;
-    if (prev.y - l.y > typical * 1.6) split = true;
+    // Clearly more than this page's usual line spacing, or (on sparse pages,
+    // where "usual" means little) more than double-spaced text would leave.
+    if (prev.y - l.y > Math.min(typical, Math.max(prev.size, l.size) * 1.5) * 1.6) split = true;
     else if (Math.abs(l.size - prev.size) > Math.max(l.size, prev.size) * 0.1) split = true;
     else if (listMarker(l.text)) split = true;
     else if (prev.allBold !== l.allBold) split = true;

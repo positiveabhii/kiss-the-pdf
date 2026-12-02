@@ -26,11 +26,15 @@ export default function RotateEntirePdf() {
       actionLabel="Rotate all pages"
       processingMessage="Rotating pages…"
       onReset={() => setAngle(90)}
+      batch={{ zipName: "rotated-pdfs.zip" }}
       options={(doc) => (
         <OptionsPanel title="Rotation">
           <SegmentedControl options={ANGLES} value={angle} onChange={setAngle} />
           <Notice>
-            All {doc.pageCount} page{doc.pageCount === 1 ? "" : "s"} will be turned{" "}
+            {doc.batch
+              ? `Every page of all ${doc.batch.total} files`
+              : `All ${doc.pageCount} page${doc.pageCount === 1 ? "" : "s"}`}{" "}
+            will be turned{" "}
             {angle === 180 ? "upside down" : angle === 90 ? "a quarter turn clockwise" : "a quarter turn counter-clockwise"}.
             Pages that were already rotated keep their rotation and turn further. Nothing is
             re-rendered, so text and quality stay exactly the same.

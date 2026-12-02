@@ -89,6 +89,15 @@ export default function WatermarkPdf() {
       processingMessage="Adding watermark…"
       preview
       onReset={() => setPreviewPage(1)}
+      batch={{
+        zipName: "watermarked-pdfs.zip",
+        // A page range is per document: a file it doesn't fit fails with the
+        // reason instead of being watermarked on the wrong pages.
+        validateFile: (doc) =>
+          parsePageList(rangeText, doc.pageCount).error
+            ? `The page range “${rangeText.trim()}” doesn't fit this file, which has ${doc.pageCount} page${doc.pageCount === 1 ? "" : "s"}.`
+            : null,
+      }}
       validate={(doc) => {
         const r = parsePageList(rangeText, doc.pageCount);
         if (r.error) return r.error;

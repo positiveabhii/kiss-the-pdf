@@ -65,6 +65,21 @@ export default function PageNumbers() {
       processingMessage="Numbering pages…"
       preview
       onReset={() => setPreviewPage(1)}
+      batch={{
+        zipName: "numbered-pdfs.zip",
+        // The range and "skip first" are per document: a file they don't fit
+        // fails with the reason instead of being numbered on the wrong pages.
+        validateFile: (doc) => {
+          const pages = `${doc.pageCount} page${doc.pageCount === 1 ? "" : "s"}`;
+          if (parsePageList(rangeText, doc.pageCount).error) {
+            return `The page range “${rangeText.trim()}” doesn't fit this file, which has ${pages}.`;
+          }
+          if (!numberedPages(doc.pageCount, makeOpts(doc.pageCount)).length) {
+            return `No pages are left to number in this file with these settings (it has ${pages}).`;
+          }
+          return null;
+        },
+      }}
       validate={(doc) => {
         const rangeError = parsePageList(rangeText, doc.pageCount).error;
         if (rangeError) return rangeError;

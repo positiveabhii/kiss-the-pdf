@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 
 import { SimplePdfTool } from "../core/SimplePdfTool";
-import { loadPdf, outputName } from "../core/pdf-io";
+import { loadPdf, outputName, UserFacingError } from "../core/pdf-io";
 import { Notice, OptionsPanel } from "../core/ui";
 import { Inspect, useInspection } from "./components/inspect";
 import { detectXfa, flattenForm, hasAcroFields, listFields, type FieldInfo } from "./ops/form-fields";
@@ -27,7 +27,10 @@ export default function FlattenPdfForm() {
       actionLabel="Flatten form"
       processingMessage="Flattening…"
       onReset={insp.reset}
+      batch={{ zipName: "flattened-pdfs.zip" }}
       validate={(doc) => {
+        // In a batch each file is checked when it is processed (see `run`).
+        if (doc.batch) return null;
         const r = insp.get(doc.bytes);
         if (!r) return "Looking for form fields…";
         if (r.error || !r.value) return "This PDF couldn't be read.";
@@ -36,6 +39,22 @@ export default function FlattenPdfForm() {
         return null;
       }}
       options={(doc) => {
+        if (doc.batch) {
+          // What one file contains says nothing about the others.
+          return (
+            <OptionsPanel title="Flatten every form">
+              <p className="text-sm text-ink-soft">
+                In each file, every form field&apos;s current value is drawn permanently into the page and the
+                field is removed, so it can no longer be edited.
+              </p>
+              <p className="text-[11px] text-ink-muted">
+                Files with no form fields, and XFA forms, are reported and left out of the download. A signed
+                signature&apos;s visible appearance is kept, but the digital signature itself will no longer
+                validate. Comments and other annotations stay as they are.
+              </p>
+            </OptionsPanel>
+          );
+        }
         const r = insp.get(doc.bytes);
         const f = r?.value;
         return (
@@ -79,7 +98,9 @@ export default function FlattenPdfForm() {
       }}
       run={async ({ file, bytes }) => {
         const { data, stats, xfaOnly } = await flattenForm(bytes);
-        if (xfaOnly || stats.fields === 0) throw new Error("No form fields were found to flatten.");
+        // The single-file flow never gets here with nothing to flatten (`validate`); a batch does.
+        if (xfaOnly) throw new UserFacingError("This is an XFA form, which can't be flattened here.");
+        if (stats.fields === 0) throw new UserFacingError("This PDF has no form fields to flatten.");
         return {
           kind: "file",
           data,

@@ -1,17 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PDFDocument } from "pdf-lib";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Lock } from "lucide-react";
 
 import { PdfDocumentHeader } from "@/features/pdf/components/shared/PdfDocumentHeader";
 import { ToolProcessingState } from "@/features/pdf/components/shared/ToolProcessingState";
-import { formatFileSize } from "@/features/pdf/utils/format-file-size";
-import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 
+import { describeSkipped } from "./batch";
+import { BatchRunner } from "./BatchRunner";
 import { FileDropZone } from "./FileDropZone";
-import { readFileBytes, UserFacingError } from "./pdf-io";
+import { oversizeReason, readPdfForTool } from "./open-pdf";
+import { UserFacingError } from "./pdf-io";
 import { usePdfJsDocument } from "./pdfjs";
 import { ToolResultView, type ToolOutput } from "./ToolResult";
 import { Notice, PrimaryButton } from "./ui";
@@ -28,6 +28,11 @@ import { Notice, PrimaryButton } from "./ui";
  *
  * Options state lives in the calling component (closures over its useState);
  * `options` and `run` both receive the loaded document context.
+ *
+ * With `batch`, picking several PDFs at once switches to batch mode
+ * (BatchRunner): the same options once, `run` once per file, a ZIP at the
+ * end. Picking one file is the flow above, unchanged. See the README for
+ * when a tool may opt in.
  */
 
 export interface LoadedPdf {
@@ -36,8 +41,27 @@ export interface LoadedPdf {
   pageCount: number;
   /** True when the file declares encryption. */
   encrypted: boolean;
-  /** pdf.js document, only when `preview` is on (null while it opens). */
+  /** pdf.js document, only when `preview` is on (null while it opens). Always null inside a batch run. */
   pdfjs: PDFDocumentProxy | null;
+  /**
+   * Set only in batch mode (several files, one set of options). In `options`
+   * and `validate` the document is then just a stand-in for all of them — the
+   * first file that opened — so don't present its page count or contents as
+   * facts about "the" file, and don't block on them. In `run` it is that
+   * file's own context; `index` is its 0-based place among `total` files.
+   */
+  batch?: { index: number; total: number };
+}
+
+export interface BatchConfig {
+  /**
+   * Checked against each file when its turn comes, with that file's own page
+   * count and size. Return a reason to fail just that file (shown verbatim)
+   * — for settings that may not fit every document, such as a page range.
+   */
+  validateFile?: (doc: LoadedPdf) => string | null;
+  /** Name of the "download all" archive. Default "processed-pdfs.zip". */
+  zipName?: string;
 }
 
 export interface RunContext extends LoadedPdf {
@@ -62,6 +86,13 @@ export interface SimplePdfToolProps {
   intro?: React.ReactNode;
   /** Called on "start over" so the tool can reset its own option state. */
   onReset?: () => void;
+  /**
+   * Opt in to batch mode: several PDFs, the same settings, one output each.
+   * Only for tools whose `run` returns one file per input (`kind: "file"`, or
+   * a `report` with a `download`) and whose settings mean the same thing for
+   * any document. Off by default.
+   */
+  batch?: boolean | BatchConfig;
 }
 
 export function SimplePdfTool({
@@ -75,7 +106,13 @@ export function SimplePdfTool({
   acceptEncrypted = false,
   intro,
   onReset,
+  batch = false,
 }: SimplePdfToolProps) {
+  const batchConfig: BatchConfig | null = batch === true ? {} : batch || null;
+  /** Non-null while in batch mode: the files (and any note about the drop) it started with. */
+  const [batchStart, setBatchStart] = useState<{ files: File[]; notice: string | null } | null>(null);
+  /** Batch-enabled tools only: what a drop left out when one PDF was still accepted. */
+  const [skipped, setSkipped] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Omit<LoadedPdf, "pdfjs"> | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -95,40 +132,14 @@ export function SimplePdfTool({
       setRunError(null);
       setPhase("idle");
       setOutput(null);
-      if (file.size > UPLOAD_LIMITS.maxPdfSizeBytes) {
-        setLoadError(
-          `"${file.name}" is ${formatFileSize(file.size)}. The limit is ${formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} so your browser doesn't run out of memory.`
-        );
+      const tooBig = oversizeReason(file);
+      if (tooBig) {
+        setLoadError(tooBig);
         return;
       }
       setLoading(true);
       try {
-        const bytes = await readFileBytes(file);
-        let pageCount = 0;
-        let encrypted = false;
-        try {
-          const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-          pageCount = doc.getPageCount();
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : "";
-          if (!/encrypt/i.test(msg)) {
-            throw new UserFacingError(
-              "This file couldn't be read as a PDF. It may be damaged or not a real PDF."
-            );
-          }
-          encrypted = true;
-          if (!acceptEncrypted) {
-            throw new UserFacingError(
-              "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again."
-            );
-          }
-          // The page tree is readable without the key.
-          const doc = await PDFDocument.load(bytes, {
-            updateMetadata: false,
-            ignoreEncryption: true,
-          });
-          pageCount = doc.getPageCount();
-        }
+        const { bytes, pageCount, encrypted } = await readPdfForTool(file, acceptEncrypted);
         // A replaced file must not inherit the previous file's options
         // (selected pages, crop rect, field names…).
         onReset?.();
@@ -149,9 +160,36 @@ export function SimplePdfTool({
     setOutput(null);
     setRunError(null);
     setLoadError(null);
+    setSkipped(null);
     setPhase("idle");
     onReset?.();
   };
+
+  if (batchConfig && batchStart) {
+    return (
+      <BatchRunner
+        initialFiles={batchStart.files}
+        initialNotice={batchStart.notice}
+        actionLabel={actionLabel}
+        processingMessage={processingMessage}
+        options={options}
+        validate={validate}
+        validateFile={batchConfig.validateFile}
+        run={run}
+        preview={preview}
+        acceptEncrypted={acceptEncrypted}
+        zipName={batchConfig.zipName ?? "processed-pdfs.zip"}
+        onExit={() => {
+          setBatchStart(null);
+          startOver();
+        }}
+        onSingle={(file) => {
+          setBatchStart(null);
+          void loadFile(file);
+        }}
+      />
+    );
+  }
 
   const doc: LoadedPdf | null = loaded ? { ...loaded, pdfjs } : null;
   const blocked = doc && validate ? validate(doc) : null;
@@ -213,15 +251,54 @@ export function SimplePdfTool({
     <div className="w-full min-w-0 max-w-3xl mx-auto space-y-5">
       {!doc ? (
         <>
-          <FileDropZone
-            accept="application/pdf,.pdf"
-            title={loading ? "Opening…" : uploadTitle}
-            formatsLabel="PDF · Processed locally in your browser"
-            disabled={loading}
-            onFiles={([f]) => void loadFile(f)}
-            onRejected={([f]) => setLoadError(`"${f.name}" isn't a PDF.`)}
-          />
+          {batchConfig ? (
+            <FileDropZone
+              accept="application/pdf,.pdf"
+              multiple
+              directories
+              title={loading ? "Opening…" : uploadTitle}
+              subtitle="Drop one PDF — or several, or a folder, to give them all the same settings"
+              formatsLabel="PDF · Processed locally in your browser"
+              disabled={loading}
+              onFiles={(files, info) => {
+                const note = describeSkipped(
+                  info.rejected.map((f) => f.name),
+                  info.emptyFolders,
+                  0
+                );
+                if (files.length > 1) {
+                  setLoadError(null);
+                  setSkipped(null);
+                  // Same as a newly loaded file: don't inherit earlier options.
+                  onReset?.();
+                  setBatchStart({ files, notice: note });
+                } else {
+                  setSkipped(note);
+                  void loadFile(files[0]);
+                }
+              }}
+              onRejected={(files, emptyFolders) =>
+                setLoadError(
+                  describeSkipped(
+                    files.map((f) => f.name),
+                    emptyFolders,
+                    0
+                  )
+                )
+              }
+            />
+          ) : (
+            <FileDropZone
+              accept="application/pdf,.pdf"
+              title={loading ? "Opening…" : uploadTitle}
+              formatsLabel="PDF · Processed locally in your browser"
+              disabled={loading}
+              onFiles={([f]) => void loadFile(f)}
+              onRejected={([f]) => setLoadError(`"${f.name}" isn't a PDF.`)}
+            />
+          )}
           {loadError && <Notice tone="error">{loadError}</Notice>}
+          {skipped && !loadError && <Notice tone="warning">{skipped}</Notice>}
           {intro}
         </>
       ) : (
@@ -230,7 +307,10 @@ export function SimplePdfTool({
             filename={doc.file.name}
             fileSize={doc.file.size}
             pageCount={doc.pageCount}
-            onReplace={(f) => void loadFile(f)}
+            onReplace={(f) => {
+              setSkipped(null);
+              void loadFile(f);
+            }}
             onRemove={startOver}
           />
           {doc.encrypted && (
@@ -239,6 +319,7 @@ export function SimplePdfTool({
             </div>
           )}
           {loadError && <Notice tone="error">{loadError}</Notice>}
+          {skipped && <Notice tone="warning">{skipped}</Notice>}
           {options?.(doc)}
           <PrimaryButton onClick={() => void execute()} disabled={!!blocked}>
             {actionLabel}

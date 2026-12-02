@@ -51,10 +51,18 @@ export default function CompressPdf({ initialMode = "balanced", initialTargetKb 
       validate={(doc) => {
         if (mode === "target-size") {
           if (!(targetKb > 0)) return "Enter a target size.";
-          if (targetKb * 1024 >= doc.file.size)
+          // In a batch this is checked per file (validateFile below), not against the stand-in.
+          if (!doc.batch && targetKb * 1024 >= doc.file.size)
             return `The file is already ${formatFileSize(doc.file.size)}, which is under ${targetKb} KB, so it doesn't need compressing. Enter a smaller target to shrink it further.`;
         }
         return null;
+      }}
+      batch={{
+        zipName: "compressed-pdfs.zip",
+        validateFile: (doc) =>
+          mode === "target-size" && targetKb * 1024 >= doc.file.size
+            ? `Already ${formatFileSize(doc.file.size)}, which is under the ${targetKb} KB target, so it was left as it is.`
+            : null,
       }}
       options={(doc) => (
         <>
@@ -68,7 +76,12 @@ export default function CompressPdf({ initialMode = "balanced", initialTargetKb 
             />
             <p className="text-[11px] text-slate-500 -mt-2">{MODES.find((m) => m.value === mode)!.hint}</p>
             {mode === "target-size" && (
-              <Field label="Target size" htmlFor="cmp-target" hint={`The file is now ${formatFileSize(doc.file.size)}.`}>
+              <Field label="Target size" htmlFor="cmp-target" hint={
+                  doc.batch
+                    ? "Applied to each file. Files already under this size are left out and reported."
+                    : `The file is now ${formatFileSize(doc.file.size)}.`
+                }
+              >
                 <NumberInput id="cmp-target" value={targetKb} onChange={(v) => setTargetKb(Math.max(1, Math.round(v)))} min={1} suffix="KB" />
               </Field>
             )}

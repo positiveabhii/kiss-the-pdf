@@ -16,7 +16,6 @@ import {
   initialBatchState,
   overallProgress,
   queuedIds,
-  summarize,
   takeWithinLimit,
   type BatchItem,
 } from "./batch";
@@ -375,8 +374,15 @@ export function BatchRunner({
         ? `All ${counts.total} files done`
         : counts.done === 0
           ? "No file could be processed"
-          : summarize(counts);
+          : `${counts.done} of ${counts.total} files done`;
     const totalBytes = finished.reduce((sum, i) => sum + i.output.blob.size, 0);
+    const pill = [
+      counts.done ? `${formatFileSize(totalBytes)} ready` : null,
+      counts.failed ? `${counts.failed} failed` : null,
+      counts.cancelled ? `${counts.cancelled} cancelled` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return (
       <div className="mx-auto w-full min-w-0 max-w-3xl space-y-5">
         <div className="flex flex-col items-center px-4 pt-6 text-center">
@@ -389,7 +395,7 @@ export function BatchRunner({
           </span>
           <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink">{title}</h3>
           <p className="mt-2 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border-2 border-ink bg-butter-soft px-3 py-1 font-mono text-xs font-semibold text-ink">
-            {counts.done === counts.total ? `${counts.done} files · ${formatFileSize(totalBytes)}` : summarize(counts)}
+            {pill}
           </p>
           <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-3">
             {finished.length > 1 && (
