@@ -2,7 +2,7 @@
 
 import { openPdfJs } from "../core/pdfjs";
 import { readFileBytes, UserFacingError } from "../core/pdf-io";
-import type { AiDocument } from "./providers";
+import type { AiDocument } from "../ai-kit/providers";
 
 /** Read a PDF's bytes and per-page text locally, before anything is sent to a model. */
 export async function prepareDocument(file: File, onProgress?: (done: number, total: number) => void): Promise<AiDocument> {

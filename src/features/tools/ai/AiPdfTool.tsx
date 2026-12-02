@@ -1,20 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Copy, FileText, Loader2, RefreshCw, RotateCcw, Send, SlidersHorizontal, Sparkles, Square, X } from "lucide-react";
+import { Check, Copy, FileText, KeyRound, Loader2, RefreshCw, RotateCcw, Send, Settings2, SlidersHorizontal, Sparkles, Square, X } from "lucide-react";
 
 import { useOnline } from "@/hooks/use-online";
 import { FileDropZone } from "../core/FileDropZone";
 import { UserFacingError } from "../core/pdf-io";
 import { Notice } from "../core/ui";
 import { tryParsePages } from "../organization/ops/ranges";
-import { AiSetupPanel } from "./AiSetupPanel";
-import { Markdown } from "./Markdown";
-import { ModelSwitcher } from "./ModelSwitcher";
-import { useModelLists } from "./models-store";
+import { Markdown } from "../ai-kit/Markdown";
+import { ModelSwitcher } from "../ai-kit/ModelSwitcher";
+import { providerConfig, useModelLists } from "../ai-kit/models-store";
+import { AiError, PROVIDERS, streamAnswer, type AiDocument, type Turn } from "../ai-kit/providers";
+import { isAiConfigured, openAiSettings, updateAiSettings, useAiSettings } from "../ai-kit/settings";
 import { prepareDocument, subsetDocument } from "./pdf-text";
-import { AiError, PROVIDERS, streamAnswer, type AiDocument, type Turn } from "./providers";
-import { updateAiSettings, useAiSettings } from "./settings";
 
 export type AiMode = "chat" | "summarize" | "search" | "compare";
 
@@ -215,10 +214,11 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
   const provider = settings.provider;
   const selectedModel = settings.models[provider];
   const activeList = lists[provider];
-  const ready = activeList?.status === "ok" && Boolean(selectedModel);
+  const cfg = providerConfig(settings);
+  // A custom endpoint may not list its models; a typed model id is enough there.
+  const ready = Boolean(cfg) && isAiConfigured(settings) && (activeList?.status === "ok" || provider === "custom");
   const fileSlots = mode === "compare" ? 2 : 1;
 
-  const [setupOpen, setSetupOpen] = useState(false);
   const [docs, setDocs] = useState<(AiDocument | null)[]>(Array(fileSlots).fill(null));
   const [loading, setLoading] = useState<{ slot: number; text: string } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -235,7 +235,6 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
-  const setupRef = useRef<HTMLDivElement>(null);
   const subsetCache = useRef(new Map<string, Promise<AiDocument>>());
 
   useEffect(() => {
@@ -294,7 +293,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
    */
   async function send(text: string, display = text, modelOverride?: string, base: Message[] = messages) {
     const model = modelOverride ?? selectedModel;
-    if (!text.trim() || busy || !docsReady || !ready || pagesError || !online) return;
+    if (!text.trim() || busy || !docsReady || !ready || !cfg || pagesError || !online) return;
     const history = historyOf(base);
     const turns: Turn[] = [...history, { role: "user", text }];
     const modelLabel = `${PROVIDERS[provider].label} · ${activeList?.models.find((m) => m.id === model)?.label ?? model}`;
@@ -306,8 +305,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
     const setLast = (fn: (m: Message) => Message) => setMessages((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
     try {
       const { notices } = await streamAnswer({
-        provider,
-        apiKey: settings.keys[provider],
+        ...cfg,
         model,
         maxOutput: activeList?.models.find((m) => m.id === model)?.maxOutput,
         system: systemPrompt(answer),
@@ -345,10 +343,6 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
     if (mode === "compare") send(comparePrompt(allDocs[0].name, allDocs[1].name), "Compare the two documents");
   }
 
-  const openSetup = () => {
-    setSetupOpen(true);
-    requestAnimationFrame(() => setupRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-  };
   const openSettings = () => settingsRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 
   const lastAnswer = [...messages].reverse().find((m) => m.role === "assistant" && m.text);
@@ -371,9 +365,30 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             continue. The other PDF tools keep working offline.
           </Notice>
         )}
-        <div ref={setupRef}>
-          <AiSetupPanel models={activeList} forceOpen={setupOpen} onClose={() => setSetupOpen(false)} />
-        </div>
+        <button
+          type="button"
+          onClick={openAiSettings}
+          className="flex w-full items-center justify-between gap-3 rounded-lg border-2 border-ink bg-white px-4 py-3 text-left text-sm shadow-chunky-sm hover:bg-cream"
+        >
+          {ready ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <Check size={15} className="shrink-0 text-emerald-600" aria-hidden="true" />
+              <span className="truncate">
+                <span className="font-semibold text-ink">{PROVIDERS[provider].label}</span>
+                <span className="text-ink-muted"> · {activeList?.models.find((m) => m.id === selectedModel)?.label ?? selectedModel}</span>
+              </span>
+            </span>
+          ) : (
+            <span className="flex min-w-0 items-center gap-2 font-semibold text-ink">
+              <KeyRound size={15} className="shrink-0" aria-hidden="true" />
+              {activeList?.status === "loading" ? "Checking your key…" : activeList?.status === "error" ? "Your AI key needs attention" : "Connect your AI key"}
+            </span>
+          )}
+          <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-ink-muted">
+            <Settings2 size={13} aria-hidden="true" /> AI settings
+          </span>
+        </button>
+        {activeList?.status === "error" && <p className="-mt-1 text-xs text-red-600">{activeList.error}</p>}
 
         <Section title={fileSlots === 2 ? "Documents" : "Document"}>
           {docs.map((doc, slot) =>
@@ -401,8 +416,8 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             )
           )}
           {fileError && <p className="text-xs text-red-600">{fileError}</p>}
-          {docsReady && provider === "openai" && allDocs.some((d) => d.emptyPages === d.pages.length) && (
-            <p className="text-[11px] text-amber-700">ChatGPT only receives text. For scanned PDFs, switch to Claude or Gemini.</p>
+          {docsReady && !PROVIDERS[provider].nativePdf && allDocs.some((d) => d.emptyPages === d.pages.length) && (
+            <p className="text-[11px] text-amber-700">{PROVIDERS[provider].label} only receives text. For scanned PDFs, switch to Claude or Gemini, or run OCR PDF first.</p>
           )}
         </Section>
 
@@ -502,7 +517,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
         </div>
 
         <p className="px-1 pb-1 text-[11px] leading-relaxed text-ink-muted">
-          Your PDF is read in your browser and sent only to {PROVIDERS[provider].company} with your key. Nothing is stored; chats vanish when you leave.
+          Your PDF is read in your browser and sent only to {cfg ? PROVIDERS[provider].company : "the AI provider you connect"} with your key. Nothing is stored; chats vanish when you leave.
         </p>
       </aside>
 
@@ -514,7 +529,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             <p className="truncate text-[11px] text-ink-muted">{docsReady ? allDocs.map((d) => d.name).join("  vs  ") : "No document yet"}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <ModelSwitcher lists={lists} onManageKeys={openSetup} disabled={busy} />
+            <ModelSwitcher lists={lists} onManageKeys={openAiSettings} disabled={busy} />
             {lastAnswer && (
               <button
                 type="button"
@@ -589,7 +604,11 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                   Choose the options on the left, then click <span className="font-medium text-ink-soft">{ACTION[mode]}</span>. You can ask follow-up questions here afterwards.
                 </p>
               )}
-              {!ready && <p className="text-xs text-amber-700">Connect a model in the panel on the left first.</p>}
+              {!ready && (
+                <button type="button" onClick={openAiSettings} className="text-xs font-semibold text-amber-700 underline">
+                  Connect your AI key in AI settings first
+                </button>
+              )}
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-5">
