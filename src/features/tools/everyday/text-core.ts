@@ -39,9 +39,7 @@ export function words(text: string): string[] {
 export function graphemeCount(text: string): number {
   const seg = segmenter("grapheme");
   if (!seg) return Array.from(text).length;
-  let n = 0;
-  for (const _ of seg.segment(text)) n++;
-  return n;
+  return Array.from(seg.segment(text)).length;
 }
 
 export function sentenceCount(text: string): number {

@@ -2,12 +2,13 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { roi } from "./formulas";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
-  { key: "invested", label: "Amount invested", kind: "number", default: 100000, min: 0, step: 1000, hint: "Include fees and other costs of the investment." },
-  { key: "final", label: "Amount returned (final value)", kind: "number", default: 145000, min: 0, step: 1000, hint: "Sale value plus any income received." },
+  { key: "invested", label: "Amount invested", kind: "number", default: byCurrency(100000, 10000), min: 0, step: 1000, hint: "Include fees and other costs of the investment." },
+  { key: "final", label: "Amount returned (final value)", kind: "number", default: byCurrency(145000, 14500), min: 0, step: 1000, hint: "Sale value plus any income received." },
   { key: "years", label: "Holding period", kind: "number", default: 3, min: 0, max: 100, step: 0.25, suffix: "years", hint: "Needed for the annualised ROI. Use decimals for months (6 months = 0.5)." },
 ];
 

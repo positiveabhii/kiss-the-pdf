@@ -2,13 +2,14 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { ratePct } from "./formulas";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
   { key: "visitors", label: "Visitors (or sessions, leads)", kind: "number", default: 12000, min: 0, step: 100 },
   { key: "conversions", label: "Conversions", kind: "number", default: 300, min: 0, step: 1, hint: "Orders, sign-ups, form fills: whatever counts as success." },
-  { key: "aov", label: "Average order value (optional)", kind: "number", default: 1500, min: 0, step: 10 },
+  { key: "aov", label: "Average order value (optional)", kind: "number", default: byCurrency(1500, 60), min: 0, step: 10 },
   { key: "target", label: "Target conversion rate (optional)", kind: "number", default: 3, min: 0, max: 100, step: 0.1, suffix: "%" },
 ];
 

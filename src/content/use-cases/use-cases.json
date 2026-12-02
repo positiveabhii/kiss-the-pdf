@@ -1,1 +1,1399 @@
-[]
+[
+  {
+    "slug": "compress-neet-category-certificate-pdf",
+    "kind": "exam",
+    "exam": "NEET (UG)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 292
+    },
+    "target": {
+      "format": "PDF",
+      "min_kb": 50,
+      "max_kb": 300,
+      "label": "PDF, 50–300 KB"
+    },
+    "requirement_item": "Category certificate (if applicable), NEET (UG) 2026 application form",
+    "requirement_text": "Scanned copy of Category Certificate (if applicable) should be in pdf format between 50 kb to 300 kb.",
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+    "source_title": "NTA – Information Bulletin NEET (UG) 2026, p. 16",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-neet-class-10-certificate-pdf",
+      "compress-jee-main-class-10-certificate-pdf",
+      "compress-cuet-disability-certificate-pdf"
+    ],
+    "en": {
+      "title": "NEET Category Certificate PDF 50–300KB – Compress Free",
+      "description": "Compress your NEET UG category certificate (SC, ST, OBC-NCL, EWS) to a PDF between 50 and 300 KB, as the NTA bulletin requires. Free, runs in your browser.",
+      "h1": "Compress your NEET category certificate to 50–300 KB",
+      "intro": "The NEET (UG) information bulletin asks for the category certificate as a PDF between 50 KB and 300 KB. The compressor below is preset to stay under 300 KB while keeping the certificate as sharp as possible.",
+      "steps": [
+        {
+          "name": "Add the certificate PDF",
+          "text": "Drop your scanned SC/ST/OBC-NCL/EWS certificate onto the tool above. If you photographed it, make a PDF first with [JPG to PDF](/jpg-to-pdf)."
+        },
+        {
+          "name": "Keep the 292 KB target",
+          "text": "The target is 292 KB, which is under 300 KB however NTA's form counts kilobytes. The tool stops at the first quality level that fits, so the file normally stays well above the 50 KB minimum."
+        },
+        {
+          "name": "Check it is between 50 and 300 KB",
+          "text": "Click Compress PDF and read the new size shown. If it is between 50 and 300 KB and the certificate is legible, download it and upload it in the NEET form."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What size should the NEET category certificate be?",
+          "answer": "The NEET (UG) 2026 bulletin says it \"should be in pdf format between 50 kb to 300 kb\". NTA had not published the 2027 bulletin when this page was last verified; check it when it comes out."
+        },
+        {
+          "question": "My certificate PDF is under 50 KB. What should I do?",
+          "answer": "Don't compress it. A file below 50 KB is too small for the form, and this tool only makes files smaller. Rescan the certificate at a higher resolution (200–300 dpi) or in colour, then check the size again."
+        },
+        {
+          "question": "Why is the target 292 KB instead of 300 KB?",
+          "answer": "Forms differ on whether 1 KB is 1,000 or 1,024 bytes. 292 KB here is about 299,000 bytes, which is under 300 KB by either definition."
+        },
+        {
+          "question": "My central OBC-NCL or EWS certificate has two pages. Will it fit?",
+          "answer": "Usually yes: two scanned pages normally compress to well under 300 KB while staying readable. Upload both pages in one PDF so the issuing authority's details are included."
+        },
+        {
+          "question": "Do I need the category certificate if I am in the General category?",
+          "answer": "No. The bulletin says \"(if applicable)\": only candidates claiming a reserved category upload it."
+        }
+      ]
+    },
+    "hi": {
+      "title": "NEET कैटेगरी सर्टिफ़िकेट PDF 50–300KB – फ्री कंप्रेस",
+      "description": "NEET UG के कैटेगरी सर्टिफ़िकेट (SC, ST, OBC-NCL, EWS) को NTA बुलेटिन के अनुसार 50 से 300 KB की PDF में कंप्रेस करें। फ्री, आपके ब्राउज़र में, बिना अपलोड के।",
+      "h1": "NEET कैटेगरी सर्टिफ़िकेट को 50–300 KB में कंप्रेस करें",
+      "intro": "NEET (UG) सूचना बुलेटिन में कैटेगरी सर्टिफ़िकेट 50 KB से 300 KB के बीच की PDF में माँगा गया है। नीचे का कंप्रेसर 300 KB से कम रहने के लिए पहले से सेट है और सर्टिफ़िकेट को जितना हो सके उतना साफ़ रखता है।",
+      "steps": [
+        {
+          "name": "सर्टिफ़िकेट की PDF डालें",
+          "text": "SC/ST/OBC-NCL/EWS सर्टिफ़िकेट का स्कैन ऊपर के टूल पर डालें। अगर फ़ोटो खींची है, तो पहले [JPG से PDF](/hi/jpg-to-pdf) से PDF बनाएँ।"
+        },
+        {
+          "name": "292 KB का लक्ष्य रहने दें",
+          "text": "लक्ष्य 292 KB है, जो NTA फ़ॉर्म KB चाहे जैसे गिने, 300 KB से कम रहता है। टूल पहली फ़िट होने वाली क्वालिटी पर रुक जाता है, इसलिए फ़ाइल आमतौर पर 50 KB की न्यूनतम सीमा से काफ़ी ऊपर रहती है।"
+        },
+        {
+          "name": "50 से 300 KB के बीच है, जाँचें",
+          "text": "Compress PDF पर क्लिक करें और नया साइज़ देखें। अगर यह 50 से 300 KB के बीच है और सर्टिफ़िकेट पढ़ा जा रहा है, तो डाउनलोड करके NEET फ़ॉर्म में अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "NEET कैटेगरी सर्टिफ़िकेट का साइज़ कितना होना चाहिए?",
+          "answer": "NEET (UG) 2026 बुलेटिन के अनुसार यह PDF फ़ॉर्मेट में 50 kb से 300 kb के बीच होना चाहिए। इस पेज की पिछली जाँच तक NTA ने 2027 का बुलेटिन जारी नहीं किया था; जारी होने पर उसे ज़रूर देखें।"
+        },
+        {
+          "question": "मेरी सर्टिफ़िकेट PDF 50 KB से कम है। क्या करूँ?",
+          "answer": "इसे कंप्रेस न करें। 50 KB से छोटी फ़ाइल फ़ॉर्म के लिए बहुत छोटी है, और यह टूल फ़ाइल को केवल छोटा करता है। सर्टिफ़िकेट को ज़्यादा रेज़ोल्यूशन (200–300 dpi) या रंगीन में दोबारा स्कैन करें, फिर साइज़ देखें।"
+        },
+        {
+          "question": "लक्ष्य 300 KB की जगह 292 KB क्यों है?",
+          "answer": "फ़ॉर्म 1 KB को कभी 1,000 और कभी 1,024 बाइट गिनते हैं। यहाँ 292 KB लगभग 2,99,000 बाइट है, जो दोनों तरह से 300 KB से कम है।"
+        },
+        {
+          "question": "मेरा केंद्रीय OBC-NCL या EWS सर्टिफ़िकेट दो पेज का है। क्या यह आ जाएगा?",
+          "answer": "आमतौर पर हाँ: दो स्कैन पेज पढ़ने लायक़ रहते हुए 300 KB से काफ़ी कम में आ जाते हैं। दोनों पेज एक ही PDF में अपलोड करें ताकि जारी करने वाले अधिकारी का विवरण भी रहे।"
+        },
+        {
+          "question": "क्या जनरल कैटेगरी वालों को कैटेगरी सर्टिफ़िकेट चाहिए?",
+          "answer": "नहीं। बुलेटिन में \"(if applicable)\" लिखा है: केवल आरक्षित श्रेणी का दावा करने वाले उम्मीदवार इसे अपलोड करते हैं।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-neet-class-10-certificate-pdf",
+    "kind": "exam",
+    "exam": "NEET (UG)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 292
+    },
+    "target": {
+      "format": "PDF",
+      "min_kb": 50,
+      "max_kb": 300,
+      "label": "PDF, 50–300 KB"
+    },
+    "requirement_item": "Class X or equivalent certificate (and marks-sheet), NEET (UG) 2026 application form",
+    "requirement_text": "Scanned copy of Class- X or Equivalent Certificate should be in pdf format between 50 kb to 300 kb.",
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+    "source_title": "NTA – Information Bulletin NEET (UG) 2026, p. 16",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-neet-category-certificate-pdf",
+      "compress-jee-main-class-10-certificate-pdf",
+      "compress-ibps-10th-certificate-pdf"
+    ],
+    "en": {
+      "title": "NEET Class 10 Certificate PDF Under 300KB – Free, No Upload",
+      "description": "Compress your Class 10 certificate and marks-sheet for the NEET UG form to a PDF between 50 and 300 KB, as NTA specifies. Free and private, no upload.",
+      "h1": "Compress your Class 10 certificate for NEET (50–300 KB)",
+      "intro": "NEET (UG) asks for two Class X uploads, the certificate and the marks-sheet, each as a PDF between 50 KB and 300 KB. Compress each one with the tool below, which is preset just under 300 KB.",
+      "steps": [
+        {
+          "name": "Add the Class 10 certificate",
+          "text": "Drop the scanned Class X certificate onto the tool above. Do the marks-sheet afterwards as a separate file, since the form has a slot for each."
+        },
+        {
+          "name": "Keep the 292 KB target",
+          "text": "The preset target keeps the file under 300 KB under either kilobyte definition, and the tool stops as soon as it fits, which keeps the scan as clear as possible."
+        },
+        {
+          "name": "Compress, check, repeat",
+          "text": "Click Compress PDF, confirm the size is between 50 and 300 KB and that your name, roll number and date of birth are legible, then download. Repeat for the marks-sheet."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Do I upload the Class 10 certificate and marks-sheet separately for NEET?",
+          "answer": "Yes. The 2026 bulletin lists them as separate items, each \"in pdf format between 50 kb to 300 kb\". If your board issues one document that is both, ask NTA or use the same file only if the form allows."
+        },
+        {
+          "question": "Why does NEET need the Class 10 certificate?",
+          "answer": "It is the proof of date of birth for the application. Make sure the date of birth is clearly readable after compression."
+        },
+        {
+          "question": "My DigiLocker Class 10 PDF is only 40 KB. Is that a problem?",
+          "answer": "It is below the 50 KB minimum, so the form may reject it. Don't compress it. You can print it to PDF at a higher quality or scan a printed copy at 200–300 dpi to bring it above 50 KB."
+        },
+        {
+          "question": "My marks are in CGPA. Do I need anything else?",
+          "answer": "Yes. The bulletin also asks for the CGPA conversion or equivalent certificate, in PDF between 50 and 300 KB. Compress it the same way."
+        },
+        {
+          "question": "Is my mark sheet uploaded to KissThePDF?",
+          "answer": "No. It is compressed in your browser and never leaves your device."
+        }
+      ]
+    },
+    "hi": {
+      "title": "NEET कक्षा 10 सर्टिफ़िकेट PDF 300KB से कम – फ्री",
+      "description": "NEET UG फ़ॉर्म के लिए कक्षा 10 के सर्टिफ़िकेट और मार्कशीट को NTA के निर्देश के अनुसार 50 से 300 KB की PDF में कंप्रेस करें। फ्री और निजी, बिना कोई अपलोड।",
+      "h1": "NEET के लिए कक्षा 10 सर्टिफ़िकेट कंप्रेस करें (50–300 KB)",
+      "intro": "NEET (UG) में कक्षा 10 के दो अपलोड माँगे जाते हैं, सर्टिफ़िकेट और मार्कशीट, दोनों 50 KB से 300 KB की PDF में। नीचे के टूल से हर एक को कंप्रेस करें, जो 300 KB से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "कक्षा 10 का सर्टिफ़िकेट डालें",
+          "text": "कक्षा 10 सर्टिफ़िकेट का स्कैन ऊपर के टूल पर डालें। मार्कशीट बाद में अलग फ़ाइल के रूप में करें, क्योंकि फ़ॉर्म में दोनों के अलग खाने हैं।"
+        },
+        {
+          "name": "292 KB का लक्ष्य रहने दें",
+          "text": "प्रीसेट लक्ष्य फ़ाइल को KB की दोनों परिभाषाओं में 300 KB से कम रखता है, और टूल फ़िट होते ही रुक जाता है, जिससे स्कैन जितना हो सके साफ़ रहता है।"
+        },
+        {
+          "name": "कंप्रेस करें, जाँचें, दोहराएँ",
+          "text": "Compress PDF पर क्लिक करें, देखें कि साइज़ 50 से 300 KB के बीच है और नाम, रोल नंबर व जन्मतिथि पढ़ी जा रही है, फिर डाउनलोड करें। मार्कशीट के लिए दोहराएँ।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "क्या NEET में कक्षा 10 का सर्टिफ़िकेट और मार्कशीट अलग-अलग अपलोड होते हैं?",
+          "answer": "हाँ। 2026 बुलेटिन में ये अलग-अलग मद हैं, हर एक PDF में 50 kb से 300 kb के बीच। अगर आपका बोर्ड एक ही दस्तावेज़ देता है जो दोनों है, तो NTA से पूछें या फ़ॉर्म अनुमति दे तभी वही फ़ाइल लगाएँ।"
+        },
+        {
+          "question": "NEET को कक्षा 10 का सर्टिफ़िकेट क्यों चाहिए?",
+          "answer": "यह आवेदन में जन्मतिथि का प्रमाण है। कंप्रेस करने के बाद जन्मतिथि साफ़ पढ़ी जा रही है, यह ज़रूर देखें।"
+        },
+        {
+          "question": "मेरी डिजिलॉकर वाली कक्षा 10 PDF केवल 40 KB की है। क्या दिक़्क़त है?",
+          "answer": "यह 50 KB की न्यूनतम सीमा से कम है, इसलिए फ़ॉर्म इसे रिजेक्ट कर सकता है। इसे कंप्रेस न करें। ज़्यादा क्वालिटी में PDF प्रिंट करें या प्रिंट की हुई कॉपी 200–300 dpi पर स्कैन करें ताकि यह 50 KB से ऊपर हो जाए।"
+        },
+        {
+          "question": "मेरे अंक CGPA में हैं। क्या कुछ और चाहिए?",
+          "answer": "हाँ। बुलेटिन CGPA कन्वर्ज़न या समकक्षता सर्टिफ़िकेट भी 50 से 300 KB की PDF में माँगता है। उसे भी इसी तरह कंप्रेस करें।"
+        },
+        {
+          "question": "क्या मेरी मार्कशीट KissThePDF पर अपलोड होती है?",
+          "answer": "नहीं। यह आपके ब्राउज़र में कंप्रेस होती है और आपके डिवाइस से बाहर नहीं जाती।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-jee-main-class-10-certificate-pdf",
+    "kind": "exam",
+    "exam": "JEE (Main)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 292
+    },
+    "target": {
+      "format": "PDF",
+      "min_kb": 50,
+      "max_kb": 300,
+      "label": "PDF, 50–300 KB"
+    },
+    "requirement_item": "Class 10 or equivalent certificate/marks-sheet, JEE (Main) 2027 application form",
+    "requirement_text": "Scanned copy of Class 10 or Equivalent Certificate/Marks-sheet should be a pdf between 50 kB to 300 kB (clearly legible).",
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf",
+    "source_title": "NTA – Information Bulletin JEE (Main) 2027, p. 8",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-jee-main-disability-certificate-pdf",
+      "compress-neet-class-10-certificate-pdf",
+      "compress-cuet-disability-certificate-pdf"
+    ],
+    "en": {
+      "title": "JEE Main 2027 Class 10 Certificate PDF 50–300KB – Free",
+      "description": "Compress your Class 10 certificate or marks-sheet for JEE Main 2027 to a clearly legible PDF between 50 and 300 KB, per the NTA bulletin. Free, no upload.",
+      "h1": "Compress the Class 10 certificate for JEE Main 2027 (50–300 KB)",
+      "intro": "The JEE (Main) 2027 information bulletin asks for the Class 10 certificate or marks-sheet as a clearly legible PDF between 50 kB and 300 kB. The tool below is preset just under the 300 kB limit.",
+      "steps": [
+        {
+          "name": "Add your Class 10 PDF",
+          "text": "Drop the scanned Class 10 certificate or marks-sheet onto the tool above. It is opened in your browser, not uploaded."
+        },
+        {
+          "name": "Leave the target at 292 KB",
+          "text": "This stays under 300 kB whether the form counts 1,000 or 1,024 bytes per kB, and the compressor keeps as much quality as it can."
+        },
+        {
+          "name": "Check legibility and size",
+          "text": "Click Compress PDF. NTA asks for a \"clearly legible\" scan, so zoom in on your name and date of birth, confirm the size is between 50 and 300 kB, then download."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What is the Class 10 certificate size for JEE Main 2027?",
+          "answer": "The 2027 bulletin says it \"should be a pdf between 50 kB to 300 kB (clearly legible)\"."
+        },
+        {
+          "question": "Can I upload the marks-sheet instead of the certificate?",
+          "answer": "The bulletin's wording is \"Class 10 or Equivalent Certificate/Marks-sheet\", so either document is covered by this upload. Use the one that shows your date of birth clearly."
+        },
+        {
+          "question": "Does JEE Main 2027 ask for a category certificate upload?",
+          "answer": "The 2027 bulletin's list of uploads does not include a category certificate; it lists the photograph, signature, Class 10 document, and certificates for PwD/UDID, physical limitation to write, and non-Indian passport where they apply."
+        },
+        {
+          "question": "What if my PDF is smaller than 50 kB?",
+          "answer": "This tool can only reduce size, so leave it as it is and rescan at 200–300 dpi, or in colour, to bring it above 50 kB."
+        },
+        {
+          "question": "Is it safe to compress my certificate here?",
+          "answer": "Yes. The PDF is processed in your browser and never uploaded, so no copy of your certificate is kept anywhere."
+        }
+      ]
+    },
+    "hi": {
+      "title": "JEE Main 2027 कक्षा 10 सर्टिफ़िकेट PDF 50–300KB – फ्री",
+      "description": "JEE Main 2027 के लिए कक्षा 10 सर्टिफ़िकेट या मार्कशीट को NTA बुलेटिन के अनुसार 50 से 300 KB की साफ़ पढ़ी जाने वाली PDF में कंप्रेस करें। फ्री, बिना अपलोड।",
+      "h1": "JEE Main 2027 के लिए कक्षा 10 सर्टिफ़िकेट कंप्रेस करें (50–300 KB)",
+      "intro": "JEE (Main) 2027 सूचना बुलेटिन में कक्षा 10 का सर्टिफ़िकेट या मार्कशीट 50 kB से 300 kB की साफ़ पढ़ी जाने वाली PDF में माँगा गया है। नीचे का टूल 300 kB की सीमा से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "कक्षा 10 की PDF डालें",
+          "text": "कक्षा 10 सर्टिफ़िकेट या मार्कशीट का स्कैन ऊपर के टूल पर डालें। यह आपके ब्राउज़र में खुलता है, अपलोड नहीं होता।"
+        },
+        {
+          "name": "लक्ष्य 292 KB रहने दें",
+          "text": "यह 300 kB से कम रहता है, चाहे फ़ॉर्म 1 kB को 1,000 बाइट गिने या 1,024, और कंप्रेसर जितनी हो सके क्वालिटी बचाता है।"
+        },
+        {
+          "name": "पढ़ाई और साइज़ जाँचें",
+          "text": "Compress PDF पर क्लिक करें। NTA \"clearly legible\" स्कैन माँगता है, इसलिए नाम और जन्मतिथि ज़ूम करके देखें, साइज़ 50 से 300 kB के बीच है यह पक्का करें, फिर डाउनलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "JEE Main 2027 में कक्षा 10 सर्टिफ़िकेट का साइज़ क्या है?",
+          "answer": "2027 बुलेटिन के अनुसार यह 50 kB से 300 kB के बीच की साफ़ पढ़ी जाने वाली PDF होनी चाहिए।"
+        },
+        {
+          "question": "क्या सर्टिफ़िकेट की जगह मार्कशीट अपलोड कर सकते हैं?",
+          "answer": "बुलेटिन में \"Class 10 or Equivalent Certificate/Marks-sheet\" लिखा है, यानी इस अपलोड में दोनों में से कोई भी दस्तावेज़ चलेगा। वही चुनें जिसमें जन्मतिथि साफ़ दिखती हो।"
+        },
+        {
+          "question": "क्या JEE Main 2027 में कैटेगरी सर्टिफ़िकेट अपलोड करना होता है?",
+          "answer": "2027 बुलेटिन की अपलोड सूची में कैटेगरी सर्टिफ़िकेट नहीं है; उसमें फ़ोटो, हस्ताक्षर, कक्षा 10 का दस्तावेज़, और लागू होने पर PwD/UDID, लिखने में शारीरिक अक्षमता और विदेशी पासपोर्ट के सर्टिफ़िकेट हैं।"
+        },
+        {
+          "question": "अगर मेरी PDF 50 kB से छोटी है तो?",
+          "answer": "यह टूल केवल साइज़ घटा सकता है, इसलिए फ़ाइल को वैसे ही छोड़ें और 200–300 dpi पर या रंगीन में दोबारा स्कैन करें ताकि यह 50 kB से ऊपर हो जाए।"
+        },
+        {
+          "question": "क्या यहाँ सर्टिफ़िकेट कंप्रेस करना सुरक्षित है?",
+          "answer": "हाँ। PDF आपके ब्राउज़र में प्रोसेस होती है और कभी अपलोड नहीं होती, इसलिए आपके सर्टिफ़िकेट की कोई कॉपी कहीं नहीं रहती।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-jee-main-disability-certificate-pdf",
+    "kind": "exam",
+    "exam": "JEE (Main)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 292
+    },
+    "target": {
+      "format": "PDF",
+      "min_kb": 50,
+      "max_kb": 300,
+      "label": "PDF, 50–300 KB"
+    },
+    "requirement_item": "Disability/UDID certificate, JEE (Main) 2027 application form",
+    "requirement_text": "Scanned copy of Disability/UDID certificate should be a pdf between 50 kB to 300 kB (clearly legible).",
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf",
+    "source_title": "NTA – Information Bulletin JEE (Main) 2027, p. 9",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-jee-main-class-10-certificate-pdf",
+      "compress-cuet-disability-certificate-pdf",
+      "gate-pwd-certificate-single-pdf"
+    ],
+    "en": {
+      "title": "JEE Main 2027 UDID / Disability Certificate PDF Under 300KB",
+      "description": "Compress your disability or UDID certificate for JEE Main 2027 to a legible PDF between 50 and 300 KB, as the NTA bulletin asks. Free, in your browser only.",
+      "h1": "Compress a disability / UDID certificate for JEE Main 2027",
+      "intro": "PwD candidates applying for JEE (Main) 2027 upload the disability or UDID certificate as a clearly legible PDF between 50 kB and 300 kB. The tool below is preset just under the 300 kB limit.",
+      "steps": [
+        {
+          "name": "Add the certificate",
+          "text": "Drop the PDF of your disability certificate or UDID card onto the tool above. For a photo of the UDID card, convert it first with [JPG to PDF](/jpg-to-pdf)."
+        },
+        {
+          "name": "Keep the preset target",
+          "text": "The 292 KB target stays below 300 kB by either definition of a kilobyte."
+        },
+        {
+          "name": "Compress and verify",
+          "text": "Click Compress PDF and check that the percentage of disability, the issuing authority and your name are readable. The size should be between 50 and 300 kB. Download and upload it."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What does the JEE Main 2027 bulletin say about the disability certificate?",
+          "answer": "\"Scanned copy of Disability/UDID certificate should be a pdf between 50 kB to 300 kB (clearly legible).\""
+        },
+        {
+          "question": "Should I upload the UDID card or the full disability certificate?",
+          "answer": "The bulletin accepts a \"Disability/UDID certificate\". Use the document that shows the type and percentage of disability, which on many UDID cards means including the back."
+        },
+        {
+          "question": "The front and back of my UDID card are two images. How do I make one PDF?",
+          "answer": "Add both images to [JPG to PDF](/jpg-to-pdf), which puts them on two pages of one PDF, then compress that file here."
+        },
+        {
+          "question": "Do I also need the certificate for physical limitation to write?",
+          "answer": "Only if it applies to you. It is a separate upload with the same 50–300 kB PDF rule, and you can compress it with this same tool."
+        },
+        {
+          "question": "Is this sensitive certificate uploaded anywhere?",
+          "answer": "No. Disability certificates contain medical information, which is exactly why this tool runs entirely in your browser: the file never leaves your device."
+        }
+      ]
+    },
+    "hi": {
+      "title": "JEE Main 2027 UDID / दिव्यांगता सर्टिफ़िकेट PDF 300KB से कम",
+      "description": "JEE Main 2027 के लिए दिव्यांगता या UDID सर्टिफ़िकेट को NTA बुलेटिन के अनुसार 50 से 300 KB की साफ़ PDF में कंप्रेस करें। फ्री, केवल आपके ब्राउज़र में।",
+      "h1": "JEE Main 2027 के लिए दिव्यांगता / UDID सर्टिफ़िकेट कंप्रेस करें",
+      "intro": "JEE (Main) 2027 में आवेदन करने वाले PwD उम्मीदवार दिव्यांगता या UDID सर्टिफ़िकेट 50 kB से 300 kB की साफ़ पढ़ी जाने वाली PDF में अपलोड करते हैं। नीचे का टूल 300 kB से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "सर्टिफ़िकेट डालें",
+          "text": "दिव्यांगता सर्टिफ़िकेट या UDID कार्ड की PDF ऊपर के टूल पर डालें। UDID कार्ड की फ़ोटो हो तो पहले [JPG से PDF](/hi/jpg-to-pdf) से बदलें।"
+        },
+        {
+          "name": "प्रीसेट लक्ष्य रहने दें",
+          "text": "292 KB का लक्ष्य KB की दोनों परिभाषाओं में 300 kB से कम रहता है।"
+        },
+        {
+          "name": "कंप्रेस करें और जाँचें",
+          "text": "Compress PDF पर क्लिक करें और देखें कि दिव्यांगता का प्रतिशत, जारी करने वाला प्राधिकारी और आपका नाम पढ़ा जा रहा है। साइज़ 50 से 300 kB के बीच होना चाहिए। फिर डाउनलोड करके अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "JEE Main 2027 बुलेटिन दिव्यांगता सर्टिफ़िकेट के बारे में क्या कहता है?",
+          "answer": "बुलेटिन के अनुसार दिव्यांगता/UDID सर्टिफ़िकेट की स्कैन कॉपी 50 kB से 300 kB के बीच की साफ़ पढ़ी जाने वाली PDF होनी चाहिए।"
+        },
+        {
+          "question": "UDID कार्ड अपलोड करूँ या पूरा दिव्यांगता सर्टिफ़िकेट?",
+          "answer": "बुलेटिन \"Disability/UDID certificate\" स्वीकार करता है। वह दस्तावेज़ लगाएँ जिसमें दिव्यांगता का प्रकार और प्रतिशत दिखे; कई UDID कार्ड में इसके लिए पीछे का हिस्सा भी चाहिए।"
+        },
+        {
+          "question": "मेरे UDID कार्ड के आगे और पीछे की दो फ़ोटो हैं। एक PDF कैसे बनाऊँ?",
+          "answer": "दोनों फ़ोटो [JPG से PDF](/hi/jpg-to-pdf) में डालें, जो उन्हें एक PDF के दो पेज बना देता है, फिर उस फ़ाइल को यहाँ कंप्रेस करें।"
+        },
+        {
+          "question": "क्या लिखने में शारीरिक अक्षमता का सर्टिफ़िकेट भी चाहिए?",
+          "answer": "केवल तब, जब यह आप पर लागू हो। यह अलग अपलोड है, उस पर भी 50–300 kB PDF का यही नियम है, और उसे भी इसी टूल से कंप्रेस कर सकते हैं।"
+        },
+        {
+          "question": "क्या यह संवेदनशील सर्टिफ़िकेट कहीं अपलोड होता है?",
+          "answer": "नहीं। दिव्यांगता सर्टिफ़िकेट में चिकित्सा जानकारी होती है, इसीलिए यह टूल पूरी तरह आपके ब्राउज़र में चलता है: फ़ाइल आपके डिवाइस से बाहर नहीं जाती।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-cuet-disability-certificate-pdf",
+    "kind": "exam",
+    "exam": "CUET (UG)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 292
+    },
+    "target": {
+      "format": "PDF",
+      "min_kb": 50,
+      "max_kb": 300,
+      "label": "PDF, 50–300 KB"
+    },
+    "requirement_item": "Disability/UDID certificate, CUET (UG) 2026 application form",
+    "requirement_text": "Scanned copy of Disability/UDID certificate should be a pdf between 50 kb to 300 kb (clearly legible).",
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
+    "source_title": "NTA – CUET (UG) 2026 Information Bulletin, p. 9",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-jee-main-disability-certificate-pdf",
+      "compress-neet-category-certificate-pdf",
+      "gate-pwd-certificate-single-pdf"
+    ],
+    "en": {
+      "title": "CUET UG Disability / UDID Certificate PDF 50–300KB – Free",
+      "description": "Compress your disability or UDID certificate for the CUET UG application to a legible PDF between 50 and 300 KB, as NTA requires. Free, private, no upload.",
+      "h1": "Compress a disability / UDID certificate for CUET (UG)",
+      "intro": "The CUET (UG) 2026 information bulletin asks PwBD candidates for the disability or UDID certificate as a clearly legible PDF between 50 kb and 300 kb. It is the only PDF document in the CUET form; the tool below is preset just under 300 kb.",
+      "steps": [
+        {
+          "name": "Add the certificate PDF",
+          "text": "Drop the disability certificate or UDID card PDF onto the tool above. Photos of the card can be combined into one PDF first with [JPG to PDF](/jpg-to-pdf)."
+        },
+        {
+          "name": "Keep the 292 KB target",
+          "text": "It is under 300 kb whichever way the CUET form counts kilobytes."
+        },
+        {
+          "name": "Compress and check",
+          "text": "Click Compress PDF, make sure the result is between 50 and 300 kb and the percentage of disability is readable, then download and upload it."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What size should the disability certificate be for CUET UG?",
+          "answer": "The CUET (UG) 2026 bulletin says it \"should be a pdf between 50 kb to 300 kb (clearly legible)\". Check the 2027 bulletin when NTA publishes it."
+        },
+        {
+          "question": "Does CUET UG ask for a category or Class 10 certificate upload?",
+          "answer": "The 2026 bulletin lists only the photograph, signature, the disability/UDID certificate (if applicable) and, for some candidates, an identity proof. It does not ask for a category or Class 10 certificate upload."
+        },
+        {
+          "question": "Can I upload the identity proof as a PDF too?",
+          "answer": "No. The bulletin asks for the identity proof (for candidates not verifying through Aadhaar or DigiLocker) as a JPG/JPEG between 10 kb and 200 kb, not a PDF."
+        },
+        {
+          "question": "My certificate is under 50 kb. What now?",
+          "answer": "Leave it uncompressed and rescan at a higher resolution or in colour so it goes above 50 kb; this tool cannot make a file larger."
+        },
+        {
+          "question": "Does the certificate leave my device?",
+          "answer": "No. It is compressed in your browser, so the medical details on it are never uploaded."
+        }
+      ]
+    },
+    "hi": {
+      "title": "CUET UG दिव्यांगता / UDID सर्टिफ़िकेट PDF 50–300KB – फ्री",
+      "description": "CUET UG आवेदन के लिए दिव्यांगता या UDID सर्टिफ़िकेट को NTA के नियम के अनुसार 50 से 300 KB की साफ़ PDF में कंप्रेस करें। फ्री, निजी, बिना किसी अपलोड के।",
+      "h1": "CUET (UG) के लिए दिव्यांगता / UDID सर्टिफ़िकेट कंप्रेस करें",
+      "intro": "CUET (UG) 2026 सूचना बुलेटिन में PwBD उम्मीदवारों से दिव्यांगता या UDID सर्टिफ़िकेट 50 kb से 300 kb की साफ़ पढ़ी जाने वाली PDF में माँगा गया है। CUET फ़ॉर्म में यही अकेला PDF दस्तावेज़ है; नीचे का टूल 300 kb से ठीक नीचे सेट है।",
+      "steps": [
+        {
+          "name": "सर्टिफ़िकेट की PDF डालें",
+          "text": "दिव्यांगता सर्टिफ़िकेट या UDID कार्ड की PDF ऊपर के टूल पर डालें। कार्ड की फ़ोटो पहले [JPG से PDF](/hi/jpg-to-pdf) से एक PDF में जोड़ी जा सकती हैं।"
+        },
+        {
+          "name": "292 KB का लक्ष्य रहने दें",
+          "text": "CUET फ़ॉर्म KB चाहे जैसे गिने, यह 300 kb से कम रहता है।"
+        },
+        {
+          "name": "कंप्रेस करें और जाँचें",
+          "text": "Compress PDF पर क्लिक करें, देखें कि नतीजा 50 से 300 kb के बीच है और दिव्यांगता का प्रतिशत पढ़ा जा रहा है, फिर डाउनलोड करके अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "CUET UG के लिए दिव्यांगता सर्टिफ़िकेट का साइज़ कितना हो?",
+          "answer": "CUET (UG) 2026 बुलेटिन के अनुसार यह 50 kb से 300 kb के बीच की साफ़ पढ़ी जाने वाली PDF होनी चाहिए। NTA जब 2027 का बुलेटिन जारी करे, तो उसे देख लें।"
+        },
+        {
+          "question": "क्या CUET UG में कैटेगरी या कक्षा 10 का सर्टिफ़िकेट अपलोड करना होता है?",
+          "answer": "2026 बुलेटिन में केवल फ़ोटो, हस्ताक्षर, दिव्यांगता/UDID सर्टिफ़िकेट (लागू हो तो) और कुछ उम्मीदवारों के लिए पहचान प्रमाण की सूची है। उसमें कैटेगरी या कक्षा 10 सर्टिफ़िकेट का अपलोड नहीं है।"
+        },
+        {
+          "question": "क्या पहचान प्रमाण भी PDF में अपलोड कर सकते हैं?",
+          "answer": "नहीं। बुलेटिन पहचान प्रमाण (जो आधार या डिजिलॉकर से सत्यापन नहीं कर रहे उनके लिए) JPG/JPEG में 10 kb से 200 kb के बीच माँगता है, PDF में नहीं।"
+        },
+        {
+          "question": "मेरा सर्टिफ़िकेट 50 kb से छोटा है। अब क्या?",
+          "answer": "इसे कंप्रेस न करें और ज़्यादा रेज़ोल्यूशन या रंगीन में दोबारा स्कैन करें ताकि यह 50 kb से ऊपर हो जाए; यह टूल फ़ाइल बड़ी नहीं कर सकता।"
+        },
+        {
+          "question": "क्या सर्टिफ़िकेट मेरे डिवाइस से बाहर जाता है?",
+          "answer": "नहीं। यह आपके ब्राउज़र में कंप्रेस होता है, इसलिए उसमें लिखी चिकित्सा जानकारी कभी अपलोड नहीं होती।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "gate-pwd-certificate-single-pdf",
+    "kind": "exam",
+    "exam": "GATE",
+    "tool": "merge-pdf",
+    "target": {
+      "format": "Single PDF (PWD_CERT.pdf)",
+      "label": "PwD certificate + Appendix in one PDF"
+    },
+    "requirement_item": "PwD certificate with Appendix-B1/B2 or dyslexic certificate, GATE 2027 (uploaded to the GATE2027 DigiLocker folder)",
+    "requirement_text": "Scanned copy of Appendix-B1 or Appendix-B2 or Dyslexic Certificate (whichever is applicable) compile with PwD certificate as a single pdf document and upload in the same drive as PWD_CERT.pdf",
+    "source_url": "https://gate2027.iitm.ac.in/required_documents",
+    "source_title": "GATE 2027 (IIT Madras) – Required Documents",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-jee-main-disability-certificate-pdf",
+      "compress-cuet-disability-certificate-pdf",
+      "rpsc-combine-documents-single-pdf"
+    ],
+    "en": {
+      "title": "Merge GATE 2027 PwD Certificate & Appendix into One PDF",
+      "description": "Combine your PwD certificate with Appendix-B1, B2 or the dyslexic certificate into the single PWD_CERT.pdf that GATE 2027 asks for. Free, nothing uploaded.",
+      "h1": "Merge your GATE 2027 PwD certificate and appendix into one PDF",
+      "intro": "GATE 2027 asks PwD candidates to compile Appendix-B1, Appendix-B2 or the dyslexic certificate with the PwD certificate as one PDF named PWD_CERT.pdf, uploaded to the GATE2027 folder in DigiLocker. The merge tool below does the compiling.",
+      "steps": [
+        {
+          "name": "Add both PDFs",
+          "text": "Drop the PwD (or UDID) certificate and the applicable appendix or dyslexic certificate onto the tool above. Scanned photos? Turn them into PDFs first with [JPG to PDF](/jpg-to-pdf)."
+        },
+        {
+          "name": "Put the PwD certificate first",
+          "text": "Drag the files so the PwD certificate comes first, followed by the appendix, so the reviewer sees them in a logical order."
+        },
+        {
+          "name": "Merge and rename",
+          "text": "Click Merge, download the file and rename it to PWD_CERT.pdf before uploading it to the GATE2027 folder in DigiLocker."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What exactly does GATE 2027 ask for?",
+          "answer": "The required-documents page says the applicable appendix or dyslexic certificate should be compiled \"with PwD certificate as a single pdf document and upload in the same drive as PWD_CERT.pdf\"."
+        },
+        {
+          "question": "What file size does GATE allow for this PDF?",
+          "answer": "Neither the GATE 2027 brochure nor the required-documents page states a size limit for certificate PDFs; they only say PDF format. If DigiLocker or GOAPS rejects the file, reduce it with [Compress PDF](/compress-pdf)."
+        },
+        {
+          "question": "What if I have a UDID certificate instead of a PwD certificate?",
+          "answer": "GATE accepts the UDID certificate (preferred) and names that file UDID_CERT.pdf. Compile the appendix with the certificate you are submitting; check the required-documents page for the exact file name."
+        },
+        {
+          "question": "Do I need Appendix-B1 or Appendix-B2?",
+          "answer": "It depends on your disability and whether you need a scribe or compensatory time; the GATE brochure explains which appendix applies. Upload only the one that applies to you."
+        },
+        {
+          "question": "Are my medical documents uploaded to KissThePDF while merging?",
+          "answer": "No. Merging happens in your browser, and the files never leave your device until you upload the result to DigiLocker yourself."
+        }
+      ]
+    },
+    "hi": {
+      "title": "GATE 2027 PwD सर्टिफ़िकेट व Appendix एक PDF में जोड़ें",
+      "description": "GATE 2027 के लिए अपने PwD सर्टिफ़िकेट को Appendix-B1, B2 या डिस्लेक्सिया सर्टिफ़िकेट के साथ एक PWD_CERT.pdf में जोड़ें, जैसा माँगा गया है। फ्री, बिना अपलोड।",
+      "h1": "GATE 2027 का PwD सर्टिफ़िकेट और Appendix एक PDF में जोड़ें",
+      "intro": "GATE 2027 में PwD उम्मीदवारों को Appendix-B1, Appendix-B2 या डिस्लेक्सिया सर्टिफ़िकेट को PwD सर्टिफ़िकेट के साथ एक PDF में जोड़कर PWD_CERT.pdf नाम से डिजिलॉकर के GATE2027 फ़ोल्डर में अपलोड करना होता है। नीचे का मर्ज टूल यह जोड़ने का काम करता है।",
+      "steps": [
+        {
+          "name": "दोनों PDF डालें",
+          "text": "PwD (या UDID) सर्टिफ़िकेट और लागू Appendix या डिस्लेक्सिया सर्टिफ़िकेट ऊपर के टूल पर डालें। स्कैन की फ़ोटो हैं? पहले [JPG से PDF](/hi/jpg-to-pdf) से उन्हें PDF बनाएँ।"
+        },
+        {
+          "name": "PwD सर्टिफ़िकेट पहले रखें",
+          "text": "फ़ाइलें खींचकर ऐसे लगाएँ कि पहले PwD सर्टिफ़िकेट आए, फिर Appendix, ताकि जाँचने वाले को सही क्रम में दिखे।"
+        },
+        {
+          "name": "जोड़ें और नाम बदलें",
+          "text": "Merge पर क्लिक करें, फ़ाइल डाउनलोड करें और डिजिलॉकर के GATE2027 फ़ोल्डर में अपलोड करने से पहले उसका नाम PWD_CERT.pdf रखें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "GATE 2027 ठीक-ठीक क्या माँगता है?",
+          "answer": "Required documents पेज के अनुसार लागू Appendix या डिस्लेक्सिया सर्टिफ़िकेट को PwD सर्टिफ़िकेट के साथ एक ही PDF दस्तावेज़ में जोड़कर उसी ड्राइव में PWD_CERT.pdf नाम से अपलोड करना है।"
+        },
+        {
+          "question": "GATE इस PDF के लिए कितना साइज़ अनुमति देता है?",
+          "answer": "न GATE 2027 ब्रोशर और न required documents पेज सर्टिफ़िकेट PDF की साइज़ सीमा बताते हैं; वे केवल PDF फ़ॉर्मेट कहते हैं। अगर डिजिलॉकर या GOAPS फ़ाइल न ले, तो [PDF कंप्रेस करें](/hi/compress-pdf)।"
+        },
+        {
+          "question": "अगर मेरे पास PwD की जगह UDID सर्टिफ़िकेट है तो?",
+          "answer": "GATE UDID सर्टिफ़िकेट (वरीयता) स्वीकार करता है और उस फ़ाइल का नाम UDID_CERT.pdf होता है। Appendix को उसी सर्टिफ़िकेट के साथ जोड़ें जो आप जमा कर रहे हैं; सही फ़ाइल नाम required documents पेज पर देख लें।"
+        },
+        {
+          "question": "मुझे Appendix-B1 चाहिए या Appendix-B2?",
+          "answer": "यह आपकी दिव्यांगता और इस पर निर्भर है कि आपको स्क्राइब या अतिरिक्त समय चाहिए; GATE ब्रोशर बताता है कि कौन-सा लागू होगा। केवल वही अपलोड करें जो आप पर लागू हो।"
+        },
+        {
+          "question": "क्या जोड़ते समय मेरे चिकित्सा दस्तावेज़ KissThePDF पर अपलोड होते हैं?",
+          "answer": "नहीं। जोड़ना आपके ब्राउज़र में होता है, और जब तक आप ख़ुद नतीजा डिजिलॉकर पर अपलोड न करें, फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-ibps-10th-certificate-pdf",
+    "kind": "exam",
+    "exam": "IBPS PO / Clerk",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 488
+    },
+    "target": {
+      "format": "PDF, A4",
+      "max_kb": 500,
+      "label": "A4 PDF under 500 KB"
+    },
+    "requirement_item": "SSC/SSLC/10th certificate (and PwBD certificate, if applicable), IBPS CRP PO/MT-XVI application",
+    "requirement_text": "Document must be in PDF format. Page size of the document to be A4. Size of the file should not be exceeding 500 KB.",
+    "source_url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+    "source_title": "IBPS – Notification CRP PO/MT-XVI (30.06.2026), Annexure III",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-neet-class-10-certificate-pdf",
+      "compress-jee-main-class-10-certificate-pdf",
+      "rpsc-combine-documents-single-pdf"
+    ],
+    "en": {
+      "title": "IBPS 10th Certificate PDF Under 500KB (PO & Clerk) – Free",
+      "description": "Compress your 10th certificate to an A4 PDF under 500 KB for IBPS PO and Clerk applications, as the official notification requires. Free, never uploaded.",
+      "h1": "Compress your 10th certificate under 500 KB for IBPS PO and Clerk",
+      "intro": "IBPS PO/MT-XVI and Clerk (CSA-XVI) applications ask for the 10th certificate (and the PwBD certificate, if applicable) as an A4 PDF of at most 500 KB. The compressor below is preset just under that limit.",
+      "steps": [
+        {
+          "name": "Make sure the page is A4",
+          "text": "IBPS asks for A4 pages. If your scan is a different size, fix it first with [A4 PDF](/a4-pdf), then come back."
+        },
+        {
+          "name": "Add the PDF and keep 488 KB",
+          "text": "Drop the certificate onto the tool above. The target of 488 KB stays under 500 KB however the IBPS form counts kilobytes."
+        },
+        {
+          "name": "Compress and upload",
+          "text": "Click Compress PDF, check the board name, your name and date of birth are clear, then download and upload it in the IBPS form."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What are the IBPS rules for the 10th certificate upload?",
+          "answer": "The PO/MT-XVI notification says: \"Document must be in PDF format. Page size of the document to be A4. Size of the file should not be exceeding 500 KB.\" The Clerk CSA-XVI notification uses the same wording."
+        },
+        {
+          "question": "Is there a minimum size?",
+          "answer": "No minimum is given for this PDF, only the 500 KB maximum and the A4 page size."
+        },
+        {
+          "question": "Is the photo, signature or thumb impression also a PDF?",
+          "answer": "No. IBPS takes the photograph, signature, left thumb impression and hand-written declaration as JPG/JPEG images with their own size ranges; only the certificate is a PDF."
+        },
+        {
+          "question": "Why 488 KB instead of 500 KB?",
+          "answer": "488 KB in this tool is about 499,700 bytes, which is under 500 KB whether the form counts 1 KB as 1,000 or 1,024 bytes."
+        },
+        {
+          "question": "Do I upload other documents later?",
+          "answer": "The notification says eligibility documents are uploaded later as PDFs through a separate link on the IBPS website. Use [Compress PDF](/compress-pdf) for those if they are too large."
+        }
+      ]
+    },
+    "hi": {
+      "title": "IBPS 10वीं सर्टिफ़िकेट PDF 500KB से कम (PO व क्लर्क) – फ्री",
+      "description": "IBPS PO और क्लर्क आवेदन के लिए 10वीं के सर्टिफ़िकेट को आधिकारिक अधिसूचना के अनुसार 500 KB से कम की A4 PDF में कंप्रेस करें। फ्री, कभी अपलोड नहीं होता।",
+      "h1": "IBPS PO और क्लर्क के लिए 10वीं सर्टिफ़िकेट 500 KB से कम करें",
+      "intro": "IBPS PO/MT-XVI और क्लर्क (CSA-XVI) आवेदन में 10वीं का सर्टिफ़िकेट (और लागू हो तो PwBD सर्टिफ़िकेट) अधिकतम 500 KB की A4 PDF में माँगा गया है। नीचे का कंप्रेसर इस सीमा से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "पेज A4 है, यह पक्का करें",
+          "text": "IBPS A4 पेज माँगता है। अगर स्कैन किसी और साइज़ का है, तो पहले [A4 PDF](/a4-pdf) से ठीक करें, फिर यहाँ लौटें।"
+        },
+        {
+          "name": "PDF डालें और 488 KB रहने दें",
+          "text": "सर्टिफ़िकेट ऊपर के टूल पर डालें। 488 KB का लक्ष्य IBPS फ़ॉर्म KB चाहे जैसे गिने, 500 KB से कम रहता है।"
+        },
+        {
+          "name": "कंप्रेस करें और अपलोड करें",
+          "text": "Compress PDF पर क्लिक करें, देखें कि बोर्ड का नाम, आपका नाम और जन्मतिथि साफ़ हैं, फिर डाउनलोड करके IBPS फ़ॉर्म में अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "IBPS में 10वीं सर्टिफ़िकेट अपलोड के नियम क्या हैं?",
+          "answer": "PO/MT-XVI अधिसूचना के अनुसार दस्तावेज़ PDF फ़ॉर्मेट में, पेज साइज़ A4 और फ़ाइल 500 KB से अधिक नहीं होनी चाहिए। क्लर्क CSA-XVI अधिसूचना में भी यही शब्द हैं।"
+        },
+        {
+          "question": "क्या कोई न्यूनतम साइज़ है?",
+          "answer": "इस PDF के लिए कोई न्यूनतम सीमा नहीं दी गई है, केवल अधिकतम 500 KB और A4 पेज साइज़।"
+        },
+        {
+          "question": "क्या फ़ोटो, हस्ताक्षर या अंगूठे का निशान भी PDF में होता है?",
+          "answer": "नहीं। IBPS फ़ोटो, हस्ताक्षर, बाएँ अंगूठे का निशान और हाथ से लिखी घोषणा JPG/JPEG इमेज के रूप में अपनी अलग साइज़ सीमाओं के साथ लेता है; केवल सर्टिफ़िकेट PDF होता है।"
+        },
+        {
+          "question": "500 KB की जगह 488 KB क्यों?",
+          "answer": "इस टूल में 488 KB लगभग 4,99,700 बाइट है, जो 500 KB से कम है, चाहे फ़ॉर्म 1 KB को 1,000 बाइट गिने या 1,024।"
+        },
+        {
+          "question": "क्या बाद में और दस्तावेज़ अपलोड करने होते हैं?",
+          "answer": "अधिसूचना के अनुसार पात्रता के दस्तावेज़ बाद में IBPS वेबसाइट पर अलग लिंक से PDF में अपलोड होते हैं। बहुत बड़े हों तो उनके लिए [PDF कंप्रेस करें](/hi/compress-pdf)।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "rpsc-combine-documents-single-pdf",
+    "kind": "exam",
+    "exam": "RPSC",
+    "tool": "merge-pdf",
+    "target": {
+      "format": "Single PDF",
+      "label": "Multi-page documents combined into one PDF"
+    },
+    "requirement_item": "Educational/training documents with more than one page, RPSC OTR-based detailed application form",
+    "requirement_text": "ensure that all such documents which have more than one page are uploaded by creating a single integrated file (combine multiple documents in a single PDF).",
+    "source_url": "https://rpsc.rajasthan.gov.in/Static/InformationForCandidates/OTR_Manual_English.pdf",
+    "source_title": "RPSC – Guidelines for OTR based Online Application Submission (19 May 2026), p. 44",
+    "last_verified": "2026-12-02",
+    "related": [
+      "gate-pwd-certificate-single-pdf",
+      "compress-ibps-10th-certificate-pdf",
+      "jpg-to-pdf-for-driving-licence"
+    ],
+    "en": {
+      "title": "RPSC: Combine Documents into a Single PDF – Free, No Upload",
+      "description": "Combine multi-page mark sheets and degrees into one PDF for the RPSC detailed application form, as the OTR guidelines require. Free, runs in your browser.",
+      "h1": "Combine multi-page documents into one PDF for RPSC",
+      "intro": "RPSC's OTR guidelines say any educational or training document with more than one page must be uploaded as a single integrated PDF. The merge tool below joins the pages or files into one PDF in the order you set.",
+      "steps": [
+        {
+          "name": "Add every page of one document",
+          "text": "Drop all PDFs (or pages) of one document, such as each year's mark sheet for a degree, onto the tool above. Photos of pages? Convert them first with [JPG to PDF](/jpg-to-pdf)."
+        },
+        {
+          "name": "Arrange the order",
+          "text": "Drag the files into reading order, for example first year to final year, then the degree certificate."
+        },
+        {
+          "name": "Merge and upload",
+          "text": "Click Merge, download the single PDF and upload it in the matching field of the RPSC detailed application form on the SSO portal."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What does RPSC say about multi-page documents?",
+          "answer": "The OTR guidelines (19 May 2026) say to \"ensure that all such documents which have more than one page are uploaded by creating a single integrated file (combine multiple documents in a single PDF).\""
+        },
+        {
+          "question": "Is there a file size limit for these PDFs?",
+          "answer": "The OTR guideline document does not state one. If the portal shows a limit or rejects a large file, reduce it with [Compress PDF](/compress-pdf) after merging."
+        },
+        {
+          "question": "Should I combine all my documents into one file?",
+          "answer": "No. Combine the pages of each document (for example all mark sheets of one degree) into one file, and upload different documents in their own fields."
+        },
+        {
+          "question": "Does this apply to RSSB (RSMSSB) forms too?",
+          "answer": "This page quotes RPSC's guideline only. RSSB has its own guidelines on rssb.rajasthan.gov.in; check them before uploading."
+        },
+        {
+          "question": "Are my mark sheets uploaded while merging?",
+          "answer": "No. The files are joined in your browser and stay on your device until you upload the result to the SSO portal yourself."
+        }
+      ]
+    },
+    "hi": {
+      "title": "RPSC: दस्तावेज़ों को एक PDF में जोड़ें – फ्री, बिना अपलोड",
+      "description": "RPSC के विस्तृत आवेदन पत्र के लिए कई पेज की मार्कशीट और डिग्री को OTR दिशानिर्देशों के अनुसार एक PDF में जोड़ें। फ्री, सीधे आपके ब्राउज़र में चलता है।",
+      "h1": "RPSC के लिए कई पेज के दस्तावेज़ एक PDF में जोड़ें",
+      "intro": "RPSC के OTR दिशानिर्देशों के अनुसार एक से ज़्यादा पेज वाला कोई भी शैक्षणिक या प्रशिक्षण दस्तावेज़ एक ही PDF फ़ाइल में अपलोड करना होता है। नीचे का मर्ज टूल पेजों या फ़ाइलों को आपके तय क्रम में एक PDF में जोड़ता है।",
+      "steps": [
+        {
+          "name": "एक दस्तावेज़ के सभी पेज डालें",
+          "text": "एक दस्तावेज़ की सभी PDF (या पेज), जैसे डिग्री के हर साल की मार्कशीट, ऊपर के टूल पर डालें। पेजों की फ़ोटो हैं? पहले [JPG से PDF](/hi/jpg-to-pdf) से बदलें।"
+        },
+        {
+          "name": "क्रम ठीक करें",
+          "text": "फ़ाइलें खींचकर पढ़ने के क्रम में लगाएँ, जैसे पहले साल से आख़िरी साल तक, फिर डिग्री सर्टिफ़िकेट।"
+        },
+        {
+          "name": "जोड़ें और अपलोड करें",
+          "text": "Merge पर क्लिक करें, एक PDF डाउनलोड करें और SSO पोर्टल पर RPSC विस्तृत आवेदन पत्र के सही खाने में अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "कई पेज वाले दस्तावेज़ों के बारे में RPSC क्या कहता है?",
+          "answer": "OTR दिशानिर्देश (19 मई 2026) कहते हैं कि एक से ज़्यादा पेज वाले सभी दस्तावेज़ एक एकीकृत फ़ाइल बनाकर अपलोड करें, यानी कई दस्तावेज़ों को एक PDF में जोड़ें।"
+        },
+        {
+          "question": "क्या इन PDF की कोई साइज़ सीमा है?",
+          "answer": "OTR दिशानिर्देश में कोई सीमा नहीं दी गई है। अगर पोर्टल सीमा दिखाए या बड़ी फ़ाइल न ले, तो जोड़ने के बाद [PDF कंप्रेस करें](/hi/compress-pdf)।"
+        },
+        {
+          "question": "क्या अपने सारे दस्तावेज़ एक ही फ़ाइल में जोड़ दूँ?",
+          "answer": "नहीं। हर दस्तावेज़ के पेज (जैसे एक डिग्री की सभी मार्कशीट) एक फ़ाइल में जोड़ें, और अलग दस्तावेज़ उनके अपने खानों में अपलोड करें।"
+        },
+        {
+          "question": "क्या यह RSSB (RSMSSB) फ़ॉर्म पर भी लागू है?",
+          "answer": "यह पेज केवल RPSC का दिशानिर्देश बताता है। RSSB के अपने दिशानिर्देश rssb.rajasthan.gov.in पर हैं; अपलोड से पहले उन्हें देख लें।"
+        },
+        {
+          "question": "क्या जोड़ते समय मेरी मार्कशीट अपलोड होती है?",
+          "answer": "नहीं। फ़ाइलें आपके ब्राउज़र में जुड़ती हैं और जब तक आप ख़ुद नतीजा SSO पोर्टल पर अपलोड न करें, आपके डिवाइस पर ही रहती हैं।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mask-aadhaar-pdf",
+    "kind": "document",
+    "document": "Aadhaar",
+    "tool": "redact-pdf",
+    "target": {
+      "format": "PDF",
+      "label": "Aadhaar number with first 8 digits removed"
+    },
+    "requirement_item": "Photocopies of Aadhaar stored by any requesting entity",
+    "requirement_text": "Aadhaar numbers collected through physical forms or photocopies of Aadhaar letters shall be masked by the requesting entity by redacting the first 8 digits of the Aadhaar number before storing the physical copies.",
+    "source_url": "https://uidai.gov.in/images/The_Aadhaar_Authentication_and_Offline_Verifications_Regulations_2021-_Clean_copy-30122025.pdf",
+    "source_title": "UIDAI – Aadhaar (Authentication and Offline Verification) Regulations, 2021, Reg. 14(1)(mb)",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-aadhaar-pdf-for-scholarship",
+      "compress-income-certificate-pdf-for-scholarship"
+    ],
+    "en": {
+      "title": "Mask Aadhaar Number in PDF – Hide First 8 Digits, No Upload",
+      "description": "Mask your Aadhaar card PDF the way UIDAI describes: remove the first 8 digits so only the last 4 show. Real redaction in your browser, never uploaded.",
+      "h1": "Mask Aadhaar in a PDF (hide the first 8 digits)",
+      "intro": "UIDAI's masked Aadhaar shows only the last 4 digits of the number. Use the redaction tool below to do the same to any Aadhaar copy or scan before you share it: the digits under the box are deleted, not just covered.",
+      "steps": [
+        {
+          "name": "Open your Aadhaar PDF",
+          "text": "Drop the Aadhaar PDF onto the tool above. If you only have a photo of the card, turn it into a PDF first with [JPG to PDF](/jpg-to-pdf)."
+        },
+        {
+          "name": "Box the first 8 digits",
+          "text": "Drag a box over the first 8 digits of the 12-digit number, on the front and wherever else it is printed (the back and the QR area of some letters). Leave the last 4 digits visible. On a digital e-Aadhaar you can also use Find & redact to mark long numbers."
+        },
+        {
+          "name": "Redact and download",
+          "text": "Click Redact. Marked pages are re-drawn as images with the boxes burned in, so the hidden digits can't be copied or recovered. Zoom in on the result to check before you share it."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What is a masked Aadhaar?",
+          "answer": "UIDAI describes it this way: \"In Masked Aadhaar, first 8 digits of Aadhaar number are masked and only last 4 digits of the Aadhaar number are visible.\" UIDAI offers a masked version only for e-Aadhaar downloads; this tool lets you mask a copy or scan you already have."
+        },
+        {
+          "question": "Is drawing a black box in a PDF editor enough?",
+          "answer": "No. A box drawn on top usually leaves the number in the file, where it can be copied out or revealed by deleting the box. This tool removes everything under the box by re-drawing the page as an image."
+        },
+        {
+          "question": "Which digits should I hide?",
+          "answer": "The first 8 of the 12 digits, leaving the last 4 visible, which matches UIDAI's masked Aadhaar and its rule for entities that store Aadhaar photocopies. Also check for the number on the back of the card."
+        },
+        {
+          "question": "Will a masked Aadhaar be accepted everywhere?",
+          "answer": "Not always. Some services, such as those that verify the full number, need the unmasked Aadhaar. Use the masked copy wherever only proof of identity or address is needed, and ask the organisation if unsure."
+        },
+        {
+          "question": "Can I also make the masked PDF smaller for an upload?",
+          "answer": "Yes. After masking, compress it with [Compress PDF](/compress-pdf), or use the preset for the [National Scholarship Portal 200 KB limit](/compress-aadhaar-pdf-for-scholarship)."
+        }
+      ]
+    },
+    "hi": {
+      "title": "PDF में आधार मास्क करें – पहले 8 अंक छिपाएँ, बिना अपलोड",
+      "description": "आधार PDF को UIDAI के तरीक़े से मास्क करें: पहले 8 अंक हटाएँ ताकि केवल आख़िरी 4 अंक दिखें। असली रिडैक्शन, सीधे आपके ब्राउज़र में, फ़ाइल कहीं अपलोड नहीं होती।",
+      "h1": "PDF में आधार मास्क करें (पहले 8 अंक छिपाएँ)",
+      "intro": "UIDAI के मास्क्ड आधार में नंबर के केवल आख़िरी 4 अंक दिखते हैं। शेयर करने से पहले किसी भी आधार कॉपी या स्कैन के साथ यही करने के लिए नीचे का रिडैक्शन टूल इस्तेमाल करें: बॉक्स के नीचे के अंक सिर्फ़ ढके नहीं, मिटा दिए जाते हैं।",
+      "steps": [
+        {
+          "name": "आधार PDF खोलें",
+          "text": "आधार की PDF ऊपर के टूल पर डालें। अगर कार्ड की केवल फ़ोटो है, तो पहले [JPG से PDF](/hi/jpg-to-pdf) से PDF बना लें।"
+        },
+        {
+          "name": "पहले 8 अंकों पर बॉक्स बनाएँ",
+          "text": "12 अंकों वाले नंबर के पहले 8 अंकों पर बॉक्स खींचें, सामने की तरफ़ और जहाँ-जहाँ नंबर छपा हो (कुछ पत्रों में पीछे भी)। आख़िरी 4 अंक दिखने दें। डिजिटल ई-आधार में Find & redact से लंबे नंबर भी चुने जा सकते हैं।"
+        },
+        {
+          "name": "रिडैक्ट करें और डाउनलोड करें",
+          "text": "Redact पर क्लिक करें। चुने गए पेज इमेज के रूप में दोबारा बनते हैं और बॉक्स उनमें स्थायी हो जाते हैं, इसलिए छिपे अंक न कॉपी हो सकते हैं, न वापस लाए जा सकते हैं। शेयर करने से पहले ज़ूम करके जाँच लें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "मास्क्ड आधार क्या होता है?",
+          "answer": "UIDAI के अनुसार मास्क्ड आधार में आधार नंबर के पहले 8 अंक छिपे रहते हैं और केवल आख़िरी 4 अंक दिखते हैं। UIDAI यह सुविधा केवल ई-आधार डाउनलोड में देता है; यह टूल आपकी पहले से मौजूद कॉपी या स्कैन को मास्क करने देता है।"
+        },
+        {
+          "question": "क्या PDF एडिटर में काला बॉक्स बनाना काफ़ी है?",
+          "answer": "नहीं। ऊपर से बनाया बॉक्स आमतौर पर नंबर को फ़ाइल में ही छोड़ देता है, जिसे कॉपी किया जा सकता है या बॉक्स हटाकर देखा जा सकता है। यह टूल पेज को इमेज के रूप में दोबारा बनाकर बॉक्स के नीचे का सब कुछ हटा देता है।"
+        },
+        {
+          "question": "कौन-से अंक छिपाने चाहिए?",
+          "answer": "12 में से पहले 8 अंक, आख़िरी 4 दिखते रहें। यही UIDAI का मास्क्ड आधार है और आधार की फ़ोटोकॉपी रखने वाली संस्थाओं के लिए उसका नियम भी। कार्ड के पीछे छपा नंबर भी जाँच लें।"
+        },
+        {
+          "question": "क्या मास्क्ड आधार हर जगह मान्य है?",
+          "answer": "हमेशा नहीं। कुछ सेवाओं को पूरा नंबर सत्यापित करना होता है, उन्हें बिना मास्क वाला आधार चाहिए। जहाँ केवल पहचान या पते का प्रमाण चाहिए वहाँ मास्क्ड कॉपी दें, और संदेह हो तो संस्था से पूछ लें।"
+        },
+        {
+          "question": "क्या अपलोड के लिए मास्क्ड PDF को छोटा भी कर सकते हैं?",
+          "answer": "हाँ। मास्क करने के बाद [PDF कंप्रेस करें](/hi/compress-pdf), या [नेशनल स्कॉलरशिप पोर्टल की 200 KB सीमा](/hi/compress-aadhaar-pdf-for-scholarship) वाला प्रीसेट इस्तेमाल करें।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-aadhaar-pdf-for-scholarship",
+    "kind": "document",
+    "document": "Aadhaar",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 195
+    },
+    "target": {
+      "format": "PDF or JPEG",
+      "max_kb": 200,
+      "label": "PDF under 200 KB"
+    },
+    "requirement_item": "Aadhaar copy and other documents, National Scholarship Portal (DEPwD scholarships)",
+    "requirement_text": "(Please note that the document should be in PDF or JEPG format only. The size of the each document should not exceed 200kb. The documents uploaded must be in readable mode otherwise application is liable to be rejected.).",
+    "source_url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDFAQ.pdf",
+    "source_title": "National Scholarship Portal – FAQs, Dept. of Empowerment of Persons with Disabilities (Q13)",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-income-certificate-pdf-for-scholarship",
+      "mask-aadhaar-pdf"
+    ],
+    "en": {
+      "title": "Compress Aadhaar PDF Under 200KB for Scholarship – Free",
+      "description": "Reduce your Aadhaar card PDF to under 200 KB for the National Scholarship Portal. Set to the official limit, runs in your browser, nothing is uploaded.",
+      "h1": "Compress Aadhaar PDF under 200 KB for the scholarship portal",
+      "intro": "The National Scholarship Portal's DEPwD scholarship FAQ says each uploaded document must be PDF or JPEG and must not exceed 200 KB. The compressor below is already set to a safe target under that limit.",
+      "steps": [
+        {
+          "name": "Add your Aadhaar PDF",
+          "text": "Drop the scanned or downloaded Aadhaar PDF onto the tool above. It opens in your browser; nothing is uploaded."
+        },
+        {
+          "name": "Keep the preset target",
+          "text": "Target size is preset to 195 KB, which stays under 200 KB whether the portal counts 1 KB as 1,000 or 1,024 bytes."
+        },
+        {
+          "name": "Compress, check and download",
+          "text": "Click Compress PDF, then open the result and make sure the name, photo and number are still readable, since the portal can reject unreadable documents. Download and upload it."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What is the Aadhaar upload size limit on the National Scholarship Portal?",
+          "answer": "For the Department of Empowerment of Persons with Disabilities scholarships, the official FAQ says each document should be PDF or JPEG and \"should not exceed 200kb\". Other schemes on the portal can set their own limits, so check your scheme's instructions."
+        },
+        {
+          "question": "Why is the target 195 KB and not 200 KB?",
+          "answer": "Some portals count 1 KB as 1,000 bytes and others as 1,024. 195 KB here equals about 199,700 bytes, which is under 200 KB either way."
+        },
+        {
+          "question": "My Aadhaar is a photo, not a PDF. What should I do?",
+          "answer": "The portal accepts JPEG too, but if you want a PDF, convert the photo with [JPG to PDF](/jpg-to-pdf) first and then compress the result here."
+        },
+        {
+          "question": "Will the Aadhaar still be readable after compression?",
+          "answer": "A one- or two-page Aadhaar scan normally stays clearly readable at 195 KB. The portal warns that unreadable documents can be rejected, so zoom in on the result before uploading."
+        },
+        {
+          "question": "Should I mask my Aadhaar number before uploading?",
+          "answer": "Only if the scheme accepts a masked copy; some need the full number. If you only need to share it as proof elsewhere, [mask the first 8 digits](/mask-aadhaar-pdf) first."
+        }
+      ]
+    },
+    "hi": {
+      "title": "स्कॉलरशिप के लिए आधार PDF 200KB से कम करें – फ्री",
+      "description": "नेशनल स्कॉलरशिप पोर्टल के लिए आधार कार्ड की PDF को 200 KB से कम करें। आधिकारिक सीमा के अनुसार पहले से सेट, आपके ब्राउज़र में चलता है, कुछ भी अपलोड नहीं होता।",
+      "h1": "स्कॉलरशिप पोर्टल के लिए आधार PDF को 200 KB से कम करें",
+      "intro": "नेशनल स्कॉलरशिप पोर्टल पर दिव्यांगजन सशक्तिकरण विभाग (DEPwD) की स्कॉलरशिप के FAQ के अनुसार हर दस्तावेज़ PDF या JPEG में और 200 KB से अधिक नहीं होना चाहिए। नीचे का कंप्रेसर इस सीमा से थोड़ा नीचे के सुरक्षित लक्ष्य पर पहले से सेट है।",
+      "steps": [
+        {
+          "name": "आधार PDF डालें",
+          "text": "स्कैन की हुई या डाउनलोड की हुई आधार PDF ऊपर के टूल पर डालें। यह आपके ब्राउज़र में खुलती है, कुछ अपलोड नहीं होता।"
+        },
+        {
+          "name": "प्रीसेट लक्ष्य रहने दें",
+          "text": "लक्ष्य साइज़ 195 KB पर सेट है, जो 200 KB से कम रहता है, चाहे पोर्टल 1 KB को 1,000 बाइट गिने या 1,024।"
+        },
+        {
+          "name": "कंप्रेस करें, जाँचें, डाउनलोड करें",
+          "text": "Compress PDF पर क्लिक करें, फिर नतीजा खोलकर देखें कि नाम, फ़ोटो और नंबर साफ़ पढ़े जा रहे हैं, क्योंकि अपठनीय दस्तावेज़ रिजेक्ट हो सकते हैं। फिर डाउनलोड करके अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "नेशनल स्कॉलरशिप पोर्टल पर आधार अपलोड की साइज़ सीमा क्या है?",
+          "answer": "दिव्यांगजन सशक्तिकरण विभाग की स्कॉलरशिप के आधिकारिक FAQ के अनुसार हर दस्तावेज़ PDF या JPEG में और 200 KB से अधिक नहीं होना चाहिए। पोर्टल की दूसरी योजनाओं की सीमा अलग हो सकती है, इसलिए अपनी योजना के निर्देश देख लें।"
+        },
+        {
+          "question": "लक्ष्य 200 KB की जगह 195 KB क्यों है?",
+          "answer": "कुछ पोर्टल 1 KB को 1,000 बाइट गिनते हैं और कुछ 1,024। यहाँ 195 KB लगभग 1,99,700 बाइट है, जो दोनों तरह से 200 KB से कम है।"
+        },
+        {
+          "question": "मेरा आधार फ़ोटो में है, PDF में नहीं। क्या करूँ?",
+          "answer": "पोर्टल JPEG भी लेता है, लेकिन PDF चाहिए तो पहले [JPG से PDF](/hi/jpg-to-pdf) से फ़ोटो को PDF बनाएँ और फिर यहाँ कंप्रेस करें।"
+        },
+        {
+          "question": "क्या कंप्रेस करने के बाद आधार पढ़ने लायक़ रहेगा?",
+          "answer": "एक या दो पेज का आधार स्कैन 195 KB पर आमतौर पर साफ़ पढ़ा जाता है। पोर्टल चेतावनी देता है कि अपठनीय दस्तावेज़ रिजेक्ट हो सकते हैं, इसलिए अपलोड से पहले ज़ूम करके देख लें।"
+        },
+        {
+          "question": "क्या अपलोड से पहले आधार नंबर मास्क करना चाहिए?",
+          "answer": "केवल तब, जब योजना मास्क्ड कॉपी स्वीकार करती हो; कुछ को पूरा नंबर चाहिए। कहीं और सिर्फ़ प्रमाण के रूप में देना हो तो पहले [पहले 8 अंक मास्क करें](/hi/mask-aadhaar-pdf)।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-income-certificate-pdf-for-scholarship",
+    "kind": "document",
+    "document": "Income certificate and mark sheet",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 195
+    },
+    "target": {
+      "format": "PDF or JPEG",
+      "max_kb": 200,
+      "label": "PDF under 200 KB"
+    },
+    "requirement_item": "Parental income certificate, previous year mark sheet, disability certificate, National Scholarship Portal (DEPwD scholarships)",
+    "requirement_text": "(Please note that the document should be in PDF or JEPG format only. The size of the each document should not exceed 200kb. The documents uploaded must be in readable mode otherwise application is liable to be rejected.).",
+    "source_url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDFAQ.pdf",
+    "source_title": "National Scholarship Portal – FAQs, Dept. of Empowerment of Persons with Disabilities (Q13)",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-aadhaar-pdf-for-scholarship",
+      "mask-aadhaar-pdf"
+    ],
+    "en": {
+      "title": "Income Certificate & Marksheet PDF Under 200KB – NSP",
+      "description": "Compress your income certificate, mark sheet or disability certificate PDF to under 200 KB for the National Scholarship Portal. Free, in-browser, no upload.",
+      "h1": "Compress income certificate and mark sheet PDFs under 200 KB",
+      "intro": "The National Scholarship Portal's DEPwD scholarship FAQ asks for the income certificate, last year's mark sheet and disability certificate as PDF or JPEG, each no larger than 200 KB. The compressor below is preset just under that limit.",
+      "steps": [
+        {
+          "name": "Add one certificate",
+          "text": "Drop one certificate PDF onto the tool above. Each document is uploaded separately on the portal, so compress them one at a time."
+        },
+        {
+          "name": "Keep the 195 KB preset",
+          "text": "The target is set to 195 KB, which stays under 200 KB however the portal counts kilobytes. If the certificate has extra pages you don't need, remove them first with [Delete Pages](/delete-pdf-pages)."
+        },
+        {
+          "name": "Compress and check",
+          "text": "Click Compress PDF and check that the amounts, marks, seal and signature are readable. Download the file and upload it to the matching document field."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Which documents does the 200 KB limit cover?",
+          "answer": "The DEPwD scholarship FAQ lists the documents to upload (including the parental income certificate, the previous year's mark sheet and the disability certificate) and says each \"should not exceed 200kb\"."
+        },
+        {
+          "question": "My mark sheets are several pages. Will they fit in 200 KB?",
+          "answer": "Two to four scanned pages usually fit. If not, keep only the pages that are asked for with [Extract Pages](/extract-pdf-pages), or upload only the final year's mark sheet if that is what your scheme asks for."
+        },
+        {
+          "question": "My income certificate came from an e-district portal as a PDF. Is it already small enough?",
+          "answer": "Digitally issued certificates are often well under 200 KB already; the tool tells you so and leaves the file unchanged. Scans and phone photos are what usually need compressing."
+        },
+        {
+          "question": "Will compression affect the QR code or digital signature?",
+          "answer": "Text and vector graphics such as most QR codes are not touched, only embedded photos and scans are re-encoded. A digital signature on a PDF is no longer valid after any change, so if the portal verifies it, upload the original file if it is already under 200 KB."
+        },
+        {
+          "question": "Can I combine all certificates into one 200 KB PDF?",
+          "answer": "The FAQ gives the limit per document, so upload each one in its own field. Merging several scans into one file also makes the 200 KB limit much harder to meet."
+        }
+      ]
+    },
+    "hi": {
+      "title": "आय प्रमाण-पत्र व मार्कशीट PDF 200KB से कम – NSP",
+      "description": "नेशनल स्कॉलरशिप पोर्टल के लिए आय प्रमाण-पत्र, मार्कशीट या दिव्यांगता प्रमाण-पत्र की PDF को 200 KB से कम करें। फ्री, ब्राउज़र में, बिना किसी अपलोड के।",
+      "h1": "आय प्रमाण-पत्र और मार्कशीट की PDF 200 KB से कम करें",
+      "intro": "नेशनल स्कॉलरशिप पोर्टल पर DEPwD स्कॉलरशिप के FAQ में आय प्रमाण-पत्र, पिछले साल की मार्कशीट और दिव्यांगता प्रमाण-पत्र PDF या JPEG में, हर एक 200 KB तक माँगा गया है। नीचे का कंप्रेसर इस सीमा से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "एक प्रमाण-पत्र डालें",
+          "text": "एक प्रमाण-पत्र की PDF ऊपर के टूल पर डालें। पोर्टल पर हर दस्तावेज़ अलग से अपलोड होता है, इसलिए एक-एक करके कंप्रेस करें।"
+        },
+        {
+          "name": "195 KB का प्रीसेट रहने दें",
+          "text": "लक्ष्य 195 KB पर सेट है, जो पोर्टल चाहे जैसे KB गिने, 200 KB से कम रहता है। अगर प्रमाण-पत्र में फ़ालतू पेज हैं, तो पहले [पेज हटाएँ](/hi/delete-pdf-pages)।"
+        },
+        {
+          "name": "कंप्रेस करें और जाँचें",
+          "text": "Compress PDF पर क्लिक करें और देखें कि रक़म, अंक, मुहर और हस्ताक्षर पढ़े जा रहे हैं। फ़ाइल डाउनलोड करके सही दस्तावेज़ वाले खाने में अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "200 KB की सीमा किन दस्तावेज़ों पर लागू है?",
+          "answer": "DEPwD स्कॉलरशिप के FAQ में अपलोड किए जाने वाले दस्तावेज़ों (जिनमें माता-पिता का आय प्रमाण-पत्र, पिछले साल की मार्कशीट और दिव्यांगता प्रमाण-पत्र शामिल हैं) की सूची है, और लिखा है कि हर दस्तावेज़ 200 KB से अधिक नहीं होना चाहिए।"
+        },
+        {
+          "question": "मेरी मार्कशीट कई पेज की है। क्या 200 KB में आएगी?",
+          "answer": "आमतौर पर दो से चार स्कैन पेज आ जाते हैं। न आएँ तो [पेज निकालें](/hi/extract-pdf-pages) से केवल माँगे गए पेज रखें, या योजना केवल अंतिम वर्ष की मार्कशीट माँगती हो तो वही अपलोड करें।"
+        },
+        {
+          "question": "मेरा आय प्रमाण-पत्र ई-डिस्ट्रिक्ट पोर्टल से PDF में मिला है। क्या वह पहले से छोटा है?",
+          "answer": "डिजिटल रूप से जारी प्रमाण-पत्र अक्सर पहले से ही 200 KB से काफ़ी छोटे होते हैं; टूल यह बता देता है और फ़ाइल को नहीं बदलता। आमतौर पर स्कैन और मोबाइल फ़ोटो को ही कंप्रेस करना पड़ता है।"
+        },
+        {
+          "question": "क्या कंप्रेशन से QR कोड या डिजिटल हस्ताक्षर पर असर पड़ेगा?",
+          "answer": "टेक्स्ट और ज़्यादातर QR कोड जैसे वेक्टर हिस्से नहीं बदलते, केवल अंदर की फ़ोटो और स्कैन दोबारा एन्कोड होते हैं। PDF में कोई भी बदलाव डिजिटल हस्ताक्षर को अमान्य कर देता है, इसलिए अगर पोर्टल उसे जाँचता है और मूल फ़ाइल 200 KB से कम है, तो मूल ही अपलोड करें।"
+        },
+        {
+          "question": "क्या सभी प्रमाण-पत्र एक ही 200 KB PDF में जोड़ सकते हैं?",
+          "answer": "FAQ में सीमा हर दस्तावेज़ के लिए है, इसलिए हर एक को उसके अपने खाने में अपलोड करें। कई स्कैन एक फ़ाइल में जोड़ने से 200 KB की सीमा में लाना भी बहुत मुश्किल हो जाता है।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "jpg-to-pdf-for-driving-licence",
+    "kind": "document",
+    "document": "Driving licence",
+    "tool": "jpg-to-pdf",
+    "target": {
+      "format": "Single PDF (or single JPEG)",
+      "label": "All pages in one PDF file"
+    },
+    "requirement_item": "Multi-page documents uploaded on Parivahan / Sarathi",
+    "requirement_text": "Document need to be single jpeg copy or PDF file in the given size only. You may use online option to compress them.",
+    "source_url": "https://parivahan.gov.in/en/node/165",
+    "source_title": "Parivahan Sewa FAQ – I have multiple pages of documents, how to upload in single file?",
+    "last_verified": "2026-12-02",
+    "related": [
+      "compress-driving-licence-documents-odisha",
+      "mask-aadhaar-pdf"
+    ],
+    "en": {
+      "title": "JPG to PDF for Driving Licence Documents – Parivahan, Free",
+      "description": "Combine photos of your address proof, age proof and other driving licence documents into one PDF for Parivahan Sarathi uploads. Free and private, no upload.",
+      "h1": "Turn driving licence document photos into one PDF",
+      "intro": "Parivahan's FAQ says a multi-page document must be uploaded as a single JPEG or a single PDF file within the given size. The tool below joins your page photos into one PDF, in the order you choose.",
+      "steps": [
+        {
+          "name": "Add the page photos",
+          "text": "Drop the photos of every page of one document (for example the front and back of an address proof) onto the tool above."
+        },
+        {
+          "name": "Put them in order",
+          "text": "Drag the pages into the right order and rotate any that are sideways, so the officer reads them as one document."
+        },
+        {
+          "name": "Convert, then check the size",
+          "text": "Click convert and download the PDF. If it is over the size the Sarathi form shows, shrink it with [Compress PDF](/compress-pdf), keeping it readable."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "How do I upload a document with several pages on Parivahan?",
+          "answer": "Parivahan's own FAQ answers this: the \"Document need to be single jpeg copy or PDF file in the given size only\". Combining the page photos into one PDF here does exactly that."
+        },
+        {
+          "question": "What file size does Sarathi allow for documents?",
+          "answer": "The national FAQ only says \"in the given size\": the limit is shown on the upload screen and can differ by state. Odisha's transport circular, for example, sets [200 KB per document](/compress-driving-licence-documents-odisha)."
+        },
+        {
+          "question": "Should I convert my licence photo and signature to PDF too?",
+          "answer": "No. Sarathi takes the applicant photograph and signature as JPG images with their own size rules; only the supporting documents go in as PDF."
+        },
+        {
+          "question": "Can I hide part of my Aadhaar if I use it as address proof?",
+          "answer": "The RTO may need to see the full document, so check before masking. Where a masked copy is accepted, [mask the first 8 digits](/mask-aadhaar-pdf) after making the PDF."
+        },
+        {
+          "question": "Are my document photos uploaded to your server?",
+          "answer": "No. The PDF is built in your browser from the photos on your device. Nothing is sent to KissThePDF."
+        }
+      ]
+    },
+    "hi": {
+      "title": "ड्राइविंग लाइसेंस दस्तावेज़ JPG से PDF – परिवहन, फ्री",
+      "description": "पते का प्रमाण, उम्र का प्रमाण और ड्राइविंग लाइसेंस के दूसरे दस्तावेज़ों की फ़ोटो को परिवहन सारथी पर अपलोड के लिए एक PDF में जोड़ें। फ्री, निजी, बिना अपलोड।",
+      "h1": "ड्राइविंग लाइसेंस के दस्तावेज़ों की फ़ोटो से एक PDF बनाएँ",
+      "intro": "परिवहन के FAQ के अनुसार कई पेज वाला दस्तावेज़ एक ही JPEG या एक ही PDF फ़ाइल में, तय साइज़ के अंदर अपलोड करना होता है। नीचे का टूल आपके पेजों की फ़ोटो को आपके चुने क्रम में एक PDF में जोड़ता है।",
+      "steps": [
+        {
+          "name": "पेजों की फ़ोटो डालें",
+          "text": "एक दस्तावेज़ के हर पेज की फ़ोटो (जैसे पते के प्रमाण का आगे और पीछे का हिस्सा) ऊपर के टूल पर डालें।"
+        },
+        {
+          "name": "सही क्रम में लगाएँ",
+          "text": "पेजों को खींचकर सही क्रम में लगाएँ और टेढ़े पेज घुमाएँ, ताकि अधिकारी उन्हें एक दस्तावेज़ की तरह पढ़ सके।"
+        },
+        {
+          "name": "PDF बनाएँ और साइज़ जाँचें",
+          "text": "कन्वर्ट पर क्लिक करके PDF डाउनलोड करें। अगर यह सारथी फ़ॉर्म में दिखाए साइज़ से बड़ी है, तो [PDF कंप्रेस करें](/hi/compress-pdf), पढ़ने लायक़ रखते हुए।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "परिवहन पर कई पेज वाला दस्तावेज़ कैसे अपलोड करें?",
+          "answer": "परिवहन का अपना FAQ यही बताता है: दस्तावेज़ तय साइज़ के अंदर एक ही JPEG कॉपी या PDF फ़ाइल में होना चाहिए। यहाँ पेजों की फ़ोटो को एक PDF में जोड़ने से ठीक यही होता है।"
+        },
+        {
+          "question": "सारथी पर दस्तावेज़ों की साइज़ सीमा क्या है?",
+          "answer": "राष्ट्रीय FAQ केवल \"तय साइज़\" कहता है: सीमा अपलोड स्क्रीन पर दिखती है और राज्य के हिसाब से अलग हो सकती है। उदाहरण के लिए ओडिशा के परिवहन सर्कुलर में [हर दस्तावेज़ 200 KB](/hi/compress-driving-licence-documents-odisha) है।"
+        },
+        {
+          "question": "क्या अपनी फ़ोटो और हस्ताक्षर भी PDF में बदलूँ?",
+          "answer": "नहीं। सारथी आवेदक की फ़ोटो और हस्ताक्षर JPG इमेज के रूप में अपने अलग साइज़ नियमों के साथ लेता है; केवल सहायक दस्तावेज़ PDF में जाते हैं।"
+        },
+        {
+          "question": "अगर पते के प्रमाण के लिए आधार दे रहा हूँ, तो क्या उसका हिस्सा छिपा सकता हूँ?",
+          "answer": "RTO को पूरा दस्तावेज़ देखना पड़ सकता है, इसलिए मास्क करने से पहले पूछ लें। जहाँ मास्क्ड कॉपी मान्य है, वहाँ PDF बनाने के बाद [पहले 8 अंक मास्क करें](/hi/mask-aadhaar-pdf)।"
+        },
+        {
+          "question": "क्या मेरी फ़ोटो आपके सर्वर पर अपलोड होती हैं?",
+          "answer": "नहीं। PDF आपके डिवाइस की फ़ोटो से आपके ब्राउज़र में ही बनती है। KissThePDF को कुछ नहीं भेजा जाता।"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "compress-driving-licence-documents-odisha",
+    "kind": "document",
+    "document": "Driving licence (Odisha)",
+    "tool": "compress-pdf",
+    "tool_props": {
+      "initialMode": "target-size",
+      "initialTargetKb": 195
+    },
+    "target": {
+      "format": "PDF/JPEG/JPG",
+      "max_kb": 200,
+      "label": "PDF under 200 KB"
+    },
+    "requirement_item": "Identity, address and age proof uploaded in Sarathi applications, Odisha",
+    "requirement_text": "All the documents uploaded should be converted to PDF/JPEG/JPG format within the size of 200KB.",
+    "source_url": "https://odishatransport.gov.in/Application/uploadDocuments/Notification/Rules_1620118600.pdf",
+    "source_title": "Transport Department, Odisha – Circular No. 01 of 2020: Document uploading facility in SARATHI applications",
+    "last_verified": "2026-12-02",
+    "related": [
+      "jpg-to-pdf-for-driving-licence",
+      "mask-aadhaar-pdf"
+    ],
+    "en": {
+      "title": "Compress Driving Licence Documents to 200KB – Odisha Sarathi",
+      "description": "Shrink driving licence documents to under 200 KB for Odisha's Sarathi uploads, as the state circular requires. Free, works in your browser, never uploaded.",
+      "h1": "Compress driving licence documents under 200 KB (Odisha)",
+      "intro": "Odisha's Transport Department requires every document uploaded in a Sarathi licence application to be a PDF, JPEG or JPG within 200 KB. The compressor below is preset just under that limit.",
+      "steps": [
+        {
+          "name": "Add one proof document",
+          "text": "Drop the PDF of one document (identity, address or age proof) onto the tool above. If you have photos of the pages, join them first with [JPG to PDF](/jpg-to-pdf-for-driving-licence)."
+        },
+        {
+          "name": "Keep the 195 KB target",
+          "text": "The target is set to 195 KB so the file stays under 200 KB whichever way the portal counts kilobytes."
+        },
+        {
+          "name": "Compress and upload",
+          "text": "Click Compress PDF, check that the text and photo are still readable, then download and upload it in the matching document slot on Sarathi."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What is the document size limit for a driving licence in Odisha?",
+          "answer": "The Odisha Transport Department circular says \"All the documents uploaded should be converted to PDF/JPEG/JPG format within the size of 200KB.\""
+        },
+        {
+          "question": "Does the 200 KB limit apply in other states?",
+          "answer": "This circular is for Odisha. Other states' Sarathi forms show their own limit on the upload screen; Parivahan's national FAQ only says \"in the given size\"."
+        },
+        {
+          "question": "Can I upload a two-page address proof in 200 KB?",
+          "answer": "Usually yes: two scanned pages normally fit at readable quality. Combine both pages into one PDF first, since each document is uploaded as a single file."
+        },
+        {
+          "question": "Does this also resize my photo and signature?",
+          "answer": "No. This tool compresses PDF documents. The Sarathi applicant photo and signature are separate JPG uploads with their own size rules."
+        },
+        {
+          "question": "Is my licence document sent anywhere?",
+          "answer": "No. Compression runs in your browser on your device, and the file is never uploaded to KissThePDF."
+        }
+      ]
+    },
+    "hi": {
+      "title": "ड्राइविंग लाइसेंस दस्तावेज़ 200KB से कम करें – ओडिशा सारथी",
+      "description": "ओडिशा सारथी पर अपलोड के लिए ड्राइविंग लाइसेंस के दस्तावेज़ों को राज्य सर्कुलर के अनुसार 200 KB से कम करें। फ्री, आपके ब्राउज़र में, कभी अपलोड नहीं होता।",
+      "h1": "ड्राइविंग लाइसेंस दस्तावेज़ 200 KB से कम करें (ओडिशा)",
+      "intro": "ओडिशा परिवहन विभाग के अनुसार सारथी लाइसेंस आवेदन में अपलोड होने वाला हर दस्तावेज़ PDF, JPEG या JPG में और 200 KB के अंदर होना चाहिए। नीचे का कंप्रेसर इस सीमा से ठीक नीचे पहले से सेट है।",
+      "steps": [
+        {
+          "name": "एक प्रमाण दस्तावेज़ डालें",
+          "text": "एक दस्तावेज़ (पहचान, पता या उम्र का प्रमाण) की PDF ऊपर के टूल पर डालें। अगर पेजों की फ़ोटो हैं, तो पहले [JPG से PDF](/hi/jpg-to-pdf-for-driving-licence) से उन्हें जोड़ लें।"
+        },
+        {
+          "name": "195 KB का लक्ष्य रहने दें",
+          "text": "लक्ष्य 195 KB पर सेट है ताकि फ़ाइल 200 KB से कम रहे, पोर्टल KB चाहे जैसे गिने।"
+        },
+        {
+          "name": "कंप्रेस करें और अपलोड करें",
+          "text": "Compress PDF पर क्लिक करें, देखें कि लिखावट और फ़ोटो साफ़ हैं, फिर डाउनलोड करके सारथी पर सही दस्तावेज़ के खाने में अपलोड करें।"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "ओडिशा में ड्राइविंग लाइसेंस के दस्तावेज़ों की साइज़ सीमा क्या है?",
+          "answer": "ओडिशा परिवहन विभाग के सर्कुलर के अनुसार अपलोड होने वाले सभी दस्तावेज़ PDF/JPEG/JPG फ़ॉर्मेट में और 200 KB के अंदर होने चाहिए।"
+        },
+        {
+          "question": "क्या 200 KB की सीमा दूसरे राज्यों में भी है?",
+          "answer": "यह सर्कुलर ओडिशा का है। दूसरे राज्यों के सारथी फ़ॉर्म अपलोड स्क्रीन पर अपनी सीमा दिखाते हैं; परिवहन का राष्ट्रीय FAQ केवल \"तय साइज़\" कहता है।"
+        },
+        {
+          "question": "क्या दो पेज का पते का प्रमाण 200 KB में आ जाएगा?",
+          "answer": "आमतौर पर हाँ: दो स्कैन पेज पढ़ने लायक़ क्वालिटी में आ जाते हैं। पहले दोनों पेज एक PDF में जोड़ें, क्योंकि हर दस्तावेज़ एक ही फ़ाइल के रूप में अपलोड होता है।"
+        },
+        {
+          "question": "क्या यह मेरी फ़ोटो और हस्ताक्षर का साइज़ भी बदलेगा?",
+          "answer": "नहीं। यह टूल PDF दस्तावेज़ कंप्रेस करता है। सारथी पर आवेदक की फ़ोटो और हस्ताक्षर अलग JPG अपलोड हैं, जिनके अपने साइज़ नियम हैं।"
+        },
+        {
+          "question": "क्या मेरा लाइसेंस दस्तावेज़ कहीं भेजा जाता है?",
+          "answer": "नहीं। कंप्रेशन आपके डिवाइस पर आपके ब्राउज़र में होता है, और फ़ाइल KissThePDF पर कभी अपलोड नहीं होती।"
+        }
+      ]
+    }
+  }
+]

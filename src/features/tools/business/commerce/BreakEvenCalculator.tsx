@@ -2,13 +2,14 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { breakEven } from "./formulas";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
-  { key: "fixed", label: "Fixed costs (per period)", kind: "number", default: 150000, min: 0, step: 1000, hint: "Rent, salaries, software, loan payments: costs that don't change with sales." },
-  { key: "price", label: "Selling price per unit", kind: "number", default: 500, min: 0, step: 1 },
-  { key: "variable", label: "Variable cost per unit", kind: "number", default: 200, min: 0, step: 1, hint: "Materials, packaging, shipping, payment fees per sale." },
+  { key: "fixed", label: "Fixed costs (per period)", kind: "number", default: byCurrency(150000, 10000), min: 0, step: 1000, hint: "Rent, salaries, software, loan payments: costs that don't change with sales." },
+  { key: "price", label: "Selling price per unit", kind: "number", default: byCurrency(500, 50), min: 0, step: 1 },
+  { key: "variable", label: "Variable cost per unit", kind: "number", default: byCurrency(200, 30), min: 0, step: 1, hint: "Materials, packaging, shipping, payment fees per sale." },
   { key: "target", label: "Target profit (optional)", kind: "number", default: 0, min: 0, step: 1000, hint: "Units needed to reach this profit are shown too." },
 ];
 

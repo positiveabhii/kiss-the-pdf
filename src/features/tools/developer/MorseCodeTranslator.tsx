@@ -25,6 +25,7 @@ export default function MorseCodeTranslator({ direction: initialDirection = "aut
   const [effective, setEffective] = useState(10);
   const [freq, setFreq] = useState(600);
   const [morse, setMorse] = useState("");
+  const [detected, setDetected] = useState<"encode" | "decode">("encode");
   const [playing, setPlaying] = useState(false);
   const [lamp, setLamp] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -36,17 +37,17 @@ export default function MorseCodeTranslator({ direction: initialDirection = "aut
       if (decoding) {
         const r = morseToText(input, prosigns);
         setMorse(input);
+        setDetected("decode");
         return {
           output: r.text,
-          note: direction === "auto" ? "Detected Morse code, decoded to text." : undefined,
           warning: r.unknown.length ? `Unknown code${r.unknown.length > 1 ? "s" : ""} ${r.unknown.join("  ")} shown as �.` : undefined,
         };
       }
       const r = textToMorse(input, { symbols, wordGap });
       setMorse(r.morse);
+      setDetected("encode");
       return {
         output: r.morse,
-        note: direction === "auto" ? "Detected text, encoded to Morse code. Paste dots and dashes to decode instead." : undefined,
         warning: r.unknown.length ? `No Morse code for ${r.unknown.map((c) => `"${c}"`).join(", ")}; skipped.` : undefined,
       };
     },
@@ -117,7 +118,7 @@ export default function MorseCodeTranslator({ direction: initialDirection = "aut
       transform={transform}
       sample={direction === "decode" ? "-- --- .-. ... . / -.-. --- -.. . / .. ... / ..-. ..- -." : "SOS. Morse code is fun to learn!"}
       inputLabel={direction === "decode" ? "Morse code" : direction === "encode" ? "Text" : "Text or Morse code"}
-      outputLabel={direction === "decode" ? "Text" : direction === "encode" ? "Morse code" : "Translation"}
+      outputLabel={direction === "decode" ? "Text" : direction === "encode" ? "Morse code" : detected === "decode" ? "Text (decoded)" : "Morse code"}
       inputPlaceholder={direction === "decode" ? "... --- ... / ... --- ..." : "Type text, or paste dots and dashes to decode"}
       outputFileName="morse.txt"
       acceptFile=".txt,text/plain"
@@ -160,52 +161,57 @@ export default function MorseCodeTranslator({ direction: initialDirection = "aut
           <div className="pb-1.5">
             <Checkbox id="morse-pro" label="Show prosigns (<AR>, <SK>)" checked={prosigns} onChange={setProsigns} />
           </div>
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-3 lg:ml-auto">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={playing ? stop : play}
+                disabled={!morse}
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-40"
+              >
+                {playing ? <Square size={15} /> : <Play size={15} />}
+                {playing ? "Stop" : "Play"}
+              </button>
+              <span
+                role="img"
+                aria-label={lamp ? "Signal lamp on" : "Signal lamp off"}
+                className={cn(
+                  "h-8 w-8 rounded-full border-2 border-ink transition-colors duration-75",
+                  lamp ? "bg-butter shadow-[0_0_14px_4px_rgba(255,214,90,0.9)]" : "bg-cream"
+                )}
+              />
+              <DownloadButton data={wav} fileName="morse.wav" mime="audio/wav" label="WAV" />
+            </div>
+            <div className="w-40">
+              <Field label="Speed (WPM)" htmlFor="morse-wpm">
+                <RangeInput id="morse-wpm" min={5} max={40} value={wpm} onChange={setWpm} />
+              </Field>
+            </div>
+            <details className="group pb-1.5">
+              <summary className="cursor-pointer select-none text-xs font-bold text-ink hover:underline">
+                Sound settings{seconds ? ` · ${seconds.toFixed(1)} s` : ""}
+              </summary>
+              <div className="mt-2 flex flex-wrap items-end gap-3">
+                <div className="w-40">
+                  <Field label="Tone (Hz)" htmlFor="morse-hz">
+                    <RangeInput id="morse-hz" min={300} max={1200} step={10} value={freq} onChange={setFreq} />
+                  </Field>
+                </div>
+                <div className="pb-1.5">
+                  <Checkbox id="morse-farns" label="Farnsworth spacing" checked={farnsworth} onChange={setFarnsworth} />
+                </div>
+                {farnsworth && (
+                  <div className="w-40">
+                    <Field label="Effective WPM" htmlFor="morse-eff">
+                      <RangeInput id="morse-eff" min={5} max={wpm} value={Math.min(effective, wpm)} onChange={setEffective} />
+                    </Field>
+                  </div>
+                )}
+              </div>
+            </details>
+          </div>
         </>
       }
-      belowOutput={() => (
-        <div className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={playing ? stop : play}
-              disabled={!morse}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-40"
-            >
-              {playing ? <Square size={15} /> : <Play size={15} />}
-              {playing ? "Stop" : "Play"}
-            </button>
-            <span
-              role="img"
-              aria-label={lamp ? "Signal lamp on" : "Signal lamp off"}
-              className={cn("h-8 w-8 rounded-full border-2 border-ink transition-colors duration-75", lamp ? "bg-butter shadow-[0_0_14px_4px_rgba(255,214,90,0.9)]" : "bg-cream")}
-            />
-            <DownloadButton data={wav} fileName="morse.wav" mime="audio/wav" label="WAV" />
-          </div>
-          <div className="w-44">
-            <Field label="Speed (WPM)" htmlFor="morse-wpm">
-              <RangeInput id="morse-wpm" min={5} max={40} value={wpm} onChange={setWpm} />
-            </Field>
-          </div>
-          <div className="w-44">
-            <Field label="Tone (Hz)" htmlFor="morse-hz">
-              <RangeInput id="morse-hz" min={300} max={1200} step={10} value={freq} onChange={setFreq} />
-            </Field>
-          </div>
-          <div className="flex items-end gap-3">
-            <div className="pb-1.5">
-              <Checkbox id="morse-farns" label="Farnsworth" checked={farnsworth} onChange={setFarnsworth} />
-            </div>
-            {farnsworth && (
-              <div className="w-40">
-                <Field label="Effective WPM" htmlFor="morse-eff">
-                  <RangeInput id="morse-eff" min={5} max={wpm} value={Math.min(effective, wpm)} onChange={setEffective} />
-                </Field>
-              </div>
-            )}
-          </div>
-          <p className="pb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{seconds ? `${seconds.toFixed(1)} s of audio` : ""}</p>
-        </div>
-      )}
     />
   );
 }

@@ -109,7 +109,7 @@ class Namer {
 }
 
 function signature(node: Node): string {
-  const parts = [...node.prims].sort();
+  const parts: string[] = [...node.prims].sort();
   if (node.obj) parts.push(objSignature(node.obj));
   if (node.isArr) parts.push(`[${node.arr && node.arr.seen ? signature(node.arr) : ""}]`);
   return parts.join("|");

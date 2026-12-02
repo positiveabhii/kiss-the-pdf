@@ -1,0 +1,119 @@
+{
+  "id": "pdf-to-png",
+  "index": true,
+  "sources": [
+    "src/features/pdf/components/PdfToPngTool.tsx",
+    "src/features/pdf/components/PdfToImageTool.tsx",
+    "src/features/pdf/hooks/use-pdf-document.ts",
+    "src/features/pdf/hooks/use-page-selection.ts",
+    "src/features/pdf/hooks/use-pdf-tool.ts",
+    "src/features/pdf/services/pdf-render-service.ts",
+    "src/features/pdf/render/pdf-renderer.ts",
+    "src/features/pdf/render/image-encoder.ts",
+    "src/features/pdf/engine/pdf-utils.ts",
+    "src/features/pdf/components/shared/PageScopeSelector.tsx",
+    "src/features/pdf/components/shared/PdfUploadArea.tsx",
+    "src/features/pdf/utils/page-range-parser.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/sanitize-filename.ts",
+    "src/features/pdf/utils/zip-utils.ts",
+    "src/features/pdf/utils/download-utils.ts",
+    "src/features/tools/core/pdfjs.ts"
+  ],
+  "metaDescription": "PDF to PNG reference: DPI values and pixel sizes, the white or transparent background setting, output naming, the 40 MB limit and tool messages.",
+  "intro": "Reference for exporting PDF pages as PNG: the resolution choices, exactly what the Transparent background setting changes, how files are named, and the limit and messages built into the tool.",
+  "howItWorks": {
+    "engine": [
+      "PDF.js (rendering, in a Web Worker)",
+      "Canvas 2D",
+      "canvas.toBlob (image/png)",
+      "pdf-lib (page count)",
+      "JSZip"
+    ],
+    "body": [
+      "Each selected page is rendered by PDF.js to a canvas at DPI / 72 scale and encoded as PNG by the browser. PNG is lossless, so there is no quality setting.",
+      "With Background set to White, the canvas is filled with white before the page is drawn. With Transparent, nothing is painted first, so every area the page does not cover with ink stays fully transparent in the PNG.",
+      "A scanned page is one opaque picture covering the page, so Transparent makes no visible difference there. It matters for pages of text and vector artwork."
+    ]
+  },
+  "options": [
+    {
+      "name": "Pages",
+      "default": "All pages",
+      "description": "All pages, Selected, Page range, Odd pages or Even pages. Clicking a thumbnail toggles that page and switches to Selected. A range is a list such as 1-3, 5, 8-10; both ends of a range must be given, so an open-ended 8- is not accepted here."
+    },
+    {
+      "name": "Resolution (DPI)",
+      "default": "300",
+      "description": "72, 150, 300 or 600. The page is rendered at DPI / 72 times its size in points, so a Letter page is 2550 x 3300 px at 300 and 5100 x 6600 px at 600. PNG files of full pages at 600 DPI are large."
+    },
+    {
+      "name": "Background",
+      "default": "White",
+      "description": "White or Transparent. Transparent leaves unpainted areas of the page with zero alpha."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension).",
+    "output": "A single page downloads as name-page-3.png. Several pages download as name-png.zip containing name-page-1.png, name-page-2.png and so on, numbered by PDF page.",
+    "fileSize": "40 MB per PDF. There is no page-count limit, only a warning above 40 selected pages.",
+    "browsers": "Needs PDF.js with its Web Worker, a 2D canvas and canvas.toBlob. While the tab is in the background, pages are rendered with PDF.js's print intent so the job keeps running; in that mode annotation and layer visibility follow their print flags.",
+    "mobile": "Page selection is by tapping thumbnails or by the scope buttons, with no drag gestures. High DPI on long documents needs a lot of memory, which is the main constraint on phones; the tool warns above 40 pages.",
+    "notes": [
+      "There is no password prompt. A PDF that needs a password to open fails to load, with whatever message PDF.js reports; remove the password first.",
+      "Pages are rasterised. Text in the images is not selectable.",
+      "There is no compression or colour-depth setting; the PNG is 8-bit RGBA from the canvas.",
+      "The tool writes no DPI value into the PNG. The chosen DPI only sets the pixel dimensions."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"drawing.docx\" is not a PDF file. Only PDF files can be processed.",
+      "cause": "The file has neither the application/pdf type nor a .pdf extension.",
+      "fix": "Choose a PDF. Convert other documents to PDF first."
+    },
+    {
+      "message": "\"drawing.pdf\" exceeds the 40.0 MB PDF size limit.",
+      "cause": "The file is larger than 40 MB. It is refused before it is read.",
+      "fix": "Compress the PDF, or split it and convert the parts."
+    },
+    {
+      "message": "Select at least one page",
+      "cause": "This is the text of the disabled convert button. No page is selected, or the page range is empty, malformed or names a page the file does not have. An invalid range gives no separate error.",
+      "fix": "Tick pages, or correct the range to the form 1-3, 5 within the page count. The button then reads Convert to PNG with the page count."
+    },
+    {
+      "message": "48 pages selected — converting many pages at high resolution can be slow and memory-hungry. Consider lowering the DPI or selecting fewer pages.",
+      "cause": "A warning, not a block. It appears when more than 40 pages are selected.",
+      "fix": "Lower the DPI or convert in smaller page ranges if the tab runs short of memory."
+    },
+    {
+      "message": "Conversion failed: Failed to encode image.",
+      "cause": "The browser could not produce a PNG from the page canvas, usually because the canvas was too large.",
+      "fix": "Lower the DPI and convert again."
+    }
+  ],
+  "privacy": {
+    "summary": "The PDF is rendered to pixels by PDF.js inside the page and its worker. The tool makes no network request with the file or the images, and writes nothing to browser storage.",
+    "steps": [
+      "The chosen file is read into memory with File.arrayBuffer(). pdf-lib counts the pages and PDF.js opens a copy of the bytes for rendering.",
+      "Thumbnails are rendered on demand at 160 px wide and kept as JPEG data URLs in memory.",
+      "On convert, pages are rendered one at a time to a canvas and encoded. Each canvas is released as soon as its page is encoded; the encoded images stay in memory until you leave the result.",
+      "Download creates a temporary blob: URL that is released about 100 ms after the click.",
+      "Convert another file removes the document, the thumbnails and the results from memory. Cancel stops after the page in progress."
+    ]
+  },
+  "useCases": [
+    "Exporting a page of line art or a chart with a transparent background to place over a coloured slide.",
+    "Getting pixel-exact screenshots of pages for documentation, with no JPEG artefacts around text.",
+    "Producing 600 DPI page images for a print workflow that wants lossless input.",
+    "Extracting a signature page as an image to paste elsewhere."
+  ],
+  "related": [
+    "pdf-to-jpg",
+    "pdf-to-webp",
+    "pdf-to-images-zip",
+    "png-to-pdf",
+    "extract-images-from-pdf"
+  ]
+}

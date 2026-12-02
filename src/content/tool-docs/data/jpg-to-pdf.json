@@ -1,0 +1,122 @@
+{
+  "id": "jpg-to-pdf",
+  "index": true,
+  "sources": [
+    "src/features/pdf/components/JpgToPdfTool.tsx",
+    "src/features/tools/convert/ImageToPdfTools.tsx",
+    "src/features/tools/convert/ImagesToPdfTool.tsx",
+    "src/features/tools/convert/useImageList.ts",
+    "src/features/tools/convert/useRunner.ts",
+    "src/features/tools/convert/ImageCards.tsx",
+    "src/features/tools/convert/decode.ts",
+    "src/features/tools/convert/limits.ts",
+    "src/features/tools/convert/ops/images-pdf.ts",
+    "src/features/tools/convert/ops/layout.ts",
+    "src/features/tools/convert/ops/sniff.ts",
+    "src/features/tools/core/FileDropZone.tsx",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/sanitize-filename.ts",
+    "src/features/pdf/utils/download-utils.ts"
+  ],
+  "metaDescription": "JPG to PDF reference: the 20-image and 25 MB limits, page size and orientation settings, when a JPEG is re-encoded, and what each error means.",
+  "intro": "Reference for the JPG to PDF converter: its two layout settings, the three upload limits it enforces, the cases where a JPEG is stored untouched versus redrawn, and the messages you can run into.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (embedJpg)",
+      "createImageBitmap",
+      "Canvas 2D",
+      "File.slice() / File.arrayBuffer()"
+    ],
+    "body": [
+      "Each added file is identified by its first bytes (FF D8 FF for JPEG), not by its extension, and its pixel size and EXIF orientation are read from the header. Files that are not JPEG are skipped at that point.",
+      "On convert, a JPEG whose EXIF orientation is normal and that has 1, 3 or 4 colour components (grayscale, YCbCr or CMYK) is handed to pdf-lib byte for byte. Nothing is recompressed, so the picture inside the PDF is the original JPEG data.",
+      "A JPEG with an EXIF rotation, or an unusual component count, is decoded by the browser with the rotation applied, drawn to a canvas and re-encoded as JPEG at quality 0.95. If pdf-lib rejects a pass-through file, the tool retries that image through the same canvas path instead of failing.",
+      "Each image gets its own page. On A4 and Letter the image is scaled to fit the whole page with no margin and centred, which enlarges small images. With Fit to image the page takes the image's pixel size in points. The document is saved with object streams."
+    ]
+  },
+  "options": [
+    {
+      "name": "Image order",
+      "default": "The order the files were added",
+      "description": "Each card has Up and Down buttons and a remove button. One page is written per image, in list order. There is no drag-to-reorder."
+    },
+    {
+      "name": "Page size",
+      "default": "A4",
+      "description": "A4 (595.28 x 841.89 pt), Letter (612 x 792 pt) or Fit to image. Fit to image makes each page the size of its image, counting 1 pixel as 1 point, plus the margin on every side."
+    },
+    {
+      "name": "Orientation",
+      "default": "Portrait",
+      "description": "Portrait or Landscape, applied to every page. There is no automatic option in this tool. The control is disabled when Page size is Fit to image, because each page then matches its image."
+    }
+  ],
+  "limits": {
+    "inputs": "JPEG only: image/jpeg or a .jpg, .jpeg or .jfif extension, and the content must start with the JPEG signature.",
+    "output": "One PDF with one page per image. With a single image the file is named after it (holiday.jpg gives holiday.pdf, with characters other than letters, digits, dot, underscore and hyphen replaced by hyphens). With several images the file is images.pdf. Producer and Creator are set to Kiss the PDF.",
+    "fileSize": "Up to 20 images, 25 MB per image and 300 MB in total. These are lower than the 100-image limit of the other image converters. A file over a limit is left out with a message and the rest are still added.",
+    "browsers": "Needs File and Blob APIs and object URLs for previews. createImageBitmap and a 2D canvas are used only for JPEGs that must be redrawn. Building the PDF itself is plain JavaScript (pdf-lib), with no WebAssembly.",
+    "mobile": "The file picker, the segmented controls and the Up and Down buttons are ordinary buttons, so they work on touch screens. Reordering never relies on drag-and-drop.",
+    "notes": [
+      "No margin, crop or background settings here. Images to PDF offers those and also accepts JPEG.",
+      "A redrawn JPEG is limited to 16,384 px per side and 40 million pixels in total; a larger one is scaled down to fit.",
+      "Fit to image counts pixels as points, so a 3000 x 2000 px photo gives a 3000 x 2000 pt page (about 41.7 x 27.8 inches). Pick A4 or Letter for a printable size."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"IMG_2041.jpg\" exceeds the 25.0 MB per-image limit.",
+      "cause": "The file is larger than the per-image limit. It is left out and the other files in the same selection are still added.",
+      "fix": "Reduce the image's pixel size or re-save it with stronger compression, then add it again."
+    },
+    {
+      "message": "A maximum of 20 images is allowed.",
+      "cause": "The list already holds 20 images. Files past the limit are left out.",
+      "fix": "Convert in batches of up to 20 and join the resulting PDFs with Merge PDF."
+    },
+    {
+      "message": "Total image size exceeds the 300.0 MB limit.",
+      "cause": "The files in the list plus the new file add up to more than the total limit.",
+      "fix": "Remove some images or split the job into two PDFs and merge them afterwards."
+    },
+    {
+      "message": "1 file skipped — only JPG/JPEG images are supported.",
+      "cause": "The file type did not match, or the file could not be read when it was added. The format is detected from the first bytes of the file, not from its extension, so a renamed file of another format is skipped too.",
+      "fix": "Check what the file really is. For mixed formats use Images to PDF, which accepts all seven formats."
+    },
+    {
+      "message": "Conversion failed: \"IMG_2041.jpg\" couldn't be decoded by your browser. It may be damaged.",
+      "cause": "createImageBitmap rejected the file during conversion. The whole conversion stops and no PDF is produced.",
+      "fix": "Open the image in another program and export it again, or remove it from the list and convert the rest."
+    },
+    {
+      "message": "Conversion failed: The browser couldn't encode the image (it may be too large).",
+      "cause": "The canvas could not produce a JPEG or PNG for an image that had to be redrawn.",
+      "fix": "Reduce the image's pixel dimensions and try again. Closing other tabs frees memory for the canvas."
+    }
+  ],
+  "privacy": {
+    "summary": "The images are read, decoded and written into the PDF inside the page. The tool makes no network request with the files, and nothing is written to browser storage.",
+    "steps": [
+      "When a file is added, its first 4 KB are read to detect the format and up to 256 KB to read the pixel size from the header. Up to four files are examined at a time.",
+      "Thumbnails in the list are temporary blob: URLs. They are revoked when an image is removed, when the list is cleared and when you leave the page.",
+      "On convert, files are read into memory and decoded one at a time, and each result is embedded in a pdf-lib document.",
+      "The finished PDF is held in memory. Download uses a temporary blob: URL that is released about 100 ms after the click, and the preview link opens a second blob: URL in a new tab.",
+      "Convert another file, or Clear all, empties the list and drops the result. Cancel during processing stops the job at the next image."
+    ]
+  },
+  "useCases": [
+    "Turning phone photos of receipts into one PDF for an expense claim, in the order you set.",
+    "Sending a scanned form that a portal only accepts as PDF, at A4 so it prints correctly.",
+    "Wrapping a single photo in a PDF page of exactly its own pixel size with Fit to image.",
+    "Keeping camera JPEGs at their original quality inside a PDF, since unrotated files are not recompressed."
+  ],
+  "related": [
+    "images-to-pdf",
+    "merge-pdf",
+    "compress-pdf",
+    "pdf-to-jpg",
+    "photo-album-pdf"
+  ]
+}

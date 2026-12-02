@@ -2,6 +2,7 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { projectRevenue } from "./formulas";
 
 const PERIOD_NAMES: Record<string, { one: string; perYear: number }> = {
@@ -23,7 +24,7 @@ const FIELDS: CalcField[] = [
       { value: "year", label: "Yearly" },
     ],
   },
-  { key: "start", label: "Current revenue per period", kind: "number", default: 200000, min: 0, step: 1000 },
+  { key: "start", label: "Current revenue per period", kind: "number", default: byCurrency(200000, 20000), min: 0, step: 1000 },
   { key: "growth", label: "Growth per period", kind: "number", default: 5, min: -99, max: 1000, step: 0.5, suffix: "%", hint: "Use a negative number for decline." },
   { key: "periods", label: "Number of periods", kind: "number", default: 12, min: 1, max: 120, step: 1 },
 ];

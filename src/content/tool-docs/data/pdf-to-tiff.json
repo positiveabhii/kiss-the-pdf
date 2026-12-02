@@ -1,0 +1,133 @@
+{
+  "id": "pdf-to-tiff",
+  "index": true,
+  "sources": [
+    "src/features/tools/convert/PdfToImageTools.tsx",
+    "src/features/pdf/components/PdfToImageTool.tsx",
+    "src/features/pdf/hooks/use-pdf-document.ts",
+    "src/features/pdf/hooks/use-page-selection.ts",
+    "src/features/pdf/hooks/use-pdf-tool.ts",
+    "src/features/pdf/services/pdf-render-service.ts",
+    "src/features/pdf/render/pdf-renderer.ts",
+    "src/features/pdf/render/image-encoder.ts",
+    "src/features/pdf/engine/pdf-utils.ts",
+    "src/features/pdf/components/shared/PageScopeSelector.tsx",
+    "src/features/pdf/components/shared/PdfUploadArea.tsx",
+    "src/features/pdf/utils/page-range-parser.ts",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/sanitize-filename.ts",
+    "src/features/pdf/utils/zip-utils.ts",
+    "src/features/pdf/utils/download-utils.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/tools/convert/ops/tiff.ts",
+    "src/features/tools/convert/ops/zlib.ts"
+  ],
+  "metaDescription": "PDF to TIFF reference: multi-page or per-page output, Deflate or no compression, 24-bit RGB at 72 to 600 DPI, the 4 GB TIFF cap and error messages.",
+  "intro": "The TIFF exporter has its own writer and two settings the other image exporters lack. This page specifies the TIFF it writes, the packaging and compression choices, the size ceilings, and each message.",
+  "howItWorks": {
+    "engine": [
+      "PDF.js (rendering, in a Web Worker)",
+      "Canvas 2D (getImageData)",
+      "Own TIFF writer",
+      "CompressionStream (Deflate)",
+      "JSZip"
+    ],
+    "body": [
+      "Each selected page is rendered on a white background at DPI / 72 scale, and the pixels are read back from the canvas. The alpha channel is dropped, giving 24-bit RGB.",
+      "The tool writes the TIFF itself as a little-endian baseline file. Pixel rows are cut into strips of about 256 KB. With Deflate, each strip gets horizontal differencing (Predictor 2) and is compressed with the browser's CompressionStream as TIFF compression 8. With None, strips are stored raw. The chosen DPI is recorded in the resolution tags.",
+      "Pages are compressed as they are rendered and only the compressed strips are kept, so a multi-page file does not hold every page's raw pixels at once. At the end the pages are assembled into one multi-page TIFF, or into one TIFF per page."
+    ]
+  },
+  "options": [
+    {
+      "name": "Pages",
+      "default": "All pages",
+      "description": "All pages, Selected, Page range, Odd pages or Even pages. Clicking a thumbnail toggles that page and switches to Selected. A range is a list such as 1-3, 5, 8-10; both ends of a range must be given, so an open-ended 8- is not accepted here."
+    },
+    {
+      "name": "Resolution (DPI)",
+      "default": "300",
+      "description": "72, 150, 300 or 600. The page is rendered at DPI / 72 times its size in points, so a Letter page is 2550 x 3300 px at 300 and 5100 x 6600 px at 600. The DPI is also written into the file."
+    },
+    {
+      "name": "Output",
+      "default": "One multi-page TIFF",
+      "description": "One multi-page TIFF puts every selected page in a single .tif. One TIFF per page (ZIP) writes a separate file per page and zips them."
+    },
+    {
+      "name": "Compression",
+      "default": "Deflate (lossless, smaller)",
+      "description": "Deflate or None. Both are lossless. The tool shows an estimate for None: about 24.1 MB per Letter page at 300 DPI, using width x height x 3 bytes."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension).",
+    "output": "Multi-page output downloads as name.tif. Per-page output downloads as name-tif.zip containing name-page-1.tif and so on, or as a single name-page-3.tif when only one page is selected. Files are 24-bit RGB with the DPI recorded.",
+    "fileSize": "40 MB per PDF as input. A single TIFF cannot exceed 4 GB; the tool stops with an error if the assembled file would. A warning appears above 40 pages, and above 5 pages at 600 DPI.",
+    "browsers": "Needs PDF.js with its Web Worker, a 2D canvas and canvas.toBlob. Deflate needs CompressionStream. While the tab is in the background, pages are rendered with PDF.js's print intent so the job keeps running; in that mode annotation and layer visibility follow their print flags.",
+    "mobile": "Page selection is by tapping thumbnails or by the scope buttons, with no drag gestures. High DPI on long documents needs a lot of memory, which is the main constraint on phones; the tool warns above 40 pages. Uncompressed output at 300 DPI and above is large enough to exhaust memory on many phones.",
+    "notes": [
+      "There is no password prompt. A PDF that needs a password to open fails to load, with whatever message PDF.js reports; remove the password first.",
+      "Pages are rasterised. Text in the images is not selectable.",
+      "No bilevel (1-bit), grayscale, CMYK, LZW, CCITT Group 4 or JPEG-in-TIFF output. Fax systems that require Group 4 need another converter.",
+      "The background is always white; there is no transparency option.",
+      "Deflate TIFF is not read by some old software. The tool's note suggests choosing None in that case."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"deed.docx\" is not a PDF file. Only PDF files can be processed.",
+      "cause": "The file has neither the application/pdf type nor a .pdf extension.",
+      "fix": "Choose a PDF. Convert other documents to PDF first."
+    },
+    {
+      "message": "\"deed.pdf\" exceeds the 40.0 MB PDF size limit.",
+      "cause": "The file is larger than 40 MB. It is refused before it is read.",
+      "fix": "Compress the PDF, or split it and convert the parts."
+    },
+    {
+      "message": "Select at least one page",
+      "cause": "This is the text of the disabled convert button. No page is selected, or the page range is empty, malformed or names a page the file does not have. An invalid range gives no separate error.",
+      "fix": "Tick pages, or correct the range to the form 1-3, 5 within the page count. The button then reads Convert to TIFF with the page count."
+    },
+    {
+      "message": "Conversion failed: The TIFF would be larger than 4 GB. Pick fewer pages or a lower DPI.",
+      "cause": "Classic TIFF uses 32-bit offsets, and the assembled file would pass that size.",
+      "fix": "Use Deflate, lower the DPI, select fewer pages, or switch Output to One TIFF per page (ZIP)."
+    },
+    {
+      "message": "12 pages selected — converting many pages at high resolution can be slow and memory-hungry. Consider lowering the DPI or selecting fewer pages.",
+      "cause": "A warning shown above 40 pages, or above 5 pages when the DPI is 600.",
+      "fix": "Lower the DPI or convert fewer pages at a time."
+    },
+    {
+      "message": "Conversion failed: Could not read the rendered page.",
+      "cause": "The 2D context of a rendered page could not be obtained to read its pixels.",
+      "fix": "Lower the DPI and try again; this points to the canvas exceeding what the browser allows."
+    }
+  ],
+  "privacy": {
+    "summary": "The PDF is rendered to pixels by PDF.js inside the page and its worker. The tool makes no network request with the file or the images, and writes nothing to browser storage.",
+    "steps": [
+      "The chosen file is read into memory with File.arrayBuffer(). pdf-lib counts the pages and PDF.js opens a copy of the bytes for rendering.",
+      "Thumbnails are rendered on demand at 160 px wide and kept as JPEG data URLs in memory.",
+      "On convert, pages are rendered one at a time to a canvas and encoded. Each canvas is released as soon as its page is encoded; the encoded images stay in memory until you leave the result.",
+      "TIFF strips are compressed in the page with CompressionStream; the TIFF writer is part of the site's own code and is loaded when a TIFF conversion starts.",
+      "Download creates a temporary blob: URL that is released about 100 ms after the click.",
+      "Convert another file removes the document, the thumbnails and the results from memory. Cancel stops after the page in progress."
+    ]
+  },
+  "useCases": [
+    "Producing a multi-page TIFF for a records or document-management system that does not ingest PDF.",
+    "Supplying 300 or 600 DPI lossless page images to a print or prepress workflow.",
+    "Creating one TIFF per page for software that imports single-page scans.",
+    "Archiving a signed document as uncompressed images for long-term storage rules."
+  ],
+  "related": [
+    "tiff-to-pdf",
+    "pdf-to-png",
+    "pdf-to-jpg",
+    "pdf-to-images-zip",
+    "compress-pdf"
+  ]
+}

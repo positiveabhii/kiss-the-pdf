@@ -1,0 +1,112 @@
+{
+  "id": "pdf-reader",
+  "index": true,
+  "sources": [
+    "src/features/tools/reading/PdfReader.tsx",
+    "src/features/tools/reading/viewer/ViewerShell.tsx",
+    "src/features/tools/reading/viewer/ReaderView.tsx",
+    "src/features/tools/reading/viewer/ContinuousView.tsx",
+    "src/features/tools/reading/viewer/PageCanvas.tsx",
+    "src/features/tools/reading/viewer/Thumbnails.tsx",
+    "src/features/tools/reading/viewer/Toolbar.tsx",
+    "src/features/tools/reading/viewer/render.ts",
+    "src/features/tools/reading/viewer/hooks.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "PDF Reader reference: zoom steps, keyboard shortcuts, how pages and thumbnails are rendered, the 40 MB limit, and what the viewer does not support.",
+  "intro": "A reference for the in-page viewer: the zoom modes and steps, the keyboard shortcuts and when they are active, how rendering is kept light on long documents, and the features a full desktop reader has that this one does not.",
+  "howItWorks": {
+    "engine": ["PDF.js (canvas rendering and text layer)", "Web Worker", "IntersectionObserver", "ResizeObserver"],
+    "body": [
+      "The file is opened with PDF.js. The size of every page is read first so the scroll area has the right height from the start, then pages are shown in one continuous vertical scroll. Only the pages in view, plus one before and one after, are rendered to canvases; pages that scroll away are released.",
+      "Each rendered page gets an invisible PDF.js text layer on top, which is what makes text selectable and copyable. Rendering is sharpened for high-density screens up to a device pixel ratio of 2, and a single page canvas is capped at 16 million pixels, so very high zoom on a large page is drawn at a lower resolution.",
+      "The sidebar shows page thumbnails 104 px wide. A thumbnail is rendered when it comes near the visible part of the sidebar and freed when it is far away. Clicking one scrolls to that page, and the current page's thumbnail is kept in view. Changing zoom keeps your reading position."
+    ]
+  },
+  "options": [
+    {
+      "name": "Zoom",
+      "default": "Fit width",
+      "description": "Fit width, Fit page, or a fixed step: 25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300 or 400%. The zoom buttons move to the next step. Fit modes are based on the largest page in the document and stay between 10% and 400%."
+    },
+    {
+      "name": "Page number",
+      "default": "1",
+      "description": "Type a page and press Enter, or use the previous and next buttons. Values are limited to the document's page range."
+    },
+    {
+      "name": "Pages sidebar",
+      "default": "Shown on screens at least 640 px wide, hidden on narrower ones",
+      "description": "The toolbar button shows or hides the thumbnails. On narrow screens the sidebar opens over the page."
+    },
+    {
+      "name": "Keyboard shortcuts",
+      "default": "Active when the page area has focus",
+      "description": "Right arrow or N for the next page, Left arrow or P for the previous page, Home and End for the first and last page, plus and minus to zoom, 0 for Fit width. They are ignored while Ctrl, Cmd or Alt is held."
+    },
+    {
+      "name": "Open another",
+      "default": "Not applied",
+      "description": "Opens the file picker to replace the current document."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF file (application/pdf or a .pdf extension).",
+    "output": "None. The tool displays the file and produces no download.",
+    "fileSize": "40 MB.",
+    "browsers": "Needs PDF.js running in a Web Worker, the canvas 2D API, ResizeObserver and IntersectionObserver.",
+    "mobile": "Pages scroll with normal touch scrolling. The thumbnail sidebar starts hidden on narrow screens. Zoom is changed with the toolbar, and keyboard shortcuts need a keyboard.",
+    "notes": [
+      "Password-protected PDFs cannot be opened. There is no password prompt; unlock the file first.",
+      "Links inside the PDF are not clickable and form fields cannot be filled, because only the page image and its text layer are drawn.",
+      "There is no text search here. PDF Search is the same viewer with a search panel.",
+      "There is no print button, no rotation, no annotation tools and no bookmarks panel.",
+      "Scanned pages display normally but have no selectable text.",
+      "The viewer does not remember the last file or page. Reloading the page closes the document."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"manual.pdf\" is 52.3 MB. The limit is 40.0 MB.",
+      "cause": "The file is over the 40 MB limit for the viewer tools.",
+      "fix": "Compress the file, or split it and open the parts."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then open it here.",
+      "cause": "PDF.js reported that the file needs a password.",
+      "fix": "Remove the password with Remove PDF Password and open the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be opened as a PDF. It may be damaged or not a real PDF.",
+      "cause": "PDF.js could not open the file.",
+      "fix": "Try Repair PDF, or download the file again from its source."
+    },
+    {
+      "message": "\"notes.docx\" isn't a PDF.",
+      "cause": "A file of another type was chosen or dropped.",
+      "fix": "Convert it to PDF first."
+    },
+    {
+      "message": "Couldn't read that file.",
+      "cause": "The browser failed to read the file from disk, for example because it was moved or removed after being chosen.",
+      "fix": "Choose the file again."
+    }
+  ],
+  "privacy": {
+    "summary": "The file is displayed from memory in the page. The viewer makes no network request with it.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer().",
+      "PDF.js, loaded from the site's own scripts, parses a copy of the bytes in its worker.",
+      "Pages are drawn to canvases in the page and released as you scroll past them.",
+      "Opening another file, or leaving the page, closes the PDF.js document and frees its memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Reading a downloaded PDF on a computer where no PDF program is installed.",
+    "Copying a paragraph of text out of a document without opening a desktop app.",
+    "Skimming a long report by thumbnail to find a chart.",
+    "Checking the result of another tool on this site by opening the downloaded file."
+  ],
+  "related": ["pdf-search", "fullscreen-pdf", "pdf-presentation", "remove-pdf-password", "ocr-pdf"]
+}

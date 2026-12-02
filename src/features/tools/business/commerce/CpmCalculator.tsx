@@ -2,13 +2,14 @@
 
 import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { cpm } from "./formulas";
 import { ModeCalculator, type CalcMode } from "./ModeCalculator";
 
 const currency: CalcField = { key: "currency", label: "Currency", kind: "currency" };
-const cost: CalcField = { key: "cost", label: "Campaign cost", kind: "number", default: 25000, min: 0, step: 100 };
+const cost: CalcField = { key: "cost", label: "Campaign cost", kind: "number", default: byCurrency(25000, 2500), min: 0, step: 100 };
 const imp: CalcField = { key: "impressions", label: "Impressions", kind: "number", default: 500000, min: 0, step: 1000 };
-const rate: CalcField = { key: "cpm", label: "CPM (cost per 1,000 impressions)", kind: "number", default: 50, min: 0, step: 0.5 };
+const rate: CalcField = { key: "cpm", label: "CPM (cost per 1,000 impressions)", kind: "number", default: byCurrency(50, 5), min: 0, step: 0.5 };
 
 function result(c: number, i: number, m: number, cur: string, solved: "cpm" | "cost" | "impressions"): CalcResult {
   const primary =

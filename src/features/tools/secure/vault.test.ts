@@ -132,7 +132,7 @@ describe("vault format", () => {
       const iv = opts.nonce.slice();
       iv[11] ^= i;
       const ad = concatBytes(header, new Uint8Array([0, 0, 0, i]), utf8(kind));
-      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: ad }, key, ct as BufferSource));
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv as BufferSource, additionalData: ad as BufferSource }, key, ct as BufferSource));
     };
     expect(JSON.parse(await dec(enc.slice(46, 46 + metaLen), 0, "M"))).toEqual({ name: "hello.txt", type: "text/plain", size: 19 });
     const d0 = 46 + metaLen;

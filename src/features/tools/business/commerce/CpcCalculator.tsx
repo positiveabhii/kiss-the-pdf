@@ -2,13 +2,14 @@
 
 import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { cpc } from "./formulas";
 import { ModeCalculator, type CalcMode } from "./ModeCalculator";
 
 const currency: CalcField = { key: "currency", label: "Currency", kind: "currency" };
-const cost: CalcField = { key: "cost", label: "Ad spend", kind: "number", default: 15000, min: 0, step: 100 };
+const cost: CalcField = { key: "cost", label: "Ad spend", kind: "number", default: byCurrency(15000, 1500), min: 0, step: 100 };
 const clicks: CalcField = { key: "clicks", label: "Clicks", kind: "number", default: 1200, min: 0, step: 1 };
-const rate: CalcField = { key: "cpc", label: "Cost per click", kind: "number", default: 12.5, min: 0, step: 0.1 };
+const rate: CalcField = { key: "cpc", label: "Cost per click", kind: "number", default: byCurrency(12.5, 1.25), min: 0, step: 0.1 };
 const conv: CalcField = { key: "conv", label: "Conversion rate (optional)", kind: "number", default: 0, min: 0, max: 100, step: 0.1, suffix: "%", hint: "Shows cost per conversion (CPA) as well." };
 
 function result(c: number, k: number, r: number, cv: number, cur: string, solved: "cpc" | "cost" | "clicks"): CalcResult {

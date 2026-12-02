@@ -202,7 +202,7 @@ export const defs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "ROT13 Encoder & Decoder Online (Free)",
     seoDescription:
-      "Encode and decode ROT13 instantly, plus Caesar shifts 1–25, ROT5 digits, ROT18 and ROT47. Includes a brute-force view of every shift. Free, works in your browser.",
+      "Encode and decode ROT13 instantly, plus Caesar shifts 1–25, ROT5 digits, ROT18 and ROT47. Includes a brute-force view of every shift. Free, in your browser.",
     keywords: ["rot13", "rot13 decoder", "rot13 encoder", "rot13 online", "rot47 decoder", "rot18", "rot5", "rot13 translator"],
     seoH1: "ROT13 Encoder and Decoder",
     seoH2s: ["How to Use ROT13", "Frequently Asked Questions", "Related Tools"],
@@ -277,7 +277,7 @@ export const defs: ToolDefinition[] = [
       steps: [
         { name: "Type or paste", text: "Type text or paste Morse code into the left pane. Auto direction picks encoding or decoding for you." },
         { name: "Adjust the format", text: "Choose Symbols, the Word gap separator, and whether to Show prosigns when decoding." },
-        { name: "Listen", text: "Press Play to hear the code and watch the lamp. Change Speed (WPM), Tone (Hz) or turn on Farnsworth spacing." },
+        { name: "Listen", text: "Press Play to hear the code and watch the lamp. Change Speed (WPM), or open Sound settings for Tone (Hz) and Farnsworth spacing." },
         { name: "Copy or download", text: "Copy the translation, or click WAV to save the audio." },
       ],
     },
@@ -323,7 +323,7 @@ export const variants: ToolVariant[] = [
       description: "Decode Base32, Base32hex or Crockford Base32 to text or hex bytes.",
       seoTitle: "Base32 Decoder: Decode Base32 to Text",
       seoDescription:
-        "Decode Base32 to readable text or hex bytes. Handles RFC 4648, Base32hex and Crockford, missing padding, spaces and lowercase. Free and private, in your browser.",
+        "Decode Base32 to readable text or hex bytes. Handles RFC 4648, Base32hex and Crockford, missing padding, spaces and lowercase. Free and private.",
       keywords: ["base32 decoder", "base32 decode", "decode base32 online", "base32 to text", "base32 to hex", "totp secret decode"],
       seoH1: "Base32 Decoder",
       introParagraph:
@@ -350,7 +350,7 @@ export const variants: ToolVariant[] = [
         {
           question: "How do I tell Base32 from Base64?",
           answer:
-            "Standard Base32 uses only capital letters and the digits 2–7, and its padded length is a multiple of 8. [Base64](/base64-decoder) mixes upper and lower case, uses all ten digits and + / or - _, and its padded length is a multiple of 4.",
+            "Standard Base32 uses only capital letters and the digits 2–7, and its padded length is a multiple of 8. [Base64](/base64-encoder) mixes upper and lower case, uses all ten digits and + / or - _, and its padded length is a multiple of 4.",
         },
         {
           question: "Is decoding done on a server?",
@@ -369,7 +369,7 @@ export const variants: ToolVariant[] = [
       description: "Encode and decode a Caesar cipher with any shift, or crack it by trying all 25.",
       seoTitle: "Caesar Cipher Encoder, Decoder & Solver",
       seoDescription:
-        "Encrypt and decrypt a Caesar cipher with any shift from 1 to 25, or crack an unknown shift by viewing all 25 with the likeliest highlighted. Free, in your browser.",
+        "Encrypt and decrypt a Caesar cipher with any shift from 1 to 25, or crack an unknown shift by viewing all 25 with the likeliest marked. Free, in your browser.",
       keywords: [
         "caesar cipher",
         "caesar cipher decoder",

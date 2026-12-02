@@ -1,0 +1,198 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Checkbox, Field, Notice, Select, TextArea, TextInput } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { Chip, CopyButton, DataTable, downloadFile, Panel } from "@/features/tools/kit/ui";
+import { buildUtmUrl, type UtmFields, type UtmOptions } from "./url-core";
+
+const PRESETS: { label: string; source: string; medium: string }[] = [
+  { label: "Google Ads", source: "google", medium: "cpc" },
+  { label: "Microsoft Ads", source: "bing", medium: "cpc" },
+  { label: "Facebook", source: "facebook", medium: "paid_social" },
+  { label: "Instagram", source: "instagram", medium: "social" },
+  { label: "LinkedIn", source: "linkedin", medium: "social" },
+  { label: "X (Twitter)", source: "twitter", medium: "social" },
+  { label: "Newsletter", source: "newsletter", medium: "email" },
+  { label: "QR code on print", source: "qr", medium: "print" },
+  { label: "Affiliate", source: "partner_name", medium: "affiliate" },
+];
+
+const FIELD_META: { key: keyof UtmFields; label: string; hint: string; placeholder: string }[] = [
+  { key: "source", label: "utm_source (required)", hint: "Where the traffic comes from.", placeholder: "google, newsletter, facebook" },
+  { key: "medium", label: "utm_medium", hint: "The channel type.", placeholder: "cpc, email, social" },
+  { key: "campaign", label: "utm_campaign", hint: "The promotion or campaign name.", placeholder: "spring_sale" },
+  { key: "id", label: "utm_id", hint: "Campaign ID (used by GA4 imports).", placeholder: "abc.123" },
+  { key: "term", label: "utm_term", hint: "Paid search keyword.", placeholder: "running shoes" },
+  { key: "content", label: "utm_content", hint: "Tells apart ads or links in one message.", placeholder: "header_button" },
+];
+
+/** Decodes a base64 data: URL into bytes (no fetch needed). */
+function dataUrlBytes(dataUrl: string): Uint8Array {
+  const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Campaign URL builder with presets, bulk mode and a QR code of the result. */
+export default function UtmBuilder() {
+  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [url, setUrl] = useState("https://www.example.com/spring-sale");
+  const [bulkUrls, setBulkUrls] = useState("https://www.example.com/spring-sale\nhttps://www.example.com/new-arrivals");
+  const [bulkSources, setBulkSources] = useState("newsletter, facebook, instagram");
+  const [f, setF] = useState<UtmFields>({ source: "newsletter", medium: "email", campaign: "spring_sale", term: "", content: "", id: "" });
+  const [o, setO] = useState<UtmOptions>({ lowercase: true, spaces: "underscore" });
+  const [qr, setQr] = useState<{ png: string; svg: string; for: string } | null>(null);
+  const set = (k: keyof UtmFields, v: string) => setF((s) => ({ ...s, [k]: v }));
+
+  const single = useMemo(() => buildUtmUrl(url, f, o), [url, f, o]);
+
+  const bulk = useMemo(() => {
+    if (mode !== "bulk") return [];
+    const bases = bulkUrls.split("\n").map((s) => s.trim()).filter(Boolean);
+    const sources = bulkSources.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+    const srcs = sources.length ? sources : [f.source];
+    return bases.flatMap((b) => srcs.map((s) => ({ base: b, source: s, ...buildUtmUrl(b, { ...f, source: s }, o) })));
+  }, [mode, bulkUrls, bulkSources, f, o]);
+
+  const qrText = mode === "single" && single.url && !single.error ? single.url : "";
+  useEffect(() => {
+    if (!qrText) return;
+    let cancelled = false;
+    void import("qrcode").then(async (QR) => {
+      const png = await QR.toDataURL(qrText, { margin: 2, width: 480, errorCorrectionLevel: "M" });
+      const svg = await QR.toString(qrText, { type: "svg", margin: 2, errorCorrectionLevel: "M" });
+      if (!cancelled) setQr({ png, svg, for: qrText });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [qrText]);
+
+  const bulkErrors = bulk.filter((r) => r.error && !r.url);
+
+  return (
+    <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <Panel title="Campaign" bodyClassName="kp-scroll space-y-3 overflow-auto lg:max-h-[calc(100dvh-230px)]">
+        <SegmentedControl
+          size="sm"
+          label="Mode"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "single", label: "Single link" },
+            { value: "bulk", label: "Bulk" },
+          ]}
+        />
+        {mode === "single" ? (
+          <Field label="Website URL" htmlFor="utm-url">
+            <TextInput id="utm-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.example.com/landing-page" spellCheck={false} className="font-mono" />
+          </Field>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Website URLs (one per line)" htmlFor="utm-bulk-urls">
+              <TextArea id="utm-bulk-urls" value={bulkUrls} onChange={(e) => setBulkUrls(e.target.value)} spellCheck={false} rows={4} className="font-mono text-[12.5px]" />
+            </Field>
+            <Field label="Sources (comma or line)" htmlFor="utm-bulk-src" hint="Empty: use utm_source below.">
+              <TextArea id="utm-bulk-src" value={bulkSources} onChange={(e) => setBulkSources(e.target.value)} spellCheck={false} rows={4} className="font-mono text-[12.5px]" />
+            </Field>
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Presets</span>
+          <div className="flex flex-wrap gap-1.5">
+            {PRESETS.map((p) => (
+              <Chip key={p.label} active={f.source === p.source && f.medium === p.medium} onClick={() => setF((s) => ({ ...s, source: p.source, medium: p.medium }))}>
+                {p.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FIELD_META.map((m) => (
+            <Field key={m.key} label={m.label} htmlFor={`utm-${m.key}`} hint={m.hint}>
+              <TextInput id={`utm-${m.key}`} value={f[m.key]} onChange={(e) => set(m.key, e.target.value)} placeholder={m.placeholder} spellCheck={false} />
+            </Field>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-end gap-4">
+          <Checkbox id="utm-lower" label="Lowercase values" checked={o.lowercase} onChange={(v) => setO((s) => ({ ...s, lowercase: v }))} />
+          <div className="w-[180px]">
+            <Field label="Spaces become" htmlFor="utm-spaces">
+              <Select<UtmOptions["spaces"]>
+                id="utm-spaces"
+                value={o.spaces}
+                onChange={(v) => setO((s) => ({ ...s, spaces: v }))}
+                options={[
+                  { value: "underscore", label: "Underscore _" },
+                  { value: "dash", label: "Dash -" },
+                  { value: "plus", label: "Plus +" },
+                  { value: "keep", label: "%20 (keep spaces)" },
+                ]}
+              />
+            </Field>
+          </div>
+        </div>
+      </Panel>
+
+      <div className="min-w-0 space-y-3">
+        {mode === "single" ? (
+          <>
+            <Panel title="Campaign URL" actions={<CopyButton text={single.url} />}>
+              <p className="break-all font-mono text-[13px] text-ink" aria-live="polite">
+                {single.url || <span className="text-ink-muted">Enter a website URL.</span>}
+              </p>
+            </Panel>
+            {single.error && <Notice tone={single.url ? "warning" : "error"}>{single.error}</Notice>}
+            {qrText && qr && qr.for === qrText && (
+              <Panel
+                title="QR code"
+                actions={
+                  <>
+                    <button type="button" onClick={() => downloadFile(qr.svg, "campaign-qr.svg", "image/svg+xml")} className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
+                      SVG
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadFile(dataUrlBytes(qr.png), "campaign-qr.png", "image/png")}
+                      className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm"
+                    >
+                      PNG
+                    </button>
+                  </>
+                }
+              >
+                <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a generated data: URL */}
+                  <img src={qr.png} alt={`QR code for ${qrText}`} width={180} height={180} className="h-[180px] w-[180px] rounded-lg border-2 border-ink bg-white" />
+                  <p className="text-[12px] text-ink-soft">
+                    Scanning opens the tagged URL, so visits show up under {f.source ? <b>{f.source}</b> : "your source"} / {f.medium ? <b>{f.medium}</b> : "your medium"} in analytics. For print, test the
+                    code at its final size and keep the URL short: long links make denser codes.
+                  </p>
+                </div>
+              </Panel>
+            )}
+          </>
+        ) : (
+          <>
+            <DataTable
+              caption={`${bulk.length} campaign URLs`}
+              columns={["Page", "Source", "Campaign URL"]}
+              rows={bulk.map((r) => [r.base, r.source, r.url || r.error || ""])}
+              csvName="utm-links.csv"
+              maxHeight="calc(100dvh - 320px)"
+            />
+            <div className="flex gap-2">
+              <CopyButton text={bulk.filter((r) => r.url).map((r) => r.url).join("\n")} label="Copy all URLs" />
+            </div>
+            {bulkErrors.length > 0 && <Notice tone="error">{bulkErrors.length} line(s) are not valid http(s) URLs: {bulkErrors.map((r) => r.base).join(", ")}</Notice>}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

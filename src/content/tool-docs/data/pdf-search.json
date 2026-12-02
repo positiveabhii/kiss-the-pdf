@@ -1,0 +1,120 @@
+{
+  "id": "pdf-search",
+  "index": true,
+  "sources": [
+    "src/features/tools/reading/PdfSearch.tsx",
+    "src/features/tools/reading/ops/search.ts",
+    "src/features/tools/reading/viewer/ViewerShell.tsx",
+    "src/features/tools/reading/viewer/ReaderView.tsx",
+    "src/features/tools/reading/viewer/ContinuousView.tsx",
+    "src/features/tools/reading/viewer/Toolbar.tsx",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "PDF Search reference: how matching works across lines and pages, the Match case and Whole words options, the 2000-result list cap, limits and errors.",
+  "intro": "This reference describes how the search matches text: what counts as one searchable run of text, how the two options change matching, how highlights are positioned, and why some phrases you can see on the page are not found.",
+  "howItWorks": {
+    "engine": ["PDF.js (text content, canvas rendering, text layer)", "Web Worker"],
+    "body": [
+      "The search starts a quarter of a second after you stop typing. Pages are read in order with PDF.js and their text is cached, so a second search in the same document is faster. Results appear progressively, updated every ten pages, with a counter showing how far the scan has got. Typing again cancels the search in progress.",
+      "On each page the pieces of text PDF.js returns are joined into one string, with a space added at each line end. Your query, trimmed of leading and trailing spaces, is then looked for as a plain substring. Without Match case, both sides are lower-cased first. A phrase can therefore match across a line break, but never across a page break.",
+      "Each match stores the position of its characters so it can be highlighted on the page. Positions inside a piece of text are estimated in proportion to its width, which is exact for monospaced fonts and close for others. Matches are highlighted in yellow, and the selected one in orange. Selecting a result scrolls the page so the match is centred."
+    ]
+  },
+  "options": [
+    {
+      "name": "Search",
+      "default": "Empty",
+      "description": "The text to find. It is matched literally; there are no wildcards or regular expressions. Enter jumps to the next match and Shift+Enter to the previous one."
+    },
+    {
+      "name": "Match case",
+      "default": "Off",
+      "description": "When on, upper and lower case must match exactly."
+    },
+    {
+      "name": "Whole words",
+      "default": "Off",
+      "description": "When on, a match is rejected if it starts or ends in the middle of a word. Letters, digits and underscore in any script count as word characters."
+    },
+    {
+      "name": "Previous / next match",
+      "default": "No match selected",
+      "description": "The up and down buttons step through matches and wrap around at the ends."
+    },
+    {
+      "name": "Zoom",
+      "default": "Fit width",
+      "description": "Same control as the reader: Fit width, Fit page, or steps from 25% to 400%."
+    },
+    {
+      "name": "Search sidebar",
+      "default": "Shown",
+      "description": "The toolbar button hides or shows the search panel and result list."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF file (application/pdf or a .pdf extension).",
+    "output": "None. Results are shown on screen: a list with the page number and about 40 characters of context on each side, and highlights on the pages. There is no export of the result list.",
+    "fileSize": "40 MB. The result list shows the first 2000 matches; all matches are still counted and highlighted on the pages.",
+    "browsers": "Needs PDF.js running in a Web Worker and the canvas 2D API.",
+    "mobile": "The search panel is 256 px wide and opens over the page on narrow screens; hide it with the toolbar button to see the page. Results are tapped to jump.",
+    "notes": [
+      "Scanned pages have no text and cannot be searched. The tool reports how many pages had no text.",
+      "A word hyphenated across a line break is not matched as the whole word, because the line end becomes a space.",
+      "A phrase that continues onto the next page is not matched.",
+      "Only one query at a time. There is no AND, OR, or proximity search.",
+      "Accents are not ignored: searching for resume does not find résumé.",
+      "Search does not look in bookmarks, annotations, form fields or metadata, only in page text.",
+      "Password-protected PDFs cannot be opened."
+    ]
+  },
+  "errors": [
+    {
+      "message": "No matches.",
+      "cause": "The scan finished and the query was not found on any page.",
+      "fix": "Check spelling, turn off Match case and Whole words, or try a shorter part of the phrase."
+    },
+    {
+      "message": "3 pages have no text (scanned?) and couldn't be searched.",
+      "cause": "Some pages returned no text from PDF.js. Shown after No matches.",
+      "fix": "Run the file through OCR PDF so those pages get a text layer, then search the result."
+    },
+    {
+      "message": "Showing the first 2000 matches.",
+      "cause": "The query has more than 2000 matches, so the list is cut off.",
+      "fix": "Use a longer or more specific query, or turn on Whole words."
+    },
+    {
+      "message": "\"contract.pdf\" is 52.3 MB. The limit is 40.0 MB.",
+      "cause": "The file is over the 40 MB limit for the viewer tools.",
+      "fix": "Split the file and search the parts."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then open it here.",
+      "cause": "The file needs a password to open.",
+      "fix": "Unlock it with Remove PDF Password first."
+    },
+    {
+      "message": "This file couldn't be opened as a PDF. It may be damaged or not a real PDF.",
+      "cause": "PDF.js could not open the file.",
+      "fix": "Try Repair PDF first."
+    }
+  ],
+  "privacy": {
+    "summary": "The document and your search terms stay in the page. No request is made with either.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer().",
+      "PDF.js parses a copy in its worker. Page text is extracted as the search reaches each page and kept in memory for later searches.",
+      "Matches are computed in the page and drawn as highlights over the rendered pages.",
+      "Opening another file or leaving the page discards the document, the cached text and the results. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Finding every mention of a party's name in a long contract and stepping through them.",
+    "Checking whether a specific clause number or invoice number appears anywhere in a file.",
+    "Counting how often a term is used in a report.",
+    "Confirming whether a PDF is a scan with no text before deciding to run OCR."
+  ],
+  "related": ["ocr-pdf", "pdf-reader", "extract-links", "pdf-to-txt", "diff-pdf"]
+}

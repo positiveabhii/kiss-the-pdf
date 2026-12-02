@@ -1,0 +1,162 @@
+{
+  "id": "chat-with-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/ai/ChatWithPdf.tsx",
+    "src/features/tools/ai/AiPdfTool.tsx",
+    "src/features/tools/ai/providers.ts",
+    "src/features/tools/ai/pdf-text.ts",
+    "src/features/tools/ai/settings.ts",
+    "src/features/tools/ai/models-store.ts",
+    "src/features/tools/ai/AiSetupPanel.tsx",
+    "src/features/tools/ai/ModelSwitcher.tsx",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/hooks/use-online.ts"
+  ],
+  "metaDescription": "Chat with PDF reference: what is sent to Claude, ChatGPT or Gemini and in which form, where the API key is stored, size thresholds and errors.",
+  "intro": "This page documents what the chat tool sends to the AI provider you connect, in which form, and under which size thresholds. It also lists the answer settings, where the API key is kept, and the errors and notices the tool can show.",
+  "howItWorks": {
+    "engine": ["PDF.js (text extraction)", "pdf-lib (page subsets)", "Anthropic SDK (@anthropic-ai/sdk)", "fetch with streaming (server-sent events)", "sessionStorage / localStorage"],
+    "body": [
+      "When you add a PDF, it is read into memory and PDF.js extracts the text of every page in the page. The tool counts pages that yield no text and labels the file scanned (no text layer) when no page has any. Nothing is sent at this point.",
+      "Each question is one request from your browser to the provider you selected. It contains a system prompt built from fixed rules plus your answer settings, the document, the earlier questions and answers of the conversation, and the new question. The document is attached to the first question, and because the whole conversation is sent again each time, the document is sent again with every follow-up. For Claude the request asks for prompt caching so repeated document content is cheaper. Exchanges that ended in an error are left out of the history.",
+      "The form of the document depends on the provider. Claude receives the PDF file itself, base64-encoded, when it is at most 30 MB and either has at most 100 pages or has no extractable text; otherwise it receives the extracted text. Gemini receives the PDF file itself when it is at most 14 MB; otherwise the extracted text. ChatGPT always receives extracted text only. The tool never renders pages to images for the model: it sends either the PDF or text.",
+      "Extracted text is tagged per page as [Page N] and capped at 600,000 characters per document. A longer document is not cut at the end: the first two pages are kept, then the pages sharing the most words with your focus, your question and your earlier questions, until the budget is full. A notice under the answer says how many pages were sent. The answer streams in and is rendered as Markdown."
+    ]
+  },
+  "options": [
+    {
+      "name": "AI provider",
+      "default": "Claude (Anthropic)",
+      "description": "Claude, ChatGPT (OpenAI) or Gemini (Google). Each provider has its own key field. The header drop-down can switch provider and model in the middle of a conversation."
+    },
+    {
+      "name": "API key",
+      "default": "Empty",
+      "description": "Your own key for the selected provider. Half a second after you stop typing, the key is sent to that provider's model-list endpoint, which both checks the key and loads the models your account can use."
+    },
+    {
+      "name": "Model",
+      "default": "claude-opus-5-5 for Claude if your key offers it, otherwise the first model in the list; for ChatGPT and Gemini, the first model in a newest-first list",
+      "description": "Chosen from the list loaded with your key, or typed as any model id via Other model id…."
+    },
+    {
+      "name": "Remember keys on this device",
+      "default": "Off",
+      "description": "Off: keys are kept in sessionStorage and go when the tab closes. On: keys are moved to localStorage and stay until you clear them. Clear all keys removes them from both."
+    },
+    {
+      "name": "Pages in context",
+      "default": "Blank, meaning all pages",
+      "description": "A range such as 1-5, 8. Only those pages are sent. Claude and Gemini then receive tagged text with the original page numbers, not the PDF, unless the chosen pages have no text at all, in which case a PDF containing just those pages is built with pdf-lib and sent."
+    },
+    {
+      "name": "Focus",
+      "default": "Empty",
+      "description": "A topic added to the system prompt. It is also used to pick pages when a document is too long to send whole."
+    },
+    {
+      "name": "Priority",
+      "default": "Balanced",
+      "description": "Accuracy, Balanced or Speed. Adds an instruction to the system prompt and, for Claude models that support it, sets reasoning effort to high, medium or low."
+    },
+    {
+      "name": "Answer length",
+      "default": "Standard",
+      "description": "Concise, Standard or Detailed. Adds a length instruction to the system prompt."
+    },
+    {
+      "name": "Answer language",
+      "default": "Blank, meaning the language of your question",
+      "description": "Any language name. The model is told to always answer in it."
+    },
+    {
+      "name": "Background",
+      "default": "Empty",
+      "description": "Optional free text about who you are and what you need. It is sent to the provider inside the system prompt."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). A dropped file of another type is ignored without a message.",
+    "output": "No file. The answer appears in the page as formatted text, and the copy button puts the last answer on the clipboard.",
+    "fileSize": "The tool itself enforces no file size limit and does not apply the 40 MB limit used by the other PDF tools. Size decides the form sent: the PDF itself goes to Claude up to 30 MB and 100 pages, and to Gemini up to 14 MB; above that, and always for ChatGPT, text is sent, up to 600,000 characters. Claude answers are capped at 64,000 output tokens or the model's own maximum if lower. The provider's own request and context limits still apply.",
+    "browsers": "Needs an internet connection, fetch with streamed responses, PDF.js in a Web Worker, and sessionStorage or localStorage for the key (if storage is blocked the key simply does not persist). Copying uses the Clipboard API.",
+    "mobile": "On narrow screens the settings panel sits above the conversation and a sliders button next to the message box scrolls to Answer settings. Enter sends and Shift+Enter adds a line.",
+    "notes": [
+      "A scanned PDF only works when the PDF itself is sent. With ChatGPT, or with Claude above 30 MB, or Gemini above 14 MB, a scanned file arrives as empty text.",
+      "A PDF with some scanned pages loses those pages whenever text is sent, for example with Claude above 100 pages or when Pages in context is set.",
+      "Password-protected PDFs are refused.",
+      "Conversations are not saved. Adding or removing a file, pressing New chat or reloading the page clears them.",
+      "The file name is sent to the provider as the document title.",
+      "Token usage and cost are not shown; the provider bills your key."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Connect a model in the panel on the left first.",
+      "cause": "No working key and model are set for the selected provider, so the message box is disabled.",
+      "fix": "Paste an API key and wait for the model list to load, then pick a model."
+    },
+    {
+      "message": "Anthropic rejected the API key. Check it and try again.",
+      "cause": "The provider returned an authentication error. For OpenAI and Gemini the text is: OpenAI rejected the API key, followed by the provider's own detail.",
+      "fix": "Check that the key belongs to the selected provider, or create a new key in the provider's console."
+    },
+    {
+      "message": "Rate limit reached on your Anthropic account. Wait a moment and retry.",
+      "cause": "The provider returned HTTP 429. For OpenAI and Gemini the text is: Gemini rate limit or quota reached, followed by the provider's detail.",
+      "fix": "Wait and press Retry, or check the quota and billing of your provider account."
+    },
+    {
+      "message": "That model isn't available: (provider detail)",
+      "cause": "The model id was not found or has been retired. If the provider names a replacement, a button offers to switch to it and retry.",
+      "fix": "Use the offered button, or pick another model from the list."
+    },
+    {
+      "message": "\"report.pdf\" is too long to send whole, so 212 of 480 pages in context were sent (the opening pages plus those most relevant to your request).",
+      "cause": "The extracted text is over 600,000 characters. This is a notice, not a failure.",
+      "fix": "Set Pages in context to the section you care about, or ask a more specific question so the right pages are picked."
+    },
+    {
+      "message": "\"scan.pdf\" has no extractable text (it may be scanned), so ChatGPT could only see an empty document. Claude or Gemini can read scanned PDFs directly.",
+      "cause": "ChatGPT only receives text and the file has none.",
+      "fix": "Switch to Claude or Gemini, or run OCR PDF first and add the result."
+    },
+    {
+      "message": "You're offline. AI tools need an internet connection to reach your AI provider. Reconnect and retry.",
+      "cause": "The browser reports no connection.",
+      "fix": "Reconnect and press Retry. The document and conversation stay in the page meanwhile."
+    },
+    {
+      "message": "This PDF is password-protected. Remove the password first with the Remove PDF Password tool.",
+      "cause": "PDF.js needs a password to open the file.",
+      "fix": "Unlock it with the Remove PDF Password tool and add the unlocked copy."
+    },
+    {
+      "message": "The answer hit the model's length limit and was cut off.",
+      "cause": "The model stopped at its output limit.",
+      "fix": "Ask it to continue, or set Answer length to Concise."
+    }
+  ],
+  "privacy": {
+    "summary": "This tool does send document content off your device: from your browser directly to the AI provider you selected, authenticated with your own API key. No request with the document or the key goes to a KissThePDF server.",
+    "steps": [
+      "The PDF is read into memory with File.arrayBuffer() and PDF.js extracts its text in the page. Nothing is sent yet.",
+      "The API key is stored in the browser: in sessionStorage under kp-ai-keys by default, or in localStorage under the same name when Remember keys on this device is on. The chosen provider, model ids and the remember setting are stored in localStorage under kp-ai-prefs.",
+      "To check a key and list models, the key is sent to its provider: Anthropic through the Anthropic SDK (api.anthropic.com), OpenAI at https://api.openai.com/v1/models, Google at https://generativelanguage.googleapis.com/v1beta/models. This happens for every provider that has a stored key when the page opens. No document content is in these requests.",
+      "With Claude, each question goes through the Anthropic SDK to the Anthropic Messages API. It carries the whole PDF as base64 (up to 30 MB and 100 pages, or a scanned file up to 30 MB) or the extracted text, plus the file name, system prompt, conversation and question.",
+      "With ChatGPT, each question is a POST to https://api.openai.com/v1/chat/completions with the key in the Authorization header. It carries extracted text only, never the PDF file.",
+      "With Gemini, each question is a POST to https://generativelanguage.googleapis.com/v1beta/models/(model):streamGenerateContent with the key in the x-goog-api-key header. It carries the whole PDF as base64 inline data (up to 14 MB) or the extracted text.",
+      "Your Focus and Background text, and the full conversation so far, are part of every request. How long the provider keeps them is governed by that provider's terms for your API account.",
+      "The conversation and the document live only in page memory. They are not written to browser storage and are gone when you reload or close the tab."
+    ]
+  },
+  "useCases": [
+    "Asking a lease or contract which clauses cover notice periods and penalties, with page references to check.",
+    "Questioning a long research paper about its method and sample size before deciding to read it in full.",
+    "Pulling every date, deadline and amount out of a tender document.",
+    "Working through one chapter of a manual by setting Pages in context to that chapter."
+  ],
+  "related": ["summarize-pdf", "ai-pdf-search", "compare-pdf", "ocr-pdf", "remove-pdf-password"]
+}

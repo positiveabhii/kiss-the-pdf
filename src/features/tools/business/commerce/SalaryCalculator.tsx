@@ -2,6 +2,7 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { convertPay, type PayPeriod } from "./formulas";
 
 const PERIODS: { value: PayPeriod; label: string; name: string }[] = [
@@ -14,7 +15,7 @@ const PERIODS: { value: PayPeriod; label: string; name: string }[] = [
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
-  { key: "amount", label: "Pay", kind: "number", default: 50000, min: 0, step: 100 },
+  { key: "amount", label: "Pay", kind: "number", default: byCurrency(50000, 4500), min: 0, step: 100 },
   { key: "period", label: "Pay is", kind: "select", default: "month", options: PERIODS.map((p) => ({ value: p.value, label: p.label })) },
   { key: "hours", label: "Hours per day", kind: "number", default: 8, min: 0.5, max: 24, step: 0.5 },
   { key: "days", label: "Days per week", kind: "number", default: 5, min: 0.5, max: 7, step: 0.5 },

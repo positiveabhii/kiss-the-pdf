@@ -2,15 +2,16 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { commission } from "./formulas";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
-  { key: "sales", label: "Sales amount", kind: "number", default: 500000, min: 0, step: 1000 },
+  { key: "sales", label: "Sales amount", kind: "number", default: byCurrency(500000, 50000), min: 0, step: 1000 },
   { key: "rate", label: "Commission rate", kind: "number", default: 5, min: 0, max: 100, step: 0.25, suffix: "%" },
   { key: "base", label: "Base pay (optional)", kind: "number", default: 0, min: 0, step: 1000, hint: "Fixed salary for the same period, added to the commission." },
   { key: "tiered", label: "Higher rate above a target (tiered)", kind: "toggle", default: false },
-  { key: "threshold", label: "Target / threshold", kind: "number", default: 300000, min: 0, step: 1000, hint: "Used when tiered is on: the higher rate applies only to sales above this." },
+  { key: "threshold", label: "Target / threshold", kind: "number", default: byCurrency(300000, 30000), min: 0, step: 1000, hint: "Used when tiered is on: the higher rate applies only to sales above this." },
   { key: "above", label: "Rate above the target", kind: "number", default: 8, min: 0, max: 100, step: 0.25, suffix: "%" },
 ];
 

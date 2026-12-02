@@ -63,7 +63,6 @@ export function validateBarcode(format: BarcodeFormat, raw: string): Validation 
   if (!value) return { ok: false, error: "Enter a value to encode." };
   switch (format) {
     case "CODE128":
-      // eslint-disable-next-line no-control-regex
       if (!/^[\x00-\x7F]+$/.test(value)) return { ok: false, error: "Code 128 supports ASCII characters only (no accents or emoji)." };
       if (value.length > 80) return { ok: false, error: "Keep Code 128 under 80 characters so scanners can read it." };
       return { ok: true, value };

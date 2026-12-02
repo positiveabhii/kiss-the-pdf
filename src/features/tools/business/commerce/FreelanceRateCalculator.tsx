@@ -2,12 +2,13 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { freelanceRate } from "./formulas";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
-  { key: "takeHome", label: "Take-home income you want (per year)", kind: "number", default: 1200000, min: 0, step: 10000, hint: "What you want left after tax and business costs." },
-  { key: "expenses", label: "Business expenses (per year)", kind: "number", default: 150000, min: 0, step: 1000, hint: "Laptop, software, internet, co-working, insurance, accountant." },
+  { key: "takeHome", label: "Take-home income you want (per year)", kind: "number", default: byCurrency(1200000, 60000), min: 0, step: 10000, hint: "What you want left after tax and business costs." },
+  { key: "expenses", label: "Business expenses (per year)", kind: "number", default: byCurrency(150000, 8000), min: 0, step: 1000, hint: "Laptop, software, internet, co-working, insurance, accountant." },
   { key: "tax", label: "Income tax rate (effective)", kind: "number", default: 20, min: 0, max: 90, step: 0.5, suffix: "%" },
   { key: "hours", label: "Billable hours per week", kind: "number", default: 25, min: 1, max: 80, step: 1, hint: "Hours you can actually invoice, not hours worked. 20–30 is typical." },
   { key: "weeksOff", label: "Weeks off per year", kind: "number", default: 6, min: 0, max: 51, step: 1, hint: "Holidays, public holidays, sick days, quiet periods." },

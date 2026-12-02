@@ -284,3 +284,13 @@ describe("cleanName", () => {
     expect(cleanName("noext")).toBe("noext-clean");
   });
 });
+
+describe("webpMetadataAsJpeg", () => {
+  it("lets exifr read a WebP's EXIF", async () => {
+    const { webpMetadataAsJpeg } = await import("./image-metadata");
+    const shell = webpMetadataAsJpeg(webp())!;
+    const gps = await exifr.gps(shell);
+    expect(gps.latitude).toBeCloseTo(51.5, 5);
+    expect(webpMetadataAsJpeg(png())).toBeNull();
+  });
+});

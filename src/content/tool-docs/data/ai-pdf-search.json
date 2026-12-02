@@ -1,0 +1,153 @@
+{
+  "id": "ai-pdf-search",
+  "index": true,
+  "sources": [
+    "src/features/tools/ai/AiPdfSearch.tsx",
+    "src/features/tools/ai/AiPdfTool.tsx",
+    "src/features/tools/ai/providers.ts",
+    "src/features/tools/ai/pdf-text.ts",
+    "src/features/tools/ai/settings.ts",
+    "src/features/tools/ai/models-store.ts",
+    "src/features/tools/ai/AiSetupPanel.tsx",
+    "src/features/tools/ai/ModelSwitcher.tsx",
+    "src/features/tools/ai/Markdown.tsx",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/hooks/use-online.ts"
+  ],
+  "metaDescription": "AI PDF Search reference: how a query becomes a model request, what document data each provider receives, size thresholds, key storage and errors.",
+  "intro": "Reference for AI search: there is no local index, each search is a request to the model you connect. This page states what that request contains for each provider, the thresholds that change it, the settings and the errors.",
+  "howItWorks": {
+    "engine": ["PDF.js (text extraction)", "pdf-lib (page subsets)", "Anthropic SDK (@anthropic-ai/sdk)", "fetch with streaming (server-sent events)", "sessionStorage / localStorage"],
+    "body": [
+      "The tool does not build embeddings or a search index in the browser. When a PDF is added, PDF.js extracts each page's text in the page, and that is all the local processing there is.",
+      "A search wraps your query in a fixed instruction and sends it to the model with the document. The instruction asks for every passage relevant to the query by meaning, as a numbered list ranked by relevance, each with the page number in bold, a short exact quote and one line on why it is relevant, then a one-sentence answer if the passages settle the question, or a clear statement that nothing relevant exists. The ranking and the quotes are produced by the model, so they are not guaranteed to be complete or verbatim.",
+      "The document reaches the model as the PDF file or as text, depending on the provider. Claude receives the PDF itself when it is at most 30 MB and has at most 100 pages or no extractable text; Gemini receives the PDF itself up to 14 MB; in all other cases, and always with ChatGPT, the extracted text is sent, tagged per page as [Page N].",
+      "Text is limited to 600,000 characters per document. Above that, the first two pages are kept and the rest of the budget is filled with the pages that share the most words with your query and Focus. That pre-selection is a plain word match on words of three or more characters, so in a very long document a passage that uses different wording from your query may not be sent to the model at all. A notice reports how many pages were sent."
+    ]
+  },
+  "options": [
+    {
+      "name": "Find passages about",
+      "default": "Empty",
+      "description": "What you are looking for, in plain words. Enter or the Search with AI button runs the search. The button is disabled while the field is empty."
+    },
+    {
+      "name": "AI provider, API key and Model",
+      "default": "Claude (Anthropic), no key",
+      "description": "Claude, ChatGPT or Gemini with your own API key. Models are listed from your account after the key is entered; any model id can be typed."
+    },
+    {
+      "name": "Remember keys on this device",
+      "default": "Off",
+      "description": "Off keeps keys in sessionStorage for this tab. On stores them in localStorage until cleared."
+    },
+    {
+      "name": "Pages in context",
+      "default": "Blank, meaning all pages",
+      "description": "A range such as 1-5, 8 that restricts the search to those pages. They are sent as page-tagged text with original numbers, or as a PDF of just those pages if they have no text and the provider is Claude or Gemini."
+    },
+    {
+      "name": "Focus",
+      "default": "Empty",
+      "description": "An extra topic for the system prompt. It is combined with the query when pages have to be pre-selected."
+    },
+    {
+      "name": "Priority",
+      "default": "Balanced",
+      "description": "Accuracy asks the model to check claims and quote exact wording; Speed asks for brief answers. On supporting Claude models it also sets reasoning effort to high, medium or low."
+    },
+    {
+      "name": "Answer length",
+      "default": "Standard",
+      "description": "Concise, Standard or Detailed."
+    },
+    {
+      "name": "Answer language",
+      "default": "Blank, meaning the language of your question",
+      "description": "Language for the explanations. The instruction asks for quotes exactly as they appear in the document."
+    },
+    {
+      "name": "Background",
+      "default": "Empty",
+      "description": "Optional context about you, sent in the system prompt."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). Other file types are ignored without a message.",
+    "output": "No file. A ranked list of passages appears in the page; the copy button puts the last answer on the clipboard. Results are not highlighted in the PDF and page numbers are not clickable.",
+    "fileSize": "The tool enforces no file size limit and does not apply the 40 MB limit of the other PDF tools. Claude receives the PDF up to 30 MB and 100 pages; Gemini up to 14 MB; otherwise, and always with ChatGPT, text up to 600,000 characters. Claude output is capped at 64,000 tokens or the model's maximum if lower.",
+    "browsers": "Needs an internet connection, fetch with streamed responses, PDF.js in a Web Worker, and sessionStorage or localStorage for the key. Copying uses the Clipboard API.",
+    "mobile": "On narrow screens the query field and settings sit above the results. The query field also submits on Enter.",
+    "notes": [
+      "Every search is a paid request to your provider that includes the document. Follow-up searches in the same conversation send the document again.",
+      "Each new search from the query field is added to the same conversation, so earlier searches and answers are sent along as history. Press New chat to start clean.",
+      "The tool does not verify that a returned quote exists on the cited page.",
+      "With ChatGPT, a scanned PDF without a text layer cannot be searched.",
+      "Password-protected PDFs are refused.",
+      "For exact keyword matches without any network request, use PDF Search."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Connect a model in the panel on the left first.",
+      "cause": "No working key and model are set, so searching is disabled.",
+      "fix": "Paste an API key for the selected provider and choose a model."
+    },
+    {
+      "message": "\"handbook.pdf\" is too long to send whole, so 240 of 900 pages in context were sent (the opening pages plus those most relevant to your request).",
+      "cause": "The text is over 600,000 characters, so pages were pre-selected by word overlap with your query.",
+      "fix": "Include the words the document is likely to use, or narrow Pages in context to the likely section and search again."
+    },
+    {
+      "message": "\"scan.pdf\" has no extractable text (it may be scanned), so ChatGPT could only see an empty document. Claude or Gemini can read scanned PDFs directly.",
+      "cause": "ChatGPT receives text only and the PDF has none.",
+      "fix": "Switch to Claude or Gemini, or run OCR PDF first."
+    },
+    {
+      "message": "Gemini can't use this model: (provider detail)",
+      "cause": "The provider answered 404 for the model id, or reported it as retired. A button offers the replacement when the provider names one.",
+      "fix": "Use the offered button or pick another model."
+    },
+    {
+      "message": "This API key doesn't have access to that model.",
+      "cause": "Anthropic returned a permission error for the chosen model.",
+      "fix": "Choose a model your account can use, or change the key."
+    },
+    {
+      "message": "You're offline. AI tools need an internet connection to reach your AI provider. Reconnect and retry.",
+      "cause": "The browser reports no connection.",
+      "fix": "Reconnect and press Retry."
+    },
+    {
+      "message": "Gemini blocked this request (SAFETY).",
+      "cause": "The provider's filter blocked the prompt. Claude and OpenAI have equivalent notices.",
+      "fix": "Rephrase the query, restrict Pages in context, or try another provider."
+    },
+    {
+      "message": "This PDF is password-protected. Remove the password first with the Remove PDF Password tool.",
+      "cause": "The file needs a password to open.",
+      "fix": "Unlock it with the Remove PDF Password tool first."
+    }
+  ],
+  "privacy": {
+    "summary": "Each search sends the document, or its text, from your browser to the AI provider you selected, with your own API key. The requests go directly to the provider and not through a KissThePDF server.",
+    "steps": [
+      "The PDF is read into memory and PDF.js extracts its text in the page. No request is made yet.",
+      "The API key lives in sessionStorage (kp-ai-keys) until the tab closes, or in localStorage when Remember keys on this device is on. Provider, model and the remember setting are saved in localStorage (kp-ai-prefs).",
+      "The key is sent to its provider's model-list endpoint to validate it: Anthropic through the Anthropic SDK, https://api.openai.com/v1/models, or https://generativelanguage.googleapis.com/v1beta/models. No document data is included.",
+      "Claude: the search goes through the Anthropic SDK to the Anthropic Messages API with the whole PDF as base64 (at most 30 MB and 100 pages, or a scanned file up to 30 MB), otherwise extracted text.",
+      "ChatGPT: a POST to https://api.openai.com/v1/chat/completions with extracted text only; the PDF file itself is never sent.",
+      "Gemini: a POST to https://generativelanguage.googleapis.com/v1beta/models/(model):streamGenerateContent with the whole PDF as base64 inline data (at most 14 MB), otherwise extracted text.",
+      "Each request also includes the file name, your query, Focus and Background text, and earlier turns of the conversation.",
+      "Results stay in page memory only and disappear on reload. What the provider retains is set by its API terms."
+    ]
+  },
+  "useCases": [
+    "Finding every clause about late payment in a contract that never uses the words late payment.",
+    "Locating where a policy document discusses remote work, under whatever heading it uses.",
+    "Checking whether a long report mentions a specific risk anywhere, and getting a clear no if it does not.",
+    "Collecting all passages about one supplier across a set of minutes merged into one PDF."
+  ],
+  "related": ["pdf-search", "chat-with-pdf", "summarize-pdf", "ocr-pdf", "remove-pdf-password"]
+}

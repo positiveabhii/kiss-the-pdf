@@ -136,7 +136,7 @@ export function sshString(data: Uint8Array | string): Uint8Array {
 export function sshMpint(unsigned: Uint8Array): Uint8Array {
   let i = 0;
   while (i < unsigned.length && unsigned[i] === 0) i++;
-  let v = unsigned.slice(i);
+  let v: Uint8Array = unsigned.slice(i);
   if (v.length && v[0] & 0x80) v = concatBytes(new Uint8Array([0]), v);
   return sshString(v);
 }

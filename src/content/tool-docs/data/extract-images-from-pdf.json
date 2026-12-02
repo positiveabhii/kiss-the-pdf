@@ -1,0 +1,117 @@
+{
+  "id": "extract-images-from-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/convert/ExtractImagesFromPdf.tsx",
+    "src/features/tools/convert/ops/extract-images.ts",
+    "src/features/tools/convert/pdfjs-images.ts",
+    "src/features/tools/convert/ops/png-encode.ts",
+    "src/features/tools/convert/ops/zlib.ts",
+    "src/features/pdf/utils/zip-utils.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/download-utils.ts",
+    "src/i18n/messages/en.ts"
+  ],
+  "metaDescription": "Extract Images from PDF reference: which images come out as original JPEG, which become PNG, file naming, the 40 MB limit and what each result means.",
+  "intro": "This tool copies image objects out of a PDF and does not render pages. The reference below states which encodings are saved untouched, which are converted, how duplicates and tiny images are treated, and how to read the result messages.",
+  "howItWorks": {
+    "engine": [
+      "pdf-lib (object access)",
+      "DecompressionStream / CompressionStream",
+      "Own PNG encoder",
+      "PDF.js (fallback decoding)",
+      "JSZip"
+    ],
+    "body": [
+      "pdf-lib opens the file and the tool walks each page's resources, including nested form XObjects, collecting every image XObject and the pages that reference it. Images with identical dimensions and content are merged and counted as repeated copies.",
+      "JPEG streams (DCTDecode) are written out byte for byte as .jpg after undoing any outer Flate wrapper. Flate-compressed or uncompressed images in Gray, RGB, CMYK, Indexed or ICC-based colour are decoded in the page and written as PNG, with the image's soft mask used as the alpha channel.",
+      "Everything else, such as JPEG 2000, JBIG2, CCITT fax, LZW and unusual colour spaces, is handed to PDF.js. The tool matches each pending image to what PDF.js paints on its first page by pixel size and saves it as PNG. A JPEG 2000 image that still cannot be decoded is saved as its original .jp2 data with no preview.",
+      "The result is a gallery with size, type and page information per image, a download button on each, and a ZIP of all of them."
+    ]
+  },
+  "options": [
+    {
+      "name": "Skip tiny images (smaller than 16×16 px — usually bullets, lines and spacers)",
+      "default": "On",
+      "description": "Leaves out any image whose width or height is under 16 pixels. Turn it off to include them. It resets to on when you start over or replace the file."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). Password-protected files are refused.",
+    "output": "Images named page-3-image-2.jpg, where the page is the first page that uses the image and the counter restarts on each page. Extensions are .jpg, .png or .jp2. The ZIP is name-images.zip.",
+    "fileSize": "40 MB per PDF (the shared limit). No limit on the number of images.",
+    "browsers": "Needs DecompressionStream and CompressionStream for Flate data and PNG writing. The PDF.js fallback needs its Web Worker and a 2D canvas.",
+    "mobile": "One checkbox and standard buttons; nothing depends on drag or keyboard. The gallery shows two columns on narrow screens.",
+    "notes": [
+      "Only image XObjects are found. Vector drawings, text, and pictures composed from many vector shapes are not images and are not extracted.",
+      "A JPEG with a transparency mask is saved as the original JPEG and the mask is not included; the gallery labels it so.",
+      "Images come out at their stored pixel size, not at the size or crop they have on the page. Rotation or clipping applied by the page is not applied.",
+      "The PDF.js fallback waits up to 15 seconds per image before giving up on it."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"catalogue.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is over the shared 40 MB limit and is refused before it is read.",
+      "fix": "Compress the file, or split it and process the parts."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file declares encryption. That includes files that open without a password but carry permission restrictions.",
+      "fix": "Remove the password with Remove PDF Password and use the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file when it was opened.",
+      "fix": "Try Repair PDF, or export the document again from its source."
+    },
+    {
+      "message": "This PDF has no embedded images — its content is text and vector graphics. Use PDF to JPG if you want pictures of the pages.",
+      "cause": "No image XObject exists in the document. The result is titled No images extracted.",
+      "fix": "Render the pages with PDF to JPG or PDF to PNG instead."
+    },
+    {
+      "message": "Only 3 tiny images (under 16px) were found. Untick “Skip tiny images” to include them.",
+      "cause": "Every image in the file is below the 16 px threshold and the skip option is on.",
+      "fix": "Start over, untick the option and extract again."
+    },
+    {
+      "message": "2 images were found but couldn't be decoded in the browser.",
+      "cause": "The images use an encoding neither the built-in decoder nor PDF.js could turn into pixels, and they are not JPEG 2000.",
+      "fix": "Render the pages with PDF to PNG at 300 or 600 DPI and crop the pictures from the page images."
+    },
+    {
+      "message": "Something went wrong: Could not decompress data.",
+      "cause": "A stream inside the PDF could not be inflated even with the lenient fallback.",
+      "fix": "Run the file through Repair PDF and extract again."
+    }
+  ],
+  "privacy": {
+    "summary": "Extraction makes no network request with the file. Image data is copied or decoded inside the page, and nothing is written to browser storage.",
+    "steps": [
+      "The PDF is read into memory with File.arrayBuffer() and parsed by pdf-lib.",
+      "Image streams are copied or decoded in the page. Images that need PDF.js are decoded in its worker and drawn to a canvas to make a PNG.",
+      "Gallery previews are blob: URLs that are revoked when the result is dismissed.",
+      "The ZIP is built in memory before the result is shown. Downloads use temporary blob: URLs.",
+      "Process another file drops the PDF, the images and the ZIP from memory."
+    ]
+  },
+  "useCases": [
+    "Recovering the original photos from a brochure PDF at full stored resolution, not as page screenshots.",
+    "Pulling a logo out of a letterhead when the source file is lost.",
+    "Collecting figures from a paper for a presentation.",
+    "Checking what resolution the images inside a print file really have."
+  ],
+  "related": [
+    "pdf-to-jpg",
+    "pdf-to-png",
+    "pdf-to-images-zip",
+    "remove-pdf-password",
+    "repair-pdf"
+  ]
+}

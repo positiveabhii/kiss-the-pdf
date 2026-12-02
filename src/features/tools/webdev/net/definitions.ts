@@ -13,7 +13,7 @@ export const netDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Subnet Calculator: IPv4 CIDR Calculator Online",
     seoDescription:
-      "Free IPv4 subnet calculator: network, broadcast, host range, mask and wildcard for any CIDR, plus subnet splitting, VLSM and range to CIDR. Runs in your browser.",
+      "Free IPv4 subnet calculator: network, broadcast, host range, mask and wildcard for any CIDR, plus subnet splitting, VLSM and range to CIDR. Runs locally.",
     keywords: [
       "subnet calculator",
       "ip subnet calculator",

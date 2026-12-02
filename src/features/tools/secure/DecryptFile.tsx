@@ -121,7 +121,7 @@ export default function DecryptFile() {
                 </p>
                 {phase.text && (
                   <Notice>
-                    This holds text from <Link href="/decrypt-text" className="font-bold underline">Encrypt Text</Link>; it&apos;s saved as a .txt file.
+                    This holds text from <Link href="/encrypt-text" className="font-bold underline">Encrypt Text</Link>; it&apos;s saved as a .txt file.
                   </Notice>
                 )}
                 <div className="flex flex-wrap gap-2">

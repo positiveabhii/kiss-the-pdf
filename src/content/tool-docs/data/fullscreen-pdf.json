@@ -1,0 +1,114 @@
+{
+  "id": "fullscreen-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/reading/FullscreenPdf.tsx",
+    "src/features/tools/reading/viewer/SlideStage.tsx",
+    "src/features/tools/reading/viewer/ViewerShell.tsx",
+    "src/features/tools/reading/viewer/Toolbar.tsx",
+    "src/features/tools/reading/viewer/hooks.ts",
+    "src/features/tools/reading/viewer/render.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Fullscreen PDF reference: keys, click and swipe zones for turning pages, the full screen fallback on browsers without the API, limits and errors.",
+  "intro": "Reference for the one-page-at-a-time viewer: every key, click zone and swipe that turns a page, how full screen is entered on browsers with and without the Fullscreen API, and what this viewer leaves out compared with the scrolling reader.",
+  "howItWorks": {
+    "engine": ["PDF.js (canvas rendering)", "Fullscreen API with a CSS fallback", "Touch events", "ResizeObserver"],
+    "body": [
+      "The document is opened with PDF.js and shown one page at a time. Each page is scaled to fit entirely inside the viewing area, both in width and height, and centred. When the area changes size, for example on entering full screen, the page is rendered again at the new size.",
+      "After the current page is drawn, the next and previous pages are rendered in the background and kept in a small cache of up to six canvases, so turning a page is immediate. The page on screen stays visible until the new one is ready.",
+      "Full screen is requested through the browser's Fullscreen API, including the WebKit-prefixed version. If the browser has neither, or refuses the request, the viewer falls back to covering the whole browser window with a fixed overlay and locks page scrolling behind it. A thin bar under the page shows how far through the document you are."
+    ]
+  },
+  "options": [
+    {
+      "name": "Full screen",
+      "default": "Off",
+      "description": "The Full screen button, or the F key, enters and leaves full screen. In full screen the button reads Exit."
+    },
+    {
+      "name": "Page number",
+      "default": "1",
+      "description": "Outside full screen: type a page and press Enter, or use the arrows beside it. In full screen: previous and next buttons with a page counter."
+    },
+    {
+      "name": "Keyboard",
+      "default": "Active when the viewer has focus",
+      "description": "Next page: Right arrow, Down arrow, Page Down or Space. Previous page: Left arrow, Up arrow, Page Up or Shift+Space. Home and End jump to the first and last page. F toggles full screen. Esc leaves it."
+    },
+    {
+      "name": "Click",
+      "default": "Always on",
+      "description": "Clicking the left third of the page area goes back one page. Clicking anywhere else goes forward."
+    },
+    {
+      "name": "Swipe",
+      "default": "Always on for touch",
+      "description": "A horizontal swipe of more than 50 px, finished within 0.8 seconds and clearly more sideways than vertical, turns the page. Swipe left for next, right for previous."
+    },
+    {
+      "name": "Open another",
+      "default": "Not applied",
+      "description": "Outside full screen, opens the file picker to replace the document."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF file (application/pdf or a .pdf extension).",
+    "output": "None. The tool only displays the file.",
+    "fileSize": "40 MB.",
+    "browsers": "Needs PDF.js in a Web Worker and the canvas 2D API. True full screen needs the Fullscreen API; without it the viewer fills the browser window instead, with the browser's own bars still visible.",
+    "mobile": "Pages turn by swipe or tap. Where the Fullscreen API is unavailable for page elements, the window-filling fallback is used.",
+    "notes": [
+      "There is no zoom. A page is always fitted whole to the screen, so small print on a large page cannot be enlarged here; use PDF Reader for that.",
+      "Text cannot be selected or copied, and links in the PDF are not clickable.",
+      "There are no thumbnails and no search.",
+      "Password-protected PDFs cannot be opened; there is no password prompt.",
+      "No timer, overview grid or black-screen key. Those are in PDF Presentation.",
+      "The page you were on is not remembered after the page is reloaded."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"slides.pdf\" is 52.3 MB. The limit is 40.0 MB.",
+      "cause": "The file is over the 40 MB limit for the viewer tools.",
+      "fix": "Compress the file first, or split it."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then open it here.",
+      "cause": "The file needs a password to open.",
+      "fix": "Unlock it with Remove PDF Password, then open the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be opened as a PDF. It may be damaged or not a real PDF.",
+      "cause": "PDF.js could not open the file.",
+      "fix": "Try Repair PDF, or get a fresh copy of the file."
+    },
+    {
+      "message": "\"photo.jpg\" isn't a PDF.",
+      "cause": "A file of another type was chosen or dropped.",
+      "fix": "Convert it to PDF first, for example with JPG to PDF."
+    },
+    {
+      "message": "Couldn't read that file.",
+      "cause": "The browser could not read the chosen file from disk.",
+      "fix": "Choose the file again."
+    }
+  ],
+  "privacy": {
+    "summary": "The file is shown from memory and no network request is made with it.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer().",
+      "PDF.js parses a copy of the bytes in its worker and renders the current page and its neighbours to canvases.",
+      "Cached page canvases are released as you move on and when the viewer closes.",
+      "Opening another file or leaving the page frees the document. Nothing is stored in the browser."
+    ]
+  },
+  "useCases": [
+    "Reading a comic or picture book page by page on a tablet with swipes.",
+    "Showing a one-page poster or certificate filling the whole screen.",
+    "Reading sheet music on a laptop and turning pages with the space bar.",
+    "Reviewing a slide export quickly without presentation controls."
+  ],
+  "related": ["pdf-presentation", "pdf-reader", "pdf-search", "remove-pdf-password"]
+}

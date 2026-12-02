@@ -53,7 +53,7 @@ export function runRegex(job: RegexJob, timeoutMs = REGEX_TIMEOUT_MS): Promise<R
       killWorker();
       reject(
         new Error(
-          `Stopped after ${timeoutMs / 1000} seconds. The pattern is probably backtracking catastrophically, which usually comes from nested quantifiers such as (a+)+ or (.*)* that can match the same text in many ways. Make the inner part more specific or use a possessive-style rewrite.`
+          `Stopped after ${timeoutMs / 1000} seconds. The pattern is probably backtracking catastrophically, which usually comes from nested quantifiers such as (a+)+ or (.*)* that can match the same text in many ways. Remove the nesting or make the inner part more specific, for example write (a+)+ as a+.`
         )
       );
     }, timeoutMs);

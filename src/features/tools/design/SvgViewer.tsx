@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
@@ -64,9 +65,9 @@ function Report({ r, xml }: { r: SvgReport; xml: string | null }) {
         {danger > 0 && (
           <p className="mt-2 text-xs text-ink-soft">
             The preview here is drawn as an image, so nothing ran. To strip scripts and handlers, use the{" "}
-            <a href="/svg-optimizer" className="font-bold underline">
+            <Link href="/svg-optimizer" className="font-bold underline">
               SVG Optimizer
-            </a>
+            </Link>
             .
           </p>
         )}

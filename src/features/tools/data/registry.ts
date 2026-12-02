@@ -4,5 +4,22 @@ import type { ToolLoaders } from "../types";
 export const dataTools: ToolLoaders = {
   // CSV
   // JSON
+  "json-validator": () => import("./json/JsonValidator"),
+  "json-viewer": () => import("./json/JsonViewer"),
+  "json-schema-generator": () => import("./json/JsonSchemaGenerator"),
+  "json-diff": () => import("./json/JsonDiff"),
+  "json-sort-keys": () => import("./json/JsonSortKeys"),
+  "json-flatten": () => import("./json/JsonFlatten"),
+  "json-escape": () => import("./json/JsonEscape"),
+  "jsonpath-tester": () => import("./json/JsonPathTester"),
+  "json-to-typescript": () => import("./json/JsonToTypescript"),
   // SQL, statistics, mock data
+  "csv-to-sql": () => import("./sql/CsvToSql"),
+  "json-to-sql": () => import("./sql/JsonToSql"),
+  "sql-insert-generator": () => import("./sql/SqlInsertGenerator"),
+  "sql-in-clause-generator": () => import("./sql/SqlInClauseGenerator"),
+  "statistics-calculator": () => import("./stats/StatisticsCalculator"),
+  "standard-deviation-calculator": () => import("./stats/StandardDeviationCalculator"),
+  "percentile-calculator": () => import("./stats/PercentileCalculator"),
+  "mock-data-generator": () => import("./mock/MockDataGenerator"),
 };

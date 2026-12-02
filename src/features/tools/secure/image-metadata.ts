@@ -532,3 +532,33 @@ export function cleanName(name: string, suffix = "clean"): string {
   const dot = name.lastIndexOf(".");
   return dot > 0 ? `${name.slice(0, dot)}-${suffix}${name.slice(dot)}` : `${name}-${suffix}`;
 }
+
+/**
+ * exifr can't read WebP, so the viewer repackages a WebP's EXIF and XMP
+ * chunks into a minimal JPEG header (SOI, APP1 Exif, APP1 XMP, EOI) that it
+ * can. Returns null when the WebP carries neither.
+ */
+export function webpMetadataAsJpeg(b: Uint8Array): Uint8Array | null {
+  if (detectImageFormat(b) !== "webp") return null;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const segs: Uint8Array[] = [new Uint8Array([0xff, 0xd8])];
+  const app1 = (payload: Uint8Array) => {
+    if (payload.length + 2 > 0xffff) return;
+    const s = new Uint8Array(4 + payload.length);
+    s.set([0xff, 0xe1, (payload.length + 2) >> 8, (payload.length + 2) & 0xff]);
+    s.set(payload, 4);
+    segs.push(s);
+  };
+  let p = 12;
+  while (p + 8 <= b.length) {
+    const type = String.fromCharCode(...b.subarray(p, p + 4));
+    const len = dv.getUint32(p + 4, true);
+    const data = b.subarray(p + 8, Math.min(b.length, p + 8 + len));
+    if (type === "EXIF") app1(startsWith(data, 0, EXIF_ID) ? data : concat([new Uint8Array(EXIF_ID), data]));
+    if (type === "XMP ") app1(concat([new Uint8Array(Array.from("http://ns.adobe.com/xap/1.0/\0", (c) => c.charCodeAt(0))), data]));
+    p += 8 + len + (len & 1);
+  }
+  if (segs.length === 1) return null;
+  segs.push(new Uint8Array([0xff, 0xd9]));
+  return concat(segs);
+}

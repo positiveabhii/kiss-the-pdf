@@ -2,12 +2,13 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { byCurrency } from "./defaults";
 import { roas } from "./formulas";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
-  { key: "spend", label: "Ad spend", kind: "number", default: 50000, min: 0, step: 1000 },
-  { key: "revenue", label: "Revenue from ads", kind: "number", default: 200000, min: 0, step: 1000, hint: "Conversion value attributed to the campaign." },
+  { key: "spend", label: "Ad spend", kind: "number", default: byCurrency(50000, 5000), min: 0, step: 1000 },
+  { key: "revenue", label: "Revenue from ads", kind: "number", default: byCurrency(200000, 20000), min: 0, step: 1000, hint: "Conversion value attributed to the campaign." },
   { key: "margin", label: "Gross margin (optional)", kind: "number", default: 40, min: 0, max: 100, step: 1, suffix: "%", hint: "Profit left from each sale before ads. Gives break-even ROAS and profit." },
 ];
 

@@ -1,0 +1,118 @@
+{
+  "id": "pdf-to-txt",
+  "index": true,
+  "sources": [
+    "src/features/tools/convert/PdfToTxt.tsx",
+    "src/features/tools/convert/ops/pdf-text.ts",
+    "src/features/tools/organization/ops/ranges.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/tools/core/pdfjs.ts",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/download-utils.ts",
+    "src/i18n/messages/en.ts"
+  ],
+  "metaDescription": "PDF to TXT reference: how lines, spaces and paragraphs are rebuilt, the separator and layout settings, the 40 MB limit and what each message means.",
+  "intro": "Plain-text extraction involves guesses about where lines, words and paragraphs break. This reference gives the thresholds the tool uses for those guesses, the three settings, the format of the output file and the messages you can get.",
+  "howItWorks": {
+    "engine": [
+      "PDF.js getTextContent (in a Web Worker)",
+      "TextEncoder (UTF-8)",
+      "pdf-lib (opening and page count)"
+    ],
+    "body": [
+      "PDF.js returns the text fragments of each page with their positions. The tool groups fragments into a line when their baselines are within 40 percent of the font size, sorts lines from top to bottom and fragments from left to right.",
+      "Inside a line, a space is inserted where the horizontal gap to the previous fragment is more than 15 percent of the font size and neither side already has one. A blank line is inserted where the vertical gap between two lines is more than 1.6 times the page's median line spacing.",
+      "With Keep layout, the tool takes the average character width on the page as a column grid and pads each fragment with spaces to the column matching its horizontal position. This keeps table columns roughly aligned in a monospaced font.",
+      "Pages are joined with blank lines. With separators on, each page starts with a line such as ----- Page 3 -----, and a page with no text still gets its separator. With separators off, empty pages contribute nothing."
+    ]
+  },
+  "options": [
+    {
+      "name": "Pages",
+      "default": "Blank, meaning all pages",
+      "description": "A list such as 1-3, 5, 8-. Open-ended ranges are accepted. Pages are processed in ascending order with duplicates removed, whatever order you type them in. The field is cleared when you start over or replace the file."
+    },
+    {
+      "name": "Add a separator line before each page",
+      "default": "On",
+      "description": "Writes ----- Page n ----- before the text of each page, using the PDF's page number."
+    },
+    {
+      "name": "Keep layout (pad with spaces to keep columns aligned)",
+      "default": "Off",
+      "description": "Positions text on an approximate character grid instead of joining it with single spaces."
+    }
+  ],
+  "limits": {
+    "inputs": "One PDF (application/pdf or a .pdf extension). Password-protected files are refused.",
+    "output": "A UTF-8 text file with the PDF's name and a .txt extension, for example report.txt, with line feeds as line endings. The result screen previews the first 20,000 characters and shows page, character and word counts. Copy text copies the whole text.",
+    "fileSize": "40 MB per PDF (the shared limit).",
+    "browsers": "Needs PDF.js with its Web Worker. Copy text uses navigator.clipboard; if that call fails the button does not switch to Copied, and the download still works.",
+    "mobile": "A text field, two checkboxes and buttons. Nothing depends on drag or a keyboard shortcut.",
+    "notes": [
+      "No OCR. Scanned pages yield no text and are listed as empty; when every selected page is empty no file is offered.",
+      "Fonts, sizes, bold, colours, images and links are not represented in plain text.",
+      "Multi-column pages are read line by line across the full width, so columns interleave. Keep layout keeps them side by side instead.",
+      "Grouping uses only each fragment's position and font size. Rotated or vertical text gets no special handling.",
+      "Runs of more than three blank lines are reduced."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"report.pdf\" is 52.3 MB. The limit is 40.0 MB so your browser doesn't run out of memory.",
+      "cause": "The PDF is over the shared 40 MB limit and is refused before it is read.",
+      "fix": "Compress the file, or split it and process the parts."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file declares encryption. That includes files that open without a password but carry permission restrictions.",
+      "fix": "Remove the password with Remove PDF Password and use the unlocked copy."
+    },
+    {
+      "message": "This file couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file when it was opened.",
+      "fix": "Try Repair PDF, or export the document again from its source."
+    },
+    {
+      "message": "\"9\" isn't a valid page or range for a 6-page PDF. Use numbers between 1 and 6, like 1-3, 5, 8-.",
+      "cause": "The Pages field names a page outside the document or is not a valid list. The message is shown under the field and the action button is disabled.",
+      "fix": "Correct the field, or clear it to take every page."
+    },
+    {
+      "message": "No text was found in this PDF. It is probably scanned (pages are images). To get the text of scanned pages, run the file through OCR PDF first.",
+      "cause": "None of the selected pages has a text layer. The result is titled No text found and there is no download.",
+      "fix": "Run OCR PDF on the file. It produces a searchable PDF and a .txt file directly."
+    },
+    {
+      "message": "3 pages had no text (2, 5, 9), probably scanned images. To get the text of scanned pages, run the file through OCR PDF first.",
+      "cause": "Some selected pages have no text layer. The text of the other pages is still extracted. Up to 12 page numbers are listed.",
+      "fix": "Run the file through OCR PDF and convert again if you need those pages."
+    }
+  ],
+  "privacy": {
+    "summary": "Text is read from the PDF by PDF.js inside the page and its worker. The tool makes no network request with the file and stores nothing in the browser.",
+    "steps": [
+      "The PDF is read into memory with File.arrayBuffer() and checked with pdf-lib.",
+      "PDF.js opens a copy of the bytes and returns the text content page by page.",
+      "The text is assembled as a string in memory and shown in the preview.",
+      "Download .txt encodes it as UTF-8 and saves it through a temporary blob: URL. Copy text writes it to the system clipboard.",
+      "Process another file drops the PDF and the text from memory."
+    ]
+  },
+  "useCases": [
+    "Getting the text of a contract into a diff tool or a plain-text editor.",
+    "Feeding a report to a script or a search index that takes text files.",
+    "Copying a table of figures with Keep layout so the columns stay apart.",
+    "Checking which pages of a mixed document are scans, using the empty-page list."
+  ],
+  "related": [
+    "ocr-pdf",
+    "pdf-to-word",
+    "pdf-search",
+    "extract-pdf-pages",
+    "remove-pdf-password"
+  ]
+}

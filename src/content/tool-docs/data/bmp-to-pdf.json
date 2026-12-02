@@ -1,0 +1,134 @@
+{
+  "id": "bmp-to-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/convert/ImageToPdfTools.tsx",
+    "src/features/tools/convert/ImagesToPdfTool.tsx",
+    "src/features/tools/convert/useImageList.ts",
+    "src/features/tools/convert/useRunner.ts",
+    "src/features/tools/convert/ImageCards.tsx",
+    "src/features/tools/convert/decode.ts",
+    "src/features/tools/convert/limits.ts",
+    "src/features/tools/convert/ops/images-pdf.ts",
+    "src/features/tools/convert/ops/layout.ts",
+    "src/features/tools/convert/ops/sniff.ts",
+    "src/features/tools/core/FileDropZone.tsx",
+    "src/features/tools/core/ToolResult.tsx",
+    "src/features/pdf/utils/upload-limits.ts",
+    "src/features/pdf/utils/sanitize-filename.ts",
+    "src/features/pdf/utils/download-utils.ts"
+  ],
+  "metaDescription": "BMP to PDF reference: how bitmaps are decoded and re-encoded, the layout settings, the 25 MB per-image and 100-image limits, and error messages.",
+  "intro": "Bitmap files are uncompressed and large, which is where most questions about this converter come from. This page lists what the tool does to a BMP, its settings, its size limits and its messages.",
+  "howItWorks": {
+    "engine": [
+      "createImageBitmap",
+      "Canvas 2D",
+      "pdf-lib"
+    ],
+    "body": [
+      "A file is treated as BMP when it starts with the two bytes BM. Width and height come from the DIB header, including the older 12-byte header variant.",
+      "The tool does not parse BMP pixel data itself. On convert it asks the browser to decode the file with createImageBitmap, draws the result to a canvas and reads the pixels back.",
+      "A bitmap with no transparent pixel is exported from the canvas as JPEG at quality 0.92. One with transparency (32-bit BMP with alpha) is exported as PNG. Either way the PDF is far smaller than the source bitmap, and for opaque images the step is lossy.",
+      "The image is then placed on a page of its own using the layout settings."
+    ]
+  },
+  "options": [
+    {
+      "name": "Image order",
+      "default": "The order the files were added",
+      "description": "Each card has Up and Down buttons and a remove button. One page is written per image, in list order. There is no drag-to-reorder."
+    },
+    {
+      "name": "Page size",
+      "default": "A4",
+      "description": "A4 (595.28 x 841.89 pt), Letter (612 x 792 pt) or Fit to image. Fit to image makes each page the size of its image, counting 1 pixel as 1 point, plus the margin on every side."
+    },
+    {
+      "name": "Orientation",
+      "default": "Auto (match image)",
+      "description": "Auto picks landscape for an image wider than it is tall and portrait otherwise, page by page. Portrait and Landscape force one direction for every page. The control is disabled when Page size is Fit to image."
+    },
+    {
+      "name": "Margin",
+      "default": "None",
+      "description": "None is 0 pt, Small is 18 pt and Large is 36 pt on every side. With Fit to image the margin is added around the image, so the page grows by twice the margin."
+    },
+    {
+      "name": "Image placement",
+      "default": "Fit whole image",
+      "description": "Fit whole image scales the image to the largest size that fits inside the margins and centres it, so small images are enlarged to the page. Fill page (crop) scales it to cover the area inside the margins and clips the overflow. Disabled when Page size is Fit to image."
+    },
+    {
+      "name": "Page background",
+      "default": "None (keep transparency)",
+      "description": "None draws nothing behind the image. White fills the whole page with white first. Color fills it with a colour you pick, starting at #f1f5f9. Always shown in this tool."
+    }
+  ],
+  "limits": {
+    "inputs": "BMP only: image/bmp, image/x-ms-bmp or a .bmp or .dib extension, with a BM signature.",
+    "output": "One PDF with one page per image. With a single image the file is named after it (holiday.jpg gives holiday.pdf, with characters other than letters, digits, dot, underscore and hyphen replaced by hyphens). With several images the file is images.pdf. Producer and Creator are set to Kiss the PDF.",
+    "fileSize": "Up to 100 images, 25 MB per image and 300 MB in total. A file over a limit is left out with a message and the rest are still added. An uncompressed 24-bit bitmap reaches 25 MB at about 8.7 megapixels, so large scans may be refused.",
+    "browsers": "Needs File and Blob APIs and object URLs for previews. Needs createImageBitmap with BMP decoding and a 2D canvas. Building the PDF itself is plain JavaScript (pdf-lib), with no WebAssembly.",
+    "mobile": "The file picker, the segmented controls and the Up and Down buttons are ordinary buttons, so they work on touch screens. Reordering never relies on drag-and-drop.",
+    "notes": [
+      "Opaque bitmaps are stored as JPEG at quality 0.92, not losslessly. Convert the BMP to PNG first and use PNG to PDF if you need exact pixels.",
+      "Images over 16,384 px on a side or 40 million pixels are scaled down to fit the canvas cap.",
+      "Fit to image counts 1 pixel as 1 point. The resolution stored in the BMP header is ignored."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"scan0001.bmp\" exceeds the 25.0 MB per-image limit.",
+      "cause": "The file is larger than the per-image limit. It is left out and the other files in the same selection are still added.",
+      "fix": "Reduce the image's pixel size or re-save it with stronger compression, then add it again."
+    },
+    {
+      "message": "A maximum of 100 images is allowed.",
+      "cause": "The list already holds 100 images. Files past the limit are left out.",
+      "fix": "Convert in batches of up to 100 and join the resulting PDFs with Merge PDF."
+    },
+    {
+      "message": "Total image size exceeds the 300.0 MB limit.",
+      "cause": "The files in the list plus the new file add up to more than the total limit.",
+      "fix": "Remove some images or split the job into two PDFs and merge them afterwards."
+    },
+    {
+      "message": "1 file skipped — only BMP images are supported.",
+      "cause": "The file type did not match, or the file could not be read when it was added. The format is detected from the first bytes of the file, not from its extension, so a renamed file of another format is skipped too.",
+      "fix": "Check what the file really is. For mixed formats use Images to PDF, which accepts all seven formats."
+    },
+    {
+      "message": "Conversion failed: \"scan0001.bmp\" couldn't be decoded by your browser. It may be damaged.",
+      "cause": "createImageBitmap rejected the file during conversion. The whole conversion stops and no PDF is produced.",
+      "fix": "Open the image in another program and export it again, or remove it from the list and convert the rest."
+    },
+    {
+      "message": "Conversion failed: The browser couldn't encode the image (it may be too large).",
+      "cause": "The canvas could not produce a JPEG or PNG for an image that had to be redrawn.",
+      "fix": "Reduce the image's pixel dimensions and try again. Closing other tabs frees memory for the canvas."
+    }
+  ],
+  "privacy": {
+    "summary": "The images are read, decoded and written into the PDF inside the page. The tool makes no network request with the files, and nothing is written to browser storage.",
+    "steps": [
+      "When a file is added, its first 4 KB are read to detect the format and up to 256 KB to read the pixel size from the header. Up to four files are examined at a time.",
+      "Thumbnails in the list are temporary blob: URLs. They are revoked when an image is removed, when the list is cleared and when you leave the page.",
+      "On convert, files are read into memory and decoded one at a time, and each result is embedded in a pdf-lib document.",
+      "The finished PDF is held in memory. Download uses a temporary blob: URL that is released about 100 ms after the click, and the preview link opens a second blob: URL in a new tab.",
+      "Convert another file, or Clear all, empties the list and drops the result. Cancel during processing stops the job at the next image."
+    ]
+  },
+  "useCases": [
+    "Converting output from old scanning or lab software that only saves .bmp.",
+    "Shrinking a folder of bitmap screenshots into one PDF that can be emailed.",
+    "Archiving Paint drawings as a document."
+  ],
+  "related": [
+    "images-to-pdf",
+    "png-to-pdf",
+    "merge-pdf",
+    "compress-pdf",
+    "jpg-to-pdf"
+  ]
+}

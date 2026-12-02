@@ -8,6 +8,7 @@
     "src/features/tools/organization/ops/ranges.ts",
     "src/features/tools/organization/components/PageSelectGrid.tsx",
     "src/features/tools/organization/components/usePageThumbnails.ts",
+    "src/features/pdf/components/shared/PdfPageGrid.tsx",
     "src/features/tools/core/SimplePdfTool.tsx",
     "src/features/tools/core/open-pdf.ts",
     "src/features/tools/core/pdf-io.ts",

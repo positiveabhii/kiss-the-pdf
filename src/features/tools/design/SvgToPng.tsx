@@ -108,7 +108,7 @@ export default function SvgToPng({ format = "png" }: { format?: string }) {
               { value: "webp", label: "WebP" },
             ]}
           />
-          {o.fmt === "webp" && !webpOk && <Notice tone="warning">This browser can't encode WebP, so it will save PNG data instead. Use Chrome, Edge, Firefox or Safari 17+.</Notice>}
+          {o.fmt === "webp" && !webpOk && <Notice tone="warning">This browser can&apos;t encode WebP, so it will save PNG data instead. Use Chrome, Edge, Firefox or Safari 17+.</Notice>}
           <SegmentedControl
             label="Size"
             size="sm"

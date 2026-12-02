@@ -74,7 +74,9 @@ const MODES: CalcMode[] = [
       const m = v.n("margin");
       if (!(c > 0)) return { error: "Enter a cost above zero." };
       if (!(m >= 0 && m < 100)) return { error: "A margin must be at least 0% and below 100%: at 100% the price would be infinite." };
-      return result(c, priceForMargin(c, m), v.s("currency"), v.n("units"));
+      const p = priceForMargin(c, m);
+      const cur = v.s("currency");
+      return { ...result(c, p, cur, v.n("units")), primary: { label: "Selling price", value: money(p, cur), sub: `Gives a ${num(m, 2)}% margin (${money(p - c, cur)} profit) on a ${money(c, cur)} cost` } };
     },
   },
   {
