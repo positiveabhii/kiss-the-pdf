@@ -106,7 +106,7 @@ async function startEngine(
   onStatus: (message: string) => void,
   signal: AbortSignal
 ): Promise<Engine> {
-  const { default: Tesseract } = await import("tesseract.js/dist/tesseract.esm.min.js");
+  const { default: Tesseract } = await import("tesseract.js");
   if (signal.aborted) throw abortError();
 
   // tesseract.js reports a failed job through `errorHandler` and, for some
