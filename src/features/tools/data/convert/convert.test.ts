@@ -25,7 +25,7 @@ describe("scanCsv", () => {
   });
 
   it("reports stray, after-close and unclosed quotes with line numbers", () => {
-    const s = scanCsv('a,b\nx"y,1\n"ok"z,2\n"open,3\n4,5', ",");
+    const s = scanCsv('a,b\nx"y"z,1\n"ok"z,2\n"open,3\n4,5', ",");
     expect(s.problems).toEqual([
       { line: 2, kind: "stray", field: 1 },
       { line: 3, kind: "after-close", field: 1 },

@@ -209,7 +209,7 @@ export function matchRow(r: AsciiRow, query: string): boolean {
   }
   if (/^[0-9a-f]{2}h$/i.test(q)) return r.code === parseInt(q.slice(0, 2), 16);
   if (/^&#?x?[0-9a-z]+;?$/i.test(q)) return r.entities.some((e) => e.toLowerCase() === (q.endsWith(";") ? lower : `${lower};`));
-  return [r.abbr, r.name, r.escape, r.caret].some((s) => s && s.toLowerCase().includes(lower));
+  return [r.abbr, r.name, r.escape, r.caret, ...r.entities].some((s) => s && s.toLowerCase().includes(lower));
 }
 
 export type Base = 10 | 16 | 8 | 2;

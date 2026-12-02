@@ -6,6 +6,70 @@ import type { ToolVariant } from "@/config/tool-variants";
  */
 export const dataVariants: ToolVariant[] = [
   // ---- CSV variants ----
+  {
+    slug: "tsv-to-csv",
+    baseToolId: "csv-delimiter-converter",
+    label: "TSV to CSV",
+    toolProps: { from: "tab", to: "," },
+    definition: {
+      name: "TSV to CSV",
+      description: "Convert tab-separated values to a comma-separated CSV file.",
+      seoTitle: "TSV to CSV Converter Online (Free, No Upload)",
+      seoDescription:
+        "Convert TSV to CSV in your browser. Tabs become commas, values containing commas or quotes are quoted correctly, and the file is never uploaded. Free to use.",
+      keywords: ["tsv to csv", "convert tsv to csv", "tab separated to comma separated", "tsv to csv converter", "tab delimited to csv", "tsv to csv online"],
+      seoH1: "TSV to CSV Converter",
+      introParagraph:
+        "Tab-separated values are what you get when you copy cells out of Excel, Google Sheets or a database client, and what many bioinformatics and analytics exports use. Most importers, though, ask for a comma-separated CSV. Paste the tab-separated text or open a .tsv file and it is converted to CSV as you type. Because commas are common inside real data, such as addresses, names with titles and decimal numbers in some locales, any value that contains a comma, a double quote or a line break is wrapped in quotes and inner quotes are doubled, exactly as the CSV standard requires. Nothing else about the values changes. You can also choose to quote every cell, write Windows or Unix line endings, add a byte order mark for Excel, or switch to semicolons if your spreadsheet expects them. The conversion runs entirely in your browser.",
+      howTo: {
+        name: "How to Convert TSV to CSV",
+        description: "Turn tab-separated data into CSV in three steps.",
+        steps: [
+          { name: "Paste or open the TSV", text: "Paste tab-separated text (for example copied from a spreadsheet) or open a .tsv file." },
+          { name: "Check the options", text: "Input delimiter is Tab and Output delimiter is Comma. Adjust Quotes and Line endings if needed." },
+          { name: "Copy or download", text: "Copy the CSV or click Download to save converted.csv." },
+        ],
+      },
+      faqs: [
+        { question: "What is the difference between TSV and CSV?", answer: "Both store a table as plain text, one row per line. TSV separates cells with a tab character, CSV with a comma. Because commas appear in ordinary data, CSV needs quoting rules; TSV rarely does." },
+        { question: "Will commas in my data break the CSV?", answer: "No. Any cell containing a comma, quote or line break is wrapped in double quotes, so it stays in one column when the CSV is opened." },
+        { question: "How do I copy data from a spreadsheet as TSV?", answer: "Select the cells in Excel or Google Sheets and copy them. The clipboard holds tab-separated text, which you can paste straight into the box above." },
+        { question: "Is my file uploaded?", answer: "No. The conversion happens in your browser and the data stays on your device." },
+      ],
+    },
+  },
+  {
+    slug: "csv-to-tsv",
+    baseToolId: "csv-delimiter-converter",
+    label: "CSV to TSV",
+    toolProps: { from: ",", to: "tab" },
+    definition: {
+      name: "CSV to TSV",
+      description: "Convert a comma-separated CSV file to tab-separated values.",
+      seoTitle: "CSV to TSV Converter Online (Free, No Upload)",
+      seoDescription:
+        "Convert CSV to TSV (tab-separated values) in your browser. Quoted commas and line breaks are handled correctly, and nothing is uploaded. Free, instant, private.",
+      keywords: ["csv to tsv", "convert csv to tsv", "comma to tab delimited", "csv to tab delimited", "csv to tsv converter", "csv to tsv online"],
+      seoH1: "CSV to TSV Converter",
+      introParagraph:
+        "Tab-separated files are easier to paste into a spreadsheet, simpler to process with command-line tools like cut and awk, and expected by many genomics, search and machine-learning pipelines. This converter reads your CSV with a real parser, so a quoted value such as \"London, UK\" stays one cell instead of being split at the comma, and quoted line breaks are kept inside their cell. Each cell is then joined with a tab. Since values in a TSV rarely contain tabs, almost nothing needs quoting, which gives a clean, readable result; any cell that does contain a tab, quote or line break is still quoted safely. If your input actually uses semicolons or pipes, set the input delimiter or leave it on Detect. Choose Windows or Unix line endings, then copy the result or download it as a .tsv file. Your data is processed locally and never uploaded.",
+      howTo: {
+        name: "How to Convert CSV to TSV",
+        description: "Turn a CSV into tab-separated values in three steps.",
+        steps: [
+          { name: "Paste or open the CSV", text: "Paste CSV text or open a .csv file. Click Sample to try it." },
+          { name: "Check the options", text: "Input delimiter is Comma and Output delimiter is Tab. Change Line endings if your tool needs LF or CRLF." },
+          { name: "Copy or download", text: "Copy the TSV to paste into a spreadsheet, or click Download to save converted.tsv." },
+        ],
+      },
+      faqs: [
+        { question: "Why convert CSV to TSV?", answer: "Tabs almost never occur inside data, so TSV files need little or no quoting and are easier to split reliably with simple tools. Pasting TSV into a spreadsheet also fills the columns automatically." },
+        { question: "What happens to commas inside quoted values?", answer: "They are kept. The CSV is parsed properly first, so \"Smith, John\" becomes the single cell Smith, John in the TSV." },
+        { question: "Does TSV use quotes?", answer: "Usually not. Only cells containing a tab, a double quote or a line break are quoted, using the same doubling rule as CSV." },
+        { question: "Is there a size limit?", answer: "No fixed limit. Everything runs in your browser, so files of several megabytes convert in a moment." },
+      ],
+    },
+  },
   // ---- JSON variants ----
   {
     slug: "json-unflatten",

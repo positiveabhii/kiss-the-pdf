@@ -7,7 +7,7 @@ import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { parseYMD, ymdToString } from "./date-core";
 import { Label, ZonePicker, localZone } from "./shared";
-import { offsetLabel, wallTime, zoneAbbr, zoneCity, zonedToEpoch, zoneOffset } from "./tz-core";
+import { wallTime, zoneAbbr, zoneLabel, zonedToEpoch, zoneOffset, zoneTag } from "./tz-core";
 
 type Row = { zone: string; label: string };
 
@@ -24,7 +24,7 @@ function loadRows(home: string): Row[] {
   } catch {
     /* ignore */
   }
-  return DEFAULTS.filter((z) => z !== home).map((z) => ({ zone: z, label: zoneCity(z) }));
+  return DEFAULTS.filter((z) => z !== home).map((z) => ({ zone: z, label: zoneLabel(z) }));
 }
 
 const p2 = (n: number) => String(n).padStart(2, "0");
@@ -60,7 +60,7 @@ function hourTone(h: number): string {
 /** Convert a time between any IANA time zones, DST-correct, with a meeting planner. */
 export default function TimeZoneConverter() {
   const [home] = useState(() => localZone());
-  const [source, setSource] = useState<Row>(() => ({ zone: home, label: zoneCity(home) }));
+  const [source, setSource] = useState<Row>(() => ({ zone: home, label: zoneLabel(home) }));
   const [date, setDate] = useState(() => {
     const w = wallTime(Date.now(), home);
     return `${w.year}-${p2(w.month)}-${p2(w.day)}`;
@@ -135,7 +135,7 @@ export default function TimeZoneConverter() {
               <p className="font-display text-lg font-extrabold text-ink">{source.label}</p>
               <p className="font-mono text-[11px] text-ink-soft">
                 {source.zone}
-                {epoch !== null && ` · ${zoneAbbr(epoch, source.zone)} · ${offsetLabel(sourceOffset)}`}
+                {epoch !== null && ` · ${zoneTag(epoch, source.zone)}`}
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -180,7 +180,7 @@ export default function TimeZoneConverter() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-ink">{r.label}</p>
                       <p className="truncate font-mono text-[10.5px] text-ink-muted">
-                        {zoneAbbr(epoch, r.zone)} · {offsetLabel(off)}
+                        {zoneTag(epoch, r.zone)}
                         {t ? ` · ${t.to > t.from ? "clocks forward" : "clocks back"} ${new Intl.DateTimeFormat(undefined, { timeZone: r.zone, day: "numeric", month: "short" }).format(new Date(t.at))}` : ""}
                       </p>
                     </div>

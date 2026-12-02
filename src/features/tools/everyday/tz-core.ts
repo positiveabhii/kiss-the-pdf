@@ -94,6 +94,18 @@ export function zoneAbbr(epochMs: number, zone: string, locale = "en-US"): strin
   }
 }
 
+/** "IST · UTC+5:30" when the zone has a real abbreviation, otherwise just "UTC+5:30". */
+export function zoneTag(epochMs: number, zone: string): string {
+  const abbr = zoneAbbr(epochMs, zone);
+  const off = offsetLabel(zoneOffset(epochMs, zone));
+  return /^(GMT|UTC)([+\-\u2212]|$)/.test(abbr) && abbr !== "GMT" ? off : `${abbr} · ${off}`;
+}
+
+/** The best-known city name for a zone ("Asia/Kolkata" → "New Delhi"). */
+export function zoneLabel(zone: string): string {
+  return CITIES.find((c) => c.zone === zone)?.city ?? zoneCity(zone);
+}
+
 /** Long zone name such as "India Standard Time" or "Central European Summer Time". */
 export function zoneLongName(epochMs: number, zone: string, locale = "en-US"): string {
   try {

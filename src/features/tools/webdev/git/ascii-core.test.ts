@@ -47,6 +47,8 @@ describe("matchRow", () => {
     expect(find("line feed")).toEqual([10]);
     expect(find("&amp;")).toEqual([38]);
     expect(find("u+20ac")).toEqual([128]);
+    expect(find("euro")).toEqual([128]);
+    expect(find("eacute")).toEqual([201, 233]);
   });
 });
 

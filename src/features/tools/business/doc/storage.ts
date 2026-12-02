@@ -8,7 +8,7 @@ import type { Bank, DocData, DocKind, Party, Template } from "./model";
 
 const PROFILE_KEY = "kp.business.profile.v1";
 const DRAFTS_KEY = "kp.business.drafts.v1";
-const currentKey = (kind: DocKind) => `kp.business.current.${kind}.v1`;
+const currentKey = (slot: string) => `kp.business.current.${slot}.v1`;
 const MAX_DRAFTS = 40;
 
 export type Profile = {
@@ -53,8 +53,9 @@ export function clearProfile() {
   }
 }
 
-export const loadCurrent = (kind: DocKind) => read<DocData>(currentKey(kind));
-export const saveCurrent = (d: DocData) => write(currentKey(d.kind), d);
+/** The working document of one page (`slot` is the kind, plus the preset for variant pages). */
+export const loadCurrent = (slot: string) => read<DocData>(currentKey(slot));
+export const saveCurrent = (slot: string, d: DocData) => write(currentKey(slot), d);
 
 export const listDrafts = () => (read<Draft[]>(DRAFTS_KEY) ?? []).filter((x) => x && x.data && x.id).sort((a, b) => b.savedAt - a.savedAt);
 

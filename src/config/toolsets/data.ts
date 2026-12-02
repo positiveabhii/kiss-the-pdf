@@ -3,6 +3,176 @@ import type { ToolDefinition } from "@/types";
 /** Tool definitions (SEO copy included) for this category. See src/features/tools/kit/README.md. */
 export const dataTools: ToolDefinition[] = [
   // ---- CSV tools ----
+  {
+    id: "csv-to-json",
+    name: "CSV to JSON",
+    description: "Convert CSV to JSON objects, arrays or keyed maps with real numbers, booleans and nesting.",
+    category: "Data",
+    href: "/csv-to-json",
+    icon: "FileJson",
+    status: "implemented",
+    seoTitle: "CSV to JSON Converter Online (Free, No Upload)",
+    seoDescription:
+      "Convert CSV to JSON in your browser: array of objects, arrays or keyed by a column, with numbers, booleans, nested a.b keys and JSON Lines. Free and private.",
+    keywords: ["csv to json", "convert csv to json", "csv to json converter", "csv to json online", "csv to json array", "csv to jsonl", "excel csv to json", "csv to nested json"],
+    seoH1: "CSV to JSON Converter",
+    seoH2s: ["How to Convert CSV to JSON", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Turn a spreadsheet export into JSON you can drop straight into an API request, a test fixture or a config file. Paste CSV or open a .csv or .tsv file and the converter detects the delimiter (comma, semicolon, tab or pipe) and reads quoted cells with commas and line breaks correctly. Choose the shape you need: an array of objects using the header row as keys, an array of arrays, or one object keyed by a column such as id or code. Type detection turns 42 into a number and true into a boolean, while columns with leading zeros, like zip codes or account numbers, stay text in every row, and integers too long for JavaScript keep all their digits. Headers written as address.city become nested objects, and tags.0, tags.1 become arrays. Empty cells can be null, an empty string or left out, and you can switch to JSON Lines for streaming and log tools. It all runs locally, so customer exports never leave your device.",
+    howTo: {
+      name: "How to Convert CSV to JSON",
+      description: "Convert a CSV file to JSON in four steps.",
+      steps: [
+        { name: "Paste or open the CSV", text: "Paste CSV into the left pane, drop a .csv file on it, or click Sample to try it." },
+        { name: "Pick the output", text: "Choose Objects, Arrays or Keyed by, and set the key column if you key by a column." },
+        { name: "Set the options", text: "Leave Detect numbers & booleans on for typed values, turn on Nest a.b headers for nested objects, and choose how empty cells are written." },
+        { name: "Copy or download", text: "Copy the JSON or click Download to save data.json (or data.jsonl for JSON Lines)." },
+      ],
+    },
+    faqs: [
+      { question: "How do I convert a CSV file to JSON?", answer: "Open the file or paste its contents above. The first row becomes the keys and each following row becomes one object in a JSON array. Download the result as a .json file." },
+      { question: "Why are some numbers kept in quotes?", answer: "Values with leading zeros, such as 02139 or 007, would lose their zeros as numbers, so the whole column stays text. Integers longer than 15 to 16 digits also stay text because JavaScript numbers cannot store them exactly." },
+      { question: "Can I create nested JSON from a CSV?", answer: "Yes. Name the columns with dots, for example address.city and address.zip, and turn on Nest a.b headers. Numbered parts such as tags.0 and tags.1 become an array." },
+      { question: "What is JSON Lines?", answer: "JSON Lines (also called NDJSON) puts one JSON object on each line with no surrounding array. Tools like BigQuery, Elasticsearch and many log pipelines import it directly." },
+      { question: "My CSV uses semicolons. Will it work?", answer: "Yes. The delimiter is detected automatically, which covers the semicolon files that Excel writes in many European locales. You can also set it by hand." },
+    ],
+    relatedTools: ["json-to-csv", "csv-viewer", "json-formatter", "csv-to-sql", "json-schema-generator"],
+  },
+  {
+    id: "json-to-csv",
+    name: "JSON to CSV",
+    description: "Convert a JSON array to CSV, flattening nested objects and choosing the columns you want.",
+    category: "Data",
+    href: "/json-to-csv",
+    icon: "FileSpreadsheet",
+    status: "implemented",
+    seoTitle: "JSON to CSV Converter Online (Free, No Upload)",
+    seoDescription:
+      "Convert JSON to CSV for Excel or Google Sheets. Flattens nested objects, unions keys across records, lets you pick columns and runs in your browser for free.",
+    keywords: ["json to csv", "convert json to csv", "json to csv converter", "json to excel", "nested json to csv", "json array to csv", "jsonl to csv", "json to csv online free"],
+    seoH1: "JSON to CSV Converter",
+    seoH2s: ["How to Convert JSON to CSV", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Get API responses, database dumps and exported records into a spreadsheet without writing a script. Paste a JSON array of objects, an object whose values are objects, a single object, or JSON Lines with one record per line, and the converter produces a clean CSV table. Every key from every record becomes a column in the order it first appears, so a field that only some records have is not silently dropped. Nested objects flatten to columns such as user.address.city, or stay as JSON text if you prefer. Arrays can be written as JSON, joined with semicolons, or spread across their own numbered columns. The Columns menu lets you untick fields you don't need. Choose comma, semicolon, tab or pipe as the delimiter, when to quote cells, and add a byte order mark so Excel shows accents and emoji correctly. Invalid JSON is reported with its line and column, and nothing is uploaded.",
+    howTo: {
+      name: "How to Convert JSON to CSV",
+      description: "Turn JSON records into a CSV table in four steps.",
+      steps: [
+        { name: "Paste or open JSON", text: "Paste a JSON array into the left pane, open a .json or .jsonl file, or click Sample." },
+        { name: "Choose the columns", text: "Open Columns and untick any fields you don't want. New keys are included automatically." },
+        { name: "Set the format", text: "Pick the delimiter, when to add quotes, how arrays and nested objects are written, and whether to add a BOM for Excel." },
+        { name: "Copy or download", text: "Copy the CSV or click Download to save data.csv." },
+      ],
+    },
+    faqs: [
+      { question: "How do I convert nested JSON to CSV?", answer: "Leave Nested objects on a.b columns. Each nested field becomes its own column named with its path, for example address.city. Choose JSON text instead to keep the whole nested object in one cell." },
+      { question: "What happens when records have different keys?", answer: "The CSV gets a column for every key found in any record, in first-seen order. Records that don't have a key get an empty cell in that column." },
+      { question: "How do I open the CSV in Excel without broken accents?", answer: "Turn on BOM for Excel. The byte order mark tells Excel the file is UTF-8, so names like José and emoji display correctly. In regions where Excel expects semicolons, also set the delimiter to semicolon." },
+      { question: "Can it convert JSON Lines (NDJSON)?", answer: "Yes. If the input is not one JSON document but has one JSON object per line, it is read as JSON Lines automatically." },
+      { question: "Is my data uploaded?", answer: "No. Parsing and conversion happen in your browser, so the JSON never leaves your device." },
+    ],
+    relatedTools: ["csv-to-json", "json-viewer", "json-flatten", "csv-viewer", "json-formatter"],
+  },
+  {
+    id: "csv-delimiter-converter",
+    name: "CSV Delimiter Converter",
+    description: "Switch a CSV between comma, semicolon, tab, pipe or any custom delimiter, keeping quoted cells intact.",
+    category: "Data",
+    href: "/csv-delimiter-converter",
+    icon: "ArrowLeftRight",
+    status: "implemented",
+    seoTitle: "CSV Delimiter Converter: Comma, Semicolon, Tab",
+    seoDescription:
+      "Change a CSV delimiter from semicolon to comma, comma to tab, pipe or any character. Quoted cells stay intact and it runs free in your browser with no upload.",
+    keywords: ["csv delimiter converter", "change csv delimiter", "semicolon to comma csv", "comma to semicolon csv", "convert csv delimiter", "pipe delimited to csv", "csv separator converter"],
+    seoH1: "CSV Delimiter Converter",
+    seoH2s: ["How to Change a CSV Delimiter", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "A CSV saved by Excel in Germany, France or Brazil uses semicolons, a database export might use pipes, and a spreadsheet copy is tab-separated, but the program you are importing into expects something else. This converter reads the file with its real delimiter, detected automatically or chosen by you, and writes it back with the delimiter you need: comma, semicolon, tab, pipe or any custom character. It is a proper CSV parser, not find-and-replace, so a comma inside a quoted address or a line break inside a note is never split into a new column. Cells that contain the new delimiter are quoted for you, and you can quote every cell or only non-numeric ones. Pick Windows (CRLF) or Unix (LF) line endings, add a BOM for Excel, and use the output as new input to convert again. Everything runs in your browser.",
+    howTo: {
+      name: "How to Change a CSV Delimiter",
+      description: "Convert between delimiters in three steps.",
+      steps: [
+        { name: "Paste or open the file", text: "Paste the data or open a .csv, .tsv or .txt file. Input delimiter is set to Detect." },
+        { name: "Choose the output delimiter", text: "Pick Comma, Semicolon, Tab, Pipe or Custom under Output delimiter, then set Quotes and Line endings." },
+        { name: "Copy or download", text: "Copy the converted text or download it. The file extension follows the delimiter (.csv or .tsv)." },
+      ],
+    },
+    faqs: [
+      { question: "How do I change a semicolon CSV to a comma CSV?", answer: "Paste or open the file, keep Input delimiter on Detect (or choose Semicolon), and set Output delimiter to Comma. Values containing commas are wrapped in quotes automatically so they stay in one cell." },
+      { question: "Why does Excel open my CSV in one column?", answer: "Excel uses the list separator from your region's settings. In many European locales that is a semicolon, so a comma file appears in a single column. Convert it to semicolons, or import it with Data › From Text/CSV and choose the delimiter." },
+      { question: "Will decimal commas like 1,50 break the conversion?", answer: "No. The converter only changes the separators between cells. A value such as 1,50 in a semicolon file is kept as it is and quoted if the new delimiter is a comma." },
+      { question: "Can I use a custom delimiter?", answer: "Yes. Choose Custom and type any character, such as ~ or ^, or a short sequence like ||. Type \\t for a tab." },
+    ],
+    relatedTools: ["csv-formatter", "csv-validator", "csv-to-json", "csv-viewer"],
+  },
+  {
+    id: "csv-validator",
+    name: "CSV Validator",
+    description: "Find ragged rows, quoting errors, duplicate headers and type problems in a CSV, with line numbers.",
+    category: "Data",
+    href: "/csv-validator",
+    icon: "ListChecks",
+    status: "implemented",
+    seoTitle: "CSV Validator: Check CSV Files Online (Free)",
+    seoDescription:
+      "Validate a CSV file in your browser. Finds rows with the wrong column count, broken quotes, duplicate headers and text in numeric columns, with line numbers.",
+    keywords: ["csv validator", "validate csv", "csv lint", "csv checker", "check csv file online", "csv format checker", "csv error finder", "csv file validation"],
+    seoH1: "CSV Validator",
+    seoH2s: ["How to Validate a CSV File", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "When a database import fails at row 48,213 or a spreadsheet shifts half a row into the wrong columns, the cause is almost always a structural problem in the CSV. This validator reads the file the way a strict importer would and lists every problem with the physical line number, so you can jump straight to it in an editor. It catches rows with too many or too few cells, quotes that are never closed, stray quotes inside unquoted cells, text after a closing quote, duplicate or blank column names, a trailing delimiter on every line, blank lines, rows with no values, mixed Windows and Unix line endings, a byte order mark, cells padded with spaces, and numeric columns that contain text such as n/a or ten. Each problem type comes with a plain explanation of how to fix it, and the full report can be copied or downloaded. Files are checked in your browser and never uploaded.",
+    howTo: {
+      name: "How to Validate a CSV File",
+      description: "Check a CSV for errors in three steps.",
+      steps: [
+        { name: "Paste or open the CSV", text: "Paste the data or drop a .csv file onto the left pane. Click Sample to see a file with typical problems." },
+        { name: "Check the settings", text: "Leave Delimiter on Detect unless it is guessed wrong, and untick First row is header if the file has no header." },
+        { name: "Fix and recheck", text: "Read the report on the right, fix the listed lines, and the report updates as you edit. Download it to share." },
+      ],
+    },
+    faqs: [
+      { question: "What makes a CSV file invalid?", answer: "The common format rules (RFC 4180) say every row needs the same number of fields, fields containing the delimiter, quotes or line breaks must be wrapped in double quotes, and a quote inside a quoted field is written twice (\"\"). Breaking any of these confuses importers." },
+      { question: "Why do the line numbers differ from the row numbers in Excel?", answer: "The validator reports the physical line in the file. A quoted cell containing line breaks spans several lines, so later rows sit on higher line numbers than their row number." },
+      { question: "How do I fix a row with too many columns?", answer: "Usually a value contains the delimiter without quotes, such as an address with a comma. Wrap that value in double quotes. Too few columns usually means a missing delimiter or a line break inside an unquoted value." },
+      { question: "Are warnings errors?", answer: "No. Warnings, such as blank lines, mixed line endings or text in a numeric column, still parse but often cause trouble later. Errors break the table structure." },
+      { question: "Is there a file size limit?", answer: "There is no fixed limit. Files of a few megabytes check instantly; very large files depend on your device's memory because everything runs locally." },
+    ],
+    relatedTools: ["csv-formatter", "csv-viewer", "json-validator", "csv-delimiter-converter"],
+  },
+  {
+    id: "csv-formatter",
+    name: "CSV Formatter",
+    description: "Clean up a CSV: consistent quoting, line endings and delimiter, trimmed cells, no empty rows.",
+    category: "Data",
+    href: "/csv-formatter",
+    icon: "WandSparkles",
+    status: "implemented",
+    seoTitle: "CSV Formatter: Clean and Normalize CSV Online",
+    seoDescription:
+      "Format CSV files online for free: consistent quotes, CRLF or LF line endings, trimmed cells, padded rows, no blank lines, Excel BOM and formula escaping.",
+    keywords: ["csv formatter", "format csv online", "csv beautifier", "normalize csv", "clean csv file", "csv cleaner online", "fix csv format", "csv trim whitespace"],
+    seoH1: "CSV Formatter",
+    seoH2s: ["How to Format a CSV File", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "CSV files collected from different tools rarely agree on the details: one quotes every cell, another quotes nothing, line endings switch between Windows and Unix halfway through, and stray spaces and blank lines creep in from hand edits. The formatter rewrites the file in one consistent style without changing what the cells mean. Choose quoting only where it is required, on every cell, or on non-numeric cells; pick CRLF or LF line endings; keep or change the delimiter. Trim spaces removes padding around values, Remove empty rows drops lines with no values, and Pad short rows fills missing trailing cells so every row has the same width. For files that will be opened in a spreadsheet, add a BOM so Excel reads UTF-8 correctly and escape cells that start with =, +, - or @ so they are shown as text instead of being run as formulas. Everything happens in your browser.",
+    howTo: {
+      name: "How to Format a CSV File",
+      description: "Normalise a CSV in three steps.",
+      steps: [
+        { name: "Paste or open the CSV", text: "Paste the data or open a file. Click Sample to see a messy example." },
+        { name: "Pick the style", text: "Choose Quotes, Line endings and Output delimiter, and tick Trim spaces, Remove empty rows, Pad short rows, Escape formulas or BOM for Excel as needed." },
+        { name: "Copy or download", text: "The summary shows how many cells were trimmed and rows removed or padded. Copy the result or download formatted.csv." },
+      ],
+    },
+    faqs: [
+      { question: "Does formatting change my data?", answer: "Only if you ask it to. Quoting, line endings and delimiters change how the file is written, not the values. Trim spaces and Escape formulas do change cell text, so leave them off if spaces are meaningful." },
+      { question: "Should I use CRLF or LF line endings?", answer: "RFC 4180 specifies CRLF, and Excel and most Windows software expect it. Unix tools and many programming libraries accept either. Pick CRLF unless the target system asks for LF." },
+      { question: "What is CSV formula injection?", answer: "A cell starting with =, +, - or @ can be run as a formula when the file is opened in a spreadsheet, which attackers can abuse. Escape formulas prefixes such cells with an apostrophe so they display as text. Plain negative numbers are left alone." },
+      { question: "When should every cell be quoted?", answer: "Some older importers and databases expect every field in quotes. Otherwise, quoting only where needed keeps the file smaller and is what most programs write." },
+    ],
+    relatedTools: ["csv-validator", "csv-delimiter-converter", "csv-cleaner", "csv-viewer"],
+  },
   // ---- JSON tools ----
   {
     id: "json-validator",

@@ -124,13 +124,13 @@ export const httpDefinitions: ToolDefinition[] = [
     seoH1: "URL Cleaner: Remove Tracking Parameters",
     seoH2s: H2("How to Remove Tracking Parameters From a URL"),
     introParagraph:
-      "Shared links often carry more about you than about the page: utm_ campaign tags, Facebook's fbclid, Google's gclid, Mailchimp's mc_eid, HubSpot's _hsenc, Instagram's igsh, the si share ID on YouTube and Spotify links, and a pile of Amazon referral tags. Paste one link, a list, or a whole message or document, and every URL in it is cleaned in place while the rest of the text stays as it was. Parameters that matter, such as a product id, a search term or a video timestamp, are kept byte-for-byte, including their original encoding and order. Tracker groups can be switched on and off, si is removed only on YouTube and Spotify where it is a share ID, and you can add your own keys with a wildcard (aff_*), drop every parameter, or remove the #fragment. A summary tells you exactly what was removed from how many links. It runs entirely in your browser: links are not fetched, expanded or logged.",
+      "Shared links often carry more about you than about the page: utm_ campaign tags, Facebook's fbclid, Google's gclid, Mailchimp's mc_eid, HubSpot's _hsenc, Instagram's igsh, the si share ID on YouTube and Spotify links, and a pile of Amazon referral tags. Paste one link, a list, or a whole message or document, and every URL in it is cleaned in place while the rest of the text stays as it was. Parameters that matter, such as a product id, a search term or a video timestamp, are kept byte-for-byte, including their original encoding and order. Tracker groups can be switched on and off, si is removed only on YouTube and Spotify where it is a share ID, and you can add your own keys with a wildcard (aff_*), drop all parameters, or remove the #fragment. A summary tells you exactly what was removed from how many links. It runs entirely in your browser: links are not fetched, expanded or logged.",
     howTo: {
       name: "How to Clean Tracking From Links",
       description: "Remove tracking parameters from one or many URLs.",
       steps: [
         { name: "Paste links or text", text: "Paste URLs one per line, or any text that contains links, into Links or text. You can also open a .txt or .csv file." },
-        { name: "Choose what to strip", text: "Tick the tracker groups to remove, add keys under Also remove, or tick Remove all parameters or Remove #fragment." },
+        { name: "Choose what to strip", text: "Under Remove, tick the tracker groups to strip (hover one to see its keys), tick All parameters or #fragment if needed, and add your own keys under Also remove." },
         { name: "Copy the clean links", text: "Read the summary of what was removed, then copy or download the Clean links." },
       ],
     },
@@ -138,7 +138,7 @@ export const httpDefinitions: ToolDefinition[] = [
       { question: "What is fbclid in a URL?", answer: "fbclid is a click identifier Facebook adds to outbound links so the destination site's analytics and ad pixels can tie your visit to the click. Removing it does not change the page you see." },
       { question: "Is it safe to remove utm parameters?", answer: "Yes. utm_source, utm_medium, utm_campaign, utm_term, utm_content and utm_id only feed the site owner's analytics. The page loads the same without them." },
       { question: "What does si= mean on YouTube and Spotify links?", answer: "It is a share identifier added when you tap Share, which links the shared URL back to your account. The cleaner removes si only on YouTube and Spotify links, because on other sites a parameter called si can be meaningful." },
-      { question: "Will cleaning break the link?", answer: "Only known tracking keys are removed and everything else is kept exactly, so links keep working. Remove all parameters is the exception: use it only when you know the page doesn't need its query string." },
+      { question: "Will cleaning break the link?", answer: "Only known tracking keys are removed and everything else is kept exactly, so links keep working. The All parameters option is the exception: use it only when you know the page doesn't need its query string." },
       { question: "Does the tool open or expand the links?", answer: "No. It edits the text of the URLs in your browser. It never requests the pages, so short links such as bit.ly are left as they are." },
     ],
     relatedTools: ["url-parser", "utm-builder", "query-string-builder", "remove-pdf-metadata"],
@@ -345,7 +345,7 @@ export const httpVariants: ToolVariant[] = [
         description: "Strip UTM tags from links in three steps.",
         steps: [
           { name: "Paste links", text: "Paste one URL per line, or text that contains links, into Links or text." },
-          { name: "Keep UTM campaign tags ticked", text: "Leave UTM campaign tags ticked; tick other groups if you also want fbclid, gclid and similar removed." },
+          { name: "Keep UTM tags ticked", text: "Leave UTM tags ticked under Remove; tick other groups if you also want fbclid, gclid and similar removed." },
           { name: "Copy", text: "Copy or download the Clean links." },
         ],
       },

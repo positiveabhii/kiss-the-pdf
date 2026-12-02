@@ -5,7 +5,7 @@ import { Checkbox } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { num } from "@/features/tools/kit/format";
-import { delimiterName, type QuoteStyle } from "../csv/csv-core";
+import { delimiterName, detectDelimiter, type QuoteStyle } from "../csv/csv-core";
 import { readDelimiter, reformatCsv } from "./reformat";
 import { DelimiterPicker, QuotePicker } from "./controls";
 
@@ -27,6 +27,8 @@ Linus Torvalds,Portland
 ,,,
 Grace Hopper,"New York",2100.75,@cmd
 `;
+
+const plural = (n: number, one: string, many: string) => `${num(n, 0)} ${n === 1 ? one : many}`;
 
 const fileExt = (d: string) => (d === "\t" ? "tsv" : d === "," ? "csv" : "txt");
 
@@ -51,22 +53,22 @@ export function CsvReformat({ mode, from: initialFrom = "", to: initialTo }: { m
 
   const transform = useCallback(
     (input: string) => {
-      const probe = reformatCsv(input.slice(0, 20000), { from });
-      const target = to === "same" ? probe.from : to || ",";
-      setDetected(probe.from);
+      const inDelim = from || detectDelimiter(input);
+      const target = to === "same" ? inDelim : to || ",";
+      setDetected(inDelim);
       const r = reformatCsv(input, {
-        from,
+        from: inDelim,
         to: target,
         quote,
         newline,
         ...(mode === "format" ? { trim, removeEmpty, pad, bom, escapeFormulas } : { bom }),
       });
       if (!r.rows) throw new Error("No rows found. Paste CSV or open a file.");
-      const parts = [`${num(r.rows, 0)} rows, ${delimiterName(r.from)} → ${delimiterName(target)}.`];
+      const parts = [`${plural(r.rows, "row", "rows")}, ${delimiterName(r.from)} → ${delimiterName(target)}.`];
       if (mode === "format") {
-        if (r.trimmed) parts.push(`${num(r.trimmed, 0)} cells trimmed.`);
-        if (r.removed) parts.push(`${num(r.removed, 0)} empty rows removed.`);
-        if (r.padded) parts.push(`${num(r.padded, 0)} short rows padded.`);
+        if (r.trimmed) parts.push(`${plural(r.trimmed, "cell", "cells")} trimmed.`);
+        if (r.removed) parts.push(`${plural(r.removed, "empty row", "empty rows")} removed.`);
+        if (r.padded) parts.push(`${plural(r.padded, "short row", "short rows")} padded.`);
       }
       const warning = r.problemLines.length
         ? `Quote problems on line${r.problemLines.length === 1 ? "" : "s"} ${r.problemLines.slice(0, 8).join(", ")}${r.problemLines.length > 8 ? "…" : ""}: check those rows in the output. The CSV Validator explains each one.`

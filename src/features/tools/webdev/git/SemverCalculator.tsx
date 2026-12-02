@@ -162,7 +162,7 @@ function CompareTab() {
             <ResultHero
               label="Result"
               value={
-                <span className="font-mono">
+                <span className="break-all font-mono text-[clamp(1.1rem,2.2vw,1.6rem)]">
                   {format(va)} {c < 0 ? "<" : c > 0 ? ">" : "="} {format(vb)}
                 </span>
               }
@@ -173,7 +173,7 @@ function CompareTab() {
         )}
       </div>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-        <Panel title="Versions to sort" bodyClassName="p-0">
+        <Panel title="To sort" bodyClassName="p-0">
           <textarea
             aria-label="Versions to sort"
             value={list}
@@ -182,7 +182,7 @@ function CompareTab() {
             className="kp-scroll h-[min(40vh,300px)] w-full resize-none bg-white p-3 font-mono text-[13px] text-ink focus:outline-none"
           />
         </Panel>
-        <Panel title="Sorted (oldest first)" bodyClassName="p-0" actions={<CopyButton text={sorted.sorted.join("\n")} />}>
+        <Panel title="Sorted, oldest first" bodyClassName="p-0" actions={<CopyButton text={sorted.sorted.join("\n")} />}>
           <pre className="kp-scroll h-[min(40vh,300px)] overflow-auto p-3 font-mono text-[13px] text-ink">{sorted.sorted.join("\n")}</pre>
         </Panel>
         {sorted.bad.length > 0 && (

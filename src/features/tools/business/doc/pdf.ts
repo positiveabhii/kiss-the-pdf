@@ -243,11 +243,7 @@ export async function renderDocument(d: DocData, t: Totals, fonts?: { regular: A
     }
     return h;
   }
-  function partyHeight(p: DocData["from"], w: number) {
-    const lines = partyLines(p, isGst);
-    if (!lines.length) return 25;
-    return 13 + lines.reduce((s, l) => s + paraHeight(l.s, w, l.bold ? 10.5 : 9, l.bold ? B : R) + (l.bold ? 2 : 0), 0);
-  }
+
 
   const parties: { label: string; p: DocData["from"] }[] = [{ label: cfg.toLabel, p: d.to }];
   if (cfg.shipToLabel && d.showShipTo) parties.push({ label: cfg.shipToLabel, p: d.shipTo });

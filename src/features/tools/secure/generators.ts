@@ -180,10 +180,10 @@ export function makePin(length: number, avoidWeak: boolean): string {
 
 const pinSpaceCache = new Map<number, number>();
 
-/** How many PINs of this length are allowed (exact up to 6 digits, upper bound above). */
+/** How many PINs of this length are allowed (exact up to 5 digits, upper bound above). */
 export function pinSpace(length: number, avoidWeak: boolean): number {
   const all = 10 ** length;
-  if (!avoidWeak || length > 6) return all;
+  if (!avoidWeak || length > 5) return all;
   const cached = pinSpaceCache.get(length);
   if (cached !== undefined) return cached;
   let ok = 0;

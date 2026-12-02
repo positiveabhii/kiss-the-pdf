@@ -51,3 +51,13 @@ describe("zone lists", () => {
     expect(offsetLabel(-300)).toBe("UTC−5");
   });
 });
+
+describe("zoneTag", () => {
+  it("drops redundant GMT+x abbreviations", async () => {
+    const { zoneTag, zoneLabel } = await import("./tz-core");
+    expect(zoneTag(Date.UTC(2026, 0, 15), "America/New_York")).toBe("EST · UTC−5");
+    expect(zoneTag(Date.UTC(2026, 0, 15), "Asia/Dubai")).toBe("UTC+4");
+    expect(zoneTag(Date.UTC(2026, 0, 15), "Europe/London")).toBe("GMT · UTC+0");
+    expect(zoneLabel("Asia/Kolkata")).toBe("New Delhi");
+  });
+});

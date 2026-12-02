@@ -83,7 +83,7 @@ export const defs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Regex Escape: Escape Special Characters",
     seoDescription:
-      "Escape regex special characters like . * + ? ( ) [ ] for JavaScript, Python re.escape or POSIX, or unescape a pattern. Copy ready code. Free, runs in your browser.",
+      "Escape regex special characters like . * + ? ( ) [ ] for JavaScript, Python re.escape or POSIX ERE, or unescape a pattern. Free, private, no upload.",
     keywords: ["regex escape", "escape regex special characters", "regex escape online", "javascript escape regex", "python re.escape online", "escape string for regex", "regex unescape"],
     seoH1: "Regex Escape Tool",
     seoH2s: ["How to Escape Text for a Regex", "Frequently Asked Questions", "Related Tools"],

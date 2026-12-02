@@ -3,6 +3,11 @@ import type { ToolLoaders } from "../types";
 /** Tool id (from src/config/toolsets) → lazy component import. One chunk per tool. */
 export const dataTools: ToolLoaders = {
   // CSV
+  "csv-to-json": () => import("./convert/CsvToJson"),
+  "json-to-csv": () => import("./convert/JsonToCsv"),
+  "csv-delimiter-converter": () => import("./convert/CsvDelimiterConverter"),
+  "csv-validator": () => import("./convert/CsvValidator"),
+  "csv-formatter": () => import("./convert/CsvFormatter"),
   // JSON
   "json-validator": () => import("./json/JsonValidator"),
   "json-viewer": () => import("./json/JsonViewer"),

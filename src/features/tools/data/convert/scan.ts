@@ -54,6 +54,7 @@ export function scanCsv(input: string, delimiter?: string): RawScan {
   // 0 = unquoted, 1 = inside quotes, 2 = just after a closing quote
   let state = 0;
   let flaggedAfterClose = false;
+  let flaggedStray = false;
   const n = text.length;
   const dl = d.length;
 
@@ -64,6 +65,7 @@ export function scanCsv(input: string, delimiter?: string): RawScan {
     fieldQuoted = false;
     fieldHadContent = false;
     flaggedAfterClose = false;
+    flaggedStray = false;
     state = 0;
   };
   const pushRecord = () => {
@@ -126,7 +128,8 @@ export function scanCsv(input: string, delimiter?: string): RawScan {
         i++;
         continue;
       }
-      if (!fieldQuoted) problems.push({ line, kind: "stray", field: cells.length + 1 });
+      if (!fieldQuoted && !flaggedStray) problems.push({ line, kind: "stray", field: cells.length + 1 });
+      flaggedStray = true;
     }
     field += c;
     fieldHadContent = true;

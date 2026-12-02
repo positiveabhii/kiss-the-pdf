@@ -132,38 +132,38 @@ export function pathSegments(pathname: string): string[] {
 // ---------- URL cleaner ----------
 
 type Matcher = string | RegExp;
-export type TrackerGroup = { id: string; label: string; hint: string; params: Matcher[]; hosts?: RegExp };
+export type TrackerGroup = { id: string; label: string; short: string; hint: string; params: Matcher[]; hosts?: RegExp };
 
 export const TRACKER_GROUPS: TrackerGroup[] = [
-  { id: "utm", label: "UTM campaign tags", hint: "utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_id…", params: [/^utm_/i] },
+  { id: "utm", label: "UTM campaign tags", short: "UTM tags", hint: "utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_id…", params: [/^utm_/i] },
   {
     id: "ads",
-    label: "Ad click IDs",
+    label: "Ad click IDs", short: "Ad click IDs",
     hint: "gclid, fbclid, msclkid, ttclid, twclid, yclid, dclid, gbraid, wbraid, li_fat_id, epik…",
     params: ["gclid", "gclsrc", "dclid", "gbraid", "wbraid", "gad_source", "gad_campaignid", "fbclid", "msclkid", "yclid", "ttclid", "twclid", "li_fat_id", "epik", "sccid", "scclid", "irclickid", "rdt_cid", "wickedid", "srsltid", "obclid", "vmcid"],
   },
   {
     id: "email",
-    label: "Email and marketing automation",
+    label: "Email and marketing automation", short: "Email marketing IDs",
     hint: "Mailchimp mc_eid/mc_cid, HubSpot _hsenc/_hsmi/__hstc, Marketo mkt_tok, Vero, Klaviyo _kx…",
     params: ["mc_eid", "mc_cid", "_hsenc", "_hsmi", "__hssc", "__hstc", "__hsfp", "hsctatracking", "mkt_tok", "vero_id", "vero_conv", "oly_anon_id", "oly_enc_id", "_kx", "ck_subscriber_id", "ml_subscriber", "ml_subscriber_hash", "sc_cid", "rb_clickid", "s_cid", "et_rid", "et_cid"],
   },
   {
     id: "analytics",
-    label: "Analytics cross-domain IDs",
+    label: "Analytics cross-domain IDs", short: "Analytics IDs",
     hint: "_ga, _gl (Google Analytics linker), s_kwcid and ef_id (Adobe), _openstat, cmpid…",
     params: ["_ga", "_gl", "_gac", "s_kwcid", "ef_id", "_openstat", "cmpid", "icid", "trk_contact", "trk_msg", "trk_module", "trk_sid"],
   },
   {
     id: "social",
-    label: "Social share IDs",
+    label: "Social share IDs", short: "Social share IDs",
     hint: "igshid/igsh (Instagram), ref_src and ref_url (X/Twitter), trk/trkCampaign (LinkedIn), si on YouTube and Spotify links, share_id…",
     params: ["igshid", "igsh", "ref_src", "ref_url", "trk", "trkcampaign", "lipi", "share_id", "mibextid", "rdid", "xmt", "slof"],
   },
-  { id: "share-si", label: "si on YouTube and Spotify", hint: "Removed only on YouTube and Spotify links; elsewhere si can be a real parameter.", params: ["si", "pp", "feature"], hosts: /(^|\.)(youtube\.com|youtu\.be|spotify\.com|spotify\.link)$/i },
+  { id: "share-si", label: "si on YouTube and Spotify", short: "si (YouTube, Spotify)", hint: "Removed only on YouTube and Spotify links; elsewhere si can be a real parameter.", params: ["si", "pp", "feature"], hosts: /(^|\.)(youtube\.com|youtu\.be|spotify\.com|spotify\.link)$/i },
   {
     id: "amazon",
-    label: "Amazon referral tags",
+    label: "Amazon referral tags", short: "Amazon tags",
     hint: "pd_rd_*, pf_rd_*, ref_, _encoding, crid, sprefix, qid, sr, content-id… on amazon.* only. The affiliate tag= is kept unless you add it below.",
     params: [/^pd_rd_/i, /^pf_rd_/i, "ref_", "_encoding", "crid", "sprefix", "qid", "sr", "content-id", "dib", "dib_tag", "psc_ref", "linkcode", "linkid", "ascsubtag"],
     hosts: /(^|\.)amazon\.[a-z.]+$/i,

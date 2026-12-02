@@ -52,26 +52,23 @@ export default function UrlCleaner({ preset = "all" }: { preset?: string }) {
       outputFileName="clean-links.txt"
       acceptFile=".txt,.csv,.md,.html,text/plain"
       options={
-        <div className="w-full space-y-3">
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
+        <>
+          <fieldset className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5">
+            <legend className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Remove</legend>
             {TRACKER_GROUPS.map((g) => (
               <span key={g.id} title={g.hint}>
-                <Checkbox id={`clean-${g.id}`} label={g.label} checked={groups.includes(g.id)} onChange={(v) => toggle(g.id, v)} />
+                <Checkbox id={`clean-${g.id}`} label={g.short} checked={groups.includes(g.id)} onChange={(v) => toggle(g.id, v)} />
               </span>
             ))}
+            <Checkbox id="clean-all" label="All parameters" checked={removeAll} onChange={setRemoveAll} />
+            <Checkbox id="clean-hash" label="#fragment" checked={removeHash} onChange={setRemoveHash} />
+          </fieldset>
+          <div className="w-full max-w-[300px]">
+            <Field label="Also remove (aff_* = prefix)" htmlFor="clean-custom">
+              <TextInput id="clean-custom" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="ref, tag, aff_*" spellCheck={false} className="font-mono" />
+            </Field>
           </div>
-          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-            <div className="w-full max-w-[320px]">
-              <Field label="Also remove" htmlFor="clean-custom" hint="Comma-separated; aff_* removes every key starting with aff_.">
-                <TextInput id="clean-custom" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="ref, tag, aff_*" spellCheck={false} className="font-mono" />
-              </Field>
-            </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 pb-5">
-              <Checkbox id="clean-all" label="Remove all parameters" checked={removeAll} onChange={setRemoveAll} />
-              <Checkbox id="clean-hash" label="Remove #fragment" checked={removeHash} onChange={setRemoveHash} />
-            </div>
-          </div>
-        </div>
+        </>
       }
     />
   );

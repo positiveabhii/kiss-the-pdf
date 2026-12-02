@@ -6,7 +6,7 @@ import { Checkbox } from "@/features/tools/core/ui";
 import { CopyButton } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { Label, ZonePicker, localZone, useNow } from "./shared";
-import { offsetLabel, wallTime, zoneAbbr, zoneCity, zoneOffset } from "./tz-core";
+import { wallTime, zoneAbbr, zoneLabel, zoneOffset, zoneTag } from "./tz-core";
 
 type City = { zone: string; label: string };
 
@@ -74,7 +74,7 @@ export default function WorldClock() {
 
   if (!now) return null;
   const homeOff = zoneOffset(now, home);
-  const all: (City & { home?: boolean })[] = [{ zone: home, label: `${zoneCity(home)} (you)`, home: true }, ...cities];
+  const all: (City & { home?: boolean })[] = [{ zone: home, label: `${zoneLabel(home)} (you)`, home: true }, ...cities.filter((c) => c.zone !== home || c.label !== zoneLabel(home))];
   const timeFmt = (zone: string) => new Intl.DateTimeFormat(undefined, { timeZone: zone, hour: "numeric", minute: "2-digit", second: seconds ? "2-digit" : undefined, hour12: h12 });
   const dateFmt = (zone: string) => new Intl.DateTimeFormat(undefined, { timeZone: zone, weekday: "short", day: "numeric", month: "short" });
   const summary = all.map((c) => `${c.label}: ${timeFmt(c.zone).format(new Date(now))}, ${dateFmt(c.zone).format(new Date(now))} (${zoneAbbr(now, c.zone)})`).join("\n");
@@ -112,9 +112,9 @@ export default function WorldClock() {
                 </p>
                 <p className="font-display text-2xl font-extrabold tabular-nums leading-tight text-ink">{timeFmt(c.zone).format(new Date(now))}</p>
                 <p className="truncate font-mono text-[10.5px] text-ink-soft">
-                  {dateFmt(c.zone).format(new Date(now))} · {zoneAbbr(now, c.zone)} · {offsetLabel(off)}
-                  {!c.home && ` · ${diff === 0 ? "same as you" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}h`}`}
+                  {dateFmt(c.zone).format(new Date(now))} · {zoneTag(now, c.zone)}
                 </p>
+                {!c.home && <p className="font-mono text-[10.5px] font-bold text-ink-muted">{diff === 0 ? "Same time as you" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} h from you`}</p>}
               </div>
               {!c.home && (
                 <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setCities((l) => l.filter((x) => x !== c))} className="self-start rounded p-1 text-ink-muted opacity-60 hover:bg-coral-soft hover:text-ink group-hover:opacity-100">

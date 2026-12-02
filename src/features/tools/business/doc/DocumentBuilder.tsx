@@ -1,0 +1,903 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, CopyPlus, Download, FilePlus2, FolderOpen, ImagePlus, Loader2, Plus, Printer, Save, Trash2, X } from "lucide-react";
+import { Checkbox, Field, Notice, Select, TextArea, TextInput } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { openPdfJs, releaseCanvas, renderPageToCanvas } from "@/features/tools/core/pdfjs";
+import { Chip, downloadFile } from "@/features/tools/kit/ui";
+import { CURRENCIES, defaultCurrency, isoDate } from "@/features/tools/kit/format";
+import { cn } from "@/lib/utils";
+import {
+  ACCENTS,
+  addDays,
+  computeTotals,
+  createDoc,
+  defaultTaxRate,
+  EXPENSE_CATEGORIES,
+  GST_STATES,
+  isInterState,
+  KINDS,
+  newItem,
+  nextNumber,
+  normalizeDoc,
+  sampleDoc,
+  stateName,
+  validateGstin,
+  type DocData,
+  type DocKind,
+  type Item,
+  type Party,
+  type TaxMode,
+} from "./model";
+import { currencySymbol, docMoney, renderDocument } from "./pdf";
+import {
+  deleteDraft,
+  imageToDataUrl,
+  listDrafts,
+  loadCurrent,
+  loadProfile,
+  profileFrom,
+  saveCurrent,
+  saveDraft,
+  saveProfile,
+  clearProfile,
+  type Draft,
+} from "./storage";
+
+const GST_SLABS = [0, 0.25, 3, 5, 12, 18, 28];
+const VAT_PRESETS = [0, 5, 7, 10, 15, 20, 21, 25];
+const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Bank transfer", "Cheque", "PayPal", "Wallet"];
+
+const inputCls =
+  "w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+
+/** Number input that keeps what you type ("1.", "") while editing and reports a number. */
+function NumInput({ value, onChange, id, label, min = 0, step = "any", className }: { value: number; onChange: (v: number) => void; id: string; label?: string; min?: number; step?: string | number; className?: string }) {
+  const [text, setText] = useState(Number.isFinite(value) ? String(value) : "");
+  const [prev, setPrev] = useState(value);
+  // Sync when the value changes from outside (sample, preset, reset) — React's "adjust state on prop change" pattern.
+  if (prev !== value) {
+    setPrev(value);
+    if (Number(text) !== value) setText(Number.isFinite(value) ? String(value) : "");
+  }
+  return (
+    <input
+      id={id}
+      aria-label={label}
+      type="number"
+      inputMode="decimal"
+      min={min}
+      step={step}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = e.target.value.trim() === "" ? 0 : Number(e.target.value);
+        if (Number.isFinite(n)) onChange(n);
+      }}
+      className={cn(inputCls, "font-mono", className)}
+    />
+  );
+}
+
+function Section({ title, open, onToggle, children, aside }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <section className="border-b-2 border-ink/10 last:border-b-0">
+      <div className="flex items-center gap-2 py-2.5">
+        <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+          <ChevronDown size={15} className={cn("shrink-0 transition-transform", !open && "-rotate-90")} aria-hidden="true" />
+          <h3 className="truncate font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{title}</h3>
+        </button>
+        {aside}
+      </div>
+      {open && <div className="space-y-3 pb-4">{children}</div>}
+    </section>
+  );
+}
+
+function ImagePick({ label, value, onChange, onError, id }: { label: string; value: string; onChange: (v: string) => void; onError: (m: string) => void; id: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex items-center gap-3">
+      <div className="kp-checker flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-ink bg-white">
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt={`${label} preview`} className="max-h-full max-w-full object-contain" />
+        ) : (
+          <ImagePlus size={18} className="text-ink-muted" aria-hidden="true" />
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <input
+          ref={ref}
+          id={id}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          className="sr-only"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            try {
+              onChange(await imageToDataUrl(f));
+            } catch (err) {
+              onError(err instanceof Error ? err.message : "Couldn't read that image.");
+            }
+          }}
+        />
+        <button type="button" onClick={() => ref.current?.click()} className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
+          {value ? `Change ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
+        </button>
+        {value && (
+          <button type="button" onClick={() => onChange("")} className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-coral-soft">
+            Remove
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function taxIdLabel(mode: TaxMode) {
+  return mode === "gst" ? "GSTIN" : mode === "vat" ? "VAT number" : "Tax ID";
+}
+
+function PartyFields({ p, onChange, prefix, mode, compact }: { p: Party; onChange: (patch: Partial<Party>) => void; prefix: string; mode: TaxMode; compact?: boolean }) {
+  const gst = mode === "gst" ? validateGstin(p.taxId) : { ok: true };
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Field label="Name" htmlFor={`${prefix}-name`}>
+        <TextInput id={`${prefix}-name`} value={p.name} onChange={(e) => onChange({ name: e.target.value })} placeholder="Business or person" autoComplete="organization" />
+      </Field>
+      <Field label={taxIdLabel(mode)} htmlFor={`${prefix}-tax`} hint={mode === "gst" ? (gst.ok ? "Optional for customers who aren't registered." : undefined) : "Optional"}>
+        <TextInput
+          id={`${prefix}-tax`}
+          value={p.taxId}
+          onChange={(e) => {
+            const v = e.target.value.toUpperCase();
+            const g = mode === "gst" ? validateGstin(v) : { ok: false as const, state: undefined };
+            onChange(g.ok && g.state && !p.state ? { taxId: v, state: g.state } : { taxId: v });
+          }}
+          className="font-mono"
+          aria-invalid={!gst.ok}
+        />
+      </Field>
+      {!gst.ok && (
+        <div className="sm:col-span-2">
+          <Notice tone="warning">{"message" in gst ? gst.message : ""}</Notice>
+        </div>
+      )}
+      <div className="sm:col-span-2">
+        <Field label="Address" htmlFor={`${prefix}-addr`}>
+          <TextArea id={`${prefix}-addr`} value={p.address} onChange={(e) => onChange({ address: e.target.value })} rows={compact ? 2 : 3} className="min-h-[60px]" placeholder={"Street\nCity, State, PIN / ZIP"} />
+        </Field>
+      </div>
+      {mode === "gst" && (
+        <Field label="State (for GST)" htmlFor={`${prefix}-state`}>
+          <Select id={`${prefix}-state`} value={p.state} onChange={(v) => onChange({ state: v })} options={[{ value: "", label: "Choose state" }, ...GST_STATES.map(([c, n]) => ({ value: c, label: `${n} (${c})` }))]} />
+        </Field>
+      )}
+      <Field label="Email" htmlFor={`${prefix}-email`}>
+        <TextInput id={`${prefix}-email`} type="email" value={p.email} onChange={(e) => onChange({ email: e.target.value })} />
+      </Field>
+      <Field label="Phone" htmlFor={`${prefix}-phone`}>
+        <TextInput id={`${prefix}-phone`} type="tel" value={p.phone} onChange={(e) => onChange({ phone: e.target.value })} />
+      </Field>
+    </div>
+  );
+}
+
+type Preview = { urls: string[]; pages: number; missing: string[]; error?: string };
+
+function hasContent(d: DocData) {
+  return !!(d.to.name.trim() || d.items.some((it) => it.description.trim() || it.rate));
+}
+
+export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: DocKind; taxMode?: string }) {
+  const cfg = KINDS[kind];
+  const preset = (["gst", "vat", "sales", "none"].includes(presetTax ?? "") ? presetTax : undefined) as TaxMode | undefined;
+  const slot = preset ? `${kind}-${preset}` : kind;
+
+  const fresh = useCallback(
+    (number?: string): DocData => {
+      const profile = loadProfile();
+      const currency = profile?.currency || defaultCurrency();
+      let d = createDoc(kind, { currency, today: isoDate(), taxMode: preset });
+      if (profile) d = { ...d, from: { ...d.from, ...profile.from }, bank: { ...d.bank, ...profile.bank }, logo: profile.logo, signature: profile.signature, signatory: profile.signatory, template: profile.template, accent: profile.accent };
+      if (number) d.number = number;
+      return d;
+    },
+    [kind, preset]
+  );
+
+  const [doc, setDoc] = useState<DocData>(() => {
+    const saved = loadCurrent(slot);
+    return saved ? normalizeDoc(saved, kind, defaultCurrency(), isoDate()) : fresh();
+  });
+  const [draftId, setDraftId] = useState<string | undefined>();
+  const [open, setOpen] = useState<Record<string, boolean>>({ doc: true, from: true, to: true, items: true, tax: true });
+  const [tab, setTab] = useState<"edit" | "preview">("edit");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState<"" | "pdf" | "print">("");
+  const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [hasProfile, setHasProfile] = useState(() => !!loadProfile());
+  const [preview, setPreview] = useState<Preview>({ urls: [], pages: 0, missing: [] });
+  const [rendering, setRendering] = useState(true);
+  const [hourly, setHourly] = useState(0);
+  const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const totals = useMemo(() => computeTotals(doc), [doc]);
+  const taxOn = cfg.taxes && doc.taxMode !== "none";
+  const mode = cfg.itemMode;
+  const money = (v: number) => docMoney(v, doc.currency);
+
+  const say = useCallback((m: string) => {
+    setStatus(m);
+    clearTimeout(statusTimer.current);
+    statusTimer.current = setTimeout(() => setStatus(""), 3200);
+  }, []);
+  useEffect(() => () => clearTimeout(statusTimer.current), []);
+
+  const set = useCallback((patch: Partial<DocData>) => setDoc((d) => ({ ...d, ...patch })), []);
+  const setParty = (key: "from" | "to" | "shipTo") => (patch: Partial<Party>) => setDoc((d) => ({ ...d, [key]: { ...d[key], ...patch } }));
+  const setItem = (id: string, patch: Partial<Item>) => setDoc((d) => ({ ...d, items: d.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) }));
+  const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
+
+  // Autosave the working document (this browser only).
+  useEffect(() => {
+    const t = setTimeout(() => saveCurrent(slot, doc), 500);
+    return () => clearTimeout(t);
+  }, [doc, slot]);
+
+  // Live preview: lay out the real PDF, then rasterise its pages with pdf.js.
+  useEffect(() => {
+    let cancelled = false;
+    const made: string[] = [];
+    const t = setTimeout(async () => {
+      setRendering(true);
+      try {
+        const r = await renderDocument(doc, totals);
+        const pdf = await openPdfJs(r.bytes);
+        for (let i = 1; i <= pdf.numPages && !cancelled; i++) {
+          const page = await pdf.getPage(i);
+          const canvas = await renderPageToCanvas(page, 1.8);
+          const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+          releaseCanvas(canvas);
+          if (blob) made.push(URL.createObjectURL(blob));
+        }
+        void pdf.loadingTask.destroy();
+        if (!cancelled) setPreview({ urls: made, pages: r.pages, missing: r.missing });
+      } catch (e) {
+        if (!cancelled) setPreview((p) => ({ ...p, error: e instanceof Error ? e.message : "Couldn't draw the preview." }));
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    }, 380);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [doc, totals]);
+  // Free the previous page images when new ones arrive.
+  const shown = useRef<string[]>([]);
+  useEffect(() => {
+    const old = shown.current;
+    shown.current = preview.urls;
+    for (const u of old) if (!preview.urls.includes(u)) URL.revokeObjectURL(u);
+  }, [preview.urls]);
+  useEffect(() => () => shown.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  const fileName = `${cfg.fileStem}-${(doc.number || "draft").replace(/[^\w.-]+/g, "-")}.pdf`;
+
+  async function downloadPdf() {
+    setBusy("pdf");
+    try {
+      const r = await renderDocument(doc, totals);
+      downloadFile(r.bytes, fileName, "application/pdf");
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Couldn't create the PDF.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function print() {
+    setBusy("print");
+    try {
+      const r = await renderDocument(doc, totals);
+      const pdf = await openPdfJs(r.bytes);
+      const urls: string[] = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const canvas = await renderPageToCanvas(await pdf.getPage(i), 2.6);
+        urls.push(canvas.toDataURL("image/png"));
+        releaseCanvas(canvas);
+      }
+      void pdf.loadingTask.destroy();
+      const frame = document.createElement("iframe");
+      frame.setAttribute("aria-hidden", "true");
+      frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+      document.body.appendChild(frame);
+      const fd = frame.contentDocument!;
+      const size = doc.pageSize === "Letter" ? "letter" : "A4";
+      fd.open();
+      fd.write(
+        `<!doctype html><html><head><title>${fileName.replace(/</g, "")}</title><style>@page{size:${size};margin:0}html,body{margin:0;padding:0}img{display:block;width:100%;height:auto;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>${urls.map((u) => `<img src="${u}" alt="">`).join("")}</body></html>`
+      );
+      fd.close();
+      await Promise.all([...fd.images].map((im) => (im.complete ? Promise.resolve() : new Promise((res) => (im.onload = im.onerror = res)))));
+      frame.contentWindow!.focus();
+      frame.contentWindow!.print();
+      setTimeout(() => frame.remove(), 60_000);
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Couldn't prepare the print view.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function saveAsDraft() {
+    const r = saveDraft(doc, draftId);
+    if (r.ok) {
+      setDraftId(r.id);
+      say("Draft saved in this browser.");
+    } else say("Couldn't save: this browser's storage is full or blocked. Try removing the logo or old drafts.");
+  }
+
+  function newDoc() {
+    if (hasContent(doc)) saveDraft(doc, draftId);
+    setDoc(fresh(nextNumber(doc.number)));
+    setDraftId(undefined);
+    say(hasContent(doc) ? `New ${cfg.title.toLowerCase()} started. The previous one is in Drafts.` : `New ${cfg.title.toLowerCase()} started.`);
+  }
+
+  function duplicate() {
+    saveDraft(doc, draftId);
+    const today = isoDate();
+    setDoc((d) => ({ ...d, number: nextNumber(d.number), issueDate: today, dueDate: cfg.dueLabel ? addDays(today, cfg.dueDays) : "", amountPaid: 0, items: d.items.map((it) => ({ ...it, id: newItem(d).id })) }));
+    setDraftId(undefined);
+    say(`Duplicated as ${nextNumber(doc.number)}. The original is in Drafts.`);
+  }
+
+  function rememberProfile() {
+    if (saveProfile(profileFrom(doc))) {
+      setHasProfile(true);
+      say("Your business details are saved in this browser and will fill in new documents.");
+    } else say("Couldn't save: this browser's storage is full or blocked.");
+  }
+
+  function useProfile() {
+    const p = loadProfile();
+    if (!p) return;
+    set({ from: { ...doc.from, ...p.from }, bank: { ...doc.bank, ...p.bank }, logo: p.logo, signature: p.signature, signatory: p.signatory });
+    say("Filled in your saved business details.");
+  }
+
+  function setTaxMode(m: TaxMode) {
+    setDoc((d) => {
+      const title = d.title === cfg.title || d.title === cfg.gstTitle ? (m === "gst" && cfg.gstTitle ? cfg.gstTitle : cfg.title) : d.title;
+      const rate = defaultTaxRate(m);
+      const oldDefault = defaultTaxRate(d.taxMode);
+      return { ...d, taxMode: m, title, items: d.items.map((it) => (it.taxPct === oldDefault ? { ...it, taxPct: rate } : it)), roundOff: m === "gst" && d.currency === "INR" ? true : d.roundOff };
+    });
+  }
+
+  const addItem = () => setDoc((d) => ({ ...d, items: [...d.items, newItem(d, mode === "time" ? hourly : 0)] }));
+  const removeItem = (id: string) => setDoc((d) => ({ ...d, items: d.items.filter((it) => it.id !== id) }));
+  const dupItem = (id: string) => setDoc((d) => {
+    const i = d.items.findIndex((it) => it.id === id);
+    const copy = { ...d.items[i], id: newItem(d).id };
+    return { ...d, items: [...d.items.slice(0, i + 1), copy, ...d.items.slice(i + 1)] };
+  });
+
+  const inter = doc.taxMode === "gst" && isInterState(doc);
+  const placeOfSupply = (doc.showShipTo && doc.shipTo.state) || doc.to.state;
+  const sym = currencySymbol(doc.currency);
+
+  // ---------------- Items editor ----------------
+  function itemRow(it: Item, i: number) {
+    const id = `it-${it.id}`;
+    const line = totals.lines[i];
+    const remove = (
+      <div className="flex shrink-0 items-center">
+        <button type="button" onClick={() => dupItem(it.id)} aria-label={`Duplicate line ${i + 1}`} title="Duplicate line" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+          <CopyPlus size={14} />
+        </button>
+        <button type="button" onClick={() => removeItem(it.id)} aria-label={`Remove line ${i + 1}`} title="Remove line" className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
+          <Trash2 size={14} />
+        </button>
+      </div>
+    );
+    const lab = "mb-1 block font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted";
+    return (
+      <li key={it.id} className="rounded-lg border-2 border-ink bg-cream/40 p-2.5">
+        <div className="flex items-start gap-2">
+          <span className="mt-2 w-5 shrink-0 font-mono text-[11px] font-bold text-ink-muted">{i + 1}</span>
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex gap-2">
+              {(mode === "time" || mode === "expense") && (
+                <div className="w-[8.6rem] shrink-0">
+                  <label htmlFor={`${id}-date`} className={lab}>Date</label>
+                  <input id={`${id}-date`} type="date" value={it.date} onChange={(e) => setItem(it.id, { date: e.target.value })} className={cn(inputCls, "px-2 font-mono text-xs")} />
+                </div>
+              )}
+              {mode === "expense" && (
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`${id}-cat`} className={lab}>Category</label>
+                  <select id={`${id}-cat`} value={it.category} onChange={(e) => setItem(it.id, { category: e.target.value })} className={cn(inputCls, "cursor-pointer")}>
+                    {[...new Set([...EXPENSE_CATEGORIES, it.category])].filter(Boolean).map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              )}
+              {mode !== "expense" && (
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`${id}-desc`} className={lab}>{mode === "time" ? "Work done" : mode === "packing" ? "Item" : "Description"}</label>
+                  <input id={`${id}-desc`} value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} placeholder={mode === "time" ? "Task or milestone" : "Product or service"} className={inputCls} />
+                </div>
+              )}
+              <div className="pt-4">{remove}</div>
+            </div>
+            {mode === "expense" && (
+              <div className="flex gap-2">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`${id}-desc`} className={lab}>Description / merchant</label>
+                  <input id={`${id}-desc`} value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} placeholder="e.g. Taxi to airport" className={inputCls} />
+                </div>
+                <div className="w-28 shrink-0">
+                  <label htmlFor={`${id}-rate`} className={lab}>Amount ({sym})</label>
+                  <NumInput id={`${id}-rate`} value={it.rate} onChange={(v) => setItem(it.id, { rate: v })} />
+                </div>
+              </div>
+            )}
+            {mode === "packing" && (
+              <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.9fr)] gap-2">
+                <div>
+                  <label htmlFor={`${id}-code`} className={lab}>SKU / code</label>
+                  <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "font-mono")} />
+                </div>
+                <div>
+                  <label htmlFor={`${id}-qty`} className={lab}>Qty</label>
+                  <NumInput id={`${id}-qty`} value={it.qty} onChange={(v) => setItem(it.id, { qty: v })} />
+                </div>
+                <div>
+                  <label htmlFor={`${id}-unit`} className={lab}>Unit</label>
+                  <input id={`${id}-unit`} value={it.unit} onChange={(e) => setItem(it.id, { unit: e.target.value })} placeholder="pcs" className={inputCls} />
+                </div>
+              </div>
+            )}
+            {(mode === "standard" || mode === "time") && (
+              <div className={cn("grid gap-2", mode === "standard" ? "grid-cols-2 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]" : "grid-cols-3")}>
+                {mode === "standard" && (
+                  <div>
+                    <label htmlFor={`${id}-code`} className={lab}>{doc.taxMode === "gst" ? "HSN/SAC" : "Item code"}</label>
+                    <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "font-mono")} placeholder="Optional" />
+                  </div>
+                )}
+                <div>
+                  <label htmlFor={`${id}-qty`} className={lab}>{mode === "time" ? "Hours" : "Qty"}</label>
+                  <NumInput id={`${id}-qty`} value={it.qty} onChange={(v) => setItem(it.id, { qty: v })} step={mode === "time" ? 0.25 : "any"} />
+                </div>
+                <div>
+                  <label htmlFor={`${id}-rate`} className={lab}>{mode === "time" ? "Rate / hr" : "Rate"} ({sym})</label>
+                  <NumInput id={`${id}-rate`} value={it.rate} onChange={(v) => setItem(it.id, { rate: v })} />
+                </div>
+                {mode === "standard" && (
+                  <div>
+                    <label htmlFor={`${id}-disc`} className={lab}>Disc. %</label>
+                    <NumInput id={`${id}-disc`} value={it.discountPct} onChange={(v) => setItem(it.id, { discountPct: Math.min(100, v) })} />
+                  </div>
+                )}
+                {taxOn ? (
+                  <div>
+                    <label htmlFor={`${id}-tax`} className={lab}>{doc.taxMode === "gst" ? "GST %" : doc.taxMode === "vat" ? "VAT %" : "Tax %"}</label>
+                    <NumInput id={`${id}-tax`} value={it.taxPct} onChange={(v) => setItem(it.id, { taxPct: v })} />
+                  </div>
+                ) : mode === "time" ? <div /> : null}
+              </div>
+            )}
+            {mode !== "packing" && line && (
+              <p className="text-right font-mono text-[11.5px] text-ink-soft">
+                {line.discount > 0 && <span className="mr-2 text-ink-muted">−{money(line.discount)} disc.</span>}
+                {line.tax > 0 && <span className="mr-2 text-ink-muted">+{money(line.tax)} tax</span>}
+                <span className="font-bold text-ink">{money(mode === "expense" ? line.gross : line.amount)}</span>
+              </p>
+            )}
+          </div>
+        </div>
+      </li>
+    );
+  }
+
+  const slabs = doc.taxMode === "gst" ? GST_SLABS : doc.taxMode === "vat" ? VAT_PRESETS : [];
+
+  const editor = (
+    <div className="px-3">
+      {/* Document details */}
+      <Section title={`${cfg.title} details`} open={open.doc} onToggle={() => toggle("doc")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Document title" htmlFor="d-title">
+            <TextInput id="d-title" value={doc.title} onChange={(e) => set({ title: e.target.value })} />
+          </Field>
+          <Field label={cfg.numberLabel} htmlFor="d-number">
+            <TextInput id="d-number" value={doc.number} onChange={(e) => set({ number: e.target.value })} className="font-mono" />
+          </Field>
+          <Field label={cfg.dateLabel} htmlFor="d-date">
+            <TextInput
+              id="d-date"
+              type="date"
+              value={doc.issueDate}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDoc((d) => ({ ...d, issueDate: v, dueDate: cfg.dueLabel && d.dueDate === addDays(d.issueDate, cfg.dueDays) ? addDays(v, cfg.dueDays) : d.dueDate }));
+              }}
+              className="font-mono"
+            />
+          </Field>
+          {cfg.dueLabel && (
+            <Field label={cfg.dueLabel} htmlFor="d-due">
+              <TextInput id="d-due" type="date" value={doc.dueDate} onChange={(e) => set({ dueDate: e.target.value })} className="font-mono" />
+            </Field>
+          )}
+          <Field label="Currency" htmlFor="d-cur">
+            <Select id="d-cur" value={doc.currency} onChange={(v) => set({ currency: v })} options={[...new Set([...CURRENCIES, doc.currency])].map((c) => ({ value: c, label: `${c} (${currencySymbol(c)})` }))} />
+          </Field>
+          {cfg.referenceLabel && (
+            <Field label={cfg.referenceLabel} htmlFor="d-ref" hint="Optional">
+              <TextInput id="d-ref" value={doc.reference} onChange={(e) => set({ reference: e.target.value })} />
+            </Field>
+          )}
+          {cfg.extra1Label && (
+            <Field label={cfg.extra1Label} htmlFor="d-x1">
+              <TextInput id="d-x1" value={doc.extra1} onChange={(e) => set({ extra1: e.target.value })} list={/payment/i.test(cfg.extra1Label) ? "d-methods" : undefined} />
+            </Field>
+          )}
+          {cfg.extra2Label && (
+            <Field label={cfg.extra2Label} htmlFor="d-x2">
+              <TextInput id="d-x2" value={doc.extra2} onChange={(e) => set({ extra2: e.target.value })} />
+            </Field>
+          )}
+          <datalist id="d-methods">
+            {PAYMENT_METHODS.map((m) => <option key={m} value={m} />)}
+          </datalist>
+        </div>
+      </Section>
+
+      {/* From */}
+      <Section
+        title={kind === "expense-report" ? "Employee" : `Your business (${cfg.fromLabel.toLowerCase()})`}
+        open={open.from}
+        onToggle={() => toggle("from")}
+        aside={
+          <div className="flex shrink-0 gap-1">
+            {hasProfile && (
+              <button type="button" onClick={useProfile} className="rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-butter-soft">Use saved</button>
+            )}
+            <button type="button" onClick={rememberProfile} className="rounded-md border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">Save my details</button>
+          </div>
+        }
+      >
+        <PartyFields p={doc.from} onChange={setParty("from")} prefix="from" mode={cfg.taxes ? doc.taxMode : "none"} />
+        {kind !== "expense-report" && (
+          <Field label="Logo" htmlFor="d-logo">
+            <ImagePick id="d-logo" label="Logo" value={doc.logo} onChange={(v) => set({ logo: v })} onError={say} />
+          </Field>
+        )}
+        <p className="text-[11px] text-ink-muted">
+          &ldquo;Save my details&rdquo; keeps your name, address, logo, bank details and signature in this browser only (localStorage) so new documents start filled in. Nothing is uploaded.
+          {hasProfile && (
+            <>
+              {" "}
+              <button type="button" className="font-bold underline" onClick={() => { clearProfile(); setHasProfile(false); say("Saved business details removed from this browser."); }}>
+                Forget saved details
+              </button>
+            </>
+          )}
+        </p>
+      </Section>
+
+      {/* To */}
+      <Section title={cfg.toLabel} open={open.to} onToggle={() => toggle("to")}>
+        <PartyFields p={doc.to} onChange={setParty("to")} prefix="to" mode={cfg.taxes ? doc.taxMode : "none"} compact />
+        {cfg.shipToLabel && (
+          <>
+            <Checkbox id="d-ship" label={`Add a separate "${cfg.shipToLabel}" address`} checked={doc.showShipTo} onChange={(v) => set({ showShipTo: v })} />
+            {doc.showShipTo && <PartyFields p={doc.shipTo} onChange={setParty("shipTo")} prefix="ship" mode={cfg.taxes ? doc.taxMode : "none"} compact />}
+          </>
+        )}
+      </Section>
+
+      {/* Items */}
+      <Section title={mode === "time" ? `Time entries (${doc.items.length})` : mode === "expense" ? `Expenses (${doc.items.length})` : `Items (${doc.items.length})`} open={open.items} onToggle={() => toggle("items")}>
+        {mode === "time" && (
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="w-36">
+              <Field label={`Hourly rate (${sym})`} htmlFor="d-hourly">
+                <NumInput id="d-hourly" value={hourly} onChange={setHourly} />
+              </Field>
+            </div>
+            <button type="button" onClick={() => setDoc((d) => ({ ...d, items: d.items.map((it) => ({ ...it, rate: hourly })) }))} className="mb-0.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
+              Apply to all entries
+            </button>
+            <p className="w-full text-[11px] text-ink-muted">New entries use this rate. Hours accept decimals: 1.5 = 1 h 30 min, 0.25 = 15 min.</p>
+          </div>
+        )}
+        <ul className="space-y-2">{doc.items.map(itemRow)}</ul>
+        <button type="button" onClick={addItem} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-butter-soft">
+          <Plus size={14} /> {mode === "time" ? "Add time entry" : mode === "expense" ? "Add expense" : "Add item"}
+        </button>
+      </Section>
+
+      {/* Tax & totals */}
+      {mode !== "packing" && (
+        <Section title={cfg.taxes ? "Tax and totals" : "Totals"} open={open.tax} onToggle={() => toggle("tax")}>
+          {cfg.taxes && (
+            <>
+              <SegmentedControl
+                label="Tax"
+                size="sm"
+                value={doc.taxMode}
+                onChange={setTaxMode}
+                options={[
+                  { value: "gst", label: "GST (India)" },
+                  { value: "vat", label: "VAT" },
+                  { value: "sales", label: "Sales tax" },
+                  { value: "none", label: "No tax" },
+                ]}
+              />
+              {doc.taxMode === "gst" && (
+                <div className="space-y-2">
+                  <Field label="GST type" htmlFor="d-split">
+                    <Select
+                      id="d-split"
+                      value={doc.gstSplit}
+                      onChange={(v) => set({ gstSplit: v })}
+                      options={[
+                        { value: "auto", label: "Automatic (from the states)" },
+                        { value: "intra", label: "Same state: CGST + SGST" },
+                        { value: "inter", label: "Different state: IGST" },
+                      ]}
+                    />
+                  </Field>
+                  <p className="text-[11px] text-ink-muted">
+                    {doc.gstSplit === "auto"
+                      ? doc.from.state && placeOfSupply
+                        ? `${stateName(doc.from.state)} to ${stateName(placeOfSupply)}: ${inter ? "IGST applies" : "CGST + SGST apply"}.`
+                        : "Choose your state and the customer's state (or enter GSTINs) to pick CGST + SGST or IGST. Until then CGST + SGST is used."
+                      : inter
+                        ? "IGST is charged on inter-state supplies."
+                        : "CGST and SGST are each half of the GST rate."}
+                  </p>
+                </div>
+              )}
+              {doc.taxMode === "sales" && (
+                <Field label="Tax name" htmlFor="d-taxlabel" hint="Shown on the document, e.g. Sales tax, GST, HST, QST.">
+                  <TextInput id="d-taxlabel" value={doc.taxLabel} onChange={(e) => set({ taxLabel: e.target.value })} />
+                </Field>
+              )}
+              {taxOn && slabs.length > 0 && (
+                <div>
+                  <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Set every line to</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {slabs.map((r) => (
+                      <Chip key={r} active={doc.items.length > 0 && doc.items.every((it) => it.taxPct === r)} onClick={() => setDoc((d) => ({ ...d, items: d.items.map((it) => ({ ...it, taxPct: r })) }))}>
+                        {r}%
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {taxOn && <Checkbox id="d-incl" label="Rates already include tax (tax-inclusive prices)" checked={doc.pricesIncludeTax} onChange={(v) => set({ pricesIncludeTax: v })} />}
+            </>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {mode !== "expense" && (
+              <Field label={`Shipping / other charges (${sym})`} htmlFor="d-ship-amt" hint="Added after tax.">
+                <NumInput id="d-ship-amt" value={doc.shipping} onChange={(v) => set({ shipping: v })} />
+              </Field>
+            )}
+            {cfg.paidLabel && (
+              <Field label={`${cfg.paidLabel} (${sym})`} htmlFor="d-paid">
+                <div className="flex gap-2">
+                  <NumInput id="d-paid" value={doc.amountPaid} onChange={(v) => set({ amountPaid: v })} />
+                  {mode !== "expense" && (
+                    <button type="button" onClick={() => set({ amountPaid: totals.total })} className="shrink-0 rounded-lg border-2 border-ink bg-white px-2 text-[11px] font-bold text-ink hover:bg-butter-soft">
+                      Paid in full
+                    </button>
+                  )}
+                </div>
+              </Field>
+            )}
+          </div>
+          {mode !== "expense" && <Checkbox id="d-round" label="Round the total to the nearest whole amount" checked={doc.roundOff} onChange={(v) => set({ roundOff: v })} />}
+          <dl className="space-y-1 rounded-lg border-2 border-ink bg-white p-3 text-sm">
+            {mode === "time" && <div className="flex justify-between"><dt className="text-ink-muted">Total hours</dt><dd className="font-mono">{totals.qty}</dd></div>}
+            {mode !== "expense" && <div className="flex justify-between"><dt className="text-ink-muted">Subtotal</dt><dd className="font-mono">{money(totals.gross)}</dd></div>}
+            {totals.discount > 0 && <div className="flex justify-between"><dt className="text-ink-muted">Discount</dt><dd className="font-mono">−{money(totals.discount)}</dd></div>}
+            {totals.taxRows.map((r) => <div key={r.label} className="flex justify-between"><dt className="text-ink-muted">{r.label}</dt><dd className="font-mono">{money(r.amount)}</dd></div>)}
+            {totals.shipping > 0 && <div className="flex justify-between"><dt className="text-ink-muted">Shipping</dt><dd className="font-mono">{money(totals.shipping)}</dd></div>}
+            {totals.roundOff !== 0 && <div className="flex justify-between"><dt className="text-ink-muted">Round off</dt><dd className="font-mono">{totals.roundOff > 0 ? "+" : "−"}{money(Math.abs(totals.roundOff))}</dd></div>}
+            <div className="flex justify-between border-t-2 border-ink pt-1 font-bold"><dt>{cfg.totalLabel}</dt><dd className="font-mono">{money(totals.total)}</dd></div>
+            {cfg.paidLabel && totals.paid > 0 && <div className="flex justify-between font-bold"><dt>{cfg.balanceLabel}</dt><dd className="font-mono">{money(totals.balance)}</dd></div>}
+          </dl>
+        </Section>
+      )}
+
+      {/* Payment details */}
+      {cfg.bank && (
+        <Section title={kind === "expense-report" ? "Reimbursement account" : "Payment details"} open={!!open.bank} onToggle={() => toggle("bank")}>
+          <Checkbox id="d-showbank" label="Show on the document" checked={doc.showBank} onChange={(v) => set({ showBank: v })} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Account name" htmlFor="b-name"><TextInput id="b-name" value={doc.bank.accountName} onChange={(e) => set({ bank: { ...doc.bank, accountName: e.target.value } })} /></Field>
+            <Field label="Bank" htmlFor="b-bank"><TextInput id="b-bank" value={doc.bank.bankName} onChange={(e) => set({ bank: { ...doc.bank, bankName: e.target.value } })} /></Field>
+            <Field label="Account number / IBAN" htmlFor="b-acc"><TextInput id="b-acc" value={doc.bank.accountNumber} onChange={(e) => set({ bank: { ...doc.bank, accountNumber: e.target.value } })} className="font-mono" /></Field>
+            <Field label="UPI ID" htmlFor="b-upi" hint="India: e.g. name@okbank"><TextInput id="b-upi" value={doc.bank.upi} onChange={(e) => set({ bank: { ...doc.bank, upi: e.target.value } })} className="font-mono" /></Field>
+            <div className="sm:col-span-2">
+              <Field label="Bank codes" htmlFor="b-code" hint="One per line, as Label: value. For example IFSC: SBIN0001234, SWIFT: …, Sort code: …, Routing: …">
+                <TextArea id="b-code" value={doc.bank.code} onChange={(e) => set({ bank: { ...doc.bank, code: e.target.value } })} rows={2} className="min-h-[56px] font-mono" />
+              </Field>
+            </div>
+          </div>
+        </Section>
+      )}
+
+      {/* Notes */}
+      <Section title="Notes and terms" open={!!open.notes} onToggle={() => toggle("notes")}>
+        <Field label="Notes" htmlFor="d-notes"><TextArea id="d-notes" value={doc.notes} onChange={(e) => set({ notes: e.target.value })} rows={2} /></Field>
+        <Field label={kind === "packing-slip" || kind === "expense-report" ? "Other details" : "Terms and conditions"} htmlFor="d-terms"><TextArea id="d-terms" value={doc.terms} onChange={(e) => set({ terms: e.target.value })} rows={3} /></Field>
+      </Section>
+
+      {/* Signature */}
+      <Section title="Signature and extras" open={!!open.sign} onToggle={() => toggle("sign")}>
+        <Field label="Signature image" htmlFor="d-sig">
+          <ImagePick id="d-sig" label="Signature" value={doc.signature} onChange={(v) => set({ signature: v })} onError={say} />
+        </Field>
+        <Field label={kind === "expense-report" ? "Employee name (under the signature)" : "Signatory name"} htmlFor="d-signatory">
+          <TextInput id="d-signatory" value={doc.signatory} onChange={(e) => set({ signatory: e.target.value })} />
+        </Field>
+        {mode !== "packing" && <Checkbox id="d-words" label="Show the total in words" checked={doc.showWords} onChange={(v) => set({ showWords: v })} />}
+      </Section>
+    </div>
+  );
+
+  const previewPane = (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b-2 border-ink bg-cream px-3 py-2">
+        <div className="flex gap-1" role="group" aria-label="Template">
+          {(["classic", "modern", "minimal"] as const).map((t) => (
+            <Chip key={t} active={doc.template === t} onClick={() => set({ template: t })}>
+              {t[0].toUpperCase() + t.slice(1)}
+            </Chip>
+          ))}
+        </div>
+        <div className="flex gap-1" role="group" aria-label="Accent colour">
+          {ACCENTS.map((c) => (
+            <button key={c} type="button" onClick={() => set({ accent: c })} aria-label={`Accent ${c}`} aria-pressed={doc.accent === c} className={cn("h-5 w-5 rounded-full border-2 border-ink", doc.accent === c && "ring-2 ring-ink ring-offset-1")} style={{ background: c }} />
+          ))}
+          <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full border-2 border-ink" style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }} title="Custom colour">
+            <span className="sr-only">Custom accent colour</span>
+            <input type="color" value={doc.accent} onChange={(e) => set({ accent: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
+          </label>
+        </div>
+        <div className="ml-auto flex gap-1" role="group" aria-label="Page size">
+          {(["A4", "Letter"] as const).map((s) => (
+            <Chip key={s} active={doc.pageSize === s} onClick={() => set({ pageSize: s })}>{s}</Chip>
+          ))}
+        </div>
+      </div>
+      <div className="kp-scroll relative min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3">
+        {rendering && (
+          <span className="absolute right-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink">
+            <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Updating
+          </span>
+        )}
+        {preview.error && <Notice tone="error">{preview.error}</Notice>}
+        <div className="space-y-3">
+          {preview.urls.map((u, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={u} src={u} alt={`${doc.title} preview, page ${i + 1} of ${preview.urls.length}`} className="mx-auto block w-full max-w-[640px] border-2 border-ink bg-white shadow-chunky-sm" />
+          ))}
+          {!preview.urls.length && !preview.error && <div className="mx-auto aspect-[1/1.414] w-full max-w-[640px] animate-pulse border-2 border-ink/20 bg-white" />}
+        </div>
+      </div>
+    </div>
+  );
+
+  const btn = "inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-40";
+
+  return (
+    <div className="w-full space-y-3 text-left">
+      {/* Action bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <button type="button" className={btn} aria-expanded={drafts !== null} onClick={() => setDrafts(drafts === null ? listDrafts().filter((x) => x.kind === kind) : null)}>
+            <FolderOpen size={14} /> Drafts
+          </button>
+          {drafts !== null && (
+            <div className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border-2 border-ink bg-white p-2 shadow-chunky">
+              <div className="flex items-center justify-between px-1 pb-1">
+                <p className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Saved in this browser</p>
+                <button type="button" aria-label="Close drafts" onClick={() => setDrafts(null)} className="rounded-md p-1 hover:bg-butter-soft"><X size={14} /></button>
+              </div>
+              {drafts.length === 0 ? (
+                <p className="px-1 py-3 text-xs text-ink-muted">No drafts yet. Use Save draft, New or Duplicate and they appear here. Drafts stay in this browser only.</p>
+              ) : (
+                <ul className="kp-scroll max-h-72 space-y-1 overflow-auto">
+                  {drafts.map((dr) => {
+                    const t = computeTotals(normalizeDoc(dr.data, kind, dr.data.currency, isoDate()));
+                    return (
+                      <li key={dr.id} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-cream">
+                        <button
+                          type="button"
+                          className="min-w-0 flex-1 text-left"
+                          onClick={() => {
+                            if (hasContent(doc)) saveDraft(doc, draftId);
+                            setDoc(normalizeDoc(dr.data, kind, defaultCurrency(), isoDate()));
+                            setDraftId(dr.id);
+                            setDrafts(null);
+                            say(`Opened ${dr.data.number}.`);
+                          }}
+                        >
+                          <span className="block truncate text-sm font-bold text-ink">{dr.data.number || "Untitled"} · {dr.data.to?.name || "No client"}</span>
+                          <span className="block font-mono text-[11px] text-ink-muted">{docMoney(t.total, dr.data.currency)} · saved {new Date(dr.savedAt).toLocaleString()}</span>
+                        </button>
+                        <button type="button" aria-label={`Delete draft ${dr.data.number}`} onClick={() => { deleteDraft(dr.id); setDrafts(listDrafts().filter((x) => x.kind === kind)); }} className="rounded-md p-1.5 hover:bg-coral-soft">
+                          <Trash2 size={13} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+        <button type="button" className={btn} onClick={saveAsDraft}><Save size={14} /> Save draft</button>
+        <button type="button" className={btn} onClick={newDoc}><FilePlus2 size={14} /> New</button>
+        <button type="button" className={btn} onClick={duplicate}><CopyPlus size={14} /> Duplicate</button>
+        <button type="button" className={cn(btn, "hidden sm:inline-flex")} onClick={() => setDoc((d) => sampleDoc(d))}>Fill sample</button>
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-soft" role="status" aria-live="polite">{status}</span>
+        <button type="button" className={btn} onClick={print} disabled={busy !== ""}>
+          {busy === "print" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Print
+        </button>
+        <button
+          type="button"
+          onClick={downloadPdf}
+          disabled={busy !== ""}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-1.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+        >
+          {busy === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download PDF
+        </button>
+      </div>
+
+      {preview.missing.length > 0 && (
+        <Notice tone="warning">
+          These characters can&apos;t be drawn in the PDF and show as &ldquo;?&rdquo;: {preview.missing.slice(0, 12).join(" ")}. The PDF font covers Latin, Greek and Cyrillic letters and currency symbols such as ₹ € £ ¥; Hindi and other Indian scripts, Arabic, Chinese and emoji are not supported yet. Write those fields in English letters.
+        </Notice>
+      )}
+
+      {/* Mobile tabs */}
+      <div className="flex gap-1.5 lg:hidden" role="tablist" aria-label="View">
+        <Chip active={tab === "edit"} onClick={() => setTab("edit")}>Edit</Chip>
+        <Chip active={tab === "preview"} onClick={() => setTab("preview")}>Preview · {money(totals.total)}</Chip>
+      </div>
+
+      <div className="grid gap-4 lg:h-[calc(100vh-232px)] lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className={cn("min-h-0 flex-col overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:flex", tab === "edit" ? "flex" : "hidden")}>
+          <div className="flex items-center justify-between border-b-2 border-ink bg-cream px-3 py-2">
+            <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Edit {cfg.title.toLowerCase()}</h2>
+            <span className="font-mono text-[11px] font-bold text-ink-soft">Auto-saved in this browser</span>
+          </div>
+          <div className="kp-scroll min-h-0 flex-1 overflow-auto">{editor}</div>
+          {mode !== "packing" && (
+            <div className="flex items-center justify-between border-t-2 border-ink bg-butter px-3 py-2">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink">{cfg.paidLabel && totals.paid > 0 ? cfg.balanceLabel : cfg.totalLabel}</span>
+              <span className="font-display text-lg font-extrabold text-ink" aria-live="polite">{money(cfg.paidLabel && totals.paid > 0 ? totals.balance : totals.total)}</span>
+            </div>
+          )}
+        </div>
+        <div className={cn("h-[75vh] min-h-0 overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:block lg:h-auto", tab === "preview" ? "block" : "hidden")}>
+          {previewPane}
+        </div>
+      </div>
+    </div>
+  );
+}
