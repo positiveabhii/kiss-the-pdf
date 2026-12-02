@@ -66,7 +66,7 @@ function PageTile({
         aria-label={`Page ${pageNumber}${selected ? ", selected" : ""}`}
         className={`relative w-full aspect-[3/4] bg-white rounded-md border transition-all overflow-hidden ${
           selected
-            ? "border-orange-600 ring-2 ring-orange-500/20 shadow-chunky-sm"
+            ? "border-violet ring-2 ring-violet/20 shadow-chunky-sm"
             : "border-ink/20 hover:border-ink/20"
         } ${selectable ? "cursor-pointer" : "cursor-default"}`}
       >
@@ -89,7 +89,7 @@ function PageTile({
 
         {/* Selected Check Indicator */}
         {selected && (
-          <div className="absolute top-1.5 left-1.5 w-5 h-5 bg-orange-600 text-white rounded-full flex items-center justify-center shadow-chunky-sm">
+          <div className="absolute top-1.5 left-1.5 w-5 h-5 bg-violet text-white rounded-full flex items-center justify-center shadow-chunky-sm">
             <Check size={12} strokeWidth={3} />
           </div>
         )}
@@ -100,7 +100,7 @@ function PageTile({
         <span
           className={`px-1.5 py-0.5 text-[10px] font-mono font-medium rounded ${
             selected
-              ? "bg-orange-600 text-white"
+              ? "bg-violet text-white"
               : "bg-paper text-ink-soft border-2 border-ink"
           }`}
         >

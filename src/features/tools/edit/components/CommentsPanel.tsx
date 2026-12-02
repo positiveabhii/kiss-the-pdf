@@ -50,7 +50,7 @@ export function CommentsPanel({
             {notes.map((n) => {
               const Icon = n.kind === "sticky" ? StickyNote : MessageSquare;
               return (
-                <li key={n.id} className={`flex items-start gap-2 rounded-md border p-2 ${n.id === selectedId ? "border-blue-300 bg-blue-50/60" : "border-ink/20"}`}>
+                <li key={n.id} className={`flex items-start gap-2 rounded-md border p-2 ${n.id === selectedId ? "border-violet/50 bg-violet-soft" : "border-ink/20"}`}>
                   <button type="button" onClick={() => onSelectNote(n)} className="flex min-w-0 flex-1 items-start gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
                     <span className="mt-0.5 rounded p-0.5" style={{ background: n.color }}>
                       <Icon size={11} aria-hidden="true" />

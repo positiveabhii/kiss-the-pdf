@@ -272,11 +272,26 @@ function Scene({ kind }: { kind: ValueKind }) {
  * A framed illustration of a tool's result. `tone` is the panel background
  * (a bg-* class, usually the category's soft colour).
  */
-export function ValueArt({ kind, tone = "bg-butter-soft", className, caption }: { kind: ValueKind; tone?: string; className?: string; caption?: string }) {
+const SCALE = { sm: "scale-[0.8]", md: "", lg: "scale-110 sm:scale-[1.35]" } as const;
+
+export function ValueArt({
+  kind,
+  tone = "bg-butter-soft",
+  className,
+  caption,
+  size = "md",
+}: {
+  kind: ValueKind;
+  tone?: string;
+  className?: string;
+  caption?: string;
+  /** Scales the scene inside the frame: "sm" for compact headers, "lg" for big showcase panels. */
+  size?: keyof typeof SCALE;
+}) {
   return (
     <figure className={cn("relative flex flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border-2 border-ink p-6", tone, className)} aria-hidden={caption ? undefined : true}>
       <div className="kp-stripes pointer-events-none absolute inset-0 opacity-60" />
-      <div className="relative">
+      <div className={cn("relative", SCALE[size])}>
         <Scene kind={kind} />
       </div>
       {caption && <figcaption className="relative font-display text-xs font-bold text-ink">{caption}</figcaption>}

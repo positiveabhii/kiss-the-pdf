@@ -5,20 +5,14 @@ import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import { tools } from "@/config/tools";
 import { ToolCategory } from "@/types";
-import { Search, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
+import { categoryStyle } from "@/config/category-style";
+import { cn } from "@/lib/utils";
 
-const CATEGORIES: { id: ToolCategory | "All"; label: string }[] = [
-  { id: "All", label: "All 100 Tools" },
-  { id: "Organization", label: "Organization" },
-  { id: "Pages", label: "Pages" },
-  { id: "Convert", label: "Convert" },
-  { id: "Edit", label: "Edit" },
-  { id: "Security", label: "Security" },
-  { id: "Forms", label: "Forms" },
-  { id: "Enhancement", label: "Enhancement" },
-  { id: "Reading", label: "Reading" },
-  { id: "AI", label: "AI" },
-];
+const CATEGORY_IDS: ToolCategory[] = ["Organization", "Pages", "Convert", "Edit", "Security", "Forms", "Enhancement", "Reading", "AI"];
+
+const iconFor = (name?: string) =>
+  ((name && (LucideIcons[name as keyof typeof LucideIcons] as React.ElementType)) || LucideIcons.File) as React.ElementType;
 
 export default function AllToolsPage() {
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | "All">("All");
@@ -38,106 +32,112 @@ export default function AllToolsPage() {
     });
   }, [selectedCategory, searchQuery]);
 
+  const countIn = (c: ToolCategory) => tools.filter((t) => t.category === c).length;
+
   return (
-    <div className="space-y-6 max-w-6xl mx-auto w-full">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       {/* Header */}
-      <div className="space-y-1 pb-4 border-b border-slate-200/80">
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Tool Directory
-          </span>
-          <span className="text-slate-300">•</span>
-          <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.2 rounded inline-flex items-center gap-1">
-            <ShieldCheck size={11} />
-            100 Browser-Local Tools
-          </span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-          PDF Tool Directory
+      <div className="space-y-3">
+        <span className="kp-eyebrow">
+          <ShieldCheck size={12} aria-hidden="true" />
+          {tools.length} browser-local tools
+        </span>
+        <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
+          PDF Tool <span className="kp-highlight">Directory</span>
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
-          Browse and access all 100 client-side PDF features. Processing happens 100% locally inside your browser.
+        <p className="max-w-2xl text-sm text-ink-soft sm:text-base">
+          Browse and access all {tools.length} client-side PDF features. Processing happens 100% locally inside your browser.
         </p>
       </div>
 
-      {/* Filter Bar & Search */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+      {/* Search */}
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="relative max-w-md flex-1">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search 100 tools by name, action or category..."
-            className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-md outline-none focus:border-slate-900 shadow-2xs placeholder:text-slate-400"
+            placeholder={`Search ${tools.length} tools by name, action or category...`}
+            aria-label="Search tools"
+            className="h-11 w-full rounded-xl border-2 border-ink bg-white pl-10 pr-3 text-sm text-ink shadow-chunky-sm outline-none placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet"
           />
         </div>
-
-        <span className="text-xs font-mono text-slate-400 self-center">
-          Showing {filteredTools.length} of 100 tools
+        <span className="self-center font-mono text-xs font-semibold text-ink-muted">
+          Showing {filteredTools.length} of {tools.length} tools
         </span>
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-thin">
-        {CATEGORIES.map((cat) => {
-          const isSelected = selectedCategory === cat.id;
+      {/* Category chips */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin" role="group" aria-label="Filter by category">
+        <button
+          onClick={() => setSelectedCategory("All")}
+          aria-pressed={selectedCategory === "All"}
+          className={cn(
+            "whitespace-nowrap rounded-full border-2 border-ink px-3.5 py-1.5 font-display text-xs font-bold transition-colors",
+            selectedCategory === "All" ? "bg-ink text-white shadow-chunky-sm" : "bg-white text-ink hover:bg-butter-soft"
+          )}
+        >
+          All {tools.length}
+        </button>
+        {CATEGORY_IDS.map((id) => {
+          const style = categoryStyle(id);
+          const Icon = iconFor(style.icon);
+          const isSelected = selectedCategory === id;
           return (
             <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-all ${
-                isSelected
-                  ? "bg-slate-900 text-white font-semibold shadow-2xs"
-                  : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
+              key={id}
+              onClick={() => setSelectedCategory(id)}
+              aria-pressed={isSelected}
+              className={cn(
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-ink py-1 pl-1 pr-3 font-display text-xs font-bold transition-colors",
+                isSelected ? "bg-ink text-white shadow-chunky-sm" : "bg-white text-ink hover:bg-butter-soft"
+              )}
             >
-              {cat.label}
+              <span className={cn("kp-tile h-6 w-6 rounded-full shadow-none", style.tile)}>
+                <Icon size={12} strokeWidth={2.25} aria-hidden="true" />
+              </span>
+              {id}
+              <span className={cn("font-mono text-[10px]", isSelected ? "text-white/70" : "text-ink-muted")}>{countIn(id)}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Tools Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
+      {/* Tools grid */}
+      <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2 lg:grid-cols-3">
         {filteredTools.map((tool) => {
-          const Icon = tool.icon
-            ? (LucideIcons[tool.icon as keyof typeof LucideIcons] as React.ElementType)
-            : LucideIcons.File;
-
+          const Icon = iconFor(tool.icon);
+          const style = categoryStyle(tool.category);
           return (
             <Link
               key={tool.id}
               href={tool.href}
-              className="group flex flex-col justify-between p-4 bg-white border border-slate-200 rounded-lg hover:border-slate-300 hover:shadow-sm transition-all"
+              className="kp-card kp-card-hover group flex flex-col justify-between p-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac"
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="p-2 rounded bg-slate-100 text-slate-700 group-hover:bg-slate-900 group-hover:text-white transition-colors">
-                    {Icon && <Icon size={16} />}
+              <div className="flex items-start gap-3">
+                <span className={cn("kp-tile h-10 w-10 shrink-0", style.tile)}>
+                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="truncate font-display text-[15px] font-extrabold tracking-tight text-ink">{tool.name}</h3>
+                    <ArrowUpRight size={16} className="shrink-0 text-ink-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                   </div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50 border border-slate-200/60 px-1.5 py-0.5 rounded">
-                    {tool.category}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                    {tool.name}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">
-                    {tool.description}
-                  </p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft">{tool.description}</p>
                 </div>
               </div>
-
-              <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-400 group-hover:text-slate-900 transition-colors">
-                <span>Open tool</span>
-                <span>→</span>
+              <div className="mt-3 flex items-center justify-between border-t-2 border-ink/10 pt-2.5">
+                <span className="font-display text-[10px] font-bold uppercase tracking-wider text-ink-muted">{style.label}</span>
+                <span className="font-display text-xs font-bold text-violet">Open tool →</span>
               </div>
             </Link>
           );
         })}
       </div>
+      {filteredTools.length === 0 && (
+        <div className="rounded-2xl border-2 border-dashed border-ink/40 p-10 text-center text-sm text-ink-muted">No tools match &quot;{searchQuery}&quot;</div>
+      )}
     </div>
   );
 }

@@ -32,7 +32,7 @@ export interface SortableTile {
 }
 
 const nudgeClass =
-  "p-0.5 rounded text-ink-muted hover:text-ink hover:bg-paper opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
+  "p-0.5 rounded text-ink-muted hover:text-ink hover:bg-paper opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
 const DRAG_TYPE = "application/x-kissthepdf-page";
 
@@ -275,10 +275,10 @@ function Tile({
       className={`relative group flex flex-col items-center min-w-0 ${dragging ? "opacity-40" : ""}`}
     >
       {showDropBefore && (
-        <span aria-hidden="true" className="absolute -left-2 top-0 bottom-6 w-1 rounded-full bg-orange-500" />
+        <span aria-hidden="true" className="absolute -left-2 top-0 bottom-6 w-1 rounded-full bg-violet" />
       )}
       {showDropAfter && (
-        <span aria-hidden="true" className="absolute -right-2 top-0 bottom-6 w-1 rounded-full bg-orange-500" />
+        <span aria-hidden="true" className="absolute -right-2 top-0 bottom-6 w-1 rounded-full bg-violet" />
       )}
       <button
         type="button"
@@ -297,7 +297,7 @@ function Tile({
         aria-label={name}
         aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
         title={selectable ? "Click to select or deselect · drag to move · Alt+← / Alt+→ to move" : "Drag to move · Alt+← / Alt+→ to move"}
-        className={`relative w-full aspect-[3/4] bg-cream rounded-md border overflow-hidden transition-all cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${
+        className={`relative w-full aspect-[3/4] bg-cream rounded-md border overflow-hidden transition-all cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 ${
           selected ? ring : "border-ink/20 hover:border-ink/20"
         }`}
       >

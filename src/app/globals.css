@@ -123,6 +123,11 @@ html {
   color: #15112e;
 }
 
+/*
+ * Component classes live in the components layer so Tailwind utilities
+ * (hidden, lg:hidden, sm:inline-flex, !px-4 …) can override them.
+ */
+@layer components {
 /* ---------------------------------------------------------------- textures */
 
 .kp-dot-grid {
@@ -301,6 +306,8 @@ html {
   text-transform: uppercase;
   line-height: 1.05;
   box-shadow: 2px 2px 0 0 #15112e;
+}
+
 }
 
 /* Scroll reveal animations */

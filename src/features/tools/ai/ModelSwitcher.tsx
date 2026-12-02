@@ -68,29 +68,29 @@ export function ModelSwitcher({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex max-w-[260px] items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs hover:bg-slate-50 disabled:opacity-50"
+        className="flex max-w-[260px] items-center gap-2 rounded-md border-2 border-ink bg-white px-2.5 py-1.5 text-xs hover:bg-cream disabled:opacity-50"
       >
-        <span className="font-semibold text-slate-900">{PROVIDERS[s.provider].label}</span>
-        <span className="truncate text-slate-500">{label}</span>
-        <ChevronDown size={13} className="shrink-0 text-slate-400" />
+        <span className="font-semibold text-ink">{PROVIDERS[s.provider].label}</span>
+        <span className="truncate text-ink-muted">{label}</span>
+        <ChevronDown size={13} className="shrink-0 text-ink-muted" />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-1.5 w-80 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
-            <Search size={14} className="text-slate-400" />
+        <div className="absolute right-0 top-full z-30 mt-1.5 w-80 overflow-hidden rounded-lg border-2 border-ink bg-white shadow-xl">
+          <div className="flex items-center gap-2 border-b border-ink/20 px-3 py-2">
+            <Search size={14} className="text-ink-muted" />
             <input
               ref={search}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search models"
-              className="w-full text-sm outline-none placeholder:text-slate-400"
+              className="w-full text-sm outline-none placeholder:text-ink-muted"
             />
           </div>
           <div className="max-h-80 overflow-y-auto py-1" role="listbox">
             {filtered.map(({ p, state, models }) => (
               <div key={p} className="py-1">
-                <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                   {PROVIDERS[p].label} · {PROVIDERS[p].company}
                 </p>
                 {!state ? (
@@ -101,18 +101,18 @@ export function ModelSwitcher({
                       setOpen(false);
                       onManageKeys();
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-blue-700 hover:bg-slate-50"
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-violet hover:bg-cream"
                   >
                     <KeyRound size={13} /> Add a {PROVIDERS[p].label} key to use its models
                   </button>
                 ) : state.status === "loading" ? (
-                  <p className="flex items-center gap-2 px-3 py-1.5 text-xs text-slate-500">
+                  <p className="flex items-center gap-2 px-3 py-1.5 text-xs text-ink-muted">
                     <Loader2 size={13} className="animate-spin" /> Loading models…
                   </p>
                 ) : state.status === "error" ? (
                   <p className="px-3 py-1.5 text-xs text-red-600">{state.error}</p>
                 ) : models.length === 0 ? (
-                  <p className="px-3 py-1.5 text-xs text-slate-400">No matching models</p>
+                  <p className="px-3 py-1.5 text-xs text-ink-muted">No matching models</p>
                 ) : (
                   models.map((m) => {
                     const active = s.provider === p && s.models[p] === m.id;
@@ -123,11 +123,11 @@ export function ModelSwitcher({
                         role="option"
                         aria-selected={active}
                         onClick={() => pick(p, m.id)}
-                        className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left hover:bg-slate-50 ${active ? "bg-slate-50" : ""}`}
+                        className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left hover:bg-cream ${active ? "bg-cream" : ""}`}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm text-slate-900">{m.label}</span>
-                          {m.label !== m.id && <span className="block truncate font-mono text-[10px] text-slate-400">{m.id}</span>}
+                          <span className="block truncate text-sm text-ink">{m.label}</span>
+                          {m.label !== m.id && <span className="block truncate font-mono text-[10px] text-ink-muted">{m.id}</span>}
                         </span>
                         {active && <Check size={14} className="shrink-0 text-emerald-600" />}
                       </button>
@@ -143,7 +143,7 @@ export function ModelSwitcher({
               setOpen(false);
               onManageKeys();
             }}
-            className="flex w-full items-center gap-2 border-t border-slate-100 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="flex w-full items-center gap-2 border-t border-ink/20 px-3 py-2 text-xs font-medium text-ink-soft hover:bg-cream"
           >
             <KeyRound size={13} /> Manage API keys
           </button>

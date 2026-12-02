@@ -140,9 +140,9 @@ function historyOf(messages: Message[]): Turn[] {
 
 function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <section className="space-y-3 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{title}</h3>
+        <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-ink">{title}</h3>
         {action}
       </div>
       {children}
@@ -162,7 +162,7 @@ function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div className="grid gap-1 rounded-md bg-slate-100 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={label}>
+    <div className="grid gap-1 rounded-lg border-2 border-ink bg-white p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -170,7 +170,7 @@ function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded px-2 py-1 text-xs font-medium transition-colors ${value === o.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
+          className={`rounded px-2 py-1 text-xs font-medium transition-colors ${value === o.value ? "bg-ink text-white" : "text-ink-soft hover:text-ink"}`}
         >
           {o.label}
         </button>
@@ -181,15 +181,15 @@ function Segmented<T extends string>({
 
 function Label({ htmlFor, children, hint }: { htmlFor?: string; children: ReactNode; hint?: string }) {
   return (
-    <label htmlFor={htmlFor} className="flex items-baseline justify-between gap-2 text-xs font-medium text-slate-700">
+    <label htmlFor={htmlFor} className="flex items-baseline justify-between gap-2 text-xs font-medium text-ink-soft">
       {children}
-      {hint && <span className="font-normal text-slate-400">{hint}</span>}
+      {hint && <span className="font-normal text-ink-muted">{hint}</span>}
     </label>
   );
 }
 
 const inputCls =
-  "w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300";
+  "w-full rounded-md border-2 border-ink bg-white px-2.5 py-1.5 text-sm placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
 const TITLES: Record<AiMode, string> = { chat: "Chat", summarize: "Summary", search: "AI search", compare: "Comparison" };
 const ACTION: Record<Exclude<AiMode, "chat">, string> = { summarize: "Summarize", search: "Search with AI", compare: "Compare" };
@@ -356,7 +356,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
   ].filter(Boolean) as string[];
 
   return (
-    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-300px)] lg:min-h-[540px] lg:flex-row">
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-340px)] lg:min-h-[520px] lg:flex-row">
       {/* ------------------------------------------------------------ Context panel */}
       <aside className="flex w-full flex-col gap-3 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:pr-1">
         <div ref={setupRef}>
@@ -366,24 +366,24 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
         <Section title={fileSlots === 2 ? "Documents" : "Document"}>
           {docs.map((doc, slot) =>
             doc ? (
-              <div key={slot} className="flex items-center gap-2.5 rounded-md bg-slate-50 px-3 py-2">
-                <FileText size={16} className="shrink-0 text-slate-400" />
+              <div key={slot} className="flex items-center gap-2.5 rounded-md bg-cream px-3 py-2">
+                <FileText size={16} className="shrink-0 text-ink-muted" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-900">
-                    {fileSlots === 2 && <span className="mr-1 text-slate-400">{slot === 0 ? "A" : "B"}</span>}
+                  <p className="truncate text-sm font-medium text-ink">
+                    {fileSlots === 2 && <span className="mr-1 text-ink-muted">{slot === 0 ? "A" : "B"}</span>}
                     {doc.name}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-ink-muted">
                     {doc.pages.length} pages
                     {doc.emptyPages === doc.pages.length ? " · scanned (no text layer)" : doc.emptyPages > 0 ? ` · ${doc.emptyPages} without text` : ""}
                   </p>
                 </div>
-                <button type="button" onClick={() => removeFile(slot)} className="rounded p-1 text-slate-400 hover:text-slate-900" aria-label={`Remove ${doc.name}`}>
+                <button type="button" onClick={() => removeFile(slot)} className="rounded p-1 text-ink-muted hover:text-ink" aria-label={`Remove ${doc.name}`}>
                   <X size={15} />
                 </button>
               </div>
             ) : (
-              <p key={slot} className="rounded-md border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-400">
+              <p key={slot} className="rounded-md border border-dashed border-ink/20 px-3 py-2 text-xs text-ink-muted">
                 {loading?.slot === slot ? loading.text : fileSlots === 2 ? `${slot === 0 ? "A (original)" : "B (revised)"}: not added yet` : "No PDF yet: add one on the right"}
               </p>
             )
@@ -422,13 +422,13 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
               </div>
             )}
             {mode === "compare" && (
-              <p className="text-xs leading-relaxed text-slate-500">A table of key differences, content only in A or B, and every changed term, date and amount, with page references.</p>
+              <p className="text-xs leading-relaxed text-ink-muted">A table of key differences, content only in A or B, and every changed term, date and amount, with page references.</p>
             )}
             <button
               type="button"
               onClick={runPreset}
               disabled={!ready || busy || Boolean(pagesError) || (mode === "search" && !query.trim())}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-violet px-3 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px disabled:opacity-40"
             >
               <Sparkles size={14} />
               {ACTION[mode]}
@@ -441,7 +441,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             title="Answer settings"
             action={
               chips.length > 0 && (
-                <button type="button" onClick={() => setAnswer(DEFAULT_SETTINGS)} className="text-[11px] text-slate-500 hover:text-slate-900">
+                <button type="button" onClick={() => setAnswer(DEFAULT_SETTINGS)} className="text-[11px] text-ink-muted hover:text-ink">
                   Reset
                 </button>
               )
@@ -489,17 +489,17 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
           </Section>
         </div>
 
-        <p className="px-1 pb-1 text-[11px] leading-relaxed text-slate-400">
+        <p className="px-1 pb-1 text-[11px] leading-relaxed text-ink-muted">
           Your PDF is read in your browser and sent only to {PROVIDERS[provider].company} with your key. Nothing is stored; chats vanish when you leave.
         </p>
       </aside>
 
       {/* ------------------------------------------------------------ Conversation */}
-      <section className="flex min-h-[70dvh] min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white lg:min-h-0">
-        <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2.5">
+      <section className="flex min-h-[70dvh] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-chunky lg:min-h-0">
+        <header className="flex items-center justify-between gap-3 border-b-2 border-ink bg-cream px-4 py-2.5">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900">{TITLES[mode]}</p>
-            <p className="truncate text-[11px] text-slate-500">{docsReady ? allDocs.map((d) => d.name).join("  vs  ") : "No document yet"}</p>
+            <p className="font-display text-[15px] font-extrabold tracking-tight text-ink">{TITLES[mode]}</p>
+            <p className="truncate text-[11px] text-ink-muted">{docsReady ? allDocs.map((d) => d.name).join("  vs  ") : "No document yet"}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             <ModelSwitcher lists={lists} onManageKeys={openSetup} disabled={busy} />
@@ -507,7 +507,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
               <button
                 type="button"
                 onClick={() => navigator.clipboard?.writeText(lastAnswer.text)}
-                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-md p-1.5 text-ink-muted hover:bg-paper hover:text-ink"
                 title="Copy last answer"
                 aria-label="Copy last answer"
               >
@@ -519,7 +519,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setMessages([])}
-                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40"
+                className="rounded-md p-1.5 text-ink-muted hover:bg-paper hover:text-ink disabled:opacity-40"
                 title="New chat"
                 aria-label="New chat"
               >
@@ -534,7 +534,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             <div className={`mx-auto grid h-full max-w-2xl content-center gap-3 ${fileSlots === 2 ? "sm:grid-cols-2" : ""}`}>
               {docs.map((doc, slot) =>
                 doc ? null : loading?.slot === slot ? (
-                  <div key={slot} className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 py-12 text-sm text-slate-500">
+                  <div key={slot} className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-ink/20 py-12 text-sm text-ink-muted">
                     <Loader2 size={16} className="animate-spin" /> {loading.text}
                   </div>
                 ) : (
@@ -555,8 +555,8 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
               {mode === "chat" ? (
                 <>
-                  <p className="text-sm text-slate-500">
-                    Ask anything about <span className="font-medium text-slate-700">{allDocs[0].name}</span>.
+                  <p className="text-sm text-ink-muted">
+                    Ask anything about <span className="font-medium text-ink-soft">{allDocs[0].name}</span>.
                   </p>
                   <div className="flex max-w-xl flex-wrap justify-center gap-2">
                     {SUGGESTIONS.map((s) => (
@@ -565,7 +565,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                         type="button"
                         disabled={!ready}
                         onClick={() => send(s)}
-                        className="rounded-full border border-slate-200 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                        className="rounded-full border-2 border-ink px-3 py-1.5 text-xs text-ink-soft hover:bg-cream disabled:opacity-40"
                       >
                         {s}
                       </button>
@@ -573,8 +573,8 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                   </div>
                 </>
               ) : (
-                <p className="max-w-sm text-sm text-slate-500">
-                  Choose the options on the left, then click <span className="font-medium text-slate-700">{ACTION[mode]}</span>. You can ask follow-up questions here afterwards.
+                <p className="max-w-sm text-sm text-ink-muted">
+                  Choose the options on the left, then click <span className="font-medium text-ink-soft">{ACTION[mode]}</span>. You can ask follow-up questions here afterwards.
                 </p>
               )}
               {!ready && <p className="text-xs text-amber-700">Connect a model in the panel on the left first.</p>}
@@ -584,16 +584,16 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
               {messages.map((m, i) =>
                 m.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-slate-900 px-3.5 py-2 text-sm text-white">{m.text}</p>
+                    <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-ink px-3.5 py-2 text-sm text-white">{m.text}</p>
                   </div>
                 ) : (
                   <div key={i} className="space-y-2">
-                    {m.modelLabel && <p className="text-[11px] font-medium text-slate-400">{m.modelLabel}</p>}
+                    {m.modelLabel && <p className="text-[11px] font-medium text-ink-muted">{m.modelLabel}</p>}
                     {m.text ? (
                       <Markdown text={m.text} />
                     ) : (
                       !m.error && (
-                        <p className="flex items-center gap-2 text-sm text-slate-500">
+                        <p className="flex items-center gap-2 text-sm text-ink-muted">
                           <Loader2 size={14} className="animate-spin" /> Reading the document…
                         </p>
                       )
@@ -607,11 +607,11 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                     {!busy && (m.error || i === messages.length - 1) && (
                       <div className="flex flex-wrap gap-2">
                         {m.suggestedModel && (
-                          <button type="button" onClick={() => regenerate(i, m.suggestedModel)} className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                          <button type="button" onClick={() => regenerate(i, m.suggestedModel)} className="rounded-md bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-soft">
                             Use {m.suggestedModel} and retry
                           </button>
                         )}
-                        <button type="button" onClick={() => regenerate(i)} className="flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50">
+                        <button type="button" onClick={() => regenerate(i)} className="flex items-center gap-1.5 rounded-md border-2 border-ink px-2.5 py-1 text-xs text-ink-soft hover:bg-cream">
                           <RefreshCw size={12} /> {m.error ? "Retry" : "Regenerate"} with {activeList?.models.find((x) => x.id === selectedModel)?.label ?? selectedModel}
                         </button>
                       </div>
@@ -623,11 +623,11 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
           )}
         </div>
 
-        <footer className="border-t border-slate-200 p-3">
+        <footer className="border-t-2 border-ink bg-cream p-3">
           {chips.length > 0 && (
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
               {chips.map((c) => (
-                <button key={c} type="button" onClick={openSettings} className="max-w-[220px] truncate rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-600 hover:bg-slate-200">
+                <button key={c} type="button" onClick={openSettings} className="max-w-[220px] truncate rounded-full bg-paper px-2.5 py-0.5 text-[11px] text-ink-soft hover:bg-paper">
                   {c}
                 </button>
               ))}
@@ -637,7 +637,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             <button
               type="button"
               onClick={openSettings}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 border-ink text-ink-muted hover:text-ink lg:hidden"
               aria-label="Answer settings"
             >
               <SlidersHorizontal size={15} />
@@ -655,10 +655,10 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
               placeholder={!docsReady ? "Add a PDF first" : !ready ? "Connect a model first" : messages.length ? "Ask a follow-up…" : "Ask a question about the PDF…"}
               disabled={!ready || !docsReady}
               data-clarity-mask="true"
-              className="max-h-32 min-h-[40px] flex-1 resize-none rounded-md border border-slate-200 px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:bg-slate-50 disabled:opacity-60"
+              className="max-h-32 min-h-[40px] flex-1 resize-none rounded-md border-2 border-ink px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:bg-cream disabled:opacity-60"
             />
             {busy ? (
-              <button type="button" onClick={() => abortRef.current?.abort()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-slate-900 text-white" aria-label="Stop">
+              <button type="button" onClick={() => abortRef.current?.abort()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-ink text-white shadow-chunky-sm" aria-label="Stop">
                 <Square size={13} fill="currentColor" />
               </button>
             ) : (
@@ -666,14 +666,14 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                 type="button"
                 onClick={() => send(input)}
                 disabled={!input.trim() || !ready || !docsReady}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-slate-900 text-white disabled:opacity-30"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-violet text-white shadow-chunky-sm disabled:opacity-30"
                 aria-label="Send"
               >
                 <Send size={15} />
               </button>
             )}
           </div>
-          <p className="mt-1.5 text-[10px] text-slate-400">Enter to send · Shift+Enter for a new line · AI can make mistakes, so check the cited pages.</p>
+          <p className="mt-1.5 text-[10px] text-ink-muted">Enter to send · Shift+Enter for a new line · AI can make mistakes, so check the cited pages.</p>
         </footer>
       </section>
     </div>

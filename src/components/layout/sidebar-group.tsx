@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as LucideIcons from "lucide-react";
 import { ToolDefinition } from "@/types";
-import { categoryStyle } from "@/config/category-style";
+import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 
 interface SidebarGroupProps {
@@ -20,6 +20,11 @@ interface SidebarGroupProps {
 const iconFor = (name?: string) =>
   ((name && (LucideIcons[name as keyof typeof LucideIcons] as React.ElementType)) || LucideIcons.File) as React.ElementType;
 
+/** Category icons resolved once, so render only reads from a table. */
+const CATEGORY_ICONS: Record<string, React.ElementType> = Object.fromEntries(
+  Object.entries(CATEGORY_STYLE).map(([category, style]) => [category, iconFor(style.icon)])
+);
+
 export function SidebarGroup({
   title,
   tools,
@@ -30,7 +35,7 @@ export function SidebarGroup({
   const pathname = usePathname();
   const hasActiveTool = tools.some((tool) => tool.href === pathname);
   const style = categoryStyle(title);
-  const CategoryIcon = iconFor(style.icon);
+  const CategoryIcon = CATEGORY_ICONS[title] ?? LucideIcons.File;
 
   const [isOpen, setIsOpen] = useState(hasActiveTool);
   const [lastPathname, setLastPathname] = useState(pathname);

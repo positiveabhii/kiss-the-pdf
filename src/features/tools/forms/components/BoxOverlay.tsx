@@ -209,13 +209,13 @@ export function BoxOverlay({
                 ? sel
                   ? "outline outline-1 outline-dashed outline-slate-500"
                   : "hover:outline hover:outline-1 hover:outline-dashed hover:outline-slate-400"
-                : `border ${sel ? "border-blue-600 bg-blue-500/20" : "border-blue-500/70 bg-blue-500/10"}`
+                : `border ${sel ? "border-violet bg-violet/20" : "border-violet/70 bg-violet/10"}`
             }`}
             style={{ left: b.rect.x * s, top: b.rect.y * s, width: b.rect.width * s, height: b.rect.height * s }}
           >
             {b.content}
             {b.label && (
-              <span className="pointer-events-none absolute left-0 -top-4 max-w-[160px] truncate px-1 text-[10px] leading-4 font-medium text-white bg-blue-600/90 rounded-sm">
+              <span className="pointer-events-none absolute left-0 -top-4 max-w-[160px] truncate px-1 text-[10px] leading-4 font-medium text-white bg-violet/90 rounded-sm">
                 {b.label}
               </span>
             )}
@@ -224,7 +224,7 @@ export function BoxOverlay({
                 <span
                   key={c}
                   data-handle={c}
-                  className="absolute h-3 w-3 bg-white border border-blue-600 rounded-sm"
+                  className="absolute h-3 w-3 bg-white border border-violet rounded-sm"
                   style={{
                     left: c.includes("w") ? -6 : undefined,
                     right: c.includes("e") ? -6 : undefined,
@@ -239,7 +239,7 @@ export function BoxOverlay({
       })}
       {creating && (
         <div
-          className="absolute border border-dashed border-blue-600 bg-blue-500/10 pointer-events-none"
+          className="absolute border border-dashed border-violet bg-violet/10 pointer-events-none"
           style={{
             left: Math.min(creating.startX, creating.curX) * s,
             top: Math.min(creating.startY, creating.curY) * s,

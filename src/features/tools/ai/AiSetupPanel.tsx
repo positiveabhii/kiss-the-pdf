@@ -25,16 +25,16 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-left text-sm hover:bg-slate-50"
+        className="flex w-full items-center justify-between gap-3 rounded-lg border-2 border-ink bg-white px-4 py-3 text-left text-sm hover:bg-cream"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Check size={15} className="shrink-0 text-emerald-600" />
           <span className="truncate">
-            <span className="font-semibold text-slate-900">{p.label}</span>
-            <span className="text-slate-500"> · {currentModel?.label ?? s.models[s.provider]}</span>
+            <span className="font-semibold text-ink">{p.label}</span>
+            <span className="text-ink-muted"> · {currentModel?.label ?? s.models[s.provider]}</span>
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-slate-500">
+        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-ink-muted">
           Change <ChevronDown size={14} />
         </span>
       </button>
@@ -42,13 +42,13 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+    <div className="space-y-4 rounded-lg border-2 border-ink bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
             <KeyRound size={15} /> Connect your AI model
           </h3>
-          <p className="mt-0.5 text-xs text-slate-500">Bring your own API key. You pay your provider directly; KissThePDF never sees the key.</p>
+          <p className="mt-0.5 text-xs text-ink-muted">Bring your own API key. You pay your provider directly; KissThePDF never sees the key.</p>
         </div>
         {ready && (
           <button
@@ -57,7 +57,7 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
               setOpen(false);
               onClose?.();
             }}
-            className="text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="text-xs font-medium text-ink-muted hover:text-ink"
           >
             Done
           </button>
@@ -73,11 +73,11 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
             aria-checked={s.provider === id}
             onClick={() => updateAiSettings({ provider: id })}
             className={`rounded-md border px-3 py-2 text-left transition-colors ${
-              s.provider === id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 hover:border-slate-300"
+              s.provider === id ? "border-ink bg-ink text-white" : "border-ink/20 hover:border-ink/20"
             }`}
           >
             <span className="block text-sm font-semibold">{PROVIDERS[id].label}</span>
-            <span className={`block text-[11px] ${s.provider === id ? "text-white/70" : "text-slate-500"}`}>{PROVIDERS[id].company}</span>
+            <span className={`block text-[11px] ${s.provider === id ? "text-white/70" : "text-ink-muted"}`}>{PROVIDERS[id].company}</span>
           </button>
         ))}
       </div>
@@ -102,16 +102,16 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
           <button
             type="button"
             onClick={() => setShowKey((v) => !v)}
-            className="shrink-0 rounded-md border border-slate-200 px-2.5 text-slate-500 hover:text-slate-900"
+            className="shrink-0 rounded-md border-2 border-ink px-2.5 text-ink-muted hover:text-ink"
             aria-label={showKey ? "Hide key" : "Show key"}
           >
             {showKey ? <EyeOff size={15} /> : <Eye size={15} />}
           </button>
         </div>
       </Field>
-      <p className="-mt-2 text-xs text-slate-500">
+      <p className="-mt-2 text-xs text-ink-muted">
         No key yet?{" "}
-        <a href={p.keyUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 hover:underline">
+        <a href={p.keyUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-violet hover:underline">
           Create one at {p.company}
         </a>
         . Set a spending limit on it.
@@ -120,7 +120,7 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
       {key && (
         <Field label="Model" htmlFor="ai-model">
           {models?.status === "loading" && (
-            <p className="flex items-center gap-2 text-xs text-slate-500"><Loader2 size={13} className="animate-spin" /> Checking key and loading models…</p>
+            <p className="flex items-center gap-2 text-xs text-ink-muted"><Loader2 size={13} className="animate-spin" /> Checking key and loading models…</p>
           )}
           {models?.status === "error" && <p className="text-xs text-red-600">{models.error}</p>}
           {models?.status === "ok" && (
@@ -132,7 +132,7 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
                   e.target.value !== "__custom" &&
                   updateAiSettings((cur) => ({ models: { ...cur.models, [s.provider]: e.target.value } }))
                 }
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-md border-2 border-ink bg-white px-3 py-2 text-sm"
               >
                 {models.models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -154,18 +154,18 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
         </Field>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/20 pt-3">
         <Checkbox
           id="ai-remember"
           checked={s.remember}
           onChange={(remember) => updateAiSettings({ remember })}
           label="Remember keys on this device"
         />
-        <button type="button" onClick={clearAiKeys} className="text-xs font-medium text-slate-500 hover:text-red-600">
+        <button type="button" onClick={clearAiKeys} className="text-xs font-medium text-ink-muted hover:text-red-600">
           Clear all keys
         </button>
       </div>
-      <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
+      <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-muted">
         <ShieldCheck size={13} className="mt-px shrink-0 text-emerald-600" />
         Your key goes only to {p.company}. Your PDF&apos;s content is sent from your browser to {p.company} to answer; nothing passes through
         or is stored by KissThePDF, and chats disappear when you leave the page.

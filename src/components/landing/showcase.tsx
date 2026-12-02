@@ -204,7 +204,7 @@ export function Showcase() {
               </div>
               <div className={cn("relative border-t-2 border-ink p-6 sm:p-10 lg:border-l-2 lg:border-t-0", s.band, i % 2 === 1 && "lg:order-1 lg:border-l-0 lg:border-r-2")}>
                 <div className={cn("pointer-events-none absolute inset-0", s.band === "bg-violet" ? "kp-dot-grid-light" : "kp-dot-grid")} aria-hidden="true" />
-                <ValueArt kind={s.kind} tone={s.tone} className="relative h-full min-h-[260px] shadow-chunky" />
+                <ValueArt kind={s.kind} tone={s.tone} size="lg" className="relative h-full min-h-[280px] shadow-chunky" />
               </div>
             </article>
           ))}
