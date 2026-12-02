@@ -43,9 +43,9 @@ wrappers:
 
 | Module | What it gives you |
 |---|---|
-| `SimplePdfTool` | The whole pick-PDF → options → run → result flow. Use it for any one-PDF-in tool. `preview` opens a pdf.js doc for thumbnails/placement; `acceptEncrypted` for security tools. |
+| `SimplePdfTool` | The whole pick-PDF → options → run → result flow. Use it for any one-PDF-in tool. `preview` opens a pdf.js doc for thumbnails/placement; `acceptEncrypted` for security tools; `batch` for many PDFs with the same settings (see *Batch mode*). |
 | `ToolResult` | `ToolOutput` (`file` / `files` / `report`) and `ToolResultView`. Custom tools end here too. |
-| `FileDropZone` | Multi-file / any-type picker with accept matching and rejection reporting. |
+| `FileDropZone` | Multi-file / any-type picker with accept matching and rejection reporting. `directories` also takes dropped folders. |
 | `PageViewer` | Renders a page at container width; overlay children get `PageGeometry` (`toPdf`, `toScreen`, `rectToPdf`) built on pdf.js's viewport transform — use it for anything placed by clicking/dragging on a page. Handles /Rotate correctly. |
 | `pdfjs` | `openPdfJs`, `usePdfJsDocument`, `renderPageToCanvas`, `releaseCanvas`. |
 | `pdf-io` | `loadPdf` (friendly errors), `savePdf`, `outputName`, `PAGE_SIZES`, `MM_TO_PT`, `hexToRgb01`, `UserFacingError`. |
@@ -56,6 +56,53 @@ Older shared pieces still worth using live in `features/pdf`:
 `PdfPageGrid` + `usePageSelection` + `PageScopeSelector` (thumbnail grid with
 selection/rotation), `parsePageRange`, `pdfRenderService`, `compressPdf`,
 `createZipFromFiles`.
+
+## Batch mode (`batch` on `SimplePdfTool`)
+
+`<SimplePdfTool batch />` lets the drop zone take several PDFs (multi-select,
+multi-drop, or a dropped folder, searched at any depth). **One file is the
+ordinary flow, unchanged.** Two or more switch to `BatchRunner`: the file
+list, the options UI once, then `run` once per file, strictly one after the
+other, with a status per file (queued / working / done / failed + reason /
+cancelled), an overall progress bar, and downloads one by one or as a ZIP.
+A failed file never stops the rest; Cancel stops after the current file.
+
+What your callbacks receive in a batch:
+
+- `options(doc)` and `validate(doc)` get a **stand-in**: the first file that
+  opens (files tried before it that can't be opened are marked failed).
+  `doc.batch` is set, so use it to avoid presenting that one file's page count
+  or contents as facts about all of them, and don't block the button on them.
+- `run(ctx)` gets each file's **own** context when its turn comes
+  (`ctx.batch = { index, total }`), with `ctx.pdfjs` always `null`.
+- `batch={{ validateFile }}` is called with each file's own context just
+  before `run`; a returned reason fails that file only. `zipName` names the
+  archive.
+
+A tool may opt in only if all of these hold:
+
+1. **One PDF in, one file out.** `run` returns `kind: "file"`, or a `report`
+   with a `download` (the download is taken; the report body is *not* shown,
+   so nothing the person must read may live only there — e.g. a generated
+   password). `files`, and a `report` without a download, fail the file.
+2. **The settings mean the same for any document.** Anything inherently
+   per-document (a page range, "skip first N") must be checked in
+   `validateFile` so a file it doesn't fit fails with the reason — never
+   silently processed with different settings. Tools whose options *are* the
+   document (pick pages from thumbnails, place something by clicking) must
+   not opt in.
+3. **`run` is honest on its own.** In the single flow `validate` may stop a
+   pointless run (no form fields, no metadata); in a batch `run` is the only
+   check per file, so it must throw a `UserFacingError` rather than return an
+   unchanged file.
+4. **`run` doesn't need `pdfjs`** or anything gathered by the options UI for
+   one specific file (`useInspection` results are per file).
+
+Memory: a file's bytes are read when its turn comes and dropped when it ends;
+only each result's bytes are kept (as a `Blob`) until the person leaves. A
+batch takes up to `BATCH_MAX_FILES` files, each under the usual size limit.
+The queue, progress and ZIP-naming logic is DOM-free in `core/batch.ts`
+(tests in `core/batch.test.ts`).
 
 ## Where logic goes
 
