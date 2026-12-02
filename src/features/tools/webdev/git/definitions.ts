@@ -571,10 +571,11 @@ export const gitVariants: ToolVariant[] = [
         "Check a version string against the Semantic Versioning 2.0.0 specification and see its parts laid out: major, minor and patch numbers, prerelease identifiers and build metadata. A leading v or = is accepted and removed, as npm does, and the normalized version is shown ready to copy. When a string isn't valid, you get the specific reason, such as a missing patch number, a leading zero in 01 or beta.01, an empty identifier from a doubled dot, or a character SemVer doesn't allow, instead of a bare error. The parser also tells you whether the version counts as a stable release (0.y.z and prereleases do not), gives the next patch, minor and major versions, and the caret range that would accept it. Switch to Range check, Compare & sort or Bump for the rest of the calculator. Nothing is sent to a server.",
       howTo: {
         name: "How to Validate a Semantic Version",
-        description: "Parse a version string in two steps.",
+        description: "Parse a version string in three steps.",
         steps: [
           { name: "Enter the version", text: "Type or paste it into Version, for example v2.0.0-rc.1+build.5." },
           { name: "Read the parts", text: "See Major, Minor, Patch, Prerelease and Build metadata, or the reason the version is invalid, and copy any value." },
+          { name: "Compare or bump next", text: "Switch to the Compare & sort, Bump or Range check tab to see how this version orders against others, what comes next, or whether it satisfies an npm range." },
         ],
       },
       faqs: [

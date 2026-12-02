@@ -52,7 +52,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
 
   return (
     <>
-      <div className={cn("shrink-0 space-y-1 px-3 pt-3", isCollapsed && "px-2")}>
+      <div className={cn("shrink-0 px-3 pt-2", isCollapsed && "space-y-1 px-2 pt-3")}>
         {isCollapsed ? (
           <button type="button" onClick={openSearch} className="kp-tile mx-auto mb-2 flex h-10 w-10 bg-white" aria-label={t("sidebar.searchTools")} title={t("sidebar.searchTitle")}>
             <Search size={17} />
@@ -61,7 +61,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
           <button
             type="button"
             onClick={openSearch}
-            className="mb-1.5 flex h-10 w-full items-center gap-2.5 rounded-xl border-2 border-ink bg-white px-3 text-left text-[13.5px] font-semibold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
+            className="flex h-9 w-full items-center gap-2.5 rounded-xl border-2 border-ink bg-white px-3 text-left text-[13.5px] font-semibold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
           >
             <Search size={16} aria-hidden="true" />
             <span className="flex-1">{t("sidebar.searchEverything")}</span>
@@ -72,6 +72,8 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
           </button>
         )}
 
+        {/* Expanded: Home / Recent / Favorites share one row so the tool list below gets the height. */}
+        <div className={cn(!isCollapsed && "mt-2 grid grid-cols-3 gap-1")}>
         {NAV.map(({ label: labelKey, href: path, icon: Icon }) => {
           const active = path === "/" && pathname === "/";
           const label = t(labelKey);
@@ -87,18 +89,19 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-1.5 text-[14px] font-bold transition-colors",
+                "flex min-w-0 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[11.5px] font-bold leading-tight transition-colors",
                 active ? "bg-ink text-white" : "text-ink hover:bg-white"
               )}
             >
-              <Icon size={17} aria-hidden="true" />
-              {label}
+              <Icon size={16} aria-hidden="true" />
+              <span className="max-w-full truncate">{label}</span>
             </Link>
           );
         })}
+        </div>
       </div>
 
-      {!isCollapsed && <p className="px-6 pb-1 pt-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("common.tools")}</p>}
+      {!isCollapsed && <p className="px-6 pb-1 pt-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("common.tools")}</p>}
 
       <nav aria-label={t("sidebar.toolCategories")} className={cn("min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
         {GROUPS.map(([category, list]) => (

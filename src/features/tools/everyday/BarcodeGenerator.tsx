@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import JsBarcode from "jsbarcode";
 import { Checkbox, ColorInput, Field, Notice, RangeInput, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -20,6 +20,14 @@ function renderPng(value: string, format: BarcodeFormat, o: Opts, scale = 3): Pr
   const canvas = document.createElement("canvas");
   JsBarcode(canvas, value, { format, ...o, width: o.width * scale, height: o.height * scale, fontSize: o.fontSize * scale, margin: o.margin * scale, textMargin: 4 * scale, font: "Arial, Helvetica, sans-serif" });
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't create the PNG."))), "image/png"));
+}
+
+function trySvg(value: string, format: BarcodeFormat, o: Opts): string {
+  try {
+    return renderSvg(value, format, o);
+  } catch {
+    return "";
+  }
 }
 
 const safeName = (s: string) => s.replace(/[^\w.-]+/g, "_").slice(0, 60) || "barcode";
@@ -68,7 +76,6 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
     }
   }, [single, format, o, mode]);
 
-  const bulkRef = useRef<HTMLDivElement>(null);
   const okRows = rows.filter((r) => r.v.ok) as { input: string; v: { ok: true; value: string } }[];
   const zip = async (kind: "png" | "svg") => {
     const { default: JSZip } = await import("jszip");
@@ -159,12 +166,12 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
               ) : undefined
             }
           >
-            <div ref={bulkRef} className="kp-scroll grid max-h-[calc(100dvh-260px)] gap-2 overflow-auto sm:grid-cols-2">
+            <div className="kp-scroll grid max-h-[calc(100dvh-260px)] gap-2 overflow-auto sm:grid-cols-2">
               {rows.length === 0 && <p className="text-sm text-ink-muted">Paste values on the left, one per line.</p>}
               {rows.slice(0, 60).map((r, i) => (
                 <div key={i} className="flex min-h-20 flex-col items-center justify-center rounded-lg border-2 border-ink/20 bg-white p-2">
                   {r.v.ok ? (
-                    <div className="max-w-full [&>svg]:h-auto [&>svg]:max-w-full" dangerouslySetInnerHTML={{ __html: renderSvg(r.v.value, format, { ...o, height: 50 }) }} />
+                    <div className="max-w-full [&>svg]:h-auto [&>svg]:max-w-full" dangerouslySetInnerHTML={{ __html: trySvg(r.v.value, format, { ...o, height: 50 }) }} />
                   ) : (
                     <p className="text-center text-xs text-coral">
                       <span className="font-mono font-bold">{r.input}</span>: {r.v.error}

@@ -19,11 +19,12 @@ ctx.onmessage = (e: MessageEvent<LoadRequest>) => {
     const data: string[][] = [];
     const issues: CsvIssue[] = [];
     let lastReport = 0;
-    Papa.parse<string[]>(text, {
+    // String input streams fine in papaparse; its typings only allow `chunk` for files.
+    const config = {
       delimiter,
       skipEmptyLines: true,
       chunkSize: 2 * 1024 * 1024,
-      chunk: (res) => {
+      chunk: (res: Papa.ParseResult<string[]>) => {
         for (const r of res.data) data.push(r);
         for (const er of res.errors) {
           if (er.type === "Quotes" && issues.length < 200) issues.push({ row: data.length - res.data.length + (er.row ?? 0) + 1, code: er.code, message: quoteMessage(er.code) });
@@ -34,7 +35,8 @@ ctx.onmessage = (e: MessageEvent<LoadRequest>) => {
           ctx.postMessage({ id, type: "progress", progress: Math.min(0.99, cursor / text.length) } satisfies LoadResponse);
         }
       },
-    });
+    };
+    Papa.parse<string[]>(text, config as unknown as Papa.ParseConfig<string[]>);
     const table = tableFromRows(data, header);
     ctx.postMessage({
       id,

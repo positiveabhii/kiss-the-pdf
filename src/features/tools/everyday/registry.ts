@@ -27,4 +27,7 @@ export const everydayTools: ToolLoaders = {
   "random-name-generator": () => import("./RandomNameGenerator"),
   "dice-roller": () => import("./DiceRoller"),
   "random-team-generator": () => import("./RandomTeamGenerator"),
+  "qr-code-scanner": () => import("./QrCodeScanner"),
+  "barcode-generator": () => import("./BarcodeGenerator"),
+  "lorem-ipsum-generator": () => import("./LoremIpsumGenerator"),
 };
