@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ToolDefinition } from "@/types";
@@ -15,6 +14,10 @@ interface SidebarGroupProps {
   title: string;
   tools: ToolDefinition[];
   isCollapsed: boolean;
+  /** Whether this is the one expanded category (the parent keeps a single one open). */
+  isOpen: boolean;
+  /** Ask the parent to expand this category (closing the others) or fold it. */
+  onOpenChange: (open: boolean) => void;
   /** Keep the group expanded regardless of its toggle state (e.g. while filtering). */
   forceOpen?: boolean;
   onNavigate?: () => void;
@@ -28,7 +31,7 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = Object.fromEntries(
 /** How many tools to list when a category is expanded; the rest sit behind "All N →". */
 const PREVIEW = 3;
 
-export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate }: SidebarGroupProps) {
+export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, forceOpen, onNavigate }: SidebarGroupProps) {
   const pathname = useAppPathname();
   const i18n = useI18n();
   const { t } = i18n;
@@ -45,12 +48,6 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
   const onCategoryPage = pathname === allHref;
   const isCurrent = hasActiveTool || onCategoryPage;
 
-  const [isOpen, setIsOpen] = useState(isCurrent);
-  const [lastPathname, setLastPathname] = useState(pathname);
-  if (pathname !== lastPathname) {
-    setLastPathname(pathname);
-    if (isCurrent) setIsOpen(true);
-  }
   const panelId = `sidebar-group-${slug}`;
 
   // Icon-only rail: one tile per category, linking to the category page.
@@ -84,7 +81,7 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
         <Link
           href={allHref}
           onClick={() => {
-            setIsOpen(true);
+            onOpenChange(true);
             onNavigate?.();
           }}
           aria-current={onCategoryPage ? "page" : undefined}
@@ -98,7 +95,7 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
         </Link>
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => onOpenChange(!isOpen)}
           disabled={forceOpen}
           aria-expanded={expanded}
           aria-controls={panelId}

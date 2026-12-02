@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Star } from "lucide-react";
 import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
+import { categoryHref } from "@/config/categories";
 import type { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { SidebarGroup } from "./sidebar-group";
@@ -35,6 +37,17 @@ const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
 /** Body of the sidebar, shared by the desktop rail and the mobile drawer. */
 export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapsed?: boolean; onNavigate?: () => void }) {
   const pathname = useAppPathname();
+
+  // Accordion: one category open at a time. It follows the page you are on
+  // (a tool or its category page) until you open or fold one yourself.
+  const currentCategory =
+    GROUPS.find(([category, list]) => pathname === categoryHref(category) || list.some((tool) => tool.href === pathname))?.[0] ?? null;
+  const [openCategory, setOpenCategory] = useState<string | null>(currentCategory);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    if (currentCategory) setOpenCategory(currentCategory);
+  }
   const { t, href: localize } = useI18n();
 
   return (
@@ -89,7 +102,15 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
 
       <nav aria-label={t("sidebar.toolCategories")} className={cn("min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
         {GROUPS.map(([category, list]) => (
-          <SidebarGroup key={category} title={category} tools={list} isCollapsed={isCollapsed} onNavigate={onNavigate} />
+          <SidebarGroup
+            key={category}
+            title={category}
+            tools={list}
+            isCollapsed={isCollapsed}
+            isOpen={openCategory === category}
+            onOpenChange={(open) => setOpenCategory(open ? category : null)}
+            onNavigate={onNavigate}
+          />
         ))}
       </nav>
 
