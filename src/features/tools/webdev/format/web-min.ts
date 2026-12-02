@@ -50,6 +50,7 @@ export function minifyCss(input: string, keepLicense = true): string {
       i++;
       continue;
     }
+    if (c === ":" && space && isDeclarationColon(input, i)) space = false;
     if (c === "}") {
       // Drop the optional last semicolon in a block.
       if (out.endsWith(";")) out = out.slice(0, -1);
@@ -59,6 +60,20 @@ export function minifyCss(input: string, keepLicense = true): string {
     i++;
   }
   return out.replace(/;{2,}/g, ";").trim();
+}
+
+/** True when the ":" at `at` separates a property from its value (next of "{", ";", "}" is not "{"). */
+function isDeclarationColon(src: string, at: number): boolean {
+  let quote = "";
+  for (let j = at + 1; j < src.length; j++) {
+    const ch = src[j];
+    if (quote) {
+      if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "{") return false;
+    else if (ch === ";" || ch === "}") return true;
+  }
+  return true;
 }
 
 // Safe to drop whitespace around these in CSS. Not "+", "-" (calc), "(" (media
@@ -148,7 +163,7 @@ export function minifyJs(input: string, keepLicense = true): string {
   while (i < n) {
     const c = input[i];
     const next = input[i + 1];
-    if (c === "\n" || c === "\r" || c === " " || c === " ") {
+    if (c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029") {
       newline();
       i++;
       continue;
@@ -165,7 +180,7 @@ export function minifyJs(input: string, keepLicense = true): string {
       const body = input.slice(i, stop);
       if (keepLicense && body.startsWith("/*!")) {
         push(body);
-      } else if (/[\n\r  ]/.test(body)) {
+      } else if (/[\n\r\u2028\u2029]/.test(body)) {
         newline(); // a multi-line comment counts as a line break for ASI
       } else {
         space = true;
@@ -206,7 +221,7 @@ export function minifyJs(input: string, keepLicense = true): string {
       i = j;
       continue;
     }
-    if (c === " " || c === "\t" || c === "\f" || c === "\v" || c === " " || c === "﻿") {
+    if (c === " " || c === "\t" || c === "\f" || c === "\v" || c === "\u00a0" || c === "\ufeff") {
       space = true;
       i++;
       continue;
@@ -231,7 +246,8 @@ const JS_PUNCT = new Set(["{", "}", "(", ")", "[", "]", ";", ",", ":", "=", "<",
 function needsJsSpace(prev: string, next: string): boolean {
   // Never let +/- merge into ++/-- or "/" into a comment or regex.
   if (prev === "+" || prev === "-" || next === "+" || next === "-") return true;
-  if (prev === "/" || next === "/") return true;
+  if (prev === "/") return true; // "//" or "/*" would start a comment
+  if (next === "/") return !JS_PUNCT.has(prev); // "a / /re/" must not become "a//re/"
   if (prev === "." || next === ".") return true; // "1 .toString()"
   return !(JS_PUNCT.has(prev) || JS_PUNCT.has(next));
 }

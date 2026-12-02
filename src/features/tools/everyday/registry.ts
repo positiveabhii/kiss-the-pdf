@@ -23,4 +23,8 @@ export const everydayTools: ToolLoaders = {
   metronome: () => import("./Metronome"),
   "tone-generator": () => import("./ToneGenerator"),
   "white-noise-generator": () => import("./NoiseGenerator"),
+  "random-number-generator": () => import("./RandomNumberGenerator"),
+  "random-name-generator": () => import("./RandomNameGenerator"),
+  "dice-roller": () => import("./DiceRoller"),
+  "random-team-generator": () => import("./RandomTeamGenerator"),
 };

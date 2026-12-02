@@ -21,7 +21,7 @@ export function describeYamlError(e: unknown): string {
 export function parseYamlDocs(input: string): Document.Parsed[] {
   const docs = parseAllDocuments(input, { prettyErrors: true, uniqueKeys: true });
   // parseAllDocuments returns an EmptyStream (not an array) for empty input.
-  const list = Array.isArray(docs) ? docs : [];
+  const list = Array.isArray(docs) ? [...docs] : [];
   for (const d of list) {
     if (d.errors.length) throw new Error(describeYamlError(d.errors[0]));
   }
@@ -92,7 +92,9 @@ export function jsonToYaml(input: string, indent: YamlIndent = 2): string {
   } catch (e) {
     throw new Error(jsonErrorMessage(input, e));
   }
-  return stringify(value, { indent, lineWidth: 0 });
+  // The 1.1 schema quotes strings like "yes", "on" and "12:30" that YAML 1.1
+  // parsers (PyYAML, older Kubernetes and Ansible) would read as booleans or numbers.
+  return stringify(value, { indent, lineWidth: 0, version: "1.1" });
 }
 
 /** Turns V8/Firefox JSON.parse messages into "Line L, column C: …". */

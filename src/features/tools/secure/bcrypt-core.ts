@@ -35,7 +35,8 @@ export function scaleTime(ms: number, fromCost: number, toCost: number): number 
   return ms * 2 ** (toCost - fromCost);
 }
 
-export type BcryptRequest = { id: number; op: "hash"; password: string; cost: number } | { id: number; op: "verify"; password: string; hash: string };
+export type BcryptJob = { op: "hash"; password: string; cost: number } | { op: "verify"; password: string; hash: string };
+export type BcryptRequest = BcryptJob & { id: number };
 export type BcryptResponse =
   | { id: number; type: "progress"; value: number }
   | { id: number; type: "done"; result: string | boolean; ms: number }

@@ -6,6 +6,70 @@ import type { ToolVariant } from "@/config/tool-variants";
  */
 export const securityVariants: ToolVariant[] = [
   // <generators>
+  {
+    slug: "random-hex-generator",
+    baseToolId: "secret-key-generator",
+    label: "Hex",
+    toolProps: { encoding: "hex" },
+    definition: {
+      name: "Random Hex Generator",
+      description: "Secure random hexadecimal strings from 128 to 1024 bits.",
+      seoTitle: "Random Hex Generator (Secure Hex Strings)",
+      seoDescription:
+        "Generate cryptographically secure random hex strings: 16 to 128 bytes, lowercase hexadecimal, one or many at once, as raw values or .env lines. Free, no upload.",
+      keywords: ["random hex generator", "random hex string generator", "hex key generator", "generate random hex", "random hexadecimal generator", "openssl rand -hex online", "32 byte hex key"],
+      seoH1: "Random Hex Generator",
+      introParagraph:
+        "Need a random hex value for an encryption key, a token, a salt, a test fixture or a config file? This generator produces lowercase hexadecimal strings from your browser's cryptographically secure random generator, the same quality as openssl rand -hex. Choose the size in bits (128, 192, 256, 384, 512 or 1024) and you get exactly twice as many hex digits as there are bytes: a 256-bit key is 64 characters. Make up to 50 at once, copy one or all, or download them. Switch Output to .env line to get NAME=value lines ready for an environment file. Hex is the format OpenSSL's -K and -iv options, most database tools and many frameworks expect for raw keys, and it survives copy and paste anywhere. If you need a shorter text form, switch the encoding to Base64. Values are generated on your device and never leave it.",
+      howTo: {
+        name: "How to Generate Random Hex",
+        description: "Create random hex strings in three steps.",
+        steps: [
+          { name: "Choose the size", text: "Pick a Key size: 128-bit gives 32 hex digits, 256-bit gives 64." },
+          { name: "Keep Hex selected", text: "Leave Encoding on Hex, and choose Key only or .env line." },
+          { name: "Copy", text: "Copy a value, Copy all, or Download the list." },
+        ],
+      },
+      faqs: [
+        { question: "How many hex characters is a 256-bit key?", answer: "64. Each byte is two hex digits, and 256 bits is 32 bytes." },
+        { question: "Is this the same as openssl rand -hex 32?", answer: "Yes in format and quality: 32 cryptographically random bytes printed as 64 lowercase hex digits. Here they come from crypto.getRandomValues, which the operating system seeds." },
+        { question: "Can I get uppercase hex?", answer: "The output is lowercase, which every parser accepts. Hex is case-insensitive, so you can uppercase it in your editor if a system insists." },
+        { question: "Is a random hex string a good password?", answer: "It is strong but awkward to type. A 32-digit hex string has 128 bits of entropy. For passwords people type, a passphrase is friendlier." },
+      ],
+    },
+  },
+  {
+    slug: "random-base64-generator",
+    baseToolId: "secret-key-generator",
+    label: "Base64",
+    toolProps: { encoding: "base64" },
+    definition: {
+      name: "Random Base64 Generator",
+      description: "Secure random bytes encoded as Base64 or URL-safe Base64url.",
+      seoTitle: "Random Base64 Generator (Secure Keys)",
+      seoDescription:
+        "Generate secure random Base64 strings for secrets, tokens and keys: 16 to 128 random bytes as standard Base64 or URL-safe Base64url. Free, runs in your browser.",
+      keywords: ["random base64 generator", "random base64 string", "base64 key generator", "generate random base64", "openssl rand -base64 online", "base64url random string", "random secret base64"],
+      seoH1: "Random Base64 Generator",
+      introParagraph:
+        "Many tools ask for a random secret in Base64: NextAuth and Auth.js AUTH_SECRET, Rails and Laravel app keys, Kubernetes secrets, WireGuard-style keys and countless .env files. This generator takes cryptographically secure random bytes from your browser and encodes them as standard Base64 with = padding, the same output as openssl rand -base64, or as URL-safe Base64url without padding for JWTs, JWK files, query strings and HTTP headers. Choose 128 to 1024 bits; the panel shows the exact byte and character count (32 bytes become 44 Base64 characters, or 43 in Base64url). Generate up to 50 at once, and switch Output to .env line to get NAME=value lines to paste straight into a config file. Base64 packs more randomness into fewer characters than hex, so keys stay short. Everything is generated locally and nothing is sent or stored.",
+      howTo: {
+        name: "How to Generate Random Base64",
+        description: "Create random Base64 strings in three steps.",
+        steps: [
+          { name: "Choose the size", text: "Pick a Key size. 256-bit (32 bytes) suits most app secrets." },
+          { name: "Choose the variant", text: "Leave Encoding on Base64, or pick Base64url for URLs and JWTs." },
+          { name: "Copy", text: "Copy a value, Copy all, or Download the list." },
+        ],
+      },
+      faqs: [
+        { question: "Is this the same as openssl rand -base64 32?", answer: "Yes: 32 cryptographically random bytes encoded as 44 Base64 characters, ending in =. The bytes come from crypto.getRandomValues." },
+        { question: "What is the difference between Base64 and Base64url?", answer: "Base64url replaces + with - and / with _ and drops the = padding, so the value can go in URLs, file names and JWTs without escaping. The random bytes are the same." },
+        { question: "How long should a Base64 secret be?", answer: "At least 32 random bytes (256 bits), which is 44 characters of Base64. Shorter values may be rejected by frameworks such as Auth.js." },
+        { question: "Is the generated secret stored anywhere?", answer: "No. It exists only in this page until you close it." },
+      ],
+    },
+  },
   // </generators>
   // <crypto>
   // </crypto>

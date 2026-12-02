@@ -12,7 +12,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Gradient Generator (Linear, Radial, Conic)",
     seoDescription:
-      "Create beautiful CSS gradients with a live preview. Linear, radial and conic, up to six colour stops, presets, and copy-ready CSS or Tailwind. Free and in your browser.",
+      "Create CSS gradients with a live preview: linear, radial or conic, up to six colour stops, presets, and copy-ready CSS or Tailwind. Free and in your browser.",
     keywords: ["css gradient generator", "gradient generator", "linear gradient css", "radial gradient css", "conic gradient", "background gradient generator", "tailwind gradient"],
     seoH1: "CSS Gradient Generator",
     seoH2s: ["How to Make a CSS Gradient", "Frequently Asked Questions", "Related Tools"],
@@ -116,7 +116,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Color Contrast Checker (WCAG 2.2 AA & AAA)",
     seoDescription:
-      "Check the contrast ratio of text and background colours against WCAG 2.2 AA and AAA for normal text, large text and UI, and get the nearest passing colour. Free.",
+      "Check text and background contrast against WCAG 2.2 AA and AAA for normal text, large text and UI, and get the nearest passing colour. Free and private.",
     keywords: ["color contrast checker", "contrast checker", "wcag contrast checker", "contrast ratio calculator", "accessibility color checker", "aa contrast ratio", "colour contrast checker", "text contrast checker"],
     seoH1: "Color Contrast Checker",
     seoH2s: ["How to Check Colour Contrast", "Frequently Asked Questions", "Related Tools"],

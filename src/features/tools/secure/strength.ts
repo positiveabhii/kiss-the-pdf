@@ -214,10 +214,6 @@ function yearSpace(y: number) {
   return Math.max(Math.abs(y - YEAR_NOW), MIN_YEAR_SPACE);
 }
 
-function validDate(d: number, m: number, y: number) {
-  return m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 1900 && y <= 2099;
-}
-
 const fullYear = (y: string) => (y.length === 2 ? (+y > 50 ? 1900 + +y : 2000 + +y) : +y);
 
 /** The year of the first valid (day, month, year) reading, or null. */

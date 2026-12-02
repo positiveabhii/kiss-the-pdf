@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { Shuffle } from "lucide-react";
+import { Field, Notice, NumberInput, TextArea, TextInput } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { makeTeams, parseList } from "./random-core";
+import { ActionButton } from "./shared";
+
+const SAMPLE = "Aarav\nMaya\nNoah\nPriya\nLiam\nSofia\nArjun\nEmma\nKabir\nZara\nLeo\nAnaya";
+const TONES = ["bg-violet-soft", "bg-butter-soft", "bg-mint-soft", "bg-coral-soft", "bg-sky-soft", "bg-pink-soft", "bg-teal-soft", "bg-peach-soft"];
+
+/** Split a list of names into fair random teams by number of teams or team size, with optional captains. */
+export default function RandomTeamGenerator() {
+  const [text, setText] = useState(SAMPLE);
+  const [by, setBy] = useState<"teams" | "size">("teams");
+  const [n, setN] = useState(3);
+  const [captains, setCaptains] = useState("");
+  const [names, setNames] = useState("");
+  const [teams, setTeams] = useState<string[][] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const people = parseList(text);
+  const caps = parseList(captains);
+  const teamNames = parseList(names);
+  const label = (i: number) => teamNames[i] || `Team ${i + 1}`;
+
+  const make = () => {
+    try {
+      const unique = [...new Set(people)];
+      setTeams(makeTeams(unique, by, n, undefined, caps.filter((c) => c)));
+      setError(unique.length < people.length ? `Removed ${people.length - unique.length} duplicate name(s).` : null);
+    } catch (e) {
+      setTeams(null);
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const asText = () => (teams ?? []).map((t, i) => `${label(i)} (${t.length}): ${t.join(", ")}`).join("\n");
+  const asCsv = () => ["Team,Name", ...(teams ?? []).flatMap((t, i) => t.map((p) => `"${label(i).replace(/"/g, '""')}","${p.replace(/"/g, '""')}"`))].join("\n");
+
+  return (
+    <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <div className="kp-scroll min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-170px)] lg:overflow-auto">
+        <Field label={`People · ${people.length}`} htmlFor="tg-people" hint="One per line, or comma-separated.">
+          <TextArea id="tg-people" rows={8} value={text} onChange={(e) => setText(e.target.value)} className="kp-scroll font-mono text-[13px]" />
+        </Field>
+        <SegmentedControl
+          size="sm"
+          label="Split by"
+          value={by}
+          onChange={setBy}
+          options={[
+            { value: "teams", label: "Number of teams" },
+            { value: "size", label: "People per team" },
+          ]}
+        />
+        <Field label={by === "teams" ? "Teams" : "People per team"} htmlFor="tg-n">
+          <NumberInput id="tg-n" value={n} min={1} max={100} onChange={(v) => setN(Math.max(1, Math.round(v)))} />
+        </Field>
+        <Field label="Captains (optional)" htmlFor="tg-caps" hint="One per team, placed first. They can be in the list above or not.">
+          <TextInput id="tg-caps" value={captains} onChange={(e) => setCaptains(e.target.value)} placeholder="e.g. Maya, Leo" />
+        </Field>
+        <Field label="Team names (optional)" htmlFor="tg-names">
+          <TextInput id="tg-names" value={names} onChange={(e) => setNames(e.target.value)} placeholder="e.g. Red, Blue, Green" />
+        </Field>
+        <ActionButton onClick={make} className="w-full">
+          <Shuffle size={16} /> {teams ? "Reshuffle" : "Make teams"}
+        </ActionButton>
+      </div>
+
+      <div className="min-w-0 space-y-3">
+        {error && <Notice tone={teams ? "info" : "warning"}>{error}</Notice>}
+        {teams ? (
+          <Panel
+            title={`${teams.length} teams`}
+            actions={
+              <>
+                <DownloadButton data={asCsv} fileName="teams.csv" mime="text/csv;charset=utf-8" label="CSV" />
+                <CopyButton text={asText} />
+              </>
+            }
+          >
+            <div className="kp-scroll grid max-h-[calc(100dvh-250px)] gap-3 overflow-auto sm:grid-cols-2 xl:grid-cols-3" aria-live="polite">
+              {teams.map((t, i) => (
+                <div key={i} className={`rounded-lg border-2 border-ink p-3 ${TONES[i % TONES.length]}`}>
+                  <p className="mb-1.5 flex items-baseline justify-between font-display text-sm font-extrabold text-ink">
+                    {label(i)} <span className="font-mono text-[11px] text-ink-muted">{t.length}</span>
+                  </p>
+                  <ul className="space-y-0.5 text-sm text-ink">
+                    {t.map((p, j) => (
+                      <li key={`${p}-${j}`} className={j === 0 && caps.includes(p) ? "font-bold" : ""}>
+                        {p}
+                        {j === 0 && caps.includes(p) ? " (captain)" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        ) : (
+          !error && (
+            <div className="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-ink/40 text-sm text-ink-muted">
+              Add names and press Make teams.
+            </div>
+          )
+        )}
+        <Notice>Teams are shuffled with a secure random generator and filled evenly, so sizes never differ by more than one.</Notice>
+      </div>
+    </div>
+  );
+}

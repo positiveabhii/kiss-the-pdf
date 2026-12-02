@@ -7,7 +7,7 @@ import { PasswordInput } from "@/features/tools/security/components/PasswordInpu
 import { CopyButton, Panel, StatGrid } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
-import { DEFAULT_COST, MAX_COST, MIN_COST, parseBcrypt, utf8Length, type BcryptRequest, type BcryptResponse } from "./bcrypt-core";
+import { DEFAULT_COST, MAX_COST, MIN_COST, parseBcrypt, utf8Length, type BcryptJob, type BcryptRequest, type BcryptResponse } from "./bcrypt-core";
 
 type Job = { resolve: (r: { result: string | boolean; ms: number }) => void; reject: (e: Error) => void; onProgress: (p: number) => void };
 
@@ -26,7 +26,7 @@ function useBcrypt() {
     };
   }, []);
 
-  return useCallback(async (req: Omit<BcryptRequest, "id">, onProgress: (p: number) => void) => {
+  return useCallback(async (req: BcryptJob, onProgress: (p: number) => void) => {
     if (typeof Worker === "undefined") {
       const { default: bcrypt } = await import("bcryptjs");
       const start = performance.now();
