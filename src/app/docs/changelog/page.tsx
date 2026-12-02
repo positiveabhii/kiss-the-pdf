@@ -5,7 +5,7 @@ import { DocsCTA } from "@/components/docs/docs-cta";
 
 export const metadata: Metadata = {
   title: "Changelog & Release Notes",
-  description: "Official release history and version changelog for KissThePDF releases.",
+  description: "Release history for KissThePDF: new PDF tools, design updates, fixes and improvements in each version of the free browser-based toolkit.",
 };
 
 const headings = [
