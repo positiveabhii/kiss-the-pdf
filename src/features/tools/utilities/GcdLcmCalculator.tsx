@@ -17,8 +17,8 @@ function compute(v: CalcValues): CalcResult {
     if (!/^-?\d+$/.test(t)) throw new Error(`"${t}" is not a whole number. GCD and LCM work on integers.`);
     return BigInt(t);
   });
-  if (xs.every((x) => x === 0n)) return { error: "At least one number must be non-zero." };
-  if (xs.some((x) => x > 10n ** 30n || x < -(10n ** 30n))) return { error: "Each number can have at most 30 digits." };
+  if (xs.every((x) => x === BigInt(0))) return { error: "At least one number must be non-zero." };
+  if (xs.some((x) => x > BigInt(10) ** BigInt(30) || x < -(BigInt(10) ** BigInt(30)))) return { error: "Each number can have at most 30 digits." };
   const g = gcdAll(xs);
   const l = lcmAll(xs);
   const steps: string[] = [];
@@ -28,14 +28,14 @@ function compute(v: CalcValues): CalcResult {
     steps.push(...euclidSteps(acc, xs[i]));
     acc = gcd(acc, xs[i]);
   }
-  const small = xs.every((x) => x < 10n ** 15n && x > -(10n ** 15n));
+  const small = xs.every((x) => x < BigInt(10) ** BigInt(15) && x > -(BigInt(10) ** BigInt(15)));
   return {
     primary: { label: "Greatest common divisor (GCD / HCF)", value: group(g), sub: `LCM = ${group(l)}` },
     items: [
       { label: "LCM", value: group(l) },
-      { label: "Coprime?", value: g === 1n ? "Yes (GCD is 1)" : "No" },
+      { label: "Coprime?", value: g === BigInt(1) ? "Yes (GCD is 1)" : "No" },
       ...(xs.length === 2 ? [{ label: "Check: GCD × LCM", value: `${group(g * l)} = |a × b|` }] : []),
-      ...(small ? xs.slice(0, 6).filter((x) => x > 1n).map((x) => ({ label: `${x} =`, value: factorString(factorize(x)) })) : []),
+      ...(small ? xs.slice(0, 6).filter((x) => x > BigInt(1)).map((x) => ({ label: `${x} =`, value: factorString(factorize(x)) })) : []),
     ],
     table: { caption: "Euclid's algorithm, step by step", columns: ["Step", "Division"], rows: steps.map((s, i) => [i + 1, s]), csvName: "gcd-steps.csv" },
     notes: ["Euclid's algorithm: divide the larger number by the smaller, then repeat with the divisor and the remainder. The last non-zero remainder is the GCD. LCM(a, b) = |a × b| ÷ GCD(a, b)."],

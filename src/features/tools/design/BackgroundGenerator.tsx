@@ -104,6 +104,7 @@ export default function BackgroundGenerator() {
   });
   const [w, setW] = useState(1920);
   const [h, setH] = useState(1080);
+  const [preset, setPreset] = useState("Full HD");
   const [fmt, setFmt] = useState<"png" | "jpg">("png");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const set = <K extends keyof State>(k: K, v: State[K]) => setS((p) => ({ ...p, [k]: v }));
@@ -141,7 +142,7 @@ export default function BackgroundGenerator() {
               <div key={g.group} className="flex flex-wrap items-center gap-1.5">
                 <span className="w-16 font-mono text-[10px] font-bold uppercase text-ink-muted">{g.group}</span>
                 {g.items.map((p) => (
-                  <SmallButton key={p.label} active={w === p.w && h === p.h} title={`${p.w} × ${p.h}`} onClick={() => { setW(p.w); setH(p.h); }}>
+                  <SmallButton key={p.label} active={preset === p.label && w === p.w && h === p.h} title={`${p.w} × ${p.h}`} onClick={() => { setW(p.w); setH(p.h); setPreset(p.label); }}>
                     {p.label}
                   </SmallButton>
                 ))}
@@ -174,7 +175,7 @@ export default function BackgroundGenerator() {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid gap-2">
             {(s.base === "solid" ? [0] : [0, 1, 2]).map((i) => (
               <ColorField
                 key={i}
@@ -182,7 +183,6 @@ export default function BackgroundGenerator() {
                 label={s.base === "solid" ? "Colour" : `Colour ${i + 1}`}
                 value={s.colors[i]}
                 onChange={(c) => set("colors", s.colors.map((x, j) => (j === i ? c : x)) as State["colors"])}
-                className={s.base === "solid" ? "col-span-3" : "col-span-3 sm:col-span-1 lg:col-span-3 xl:col-span-1"}
               />
             ))}
           </div>

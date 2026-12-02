@@ -5,6 +5,11 @@
  * fractions. No DOM, no formatting beyond plain strings — tested in math.test.ts.
  */
 
+// BigInt literals (0n) need ES2020; the project targets ES2017, so constants are built once here.
+const ZERO = BigInt(0);
+const ONE = BigInt(1);
+const TWO = BigInt(2);
+
 /* ------------------------------------------------------------------ */
 /* Number parsing                                                       */
 /* ------------------------------------------------------------------ */
@@ -29,7 +34,7 @@ export function parseBigInt(text: string): bigint {
   return BigInt(t);
 }
 
-const babs = (x: bigint) => (x < 0n ? -x : x);
+const babs = (x: bigint) => (x < ZERO ? -x : x);
 
 /* ------------------------------------------------------------------ */
 /* Percentages                                                          */
@@ -54,7 +59,7 @@ export function gcd(a: bigint, b: bigint): bigint {
 }
 
 export function lcm(a: bigint, b: bigint): bigint {
-  if (a === 0n || b === 0n) return 0n;
+  if (a === ZERO || b === ZERO) return ZERO;
   return babs((a / gcd(a, b)) * b);
 }
 
@@ -73,8 +78,8 @@ export function euclidSteps(a: bigint, b: bigint): string[] {
   return steps;
 }
 
-export const gcdAll = (xs: bigint[]) => xs.reduce((g, x) => gcd(g, x), 0n);
-export const lcmAll = (xs: bigint[]) => xs.reduce((l, x) => lcm(l, x), 1n);
+export const gcdAll = (xs: bigint[]) => xs.reduce((g, x) => gcd(g, x), ZERO);
+export const lcmAll = (xs: bigint[]) => xs.reduce((l, x) => lcm(l, x), ONE);
 
 /* ------------------------------------------------------------------ */
 /* Ratios                                                               */
@@ -92,7 +97,7 @@ export function simplifyRatio(parts: number[]): number[] {
   if (parts.every((p) => p === 0)) throw new Error("A ratio needs at least one part that is not zero.");
   const d = Math.min(12, Math.max(...parts.map(decimals)));
   const ints = parts.map((p) => BigInt(Math.round(p * 10 ** d)));
-  const g = gcdAll(ints) || 1n;
+  const g = gcdAll(ints) || ONE;
   return ints.map((x) => Number(x / g));
 }
 
@@ -174,40 +179,40 @@ export function weightedAverage(rows: { value: number; weight: number }[]): { av
 /* ------------------------------------------------------------------ */
 
 /** Largest number the prime tools accept (deterministic Miller–Rabin holds below 3.3 × 10^24). */
-export const PRIME_LIMIT = 10n ** 24n;
+export const PRIME_LIMIT = BigInt(10) ** BigInt(24);
 
 export function modPow(base: bigint, exp: bigint, mod: bigint): bigint {
-  let r = 1n;
+  let r = ONE;
   base %= mod;
-  while (exp > 0n) {
-    if (exp & 1n) r = (r * base) % mod;
+  while (exp > ZERO) {
+    if (exp & ONE) r = (r * base) % mod;
     base = (base * base) % mod;
-    exp >>= 1n;
+    exp >>= ONE;
   }
   return r;
 }
 
-const SMALL_PRIMES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n];
+const SMALL_PRIMES = [TWO, BigInt(3), BigInt(5), BigInt(7), BigInt(11), BigInt(13), BigInt(17), BigInt(19), BigInt(23), BigInt(29), BigInt(31), BigInt(37), BigInt(41)];
 
 /** Deterministic for n < 3.3 × 10^24 (first 13 primes as Miller–Rabin bases). */
 export function isPrime(n: bigint): boolean {
-  if (n < 2n) return false;
+  if (n < TWO) return false;
   for (const p of SMALL_PRIMES) {
     if (n === p) return true;
-    if (n % p === 0n) return false;
+    if (n % p === ZERO) return false;
   }
-  let d = n - 1n;
+  let d = n - ONE;
   let s = 0;
-  while ((d & 1n) === 0n) {
-    d >>= 1n;
+  while ((d & ONE) === ZERO) {
+    d >>= ONE;
     s++;
   }
   outer: for (const a of SMALL_PRIMES) {
     let x = modPow(a, d, n);
-    if (x === 1n || x === n - 1n) continue;
+    if (x === ONE || x === n - ONE) continue;
     for (let i = 1; i < s; i++) {
       x = (x * x) % n;
-      if (x === n - 1n) continue outer;
+      if (x === n - ONE) continue outer;
     }
     return false;
   }
@@ -215,38 +220,38 @@ export function isPrime(n: bigint): boolean {
 }
 
 export function nextPrime(n: bigint): bigint {
-  if (n < 2n) return 2n;
-  let c = n + 1n;
-  if (c > 2n && c % 2n === 0n) c++;
-  while (!isPrime(c)) c += 2n;
+  if (n < TWO) return TWO;
+  let c = n + ONE;
+  if (c > TWO && c % TWO === ZERO) c++;
+  while (!isPrime(c)) c += TWO;
   return c;
 }
 
 export function prevPrime(n: bigint): bigint | null {
-  if (n <= 2n) return null;
-  if (n === 3n) return 2n;
-  let c = n - 1n;
-  if (c % 2n === 0n) c--;
-  while (c > 2n && !isPrime(c)) c -= 2n;
+  if (n <= TWO) return null;
+  if (n === BigInt(3)) return TWO;
+  let c = n - ONE;
+  if (c % TWO === ZERO) c--;
+  while (c > TWO && !isPrime(c)) c -= TWO;
   return c;
 }
 
 function pollardBrent(n: bigint, budget: { left: number }): bigint | null {
-  if (n % 2n === 0n) return 2n;
-  for (let c = 1n; c < 20n; c++) {
-    let y = 2n;
-    let x = 2n;
-    let g = 1n;
-    let q = 1n;
-    let ys = 2n;
+  if (n % TWO === ZERO) return TWO;
+  for (let c = ONE; c < BigInt(20); c++) {
+    let y = TWO;
+    let x = TWO;
+    let g = ONE;
+    let q = ONE;
+    let ys = TWO;
     let r = 1;
     const m = 64;
     const f = (v: bigint) => (v * v + c) % n;
-    while (g === 1n) {
+    while (g === ONE) {
       x = y;
       for (let i = 0; i < r; i++) y = f(y);
       let k = 0;
-      while (k < r && g === 1n) {
+      while (k < r && g === ONE) {
         ys = y;
         const lim = Math.min(m, r - k);
         for (let i = 0; i < lim; i++) {
@@ -264,7 +269,7 @@ function pollardBrent(n: bigint, budget: { left: number }): bigint | null {
       do {
         ys = f(ys);
         g = gcd(babs(x - ys), n);
-      } while (g === 1n);
+      } while (g === ONE);
     }
     if (g !== n) return g;
   }
@@ -280,32 +285,33 @@ export type Factorization = {
 
 /** Prime factorisation: trial division by small numbers, then Pollard–Brent rho. */
 export function factorize(n: bigint, budget = 300000): Factorization {
-  if (n < 0n) n = -n;
+  if (n < ZERO) n = -n;
   const out = new Map<bigint, number>();
   const add = (p: bigint) => out.set(p, (out.get(p) ?? 0) + 1);
   let unfactored: bigint | null = null;
-  if (n < 2n) return { factors: [], unfactored: null };
+  if (n < TWO) return { factors: [], unfactored: null };
 
-  for (const p of [2n, 3n, 5n]) {
-    while (n % p === 0n) {
+  for (const p of [TWO, BigInt(3), BigInt(5)]) {
+    while (n % p === ZERO) {
       add(p);
       n /= p;
     }
   }
   // 6k ± 1 trial division up to 10^5.
-  for (let k = 7n; k <= 100000n && k * k <= n; k += 6n) {
-    for (const p of [k, k + 4n]) {
-      while (n % p === 0n) {
+  const [FOUR, SIX, TRIAL_MAX] = [BigInt(4), BigInt(6), BigInt(100000)];
+  for (let k = BigInt(7); k <= TRIAL_MAX && k * k <= n; k += SIX) {
+    for (const p of [k, k + FOUR]) {
+      while (n % p === ZERO) {
         add(p);
         n /= p;
       }
     }
   }
   const b = { left: budget };
-  const stack = n > 1n ? [n] : [];
+  const stack = n > ONE ? [n] : [];
   while (stack.length) {
     const m = stack.pop() as bigint;
-    if (m === 1n) continue;
+    if (m === ONE) continue;
     if (isPrime(m)) {
       add(m);
       continue;
@@ -323,11 +329,11 @@ export function factorize(n: bigint, budget = 300000): Factorization {
 /** Number of divisors and sum of divisors from a factorisation. */
 export function divisorInfo(f: Factorization): { count: bigint; sum: bigint } | null {
   if (f.unfactored) return null;
-  let count = 1n;
-  let sum = 1n;
+  let count = ONE;
+  let sum = ONE;
   for (const [p, e] of f.factors) {
     count *= BigInt(e + 1);
-    sum *= (p ** BigInt(e + 1) - 1n) / (p - 1n);
+    sum *= (p ** BigInt(e + 1) - ONE) / (p - ONE);
   }
   return { count, sum };
 }
@@ -351,20 +357,20 @@ export function factorString(f: Factorization): string {
 export const FACTORIAL_LIMIT = 25000;
 
 function product(lo: bigint, hi: bigint): bigint {
-  if (lo > hi) return 1n;
-  if (hi - lo < 16n) {
-    let r = 1n;
+  if (lo > hi) return ONE;
+  if (hi - lo < BigInt(16)) {
+    let r = ONE;
     for (let i = lo; i <= hi; i++) r *= i;
     return r;
   }
-  const mid = (lo + hi) / 2n;
-  return product(lo, mid) * product(mid + 1n, hi);
+  const mid = (lo + hi) / TWO;
+  return product(lo, mid) * product(mid + ONE, hi);
 }
 
 export function factorial(n: number): bigint {
   if (!Number.isInteger(n) || n < 0) throw new Error("Factorial is defined for whole numbers 0 and above.");
   if (n > FACTORIAL_LIMIT) throw new Error(`Enter a number up to ${FACTORIAL_LIMIT.toLocaleString("en-US")}.`);
-  return product(1n, BigInt(n));
+  return product(ONE, BigInt(n));
 }
 
 /** Trailing zeros of n! by Legendre's formula: ⌊n/5⌋ + ⌊n/25⌋ + … */
@@ -443,12 +449,12 @@ export function modulo(aText: string, nText: string): ModResult {
   if (intRe.test(a0) && intRe.test(n0)) {
     const a = BigInt(a0);
     const n = BigInt(n0);
-    if (n === 0n) throw new Error("Division by zero: the divisor (n) cannot be 0.");
+    if (n === ZERO) throw new Error("Division by zero: the divisor (n) cannot be 0.");
     const qt = a / n; // BigInt division truncates toward zero
     const rt = a - n * qt;
-    const qf = rt !== 0n && (rt < 0n) !== (n < 0n) ? qt - 1n : qt;
+    const qf = rt !== ZERO && (rt < ZERO) !== (n < ZERO) ? qt - ONE : qt;
     const rf = a - n * qf;
-    const re = rt < 0n ? rt + babs(n) : rt;
+    const re = rt < ZERO ? rt + babs(n) : rt;
     return { truncated: String(rt), floored: String(rf), euclidean: String(re), quotientT: String(qt), quotientF: String(qf) };
   }
   const a = Number(a0);
@@ -548,7 +554,7 @@ export function solveQuadratic(a: number, b: number, c: number): Quadratic {
     if (m === 1 && D > 0) {
       // Rational roots: show them as reduced fractions.
       const r = [frac(BigInt(-b + k), BigInt(den)), frac(BigInt(-b - k), BigInt(den))].sort((p, q) => (p.n * q.d > q.n * p.d ? -1 : 1));
-      exact = r.every((f) => f.d === 1n) ? undefined : `x = ${fracString(r[0])} or x = ${fracString(r[1])}`;
+      exact = r.every((f) => f.d === ONE) ? undefined : `x = ${fracString(r[0])} or x = ${fracString(r[1])}`;
     } else {
       const g = igcd(igcd(b, k), den) || 1;
       const sign = den / g < 0 ? -1 : 1;
@@ -569,13 +575,13 @@ export function solveQuadratic(a: number, b: number, c: number): Quadratic {
 
 export type Frac = { n: bigint; d: bigint };
 
-export function frac(n: bigint, d: bigint = 1n): Frac {
-  if (d === 0n) throw new Error("A fraction cannot have 0 as its denominator.");
-  if (d < 0n) {
+export function frac(n: bigint, d: bigint = ONE): Frac {
+  if (d === ZERO) throw new Error("A fraction cannot have 0 as its denominator.");
+  if (d < ZERO) {
     n = -n;
     d = -d;
   }
-  const g = gcd(n, d) || 1n;
+  const g = gcd(n, d) || ONE;
   return { n: n / g, d: d / g };
 }
 
@@ -583,7 +589,7 @@ export const fAdd = (a: Frac, b: Frac) => frac(a.n * b.d + b.n * a.d, a.d * b.d)
 export const fSub = (a: Frac, b: Frac) => frac(a.n * b.d - b.n * a.d, a.d * b.d);
 export const fMul = (a: Frac, b: Frac) => frac(a.n * b.n, a.d * b.d);
 export function fDiv(a: Frac, b: Frac): Frac {
-  if (b.n === 0n) throw new Error("You cannot divide by zero.");
+  if (b.n === ZERO) throw new Error("You cannot divide by zero.");
   return frac(a.n * b.d, a.d * b.n);
 }
 
@@ -608,45 +614,45 @@ export function parseFrac(text: string): Frac {
     const k = nonRep.length;
     const all = BigInt((intPart || "0") + nonRep + rep);
     const head = BigInt((intPart || "0") + nonRep);
-    const f = frac(all - head, 10n ** BigInt(k) * (10n ** BigInt(rep.length) - 1n));
+    const f = frac(all - head, BigInt(10) ** BigInt(k) * (BigInt(10) ** BigInt(rep.length) - ONE));
     return sign === "-" ? frac(-f.n, f.d) : f;
   }
   m = t.match(/^([-+]?)(\d*)(?:\.(\d+))?$/);
   if (m && (m[2] || m[3])) {
     const dec = m[3] ?? "";
-    const f = frac(BigInt((m[2] || "0") + dec), 10n ** BigInt(dec.length));
+    const f = frac(BigInt((m[2] || "0") + dec), BigInt(10) ** BigInt(dec.length));
     return m[1] === "-" ? frac(-f.n, f.d) : f;
   }
   throw new Error(`"${text.trim()}" is not a fraction. Use forms like 3/4, 1 1/2, 0.75 or 0.(3).`);
 }
 
-export const fracString = (f: Frac) => (f.d === 1n ? String(f.n) : `${f.n}/${f.d}`);
+export const fracString = (f: Frac) => (f.d === ONE ? String(f.n) : `${f.n}/${f.d}`);
 
 /** "7/4" → "1 3/4"; whole numbers and proper fractions unchanged. */
 export function mixedString(f: Frac): string {
-  if (f.d === 1n || babs(f.n) < f.d) return fracString(f);
-  const sign = f.n < 0n ? "-" : "";
+  if (f.d === ONE || babs(f.n) < f.d) return fracString(f);
+  const sign = f.n < ZERO ? "-" : "";
   const n = babs(f.n);
   return `${sign}${n / f.d} ${n % f.d}/${f.d}`;
 }
 
 /** Exact decimal expansion with the repeating block in brackets: 1/6 → "0.1(6)". */
 export function fracToDecimal(f: Frac, maxDigits = 60): { text: string; repeating: boolean; truncated: boolean } {
-  const neg = f.n < 0n;
+  const neg = f.n < ZERO;
   const n = babs(f.n);
   const int = n / f.d;
   let r = n % f.d;
-  if (r === 0n) return { text: `${neg ? "-" : ""}${int}`, repeating: false, truncated: false };
+  if (r === ZERO) return { text: `${neg ? "-" : ""}${int}`, repeating: false, truncated: false };
   const seen = new Map<bigint, number>();
   let digits = "";
-  while (r !== 0n && !seen.has(r) && digits.length < maxDigits) {
+  while (r !== ZERO && !seen.has(r) && digits.length < maxDigits) {
     seen.set(r, digits.length);
-    r *= 10n;
+    r *= BigInt(10);
     digits += String(r / f.d);
     r %= f.d;
   }
   const sign = neg ? "-" : "";
-  if (r === 0n) return { text: `${sign}${int}.${digits}`, repeating: false, truncated: false };
+  if (r === ZERO) return { text: `${sign}${int}.${digits}`, repeating: false, truncated: false };
   if (seen.has(r)) {
     const at = seen.get(r) as number;
     return { text: `${sign}${int}.${digits.slice(0, at)}(${digits.slice(at)})`, repeating: true, truncated: false };
@@ -657,9 +663,9 @@ export function fracToDecimal(f: Frac, maxDigits = 60): { text: string; repeatin
 /** Best rational approximation with denominator ≤ maxDen (continued fractions), e.g. π → 355/113. */
 export function approximate(x: number, maxDen: number): Frac {
   if (!Number.isFinite(x)) throw new Error("Enter a number.");
-  const sign = x < 0 ? -1n : 1n;
+  const sign = x < 0 ? -ONE : ONE;
   let v = Math.abs(x);
-  let [h0, h1, k0, k1] = [0n, 1n, 1n, 0n];
+  let [h0, h1, k0, k1] = [ZERO, ONE, ONE, ZERO];
   for (let i = 0; i < 64; i++) {
     const a = Math.floor(v);
     const A = BigInt(a);
@@ -671,7 +677,7 @@ export function approximate(x: number, maxDen: number): Frac {
       const hs = t * h1 + h0;
       const ks = t * k1 + k0;
       const e1 = Math.abs(Number(h1) / Number(k1) - Math.abs(x));
-      const e2 = ks > 0n ? Math.abs(Number(hs) / Number(ks) - Math.abs(x)) : Infinity;
+      const e2 = ks > ZERO ? Math.abs(Number(hs) / Number(ks) - Math.abs(x)) : Infinity;
       return e2 < e1 ? frac(sign * hs, ks) : frac(sign * h1, k1);
     }
     [h0, h1, k0, k1] = [h1, h2, k1, k2];

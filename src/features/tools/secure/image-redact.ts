@@ -43,12 +43,12 @@ export function clampRect(r: Rect, imgW: number, imgH: number): Rect {
 
 /**
  * Block size for pixelate/blur. Large enough that each block covers several
- * characters' worth of strokes: at least 1/6 of the region's shorter side and
- * never under 12 px. Small blocks over text can be partly reversed by
+ * characters' worth of strokes: at least 1/4 of the region's shorter side and
+ * never under 16 px. Small blocks over text can be partly reversed by
  * matching against rendered fonts, so we err on the side of coarse.
  */
 export function blockSize(r: Rect): number {
-  return Math.max(12, Math.ceil(Math.min(r.w, r.h) / 6));
+  return Math.max(16, Math.ceil(Math.min(r.w, r.h) / 4));
 }
 
 /**

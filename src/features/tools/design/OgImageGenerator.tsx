@@ -275,6 +275,9 @@ export default function OgImageGenerator() {
               <TextInput id="og-site" value={o.site} onChange={(e) => set("site", e.target.value)} />
             </Field>
           </div>
+          <Field label="Page URL (for the meta tags)" htmlFor="og-url">
+            <TextInput id="og-url" value={pageUrl} onChange={(e) => setPageUrl(e.target.value)} className="font-mono text-xs" />
+          </Field>
           <div className="space-y-2">
             <GroupLabel>Logo (optional)</GroupLabel>
             <div className="flex items-center gap-2">
@@ -346,7 +349,7 @@ export default function OgImageGenerator() {
         </>
       }
     >
-      <Panel title="Preview · 1200×630" bodyClassName="p-3 bg-cream">
+      <Panel title="Preview · 1200×630" bodyClassName="p-2 bg-cream">
         <canvas ref={ref} width={W} height={H} role="img" aria-label={`Social card: ${o.title}`} className="block h-auto w-full rounded-lg border-2 border-ink" />
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
@@ -355,9 +358,6 @@ export default function OgImageGenerator() {
         <span className="text-[11px] text-ink-muted">Fonts come from your device, so the image looks exactly like the preview.</span>
       </div>
       <ErrorText>{error}</ErrorText>
-      <Field label="Page URL (for the meta tags)" htmlFor="og-url">
-        <TextInput id="og-url" value={pageUrl} onChange={(e) => setPageUrl(e.target.value)} className="font-mono" />
-      </Field>
       <CodeTabs title="Meta tags" items={[{ label: "HTML", code: ogMetaTags({ title: o.title, description: o.subtitle, url: pageUrl, image: imageUrl, siteName: o.site }) }]} />
     </SplitTool>
   );

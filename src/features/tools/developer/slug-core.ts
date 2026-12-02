@@ -62,7 +62,7 @@ export function slugify(input: string, o: SlugOptions = DEFAULT_SLUG_OPTIONS): S
   if (o.lowercase) s = s.toLowerCase();
   const wordRe = o.keepUnicode ? /[\p{L}\p{M}\p{N}]+/gu : /[A-Za-z0-9]+/g;
   const dropped = o.keepUnicode ? 0 : (s.match(/[^\x00-\x7F]/gu) ?? []).filter((c) => /[\p{L}\p{N}]/u.test(c)).length;
-  let words = s.match(wordRe) ?? [];
+  let words: string[] = s.match(wordRe) ?? [];
   if (o.removeStopWords) {
     const kept = words.filter((w) => !STOP_WORDS.has(w.toLowerCase()));
     if (kept.length) words = kept;

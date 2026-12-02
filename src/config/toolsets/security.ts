@@ -361,5 +361,144 @@ export const securityKitTools: ToolDefinition[] = [
   },
   // </images>
   // <files>
+  {
+    id: "file-checksum-calculator",
+    name: "File Checksum Calculator",
+    description: "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against the published hash.",
+    category: "Security",
+    href: "/file-checksum-calculator",
+    icon: "FileCheck2",
+    status: "implemented",
+    seoTitle: "File Checksum Calculator: MD5, SHA-256 & More",
+    seoDescription:
+      "Calculate MD5, SHA-1, SHA-256, SHA-384 or SHA-512 checksums of any file, even several GB, and compare with the expected hash. Free, private, no upload.",
+    keywords: ["file checksum calculator", "checksum calculator", "file hash calculator", "md5 checksum online", "sha256 file hash", "verify file checksum", "calculate file hash online", "sha512 checksum"],
+    seoH1: "File Checksum Calculator",
+    seoH2s: ["How to Calculate a File Checksum", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "A checksum is a file's fingerprint: change one byte and it changes completely. Use this calculator to confirm that a download, an ISO image, a firmware update or a backup arrived exactly as published. Drop one file or a whole batch and choose MD5, SHA-1, SHA-256, SHA-384 and SHA-512 in any combination. Files are read in 4 MB pieces in a background worker, so multi-gigabyte disk images work without freezing the page, with a progress bar and a cancel button for each run. Paste the expected value from the download page and every file gets a clear Match or No match verdict; you can paste a bare hash, a line from sha256sum, a BSD-style line or a whole SHA256SUMS file, and names are matched automatically. Results copy with one click or save as a checksum file that sha256sum -c can read. Hashing happens entirely in your browser. Your files are never uploaded.",
+    howTo: {
+      name: "How to Calculate a File Checksum",
+      description: "Hash a file and verify it in three steps.",
+      steps: [
+        { name: "Pick algorithms", text: "Under Algorithms, tick the hashes you need. SHA-256 is the usual choice for verifying downloads." },
+        { name: "Choose files", text: "Drop one or more files on the page or click Choose files. Hashing starts at once, with progress for large files." },
+        { name: "Compare", text: "Paste the published value into Expected hash to get Match or No match, then copy the results or click Save for a checksum file." },
+      ],
+    },
+    faqs: [
+      { question: "What is a file checksum used for?", answer: "To check that a file is exactly the one the publisher released. If your result equals the checksum on the download page, the file is complete and unchanged; any corruption or modification gives a completely different value." },
+      { question: "Which algorithm should I use?", answer: "SHA-256, unless the publisher lists something else. MD5 and SHA-1 still detect accidental corruption, but attackers can craft two different files with the same MD5 or SHA-1, so they shouldn't be trusted against tampering." },
+      { question: "Can it handle very large files?", answer: "Yes. The file is read in 4 MB chunks by a background worker and hashed incrementally, so memory use stays small and the page stays responsive, even for files of tens of gigabytes." },
+      { question: "How do I compare against a SHA256SUMS file?", answer: "Paste the whole file into Expected hash. Each line names a file, and every file you add is matched to its own line by name. Lines in BSD format, such as SHA256 (file.iso) = …, work too." },
+      { question: "Is the checksum the same as on Windows, macOS and Linux?", answer: "Yes. It equals Get-FileHash and certutil on Windows, shasum -a 256 on macOS and sha256sum on Linux for the same file. Hex case doesn't matter when comparing." },
+      { question: "Are my files uploaded?", answer: "No. Hashing runs in your browser, using the built-in Web Crypto API and tested local code for files too large to hold in memory. Nothing is sent anywhere. To identify what a file really is, try the [File Type Checker](/file-type-checker)." },
+    ],
+    relatedTools: ["file-type-checker", "password-generator", "protect-pdf", "remove-pdf-metadata"],
+  },
+  {
+    id: "file-type-checker",
+    name: "File Type Checker",
+    description: "Find out what a file really is from its bytes, and spot a fake extension.",
+    category: "Security",
+    href: "/file-type-checker",
+    icon: "FileSearch",
+    status: "implemented",
+    seoTitle: "File Type Checker: Detect Real File Format",
+    seoDescription:
+      "Check what a file really is from its magic bytes, not its name. Spot fake extensions and disguised executables, with a hex view and SHA-256. Free, no upload.",
+    keywords: ["file type checker", "check file type", "what type of file is this", "file format identifier", "magic bytes checker", "detect file type online", "fake file extension", "identify unknown file"],
+    seoH1: "File Type Checker",
+    seoH2s: ["How to Check a File's Real Type", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "A file name can say anything; its first bytes can't lie as easily. This checker reads each file's signature (its magic bytes) and tells you what the content actually is, then compares that with the extension. It recognises more than 60 formats, including PDF, JPEG, PNG, WebP, HEIC and AVIF, ZIP and the formats built on it (DOCX, XLSX, PPTX, EPUB, APK and JAR, told apart by looking inside the archive), RAR, 7-Zip, audio and video containers, fonts, databases, and Windows, macOS and Linux programs. It warns loudly about the tricks used in phishing attachments: an executable named .pdf, double extensions like invoice.pdf.exe, invisible right-to-left characters that reverse the end of a name, and Office files that contain macros. Unknown downloads without an extension get identified too. Each result shows the size, the SHA-256 and MD5 hashes and a hex and ASCII dump of the first bytes. Files are only read locally; nothing is uploaded, and this is not a virus scanner.",
+    howTo: {
+      name: "How to Check a File's Real Type",
+      description: "Identify files by their content in three steps.",
+      steps: [
+        { name: "Choose files", text: "Drop one or more files on the page, or click Choose files. Any type and size works." },
+        { name: "Read the verdict", text: "Each file shows Matches, Mismatch, Suspicious or Unconfirmed, with what was detected and the extension it should have." },
+        { name: "Inspect the details", text: "Check the warnings, copy the SHA-256 or MD5, and switch the hex view between 128 B and 256 B to see the header yourself." },
+      ],
+    },
+    faqs: [
+      { question: "How can I tell what type a file really is?", answer: "Most formats start with a fixed signature: PDFs begin with %PDF-, PNGs with the bytes 89 50 4E 47, ZIP files with PK, Windows programs with MZ. This tool reads those bytes, so a renamed file is still identified correctly." },
+      { question: "Why is a mismatched extension dangerous?", answer: "Attackers rename programs to look like documents, for example invoice.pdf.exe, or use invisible characters so a name ending in exe displays as .pdf. If the content is a program or script, opening it runs code on your computer." },
+      { question: "Does a matching type mean the file is safe?", answer: "No. A real PDF or Word file can still contain malicious content, and this is not an antivirus. It tells you what the file is so you can decide whether to open it, and with what." },
+      { question: "Why does it say Unconfirmed for my file?", answer: "Some formats have no signature at all, such as CSV, plain text or many code files, and a few rare formats aren't in the list. The file may well be fine; the checker just can't prove what it is." },
+      { question: "Is my file uploaded?", answer: "No. Only the first and last few kilobytes are read to identify it (plus the whole file for the hashes), all inside your browser. For full checksum verification use the [File Checksum Calculator](/file-checksum-calculator)." },
+    ],
+    relatedTools: ["file-checksum-calculator", "text-redactor", "remove-pdf-metadata", "protect-pdf"],
+  },
+  {
+    id: "change-pdf-password",
+    name: "Change PDF Password",
+    description: "Replace a PDF's password with a new one, and update its restrictions, using AES-256.",
+    category: "Security",
+    href: "/change-pdf-password",
+    icon: "FileKey2",
+    status: "implemented",
+    seoTitle: "Change PDF Password Online (AES-256, Free)",
+    seoDescription:
+      "Change the password of a protected PDF: enter the current one, set a new one and optionally update print or copy restrictions. AES-256, free, no upload.",
+    keywords: ["change pdf password", "change password on pdf", "reset pdf password", "update pdf password", "change pdf password online", "replace pdf password", "change pdf security settings", "how to change password on pdf file"],
+    seoH1: "Change a PDF Password",
+    seoH2s: ["How to Change a PDF Password", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Shared a protected PDF's password with too many people, or need to hand a file over with a password of its own? Change PDF Password replaces the password in one step. Open the file with its current password (either the one used to open it or the owner password), type a new one twice, and download a copy that only the new password opens. The tool first reads how the PDF is protected and shows its current restrictions; they carry over unless you change them, and you can turn printing, copying, editing, comments and page assembly on or off at the same time. Files that only carry restrictions, with no open password, can be updated without any password. The new file is always encrypted with AES-256, even if the original used weaker RC4 or AES-128, and the result is verified by reopening it before you download. Everything runs in your browser with qpdf compiled to WebAssembly, so your document and passwords stay on your device.",
+    howTo: {
+      name: "How to Change a PDF Password",
+      description: "Replace a PDF password in four steps.",
+      steps: [
+        { name: "Choose the PDF", text: "Drop the password-protected PDF on the page or click to choose it. Its current protection is checked automatically." },
+        { name: "Enter the current password", text: "Type it under Current password. The owner password works too." },
+        { name: "Set the new password", text: "Enter it in New password and Confirm new password. Under Restrictions, keep or change what readers may do." },
+        { name: "Change and download", text: "Click Change password, check the verification report, then click Download PDF." },
+      ],
+    },
+    faqs: [
+      { question: "Can I change a PDF password without knowing the current one?", answer: "No. The PDF's contents are encrypted with a key derived from its password, so the current password is needed to decrypt it before it can be re-encrypted. Files that open without a password and only have restrictions are the exception." },
+      { question: "Will the old password still work?", answer: "No. The file is fully decrypted and encrypted again with a new key, so the downloaded copy opens only with the new password (or the owner password). Copies of the old file you already sent are not affected." },
+      { question: "What is the difference between the open password and the owner password?", answer: "The open (user) password is needed to view the PDF. The owner password lifts restrictions such as printing or copying. If you don't set one, a strong random owner password is generated and shown so you can keep it." },
+      { question: "Does it change the encryption strength?", answer: "Yes, for the better: the new file always uses AES-256 (PDF 2.0, revision 6), even when the original used 40-bit RC4 or AES-128." },
+      { question: "How do I remove the password completely?", answer: "Use [Remove PDF Password](/remove-pdf-password). To add a password to an unprotected file, use [Protect PDF](/protect-pdf)." },
+    ],
+    relatedTools: ["protect-pdf", "remove-pdf-password", "pdf-permissions", "password-generator"],
+  },
+  {
+    id: "text-redactor",
+    name: "Text Redactor",
+    description: "Mask emails, phone numbers, card numbers, IDs and API keys in text before you share it.",
+    category: "Security",
+    href: "/text-redactor",
+    icon: "EyeOff",
+    status: "implemented",
+    seoTitle: "Text Redactor: Mask Personal Data & Secrets",
+    seoDescription:
+      "Redact emails, phone numbers, card numbers, IBANs, Aadhaar, PAN, SSNs, IPs and API keys from text or logs, with checksum validation. Free, nothing uploaded.",
+    keywords: ["text redactor", "redact text online", "remove personal information from text", "mask sensitive data", "pii redaction tool", "anonymize text", "redact api keys from logs", "hide email and phone in text"],
+    seoH1: "Text Redactor",
+    seoH2s: ["How to Redact Text", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Before you paste a support ticket into a chatbot, post a log file in a forum or forward a customer email, take out the personal data and secrets. The Text Redactor finds email addresses, phone numbers in international, Indian and US formats, payment card numbers, IBANs, Aadhaar and PAN numbers, US Social Security numbers, IPv4 and IPv6 addresses, and API keys from AWS, GitHub, Slack, Stripe, Google, OpenAI and others, plus JWTs, private key blocks, password assignments and long random tokens. Numbers are validated, not just pattern-matched: cards must pass the Luhn check, IBANs the mod-97 check and Aadhaar numbers the Verhoeff check, so order numbers and dates are left alone. Choose type labels, numbered placeholders that keep the same value consistent, [REDACTED], solid blocks or partial masking that keeps the last four characters. Add your own words or a regular expression, review every match in the list, then copy or download the result. It all runs in your browser tab.",
+    howTo: {
+      name: "How to Redact Text",
+      description: "Mask sensitive data in text in four steps.",
+      steps: [
+        { name: "Paste your text", text: "Paste it into Original text, or click Sample to see how it works." },
+        { name: "Choose what to find", text: "Toggle the types under Find, and add Custom words or a Custom regex for anything specific to you." },
+        { name: "Pick a mask style", text: "Choose a Mask style, such as Type label or Numbered, and review the highlighted result and the What was found list." },
+        { name: "Copy the result", text: "Copy or download the redacted text, after reading it through for anything the patterns missed." },
+      ],
+    },
+    faqs: [
+      { question: "What can the text redactor detect?", answer: "Emails, phone numbers, card numbers (Luhn-checked), IBANs (mod-97), Aadhaar (Verhoeff-checked), PAN, US SSNs, IPv4 and IPv6 addresses, common API key formats, JWTs, PEM private keys, values assigned to password, secret or token fields, and long random strings." },
+      { question: "Can it find names and addresses?", answer: "No. Names, street addresses and other free-form details have no fixed pattern, so reliable detection needs language models and still makes mistakes. Add known names as Custom words and always read the output before sharing." },
+      { question: "Why wasn't a number I typed detected?", answer: "Card, IBAN and Aadhaar numbers carry check digits. A number that fails the check isn't a real one (often a typo), so it is skipped to avoid masking order IDs and dates. Use a Custom regex to catch it anyway." },
+      { question: "What is the numbered mask style for?", answer: "It replaces each distinct value with a stable placeholder such as [EMAIL_1] or [EMAIL_2]. The text stays readable, so you can still see that two messages came from the same person, without revealing who." },
+      { question: "Is my text sent anywhere?", answer: "No. Detection and masking run in your browser. Nothing is uploaded, logged or stored. To black out parts of a PDF instead, use [Redact PDF](/redact-pdf)." },
+    ],
+    relatedTools: ["redact-pdf", "file-type-checker", "remove-pdf-metadata", "password-generator"],
+  },
   // </files>
 ];

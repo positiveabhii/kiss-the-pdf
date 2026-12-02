@@ -122,8 +122,8 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
           </Field>
         </div>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <div className="w-[150px]">
-            <Field label="Extract" htmlFor="rxe-group" hint={groupOptions.length ? `0 = whole match; groups: ${groupOptions.join(", ")}` : "0 = whole match"}>
+          <div className="w-[170px]">
+            <Field label="Group (0 = whole match)" htmlFor="rxe-group">
               <TextInput id="rxe-group" value={group} onChange={(e) => setGroup(e.target.value)} placeholder="0, 1 or a name" className="font-mono" />
             </Field>
           </div>
@@ -224,6 +224,7 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
         {result
           ? `${num(result.total)} match${result.total === 1 ? "" : "es"} found${unique ? ` · ${num(result.values.length)} unique` : ""}${result.truncated ? " · stopped at 100,000" : ""}`
           : "Paste text to extract matches"}
+        {groupOptions.length ? ` · groups: ${groupOptions.join(", ")}` : ""}
         {" · "}runs in your browser
       </p>
 

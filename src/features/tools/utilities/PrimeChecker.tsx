@@ -11,9 +11,9 @@ function compute(v: CalcValues): CalcResult {
   const t = v.s("n");
   if (!t.trim()) return { error: "Enter a whole number." };
   const n = parseBigInt(t);
-  if (n < 0n) return { error: "Primes are positive. Enter 2 or more (negative numbers are never prime)." };
+  if (n < BigInt(0)) return { error: "Primes are positive. Enter 2 or more (negative numbers are never prime)." };
   if (n > PRIME_LIMIT) return { error: "That is more than 10^24. Enter a number with at most 25 digits." };
-  if (n < 2n) {
+  if (n < BigInt(2)) {
     return {
       primary: { label: `${n} is`, value: "Neither prime nor composite" },
       items: [{ label: "Next prime", value: "2" }],
@@ -24,7 +24,7 @@ function compute(v: CalcValues): CalcResult {
   const next = nextPrime(n);
   const prev = prevPrime(n);
   const f = prime ? null : factorize(n);
-  const info = f ? divisorInfo(f) : { count: 2n, sum: n + 1n };
+  const info = f ? divisorInfo(f) : { count: BigInt(2), sum: n + BigInt(1) };
   const smallest = f?.factors[0]?.[0];
   return {
     primary: {
@@ -38,7 +38,7 @@ function compute(v: CalcValues): CalcResult {
       { label: "Previous prime", value: prev ? group(prev) : "None" },
       { label: "Next prime", value: group(next) },
       { label: "Sum of divisors", value: info ? group(info.sum) : "—" },
-      { label: "Even or odd", value: n % 2n === 0n ? "Even" : "Odd" },
+      { label: "Even or odd", value: n % BigInt(2) === BigInt(0) ? "Even" : "Odd" },
     ],
     notes: [
       ...(f?.unfactored ? [`A large composite part (${f.unfactored}) could not be split quickly in the browser. Its smaller factors above are correct.`] : []),

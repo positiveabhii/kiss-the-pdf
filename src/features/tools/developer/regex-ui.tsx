@@ -31,6 +31,7 @@ export function PatternInput({
   onLiteral,
   invalid,
   placeholder = "e.g. \\b\\w+@\\w+\\.\\w+\\b",
+  allowedFlags = ALL_FLAGS,
 }: {
   id: string;
   pattern: string;
@@ -41,6 +42,8 @@ export function PatternInput({
   onLiteral?: (v: string) => boolean;
   invalid?: boolean;
   placeholder?: string;
+  /** Flags offered as toggles (others are managed by the tool). */
+  allowedFlags?: readonly RegexFlag[];
 }) {
   return (
     <div className="min-w-0 space-y-2">
@@ -73,7 +76,7 @@ export function PatternInput({
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Flags">
-        {ALL_FLAGS.map((f) => {
+        {allowedFlags.map((f) => {
           const supported = flagSupported(f);
           const on = flags.includes(f);
           return (

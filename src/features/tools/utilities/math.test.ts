@@ -84,45 +84,45 @@ describe("statistics", () => {
 
 describe("primes", () => {
   it("checks primality including large values", () => {
-    expect(isPrime(1n)).toBe(false);
-    expect(isPrime(2n)).toBe(true);
-    expect(isPrime(97n)).toBe(true);
-    expect(isPrime(561n)).toBe(false); // Carmichael number
-    expect(isPrime(2147483647n)).toBe(true); // 2^31 − 1
-    expect(isPrime(2305843009213693951n)).toBe(true); // 2^61 − 1
-    expect(isPrime(3825123056546413051n)).toBe(false); // strong pseudoprime to bases 2..23
+    expect(isPrime(BigInt(1))).toBe(false);
+    expect(isPrime(BigInt(2))).toBe(true);
+    expect(isPrime(BigInt(97))).toBe(true);
+    expect(isPrime(BigInt(561))).toBe(false); // Carmichael number
+    expect(isPrime(BigInt(2147483647))).toBe(true); // 2^31 − 1
+    expect(isPrime(BigInt("2305843009213693951"))).toBe(true); // 2^61 − 1
+    expect(isPrime(BigInt("3825123056546413051"))).toBe(false); // strong pseudoprime to bases 2..23
   });
   it("next and previous prime", () => {
-    expect(nextPrime(100n)).toBe(101n);
-    expect(nextPrime(1n)).toBe(2n);
-    expect(prevPrime(100n)).toBe(97n);
-    expect(prevPrime(2n)).toBe(null);
-    expect(prevPrime(3n)).toBe(2n);
+    expect(nextPrime(BigInt(100))).toBe(BigInt(101));
+    expect(nextPrime(BigInt(1))).toBe(BigInt(2));
+    expect(prevPrime(BigInt(100))).toBe(BigInt(97));
+    expect(prevPrime(BigInt(2))).toBe(null);
+    expect(prevPrime(BigInt(3))).toBe(BigInt(2));
   });
   it("factorises", () => {
-    expect(factorString(factorize(360n))).toBe("2³ × 3² × 5");
-    expect(factorString(factorize(600851475143n))).toBe("71 × 839 × 1471 × 6857");
-    const big = factorize(1000000016000000063n); // 1000000007 × 1000000009
+    expect(factorString(factorize(BigInt(360)))).toBe("2³ × 3² × 5");
+    expect(factorString(factorize(BigInt(600851475143)))).toBe("71 × 839 × 1471 × 6857");
+    const big = factorize(BigInt("1000000016000000063")); // 1000000007 × 1000000009
     expect(big.factors).toEqual([
-      [1000000007n, 1],
-      [1000000009n, 1],
+      [BigInt(1000000007), 1],
+      [BigInt(1000000009), 1],
     ]);
-    expect(divisorInfo(factorize(28n))).toEqual({ count: 6n, sum: 56n });
+    expect(divisorInfo(factorize(BigInt(28)))).toEqual({ count: BigInt(6), sum: BigInt(56) });
   });
 });
 
 describe("gcd / lcm", () => {
   it("computes with steps", () => {
-    expect(gcdAll([252n, 105n])).toBe(21n);
-    expect(lcmAll([4n, 6n, 10n])).toBe(60n);
-    expect(euclidSteps(252n, 105n)).toEqual(["252 = 2 × 105 + 42", "105 = 2 × 42 + 21", "42 = 2 × 21 + 0"]);
+    expect(gcdAll([BigInt(252), BigInt(105)])).toBe(BigInt(21));
+    expect(lcmAll([BigInt(4), BigInt(6), BigInt(10)])).toBe(BigInt(60));
+    expect(euclidSteps(BigInt(252), BigInt(105))).toEqual(["252 = 2 × 105 + 42", "105 = 2 × 42 + 21", "42 = 2 × 21 + 0"]);
   });
 });
 
 describe("factorial", () => {
   it("exact values", () => {
-    expect(factorial(0)).toBe(1n);
-    expect(factorial(20)).toBe(2432902008176640000n);
+    expect(factorial(0)).toBe(BigInt(1));
+    expect(factorial(20)).toBe(BigInt("2432902008176640000"));
     expect(String(factorial(100)).length).toBe(158);
     expect(factorialTrailingZeros(100)).toBe(24);
     expect(String(factorial(1000)).length).toBe(2568);
@@ -133,8 +133,8 @@ describe("factorial", () => {
 
 describe("powers, roots, logs", () => {
   it("powers", () => {
-    expect(power(2, 10).exact).toBe(1024n);
-    expect(power(2, 100).exact).toBe(1267650600228229401496703205376n);
+    expect(power(2, 10).exact).toBe(BigInt(1024));
+    expect(power(2, 100).exact).toBe(BigInt("1267650600228229401496703205376"));
     expect(power(2, -2).value).toBe(0.25);
     expect(() => power(-8, 0.5)).toThrow();
   });
@@ -161,7 +161,7 @@ describe("modulo", () => {
     expect(modulo("17", "-5")).toMatchObject({ truncated: "2", floored: "-3", euclidean: "2" });
     expect(modulo("-17", "-5")).toMatchObject({ truncated: "-2", floored: "-2", euclidean: "3" });
     expect(modulo("5.5", "2")).toMatchObject({ truncated: "1.5", floored: "1.5" });
-    expect(modulo("123456789012345678901234567890", "97").truncated).toBe(String(123456789012345678901234567890n % 97n));
+    expect(modulo("123456789012345678901234567890", "97").truncated).toBe(String(BigInt("123456789012345678901234567890") % BigInt(97)));
     expect(() => modulo("5", "0")).toThrow();
   });
 });

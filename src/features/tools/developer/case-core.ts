@@ -69,7 +69,7 @@ const hasInnerUpper = (core: string) => /\p{Lu}/u.test(Array.from(core).slice(1)
 const isTechnical = (core: string) => /[./@\\]|:\/\//.test(core) && /\p{L}[./@\\]\p{L}/u.test(core);
 
 function splitCore(token: string): [string, string, string] {
-  const m = token.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su);
+  const m = token.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
   return m ? [m[1], m[2], m[3]] : ["", token, ""];
 }
 

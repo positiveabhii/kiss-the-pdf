@@ -46,9 +46,9 @@ describe("inference", () => {
   });
   it("maps types per dialect", () => {
     const c = inferColumn("name", ["Asha", "Ravi"]);
-    expect(sqlTypeName(c, "mysql")).toBe("VARCHAR(16)");
+    expect(sqlTypeName(c, "mysql")).toBe("VARCHAR(32)");
     expect(sqlTypeName(c, "postgresql")).toBe("TEXT");
-    expect(sqlTypeName(c, "sqlserver")).toBe("NVARCHAR(16)");
+    expect(sqlTypeName(c, "sqlserver")).toBe("NVARCHAR(32)");
     expect(sqlTypeName(c, "sqlite")).toBe("TEXT");
     const b = inferColumn("ok", ["true", "false"]);
     expect(sqlTypeName(b, "sqlserver")).toBe("BIT");
@@ -65,7 +65,7 @@ describe("statements", () => {
     expect(guessPrimaryKey(t.columns)).toBe("id");
     const sql = generateSql(t, opts({ primaryKey: "id", dropIfExists: true }));
     expect(sql).toBe(
-      "DROP TABLE IF EXISTS `people`;\nCREATE TABLE `people` (\n  `id` INT PRIMARY KEY,\n  `name` VARCHAR(16) NOT NULL,\n  `active` BOOLEAN NOT NULL,\n  `joined` DATE\n);\n\n" +
+      "DROP TABLE IF EXISTS `people`;\nCREATE TABLE `people` (\n  `id` INT PRIMARY KEY,\n  `name` VARCHAR(32) NOT NULL,\n  `active` BOOLEAN NOT NULL,\n  `joined` DATE\n);\n\n" +
         "INSERT INTO `people` (`id`, `name`, `active`, `joined`) VALUES\n  (1, 'Asha', TRUE, '2024-01-05'),\n  (2, 'O''Neil', FALSE, NULL);\n"
     );
   });

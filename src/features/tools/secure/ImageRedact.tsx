@@ -40,7 +40,8 @@ async function decode(file: File): Promise<Source> {
 
 /** Blur by sampling the region down to a few pixels and scaling it back up smoothly. */
 function blurRegion(ctx: CanvasRenderingContext2D, r: Rect) {
-  const f = Math.max(6, Math.round(blockSize(r) / 2));
+  // Few samples per region: a 100 px tall box keeps only 4 rows of information.
+  const f = blockSize(r);
   const sw = Math.max(1, Math.round(r.w / f));
   const sh = Math.max(1, Math.round(r.h / f));
   const tmp = document.createElement("canvas");

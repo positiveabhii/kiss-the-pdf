@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { Field, Notice, Select } from "@/features/tools/core/ui";
 import { Chip, CopyButton, DataTable, ResultHero } from "@/features/tools/kit/ui";
@@ -48,16 +48,7 @@ export default function UnitConverter({
   const linear = a.factor !== undefined && b.factor !== undefined;
   const ratio = linear ? (a.factor as number) / (b.factor as number) : NaN;
 
-  const rows = useMemo(
-    () =>
-      Number.isFinite(v)
-        ? q.units.map((u) => {
-            const out = convert(q, v, a.id, u.id);
-            return [u.name, u.symbol, formatValue(out, digits)];
-          })
-        : [],
-    [q, v, a.id, digits]
-  );
+  const rows = Number.isFinite(v) ? q.units.map((u) => [u.name, u.symbol, formatValue(convert(q, v, a.id, u.id), digits)]) : [];
 
   const unitOptions = q.units.map((u) => ({ value: u.id, label: `${u.name} (${u.symbol})` }));
   const unitNotes = [a, b].filter((u, i, arr) => u.note && arr.indexOf(u) === i).map((u) => u.note as string);

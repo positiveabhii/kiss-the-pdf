@@ -93,7 +93,7 @@ export default function RegexSplitter() {
               </Field>
             ) : (
               <Field label="Delimiter pattern (JavaScript regex)" htmlFor="rxs-pattern">
-                <PatternInput id="rxs-pattern" pattern={pattern} flags={flags} onPattern={setPattern} onFlags={setFlags} invalid={!!syntax} placeholder="e.g. \s*,\s*" />
+                <PatternInput id="rxs-pattern" pattern={pattern} flags={flags} onPattern={setPattern} onFlags={setFlags} invalid={!!syntax} placeholder="e.g. \s*,\s*" allowedFlags={["i", "m", "s", "u", "v"]} />
               </Field>
             )}
           </div>
@@ -102,7 +102,7 @@ export default function RegexSplitter() {
           <Field label="Delimiters" htmlFor="rxs-delims">
             <Select id="rxs-delims" value={delimiters} onChange={setDelimiters} options={DELIMITERS.map(({ value, label }) => ({ value, label }))} />
           </Field>
-          <Field label="Max splits" htmlFor="rxs-max" hint="0 = no limit; the rest stays together">
+          <Field label="Max splits (0 = all)" htmlFor="rxs-max">
             <NumberInput id="rxs-max" value={maxSplits} min={0} step={1} onChange={(v) => setMaxSplits(Math.max(0, Math.floor(v)))} />
           </Field>
           <SegmentedControl
@@ -121,7 +121,10 @@ export default function RegexSplitter() {
             <Checkbox id="rxs-empty" label="Remove empty pieces" checked={removeEmpty} onChange={setRemoveEmpty} />
           </div>
         </div>
-        <p className="text-[11.5px] text-ink-muted">{DELIMITERS.find((d) => d.value === delimiters)?.help}</p>
+        <p className="text-[11.5px] text-ink-muted">
+          {DELIMITERS.find((d) => d.value === delimiters)?.help}
+          {maxSplits > 0 ? ` After ${maxSplits} split${maxSplits === 1 ? "" : "s"} the rest of the text stays in the last piece.` : ""}
+        </p>
       </div>
 
       {syntax && (

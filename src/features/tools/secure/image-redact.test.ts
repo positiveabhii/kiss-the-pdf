@@ -25,8 +25,8 @@ describe("geometry", () => {
     expect(nudge({ x: 0, y: 0, w: 10, h: 10 }, "a", 5, true, 100, 100)).toBeNull();
   });
   it("uses coarse blocks", () => {
-    expect(blockSize({ x: 0, y: 0, w: 20, h: 20 })).toBe(12);
-    expect(blockSize({ x: 0, y: 0, w: 600, h: 120 })).toBe(20);
+    expect(blockSize({ x: 0, y: 0, w: 20, h: 20 })).toBe(16);
+    expect(blockSize({ x: 0, y: 0, w: 600, h: 120 })).toBe(30);
   });
 });
 

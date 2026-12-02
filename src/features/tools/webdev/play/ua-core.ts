@@ -24,6 +24,7 @@ export function parseUa(ua: string): ParsedUa {
   const browserVersion = r.browser.version ?? "";
   const reduced =
     /Chrome\/\d+\.0\.0\.0/.test(ua) && (/Windows NT 10\.0/.test(ua) || /Macintosh; Intel Mac OS X 10_15_7/.test(ua) || /Linux; Android 10; K\)/.test(ua) || /X11; Linux x86_64/.test(ua));
+  const frozenMac = r.os.name === "macOS" && /Mac OS X 10[_.]15(?:[_.]7)?[;)\s]/.test(ua);
   // Non-browser clients (curl/8.7.1, python-requests/2.32) are "product/version" tokens bowser doesn't name.
   const tool = !r.browser.name ? /^([A-Za-z][\w.-]*)\/([\w.-]+)/.exec(ua.trim()) : null;
   return {
@@ -32,8 +33,9 @@ export function parseUa(ua: string): ParsedUa {
     engine: r.engine.name ?? "",
     engineVersion: r.engine.version ?? "",
     os: r.os.name ?? "",
-    osVersion: r.os.version ?? "",
-    osVersionName: r.os.versionName ?? "",
+    // Browsers freeze these: every Mac reports 10.15(.7), every Windows 10+ PC reports NT 10.0.
+    osVersion: frozenMac ? "10.15 or later" : (r.os.version ?? ""),
+    osVersionName: frozenMac ? "" : r.os.name === "Windows" && r.os.version === "NT 10.0" ? "10 or 11" : (r.os.versionName ?? ""),
     platform: r.platform.type || (tool ? "bot" : ""),
     vendor: r.platform.vendor ?? "",
     model: r.platform.model ?? "",

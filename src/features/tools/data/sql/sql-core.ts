@@ -161,9 +161,11 @@ export function inferColumn(name: string, cells: Cell[], opts: { forceJson?: boo
 // ------------------------------------------------------------------ type names
 
 function varchar(len: number, dialect: Dialect): string {
-  const sizes = [16, 32, 64, 128, 255];
-  const n = sizes.find((s) => s >= len);
-  if (dialect === "sqlserver") return n ? `NVARCHAR(${n})` : len <= 4000 ? `NVARCHAR(${Math.ceil(len / 100) * 100})` : "NVARCHAR(MAX)";
+  // Leave 50% headroom over the longest value seen so slightly longer rows still fit.
+  const want = Math.ceil(len * 1.5);
+  const sizes = [32, 64, 128, 255];
+  const n = sizes.find((s) => s >= want);
+  if (dialect === "sqlserver") return n ? `NVARCHAR(${n})` : want <= 4000 ? `NVARCHAR(${Math.ceil(want / 100) * 100})` : "NVARCHAR(MAX)";
   return n ? `VARCHAR(${n})` : "TEXT";
 }
 

@@ -123,6 +123,17 @@ export default function SignatureExtractor() {
               <RangeInput id="sig-margin" min={0} max={80} value={margin} onChange={setMargin} format={(v) => `${v}px`} />
             </Field>
           )}
+          <SegmentedControl
+            size="sm"
+            value={backdrop}
+            onChange={setBackdrop}
+            label="Preview background"
+            options={[
+              { value: "checker", label: "Grid" },
+              { value: "white", label: "White" },
+              { value: "dark", label: "Dark" },
+            ]}
+          />
         </>
       }
     >
@@ -138,19 +149,6 @@ export default function SignatureExtractor() {
             <Panel
               title="After"
               bodyClassName="p-0"
-              actions={
-                <SegmentedControl
-                  size="sm"
-                  value={backdrop}
-                  onChange={setBackdrop}
-                  label="Preview background"
-                  options={[
-                    { value: "checker", label: "Grid" },
-                    { value: "white", label: "White" },
-                    { value: "dark", label: "Dark" },
-                  ]}
-                />
-              }
             >
               <div className={`flex h-[clamp(160px,30dvh,320px)] items-center justify-center p-3 ${stage}`}>
                 <canvas ref={ref} role="img" aria-label="Extracted signature" className="max-h-full max-w-full object-contain" />

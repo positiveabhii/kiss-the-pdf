@@ -21,5 +21,9 @@ export const secureTools: ToolLoaders = {
   "image-redact": () => import("./ImageRedact"),
   // </images>
   // <files>
+  "file-checksum-calculator": () => import("./FileChecksum"),
+  "file-type-checker": () => import("./FileTypeChecker"),
+  "change-pdf-password": () => import("./ChangePdfPassword"),
+  "text-redactor": () => import("./TextRedactor"),
   // </files>
 };

@@ -13,7 +13,7 @@ describe("parseUa", () => {
     expect(p.platform).toBe("desktop");
     expect(p.reduced).toBe(true);
     expect(p.bot).toBe(false);
-    expect(summarizeUa(p)).toBe("Chrome 131 on Windows 10 (desktop)");
+    expect(summarizeUa(p)).toBe("Chrome 131 on Windows 10 or 11 (desktop)");
   });
 
   it("parses Safari on iPhone with vendor and model", () => {
@@ -30,6 +30,13 @@ describe("parseUa", () => {
   it("marks crawlers and command-line clients as bots", () => {
     expect(parseUa(ua("Googlebot"))).toMatchObject({ browser: "Googlebot", bot: true, platform: "bot" });
     expect(parseUa("curl/8.7.1")).toMatchObject({ browser: "curl", browserVersion: "8.7.1", bot: true });
+  });
+
+  it("does not name a macOS release from the frozen 10_15_7 token", () => {
+    const p = parseUa(ua("Safari, Mac"));
+    expect(p.os).toBe("macOS");
+    expect(p.osVersion).toBe("10.15 or later");
+    expect(p.osVersionName).toBe("");
   });
 
   it("handles empty and junk input without throwing", () => {

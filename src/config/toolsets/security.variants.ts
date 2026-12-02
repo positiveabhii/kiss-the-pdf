@@ -145,5 +145,38 @@ export const securityVariants: ToolVariant[] = [
   },
   // </images>
   // <files>
+  {
+    slug: "sha256-checksum",
+    baseToolId: "file-checksum-calculator",
+    label: "SHA-256",
+    toolProps: { algorithms: "sha256" },
+    definition: {
+      name: "SHA-256 Checksum",
+      description: "SHA-256 checksum of any file, verified against the published value.",
+      seoTitle: "SHA-256 Checksum Online: Verify a File Hash",
+      seoDescription:
+        "Get the SHA-256 checksum of any file, including multi-GB ISOs, and check it against the published hash or a SHA256SUMS file. Free, private, nothing uploaded.",
+      keywords: ["sha256 checksum", "sha256 checksum online", "sha256 file hash", "verify sha256 checksum", "sha256sum online", "check sha256 of file", "get file sha256 hash"],
+      seoH1: "SHA-256 Checksum of a File",
+      introParagraph:
+        "Software projects, Linux distributions and firmware vendors publish a SHA-256 value next to each download so you can confirm the file you got is the one they released. This page calculates that value for any file, from a small installer to a multi-gigabyte ISO, by reading it in 4 MB pieces in a background worker so the browser stays responsive, with a progress bar and a cancel button. Paste the expected checksum, a line copied from a terminal or the full SHA256SUMS file and each file gets a clear Match or No match, with names matched to the right line. The result is exactly what sha256sum on Linux, shasum -a 256 on macOS or Get-FileHash on Windows would print, so you can check files on any computer without opening a terminal. Need MD5, SHA-1 or SHA-512 too? Tick them under Algorithms. Files are hashed on your device and never uploaded.",
+      howTo: {
+        name: "How to Check a SHA-256 Checksum",
+        description: "Verify a download with SHA-256 in three steps.",
+        steps: [
+          { name: "Choose the file", text: "Drop the downloaded file on the page or click Choose files. Its SHA-256 is calculated straight away." },
+          { name: "Paste the expected value", text: "Copy the SHA-256 from the download page into Expected hash. A whole SHA256SUMS file works too." },
+          { name: "Read the verdict", text: "Match means the file is intact. No match means it is corrupted, modified or a different version: download it again." },
+        ],
+      },
+      faqs: [
+        { question: "What is a SHA-256 checksum?", answer: "A 256-bit value, shown as 64 hexadecimal characters, computed from every byte of a file with the SHA-256 algorithm (FIPS 180-4). Changing a single bit gives a completely different checksum." },
+        { question: "How do I check SHA-256 on Windows, macOS or Linux?", answer: "Windows: Get-FileHash file -Algorithm SHA256 in PowerShell. macOS: shasum -a 256 file. Linux: sha256sum file. This page gives the same result without a terminal." },
+        { question: "Is SHA-256 still secure?", answer: "Yes. No practical way to create two files with the same SHA-256 is known, which is why it replaced MD5 and SHA-1 for verifying downloads and signing software." },
+        { question: "The checksum doesn't match. What now?", answer: "Download the file again, ideally from the official site. Check you picked the right version and architecture, since each has its own checksum. If it still differs, don't run it." },
+        { question: "Is my file uploaded?", answer: "No. It is hashed in your browser and never leaves your device." },
+      ],
+    },
+  },
   // </files>
 ];
