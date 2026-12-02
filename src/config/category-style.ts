@@ -18,7 +18,10 @@ export interface CategoryStyle {
   icon: string;
 }
 
-export const CATEGORY_STYLE: Record<ToolCategory, CategoryStyle> = {
+/** Categories that have tools and a page. ("AI" is a site-wide feature now, not a category.) */
+export type ActiveCategory = Exclude<ToolCategory, "AI">;
+
+export const CATEGORY_STYLE: Record<ActiveCategory, CategoryStyle> = {
   Organization: { label: "Organize", tile: "bg-sky", band: "bg-sky", soft: "bg-sky-soft", hex: "#A9C8FF", icon: "Files" },
   Pages: { label: "Pages", tile: "bg-mint", band: "bg-mint", soft: "bg-mint-soft", hex: "#9BEBC2", icon: "LayoutTemplate" },
   Convert: { label: "Convert", tile: "bg-coral", band: "bg-coral", soft: "bg-coral-soft", hex: "#FF8A6B", icon: "ImageIcon" },
@@ -27,7 +30,6 @@ export const CATEGORY_STYLE: Record<ToolCategory, CategoryStyle> = {
   Forms: { label: "Forms", tile: "bg-pink", band: "bg-pink", soft: "bg-pink-soft", hex: "#FF9CCF", icon: "FileStack" },
   Enhancement: { label: "Enhance", tile: "bg-peach", band: "bg-peach", soft: "bg-peach-soft", hex: "#FFBF7A", icon: "Sparkles" },
   Reading: { label: "Read", tile: "bg-teal", band: "bg-teal", soft: "bg-teal-soft", hex: "#7FDBE0", icon: "MonitorPlay" },
-  AI: { label: "AI", tile: "bg-violet text-white", band: "bg-violet", soft: "bg-violet-soft", hex: "#5B3DF5", icon: "BrainCircuit" },
   Design: { label: "Design", tile: "bg-lime", band: "bg-lime", soft: "bg-lime-soft", hex: "#C6F07E", icon: "Palette" },
   Developer: { label: "Developer", tile: "bg-stone", band: "bg-stone", soft: "bg-stone-soft", hex: "#D9D2C5", icon: "Code2" },
   Data: { label: "Data", tile: "bg-rose", band: "bg-rose", soft: "bg-rose-soft", hex: "#FF8FA3", icon: "Sheet" },
@@ -37,5 +39,5 @@ export const CATEGORY_STYLE: Record<ToolCategory, CategoryStyle> = {
 };
 
 export function categoryStyle(category: string): CategoryStyle {
-  return CATEGORY_STYLE[category as ToolCategory] ?? CATEGORY_STYLE.Organization;
+  return (CATEGORY_STYLE as Record<string, CategoryStyle>)[category] ?? CATEGORY_STYLE.Organization;
 }

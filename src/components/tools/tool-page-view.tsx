@@ -18,6 +18,7 @@ import { FavoriteStar, MobileNavButton, RelatedMenu } from "./tool-topbar";
 import { ToolInfoDrawer } from "./tool-info-drawer";
 import { ToolPreviewProvider } from "./tool-preview-context";
 import { jsonLd } from "@/lib/json-ld";
+import { AiButton } from "@/features/tools/ai-kit/AiButton";
 
 /**
  * A tool page: structured data, the top bar (the page's H1), the tool itself
@@ -33,7 +34,6 @@ const APP_CATEGORY: Partial<Record<string, string>> = {
   Data: "DeveloperApplication",
   Business: "BusinessApplication",
   Utilities: "UtilitiesApplication",
-  AI: "BusinessApplication",
 };
 
 export function ToolPageView({
@@ -254,6 +254,7 @@ export function ToolPageView({
             <span className="h-2.5 w-2.5 rounded-full border-2 border-ink" aria-hidden="true" />
             {t("common.local")}
           </span>
+          <AiButton />
           <LanguageSwitcher compact />
         </div>
       </div>

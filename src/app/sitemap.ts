@@ -96,7 +96,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const categoryDocRoutes = Object.values(CATEGORY_DETAILS).map((cat) => ({
+  // Category references are noindex until at least one of their tools has reference data (same rule as the page).
+  const categoryDocRoutes = Object.values(CATEGORY_DETAILS)
+    .filter((cat) => tools.some((t) => t.category.toLowerCase() === cat.name.toLowerCase() && isToolDocIndexable(t.id)))
+    .map((cat) => ({
     url: `${siteConfig.url}/docs/tools/${cat.slug}`,
     changeFrequency: "weekly" as const,
     priority: 0.8,

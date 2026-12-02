@@ -74,8 +74,8 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
       <div
         className={cn(
           "flex w-full items-center rounded-lg border-2 transition-colors",
-          // Open: filled with the category's colour (a light island in dark mode; violet takes white text).
-          expanded && !forceOpen ? cn("border-ink shadow-chunky-sm", style.band, title === "AI" ? "text-white" : "text-ink") : "border-transparent text-ink hover:border-ink hover:bg-white"
+          // Open: filled with the category's colour (a light island in dark mode).
+          expanded && !forceOpen ? cn("border-ink shadow-chunky-sm text-ink", style.band) : "border-transparent text-ink hover:border-ink hover:bg-white"
         )}
       >
         <Link
@@ -90,7 +90,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           <span className={cn("kp-tile h-6 w-6 shrink-0 !rounded-md !shadow-none", style.tile)}>
             <CategoryIcon size={13} strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <span className="flex-1 truncate font-display text-[14px] font-extrabold tracking-tight">{style.label === "AI" ? "AI" : name}</span>
+          <span className="flex-1 truncate font-display text-[14px] font-extrabold tracking-tight">{name}</span>
           <span className="font-mono text-[11px] font-bold tabular-nums opacity-70">{tools.length}</span>
         </Link>
         <button

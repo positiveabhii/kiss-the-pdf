@@ -41,6 +41,10 @@ const BY_TOOL: Record<string, ValueKind> = {
   "fill-pdf-forms": "forms",
   "pdf-to-txt": "convert",
   "diff-pdf": "ai",
+  "chat-with-pdf": "ai",
+  "summarize-pdf": "ai",
+  "ai-pdf-search": "ai",
+  "compare-pdf": "ai",
 };
 const BY_CATEGORY: Record<string, ValueKind> = {
   Organization: "merge",
@@ -51,7 +55,6 @@ const BY_CATEGORY: Record<string, ValueKind> = {
   Forms: "forms",
   Enhancement: "enhance",
   Reading: "read",
-  AI: "ai",
   Design: "edit",
   Developer: "read",
   Data: "convert",

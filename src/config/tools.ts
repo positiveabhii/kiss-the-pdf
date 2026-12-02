@@ -1826,13 +1826,14 @@ const pdfTools: ToolDefinition[] = [
     relatedTools: ["compress-pdf", "remove-pdf-password", "flatten-pdf-form", "pdf-to-png"],
   },
   // ==========================================
-  // Category 9: AI (bring your own API key)
+  // AI reading tools (bring your own API key). They sit in Reading; AI itself
+  // is a site-wide feature (see src/features/tools/ai-kit and /ai-tools).
   // ==========================================
   {
     id: "chat-with-pdf",
     name: "Chat with PDF",
     description: "Ask questions about any PDF and get answers with page citations, using your own AI key.",
-    category: "AI",
+    category: "Reading",
     href: "/chat-with-pdf",
     icon: "MessagesSquare",
     status: "implemented",
@@ -1864,7 +1865,7 @@ const pdfTools: ToolDefinition[] = [
     id: "summarize-pdf",
     name: "Summarize PDF",
     description: "Get a brief, detailed or executive summary of any PDF with your own AI key.",
-    category: "AI",
+    category: "Reading",
     href: "/summarize-pdf",
     icon: "ScrollText",
     status: "implemented",
@@ -1895,7 +1896,7 @@ const pdfTools: ToolDefinition[] = [
     id: "ai-pdf-search",
     name: "AI PDF Search",
     description: "Search a PDF by meaning, not just keywords, and get ranked passages with page numbers.",
-    category: "AI",
+    category: "Reading",
     href: "/ai-pdf-search",
     icon: "TextSearch",
     status: "implemented",
@@ -1925,7 +1926,7 @@ const pdfTools: ToolDefinition[] = [
     id: "compare-pdf",
     name: "Compare PDFs",
     description: "Compare two PDFs with AI: key differences, changed terms and numbers, side by side.",
-    category: "AI",
+    category: "Reading",
     href: "/compare-pdf",
     icon: "GitCompareArrows",
     status: "implemented",

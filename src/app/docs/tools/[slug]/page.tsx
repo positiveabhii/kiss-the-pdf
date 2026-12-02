@@ -59,6 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ]),
       path,
       titleSuffix: DOCS_SUFFIX,
+      // A category whose tools have no reference data yet would only repeat the /tools hub.
+      noindex: !tools.some((t) => t.category.toLowerCase() === cat.name.toLowerCase() && isToolDocIndexable(t.id)),
     });
   }
 
@@ -129,7 +131,11 @@ function CategoryReference({ cat }: { cat: { name: string; slug: string } }) {
               {cat.name} tools reference
             </span>
           }
-          lead={`A lookup table for the ${categoryTools.length} ${cat.name} tools: the engine each one runs on, the files it accepts and the size limit it enforces. Each row links to that tool's settings, limits and troubleshooting page.`}
+          lead={
+            documented.length
+              ? `A lookup table for the ${categoryTools.length} ${cat.name} tools: the engine each one runs on, the files it accepts and the size limit it enforces. Each row links to that tool's settings, limits and troubleshooting page.`
+              : `The ${categoryTools.length} ${cat.name} tools, each with a one-line summary and a link to the tool. Every one runs in your browser; detailed reference pages are being added.`
+          }
         >
           <Link href={categoryHref(cat.name)} className="kp-btn-primary">
             Use the {cat.name} tools <ExternalLink size={15} />
@@ -166,7 +172,7 @@ function CategoryReference({ cat }: { cat: { name: string; slug: string } }) {
                       <dd className="text-ink-soft">{doc.limits.fileSize}</dd>
                     </dl>
                   ) : (
-                    <p className="text-[13.5px] text-ink-muted">No reference written for this tool yet.</p>
+                    <p className="text-[13.5px] leading-relaxed text-ink-soft">{t.description}</p>
                   )}
                 </div>
               );

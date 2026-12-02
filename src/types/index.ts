@@ -7,6 +7,11 @@ export type ToolCategory =
   | "Forms"
   | "Enhancement"
   | "Reading"
+  /**
+   * @deprecated AI is no longer a category: it is a site-wide feature (global
+   * AI settings + AI assist in tools, hub at /ai-tools). No tool may use it;
+   * it stays in the union only so older code comparing against "AI" compiles.
+   */
   | "AI"
   | "Design"
   | "Developer"
