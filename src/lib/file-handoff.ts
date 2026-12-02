@@ -1,6 +1,6 @@
 "use client";
 
-import { matchesAccept } from "@/features/tools/core/FileDropZone";
+import { matchesAccept } from "./accept";
 
 /**
  * Hand files from one screen to the next without uploading anything: the home

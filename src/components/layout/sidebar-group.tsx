@@ -18,6 +18,7 @@ interface SidebarGroupProps {
   onNavigate?: () => void;
 }
 
+const FALLBACK_ICON = toolIcon();
 const CATEGORY_ICONS: Record<string, React.ElementType> = Object.fromEntries(
   Object.entries(CATEGORY_STYLE).map(([category, style]) => [category, toolIcon(style.icon)])
 );
@@ -30,7 +31,7 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
   const activeIndex = tools.findIndex((t) => t.href === pathname);
   const hasActiveTool = activeIndex >= 0;
   const style = categoryStyle(title);
-  const CategoryIcon = CATEGORY_ICONS[title] ?? toolIcon();
+  const CategoryIcon = CATEGORY_ICONS[title] ?? FALLBACK_ICON;
 
   const [isOpen, setIsOpen] = useState(hasActiveTool);
   const [lastPathname, setLastPathname] = useState(pathname);

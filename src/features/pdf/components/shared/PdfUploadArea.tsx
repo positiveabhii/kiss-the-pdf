@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { Plus } from "lucide-react";
+import { takePendingFiles } from "@/lib/file-handoff";
 
 interface PdfUploadAreaProps {
   onFileSelect: (file: File) => void;
@@ -15,6 +17,14 @@ export function PdfUploadArea({
   label = "Select PDF File",
   disabled = false,
 }: PdfUploadAreaProps) {
+  // A file dropped on the home page's "Drop a file" card arrives here.
+  useEffect(() => {
+    if (disabled) return;
+    const handed = takePendingFiles(accept, false);
+    if (handed) onFileSelect(handed[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only handoff
+  }, []);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (selected) onFileSelect(selected);

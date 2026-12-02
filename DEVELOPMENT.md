@@ -22,6 +22,24 @@ The application will be running at [http://localhost:3000](http://localhost:3000
 *   `npm run build`: Creates an optimized production build.
 *   `npm run start`: Starts a production server based on the build output.
 *   `npm run lint`: Runs ESLint to check for code quality and formatting issues.
+*   `npm test`: Runs the unit tests once.
+*   `npm run test:watch`: Runs the unit tests in watch mode.
+
+## Testing
+
+Unit tests use [Vitest](https://vitest.dev/) and run in plain Node, with no browser or DOM.
+
+```bash
+npm test             # run every test once (what CI runs)
+npm run test:watch   # re-run affected tests as you edit
+npx vitest run src/features/tools/reading/ops/diff.test.ts   # run one file
+```
+
+*   **Where tests live**: next to the module they cover, as `<module>.test.ts` (for example `src/features/tools/organization/ops/ranges.ts` and `ranges.test.ts`). Vitest picks up every `src/**/*.test.ts` file; the `@/` import alias works in tests.
+*   **What to test**: the pure logic in the `ops/` folders (page-range parsing, text diffing, text extraction, redaction geometry). Feed pdf.js-shaped data in as plain objects instead of loading real PDFs.
+*   **Browser-only imports**: if a module imports something that needs a browser at the top level, replace it in the test with `vi.mock(...)` rather than changing the module.
+
+CI (`.github/workflows/ci.yml`) runs the typecheck, lint, unit tests, the guide and blog validators, and a production build on every pull request and on every push to `main`.
 
 ## Coding Conventions
 

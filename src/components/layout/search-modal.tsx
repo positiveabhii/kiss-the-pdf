@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { tools } from "@/config/tools";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";

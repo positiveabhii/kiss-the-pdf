@@ -1,7 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileUp, Plus } from "lucide-react";
+import { matchesAccept } from "@/lib/accept";
+import { takePendingFiles } from "@/lib/file-handoff";
+import { ValueArt } from "@/components/brand/value-art";
+import { useToolPreview } from "@/components/tools/tool-preview-context";
 
 /**
  * Drag-and-drop / click-to-browse file picker for any file type and count.
@@ -36,6 +40,15 @@ export function FileDropZone({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const preview = useToolPreview();
+
+  // A file dropped on the home page's "Drop a file" card arrives here, once, when the tool opens.
+  useEffect(() => {
+    if (disabled || compact) return;
+    const handed = takePendingFiles(accept, multiple);
+    if (handed) onFiles(handed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only handoff
+  }, []);
 
   const handle = (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -47,7 +60,7 @@ export function FileDropZone({
     if (ok.length) onFiles(ok);
   };
 
-  return (
+  const zone = (
     <div
       onDragOver={(e) => {
         e.preventDefault();
@@ -69,7 +82,7 @@ export function FileDropZone({
         type="button"
         onClick={() => inputRef.current?.click()}
         className={`group relative flex w-full cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac ${
-          compact ? "items-center justify-center gap-2.5 px-4 py-3.5" : "flex-col items-center justify-center px-6 py-9"
+          compact ? "items-center justify-center gap-2.5 px-4 py-3.5" : "min-h-[300px] flex-col items-center justify-center px-6 py-12"
         }`}
       >
         {compact ? (
@@ -81,10 +94,10 @@ export function FileDropZone({
           </>
         ) : (
           <>
-            <span className="kp-tile mb-4 h-14 w-14 -rotate-3 rounded-xl bg-white shadow-chunky transition-transform group-hover:rotate-0">
-              <Plus className="h-7 w-7" strokeWidth={2.75} aria-hidden="true" />
+            <span className="kp-tile mb-5 h-[72px] w-[72px] -rotate-3 rounded-2xl bg-white shadow-chunky transition-transform group-hover:rotate-0">
+              <Plus className="h-9 w-9" strokeWidth={2.75} aria-hidden="true" />
             </span>
-            <p className="font-display text-xl font-extrabold tracking-tight text-ink">{title}</p>
+            <p className="text-center font-display text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-[28px]">{title}</p>
             <p className="mt-1 text-sm text-ink-soft">
               {subtitle ?? `Drag and drop ${multiple ? "files" : "a file"} here, or click to browse`}
             </p>
@@ -112,17 +125,19 @@ export function FileDropZone({
       />
     </div>
   );
+
+  // On a tool page, show what the tool produces next to the empty drop zone.
+  if (!preview || compact) return zone;
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
+      {zone}
+      <div className="hidden flex-col overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-chunky lg:flex">
+        <p className="border-b-2 border-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">You&apos;ll get</p>
+        <ValueArt kind={preview.kind} tone={preview.tone} className="flex-1 rounded-none border-0" />
+        <p className="border-t-2 border-ink px-4 py-3 text-sm font-semibold leading-snug text-ink">{preview.caption}</p>
+      </div>
+    </div>
+  );
 }
 
-/** Same matching rules the browser applies to <input accept>. */
-export function matchesAccept(file: File, accept: string): boolean {
-  const tokens = accept.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
-  if (tokens.length === 0) return true;
-  const name = file.name.toLowerCase();
-  const type = (file.type || "").toLowerCase();
-  return tokens.some((t) => {
-    if (t.startsWith(".")) return name.endsWith(t);
-    if (t.endsWith("/*")) return type.startsWith(t.slice(0, -1));
-    return type === t;
-  });
-}
+export { matchesAccept } from "@/lib/accept";
