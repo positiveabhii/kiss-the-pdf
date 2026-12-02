@@ -95,12 +95,12 @@ function dictionaryMatches(pw: string): Match[] {
       if (rank) out.push({ kind: "dictionary", i, j, token, guesses: rank * caseVariations(token), label: `common word or password (#${rank} on the list)` });
       const rev = [...word].reverse().join("");
       const rrank = STRENGTH_RANKS.get(rev);
-      if (rrank && rev !== word) out.push({ kind: "dictionary", i, j, token, guesses: rrank * 2 * caseVariations(token), label: `"${rev}" reversed` });
+      if (rrank && rev !== word) out.push({ kind: "dictionary", i, j, token, guesses: rrank * 2 * caseVariations(token), label: `common word reversed (#${rrank} on the list)` });
       if (/[^a-z]/.test(word)) {
         for (const r of unl33t(word)) {
           const lr = STRENGTH_RANKS.get(r.text);
           if (lr) {
-            out.push({ kind: "dictionary", i, j, token, guesses: lr * caseVariations(token) * 2 ** Math.min(r.subs, 4), label: `"${r.text}" with look-alike substitutions` });
+            out.push({ kind: "dictionary", i, j, token, guesses: lr * caseVariations(token) * 2 ** Math.min(r.subs, 4), label: `common word with look-alike substitutions (#${lr} on the list)` });
             break;
           }
         }
@@ -151,7 +151,7 @@ function repeatMatches(pw: string): Match[] {
     const unit = m[1];
     if ([...token].length >= 3) {
       const reps = token.length / unit.length;
-      out.push({ kind: "repeat", i: m.index, j: m.index + token.length - 1, token, guesses: Math.max(10, bruteforce(unit)) * reps, label: `"${unit}" repeated ${reps}×` });
+      out.push({ kind: "repeat", i: m.index, j: m.index + token.length - 1, token, guesses: Math.max(10, bruteforce(unit)) * reps, label: `${[...unit].length}-character chunk repeated ${reps}×` });
     }
     re.lastIndex = m.index + Math.max(1, token.length);
   }
@@ -406,7 +406,8 @@ function feedback(pw: string, seq: Match[], score: number) {
   const kinds = new Set(seq.map((m) => m.kind));
   const dict = seq.filter((m) => m.kind === "dictionary");
   if (dict.some((m) => m.guesses < 200 && m.token.length === pw.length)) warnings.push("This is one of the most common passwords. It would be guessed almost instantly.");
-  else if (dict.length) warnings.push(`Contains common words or passwords: ${dict.map((m) => `"${m.token}"`).join(", ")}.`);
+  // Never echo the password itself: the UI may be hiding it.
+  else if (dict.length) warnings.push(dict.length > 1 ? `Contains ${dict.length} common words or passwords (see Patterns found).` : "Contains a common word or password (see Patterns found).");
   if (dict.some((m) => m.label.includes("substitutions"))) warnings.push("Swapping letters for look-alike symbols (a→@, o→0) doesn't help much; cracking tools try these first.");
   if (kinds.has("sequence")) warnings.push("Sequences like abc or 123 are easy to guess.");
   if (kinds.has("repeat")) warnings.push("Repeated characters or chunks add very little strength.");

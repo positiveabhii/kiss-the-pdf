@@ -35,7 +35,7 @@ export function PdfDocumentHeader({
         <div className="min-w-0">
           <p className="text-xs font-semibold text-ink truncate">{filename}</p>
           <p className="text-[11px] font-mono text-ink-muted mt-0.5">
-            {t(pageCount === 1 ? "doc.metaOne" : "doc.metaMany", { size: formatFileSize(fileSize), count: pageCount })}
+            {pageCount > 0 ? t(pageCount === 1 ? "doc.metaOne" : "doc.metaMany", { size: formatFileSize(fileSize), count: pageCount }) : formatFileSize(fileSize)}
           </p>
         </div>
       </div>

@@ -244,7 +244,7 @@ export const defs: ToolDefinition[] = [
           "ROT13 is a Caesar cipher with a shift of 13. Other shifts need a separate decode step, which is why the [Caesar Cipher](/caesar-cipher) mode has an Encode and Decode direction.",
       },
     ],
-    relatedTools: ["caesar-cipher", "morse-code-translator", "base64-encoder", "password-generator"],
+    relatedTools: ["base32-encoder", "morse-code-translator", "base64-encoder", "password-generator"],
   },
   {
     id: "morse-code-translator",

@@ -1,7 +1,8 @@
 /** Same matching rules the browser applies to <input accept>. */
 export function matchesAccept(file: File, accept: string): boolean {
   const tokens = accept.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
-  if (tokens.length === 0) return true;
+  // No filter, or a wildcard ("*" / "*/*"), accepts every file.
+  if (tokens.length === 0 || tokens.some((t) => t === "*" || t === "*/*")) return true;
   const name = file.name.toLowerCase();
   const type = (file.type || "").toLowerCase();
   return tokens.some((t) => {

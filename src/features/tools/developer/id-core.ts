@@ -79,7 +79,7 @@ const VERSION_NAMES: Record<number, string> = {
 };
 
 /** 100-ns intervals between the Gregorian epoch (1582-10-15) and the Unix epoch. */
-const GREGORIAN_OFFSET = 122192928000000000n;
+const GREGORIAN_OFFSET = BigInt("122192928000000000");
 
 /** Validates and decodes a UUID in any common notation. */
 export function parseUuid(input: string): UuidInfo {
@@ -105,7 +105,7 @@ export function parseUuid(input: string): UuidInfo {
         version === 1
           ? BigInt(`0x${h.slice(13, 16)}${h.slice(8, 12)}${h.slice(0, 8)}`)
           : BigInt(`0x${h.slice(0, 12)}${h.slice(13, 16)}`);
-      info.timestampMs = Number((ts - GREGORIAN_OFFSET) / 10000n);
+      info.timestampMs = Number((ts - GREGORIAN_OFFSET) / BigInt(10000));
       info.clockSeq = parseInt(h.slice(16, 20), 16) & 0x3fff;
       info.node = h.slice(20).match(/../g)!.join(":");
       notes.push(parseInt(h.slice(20, 22), 16) & 1 ? "The node is random (multicast bit set), not a real MAC address." : "The node field may be the MAC address of the machine that made it.");

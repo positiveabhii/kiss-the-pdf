@@ -141,7 +141,7 @@ export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: numb
                     { label: "Hex pattern", value: `0x${toBase(tc.pattern, 16, upper).padStart(tc.w / 4, "0")}` },
                     { label: "As signed", value: tc.signed.toString() },
                     { label: "As unsigned", value: tc.unsigned.toString() },
-                    { label: "Bits needed", value: v === null ? "" : `${bitLength(v)}${v !== null && v < 0n ? " + sign" : ""}`, copy: false },
+                    { label: "Bits needed", value: v === null ? "" : `${bitLength(v)}${v !== null && v < BigInt(0) ? " + sign" : ""}`, copy: false },
                   ]}
                 />
                 <p className="text-[11px] text-ink-muted">

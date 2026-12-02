@@ -625,7 +625,7 @@ export const LIBRARY: LibraryPattern[] = [
     flags: "g",
     kind: "find",
     description: "Finds any character outside plain ASCII, such as accented letters, curly quotes or non-breaking spaces.",
-    valid: ["café", "“quoted”", "a b"],
+    valid: ["café", "“quoted”", "a\u00A0b"],
     invalid: ["plain ascii text 123"],
   },
   {

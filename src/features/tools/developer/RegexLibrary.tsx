@@ -193,7 +193,7 @@ function ExampleRow({ value, ok, expect }: { value: string; ok: boolean; expect:
     <li className="flex min-w-0 items-center gap-1.5 rounded-md border border-ink/15 bg-cream/60 px-2 py-1">
       {ok ? <Check size={13} className="shrink-0 text-teal" aria-label="matches" /> : <X size={13} className="shrink-0 text-coral" aria-label="no match" />}
       <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink" title={value}>
-        {value.replace(/\n/g, "↵").replace(/ /g, "⍽")}
+        {value.replace(/\n/g, "↵").replace(/\u00A0/g, "⍽")}
       </code>
       {!pass && <span className="text-[10px] font-bold text-coral">unexpected</span>}
     </li>

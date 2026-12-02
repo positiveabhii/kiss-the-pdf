@@ -178,8 +178,8 @@ export function TextTransformTool({
       {(stats || error || note || warning) && (
         <div className="space-y-2">
           {error && <Notice tone="error">{error}</Notice>}
-          {warning && !error && <Notice tone="warning">{warning}</Notice>}
-          {note && !error && <Notice>{note}</Notice>}
+          {warning && !error && <Notice tone="warning"><span className="whitespace-pre-line">{warning}</span></Notice>}
+          {note && !error && <Notice><span className="whitespace-pre-line">{note}</span></Notice>}
           {stats && (
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
               {input.length.toLocaleString()} chars · {lines.toLocaleString()} lines · {inBytes.toLocaleString()} B in

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Field, Notice, TextArea } from "@/features/tools/core/ui";
 import { Chip, CopyButton, Panel, Workbench } from "@/features/tools/kit/ui";
@@ -35,11 +36,11 @@ export default function FancyTextGenerator({ preset }: { preset?: string }) {
           These are Unicode look-alike characters, not real fonts. Screen readers may read them letter by letter or skip them, search (on Instagram, X, LinkedIn and Google) may not match them, and some devices show boxes. Keep them to a name or a short accent.
         </Notice>
         <p className="text-[11px] text-ink-muted">
-          Need a real font for a logo, document or website? Browse the <a className="font-bold text-violet underline" href="/free-fonts">free font library</a>.
+          Need a real font for a logo, document or website? Browse the <Link className="font-bold text-violet underline" href="/free-fonts">free font library</Link>.
         </p>
       </div>
 
-      <div className="flex min-h-0 flex-col gap-3">
+      <div className="kp-scroll flex min-h-0 flex-col gap-3 overflow-y-auto pr-1 max-lg:max-h-[80vh]">
         {featured.length > 0 && (
           <section className="shrink-0 space-y-2">
             <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{p!.title}</h2>
@@ -57,7 +58,7 @@ export default function FancyTextGenerator({ preset }: { preset?: string }) {
             </Chip>
           ))}
         </div>
-        <ul className="kp-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 max-lg:max-h-[70vh]" aria-label={featured.length ? "More styles" : "Styles"}>
+        <ul className="space-y-2" aria-label={featured.length ? "More styles" : "Styles"}>
           {rest.map((s) => (
             <StyleRow key={s.id} s={s} source={source} />
           ))}

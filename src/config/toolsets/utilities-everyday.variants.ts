@@ -79,7 +79,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "A UPI payment QR for GPay, PhonePe, Paytm and BHIM, with an optional fixed amount.",
       seoTitle: "UPI QR Code Generator: GPay, PhonePe, Paytm",
       seoDescription:
-        "Create a UPI QR code for payments from your UPI ID. Optional fixed amount and note; works with GPay, PhonePe, Paytm and BHIM. Free, no sign-up, money goes direct.",
+      "Create a UPI QR code for payments from your UPI ID. Optional fixed amount and note; works with GPay, PhonePe, Paytm and BHIM. Free, and money goes direct.",
       keywords: ["upi qr code generator", "upi qr code", "create upi qr code", "upi payment qr code", "gpay qr code generator", "phonepe qr code generator", "paytm qr code generator", "qr code for upi id"],
       seoH1: "UPI QR Code Generator",
       introParagraph:
@@ -112,7 +112,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Count characters with and without spaces and check X, Instagram, meta description and SMS limits.",
       seoTitle: "Character Counter: X, Instagram, SMS Limits",
       seoDescription:
-        "Count characters with and without spaces as you type. Check limits for X (Twitter), Instagram, LinkedIn, meta descriptions and SMS. Free online character count tool.",
+      "Count characters with and without spaces as you type. Check limits for X (Twitter), Instagram, LinkedIn, meta descriptions and SMS. Free and private.",
       keywords: ["character counter", "character count", "letter counter", "count characters online", "twitter character counter", "meta description length checker", "sms character counter", "instagram caption character limit"],
       seoH1: "Character Counter",
       introParagraph:
@@ -145,7 +145,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Spin a wheel of your own options to decide anything fairly.",
       seoTitle: "Wheel Spinner: Spin the Wheel to Decide",
       seoDescription:
-        "Spin the wheel to make a random choice. Add your own options, remove each winner, keep a history. A fair, free decision wheel for classrooms, games and giveaways.",
+      "Spin the wheel to make a random choice. Add your own options, remove each winner, keep a history. A fair, free decision wheel for classes, games and giveaways.",
       keywords: ["wheel spinner", "spin the wheel", "spinner wheel", "decision wheel", "random wheel", "wheel of names", "spin wheel online", "prize wheel"],
       seoH1: "Wheel Spinner",
       introParagraph:
@@ -194,6 +194,164 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
         { question: "Is it really 50/50?", answer: "Yes. Each answer is one equal slice and the winner is chosen with a secure random generator, so Yes and No are exactly equally likely." },
         { question: "Can I add Maybe?", answer: "Yes. Add a line with Maybe (or anything else) and the wheel splits into three equal slices." },
         { question: "Is a coin flip the same?", answer: "Statistically, yes. If you prefer a coin, try the [Coin Flip](/coin-flip)." },
+        { question: "Can I keep track of several answers?", answer: "Yes. Every spin is added to the history under the wheel, so you can play best of three or best of five." },
+      ],
+    },
+  },
+  {
+    slug: "pink-noise-generator",
+    baseToolId: "white-noise-generator",
+    label: "Pink noise",
+    toolProps: { color: "pink" },
+    definition: {
+      name: "Pink Noise Generator",
+      description: "Pink noise for sleep and focus, with volume and a sleep timer.",
+      seoTitle: "Pink Noise Generator: Sleep & Focus Sound",
+      seoDescription:
+        "Play pink noise online, a softer, rain-like sound that falls 3 dB per octave. Volume control, gentle fade-in and a sleep timer. Free, generated in your browser.",
+      keywords: ["pink noise", "pink noise generator", "pink noise for sleep", "pink noise online", "pink noise for focus", "pink noise vs white noise"],
+      seoH1: "Pink Noise Generator",
+      introParagraph:
+        "Pink noise carries equal energy in every octave, so its power falls by 3 dB each time the frequency doubles. To the ear that sounds deeper and more even than white noise, close to steady rain or wind in trees, which is why many people find it easier to sleep, study or focus to. Some studies have linked pink noise during sleep to more stable deep sleep, though the evidence is still limited. This generator creates pink noise live in your browser using Paul Kellet's refined filter, which tracks the ideal −3 dB per octave slope to within 0.05 dB across the audible range, with independent left and right channels and a seamless loop. Press Play and it fades in; set the volume to a moderate level and pick a sleep timer from 15 minutes to 2 hours so it fades out over the last 30 seconds. You can switch to white or brown noise at any time to compare. Nothing is downloaded or uploaded.",
+      howTo: {
+        name: "How to Play Pink Noise",
+        description: "Start pink noise in two steps.",
+        steps: [
+          { name: "Press Play", text: "Pink is already selected. The sound fades in over a second and a half." },
+          { name: "Set volume and timer", text: "Choose a comfortable volume and a sleep timer, or leave it Off." },
+        ],
+      },
+      faqs: [
+        { question: "What is the difference between pink and white noise?", answer: "White noise has equal power per hertz, which sounds hissy. Pink noise has equal power per octave (−3 dB per octave), so it sounds fuller and softer." },
+        { question: "Is pink noise good for sleep?", answer: "Many people find it soothing, and a few studies link it to steadier deep sleep. Keep the volume low and use the timer." },
+        { question: "How is the pink noise made?", answer: "White noise is passed through Paul Kellet's filter, a set of first-order filters whose combined slope is very close to −3 dB per octave." },
+        { question: "Can I use it to test speakers or a room?", answer: "Pink noise is the standard signal for balancing speakers and measuring rooms because each octave carries equal energy. For single frequencies, use the [Tone Generator](/tone-generator)." },
+      ],
+    },
+  },
+  {
+    slug: "brown-noise-generator",
+    baseToolId: "white-noise-generator",
+    label: "Brown noise",
+    toolProps: { color: "brown" },
+    definition: {
+      name: "Brown Noise Generator",
+      description: "Deep brown noise for focus, ADHD-friendly concentration and sleep, with a sleep timer.",
+      seoTitle: "Brown Noise Generator: Deep Focus Sound",
+      seoDescription:
+      "Play brown noise online, a deep rumbling sound like a waterfall, popular for focus and sleep. Volume, fade-in and sleep timer. Free, generated in your browser.",
+      keywords: ["brown noise", "brown noise generator", "brown noise for focus", "brown noise for sleep", "brown noise adhd", "red noise", "brownian noise"],
+      seoH1: "Brown Noise Generator",
+      introParagraph:
+        "Brown noise, also called red or Brownian noise, loses 6 dB of power per octave, so most of its energy sits in the low frequencies. The result is a deep, soft rumble, like a distant waterfall, heavy rain on a roof or the cabin of a plane, without the hiss of white noise. It has become popular for concentration, and many people with ADHD say it helps them settle into work, while others use it to sleep or to mask traffic and neighbours. This generator creates brown noise mathematically in your browser with a leaky integrator, the standard way to turn white noise into Brownian noise, keeps the left and right channels independent for a wide sound, and loops with a cross-fade so there are no clicks. Press Play for a gentle fade-in, set the volume and choose a sleep timer that fades out over the last 30 seconds. You can compare it with white and pink noise in one click.",
+      howTo: {
+        name: "How to Play Brown Noise",
+        description: "Start brown noise in two steps.",
+        steps: [
+          { name: "Press Play", text: "Brown is already selected. The sound fades in gently." },
+          { name: "Set volume and timer", text: "Keep the volume moderate and choose a timer, or leave it Off for continuous sound." },
+        ],
+      },
+      faqs: [
+        { question: "What is brown noise?", answer: "Noise whose power falls 6 dB per octave, like the random motion (Brownian motion) it is named after. It sounds like a deep rumble." },
+        { question: "Does brown noise help with ADHD?", answer: "Many people report it helps them focus, but research is limited. It is harmless at moderate volume, so it is easy to try." },
+        { question: "Is brown noise the same as red noise?", answer: "Yes, the two names are used for the same −6 dB per octave spectrum." },
+        { question: "Will it play all night?", answer: "Yes, with the timer Off it loops until you pause. On phones, keep the page open; some browsers pause audio when the screen locks." },
+      ],
+    },
+  },
+  {
+    slug: "coin-flip",
+    baseToolId: "dice-roller",
+    label: "Coin flip",
+    toolProps: { mode: "coin" },
+    definition: {
+      name: "Coin Flip",
+      description: "Flip a fair virtual coin: heads or tails, one coin or several, with a tally.",
+      seoTitle: "Coin Flip: Heads or Tails Online",
+      seoDescription:
+        "Flip a coin online for a fair heads or tails. Toss one or up to ten coins, keep a running tally, and trust a secure random generator. Free, instant, no ads.",
+      keywords: ["coin flip", "flip a coin", "heads or tails", "coin toss", "toss a coin online", "virtual coin flip", "coin flipper"],
+      seoH1: "Coin Flip",
+      introParagraph:
+        "Settle it with a coin. Press Flip and the coin spins and lands on heads or tails, with exactly 50/50 odds drawn from your browser's cryptographic random generator rather than a predictable formula. Toss up to ten coins at once for probability lessons or games that need several flips, and watch the running tally show the share of heads converge towards 50% as the number of flips grows, a nice classroom demonstration of the law of large numbers. Use it to decide who kicks off, who goes first in a board game, which film to watch or any yes-or-no choice. The tally can be reset at any time, and the same page has a full dice roller for d4 to d100 and dice notation when you need more than two outcomes. Nothing is stored or uploaded.",
+      howTo: {
+        name: "How to Flip a Coin Online",
+        description: "Get heads or tails in one step.",
+        steps: [
+          { name: "Choose the coins", text: "Pick how many coins to toss, from 1 to 10." },
+          { name: "Flip", text: "Press Flip. The result and the running tally appear immediately." },
+        ],
+      },
+      faqs: [
+        { question: "Is the coin flip fair?", answer: "Yes. Each toss uses crypto.getRandomValues, so heads and tails are exactly equally likely and independent of previous flips." },
+        { question: "Can I flip several coins?", answer: "Yes, up to ten at once. The tally counts every coin." },
+        { question: "Why isn't my tally exactly 50%?", answer: "Random results vary in the short run. Over hundreds of flips the share of heads gets closer to 50%, but streaks are normal." },
+        { question: "What are the odds of 5 heads in a row?", answer: "1 in 32 (0.5 to the power of 5), about 3%. Each flip is independent, so the next one is still 50/50." },
+      ],
+    },
+  },
+  {
+    slug: "ean-13-barcode-generator",
+    baseToolId: "barcode-generator",
+    label: "EAN-13",
+    toolProps: { format: "EAN13" },
+    definition: {
+      name: "EAN-13 Barcode Generator",
+      description: "EAN-13 barcodes with automatic check digit, PNG/SVG download and bulk export.",
+      seoTitle: "EAN-13 Barcode Generator with Check Digit",
+      seoDescription:
+        "Create EAN-13 barcodes online. Enter 12 digits and the check digit is calculated, or verify a full 13-digit code. PNG or SVG, bulk ZIP export. Free and private.",
+      keywords: ["ean 13 barcode generator", "ean13 generator", "ean 13 check digit calculator", "ean barcode generator", "gtin 13 barcode", "ean 13 barcode svg"],
+      seoH1: "EAN-13 Barcode Generator",
+      introParagraph:
+        "EAN-13 is the 13-digit barcode on retail products in most of the world, encoding a GTIN-13 product number. Type the first 12 digits and this generator calculates the check digit using the GS1 modulo-10 method; type all 13 and it verifies the last digit and tells you the correct one if there is a mistake, which catches most typos before you print. The barcode is drawn with the standard guard bars and the human-readable digits underneath, and you can adjust bar width, height, margins and colours. Download a high-resolution PNG for documents and labels, or an SVG for packaging artwork that must scale cleanly. For a whole product range, paste up to 500 numbers in Bulk mode to get a ZIP of barcodes named after each number, with any invalid lines listed. Remember that shops accept only numbers registered to your company by GS1 India, GS1 UK or your country's GS1 office. Everything is generated in your browser.",
+      howTo: {
+        name: "How to Create an EAN-13 Barcode",
+        description: "Make an EAN-13 barcode in three steps.",
+        steps: [
+          { name: "Enter the number", text: "Type 12 digits (check digit added) or all 13 (check digit verified)." },
+          { name: "Adjust the look", text: "Set bar width, height, margins and colours." },
+          { name: "Download", text: "Download PNG or SVG, or use Bulk for many products at once." },
+        ],
+      },
+      faqs: [
+        { question: "How is the EAN-13 check digit calculated?", answer: "From the right, multiply the 12 digits alternately by 3 and 1, add the results, and take the amount needed to reach the next multiple of 10. For 400638133393 the sum is 89, so the check digit is 1." },
+        { question: "Where do I get an EAN-13 number?", answer: "From GS1 in your country, which licenses a company prefix. Retailers and marketplaces check that the number belongs to you." },
+        { question: "Is EAN-13 the same as UPC?", answer: "They are compatible: a 12-digit UPC-A is an EAN-13 with a leading 0. Scanners worldwide read both." },
+        { question: "What size should an EAN-13 barcode be printed?", answer: "The nominal size is 37.29 × 25.93 mm, and GS1 allows 80% to 200% of that. Keep the white quiet zones on both sides and print dark bars on a light background." },
+      ],
+    },
+  },
+  {
+    slug: "upc-barcode-generator",
+    baseToolId: "barcode-generator",
+    label: "UPC-A",
+    toolProps: { format: "UPC" },
+    definition: {
+      name: "UPC Barcode Generator",
+      description: "UPC-A barcodes with automatic check digit (and UPC-E), PNG/SVG and bulk export.",
+      seoTitle: "UPC Barcode Generator: UPC-A & UPC-E",
+      seoDescription:
+      "Create UPC-A barcodes online: enter 11 digits and the check digit is added, or verify a 12-digit UPC. UPC-E too. PNG or SVG download, bulk ZIP. Free.",
+      keywords: ["upc barcode generator", "upc a generator", "upc check digit calculator", "upc code generator", "upc e barcode", "free upc barcode"],
+      seoH1: "UPC Barcode Generator",
+      introParagraph:
+        "UPC-A is the 12-digit barcode used on retail products in the United States and Canada. Enter the first 11 digits and the generator adds the check digit with the GS1 modulo-10 rule, or enter all 12 to verify an existing code; if the last digit is wrong you are told which digit it should be. For small packages, switch the type to UPC-E, the zero-suppressed 8-digit version, and the tool shows the full UPC-A number it expands to so you can check it. Set the bar width, height, margin, text size and colours, then download a sharp PNG or a scalable SVG for packaging and label software. Bulk mode turns a list of up to 500 codes into a ZIP of barcode images in one go, skipping and listing any invalid entries. UPC numbers for retail must come from GS1 US or GS1 Canada; this tool draws barcodes for numbers you already own, entirely in your browser.",
+      howTo: {
+        name: "How to Make a UPC Barcode",
+        description: "Create a UPC-A barcode in three steps.",
+        steps: [
+          { name: "Enter the UPC", text: "Type 11 digits (check digit added) or 12 digits (check digit verified)." },
+          { name: "Style it", text: "Adjust size, margins and colours. Switch the type to UPC-E for small packs." },
+          { name: "Download", text: "Download PNG or SVG, or paste many codes in Bulk for a ZIP." },
+        ],
+      },
+      faqs: [
+        { question: "How do I calculate a UPC check digit?", answer: "Add the digits in odd positions and multiply by 3, add the digits in even positions, and the check digit brings the total up to the next multiple of 10. For 03600029145 it is 2." },
+        { question: "What is the difference between UPC-A and UPC-E?", answer: "UPC-A has 12 digits. UPC-E compresses certain UPC-A numbers with runs of zeros into 8 digits for small packages; both encode the same product number." },
+        { question: "Can I make up my own UPC?", answer: "For internal use, yes, but retailers only accept UPCs licensed from GS1. For your own stock labels, Code 128 is usually a better choice." },
+        { question: "Can I turn a UPC into an EAN-13?", answer: "Yes: put a 0 in front of the 12-digit UPC-A. The check digit stays the same. Use the [EAN-13 Barcode Generator](/ean-13-barcode-generator) to draw it." },
       ],
     },
   },

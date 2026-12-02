@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Checkbox, Field, RangeInput, TextArea } from "@/features/tools/core/ui";
@@ -40,7 +41,7 @@ export function FamilyDetail({
   const [tab, setTab] = useState<TabId>("tester");
   const lookalikes = useMemo(() => premiumLookalikes(f.slug), [f.slug]);
   const ttfBytes = f.ttf.reduce((s, t) => s + t.bytes, 0);
-  const scripts = f.subsets.map((s) => SCRIPT_LABELS[s] ?? s);
+  const scripts = f.subsets.map((s) => SCRIPT_LABELS[s] ?? s.replace(/-ext$/, " Extended").replace(/^./, (c) => c.toUpperCase()));
 
   return (
     <Workbench className="flex flex-col gap-3 space-y-0 lg:h-[calc(100vh-190px)] lg:min-h-[560px]">
@@ -51,7 +52,7 @@ export function FamilyDetail({
         <div className="min-w-0 flex-1">
           <Specimen slug={f.slug} text={f.family} size="clamp(1.6rem, 4vw, 2.5rem)" weight={nearestWeight(f, 700)} eager as="h2" className="leading-none text-ink" />
           <p className="mt-1 text-xs font-semibold text-ink-soft">
-            {f.style} {CATEGORY_LABELS[f.cat].toLowerCase()} by {f.designer} · {f.variable ? `variable ${f.weights[0]}–${f.weights[f.weights.length - 1]}` : `${f.weights.length} weight${f.weights.length > 1 ? "s" : ""}`}
+            {f.style} {f.style.toLowerCase().includes(f.cat === "sans" ? "sans" : f.cat) ? "" : CATEGORY_LABELS[f.cat].toLowerCase()} by {f.designer} · {f.variable ? `variable ${f.weights[0]}–${f.weights[f.weights.length - 1]}` : `${f.weights.length} weight${f.weights.length > 1 ? "s" : ""}`}
             {f.italic ? " with italics" : ""}
           </p>
         </div>
@@ -121,9 +122,9 @@ export function FamilyDetail({
               <ul className="space-y-1.5">
                 {lookalikes.map(({ premium, match }) => (
                   <li key={premium.id} className="flex items-center gap-2 text-[12px]">
-                    <a href={`/${premium.slug}`} className="min-w-0 flex-1 truncate font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-violet">
+                    <Link href={`/${premium.slug}`} className="min-w-0 flex-1 truncate font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-violet">
                       {premium.name}
-                    </a>
+                    </Link>
                     <Tag tone={MATCH_TONES[match]}>{MATCH_LABELS[match]}</Tag>
                   </li>
                 ))}
@@ -221,9 +222,9 @@ function Glyphs({ f }: { f: FontFamily }) {
         <p className="mt-2 font-mono text-[11px] font-bold text-ink-soft">{cp}</p>
       </div>
       <div className="space-y-3">
-        {sets.map((s) => (
-          <div key={s.label}>
-            <h3 className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{s.label}</h3>
+        {sets.map((s, si) => (
+          <div key={`${si}-${s.label}`}>
+            <h3 className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{s.label}{si < sets.length - LATIN_GLYPHS.length ? ` (${SCRIPT_LABELS[f.nativeScript!]})` : ""}</h3>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-1">
               {s.chars.map((c) => (
                 <button
@@ -257,7 +258,7 @@ function Pairings({ f, onOpen }: { f: FontFamily; onOpen: (slug: string) => void
             <p className="mb-2 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">
               Heading: {h.family} · Body: {b.family}
             </p>
-            <Specimen slug={h.slug} as="h3" text="Notes from a slow afternoon" size={30} weight={nearestWeight(h, 700)} className="leading-tight text-ink" />
+            <Specimen slug={h.slug} as="h3" text={h.nativeScript ? SCRIPT_SAMPLES[h.nativeScript] : "Notes from a slow afternoon"} size={30} weight={nearestWeight(h, 700)} className="leading-tight text-ink" />
             <Specimen
               slug={b.slug}
               text={b.nativeScript ? SCRIPT_SAMPLES[b.nativeScript] : "Good type pairs share proportions but differ in structure. Set the body at 16 to 18 pixels with generous line height, then let the heading carry the personality."}
@@ -275,9 +276,9 @@ function Pairings({ f, onOpen }: { f: FontFamily; onOpen: (slug: string) => void
           </article>
         );
       })}
-      <a href="/font-pairing" className="inline-flex items-center gap-1 text-xs font-bold text-violet underline decoration-2 underline-offset-4">
+      <Link href="/font-pairing" className="inline-flex items-center gap-1 text-xs font-bold text-violet underline decoration-2 underline-offset-4">
         More pairings and a pairing generator <ExternalLink size={12} aria-hidden="true" />
-      </a>
+      </Link>
     </div>
   );
 }

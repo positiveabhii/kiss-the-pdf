@@ -170,7 +170,7 @@ export function sniffFileType(b: Uint8Array): FileType | null {
   if (ascii(b, 0, 4) === "wOFF") return { mime: "font/woff", ext: "woff", label: "WOFF font" };
   if (ascii(b, 0, 4) === "wOF2") return { mime: "font/woff2", ext: "woff2", label: "WOFF2 font" };
   // Text formats: look at the first non-blank characters.
-  const head = utf8Text(b.subarray(0, 512)).text.replace(/^﻿/, "").trimStart().slice(0, 256).toLowerCase();
+  const head = utf8Text(b.subarray(0, 512)).text.replace(/^\uFEFF/, "").trimStart().slice(0, 256).toLowerCase();
   if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return { mime: "image/svg+xml", ext: "svg", label: "SVG image" };
   if (head.startsWith("<!doctype html") || head.startsWith("<html")) return { mime: "text/html", ext: "html", label: "HTML document" };
   if (head.startsWith("<?xml")) return { mime: "application/xml", ext: "xml", label: "XML document" };

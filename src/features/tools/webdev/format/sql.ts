@@ -168,6 +168,8 @@ function needsSpace(prev: string, next: string): boolean {
   if (prev === "-" && next === "-") return true;
   // "/" next to "*" would open or close a block comment.
   if ((prev === "/" && next === "*") || (prev === "*" && next === "/")) return true;
+  // Keep "count(x) AS n" readable: a word after ")" keeps its space.
+  if (prev === ")" && /[\w@#$"`\[]/.test(next)) return true;
   if (TIGHT.has(prev) || TIGHT.has(next)) return false;
   return true;
 }

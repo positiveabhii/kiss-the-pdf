@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { Field, Notice, RangeInput, TextInput } from "@/features/tools/core/ui";
@@ -112,9 +113,9 @@ export default function PremiumAlternatives({ font }: { font?: string }) {
                   <Tag tone={MATCH_TONES[alt.match]}>{MATCH_LABELS[alt.match]}</Tag>
                   <span className="text-[11px] text-ink-muted">{f.licenseName}</span>
                   <span className="ml-auto flex items-center gap-2">
-                    <a href={f.page} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
+                    <Link href={f.page} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
                       Open <ExternalLink size={12} aria-hidden="true" />
-                    </a>
+                    </Link>
                     <ZipButton fonts={[f]} label="Download ZIP" />
                   </span>
                 </div>

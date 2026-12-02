@@ -141,4 +141,39 @@ export const fontsTools: ToolDefinition[] = [
     ],
     relatedTools: ["free-fonts", "case-converter", "font-pairing", "premium-font-alternatives"],
   },
+  {
+    id: "ttf-to-woff",
+    name: "TTF to WOFF Converter",
+    description: "Convert TTF and OTF fonts to WOFF web fonts in your browser.",
+    category: "Fonts",
+    href: "/ttf-to-woff",
+    icon: "FileType",
+    status: "implemented",
+    seoTitle: "TTF to WOFF Converter (OTF too), No Upload",
+    seoDescription:
+      "Convert TTF and OTF fonts to WOFF web fonts in your browser. Batch convert, get ready @font-face CSS and download a ZIP. Free, private, no upload needed.",
+    keywords: ["ttf to woff", "ttf to woff converter", "otf to woff", "convert font to woff", "web font converter", "woff converter online", "font converter"],
+    seoH1: "TTF to WOFF Converter",
+    seoH2s: ["How to Convert TTF to WOFF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Turn desktop fonts into web fonts without sending them anywhere. Drop one or more TrueType (.ttf) or OpenType (.otf) files and each is repackaged as WOFF 1.0, the W3C web font format: every table of the original font is compressed with zlib and wrapped in a WOFF header, so outlines, hinting, kerning and OpenType features stay exactly as they were while the file usually shrinks by 30 to 50 percent. The converter reads the family and style names from each font and writes matching @font-face rules with a guessed weight and style, ready to paste into your stylesheet, and you can download the files one by one or as a ZIP with the CSS included. Damaged files, font collections (.ttc) and files that are already WOFF or WOFF2 are rejected with a clear message. WOFF2 output is not offered because its Brotli and glyph transforms need a much heavier encoder. Conversion runs entirely in your browser with the built-in compression API, so even licensed fonts never leave your computer.",
+    howTo: {
+      name: "How to Convert TTF to WOFF",
+      description: "Convert fonts to WOFF and take the CSS with you.",
+      steps: [
+        { name: "Add fonts", text: "Drop TTF or OTF files on the box, or click it to choose them." },
+        { name: "Check the results", text: "Each file shows its family, style and how much smaller the WOFF is." },
+        { name: "Download", text: "Click WOFF on a file, or Download all (ZIP) for every font plus fonts.css." },
+        { name: "Use the CSS", text: "Copy the @font-face rules and keep the .woff files next to your stylesheet." },
+      ],
+    },
+    faqs: [
+      { question: "What is the difference between TTF and WOFF?", answer: "WOFF contains the same font tables as a TTF or OTF, compressed with zlib and wrapped in a small header for the web. Browsers render them identically; WOFF just downloads faster." },
+      { question: "Should I use WOFF or WOFF2?", answer: "WOFF2 is about 30% smaller and works in every current browser, so prefer it when you have it. WOFF is a safe fallback and is still far smaller than TTF. Fonts from our [free font library](/free-fonts) already come with WOFF2 files." },
+      { question: "Does converting change how the font looks?", answer: "No. The tables are compressed losslessly and decompress to exactly the original bytes, so glyphs, hinting, kerning and ligatures are unchanged." },
+      { question: "Is it legal to convert a font to WOFF?", answer: "It depends on the licence. Open licences such as the SIL Open Font License allow it. Many commercial desktop licences forbid web embedding, so check yours before publishing." },
+      { question: "Are my fonts uploaded?", answer: "No. The conversion uses your browser's built-in compression, and the files never leave your device." },
+    ],
+    relatedTools: ["free-fonts", "font-viewer", "font-pairing", "premium-font-alternatives"],
+  },
 ];

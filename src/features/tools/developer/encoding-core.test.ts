@@ -132,7 +132,7 @@ describe("HTML entities", () => {
     expect(htmlEncode("a@b", "all", "decimal")).toBe("&#97;&#64;&#98;");
   });
   it("decodes named, decimal and hex references", () => {
-    expect(htmlDecode("&lt;p&gt; &amp;amp; &eacute;&#233;&#xE9; &mdash; &hearts; &apos; &nbsp;").text).toBe("<p> &amp; ééé — ♥ '  ");
+    expect(htmlDecode("&lt;p&gt; &amp;amp; &eacute;&#233;&#xE9; &mdash; &hearts; &apos; &nbsp;").text).toBe("<p> &amp; ééé — ♥ ' \u00A0");
     expect(htmlDecode("&Alpha;&omega;&sigmaf;&euro;").text).toBe("Αωςۅ".replace("ۅ", "€"));
     const r = htmlDecode("&bogus; &amp;");
     expect(r.text).toBe("&bogus; &");

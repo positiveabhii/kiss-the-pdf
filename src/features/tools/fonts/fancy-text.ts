@@ -131,7 +131,7 @@ export const FANCY_STYLES: FancyStyle[] = [
   },
   { id: "small-caps", name: "Small caps", group: "Small & raised", support: "good", convert: (t) => table(SMALL_CAPS)(t.toLowerCase()) },
   { id: "superscript", name: "Superscript (tiny raised)", group: "Small & raised", support: "patchy", convert: table(SUPER, (ch) => SUPER[ch.toLowerCase()] ?? ch) },
-  { id: "subscript", name: "Subscript (tiny lowered)", group: "Small & raised", support: "patchy", convert: table(SUB, (ch) => SUB[ch.toLowerCase()] ?? ch) },
+  { id: "subscript", name: "Subscript (tiny lowered)", group: "Small & raised", support: "patchy", convert: table(SUB) },
   { id: "strikethrough", name: "Strikethrough", group: "Lines", support: "good", convert: combine("̶") },
   { id: "underline", name: "Underline", group: "Lines", support: "good", convert: combine("̲") },
   { id: "double-underline", name: "Double underline", group: "Lines", support: "good", convert: combine("̳") },

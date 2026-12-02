@@ -85,7 +85,7 @@ function Studio({ src, panel }: { src: CsvSourceState; panel: string }) {
   const activeCol = active?.col ?? -1;
   const activeName = activeCol >= 0 ? table.headers[activeCol] : "";
   const sortedBy = view.sort.map((k) => `${table.headers[k.col]} ${k.dir === "asc" ? "↑" : "↓"}`).join(", ");
-  const gridH = showFilters ? "clamp(260px, calc(100dvh - 520px), 900px)" : "clamp(300px, calc(100dvh - 400px), 1000px)";
+  const gridH = showFilters ? "clamp(260px, calc(100dvh - 430px), 900px)" : "clamp(300px, calc(100dvh - 310px), 1000px)";
 
   return (
     <div className="w-full space-y-2.5 text-left">

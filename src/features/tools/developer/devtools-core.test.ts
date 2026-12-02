@@ -61,11 +61,11 @@ describe("hashes (FIPS 180 / RFC 1321 vectors)", () => {
 
 describe("number bases", () => {
   it("parses with prefixes, separators and signs", () => {
-    expect(parseInBase("0xFF", 16).value).toBe(255n);
-    expect(parseInBase("0b1010_1010", 0)).toEqual({ value: 170n, base: 2 });
-    expect(parseInBase("-0o17", 0).value).toBe(-15n);
-    expect(parseInBase("1 000 000", 10).value).toBe(1000000n);
-    expect(parseInBase("zz", 36).value).toBe(1295n);
+    expect(parseInBase("0xFF", 16).value).toBe(BigInt(255));
+    expect(parseInBase("0b1010_1010", 0)).toEqual({ value: BigInt(170), base: 2 });
+    expect(parseInBase("-0o17", 0).value).toBe(-BigInt(15));
+    expect(parseInBase("1 000 000", 10).value).toBe(BigInt(1000000));
+    expect(parseInBase("zz", 36).value).toBe(BigInt(1295));
   });
   it("explains invalid digits", () => {
     expect(() => parseInBase("102", 2)).toThrow(/"2" is not a base-2 digit \(position 3\)/);
@@ -74,23 +74,23 @@ describe("number bases", () => {
   it("is exact beyond 2^53", () => {
     const big = parseInBase("18446744073709551615", 10).value;
     expect(toBase(big, 16)).toBe("ffffffffffffffff");
-    expect(toBase(2n ** 128n, 36, true)).toBe("F5LXX1ZZ5PNORYNQGLHZMSP34");
+    expect(toBase(BigInt(2) ** BigInt(128), 36, true)).toBe("F5LXX1ZZ5PNORYNQGLHZMSP34");
   });
   it("two's complement", () => {
-    expect(toBase(twosComplement(-1n, 8), 2)).toBe("11111111");
-    expect(toBase(twosComplement(-128n, 8), 16)).toBe("80");
-    expect(toBase(twosComplement(-42n, 32), 16)).toBe("ffffffd6");
-    expect(() => twosComplement(-129n, 8)).toThrow(/does not fit/);
-    expect(fromTwosComplement(0xffn, 8)).toBe(-1n);
-    expect(fromTwosComplement(0x7fn, 8)).toBe(127n);
-    expect(fitWidth(-129n)).toBe(16);
-    expect(fitWidth(127n)).toBe(8);
+    expect(toBase(twosComplement(-BigInt(1), 8), 2)).toBe("11111111");
+    expect(toBase(twosComplement(-BigInt(128), 8), 16)).toBe("80");
+    expect(toBase(twosComplement(-BigInt(42), 32), 16)).toBe("ffffffd6");
+    expect(() => twosComplement(-BigInt(129), 8)).toThrow(/does not fit/);
+    expect(fromTwosComplement(BigInt(0xff), 8)).toBe(-BigInt(1));
+    expect(fromTwosComplement(BigInt(0x7f), 8)).toBe(BigInt(127));
+    expect(fitWidth(-BigInt(129))).toBe(16);
+    expect(fitWidth(BigInt(127))).toBe(8);
   });
   it("groups digits and measures bits", () => {
     expect(group("11110000", 4)).toBe("1111 0000");
     expect(group("-1000000", 3, ",")).toBe("-1,000,000");
-    expect(bitLength(255n)).toBe(8);
-    expect(bitLength(0n)).toBe(0);
+    expect(bitLength(BigInt(255))).toBe(8);
+    expect(bitLength(BigInt(0))).toBe(0);
   });
 });
 

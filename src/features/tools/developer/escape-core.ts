@@ -87,7 +87,7 @@ export function escapeText(text: string, { style, scope, upper = false }: Escape
 
 export type UnescapeResult = { text: string; counts: Record<string, number>; loneSurrogates: number };
 
-const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00A0" };
 const SHORT: Record<string, string> = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v", "0": "\0", '"': '"', "'": "'", "\\": "\\", "/": "/" };
 
 /**

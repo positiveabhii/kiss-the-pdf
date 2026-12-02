@@ -30,7 +30,7 @@ export type WordGap = "slash" | "pipe" | "newline";
 const WORD_SEP: Record<WordGap, string> = { slash: " / ", pipe: " | ", newline: "\n" };
 
 /** Accented Latin letters without their own code fall back to the base letter (Á → A). */
-const fold = (ch: string) => (MORSE[ch] ? ch : ch.normalize("NFD").replace(/[̀-ͯ]/g, ""));
+const fold = (ch: string) => (MORSE[ch] ? ch : ch.normalize("NFD").replace(/[\u0300-\u036F]/g, ""));
 
 export type EncodeResult = { morse: string; unknown: string[] };
 

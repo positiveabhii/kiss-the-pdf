@@ -28,7 +28,7 @@ export function oversizeReason(file: File): string | null {
  * Read a file and check it is a PDF this tool can take. Password-protected
  * files are refused with a pointer to the unlock tool unless
  * `acceptEncrypted` (security tools), in which case only the page count is
- * read — the page tree is readable without the key.
+ * read, when it can be (0 when the page tree is encrypted).
  */
 export async function readPdfForTool(file: File, acceptEncrypted: boolean): Promise<OpenedPdf> {
   const bytes = await readFileBytes(file);
@@ -45,8 +45,17 @@ export async function readPdfForTool(file: File, acceptEncrypted: boolean): Prom
         "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again."
       );
     }
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
-    return { bytes, pageCount: doc.getPageCount(), encrypted: true };
+    // The page tree is only readable without the key when it isn't stored in an
+    // (encrypted) object stream. qpdf, and so our own Protect PDF, writes object
+    // streams, so the count is often unknowable until the file is unlocked: 0.
+    let pageCount = 0;
+    try {
+      const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true, throwOnInvalidObject: false });
+      pageCount = doc.getPageCount();
+    } catch {
+      pageCount = 0;
+    }
+    return { bytes, pageCount, encrypted: true };
   }
 }
 

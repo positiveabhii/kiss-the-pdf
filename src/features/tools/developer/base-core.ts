@@ -28,7 +28,7 @@ export function parseInBase(input: string, base: number): ParsedNumber {
   if (!s) throw new Error("Enter some digits after the prefix.");
   if (s.includes(".")) throw new Error("Only whole numbers are supported. Remove the fractional part.");
   const b = BigInt(base);
-  let v = 0n;
+  let v = BigInt(0);
   for (let i = 0; i < s.length; i++) {
     const d = DIGITS.indexOf(s[i]);
     if (d < 0 || d >= base) {
@@ -59,8 +59,8 @@ export function group(digits: string, size: number, sep = " "): string {
 /** Smallest standard width (8/16/32/64/128…) that holds `value` as a signed integer. */
 export function fitWidth(value: bigint): number {
   for (let w = 8; ; w *= 2) {
-    const min = -(1n << BigInt(w - 1));
-    const max = (1n << BigInt(w - 1)) - 1n;
+    const min = -(BigInt(1) << BigInt(w - 1));
+    const max = (BigInt(1) << BigInt(w - 1)) - BigInt(1);
     if (value >= min && value <= max) return w;
   }
 }
@@ -68,18 +68,18 @@ export function fitWidth(value: bigint): number {
 /** Two's complement bit pattern of `value` in `width` bits (throws if it doesn't fit). */
 export function twosComplement(value: bigint, width: number): bigint {
   const w = BigInt(width);
-  const min = -(1n << (w - 1n));
-  const max = (1n << (w - 1n)) - 1n;
-  const umax = (1n << w) - 1n;
+  const min = -(BigInt(1) << (w - BigInt(1)));
+  const max = (BigInt(1) << (w - BigInt(1))) - BigInt(1);
+  const umax = (BigInt(1) << w) - BigInt(1);
   if (value < min || value > umax) throw new Error(`${value} does not fit in ${width} bits (range ${min} to ${umax} unsigned / ${max} signed).`);
-  return value < 0n ? (1n << w) + value : value;
+  return value < BigInt(0) ? (BigInt(1) << w) + value : value;
 }
 
 /** Reads a `width`-bit pattern as a signed (two's complement) integer. */
 export function fromTwosComplement(pattern: bigint, width: number): bigint {
   const w = BigInt(width);
-  if (pattern < 0n || pattern >= 1n << w) throw new Error(`The pattern is wider than ${width} bits.`);
-  return pattern >= 1n << (w - 1n) ? pattern - (1n << w) : pattern;
+  if (pattern < BigInt(0) || pattern >= BigInt(1) << w) throw new Error(`The pattern is wider than ${width} bits.`);
+  return pattern >= BigInt(1) << (w - BigInt(1)) ? pattern - (BigInt(1) << w) : pattern;
 }
 
-export const bitLength = (v: bigint) => (v === 0n ? 0 : (v < 0n ? -v : v).toString(2).length);
+export const bitLength = (v: bigint) => (v === BigInt(0) ? 0 : (v < BigInt(0) ? -v : v).toString(2).length);

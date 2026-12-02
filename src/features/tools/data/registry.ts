@@ -4,6 +4,8 @@ import type { ToolLoaders } from "../types";
 export const dataTools: ToolLoaders = {
   // CSV
   "csv-viewer": () => import("./csv/CsvStudio"),
+  "csv-cleaner": () => import("./csv/CsvCleaner"),
+  "csv-analyzer": () => import("./csv/CsvAnalyzer"),
   "csv-to-json": () => import("./convert/CsvToJson"),
   "json-to-csv": () => import("./convert/JsonToCsv"),
   "csv-delimiter-converter": () => import("./convert/CsvDelimiterConverter"),

@@ -44,7 +44,8 @@ export async function digest(alg: HashAlg, data: Uint8Array): Promise<Uint8Array
 
 export async function hmac(alg: HashAlg, key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
   if (alg === "MD5") return new Uint8Array(md5.hmac.arrayBuffer(key, data));
-  const k = await crypto.subtle.importKey("raw", (key.length ? key : new Uint8Array(1)) as BufferSource /* HMAC zero-pads keys, so an empty key equals one zero byte; Web Crypto rejects empty keys */, { name: "HMAC", hash: alg }, false, ["sign"]);
+  // HMAC zero-pads keys to the block size, so an empty key equals a single zero byte (Web Crypto rejects empty keys).
+  const k = await crypto.subtle.importKey("raw", (key.length ? key : new Uint8Array(1)) as BufferSource, { name: "HMAC", hash: alg }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, data as BufferSource));
 }
 
