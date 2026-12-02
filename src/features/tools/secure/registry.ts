@@ -4,6 +4,12 @@ import type { ToolLoaders } from "../types";
 export const secureTools: ToolLoaders = {
   "password-generator": () => import("./PasswordGenerator"),
   // <generators>
+  "passphrase-generator": () => import("./PassphraseGenerator"),
+  "random-string-generator": () => import("./RandomStringGenerator"),
+  "secret-key-generator": () => import("./SecretKeyGenerator"),
+  "pin-generator": () => import("./PinGenerator"),
+  "bcrypt-generator": () => import("./BcryptGenerator"),
+  "password-strength-checker": () => import("./PasswordStrengthChecker"),
   // </generators>
   // <crypto>
   "encrypt-file": () => import("./EncryptFile"),

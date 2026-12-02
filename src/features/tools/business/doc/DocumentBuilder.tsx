@@ -853,7 +853,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
         <button type="button" className={btn} onClick={saveAsDraft}><Save size={14} /> Save draft</button>
         <button type="button" className={btn} onClick={newDoc}><FilePlus2 size={14} /> New</button>
         <button type="button" className={btn} onClick={duplicate}><CopyPlus size={14} /> Duplicate</button>
-        <button type="button" className={cn(btn, "hidden sm:inline-flex")} onClick={() => setDoc((d) => sampleDoc(d))}>Fill sample</button>
+        <button type="button" className={btn} onClick={() => setDoc((d) => sampleDoc(d))}>Fill sample</button>
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-soft" role="status" aria-live="polite">{status}</span>
         <button type="button" className={btn} onClick={print} disabled={busy !== ""}>
           {busy === "print" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Print

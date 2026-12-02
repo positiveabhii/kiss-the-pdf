@@ -19,7 +19,7 @@ function makeCompute(imperial: boolean) {
     const lo = weightForBmi(18.5, cm);
     const hi = weightForBmi(healthyMax, cm);
     const w = (x: number) => (imperial ? `${num(kgToLb(x), 1)} lb` : `${num(x, 1)} kg`);
-    const toHealthy = value < 18.5 ? `Gain ${w(lo - kg)} to reach BMI 18.5` : value > healthyMax ? `Lose ${w(kg - hi)} to reach BMI ${healthyMax}` : "You are within the healthy range";
+    const toHealthy = value < 18.5 ? `Gain ${w(lo - kg)} to reach BMI 18.5` : value > healthyMax ? `Lose ${w(kg - hi)} to reach BMI ${healthyMax}` : "Already in range";
     return {
       primary: { label: "Your BMI", value: num(value, 1), sub: `${band.label}${asian ? " (Asian cut-offs)" : " (WHO adult categories)"}` },
       items: [

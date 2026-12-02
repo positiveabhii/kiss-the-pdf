@@ -98,10 +98,7 @@ export function minifyJs(input: string, keepLicense = true): string {
   const regexAllowed = () => {
     if (!lastSignificant) return true;
     const last = lastSignificant[lastSignificant.length - 1];
-    if (/[\w$]/.test(last)) {
-      const word = /[\w$]+$/.exec(line)?.[0] ?? "";
-      return REGEX_AFTER_WORDS.has(word);
-    }
+    if (/[\w$]/.test(last)) return REGEX_AFTER_WORDS.has(lastSignificant);
     if (last === ")" || last === "]" || last === "}") return false;
     if (lastSignificant.length > 1 && /^["'`/]/.test(lastSignificant)) return false; // after a string/regex/template
     return true;
@@ -270,11 +267,57 @@ function minifyHtmlText(s: string, o: HtmlMinifyOptions): string {
   let t = s;
   // Keep IE conditional comments and <!--! --> licence comments.
   if (o.removeComments) t = t.replace(/<!--(?!\[if|<!|!)[\s\S]*?-->/g, "");
-  // Collapse whitespace inside tags (between attributes) and in text.
-  t = t.replace(/\s+/g, " ");
-  // Whitespace directly inside the brackets of a tag.
-  t = t.replace(/<([^>]*?)\s+(\/?)>/g, "<$1$2>");
-  return t;
+  let out = "";
+  let i = 0;
+  const n = t.length;
+  while (i < n) {
+    const c = t[i];
+    if (c === "<" && t.startsWith("<!--", i)) {
+      const end = t.indexOf("-->", i);
+      const stop = end === -1 ? n : end + 3;
+      out += t.slice(i, stop);
+      i = stop;
+      continue;
+    }
+    if (c === "<" && /[A-Za-z/!?]/.test(t[i + 1] ?? "")) {
+      // Inside a tag: collapse whitespace between attributes, keep quoted values exactly.
+      let j = i + 1;
+      let tag = "<";
+      let ws = false;
+      while (j < n && t[j] !== ">") {
+        const ch = t[j];
+        if (ch === '"' || ch === "'") {
+          const close = t.indexOf(ch, j + 1);
+          const stop = close === -1 ? n : close + 1;
+          if (ws && !tag.endsWith("=")) tag += " ";
+          ws = false;
+          tag += t.slice(j, stop);
+          j = stop;
+          continue;
+        }
+        if (/\s/.test(ch)) ws = true;
+        else {
+          if (ws && !(ch === "/" && t[j + 1] === ">") && !tag.endsWith("=") && ch !== "=") tag += " ";
+          ws = false;
+          tag += ch;
+        }
+        j++;
+      }
+      out += tag + (j < n ? ">" : "");
+      i = j + 1;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      let j = i;
+      while (j < n && /\s/.test(t[j])) j++;
+      out += " ";
+      i = j;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
 }
 
 function minifyRawBlock(block: string, tag: string, o: HtmlMinifyOptions): string {

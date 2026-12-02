@@ -17,4 +17,10 @@ export const everydayTools: ToolLoaders = {
   "relative-time-calculator": () => import("./RelativeTimeCalculator"),
   "countdown-to-date": () => import("./CountdownToDate"),
   "day-of-week-calculator": () => import("./DayOfWeekCalculator"),
+  stopwatch: () => import("./Stopwatch"),
+  "countdown-timer": () => import("./CountdownTimer"),
+  "pomodoro-timer": () => import("./PomodoroTimer"),
+  metronome: () => import("./Metronome"),
+  "tone-generator": () => import("./ToneGenerator"),
+  "white-noise-generator": () => import("./NoiseGenerator"),
 };

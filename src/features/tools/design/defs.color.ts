@@ -65,7 +65,7 @@ export const colorDefs: ToolDefinition[] = [
     },
     faqs: [
       { question: "What are complementary colours?", answer: "Complementary colours sit opposite each other on the colour wheel, 180° apart, such as blue and orange. They give the strongest contrast, so use one as the main colour and the other sparingly for accents." },
-      { question: "How is the 50–950 scale calculated?", answer: "Each step has a target lightness in OKLCH (from about 97% at 50 to 26% at 950), with chroma that peaks in the middle and tapers at the ends, keeping your hue. Your own colour replaces the step whose lightness is closest." },
+      { question: "How is the 50–950 scale calculated?", answer: "Each step has a target lightness in OKLCH (from about 97% at 50 to 26% at 950), with chroma that peaks in the middle and tapers at the ends, keeping your hue. Your own colour sits on the step whose lightness is closest, or on the step you choose, and the other steps are stretched so the ramp stays smooth." },
       { question: "How do I use the palette in Tailwind CSS?", answer: "For Tailwind v4, paste the @theme block into your main CSS file and use classes like bg-brand-500. For Tailwind v3, merge the colors object into theme.extend in tailwind.config.js." },
       { question: "What's the difference between a tint and a shade?", answer: "A tint is a colour mixed with white, so it gets lighter. A shade is mixed with black, so it gets darker. A tone is mixed with grey." },
       { question: "Are the generated colours accessible?", answer: "A palette doesn't guarantee accessibility by itself. Check text and background pairs in the [Color Contrast Checker](/color-contrast-checker); as a rule of thumb, text from 700 and up passes on 50 to 100 backgrounds." },
