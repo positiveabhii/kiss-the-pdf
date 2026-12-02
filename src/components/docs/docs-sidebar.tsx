@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BookOpen, ExternalLink, HelpCircle, Layers, ShieldCheck, Terminal, X } from "lucide-react";
 
 import { DOCS_NAV_GROUPS } from "@/config/docs";
+import { useToolIndex } from "@/components/tool-index-provider";
 import { cn } from "@/lib/utils";
 import { CategoryTile } from "./docs-ui";
 
@@ -21,6 +22,7 @@ const GROUP_ICON: Record<string, React.ReactNode> = {
 
 export function DocsSidebar({ onCloseMobile }: DocsSidebarProps) {
   const pathname = usePathname();
+  const toolCount = useToolIndex().tools.length;
 
   return (
     <aside className="flex h-full w-64 shrink-0 select-none flex-col border-r-2 border-ink bg-cream">
@@ -78,7 +80,7 @@ export function DocsSidebar({ onCloseMobile }: DocsSidebarProps) {
                       )}
                     >
                       {item.isCategory && <CategoryTile category={item.title} size="sm" className="shadow-none" />}
-                      <span className="flex-1">{item.title}</span>
+                      <span className="flex-1">{item.href === "/docs/tools" ? `${item.title} (${toolCount})` : item.title}</span>
                       {item.badge && (
                         <span className="rounded border border-current px-1.5 font-mono text-[10px]">{item.badge}</span>
                       )}
@@ -93,7 +95,7 @@ export function DocsSidebar({ onCloseMobile }: DocsSidebarProps) {
 
       <div className="m-3 rounded-xl border-2 border-ink bg-mint-soft p-3 text-[12px] shadow-chunky-sm">
         <p className="font-display font-extrabold text-ink">Free · No upload</p>
-        <p className="mt-0.5 leading-snug text-ink-soft">Every tool runs in your browser. Your files stay on your device.</p>
+        <p className="mt-0.5 leading-snug text-ink-soft">Every tool runs in your browser. Your files and data stay on your device.</p>
       </div>
     </aside>
   );

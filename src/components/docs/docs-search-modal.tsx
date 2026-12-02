@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X, BookOpen, Layers, ArrowRight, CornerDownLeft } from "lucide-react";
 import { getDocSearchResults } from "@/lib/docs-utils";
+import { useToolIndex } from "@/components/tool-index-provider";
 
 interface DocsSearchModalProps {
   isOpen: boolean;
@@ -20,8 +21,9 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const router = useRouter();
+  const { tools } = useToolIndex();
 
-  const results = getDocSearchResults(query);
+  const results = getDocSearchResults(query, tools);
 
   const handleSelect = useCallback(
     (href: string) => {

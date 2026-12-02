@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { useI18n } from "@/i18n/client";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import type { MessageKey } from "@/i18n/messages/en";
 
 /** Questions and answers are the messages `faq.q1`…`faq.q10` and `faq.a1`…`faq.a10`. */
@@ -26,7 +27,7 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="relative scroll-mt-24 border-b-2 border-ink bg-sky-soft py-24">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <div className="lg:sticky lg:top-28">

@@ -1,5 +1,9 @@
-import { siteConfig } from "@/config/site";
-import { tools, getToolsByCategory } from "@/config/tools";
+/**
+ * Documentation navigation and category copy. Imported by client components
+ * (docs sidebar, header, search), so it must stay plain data: never import
+ * `@/config/tools`, `@/config/tool-variants` or `@/config/seo/*` here. Tool
+ * counts come from `useToolIndex()` on the client or from server pages.
+ */
 
 export interface DocNavItem {
   title: string;
@@ -34,7 +38,7 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
     groupName: "TOOLS DIRECTORY",
     items: [
       {
-        title: `All Tools (${tools.length})`,
+        title: "All Tools",
         href: "/docs/tools",
         description: "Complete list of every tool, organized by category.",
       },

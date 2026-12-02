@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
 import {
   BrainCircuit,
+  BriefcaseBusiness,
+  Calculator,
+  Code2,
   FilePen,
   FileStack,
   Files,
   ImageIcon,
   LayoutTemplate,
   MonitorPlay,
+  Palette,
+  Sheet,
   ShieldCheck,
   Sparkles,
+  Type,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,6 +36,12 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Sparkles,
   MonitorPlay,
   BrainCircuit,
+  Palette,
+  Code2,
+  Sheet,
+  BriefcaseBusiness,
+  Type,
+  Calculator,
 };
 
 /** Colored square icon tile for a tool category ("Organization", "AI", …). */

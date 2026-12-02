@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Mail } from "lucide-react";
+import { ArrowRight, BookOpen, LayoutGrid } from "lucide-react";
 import { ValueArt, type ValueKind } from "@/components/brand/value-art";
 import { UniversalDrop } from "./universal-drop";
+import { OutcomeArt, type OutcomeKind } from "./outcome-art";
 import { EN, type I18n } from "@/i18n/core";
 import type { MessageKey } from "@/i18n/messages/en";
 
-const OUTPUTS: { label: string; sub: MessageKey; href: string; kind: ValueKind; tone: string }[] = [
-  { label: "Compress PDF", sub: "home.outCompress", href: "/compress-pdf", kind: "compress", tone: "bg-butter-soft" },
-  { label: "Password Generator", sub: "home.outPassword", href: "/password-generator", kind: "protect", tone: "bg-lilac-soft" },
-  { label: "JSON Formatter", sub: "home.outJson", href: "/json-formatter", kind: "edit", tone: "bg-sky-soft" },
-  { label: "Chat with PDF", sub: "home.outAi", href: "/chat-with-pdf", kind: "ai", tone: "bg-violet-soft" },
+/** One result per kind of work: the PDF strength first, then business, fonts and developer outcomes. */
+const OUTPUTS: { id: string; label: string; sub: MessageKey; href: string; art: { value: ValueKind } | { outcome: OutcomeKind }; tone: string }[] = [
+  { id: "compress-pdf", label: "Compress PDF", sub: "home.outCompress", href: "/compress-pdf", art: { value: "compress" }, tone: "bg-butter-soft" },
+  { id: "gst-invoice-generator", label: "GST Invoice", sub: "home.outInvoice", href: "/gst-invoice-generator", art: { outcome: "invoice" }, tone: "bg-cobalt-soft" },
+  { id: "gotham-font-alternative", label: "Gotham alternatives", sub: "home.outFonts", href: "/gotham-font-alternative", art: { outcome: "font" }, tone: "bg-plum-soft" },
+  { id: "json-formatter", label: "JSON Formatter", sub: "home.outJson", href: "/json-formatter", art: { outcome: "code" }, tone: "bg-stone-soft" },
 ];
 
 export interface HomePost {
@@ -18,7 +20,7 @@ export interface HomePost {
   category: string;
 }
 
-/** Dashboard hero: "every tool you need" headline, universal drop, stats; right column shows PDF and everyday tools and links the blog. */
+/** Dashboard hero: "every tool you need" headline, universal drop, stats; right column shows four concrete results (PDF, invoice, fonts, JSON) and links the blog. */
 export function HomeHero({ toolCount, categoryCount, posts, i18n = EN }: { toolCount: number; categoryCount: number; posts: HomePost[]; i18n?: I18n }) {
   const { t, href } = i18n;
   return (
@@ -45,11 +47,11 @@ export function HomeHero({ toolCount, categoryCount, posts, i18n = EN }: { toolC
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#categories" className="kp-btn-butter !rounded-xl">
-            {t("home.browse")} <ArrowRight size={16} />
+          <a href="#use-cases" className="kp-btn-butter !rounded-xl">
+            {t("home.findYourTools")} <ArrowRight size={16} />
           </a>
-          <Link href={href("/contact")} className="kp-btn-secondary !rounded-xl">
-            <Mail size={16} /> {t("common.contact")}
+          <Link href={href("/tools")} className="kp-btn-secondary !rounded-xl">
+            <LayoutGrid size={16} /> {t("home.browse")}
           </Link>
         </div>
 
@@ -78,11 +80,15 @@ export function HomeHero({ toolCount, categoryCount, posts, i18n = EN }: { toolC
             {OUTPUTS.map((o) => (
               <Link key={o.href} href={href(o.href)} className="kp-card kp-card-hover group overflow-hidden">
                 <div className="relative h-32 overflow-hidden border-b-2 border-ink">
-                  <ValueArt kind={o.kind} tone={o.tone} size="sm" className="h-full rounded-none border-0" />
+                  {"value" in o.art ? (
+                    <ValueArt kind={o.art.value} tone={o.tone} size="sm" className="h-full rounded-none border-0" />
+                  ) : (
+                    <OutcomeArt kind={o.art.outcome} tone={o.tone} className="h-full rounded-none border-0" />
+                  )}
                 </div>
                 <div className="flex items-center justify-between gap-2 p-3">
                   <span className="min-w-0">
-                    <span className="block truncate font-display text-[15px] font-extrabold text-ink">{i18n.toolName(o.href.slice(1), o.label)}</span>
+                    <span className="block truncate font-display text-[15px] font-extrabold text-ink">{i18n.toolName(o.id, o.label)}</span>
                     <span className="block truncate text-xs font-semibold text-ink-muted">{t(o.sub)}</span>
                   </span>
                   <ArrowRight size={16} className="shrink-0 text-ink transition-transform group-hover:translate-x-0.5" />

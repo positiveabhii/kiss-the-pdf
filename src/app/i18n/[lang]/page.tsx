@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { HomeHero } from "@/components/home/home-hero";
-import { CategorySections, MostUsed } from "@/components/home/home-sections";
+import { CategoryGrid, PdfSpotlight } from "@/components/home/home-sections";
+import { UseCases } from "@/components/home/use-cases";
 import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
 import { RecentAndFavorites } from "@/components/home/recent-favorites";
 import { FaqSection } from "@/components/landing/faq-section";
@@ -51,10 +52,11 @@ export default async function LocalizedHome({ params }: PageProps<"/i18n/[lang]"
         i18n={i18n}
       />
       <QuickActions i18n={i18n} />
-      {info.code === "hi" && <GovtExamCallout locale="hi" />}
       <RecentAndFavorites />
-      <MostUsed i18n={i18n} />
-      <CategorySections i18n={i18n} />
+      <UseCases i18n={i18n} />
+      {info.code === "hi" && <GovtExamCallout locale="hi" />}
+      <PdfSpotlight i18n={i18n} />
+      <CategoryGrid i18n={i18n} />
       <PrivacySection />
       <FaqSection />
       <LandingFooter i18n={i18n} />
