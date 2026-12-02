@@ -6,6 +6,8 @@ import { CopyButton, Panel, StatGrid } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { QUARTILE_METHODS, sorted, summarize, type QuartileMethod } from "./stats-core";
 import { BoxPlot, Histogram, NumbersPanel, stat, useNumbers } from "./shared";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { interpretStatsAction } from "./stats-ai";
 
 const SAMPLE = "72, 85, 90, 66, 85, 78, 94, 59, 85, 71, 88, 77, 64, 92, 81, 70, 85, 99, 45, 80";
 
@@ -77,7 +79,12 @@ export default function StatisticsCalculator() {
         )}
       </NumbersPanel>
 
-      <Panel title="Results" bodyClassName="p-0" className="lg:h-[clamp(420px,calc(100dvh-200px),900px)]" actions={s ? <CopyButton text={report} label="Copy all" /> : undefined}>
+      <Panel title="Results" bodyClassName="p-0" className="lg:h-[clamp(420px,calc(100dvh-200px),900px)]" actions={
+          <>
+            <AiAssist className="px-2.5 py-1 text-xs shadow-none" title="AI: interpret the results" actions={[interpretStatsAction(s, values)]} />
+            {s && <CopyButton text={report} label="Copy all" />}
+          </>
+        }>
         <div className="kp-scroll h-full space-y-4 overflow-auto p-3">
           {!s ? (
             <p className="text-sm text-ink-muted">Enter at least one number to see the statistics.</p>

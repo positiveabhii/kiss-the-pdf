@@ -8,6 +8,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { bytes, num } from "@/features/tools/kit/format";
 import { DIALECTS, type Dialect } from "../sql/sql-core";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { describeDatasetAction, type MockPlan } from "./mock-ai";
 import { DEFAULT_FIELDS, FIELD_TYPES, fieldDef, generateRows, MAX_ROWS, toCsv, toJson, toSql, toTypeScript, validateFields, type FieldType, type MockField, type OutputFormat, type Row } from "./mock-core";
 
 const FORMATS: { value: OutputFormat; label: string; ext: string; mime: string }[] = [
@@ -121,9 +123,35 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
           bodyClassName="p-0 flex flex-col min-h-0"
           className="min-h-[300px] flex-1"
           actions={
-            <button type="button" onClick={() => setFields(DEFAULT_FIELDS)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <RotateCcw size={13} /> Reset
-            </button>
+            <>
+              <AiAssist
+                className="px-2.5 py-1 text-xs shadow-none"
+                title="AI: describe a dataset"
+                actions={[
+                  {
+                    ...describeDatasetAction((plan) => {
+                      setFields(plan.fields);
+                      setTable(plan.table);
+                    }, () => newKey()),
+                    render: (plan: MockPlan) => (
+                      <div className="space-y-2 text-sm text-ink">
+                        <ul className="space-y-0.5 font-mono text-[12px]">
+                          {plan.fields.map((f) => (
+                            <li key={f.key}>
+                              {f.name} <span className="text-ink-muted">· {fieldDef(f.type).label}{f.options ? ` (${f.options})` : ""}{f.min !== undefined ? ` ${f.min}–${f.max}` : ""}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {plan.note && <p className="text-[12px] text-ink-soft">{plan.note}</p>}
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+              <button type="button" onClick={() => setFields(DEFAULT_FIELDS)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
+                <RotateCcw size={13} /> Reset
+              </button>
+            </>
           }
         >
           <ul className="kp-scroll min-h-0 flex-1 divide-y-2 divide-ink/10 overflow-auto">

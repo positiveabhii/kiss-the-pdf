@@ -7,6 +7,8 @@ import { Chip, CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { diffJson, diffReport, preview, type DiffKind } from "./diff";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { summarizeDiffAction } from "./json-ai";
 import { parseJsonLoc } from "./validate";
 import { HeaderButton, JsonInput, OptionsBar, PANE_HEIGHT } from "./JsonInput";
 
@@ -64,7 +66,8 @@ export default function JsonDiff() {
           <Checkbox id="jd-order" label="Ignore array order" checked={ignoreOrder} onChange={setIgnoreOrder} />
         </div>
         <p className="pb-1 text-xs text-ink-muted">Object key order and whitespace never count as differences.</p>
-        <div className="ml-auto flex gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <AiAssist className="px-2.5 py-1 text-xs shadow-none" title="AI: summarize the changes" actions={[summarizeDiffAction(diff)]} />
           <HeaderButton
             onClick={() => {
               setLeft(LEFT);

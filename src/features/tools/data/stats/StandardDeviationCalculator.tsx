@@ -6,6 +6,8 @@ import { DataTable, Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui"
 import { num } from "@/features/tools/kit/format";
 import { deviationSteps, sum } from "./stats-core";
 import { NumbersPanel, stat, useNumbers } from "./shared";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { interpretSdAction } from "./stats-ai";
 
 const SAMPLE = "4, 8, 6, 5, 3, 7, 9, 6";
 const MAX_STEP_ROWS = 2000;
@@ -44,6 +46,17 @@ export default function StandardDeviationCalculator({ kind: initialKind = "sampl
         <p className="text-[11px] text-ink-muted">
           Use <b>Sample</b> when the numbers are a subset of a bigger group (most surveys and experiments). Use <b>Population</b> when you have every member of the group.
         </p>
+        <div>
+          <AiAssist
+            title="AI: interpret the spread"
+            actions={[
+              interpretSdAction(
+                d > 0 && n > 0 ? { n, mean: steps.mean, sd, variance, kind, min: values.reduce((a, b) => Math.min(a, b), Infinity), max: values.reduce((a, b) => Math.max(a, b), -Infinity) } : null,
+                values
+              ),
+            ]}
+          />
+        </div>
       </NumbersPanel>
 
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-200px)] lg:overflow-auto lg:pr-1">

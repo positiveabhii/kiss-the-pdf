@@ -5,6 +5,24 @@ import { AlertTriangle, Search } from "lucide-react";
 import { CopyButton } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { GIT_SECTIONS, searchRecipes, searchSections, type GitCommand } from "./git-commands";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { gitHowToAction, type GitAnswer } from "./git-ai";
+
+const aiActions = [
+  {
+    ...gitHowToAction(),
+    render: (a: GitAnswer) => (
+      <div className="space-y-2">
+        <ol className="overflow-hidden rounded-lg border-2 border-ink bg-white">
+          {a.steps.map((s, i) => (
+            <CommandRow key={`${i}-${s.cmd}`} c={s} />
+          ))}
+        </ol>
+        {a.note && <p className="text-[12px] text-ink-soft">{a.note}</p>}
+      </div>
+    ),
+  },
+];
 
 function CommandRow({ c }: { c: GitCommand }) {
   return (
@@ -54,6 +72,7 @@ export default function GitCheatSheet() {
             className="w-full rounded-lg border-2 border-ink bg-white py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           />
         </div>
+        <AiAssist actions={aiActions} title="Find the git command" label="Ask AI" className="w-full justify-center" />
         <nav aria-label="Sections" className="flex flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5">
           {nav.map((n) => (
             <button

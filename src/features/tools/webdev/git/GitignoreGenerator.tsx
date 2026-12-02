@@ -7,6 +7,8 @@ import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { mergeGitignore } from "./gitignore-core";
 import { GITIGNORE_TEMPLATES, type GitignoreGroup } from "./gitignore-templates";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { gitignoreAction, type GitignoreSuggestion } from "./git-ai";
 
 const GROUPS: GitignoreGroup[] = ["Language", "Framework", "Platform", "Editor", "Tooling"];
 
@@ -32,6 +34,29 @@ export default function GitignoreGenerator() {
     [q]
   );
 
+  const aiActions = [
+    {
+      ...gitignoreAction((s) => {
+        setSelected(s.templates);
+        if (s.custom.length) setCustom(s.custom.join("\n"));
+      }),
+      render: (s: GitignoreSuggestion) => (
+        <div className="space-y-2 text-[12.5px] text-ink">
+          <div className="flex flex-wrap gap-1.5">
+            {s.templates.map((id) => (
+              <span key={id} className="rounded-full border-2 border-ink bg-butter px-2 py-0.5 text-[11.5px] font-bold">
+                {GITIGNORE_TEMPLATES.find((t) => t.id === id)?.name ?? id}
+              </span>
+            ))}
+          </div>
+          {s.custom.length > 0 && <pre className="kp-scroll max-h-40 overflow-auto rounded-md bg-cream p-2 font-mono text-[11.5px]">{s.custom.join("\n")}</pre>}
+          {s.unknown.length > 0 && <p className="text-ink-muted">Not bundled here, so skipped: {s.unknown.join(", ")}.</p>}
+          {s.notes && <p className="text-ink-soft">{s.notes}</p>}
+        </div>
+      ),
+    },
+  ];
+
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   const result = useMemo(() => {
@@ -56,6 +81,7 @@ export default function GitignoreGenerator() {
         </div>
 
         <div className="flex flex-wrap gap-1.5">
+          <AiAssist actions={aiActions} title="Pick templates for my stack" className="!py-0.5 !text-[11.5px]" />
           <span className="self-center font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Stacks:</span>
           {STACKS.map((s) => (
             <button key={s.label} type="button" onClick={() => setSelected(s.ids)} className="rounded-full border-2 border-ink bg-cream px-2.5 py-0.5 text-[11.5px] font-bold text-ink hover:bg-butter-soft">

@@ -1,6 +1,6 @@
 # KissThePDF SEO plan
 
-Last revised: 2026-12-02. Owner: whoever edits `src/config/seo/**`, `src/content/**` or a toolset. This plan covers the whole site: the original PDF toolkit and the newer Design, Developer, Data, Business, Utilities, Fonts and Security tools (about 370 tools, 280 preset pages, 86 blog posts, 48 how-to guides). AI is no longer a category; the AI tools sit in Reading and are linked from the `/ai-tools` hub.
+Last revised: 2026-12-02. Owner: whoever edits `src/config/seo/**`, `src/content/**` or a toolset. This plan covers the whole site: the original PDF toolkit and the newer Design, Developer, Data, Business, Utilities, Fonts and Security tools (about 370 tools, 280 preset pages, 86 blog posts, 48 how-to guides). AI is no longer a category; the AI tools sit in Reading, and `/tools/ai` already redirects to a planned `/ai-tools` hub (not built yet as of this revision; until it exists, link `/tools/reading` or the tools themselves).
 
 The rules below are enforced by scripts wherever possible (see "Checks"). If a rule and a script disagree, fix one of them in the same change.
 

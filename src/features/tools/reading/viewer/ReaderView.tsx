@@ -30,6 +30,7 @@ export function ReaderView({
   handleRef,
   heightClass = "h-[78vh] min-h-[480px]",
   sidebarClass = "w-40 sm:w-44",
+  toolbarExtra,
 }: {
   doc: PDFDocumentProxy;
   fileName: string;
@@ -41,6 +42,8 @@ export function ReaderView({
   handleRef?: Ref<ReaderHandle>;
   heightClass?: string;
   sidebarClass?: string;
+  /** Extra toolbar controls that depend on the page being read (e.g. an AI button). */
+  toolbarExtra?: (page: number) => React.ReactNode;
 }) {
   const sizes = usePageSizes(doc);
   const [page, setPage] = useState(1);
@@ -123,6 +126,7 @@ export function ReaderView({
         <span className="flex-1 min-w-0 truncate text-xs text-slate-500 text-right hidden md:block" title={fileName}>
           {fileName}
         </span>
+        {toolbarExtra?.(page)}
         <OpenAnotherButton onClick={openAnother} compact />
       </div>
       <div className="relative flex flex-1 min-h-0">

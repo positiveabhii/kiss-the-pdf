@@ -55,7 +55,7 @@ export function parseRedactReply(value: unknown): RedactSuggestion[] {
  * 0 = page 1), `already` the texts the built-in detection has marked, `apply`
  * receives only verified suggestions.
  */
-export function findSensitiveAction(opts: { pageTexts: string[] | null; already: string[]; apply: (items: RedactSuggestion[]) => void }) {
+export function findSensitiveAction(opts: { pageTexts: string[] | null; pageCount?: number; already: string[]; apply: (items: RedactSuggestion[]) => void }) {
   return defineAiAction({
     id: "find-sensitive",
     label: "Find more sensitive items",
@@ -72,7 +72,7 @@ export function findSensitiveAction(opts: { pageTexts: string[] | null; already:
       if (!opts.pageTexts) throw new AiInputError("Still reading the PDF's text. Try again in a moment.");
       const { text, included } = taggedPages(opts.pageTexts, REDACT_AI_BUDGET);
       if (!included.length) throw new AiInputError("This PDF has no text layer (it looks scanned), so AI can't read it. Run OCR PDF first, or draw boxes by hand.");
-      const total = opts.pageTexts.length;
+      const total = opts.pageCount ?? opts.pageTexts.length;
       return [
         input ? `What to look for: ${input}` : "Find every sensitive item.",
         opts.already.length ? `Already marked by the built-in search (skip these): ${opts.already.slice(0, 80).join(" | ")}` : "",

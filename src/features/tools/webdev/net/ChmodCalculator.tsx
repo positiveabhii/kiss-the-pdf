@@ -5,6 +5,8 @@ import { Checkbox, Field, Notice, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Chip, CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { chmodAction, type ChmodSuggestion } from "./chmod-ai";
 import { PERMS, PRESETS, SETGID, SETUID, STICKY, WHO, applySymbolic, explain, parseOctal, parseSymbolic, toOctal, toSymbolic, umaskDefaults } from "./chmod";
 
 const SPECIALS = [
@@ -58,6 +60,26 @@ export default function ChmodCalculator() {
     }
   })();
 
+  const aiActions = [
+    {
+      ...chmodAction(target, setMode),
+      render: (r: ChmodSuggestion) => (
+        <div className="space-y-1.5 text-[12.5px] text-ink">
+          <p className="font-mono text-base font-bold">
+            {r.octal} <span className="text-ink-soft">{r.symbolic}</span>
+          </p>
+          <ul className="list-disc pl-4 text-ink-soft">
+            {r.lines.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+          {r.explanation && <p className="text-ink-soft">{r.explanation}</p>}
+          {r.warning && <p className="font-semibold text-coral">{r.warning}</p>}
+        </div>
+      ),
+    },
+  ];
+
   const command = `chmod ${recursive ? "-R " : ""}${toOctal(mode)} ${quote(path.trim() || "file")}`;
   const special = (mode & SETUID ? "u+s," : "") + (mode & SETGID ? "g+s," : "") + (mode & STICKY ? "+t," : "");
   const symCommand = `chmod ${recursive ? "-R " : ""}u=${sym3(mode, 6)},g=${sym3(mode, 3)},o=${sym3(mode, 0)}${special ? "," + special.slice(0, -1) : ""} ${quote(path.trim() || "file")}`;
@@ -73,7 +95,7 @@ export default function ChmodCalculator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-200px)] lg:overflow-auto lg:pr-1">
-        <Panel title="Permissions">
+        <Panel title="Permissions" actions={<AiAssist actions={aiActions} title="Permissions from a description" />}>
           <table className="w-full text-sm text-ink">
             <thead>
               <tr>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Eraser, FileUp, Sparkles } from "lucide-react";
+import { Eraser, FileUp, Sparkles, Undo2 } from "lucide-react";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { rewriteAction, summarizeAction } from "./text-ai";
 import { Checkbox, Notice, Select } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
@@ -40,6 +42,8 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
   const [wpm, setWpm] = useState("238");
   const [target, setTarget] = useState(charMode ? "x" : "meta-desc");
   const [selection, setSelection] = useState("");
+  // The text before an AI rewrite was applied, so it can be put back.
+  const [beforeAi, setBeforeAi] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Restore the visitor's own draft (kept only in this browser).
@@ -107,6 +111,29 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
               <FileUp size={13} /> Open
             </button>
             <CopyButton text={text} />
+            {beforeAi !== null && (
+              <button
+                type="button"
+                onClick={() => {
+                  setText(beforeAi);
+                  setBeforeAi(null);
+                }}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft"
+              >
+                <Undo2 size={13} /> Undo AI
+              </button>
+            )}
+            <AiAssist
+              className="!px-2.5 !py-1 !text-xs"
+              title="Rewrite with AI"
+              actions={[
+                rewriteAction(text, (next) => {
+                  setBeforeAi(text);
+                  setText(next);
+                }),
+                summarizeAction(text),
+              ]}
+            />
             <button type="button" onClick={() => setText("")} disabled={!text} aria-label="Clear text" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
               <Eraser size={14} />
             </button>
@@ -115,7 +142,10 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
       >
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setBeforeAi(null);
+          }}
           onSelect={onSelect}
           onDragOver={(e) => e.preventDefault()}
           onDrop={async (e) => {

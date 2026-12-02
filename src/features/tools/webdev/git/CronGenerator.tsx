@@ -24,6 +24,8 @@ import {
   type FieldSpec,
   type FieldState,
 } from "./cron-core";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { cronAction, type CronSuggestion } from "./git-ai";
 
 const SYNTAX: [string, string][] = [
   ["*", "any value"],
@@ -217,6 +219,18 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   };
 
   const description = error ? null : describe(expr, use24);
+  const aiActions = [
+    {
+      ...cronAction({ current: expr.trim(), timeZone: tz }, setExpr),
+      render: (r: CronSuggestion) => (
+        <div className="space-y-1.5 text-[12.5px] text-ink">
+          <code className="block font-mono text-base font-bold">{r.expression}</code>
+          <p className="font-semibold">{r.description}</p>
+          {r.explanation && <p className="text-ink-soft">{r.explanation}</p>}
+        </div>
+      ),
+    },
+  ];
 
   const exprPanel = (
     <div className="shrink-0 space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
@@ -231,6 +245,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
             className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-lg font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           />
           <CopyButton text={expr.trim()} />
+          <AiAssist actions={aiActions} title="Cron from plain English" />
         </div>
       </Field>
       <div className="flex flex-wrap gap-1.5" aria-label="Presets">

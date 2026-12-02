@@ -12,6 +12,8 @@ import { CsvFileBar, CsvOpen, useCsvSource, type CsvSourceState } from "./CsvSou
 import { TYPE_BADGE } from "./DataGrid";
 import { duplicateRows } from "./ops";
 import { correlation, profileColumn, type ColumnProfile } from "./profile";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { explainProfileAction } from "./csv-ai";
 
 const TYPE_NAME: Record<string, string> = { integer: "Whole numbers", number: "Numbers", boolean: "True / false", date: "Dates", string: "Text", empty: "Empty" };
 
@@ -79,6 +81,7 @@ function Analyzer({ src }: { src: CsvSourceState }) {
   return (
     <div className="w-full space-y-2.5 text-left">
       <CsvFileBar src={src}>
+        <AiAssist title="AI: explain this data" actions={[explainProfileAction(() => ({ profiles, rows: table.rows.length, duplicates: dupes, done }))]} />
         <DownloadButton data={summaryCsv} fileName={swapExt(data.fileName, "summary.csv")} mime="text/csv;charset=utf-8" label="Summary CSV" />
       </CsvFileBar>
 

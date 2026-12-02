@@ -90,7 +90,7 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: "Cron Expression Generator",
     seoH2s: ["How to Build a Cron Expression", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Write cron schedules without memorising the five fields. Pick a preset such as every 15 minutes, weekdays at 9:00 or the first of every month, or set each field in the builder: every value, every N, a list of specific values, or a range. The expression updates as you click, and typing an expression updates the builder, so you can paste a line from a crontab and adjust it. Every schedule is described in plain English and checked as you go, with messages that name the field and the allowed values when something is out of range. The next 10 run times are listed in the time zone you choose, which matters because servers, Kubernetes CronJobs and CI runners often run in UTC while you think in local time. Turn on the seconds field for Quartz, Spring and node-cron style six-field expressions. Nothing is sent anywhere; all parsing happens in your browser.",
+      "Write cron schedules without memorising the five fields. Pick a preset such as every 15 minutes, weekdays at 9:00 or the first of every month, or set each field in the builder: every value, every N, a list of specific values, or a range. The expression updates as you click, and typing an expression updates the builder, so you can paste a line from a crontab and adjust it. Every schedule is described in plain English and checked as you go, with messages that name the field and the allowed values when something is out of range. The next 10 run times are listed in the time zone you choose, which matters because servers, Kubernetes CronJobs and CI runners often run in UTC while you think in local time. Turn on the seconds field for Quartz, Spring and node-cron style six-field expressions. Parsing happens in your browser. With your own AI key you can also describe a schedule in plain English and get an expression, checked by the same parser before you use it; only your description is sent.",
     howTo: {
       name: "How to Build a Cron Expression",
       description: "Create and check a cron schedule in four steps.",
@@ -125,6 +125,7 @@ export const gitDefinitions: ToolDefinition[] = [
         question: "Is @reboot a valid cron schedule?",
         answer: "Yes, in most crontab implementations @reboot runs a command once when the cron daemon starts, usually at boot. It has no clock schedule, so there are no upcoming run times to show.",
       },
+      { question: "Can AI help me write a cron expression?", answer: "Yes, optionally. Click AI next to the expression, describe the schedule in plain words (\"every weekday at 9:30 and 17:30\"), and the suggested expression is checked by the tool's own cron parser and described in English before you apply it. Only your description, the current expression and your time zone name are sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
     relatedTools: ["git-cheat-sheet", "semver-calculator", "chmod-calculator", "json-formatter"],
   },
@@ -152,7 +153,7 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: ".gitignore Generator",
     seoH2s: ["How to Create a .gitignore File", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Start a repository with a .gitignore that already covers your stack. Pick the languages, frameworks, platforms and editors you use, such as Node, Python, Go, Rust, .NET, Next.js, Django, Flutter, Android, iOS, Unity, Terraform, macOS, Windows, JetBrains IDEs and VS Code, and the generator merges them into one file with a header per template. Patterns that appear in more than one template, like node_modules/, *.log or .env, are written only once, and a comment is dropped when every pattern under it was already covered, so the file stays short and readable. Search by alias (intellij finds JetBrains, golang finds Go), start from a stack preset, add your own lines at the end, and switch headers or comments off for a compact file. The templates are bundled with the page, so the file is built instantly and offline. Copy it or download it as .gitignore.",
+      "Start a repository with a .gitignore that already covers your stack. Pick the languages, frameworks, platforms and editors you use, such as Node, Python, Go, Rust, .NET, Next.js, Django, Flutter, Android, iOS, Unity, Terraform, macOS, Windows, JetBrains IDEs and VS Code, and the generator merges them into one file with a header per template. Patterns that appear in more than one template, like node_modules/, *.log or .env, are written only once, and a comment is dropped when every pattern under it was already covered, so the file stays short and readable. Search by alias (intellij finds JetBrains, golang finds Go), start from a stack preset, add your own lines at the end, and switch headers or comments off for a compact file. The templates are bundled with the page, so the file is built instantly and offline. Copy it or download it as .gitignore. With your own AI key, you can also describe your stack and AI picks the matching templates plus a few extra patterns.",
     howTo: {
       name: "How to Generate a .gitignore File",
       description: "Combine templates into one clean .gitignore.",
@@ -188,6 +189,7 @@ export const gitDefinitions: ToolDefinition[] = [
         question: "How do I ignore files only on my machine?",
         answer: "Add them to .git/info/exclude in the repository, or set a global ignore file with git config --global core.excludesFile ~/.gitignore_global. Neither is shared with others.",
       },
+      { question: "Can AI help me pick .gitignore templates?", answer: "Yes, optionally. Click AI and describe your stack; it picks only from the templates bundled here and may add a few extra patterns, which you review before applying. Only your description and the list of template names are sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
     relatedTools: ["git-cheat-sheet", "git-branch-name-generator", "conventional-commit-generator", "github-url-parser"],
   },
@@ -215,7 +217,7 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: "Git Cheat Sheet",
     seoH2s: ["How to Use the Git Cheat Sheet", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Find the git command you need without scrolling through a manual. Commands are grouped by task: setup and config, cloning, staging and committing, branches, merging and rebasing, remotes, history, stash, tags, submodules, worktrees, bisect and clean-up. Each one has a one-line explanation and a copy button, and commands that discard work or rewrite shared history carry a clear warning. The Undo recipes section answers the questions people search for most: how to undo the last commit but keep the changes, fix a commit message, unstage a file, throw away local edits, revert a commit that is already pushed, reset a branch to match the remote, move commits made on the wrong branch, and recover a deleted branch with the reflog. Search matches every word you type across commands and descriptions, so “stash untracked” or “delete remote branch” goes straight to the answer. It works offline once loaded.",
+      "Find the git command you need without scrolling through a manual. Commands are grouped by task: setup and config, cloning, staging and committing, branches, merging and rebasing, remotes, history, stash, tags, submodules, worktrees, bisect and clean-up. Each one has a one-line explanation and a copy button, and commands that discard work or rewrite shared history carry a clear warning. The Undo recipes section answers the questions people search for most: how to undo the last commit but keep the changes, fix a commit message, unstage a file, throw away local edits, revert a commit that is already pushed, reset a branch to match the remote, move commits made on the wrong branch, and recover a deleted branch with the reflog. Search matches every word you type across commands and descriptions, so “stash untracked” or “delete remote branch” goes straight to the answer. It works offline once loaded. If the reference doesn't cover your case, ask AI with your own key: you get the commands in order, with warnings on anything destructive.",
     howTo: {
       name: "How to Find a Git Command",
       description: "Search or browse the cheat sheet.",
@@ -248,6 +250,7 @@ export const gitDefinitions: ToolDefinition[] = [
         answer:
           "It overwrites the remote branch and can delete teammates' commits. Prefer git push --force-with-lease, which refuses if the remote changed since your last fetch, and never force-push to main or other shared branches.",
       },
+      { question: "Can AI help me find a git command?", answer: "Yes, optionally. Click Ask AI and describe what you want to do; you get the commands in order with a one-line explanation each, and any step that discards work or rewrites history gets a warning from the cheat sheet's own rules. Only your question is sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
     relatedTools: ["gitignore-generator", "conventional-commit-generator", "git-branch-name-generator", "semver-calculator"],
   },
@@ -275,7 +278,7 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: "Conventional Commit Message Generator",
     seoH2s: ["How to Write a Conventional Commit", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Produce commit messages that follow the Conventional Commits 1.0.0 format, which tools like semantic-release, release-please and commitlint use to work out version numbers and changelogs. Choose a type (feat, fix, docs, refactor, perf, build, ci, chore and the rest, each with a short explanation), add an optional scope and a subject, and write a body that is wrapped at 72 characters for you while keeping paragraphs and bullet lists. Mark a breaking change to add the ! marker and a BREAKING CHANGE footer, link issues with Closes, Fixes or Refs, and credit pair partners with Co-authored-by lines that GitHub recognises. As you type, lint hints point out a header over 72 or 100 characters, a trailing full stop, a capitalised or past-tense subject, and malformed co-authors. You also get the release impact (major, minor, patch or none) and a git commit command quoted safely for bash and zsh. Nothing leaves your browser.",
+      "Produce commit messages that follow the Conventional Commits 1.0.0 format, which tools like semantic-release, release-please and commitlint use to work out version numbers and changelogs. Choose a type (feat, fix, docs, refactor, perf, build, ci, chore and the rest, each with a short explanation), add an optional scope and a subject, and write a body that is wrapped at 72 characters for you while keeping paragraphs and bullet lists. Mark a breaking change to add the ! marker and a BREAKING CHANGE footer, link issues with Closes, Fixes or Refs, and credit pair partners with Co-authored-by lines that GitHub recognises. As you type, lint hints point out a header over 72 or 100 characters, a trailing full stop, a capitalised or past-tense subject, and malformed co-authors. You also get the release impact (major, minor, patch or none) and a git commit command quoted safely for bash and zsh. Nothing leaves your browser unless you use the optional AI button, which writes the message from a pasted diff using your own AI key.",
     howTo: {
       name: "How to Write a Conventional Commit Message",
       description: "Build a valid commit message in four steps.",
@@ -308,6 +311,7 @@ export const gitDefinitions: ToolDefinition[] = [
         question: "How do I add a co-author to a commit?",
         answer: "Add a footer line Co-authored-by: Name <email@example.com> for each person, using the email linked to their GitHub account. GitHub then shows every co-author on the commit.",
       },
+      { question: "Can AI write the commit message from my diff?", answer: "Yes, optionally. Click AI, paste the output of git diff --staged or describe the change, and the type, scope, subject, body and breaking flag are filled in for you to review; the lint hints still apply. Only what you paste is sent, so leave out secrets. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
     relatedTools: ["git-branch-name-generator", "semver-calculator", "git-cheat-sheet", "gitignore-generator"],
   },
@@ -334,7 +338,7 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: "Git Branch Name Generator",
     seoH2s: ["How to Name a Git Branch", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste an issue title and its ticket key and get a branch name your team can read at a glance, such as feature/proj-142-add-password-reset. Choose the type prefix (feature, bugfix, hotfix, release, chore and others), kebab-case or snake_case, a slash or hyphen after the type, an optional owner prefix, lower case or an upper-case ticket key, and a maximum length that cuts at a word boundary. Accented letters are transliterated (café becomes cafe), punctuation and emoji are dropped, and filler words can be removed to keep names short. Several alternative styles are listed for teams with other conventions, each with a copy button, along with ready git switch -c and git push -u commands. The checker below tells you whether any branch name is valid under the rules of git check-ref-format, with a reason for each problem (double dots, spaces, a trailing .lock, characters like ~ ^ : ? * [ and more) and warnings about case clashes on macOS and Windows.",
+      "Paste an issue title and its ticket key and get a branch name your team can read at a glance, such as feature/proj-142-add-password-reset. Choose the type prefix (feature, bugfix, hotfix, release, chore and others), kebab-case or snake_case, a slash or hyphen after the type, an optional owner prefix, lower case or an upper-case ticket key, and a maximum length that cuts at a word boundary. Accented letters are transliterated (café becomes cafe), punctuation and emoji are dropped, and filler words can be removed to keep names short. Several alternative styles are listed for teams with other conventions, each with a copy button, along with ready git switch -c and git push -u commands. The checker below tells you whether any branch name is valid under the rules of git check-ref-format, with a reason for each problem (double dots, spaces, a trailing .lock, characters like ~ ^ : ? * [ and more) and warnings about case clashes on macOS and Windows. Optionally, paste an issue and AI suggests the type, ticket and summary using your own key.",
     howTo: {
       name: "How to Generate a Git Branch Name",
       description: "Build and check a branch name in three steps.",
@@ -367,6 +371,7 @@ export const gitDefinitions: ToolDefinition[] = [
         question: "How do I rename a branch?",
         answer: "Run git branch -m new-name on the branch. If it was pushed, push the new name with git push -u origin new-name and delete the old one with git push origin --delete old-name.",
       },
+      { question: "Can AI suggest a branch name from an issue?", answer: "Yes, optionally. Click AI and paste the issue or describe the task; it suggests the type, ticket and a short English summary, and the name is built with your current options and checked against git's rules. Only what you paste is sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
     relatedTools: ["conventional-commit-generator", "git-cheat-sheet", "gitignore-generator", "github-url-parser"],
   },

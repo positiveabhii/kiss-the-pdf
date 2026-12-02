@@ -82,7 +82,7 @@ export default function PrivacyDocPage() {
         <section id="ai-tools" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">AI tools and your API key</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The <Link href="/ai-tools" className="font-semibold text-violet underline">AI tools</Link> are the one place where a document leaves your device, because a language model has to read it. You paste your own API key for Claude, ChatGPT or Gemini and your browser sends the document directly to that provider. Nothing passes through a KissThePDF server, conversations are not saved by the site, and the provider&apos;s terms apply to what you send. Every other tool works without any network request for your data.
+            The <Link href="/tools/reading" className="font-semibold text-violet underline">AI tools</Link> are the one place where a document leaves your device, because a language model has to read it. You paste your own API key for Claude, ChatGPT or Gemini and your browser sends the document directly to that provider. Nothing passes through a KissThePDF server, conversations are not saved by the site, and the provider&apos;s terms apply to what you send. Every other tool works without any network request for your data.
           </p>
         </section>
 

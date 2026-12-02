@@ -39,6 +39,8 @@ import { PropertiesPanel, WhiteoutNotice } from "./PropertiesPanel";
 import { DEFAULT_PROTOS, protoFor, protoKindOf, STYLE_KEYS, type ProtoKind, type Protos } from "./protos";
 import { TOOL_KEYS, TOOL_META, Toolbar } from "./Toolbar";
 import { useHistory } from "./useHistory";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { rewriteTextAction, writeTextAction } from "../text-ai";
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 const MARKUP_TOOLS: ToolId[] = ["highlight", "underline", "strikeout"];
@@ -674,6 +676,23 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
               unsupportedChars={unsupported}
             />
           </OptionsPanel>
+          {(mode === "edit-pdf" || mode === "add-text") &&
+            (selected?.type === "text" ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 shadow-chunky-sm">
+                <span className="text-xs text-ink-soft">Rewrite or write this text box</span>
+                <AiAssist
+                  key={selected.id}
+                  title="AI for this text box"
+                  initialAction={selected.text.trim() ? "rewrite" : "write"}
+                  actions={[
+                    rewriteTextAction(selected.text, (text) => updateObject(selected.id, { text })),
+                    writeTextAction(selected.text, (text) => updateObject(selected.id, { text })),
+                  ]}
+                />
+              </div>
+            ) : (
+              <p className="px-1 text-[11px] text-ink-muted">Select a text box to rewrite it or write new text with AI (optional, uses your own AI key).</p>
+            ))}
           {imageError && <Notice tone="error">{imageError}</Notice>}
           {cfg.comments && (
             <CommentsPanel

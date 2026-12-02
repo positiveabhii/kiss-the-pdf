@@ -18,7 +18,7 @@ const SCHEMA = {
 export function parseBoxText(v: unknown): string {
   const text = asString(asObject(v, "the new text").text, "the new text")
     .replace(/\r\n?/g, "\n")
-    .replace(/^["“](.*)["”]$/s, "$1")
+    .replace(/^["“]([\s\S]*)["”]$/, "$1")
     .trim();
   if (!text) throw new AiError("The model returned empty text. Try again.", "format");
   return text;

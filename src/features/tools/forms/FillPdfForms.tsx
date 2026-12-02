@@ -20,6 +20,35 @@ import {
   type FieldValue,
   type XfaInfo,
 } from "./ops/form-fields";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { fillFormAction, type FillSuggestion } from "./forms-ai";
+
+/** The AI suggestion as a review list before it is applied. */
+function SuggestionList({ s }: { s: FillSuggestion }) {
+  const entries = Object.entries(s.values);
+  const show = (v: FieldValue) => (typeof v === "boolean" ? (v ? "Checked" : "Unchecked") : Array.isArray(v) ? v.join(", ") : v);
+  return (
+    <div className="space-y-2 text-xs">
+      {entries.length ? (
+        <dl className="divide-y divide-ink/10">
+          {entries.map(([name, v]) => (
+            <div key={name} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-2 py-1">
+              <dt className="break-all font-semibold text-ink">{name}</dt>
+              <dd className="break-words text-ink-soft">{show(v)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-ink-soft">Your details didn&apos;t cover any of this form&apos;s fields.</p>
+      )}
+      {s.dropped.length > 0 && (
+        <p className="text-ink-muted">
+          Left empty (not in your details, or not a valid choice): {s.dropped.join(", ")}.
+        </p>
+      )}
+    </div>
+  );
+}
 
 interface Found {
   xfa: XfaInfo;
@@ -339,6 +368,20 @@ export default function FillPdfForms() {
                   <Preview pdf={doc.pdfjs} fields={found.fields} page={page} setPage={setPage} pageCount={doc.pageCount} />
                 )}
                 <OptionsPanel title={`${found.fields.length} field${found.fields.length === 1 ? "" : "s"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream px-3 py-2">
+                    <p className="text-[11px] text-ink-muted">Optional: suggest values from details you type. You review them before saving.</p>
+                    <AiAssist
+                      title="AI form filling"
+                      actions={[
+                        {
+                          ...fillFormAction(found.fields, (suggested) =>
+                            setState((s) => (s ? { ...s, values: { ...s.values, ...suggested } } : s))
+                          ),
+                          render: (r: FillSuggestion) => <SuggestionList s={r} />,
+                        },
+                      ]}
+                    />
+                  </div>
                   {[...byPage.entries()]
                     .sort(([a], [b]) => (a < 0 ? 1 : b < 0 ? -1 : a - b))
                     .map(([p, idxs]) => (

@@ -10,6 +10,8 @@ import { childPath, isContainer, toPointer } from "./path";
 import { searchJson, summary } from "./tree";
 import { parseJsonLoc } from "./validate";
 import { HeaderButton, JsonInput, PANE_HEIGHT } from "./JsonInput";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { explainJsonAction } from "./json-ai";
 
 const SAMPLE = JSON.stringify(
   {
@@ -300,6 +302,7 @@ export default function JsonViewer() {
         bodyClassName="flex min-h-0 flex-col p-0"
         actions={
           <>
+            <AiAssist className="px-2.5 py-1 text-xs shadow-none" title="AI: explain this JSON" actions={[explainJsonAction(deferred)]} />
             <HeaderButton onClick={() => resetView(deferred.length > 2_000_000 ? 4 : Infinity)} disabled={value === undefined} label="Expand all">
               <ChevronsUpDown size={13} /> <span className="hidden sm:inline">Expand all</span>
             </HeaderButton>

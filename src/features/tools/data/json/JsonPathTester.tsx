@@ -7,6 +7,31 @@ import { num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { parseJsonLoc } from "./validate";
 import { JsonInput, PANE_HEIGHT } from "./JsonInput";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { countJsonPathMatches, writeJsonPathAction, type JsonPathSuggestion } from "./json-ai";
+
+/** Runs the suggested expression on the current JSON so the count is known before it's used. */
+function SuggestionPreview({ s, doc }: { s: JsonPathSuggestion; doc: unknown }) {
+  const [count, setCount] = useState<number | string | null>(null);
+  useEffect(() => {
+    let live = true;
+    countJsonPathMatches(doc, s.path)
+      .then((n) => live && setCount(n))
+      .catch((e) => live && setCount(e instanceof Error ? e.message : "error"));
+    return () => {
+      live = false;
+    };
+  }, [s.path, doc]);
+  return (
+    <div className="space-y-2 text-sm text-ink">
+      <code className="block break-all rounded-md bg-cream px-2 py-1.5 font-mono text-[13px]">{s.path}</code>
+      {s.explanation && <p>{s.explanation}</p>}
+      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+        {count === null ? "Testing on your JSON…" : typeof count === "number" ? `${count} match${count === 1 ? "" : "es"} in your JSON` : `Doesn't run: ${count}`}
+      </p>
+    </div>
+  );
+}
 
 const SAMPLE = JSON.stringify(
   {
@@ -83,9 +108,16 @@ export default function JsonPathTester() {
   return (
     <div className="w-full space-y-3 text-left">
       <div className="space-y-2 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-        <label htmlFor="jp-expr" className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-          JSONPath expression
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="jp-expr" className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
+            JSONPath expression
+          </label>
+          <AiAssist
+            className="px-2.5 py-1 text-xs shadow-none"
+            title="AI: write a JSONPath"
+            actions={[{ ...writeJsonPathAction("value" in doc ? doc.value : undefined, setExpr), render: (s: JsonPathSuggestion) => <SuggestionPreview s={s} doc={"value" in doc ? doc.value : undefined} /> }]}
+          />
+        </div>
         <input
           id="jp-expr"
           value={expr}

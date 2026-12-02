@@ -13,6 +13,9 @@ import { PageNav } from "../pages/components/PageNav";
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 import { RedactOverlay } from "./components/RedactOverlay";
 import { findMarks, markId, mergeMarks, PRESETS, redactPdf, type Preset, type RedactColor, type RedactMark } from "./ops/redact";
+import { findSensitiveAction, REDACT_AI_BUDGET, type RedactSuggestion } from "./ops/redact-ai";
+import { PageTextLoader } from "../reading/ops/page-text-loader";
+import { AiAssist } from "../ai-kit/AiAssist";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -28,6 +31,8 @@ export default function RedactPdf() {
   const [wholeWord, setWholeWord] = useState(false);
   const [finding, setFinding] = useState(false);
   const [findMsg, setFindMsg] = useState<{ tone: "info" | "warning"; text: React.ReactNode } | null>(null);
+  // Page text for the optional AI pass, read once per opened file. Nothing is sent until that action runs.
+  const [pageTexts, setPageTexts] = useState<string[] | null>(null);
 
   const reset = useCallback(() => {
     setMarks([]);
@@ -35,6 +40,7 @@ export default function RedactPdf() {
     setSelected(null);
     setQuery("");
     setFindMsg(null);
+    setPageTexts(null);
   }, []);
 
   const deleteMark = useCallback((id: string) => {
@@ -74,6 +80,30 @@ export default function RedactPdf() {
         text:
           `Marked ${plural(res.matches, "match")} for ${label} on ${plural(res.pagesWithMatches, "page")}. Review them before redacting.` +
           (res.pagesWithoutText ? ` ${plural(res.pagesWithoutText, "page")} had no text layer and couldn't be searched.` : ""),
+      });
+    } finally {
+      setFinding(false);
+    }
+  }
+
+  /** Mark verified AI suggestions with the same text search as Find & redact, on the page each one names. */
+  async function markSuggestions(pdfjs: PDFDocumentProxy, items: RedactSuggestion[]) {
+    setFinding(true);
+    setFindMsg(null);
+    try {
+      const added: RedactMark[] = [];
+      for (const item of items.slice(0, 80)) {
+        const res = await findMarks(pdfjs, { query: item.text, caseSensitive: true, wholeWord: false });
+        added.push(...res.marks.filter((m) => m.page === item.page).map((m) => ({ ...m, label: item.reason ? `${m.label} (${item.reason})` : m.label })));
+      }
+      setMarks((all) => mergeMarks(all, added));
+      const first = added[0]?.page;
+      if (first) setPage(first);
+      setFindMsg({
+        tone: added.length ? "info" : "warning",
+        text: added.length
+          ? `AI suggestions marked ${plural(added.length, "area")} on ${plural(new Set(added.map((m) => m.page)).size, "page")}. Check each one: delete any box that shouldn't be redacted.`
+          : "None of the AI suggestions could be located on the page, so nothing was marked.",
       });
     } finally {
       setFinding(false);
@@ -203,6 +233,42 @@ export default function RedactPdf() {
                   Pattern matches can miss unusual formats or catch extra numbers, so check every page before redacting.
                 </p>
               </div>
+              {doc.pdfjs && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                  <PageTextLoader source={doc.pdfjs} maxChars={REDACT_AI_BUDGET * 2} onDone={setPageTexts} />
+                  <AiAssist
+                    label="Find more with AI"
+                    title="AI redaction suggestions"
+                    actions={[
+                      {
+                        ...findSensitiveAction({
+                          pageTexts,
+                          pageCount: doc.pageCount,
+                          already: [...new Set(marks.map((m) => m.label).filter((l): l is string => !!l))],
+                          apply: (items) => doc.pdfjs && void markSuggestions(doc.pdfjs, items),
+                        }),
+                        render: (items: RedactSuggestion[]) =>
+                          items.length ? (
+                            <ul className="space-y-1.5 text-sm">
+                              {items.map((it) => (
+                                <li key={`${it.page}:${it.text}`} className="flex gap-2">
+                                  <span className="shrink-0 font-mono text-xs text-ink-muted">p.{it.page}</span>
+                                  <span className="min-w-0">
+                                    <span className="font-semibold text-ink">{it.text}</span>
+                                    {it.reason && <span className="text-ink-muted"> · {it.reason}</span>}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-sm text-ink-soft">No further sensitive items found on the pages that were checked.</p>
+                          ),
+                      },
+                    ]}
+                  />
+                  <p className="min-w-0 flex-1 text-[11px] text-slate-500">Optional: an AI extra pass with your own key. Only text found word for word on the page is marked, for you to review.</p>
+                </div>
+              )}
               {findMsg && <Notice tone={findMsg.tone}>{findMsg.text}</Notice>}
             </OptionsPanel>
 

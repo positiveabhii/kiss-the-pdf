@@ -7,6 +7,8 @@ import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui
 import { KeyValueRows, newRow } from "./KeyValueRows";
 import { generate, TARGETS, type Target } from "./request-codegen";
 import { buildRequest, type AuthMode, type BodyMode, type RequestForm } from "./request-form";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { buildRequestAction, toForm, type RequestSuggestion } from "./http-ai";
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"].map((m) => ({ value: m, label: m }));
 const RAW_TYPES = ["text/plain", "application/xml", "text/csv", "text/html", "application/javascript", "application/octet-stream"].map((t) => ({ value: t, label: t }));
@@ -43,10 +45,32 @@ export default function HttpRequestCodeGenerator({ target = "curl" }: { target?:
   const { request, problems } = useMemo(() => buildRequest(f), [f]);
   const code = useMemo(() => generate(request, tab), [request, tab]);
   const meta = TARGETS.find((t) => t.value === tab)!;
+  const aiActions = useMemo(
+    () => [
+      {
+        ...buildRequestAction((s) => setF((prev) => toForm(s, prev))),
+        render: (s: RequestSuggestion) => (
+          <div className="space-y-1.5 text-[12.5px] text-ink">
+            <p className="break-all font-mono font-bold">
+              {s.method} {s.url}
+            </p>
+            {s.query.length > 0 && <p className="text-ink-soft">Query: {s.query.map((q) => `${q.key}=${q.value}`).join(", ")}</p>}
+            {s.headers.length > 0 && <p className="text-ink-soft">Headers: {s.headers.map((h) => h.key).join(", ")}</p>}
+            <p className="text-ink-soft">
+              Auth: {s.authMode} · Body: {s.bodyMode}
+            </p>
+            {s.bodyMode === "json" && s.json && <pre className="kp-scroll max-h-40 overflow-auto rounded-md bg-cream p-2 font-mono text-[11.5px]">{s.json}</pre>}
+            {s.notes && <p className="text-ink-soft">{s.notes}</p>}
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <Panel title="Request" bodyClassName="kp-scroll space-y-4 overflow-auto lg:max-h-[calc(100dvh-230px)]">
+      <Panel title="Request" actions={<AiAssist actions={aiActions} title="Build a request with AI" />} bodyClassName="kp-scroll space-y-4 overflow-auto lg:max-h-[calc(100dvh-230px)]">
         <div className="flex flex-wrap items-end gap-2">
           <div className="w-[120px] shrink-0">
             <Field label="Method" htmlFor="req-method">

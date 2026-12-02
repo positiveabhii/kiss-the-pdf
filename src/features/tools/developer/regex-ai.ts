@@ -54,7 +54,7 @@ export function writeRegexAction(opts: { sampleText: string; extract?: boolean; 
       ? "Describe what to pull out of the text. The pattern is checked and goes into the Pattern box when you apply it."
       : "Describe what to match. The pattern is checked to compile and goes straight into the tester when you apply it.",
     input: {
-      label: opts.extract ? "What to extract" : "Describe the pattern",
+      label: opts.extract ? "Describe what to extract" : "Describe the pattern",
       required: true,
       placeholder: opts.extract ? "e.g. order numbers like ORD-12345" : "e.g. Indian mobile numbers with or without +91",
       examples: opts.extract

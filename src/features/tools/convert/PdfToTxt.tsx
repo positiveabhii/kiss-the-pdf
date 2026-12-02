@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Download, Undo2 } from "lucide-react";
 
 import { SimplePdfTool } from "../core/SimplePdfTool";
 import { openPdfJs } from "../core/pdfjs";
@@ -10,16 +10,22 @@ import { outputName, UserFacingError } from "../core/pdf-io";
 import { Checkbox, Field, Notice, OptionsPanel, SecondaryButton, TextInput } from "../core/ui";
 import { tryParsePages } from "../organization/ops/ranges";
 import { extractText, type ExtractResult } from "./ops/pdf-text";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { downloadFile } from "../kit/ui";
+import { stripFences, summarizeTextAction, tidyTextAction } from "./text-ai";
 
 const PREVIEW_CHARS = 20_000;
 const enc = (s: string) => new TextEncoder().encode(s);
 const countWords = (s: string) => s.match(/\S+/g)?.length ?? 0;
 
-function TextReport({ result }: { result: ExtractResult }) {
+function TextReport({ result, txtName }: { result: ExtractResult; txtName: string }) {
   const [copied, setCopied] = useState(false);
+  /** The AI-tidied text, when the person applied it; the original stays one click away. */
+  const [tidied, setTidied] = useState<string | null>(null);
+  const text = tidied ?? result.text;
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(result.text);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -27,7 +33,8 @@ function TextReport({ result }: { result: ExtractResult }) {
     }
   };
   const allEmpty = result.emptyPages.length === result.pages;
-  const truncated = result.text.length > PREVIEW_CHARS;
+  const truncated = text.length > PREVIEW_CHARS;
+  const plain = (t: string) => <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">{t}</pre>;
 
   return (
     <div className="space-y-3">
@@ -49,14 +56,37 @@ function TextReport({ result }: { result: ExtractResult }) {
             <SecondaryButton onClick={() => void copy()}>
               {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy text"}
             </SecondaryButton>
+            {tidied !== null && (
+              <>
+                <SecondaryButton onClick={() => downloadFile(tidied, txtName.replace(/\.txt$/, "-tidied.txt"))}>
+                  <Download size={13} /> Download tidied .txt
+                </SecondaryButton>
+                <SecondaryButton onClick={() => setTidied(null)}>
+                  <Undo2 size={13} /> Show original
+                </SecondaryButton>
+              </>
+            )}
+            <AiAssist
+              title="AI for extracted text"
+              actions={[
+                { ...tidyTextAction(result.text), apply: (t: string) => setTidied(stripFences(t)), applyLabel: "Show the tidied text", render: plain },
+                summarizeTextAction(result.text),
+              ]}
+            />
             <span className="text-xs text-slate-500">
-              {result.pages} page{result.pages === 1 ? "" : "s"} · {result.text.length.toLocaleString()} characters ·{" "}
-              {countWords(result.text).toLocaleString()} words
+              {tidied !== null && "AI-tidied · "}
+              {result.pages} page{result.pages === 1 ? "" : "s"} · {text.length.toLocaleString()} characters ·{" "}
+              {countWords(text).toLocaleString()} words
             </span>
           </div>
           <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800">
-            {truncated ? result.text.slice(0, PREVIEW_CHARS) : result.text}
+            {truncated ? text.slice(0, PREVIEW_CHARS) : text}
           </pre>
+          {tidied !== null && (
+            <p className="text-[11px] text-slate-500">
+              Showing the AI-tidied text. The main .txt download is still the original extraction; check the tidied version before you rely on it.
+            </p>
+          )}
           {truncated && (
             <p className="text-[11px] text-slate-500">
               Preview shows the first {PREVIEW_CHARS.toLocaleString()} characters. The download and Copy text include everything.
@@ -106,7 +136,7 @@ export default function PdfToTxt() {
             kind: "report",
             title: allEmpty ? "No text found" : "Text extracted",
             summary: allEmpty ? undefined : `${result.pages} page${result.pages === 1 ? "" : "s"} converted to plain text.`,
-            content: <TextReport result={result} />,
+            content: <TextReport result={result} txtName={outputName(file, "", "txt")} />,
             download: allEmpty
               ? undefined
               : { data: enc(result.text), fileName: outputName(file, "", "txt"), mimeType: "text/plain;charset=utf-8", label: "Download .txt" },

@@ -7,6 +7,8 @@ import { CopyButton, Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui
 import { bytes, num } from "@/features/tools/kit/format";
 import { FIX_LABELS, validateJson } from "./validate";
 import { HeaderButton, JsonInput, PANE_HEIGHT } from "./JsonInput";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { explainJsonAction, fixJsonAction } from "./json-ai";
 
 const SAMPLE = `{
   // Settings exported from an editor
@@ -63,16 +65,27 @@ export default function JsonValidator() {
         className={PANE_HEIGHT}
         bodyClassName="kp-scroll overflow-auto space-y-3"
         actions={
-          result?.ok ? (
-            <>
-              <HeaderButton onClick={() => pretty(2)}>
-                <AlignLeft size={13} /> Format
-              </HeaderButton>
-              <HeaderButton onClick={() => pretty(undefined)}>
-                <Minimize2 size={13} /> Minify
-              </HeaderButton>
-            </>
-          ) : undefined
+          <>
+            {result?.ok && (
+              <>
+                <HeaderButton onClick={() => pretty(2)}>
+                  <AlignLeft size={13} /> Format
+                </HeaderButton>
+                <HeaderButton onClick={() => pretty(undefined)}>
+                  <Minimize2 size={13} /> Minify
+                </HeaderButton>
+              </>
+            )}
+            <AiAssist
+      className="px-2.5 py-1 text-xs shadow-none"
+              title="AI: fix or explain JSON"
+              actions={
+                result && !result.ok
+                  ? [fixJsonAction(deferred, `${result.message}${result.line ? ` (line ${result.line}, column ${result.column})` : ""}`, setText), explainJsonAction(deferred)]
+                  : [explainJsonAction(deferred)]
+              }
+            />
+          </>
         }
       >
         {!result && <p className="text-sm text-ink-muted">Paste JSON on the left. It is checked as you type, and any error is shown here with its line and column.</p>}

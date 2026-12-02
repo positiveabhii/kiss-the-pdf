@@ -6,6 +6,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { buildMessage, COMMIT_TYPES, gitCommand, header, impliedBump, lint, type CommitInput } from "./commit-core";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { commitAction, type CommitSuggestion } from "./git-ai";
 
 const areaClass =
   "kp-scroll w-full resize-y rounded-lg border-2 border-ink bg-white p-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
@@ -31,12 +33,27 @@ export default function ConventionalCommitGenerator() {
   const cmd = gitCommand(msg);
   const headLen = header(c).length;
   const bump = impliedBump(c);
+  const aiActions = [
+    {
+      ...commitAction((s) => setC((cur) => ({ ...cur, ...s }))),
+      render: (s: CommitSuggestion) => (
+        <pre className="whitespace-pre-wrap font-mono text-[12.5px] text-ink">
+          <span className="font-bold">{header(s)}</span>
+          {s.body && `\n\n${s.body}`}
+          {s.breaking && s.breakingNote && `\n\nBREAKING CHANGE: ${s.breakingNote}`}
+        </pre>
+      ),
+    },
+  ];
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-190px)]">
         <div>
-          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Type</span>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Type</span>
+            <AiAssist actions={aiActions} title="Write the commit message" />
+          </div>
           <div className="grid grid-cols-3 gap-1 sm:grid-cols-4" role="group" aria-label="Commit type">
             {COMMIT_TYPES.map((t) => (
               <button

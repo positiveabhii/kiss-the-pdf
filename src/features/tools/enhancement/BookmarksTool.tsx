@@ -8,6 +8,9 @@ import { outputName } from "../core/pdf-io";
 import { Notice, OptionsPanel, SecondaryButton } from "../core/ui";
 import { loadOutline, saveWithOutline, type OutlineEntry } from "./ops/outline";
 import { OutlineEditor, newId, toEntries, type EditorItem } from "./components/OutlineEditor";
+import { OUTLINE_AI_BUDGET, suggestOutlineAction } from "./ops/outline-ai";
+import { PageTextLoader } from "../reading/ops/page-text-loader";
+import { AiAssist } from "../ai-kit/AiAssist";
 
 /**
  * Shared by "bookmarks" (create an outline) and "edit-bookmarks" (load the
@@ -53,6 +56,8 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [items, setItems] = useState<EditorItem[]>([]);
   const [startedEmpty, setStartedEmpty] = useState(false);
+  // Page text for the optional AI suggestions (create mode); read locally, sent only if that action runs.
+  const [pageTexts, setPageTexts] = useState<string[] | null>(null);
 
   // Runs once per opened file (the loader's effect is keyed on the bytes).
   const onLoaded = useCallback(
@@ -72,6 +77,7 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
       onReset={() => {
         setLoaded(null);
         setItems([]);
+        setPageTexts(null);
       }}
       validate={(doc) => {
         if (!loaded || loaded.bytes !== doc.bytes) return "Reading bookmarks…";
@@ -120,6 +126,26 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
                     </SecondaryButton>
                     {mode === "edit" && existing > 0 && (
                       <SecondaryButton onClick={() => setItems(fromEntries(loaded.entries!))}>Undo all changes</SecondaryButton>
+                    )}
+                    {mode === "create" && (
+                      <>
+                        <PageTextLoader source={doc.bytes} maxChars={OUTLINE_AI_BUDGET * 1.5} onDone={setPageTexts} />
+                        <AiAssist
+                          label="Suggest with AI"
+                          title="AI bookmark suggestions"
+                          actions={[
+                            suggestOutlineAction({
+                              kind: "bookmarks",
+                              pageTexts,
+                              pageCount: doc.pageCount,
+                              apply: (entries) => {
+                                if (items.length && !window.confirm("Replace the current list with the suggested bookmarks?")) return;
+                                setItems(entries.map((e) => ({ id: newId(), title: e.title, page: e.page, level: e.level })));
+                              },
+                            }),
+                          ]}
+                        />
+                      </>
                     )}
                   </div>
                   <OutlineEditor items={items} onChange={setItems} pageCount={doc.pageCount} />

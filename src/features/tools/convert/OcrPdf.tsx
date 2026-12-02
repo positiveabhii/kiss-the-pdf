@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, Undo2 } from "lucide-react";
 
 import { downloadBlob } from "@/features/pdf/utils/download-utils";
 
@@ -9,6 +9,8 @@ import { SimplePdfTool } from "../core/SimplePdfTool";
 import { outputName } from "../core/pdf-io";
 import { Checkbox, Field, Notice, OptionsPanel, SecondaryButton } from "../core/ui";
 import { OCR_LANGUAGES, ocrPdf, type OcrResult } from "./ops/ocr";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { cleanOcrAction, stripFences, summarizeTextAction } from "./text-ai";
 
 const PREVIEW_CHARS = 20_000;
 /** Below this mean confidence (0–100) a page's text is worth a second look. */
@@ -29,11 +31,14 @@ function pageList(pages: number[], max = 12): string {
   return groups.length > max ? `${groups.slice(0, max).join(", ")}…` : groups.join(", ");
 }
 
-function OcrReport({ result, txtName }: { result: OcrResult; txtName: string }) {
+function OcrReport({ result, txtName, languages }: { result: OcrResult; txtName: string; languages: string[] }) {
   const [copied, setCopied] = useState(false);
+  /** AI-cleaned text, when applied. The searchable PDF keeps the original OCR layer. */
+  const [cleaned, setCleaned] = useState<string | null>(null);
+  const text = cleaned ?? result.text;
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(result.text);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -49,7 +54,8 @@ function OcrReport({ result, txtName }: { result: OcrResult; txtName: string }) 
     .filter((p) => p.status === "recognized" && (p.confidence ?? 100) < LOW_CONFIDENCE)
     .map((p) => p.page);
   const hasText = result.pages.some((p) => p.text.trim());
-  const truncated = result.text.length > PREVIEW_CHARS;
+  const truncated = text.length > PREVIEW_CHARS;
+  const plain = (t: string) => <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">{t}</pre>;
 
   return (
     <div className="space-y-3">
@@ -87,19 +93,37 @@ function OcrReport({ result, txtName }: { result: OcrResult; txtName: string }) 
       {hasText && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <SecondaryButton onClick={() => downloadBlob(enc(result.text), txtName, TXT_MIME)}>
-              <Download size={13} /> Download text (.txt)
+            <SecondaryButton onClick={() => downloadBlob(enc(text), cleaned !== null ? txtName.replace(/\.txt$/, "-cleaned.txt") : txtName, TXT_MIME)}>
+              <Download size={13} /> Download {cleaned !== null ? "cleaned " : ""}text (.txt)
             </SecondaryButton>
             <SecondaryButton onClick={() => void copy()}>
               {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy text"}
             </SecondaryButton>
+            {cleaned !== null && (
+              <SecondaryButton onClick={() => setCleaned(null)}>
+                <Undo2 size={13} /> Show original
+              </SecondaryButton>
+            )}
+            <AiAssist
+              title="AI for recognised text"
+              actions={[
+                { ...cleanOcrAction(result.text, languages), apply: (t: string) => setCleaned(stripFences(t)), applyLabel: "Show the cleaned text", render: plain },
+                summarizeTextAction(result.text),
+              ]}
+            />
             <span className="text-xs text-slate-500">
-              {plural(result.pages.length, "page")} · {result.text.length.toLocaleString()} characters
+              {cleaned !== null && "AI-cleaned · "}
+              {plural(result.pages.length, "page")} · {text.length.toLocaleString()} characters
             </span>
           </div>
           <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800">
-            {truncated ? result.text.slice(0, PREVIEW_CHARS) : result.text}
+            {truncated ? text.slice(0, PREVIEW_CHARS) : text}
           </pre>
+          {cleaned !== null && (
+            <p className="text-[11px] text-slate-500">
+              Showing the AI-cleaned text. The searchable PDF still carries the original OCR text; compare names and numbers with the page before relying on either.
+            </p>
+          )}
           {truncated && (
             <p className="text-[11px] text-slate-500">
               Preview shows the first {PREVIEW_CHARS.toLocaleString()} characters. The download and Copy text include
@@ -177,7 +201,7 @@ export default function OcrPdf() {
           summary: result.pdf
             ? `Text recognised on ${done} of ${plural(result.pages.length, "page")}.`
             : undefined,
-          content: <OcrReport result={result} txtName={outputName(file, "ocr", "txt")} />,
+          content: <OcrReport result={result} txtName={outputName(file, "ocr", "txt")} languages={languages.map((c) => OCR_LANGUAGES.find((l) => l.code === c)?.label ?? c)} />,
           download: result.pdf
             ? { data: result.pdf, fileName: outputName(file, "ocr"), label: "Download searchable PDF" }
             : undefined,

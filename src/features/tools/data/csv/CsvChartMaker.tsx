@@ -9,6 +9,8 @@ import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { inferTableTypes, swapExt, type Table } from "./csv-core";
 import { CsvFileBar, CsvOpen, useCsvSource, type CsvSourceState } from "./CsvSource";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { suggestChartAction, type ChartSuggestion } from "./csv-ai";
 import { buildModel, PALETTE, renderSvg, short, type Agg, type ChartModel, type ChartSpec, type ChartType, type SortMode } from "./chart";
 
 const TYPES: { value: ChartType; label: string; icon: React.ReactNode }[] = [
@@ -128,6 +130,17 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
     }
   };
 
+  const applySuggestion = (s: ChartSuggestion) => {
+    setType(s.type);
+    setX(s.x);
+    setYs(s.ys);
+    setAgg(s.agg);
+    setSort(s.sort);
+    setTop(s.top);
+    setTitle(s.title);
+    setView("chart");
+  };
+
   const colOptions = table.headers.map((h, i) => (
     <option key={i} value={i}>
       {h}
@@ -137,7 +150,9 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
 
   return (
     <div className="w-full space-y-2.5 text-left">
-      <CsvFileBar src={src} />
+      <CsvFileBar src={src}>
+        <AiAssist title="AI: suggest a chart" actions={[suggestChartAction(table, d.numeric, applySuggestion)]} />
+      </CsvFileBar>
       <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)]">
         <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm lg:max-h-[clamp(360px,calc(100dvh-250px),1000px)]">
           <fieldset>

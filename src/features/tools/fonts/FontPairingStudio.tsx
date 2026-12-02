@@ -10,8 +10,10 @@ import { CATEGORY_LABELS, FONTS, FONT_BY_SLUG, SCRIPT_SAMPLES, type FontCategory
 import { fontStack } from "./font-css";
 import { CURATED_PAIRS, suggestBodies } from "./pairing";
 import { Specimen, ZipButton, nearestWeight } from "./fonts-ui";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { pairingAction, type PairPick } from "./fonts-ai";
 
-type Mode = "curated" | "generator";
+type Mode = "curated" | "generator" | "ai";
 type View = "hero" | "article" | "card";
 
 const CATS: FontCategory[] = ["sans", "serif", "display", "handwriting", "mono"];
@@ -42,6 +44,7 @@ export default function FontPairingStudio() {
   const [view, setView] = useState<View>("hero");
   const [hWeight, setHWeight] = useState(700);
   const [scale, setScale] = useState(1);
+  const [aiPairs, setAiPairs] = useState<PairPick[]>([]);
 
   const h = FONT_BY_SLUG.get(heading)!;
   const b = FONT_BY_SLUG.get(body)!;
@@ -51,6 +54,11 @@ export default function FontPairingStudio() {
   const pick = (hs: string, bs: string) => {
     setHeading(hs);
     setBody(bs);
+  };
+  const applyAi = (pairs: PairPick[]) => {
+    setAiPairs(pairs);
+    setMode("ai");
+    pick(pairs[0].heading, pairs[0].body);
   };
 
   return (
@@ -62,6 +70,7 @@ export default function FontPairingStudio() {
           options={[
             { value: "curated", label: `Curated (${CURATED_PAIRS.length})` },
             { value: "generator", label: "Generator" },
+            ...(aiPairs.length ? [{ value: "ai" as const, label: `AI (${aiPairs.length})` }] : []),
           ]}
         />
         <div className="grid shrink-0 grid-cols-[1fr_auto] items-end gap-2">
@@ -79,7 +88,24 @@ export default function FontPairingStudio() {
         </div>
 
         <div className="kp-scroll min-h-0 flex-1 overflow-y-auto rounded-xl border-2 border-ink bg-white p-2 max-lg:max-h-[45vh]">
-          {mode === "curated" ? (
+          {mode === "ai" && aiPairs.length ? (
+            <ul className="space-y-1.5">
+              {aiPairs.map((p) => {
+                const ph = FONT_BY_SLUG.get(p.heading)!;
+                const pb = FONT_BY_SLUG.get(p.body)!;
+                const active = p.heading === heading && p.body === body;
+                return (
+                  <li key={`${p.heading}-${p.body}`}>
+                    <button type="button" onClick={() => pick(p.heading, p.body)} aria-pressed={active} className={cn("w-full rounded-lg border-2 px-2.5 py-2 text-left", active ? "border-ink bg-lilac-soft" : "border-transparent hover:border-ink/30")}>
+                      <Specimen slug={ph.slug} as="span" text={`${ph.family} + ${pb.family}`} size={17} weight={nearestWeight(ph, 700)} className="block leading-tight text-ink" />
+                      {p.reason && <span className="mt-0.5 block text-[11px] text-ink-muted">{p.reason}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+              <li className="px-1 pt-1 text-[10.5px] text-ink-muted">Suggested by AI from this library. Judge them on the preview.</li>
+            </ul>
+          ) : mode === "curated" ? (
             <ul className="space-y-1.5">
               {CURATED_PAIRS.map((p) => {
                 const ph = FONT_BY_SLUG.get(p.heading)!;
@@ -145,7 +171,8 @@ export default function FontPairingStudio() {
               ))}
             </select>
           </label>
-          <span className="ml-auto flex items-center gap-2">
+          <span className="ml-auto flex flex-wrap items-center gap-2">
+            <AiAssist title="Font pairings with AI" actions={[pairingAction(applyAi, { heading, body })]} />
             <CopyButton text={css} label="Copy CSS" />
             <ZipButton fonts={heading === body ? [h] : [h, b]} label="Download both" primary />
           </span>

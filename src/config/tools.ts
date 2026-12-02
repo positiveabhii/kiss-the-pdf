@@ -1744,7 +1744,7 @@ const pdfTools: ToolDefinition[] = [
     keywords: ["compare pdf", "pdf diff", "compare two pdf files", "pdf compare online free", "find differences in pdf", "text compare pdf"],
     seoH1: "Compare Two PDFs (Text Diff)",
     seoH2s: ["How to Compare Two PDF Files", "Frequently Asked Questions", "Related Tools"],
-    introParagraph: "See exactly what changed between two versions of a PDF. Add the original and the revised file and the tool lines up their text, then marks every removed word in red and every added word in green, with page numbers for both versions (A p. 3 → B p. 4). A summary shows similarity, changed sections and words added and removed. Switch between a Changes only list and a Side by side view, jump between changes, and download or copy a report. Options let you ignore case, spacing or punctuation. The comparison is word-level, so a changed number inside a rewrapped paragraph is still pinpointed. It runs entirely in your browser: no upload, no account and no API key. For a meaning-level comparison written up by an AI model, try [AI Compare PDFs](/compare-pdf).",
+    introParagraph: "See exactly what changed between two versions of a PDF. Add the original and the revised file and the tool lines up their text, then marks every removed word in red and every added word in green, with page numbers for both versions (A p. 3 → B p. 4). A summary shows similarity, changed sections and words added and removed. Switch between a Changes only list and a Side by side view, jump between changes, and download or copy a report. Options let you ignore case, spacing or punctuation. The comparison is word-level, so a changed number inside a rewrapped paragraph is still pinpointed. It runs entirely in your browser: no upload, no account and no API key. If you connect your own AI key, an optional Explain button turns the change report into a plain-language summary. For a meaning-level comparison written up by an AI model, try [AI Compare PDFs](/compare-pdf).",
     howTo: {
       name: "How to Compare Two PDF Files",
       description: "Find the differences between two PDFs in three steps.",
@@ -1759,6 +1759,7 @@ const pdfTools: ToolDefinition[] = [
       { question: "Can it compare scanned PDFs?", answer: "Only if they have a text layer. Run [OCR PDF](/ocr-pdf) on scanned documents first, or use [AI Compare PDFs](/compare-pdf) with Claude or Gemini, which read the pages directly." },
       { question: "How large can the PDFs be?", answer: "Hundreds of pages work fine; two 200-page documents compare in well under a second once their text is read." },
       { question: "Are my files uploaded?", answer: "No. Both PDFs are read and compared in your browser." },
+      { question: "Can AI explain the differences for me?", answer: "Yes, optionally. Connect your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key in AI settings and click Explain. Only the change report (the changed passages with a little context and their pages) is sent, straight from your browser to that provider, never to KissThePDF. The comparison itself never uses AI." },
     ],
     relatedTools: ["compare-pdf", "pdf-search", "pdf-to-txt", "chat-with-pdf"],
   },
@@ -1775,7 +1776,7 @@ const pdfTools: ToolDefinition[] = [
     keywords: ["redact pdf", "redact pdf free", "black out text in pdf", "remove sensitive information from pdf", "pdf redaction tool"],
     seoH1: "Redact PDF (True Redaction)",
     seoH2s: ["How to Redact a PDF", "Frequently Asked Questions", "Related Tools"],
-    introParagraph: "Drawing a black box over text doesn't remove it: the words are still underneath and can be copied out. Redact PDF actually deletes them. Mark areas by dragging boxes on the page, or use Find & redact to mark every match of a word or phrase, or every email address, phone number or long number in the document, then review the marks. When you click Redact, every marked page is re-drawn as an image with the boxes burned in, so the text, vector content and annotations under them are gone for good, and the output is checked to confirm no text remains on those pages. Document metadata such as title and author is removed too. Pages you didn't mark are copied untouched and keep their selectable text. Everything happens in your browser, so the sensitive document is never uploaded.",
+    introParagraph: "Drawing a black box over text doesn't remove it: the words are still underneath and can be copied out. Redact PDF actually deletes them. Mark areas by dragging boxes on the page, or use Find & redact to mark every match of a word or phrase, or every email address, phone number or long number in the document, then review the marks. When you click Redact, every marked page is re-drawn as an image with the boxes burned in, so the text, vector content and annotations under them are gone for good, and the output is checked to confirm no text remains on those pages. Document metadata such as title and author is removed too. Pages you didn't mark are copied untouched and keep their selectable text. With your own AI key, an optional extra pass can suggest more names, addresses and ID numbers, marked only where the exact text is found. Without it, everything happens in your browser and the document is never uploaded.",
     howTo: {
       name: "How to Redact a PDF",
       description: "Permanently remove sensitive content in three steps.",
@@ -1791,6 +1792,7 @@ const pdfTools: ToolDefinition[] = [
       { question: "Does it remove metadata?", answer: "Yes, by default. Title, author, keywords and XMP metadata are removed, since they can leak information too." },
       { question: "Does Find & redact work on scanned PDFs?", answer: "Search needs a text layer. On scanned pages, draw boxes by hand, or run [OCR PDF](/ocr-pdf) first to add one." },
       { question: "Is my document uploaded?", answer: "No. Marking, redaction and verification all happen in your browser." },
+      { question: "Can AI help me find what to redact?", answer: "Optionally. After Find & redact, Find more with AI sends the PDF's page text, with your own API key, directly to the AI provider you choose (never to KissThePDF), and suggests further names, addresses and ID numbers. Only text found word for word on that page is marked, and you review every box. It never replaces the built-in search, and is best skipped for documents that must not reach any third party." },
     ],
     relatedTools: ["whiteout-pdf", "remove-pdf-metadata", "protect-pdf", "flatten-pdf-form"],
   },

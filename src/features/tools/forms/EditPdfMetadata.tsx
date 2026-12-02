@@ -9,15 +9,43 @@ import { loadPdf, outputName } from "../core/pdf-io";
 import { Checkbox, Field, Notice, OptionsPanel, TextInput } from "../core/ui";
 import { Inspect, useInspection, type Inspection } from "./components/inspect";
 import { readEditableMetadata, writeMetadata, type EditableMetadata } from "./ops/metadata";
+import { openPdfJs } from "../core/pdfjs";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { metadataAction, type MetadataSuggestion } from "./forms-ai";
 
 interface Loaded {
   meta: EditableMetadata;
   hasXmp: boolean;
+  /** Text of the first pages, for the optional AI suggestion (read locally, sent only if the person asks). */
+  excerpt: string;
+}
+
+const EXCERPT_PAGES = 3;
+const EXCERPT_CHARS = 12_000;
+
+/** The first pages' text; empty when the PDF has no text layer or pdf.js can't read it. */
+async function readExcerpt(bytes: Uint8Array): Promise<string> {
+  try {
+    const pdf = await openPdfJs(bytes);
+    try {
+      let text = "";
+      for (let p = 1; p <= Math.min(EXCERPT_PAGES, pdf.numPages) && text.length < EXCERPT_CHARS; p++) {
+        const content = await (await pdf.getPage(p)).getTextContent();
+        for (const item of content.items) if ("str" in item) text += item.str + (item.hasEOL ? "\n" : " ");
+        text += "\n\n";
+      }
+      return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, EXCERPT_CHARS);
+    } finally {
+      void pdf.loadingTask.destroy();
+    }
+  } catch {
+    return "";
+  }
 }
 
 async function inspect(bytes: Uint8Array): Promise<Loaded> {
   const doc = await loadPdf(bytes);
-  return { meta: readEditableMetadata(doc), hasXmp: doc.catalog.has(PDFName.of("Metadata")) };
+  return { meta: readEditableMetadata(doc), hasXmp: doc.catalog.has(PDFName.of("Metadata")), excerpt: await readExcerpt(bytes) };
 }
 
 /** Date ↔ <input type="datetime-local"> (local time, to the second). */
@@ -97,6 +125,29 @@ export default function EditPdfMetadata() {
             {r?.error && <Notice tone="error">{r.error}</Notice>}
             {v && (
               <OptionsPanel title="Document properties">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] text-ink-muted">Optional: let AI suggest the title, subject and keywords from the first pages.</p>
+                  <AiAssist
+                    title="AI for document properties"
+                    actions={[
+                      {
+                        ...metadataAction(r?.value?.excerpt ?? "", (m) =>
+                          set({ ...(m.title ? { title: m.title } : {}), ...(m.subject ? { subject: m.subject } : {}), ...(m.keywords ? { keywords: m.keywords } : {}) })
+                        ),
+                        render: (m: MetadataSuggestion) => (
+                          <dl className="space-y-2 text-xs">
+                            {(["title", "subject", "keywords"] as const).map((k) => (
+                              <div key={k}>
+                                <dt className="font-semibold capitalize text-ink">{k}</dt>
+                                <dd className="break-words text-ink-soft">{m[k] || "—"}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        ),
+                      },
+                    ]}
+                  />
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {TEXT_FIELDS.map((f) => (
                     <Field key={f.key} label={f.label} hint={f.hint} htmlFor={`md-${f.key}`}>

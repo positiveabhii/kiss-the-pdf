@@ -5,6 +5,8 @@ import { Checkbox, Field, Notice, Select, TextArea, TextInput } from "@/features
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Chip, CopyButton, DataTable, downloadFile, Panel } from "@/features/tools/kit/ui";
 import { buildUtmUrl, type UtmFields, type UtmOptions } from "./url-core";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { utmNamesAction, type UtmSuggestion } from "./http-ai";
 
 const PRESETS: { label: string; source: string; medium: string }[] = [
   { label: "Google Ads", source: "google", medium: "cpc" },
@@ -71,10 +73,32 @@ export default function UtmBuilder() {
   }, [qrText]);
 
   const bulkErrors = bulk.filter((r) => r.error && !r.url);
+  const aiActions = [
+    {
+      ...utmNamesAction({ url: mode === "single" ? url : bulkUrls.split("\n")[0] ?? "", fields: f }, (s) =>
+        setF((cur) => ({ ...cur, source: s.source, medium: s.medium, campaign: s.campaign, content: s.content, term: s.term }))
+      ),
+      render: (s: UtmSuggestion) => (
+        <div className="space-y-2 text-[12.5px] text-ink">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono">
+            {(["source", "medium", "campaign", "content", "term"] as const).map((k) =>
+              s[k] ? (
+                <div key={k} className="contents">
+                  <dt className="text-ink-muted">utm_{k}</dt>
+                  <dd className="break-all font-bold">{s[k]}</dd>
+                </div>
+              ) : null
+            )}
+          </dl>
+          {s.rationale && <p className="text-ink-soft">{s.rationale}</p>}
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-      <Panel title="Campaign" bodyClassName="kp-scroll space-y-3 overflow-auto lg:max-h-[calc(100dvh-230px)]">
+      <Panel title="Campaign" actions={<AiAssist actions={aiActions} title="Name your campaign" />} bodyClassName="kp-scroll space-y-3 overflow-auto lg:max-h-[calc(100dvh-230px)]">
         <SegmentedControl
           size="sm"
           label="Mode"

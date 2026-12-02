@@ -12,12 +12,16 @@ import { outputName, readFileBytes, UserFacingError } from "../core/pdf-io";
 import { Checkbox, Notice } from "../core/ui";
 import { diffDocuments, pageRef, textReport, type Change, type DiffOptions, type DiffResult, type DocText, type Seg } from "./ops/diff";
 import VisualDiff from "./VisualDiff";
+import { explainDiffAction } from "./ops/reading-ai";
+import { AiAssist } from "../ai-kit/AiAssist";
 
 /**
  * Compare two PDFs entirely in the browser: word by word (Text mode) or
  * pixel by pixel on the rendered pages (Visual mode, see VisualDiff).
- * Deterministic and free: no AI and no network (for meaning-level comparison
- * there is the AI Compare PDFs tool).
+ * Deterministic and free: the comparison itself uses no AI and no network.
+ * An optional AI button explains the computed changes in plain words (only
+ * the change report is sent, with the person's own key); for a meaning-level
+ * comparison of the whole documents there is the AI Compare PDFs tool.
  */
 
 interface LoadedDoc extends DocText {
@@ -343,6 +347,12 @@ export default function DiffPdf() {
                 </button>
               </>
             )}
+            <AiAssist
+              label="Explain"
+              title="Explain the changes"
+              className="ml-1 !px-2.5 !py-1 !text-xs"
+              actions={[explainDiffAction({ report, changes: changes.length })]}
+            />
             <button type="button" onClick={copyReport} className="ml-1 flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
               <Copy size={13} /> {copied ? "Copied" : "Copy report"}
             </button>

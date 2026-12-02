@@ -71,7 +71,7 @@ const FAMILIES: { title: string; text: string; href: string }[] = [
   { title: "Data", text: "View, clean, analyse, chart and convert CSV and JSON, generate SQL and mock data.", href: "/tools/data" },
   { title: "Security", text: "Encrypt files and text, generate passwords and 2FA codes, create key pairs, remove photo metadata and redact images.", href: "/tools/security" },
   { title: "Utilities", text: "Unit converters, date and time tools, QR codes and barcodes, timers, word counter and everyday calculators.", href: "/tools/utilities" },
-  { title: "AI", text: "Chat with, summarize, search and compare PDFs using your own API key for Claude, ChatGPT or Gemini.", href: "/ai-tools" },
+  { title: "AI", text: "Chat with, summarize, search and compare PDFs using your own API key for Claude, ChatGPT or Gemini.", href: "/tools/reading" },
 ];
 
 export default function GettingStartedPage() {

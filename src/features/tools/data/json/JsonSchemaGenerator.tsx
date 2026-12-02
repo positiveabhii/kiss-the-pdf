@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { refineSchemaAction } from "./json-ai";
 import { Checkbox, Field, TextInput } from "@/features/tools/core/ui";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { num } from "@/features/tools/kit/format";
@@ -22,8 +24,12 @@ export default function JsonSchemaGenerator() {
   const [allRequired, setAllRequired] = useState(false);
   const [enums, setEnums] = useState(false);
 
+  // Latest input and generated schema, for the AI refine action.
+  const [last, setLast] = useState({ input: "", output: "" });
+
   const transform = useCallback(
     (input: string) => {
+      setLast({ input, output: "" });
       let samples = parseSamples(input, parseJsonLoc);
       let note: string;
       if (samples.length > 1) note = `Merged ${num(samples.length, 0)} samples (one JSON document per line).`;
@@ -32,7 +38,9 @@ export default function JsonSchemaGenerator() {
         note = `The top-level array was read as ${num(samples.length, 0)} samples of one record type.`;
       } else note = "Schema for one sample. Paste an array or one document per line to merge several.";
       const schema = generateSchema(samples, { title: title.trim() || undefined, formats, strict, allRequired, enums });
-      return { output: JSON.stringify(schema, null, 2), note };
+      const output = JSON.stringify(schema, null, 2);
+      setLast({ input, output });
+      return { output, note };
     },
     [title, asSamples, formats, strict, allRequired, enums]
   );
@@ -49,6 +57,9 @@ export default function JsonSchemaGenerator() {
       acceptFile=".json,.jsonl,.ndjson,application/json,text/plain"
       options={
         <>
+          <div className="pb-1">
+            <AiAssist title="AI: refine the schema" actions={[refineSchemaAction(() => last)]} />
+          </div>
           <Field label="Title" htmlFor="jsg-title">
             <TextInput id="jsg-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. User" className="w-40" />
           </Field>

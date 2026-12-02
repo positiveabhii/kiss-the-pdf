@@ -32,6 +32,8 @@ import {
 } from "./ops";
 import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, cellAddress, toolBtn, useTableView, useUndoKeys } from "./parts";
 import { useTableHistory } from "./useHistory";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { cleanPlanAction, describeStep, runCleanPlan, type CleanPlan } from "./csv-ai";
 
 export type CleanOp = "trim" | "dedupe" | "case" | "replace" | "missing" | "empty" | "split" | "merge" | "columns";
 
@@ -121,6 +123,30 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
   return (
     <div className="w-full space-y-2.5 text-left">
       <CsvFileBar src={src} rows={table.rows.length} cols={table.headers.length}>
+        <AiAssist
+          title="AI: clean in plain words"
+          actions={[
+            {
+              ...cleanPlanAction(table, (plan) => {
+                if (plan.steps.length) apply(() => runCleanPlan(table, plan.steps), "AI cleaning");
+              }),
+              render: (plan: CleanPlan) => (
+                <div className="space-y-2 text-sm text-ink">
+                  {plan.summary && <p>{plan.summary}</p>}
+                  {plan.steps.length ? (
+                    <ol className="list-decimal space-y-1 pl-5 text-[13px]">
+                      {plan.steps.map((s, i) => (
+                        <li key={i}>{describeStep(s)}</li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="text-ink-muted">No cleaner steps match this request.</p>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
         <UndoRedo hist={hist} />
       </CsvFileBar>
       <div className="grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)]">

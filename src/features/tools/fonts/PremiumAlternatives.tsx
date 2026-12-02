@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
-import { ExternalLink, Search } from "lucide-react";
+import { ExternalLink, Search, Sparkles, X } from "lucide-react";
+import { AiAssist } from "../ai-kit/AiAssist";
 import { Field, Notice, RangeInput, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Workbench } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { FONT_BY_SLUG } from "./catalog";
 import { MATCH_LABELS, MATCH_TONES, PREMIUM_BY_ID, PREMIUM_FONTS } from "./premium";
-import type { PremiumFont } from "./types";
+import type { PremiumFont, PremiumMatch } from "./types";
 import { Specimen, Tag, ZipButton, nearestWeight } from "./fonts-ui";
+import { alternativesAction, type AltPick } from "./fonts-ai";
 
 const GROUP_LABELS: Record<PremiumFont["group"], string> = { sans: "Sans serif", serif: "Serif", display: "Display", script: "Script" };
 
@@ -22,6 +24,7 @@ export default function PremiumAlternatives({ font }: { font?: string }) {
   const [size, setSize] = useState(44);
   const [weight, setWeight] = useState<"400" | "700">("400");
   const dq = useDeferredValue(q.trim().toLowerCase());
+  const [ai, setAi] = useState<{ query: string; picks: AltPick[] } | null>(null);
   const p = PREMIUM_BY_ID.get(id)!;
 
   const groups = useMemo(() => {
@@ -39,6 +42,10 @@ export default function PremiumAlternatives({ font }: { font?: string }) {
           <div className="relative">
             <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
             <TextInput id="pa-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a paid font" className="pl-8" />
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-ink-soft">Font not listed?</span>
+            <AiAssist title="Find free alternatives with AI" label="Ask AI" actions={[alternativesAction(setAi)]} />
           </div>
         </div>
         <div className="kp-scroll min-h-0 flex-1 overflow-y-auto p-2 max-lg:max-h-[38vh]">
@@ -66,6 +73,23 @@ export default function PremiumAlternatives({ font }: { font?: string }) {
       </nav>
 
       <div className="kp-scroll flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
+        {ai && (
+          <section className="shrink-0 space-y-3 rounded-xl border-2 border-ink bg-lilac-soft p-3 shadow-chunky-sm" aria-label="AI suggestions">
+            <div className="flex flex-wrap items-center gap-2">
+              <Sparkles size={15} aria-hidden="true" />
+              <h2 className="font-display text-[15px] font-extrabold text-ink">AI suggestions for “{ai.query}”</h2>
+              <button type="button" onClick={() => setAi(null)} className="ml-auto inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-xs font-bold text-ink">
+                <X size={12} aria-hidden="true" /> Clear
+              </button>
+            </div>
+            <ol className="space-y-3">
+              {ai.picks.map((alt, i) => (
+                <AltCard key={alt.slug} slug={alt.slug} rank={i + 1} match={alt.match} note={alt.reason} sample={text || `${ai.query} look-alike, free to use`} size={size} weight={weight} />
+              ))}
+            </ol>
+            <p className="text-[11px] text-ink-soft">Suggested by AI from this library and not checked by us: compare the shapes yourself before you rely on a match.</p>
+          </section>
+        )}
         <section className="shrink-0 rounded-xl border-2 border-ink bg-plum-soft p-4 shadow-chunky-sm">
           <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-muted">Paid typeface · not offered here</p>
           <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink">{p.name}</h2>
@@ -102,35 +126,39 @@ export default function PremiumAlternatives({ font }: { font?: string }) {
         </div>
 
         <ol className="space-y-3">
-          {p.alternatives.map((alt, i) => {
-            const f = FONT_BY_SLUG.get(alt.slug);
-            if (!f) return null;
-            return (
-              <li key={alt.slug} className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[11px] font-bold text-ink-muted">#{i + 1}</span>
-                  <h3 className="font-display text-[16px] font-extrabold text-ink">{f.family}</h3>
-                  <Tag tone={MATCH_TONES[alt.match]}>{MATCH_LABELS[alt.match]}</Tag>
-                  <span className="text-[11px] text-ink-muted">{f.licenseName}</span>
-                  <span className="ml-auto flex items-center gap-2">
-                    <Link href={f.page} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
-                      Open <ExternalLink size={12} aria-hidden="true" />
-                    </Link>
-                    <ZipButton fonts={[f]} label="Download ZIP" />
-                  </span>
-                </div>
-                <div className="mt-2 overflow-hidden rounded-lg bg-cream px-3 py-2">
-                  <Specimen slug={f.slug} text={sample} size={size} weight={nearestWeight(f, Number(weight))} className="leading-tight text-ink" />
-                </div>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{alt.note}</p>
-              </li>
-            );
-          })}
+          {p.alternatives.map((alt, i) => (
+            <AltCard key={alt.slug} slug={alt.slug} rank={i + 1} match={alt.match} note={alt.note} sample={sample} size={size} weight={weight} />
+          ))}
         </ol>
         <Notice>
           These free fonts are independent designs that resemble {p.name}; none of them is {p.name}. If your brand guidelines require the original, license it from {p.foundry}. We never host or render paid fonts.
         </Notice>
       </div>
     </Workbench>
+  );
+}
+
+function AltCard({ slug, rank, match, note, sample, size, weight }: { slug: string; rank: number; match: PremiumMatch; note: string; sample: string; size: number; weight: string }) {
+  const f = FONT_BY_SLUG.get(slug);
+  if (!f) return null;
+  return (
+    <li className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-[11px] font-bold text-ink-muted">#{rank}</span>
+        <h3 className="font-display text-[16px] font-extrabold text-ink">{f.family}</h3>
+        <Tag tone={MATCH_TONES[match]}>{MATCH_LABELS[match]}</Tag>
+        <span className="text-[11px] text-ink-muted">{f.licenseName}</span>
+        <span className="ml-auto flex items-center gap-2">
+          <Link href={f.page} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
+            Open <ExternalLink size={12} aria-hidden="true" />
+          </Link>
+          <ZipButton fonts={[f]} label="Download ZIP" />
+        </span>
+      </div>
+      <div className="mt-2 overflow-hidden rounded-lg bg-cream px-3 py-2">
+        <Specimen slug={f.slug} text={sample} size={size} weight={nearestWeight(f, Number(weight))} className="leading-tight text-ink" />
+      </div>
+      {note && <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{note}</p>}
+    </li>
   );
 }

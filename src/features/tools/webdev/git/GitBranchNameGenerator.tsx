@@ -5,6 +5,8 @@ import { Checkbox, Field, Notice, NumberInput, Select, TextInput } from "@/featu
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { buildBranch, validateBranch, type BranchOptions } from "./branch-core";
+import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { branchAction } from "./git-ai";
 
 const PREFIXES = ["feature", "bugfix", "hotfix", "release", "chore", "docs", "refactor", "test", "experiment"];
 
@@ -41,12 +43,30 @@ export default function GitBranchNameGenerator() {
       .filter((v) => v.name && !seen.has(v.name) && (seen.add(v.name), true));
   }, [o, name]);
 
+  const aiActions = [
+    {
+      ...branchAction(o, (s) => setO((cur) => ({ ...cur, ...s }))),
+      render: (r: { name: string; prefix: string; ticket: string; title: string }) => (
+        <div className="space-y-1 text-[12.5px] text-ink">
+          <code className="block break-all font-mono text-[14px] font-bold">{r.name}</code>
+          <p className="text-ink-soft">
+            Type {r.prefix}
+            {r.ticket ? ` · ticket ${r.ticket}` : ""} · title “{r.title}”
+          </p>
+        </div>
+      ),
+    },
+  ];
+
   const checked = validateBranch(check.trim());
   const titleEmpty = o.title.trim() !== "" && !buildBranch({ ...o, prefix: "", ticket: "", user: "" });
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-190px)]">
+        <div className="flex justify-end">
+          <AiAssist actions={aiActions} title="Branch name from a task" />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Type" htmlFor="br-type">
             <Select id="br-type" value={o.prefix} onChange={(v) => set("prefix", v)} options={[...PREFIXES.map((p) => ({ value: p, label: p })), { value: "", label: "(no prefix)" }]} />

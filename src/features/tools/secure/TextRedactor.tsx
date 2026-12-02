@@ -5,6 +5,22 @@ import { Eraser, Sparkles } from "lucide-react";
 import { Field, Notice, Select, TextInput } from "@/features/tools/core/ui";
 import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { CATEGORIES, CATEGORY_LABEL, TYPE_INFO, redactText, type Category, type MaskStyle, type RedactType } from "./text-redact";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { aiRedactAction, type AiFinding } from "./redact-ai";
+
+function FindingList({ found }: { found: AiFinding[] }) {
+  if (!found.length) return <p className="text-xs text-ink-soft">Nothing new found beyond what the patterns already masked.</p>;
+  return (
+    <ul className="space-y-1 text-xs">
+      {found.map((f) => (
+        <li key={f.text} className="flex items-baseline justify-between gap-3">
+          <span className="break-all font-mono text-ink">{f.text}</span>
+          <span className="shrink-0 text-ink-muted">{f.kind}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const SAMPLE = `Hi team,
 
@@ -51,6 +67,13 @@ export default function TextRedactor() {
               {CATEGORY_LABEL[c]}
             </Chip>
           ))}
+          <span className="ml-auto">
+            <AiAssist
+              label="Find more with AI"
+              title="AI redaction pass"
+              actions={[{ ...aiRedactAction(input, result.output, words, setWords), render: (found: AiFinding[]) => <FindingList found={found} /> }]}
+            />
+          </span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Mask style" htmlFor="rd-style">
@@ -162,9 +185,9 @@ export default function TextRedactor() {
               </ul>
             )}
             <Notice tone="warning">
-              Pattern matching finds structured data (numbers with checksums, emails, keys). It does not find names, addresses, dates of birth or anything written in free form. Read the result before you share it, and add missed terms as custom words.
+              Pattern matching finds structured data (numbers with checksums, emails, keys). It does not find names, addresses, dates of birth or anything written in free form. Read the result before you share it, and add missed terms as custom words, or use Find more with AI (optional; it sends the already-redacted text to your own AI provider).
             </Notice>
-            <p className="text-[11px] text-ink-muted">Your text is processed in this tab only. Nothing is uploaded or saved.</p>
+            <p className="text-[11px] text-ink-muted">Your text is processed in this tab only. Nothing is uploaded or saved, unless you use the optional AI pass.</p>
           </div>
         </div>
       )}

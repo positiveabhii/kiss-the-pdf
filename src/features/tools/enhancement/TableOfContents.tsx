@@ -11,6 +11,9 @@ import { Checkbox, Field, Notice, NumberInput, OptionsPanel, Select, TextInput }
 import { loadOutline, type OutlineEntry } from "./ops/outline";
 import { insertToc, type TocEntry } from "./ops/toc";
 import { OutlineEditor, newId, type EditorItem } from "./components/OutlineEditor";
+import { OUTLINE_AI_BUDGET, suggestOutlineAction } from "./ops/outline-ai";
+import { PageTextLoader } from "../reading/ops/page-text-loader";
+import { AiAssist } from "../ai-kit/AiAssist";
 
 type Source = "bookmarks" | "manual";
 type Where = "front" | "after";
@@ -43,6 +46,8 @@ export default function TableOfContents() {
   const [fontSize, setFontSize] = useState(11);
   const [leaders, setLeaders] = useState(true);
   const [depth, setDepth] = useState("2");
+  // Page text for the optional AI suggestions; read locally, sent only if that action runs.
+  const [pageTexts, setPageTexts] = useState<string[] | null>(null);
 
   const onLoaded = useCallback((l: Loaded) => {
     setLoaded(l);
@@ -70,6 +75,7 @@ export default function TableOfContents() {
       onReset={() => {
         setLoaded(null);
         setManual([]);
+        setPageTexts(null);
       }}
       validate={(doc) => {
         if (!loaded || loaded.bytes !== doc.bytes) return "Reading bookmarks…";
@@ -139,6 +145,26 @@ export default function TableOfContents() {
                       addLabel="Add entry"
                     />
                   )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PageTextLoader source={doc.bytes} maxChars={OUTLINE_AI_BUDGET * 1.5} onDone={setPageTexts} />
+                    <AiAssist
+                      label="Suggest entries with AI"
+                      title="AI table of contents"
+                      actions={[
+                        suggestOutlineAction({
+                          kind: "toc",
+                          pageTexts,
+                          pageCount: doc.pageCount,
+                          apply: (suggested) => {
+                            if (source === "manual" && manual.length && !window.confirm("Replace your entries with the suggested ones?")) return;
+                            setManual(suggested.map((e) => ({ id: newId(), title: e.title, page: e.page, level: e.level })));
+                            setSource("manual");
+                          },
+                        }),
+                      ]}
+                    />
+                    <span className="text-[11px] text-slate-500">Optional, with your own AI key: reads the headings and fills “Type my own”.</span>
+                  </div>
                   <p className="text-[11px] text-slate-500">
                     {entries.length} entr{entries.length === 1 ? "y" : "ies"}. Page numbers refer to the original
                     pages and are shifted automatically to account for the inserted contents pages.

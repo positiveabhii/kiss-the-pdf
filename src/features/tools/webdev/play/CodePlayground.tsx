@@ -118,6 +118,12 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
     consoleEnd.current?.scrollIntoView({ block: "nearest" });
   }, [logs]);
 
+  // AI code goes into the editors; auto-run (or the Run button) shows it.
+  const applyAiCode = useCallback((next: Code) => {
+    setCode(next);
+    setTab(next.html.trim() ? "html" : next.css.trim() ? "css" : "js");
+  }, []);
+
   const errors = useMemo(() => logs.filter((l) => l.level === "error").length, [logs]);
   const exportHtml = () => buildDocument(code, { withBridge: false, title: "Playground export" });
 
@@ -257,14 +263,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
             title="AI for the playground"
             className="!py-1 text-xs"
             actions={[
-              writePlayground(
-                () => code,
-                (next) => {
-                  setCode(next);
-                  setTab(next.html.trim() ? "html" : next.css.trim() ? "css" : "js");
-                  execute(next);
-                }
-              ),
+              writePlayground(() => code, applyAiCode),
             ]}
           />
           <button

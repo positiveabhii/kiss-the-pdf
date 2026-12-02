@@ -11,6 +11,8 @@ import { FilterBar } from "./FilterBar";
 import { addColumn, deleteColumns, deleteRows, insertRow, moveColumn, renameColumn, reorderRows } from "./ops";
 import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, cellAddress, toolBtn, useTableView, useUndoKeys } from "./parts";
 import { useTableHistory } from "./useHistory";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { askCsvAction, explainColumnsAction } from "./csv-ai";
 
 /**
  * CSV Studio: open a CSV and work with it like a lightweight spreadsheet.
@@ -73,6 +75,7 @@ function Studio({ src, panel }: { src: CsvSourceState; panel: string }) {
   return (
     <div className="w-full space-y-2.5 text-left">
       <CsvFileBar src={src} rows={table.rows.length} cols={table.headers.length}>
+        <AiAssist title="AI: ask about this CSV" actions={[askCsvAction(table), explainColumnsAction(table)]} />
         <UndoRedo hist={hist} />
       </CsvFileBar>
 

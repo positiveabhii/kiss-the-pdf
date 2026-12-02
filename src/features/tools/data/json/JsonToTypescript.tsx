@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { AiAssist } from "../../ai-kit/AiAssist";
+import { refineTypesAction } from "./json-ai";
 import { Checkbox, Field, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
@@ -30,11 +32,16 @@ export default function JsonToTypescript({ output: initialOutput = "ts" }: { out
   const [exported, setExported] = useState(true);
   const [optional, setOptional] = useState(true);
 
+  // Latest input and generated code, for the AI refine action.
+  const [last, setLast] = useState({ input: "", output: "", zod: false });
+
   const transform = useCallback(
     (input: string) => {
+      setLast({ input, output: "", zod: output === "zod" });
       const samples = parseSamples(input, parseJsonLoc);
       const opts = { rootName: rootName.trim() || "Root", style, readonly, exported, optional };
       const code = output === "zod" ? jsonToZod(samples, opts) : jsonToTypeScript(samples, opts);
+      setLast({ input, output: code, zod: output === "zod" });
       const count = (code.match(output === "zod" ? /z\.object\(/g : /\b(interface|type) \w+/g) ?? []).length;
       const merged = samples.length > 1 ? ` from ${num(samples.length, 0)} samples` : Array.isArray(samples[0]) ? " (array items merged into one type)" : "";
       return { output: code, note: `${num(count, 0)} ${output === "zod" ? "schema" : "type"}${count === 1 ? "" : "s"} generated${merged}. Keys missing from some objects are optional.` };
@@ -54,6 +61,9 @@ export default function JsonToTypescript({ output: initialOutput = "ts" }: { out
       acceptFile=".json,.jsonl,.ndjson,application/json,text/plain"
       options={
         <>
+          <div className="pb-1">
+            <AiAssist title="AI: refine the types" actions={[refineTypesAction(() => last)]} />
+          </div>
           <SegmentedControl
             label="Output"
             size="sm"

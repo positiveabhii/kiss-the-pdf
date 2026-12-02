@@ -9,6 +9,8 @@ import { num } from "@/features/tools/kit/format";
 import { cryptoRng } from "./random-core";
 import { lorem, textStats, type LoremOptions } from "./text-core";
 import { ActionButton } from "./shared";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { placeholderAction } from "./text-ai";
 
 const MAX: Record<LoremOptions["unit"], number> = { paragraphs: 50, sentences: 100, words: 2000, list: 50 };
 
@@ -51,6 +53,10 @@ export default function LoremIpsumGenerator() {
         <ActionButton onClick={make} className="w-full">
           <RefreshCw size={16} /> Regenerate
         </ActionButton>
+        <div className="flex items-center justify-between gap-2 rounded-lg border-2 border-dashed border-ink/30 px-3 py-2">
+          <span className="text-xs text-ink-soft">Want real-sounding copy for a topic?</span>
+          <AiAssist title="Placeholder copy with AI" label="Write with AI" actions={[placeholderAction(o, setText)]} />
+        </div>
         <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
           {num(stats.words, 0)} words · {num(stats.characters, 0)} characters · {num(stats.paragraphs, 0)} paragraphs
         </p>
