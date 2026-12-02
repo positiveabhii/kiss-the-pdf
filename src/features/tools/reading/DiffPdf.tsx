@@ -2,22 +2,27 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Copy, Download, FileText, Loader2, Sparkles, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, Download, FileText, Image as ImageIcon, Loader2, Sparkles, Type, X } from "lucide-react";
 
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { downloadBlob } from "@/features/pdf/utils/download-utils";
 import { FileDropZone } from "../core/FileDropZone";
 import { openPdfJs } from "../core/pdfjs";
 import { outputName, readFileBytes, UserFacingError } from "../core/pdf-io";
 import { Checkbox, Notice } from "../core/ui";
 import { diffDocuments, pageRef, textReport, type Change, type DiffOptions, type DiffResult, type DocText, type Seg } from "./ops/diff";
+import VisualDiff from "./VisualDiff";
 
 /**
- * Compare the text of two PDFs, word by word, entirely in the browser.
+ * Compare two PDFs entirely in the browser: word by word (Text mode) or
+ * pixel by pixel on the rendered pages (Visual mode, see VisualDiff).
  * Deterministic and free: no AI and no network (for meaning-level comparison
  * there is the AI Compare PDFs tool).
  */
 
 interface LoadedDoc extends DocText {
+  /** The picked file, kept so Visual mode can render its pages. */
+  file: File;
   pageCount: number;
   emptyPages: number;
   words: number;
@@ -74,7 +79,7 @@ async function extractText(file: File, onProgress: (done: number, total: number)
   } finally {
     void doc.loadingTask.destroy();
   }
-  return { name: file.name, pages, pageCount: pages.length, emptyPages, words: wordCount };
+  return { file, name: file.name, pages, pageCount: pages.length, emptyPages, words: wordCount };
 }
 
 function Segs({ segs, show }: { segs: Seg[]; show: "a" | "b" | "both" }) {
@@ -118,6 +123,7 @@ export default function DiffPdf() {
   const [result, setResult] = useState<{ key: string; data: DiffResult } | null>(null);
   const [diffError, setDiffError] = useState<{ key: string; message: string } | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
+  const [mode, setMode] = useState<"text" | "visual">("text");
   const [view, setView] = useState<"changes" | "side">("changes");
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -189,7 +195,7 @@ export default function DiffPdf() {
     downloadBlob(new TextEncoder().encode(report), outputName(docA?.name ?? "comparison.pdf", "comparison", "txt"), "text/plain;charset=utf-8");
 
   return (
-    <div className="flex flex-col gap-3 lg:h-[calc(100dvh-300px)] lg:min-h-[520px]">
+    <div className={`flex flex-col gap-3 ${mode === "visual" ? "lg:h-[calc(100dvh-140px)] lg:min-h-[680px]" : "lg:h-[calc(100dvh-300px)] lg:min-h-[520px]"}`}>
       {/* Files */}
       <div className="grid shrink-0 gap-3 sm:grid-cols-2">
         {docs.map((doc, slot) => {
@@ -205,7 +211,7 @@ export default function DiffPdf() {
                   </p>
                   <p className="text-[11px] text-slate-500">
                     {doc.pageCount} pages · {doc.words.toLocaleString()} words
-                    {doc.emptyPages > 0 && doc.words > 0 && ` · ${doc.emptyPages} pages without text skipped`}
+                    {mode === "text" && doc.emptyPages > 0 && doc.words > 0 && ` · ${doc.emptyPages} pages without text skipped`}
                   </p>
                 </div>
                 <button
@@ -242,8 +248,39 @@ export default function DiffPdf() {
       </div>
       {fileError && <Notice tone="error">{fileError}</Notice>}
 
+      {/* Mode */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+        <SegmentedControl<"text" | "visual">
+          size="sm"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "text", label: "Text", icon: <Type size={13} aria-hidden="true" /> },
+            { value: "visual", label: "Visual", icon: <ImageIcon size={13} aria-hidden="true" /> },
+          ]}
+        />
+        <p className="text-xs text-slate-500">
+          {mode === "text"
+            ? "Compares the words in both files. Needs a text layer."
+            : "Compares the rendered pages pixel by pixel: layout, images, fonts and scans."}
+        </p>
+      </div>
+
+      {mode === "visual" &&
+        (docA && docB ? (
+          <VisualDiff fileA={docA.file} fileB={docB.file} nameA={docA.name} nameB={docB.name} />
+        ) : (
+          <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white p-8 text-center lg:min-h-0">
+            <p className="text-sm font-medium text-slate-700">Add the original (A) and revised (B) PDFs above.</p>
+            <p className="max-w-md text-xs leading-relaxed text-slate-500">
+              Each page of A is compared with the same page number of B and every changed area is marked in red. Works on scanned PDFs. Nothing is
+              uploaded: the comparison runs in your browser.
+            </p>
+          </div>
+        ))}
+
       {/* Options + toolbar */}
-      {docA && docB && (
+      {mode === "text" && docA && docB && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
             <Checkbox id="diff-case" checked={options.ignoreCase} onChange={(v) => setOptions((o) => ({ ...o, ignoreCase: v }))} label="Ignore case" />
@@ -272,7 +309,7 @@ export default function DiffPdf() {
         </div>
       )}
 
-      {current && (
+      {mode === "text" && current && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
           <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm" aria-label="Comparison summary">
             <div className="flex items-baseline gap-1.5">
@@ -317,6 +354,7 @@ export default function DiffPdf() {
       )}
 
       {/* Results panel: scrolls on its own so the page doesn't grow */}
+      {mode === "text" && (
       <div ref={panelRef} className="relative min-h-[320px] flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-white lg:min-h-0" aria-label="Differences">
         {!docA || !docB ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
@@ -332,7 +370,11 @@ export default function DiffPdf() {
               <Link href="/compare-pdf" className="font-semibold underline">
                 AI Compare PDFs
               </Link>{" "}
-              with Claude or Gemini, which can read scanned pages.
+              with Claude or Gemini, which can read scanned pages, or{" "}
+              <button type="button" onClick={() => setMode("visual")} className="font-semibold underline">
+                switch to Visual mode
+              </button>{" "}
+              to compare the pages as images.
             </Notice>
           </div>
         ) : currentError ? (
@@ -418,6 +460,7 @@ export default function DiffPdf() {
           </div>
         )}
       </div>
+      )}
 
       <p className="flex shrink-0 items-center gap-1.5 text-[11px] text-slate-500">
         <Sparkles size={12} />

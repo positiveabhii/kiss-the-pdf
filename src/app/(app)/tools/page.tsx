@@ -8,6 +8,7 @@ import { ToolCategory } from "@/types";
 import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
+import { OfflineSaveCard } from "@/components/pwa/offline-save-card";
 
 const CATEGORY_IDS: ToolCategory[] = ["Organization", "Pages", "Convert", "Edit", "Security", "Forms", "Enhancement", "Reading", "AI"];
 
@@ -49,6 +50,9 @@ export default function AllToolsPage() {
           Browse and access all {tools.length} client-side PDF features. Processing happens 100% locally inside your browser.
         </p>
       </div>
+
+      {/* Offline use (production only; renders nothing without service worker support) */}
+      <OfflineSaveCard />
 
       {/* Search */}
       <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">

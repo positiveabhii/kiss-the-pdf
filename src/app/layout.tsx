@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 import Script from "next/script";
 import { baseOpenGraph } from "@/lib/og";
+import { PwaClient } from "@/components/pwa/pwa-client";
 
 // Display: chunky grotesque for headings. Body: friendly geometric sans.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
@@ -35,12 +36,18 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Installed-app (home screen) behaviour on iOS; the manifest covers the rest.
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.name,
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
       { url: siteConfig.logo, type: "image/png" },
     ],
-    apple: siteConfig.logo,
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     shortcut: siteConfig.logo,
   },
   openGraph: {
@@ -54,6 +61,11 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },
+};
+
+// Matches --color-cream, the app header and the manifest's theme_color.
+export const viewport: Viewport = {
+  themeColor: "#fffbf2",
 };
 
 export default function RootLayout({
@@ -123,6 +135,7 @@ export default function RootLayout({
       </head>
       <body className={`${body.className} ${body.variable} ${display.variable} antialiased`}>
         {children}
+        <PwaClient />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-JXBXKMH0VN"
           strategy="afterInteractive"

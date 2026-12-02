@@ -19,3 +19,26 @@ const out = join(root, "public", "vendor", "qpdf");
 mkdirSync(out, { recursive: true });
 for (const f of ["qpdf.js", "qpdf.wasm"]) cpSync(join(qpdfDist, f), join(out, f));
 console.log("[copy-vendor] qpdf-wasm → public/vendor/qpdf");
+
+// tesseract.js (OCR PDF) starts a Web Worker from `workerPath` and that worker
+// importScripts() one WebAssembly core build from `corePath`, picked by the
+// browser's SIMD support. Serving both from our own origin means the only
+// third-party download OCR makes is the language data. The tool creates
+// LSTM-only workers, so only the three *-lstm builds are needed (each .wasm.js
+// has its WebAssembly binary inlined).
+const tessOut = join(root, "public", "vendor", "tesseract");
+mkdirSync(tessOut, { recursive: true });
+const tessDist = dirname(require.resolve("tesseract.js/dist/worker.min.js"));
+const tessCore = dirname(require.resolve("tesseract.js-core/package.json"));
+for (const f of ["worker.min.js", "worker.min.js.LICENSE.txt"]) cpSync(join(tessDist, f), join(tessOut, f));
+for (const f of [
+  "tesseract-core-lstm.wasm.js",
+  "tesseract-core-simd-lstm.wasm.js",
+  "tesseract-core-relaxedsimd-lstm.wasm.js",
+]) {
+  cpSync(join(tessCore, f), join(tessOut, f));
+}
+// Both packages are Apache-2.0: ship their licence texts with the copies.
+cpSync(join(tessDist, "..", "LICENSE.md"), join(tessOut, "LICENSE.tesseract.js.md"));
+cpSync(join(tessCore, "LICENSE"), join(tessOut, "LICENSE.tesseract.js-core.txt"));
+console.log("[copy-vendor] tesseract.js → public/vendor/tesseract");

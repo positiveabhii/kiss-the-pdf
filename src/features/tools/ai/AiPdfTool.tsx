@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Copy, FileText, Loader2, RefreshCw, RotateCcw, Send, SlidersHorizontal, Sparkles, Square, X } from "lucide-react";
 
+import { useOnline } from "@/hooks/use-online";
 import { FileDropZone } from "../core/FileDropZone";
 import { UserFacingError } from "../core/pdf-io";
+import { Notice } from "../core/ui";
 import { tryParsePages } from "../organization/ops/ranges";
 import { AiSetupPanel } from "./AiSetupPanel";
 import { Markdown } from "./Markdown";
@@ -191,6 +193,8 @@ function Label({ htmlFor, children, hint }: { htmlFor?: string; children: ReactN
 const inputCls =
   "w-full rounded-md border-2 border-ink bg-white px-2.5 py-1.5 text-sm placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
+const OFFLINE_ERROR = "You're offline. AI tools need an internet connection to reach your AI provider. Reconnect and retry.";
+
 const TITLES: Record<AiMode, string> = { chat: "Chat", summarize: "Summary", search: "AI search", compare: "Comparison" };
 const ACTION: Record<Exclude<AiMode, "chat">, string> = { summarize: "Summarize", search: "Search with AI", compare: "Compare" };
 
@@ -205,6 +209,8 @@ const ACTION: Record<Exclude<AiMode, "chat">, string> = { summarize: "Summarize"
  */
 export function AiPdfTool({ mode }: { mode: AiMode }) {
   const settings = useAiSettings();
+  // AI answers come from the provider's servers, so these tools need a connection.
+  const online = useOnline();
   const lists = useModelLists();
   const provider = settings.provider;
   const selectedModel = settings.models[provider];
@@ -288,7 +294,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
    */
   async function send(text: string, display = text, modelOverride?: string, base: Message[] = messages) {
     const model = modelOverride ?? selectedModel;
-    if (!text.trim() || busy || !docsReady || !ready || pagesError) return;
+    if (!text.trim() || busy || !docsReady || !ready || pagesError || !online) return;
     const history = historyOf(base);
     const turns: Turn[] = [...history, { role: "user", text }];
     const modelLabel = `${PROVIDERS[provider].label} · ${activeList?.models.find((m) => m.id === model)?.label ?? model}`;
@@ -316,7 +322,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
     } catch (e) {
       setLast((m) => ({
         ...m,
-        error: e instanceof Error ? e.message : "Something went wrong.",
+        error: !navigator.onLine ? OFFLINE_ERROR : e instanceof Error ? e.message : "Something went wrong.",
         suggestedModel: e instanceof AiError ? e.suggestedModel : undefined,
       }));
     } finally {
@@ -359,6 +365,12 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
     <div className="flex flex-col gap-4 lg:h-[calc(100dvh-340px)] lg:min-h-[520px] lg:flex-row">
       {/* ------------------------------------------------------------ Context panel */}
       <aside className="flex w-full flex-col gap-3 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:pr-1">
+        {!online && (
+          <Notice tone="warning">
+            <strong className="font-display font-bold">Needs a connection.</strong> You&apos;re offline, and AI tools send your question to your AI provider. Your document and chat stay here; reconnect to
+            continue. The other PDF tools keep working offline.
+          </Notice>
+        )}
         <div ref={setupRef}>
           <AiSetupPanel models={activeList} forceOpen={setupOpen} onClose={() => setSetupOpen(false)} />
         </div>
@@ -427,7 +439,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
             <button
               type="button"
               onClick={runPreset}
-              disabled={!ready || busy || Boolean(pagesError) || (mode === "search" && !query.trim())}
+              disabled={!ready || !online || busy || Boolean(pagesError) || (mode === "search" && !query.trim())}
               className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-violet px-3 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px disabled:opacity-40"
             >
               <Sparkles size={14} />
@@ -563,7 +575,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                       <button
                         key={s}
                         type="button"
-                        disabled={!ready}
+                        disabled={!ready || !online}
                         onClick={() => send(s)}
                         className="rounded-full border-2 border-ink px-3 py-1.5 text-xs text-ink-soft hover:bg-cream disabled:opacity-40"
                       >
@@ -611,7 +623,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                             Use {m.suggestedModel} and retry
                           </button>
                         )}
-                        <button type="button" onClick={() => regenerate(i)} className="flex items-center gap-1.5 rounded-md border-2 border-ink px-2.5 py-1 text-xs text-ink-soft hover:bg-cream">
+                        <button type="button" onClick={() => regenerate(i)} disabled={!online} className="flex items-center gap-1.5 rounded-md border-2 border-ink px-2.5 py-1 text-xs text-ink-soft hover:bg-cream disabled:opacity-40">
                           <RefreshCw size={12} /> {m.error ? "Retry" : "Regenerate"} with {activeList?.models.find((x) => x.id === selectedModel)?.label ?? selectedModel}
                         </button>
                       </div>
@@ -652,8 +664,8 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
                 }
               }}
               rows={1}
-              placeholder={!docsReady ? "Add a PDF first" : !ready ? "Connect a model first" : messages.length ? "Ask a follow-up…" : "Ask a question about the PDF…"}
-              disabled={!ready || !docsReady}
+              placeholder={!online ? "You're offline: AI needs a connection" : !docsReady ? "Add a PDF first" : !ready ? "Connect a model first" : messages.length ? "Ask a follow-up…" : "Ask a question about the PDF…"}
+              disabled={!ready || !docsReady || !online}
               data-clarity-mask="true"
               className="max-h-32 min-h-[40px] flex-1 resize-none rounded-md border-2 border-ink px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:bg-cream disabled:opacity-60"
             />
@@ -665,7 +677,7 @@ export function AiPdfTool({ mode }: { mode: AiMode }) {
               <button
                 type="button"
                 onClick={() => send(input)}
-                disabled={!input.trim() || !ready || !docsReady}
+                disabled={!input.trim() || !ready || !docsReady || !online}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-violet text-white shadow-chunky-sm disabled:opacity-30"
                 aria-label="Send"
               >

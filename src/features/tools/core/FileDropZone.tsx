@@ -9,6 +9,14 @@ import { takePendingFiles } from "@/lib/file-handoff";
 import { ValueArt } from "@/components/brand/value-art";
 import { useToolPreview } from "@/components/tools/tool-preview-context";
 
+/** What else came with the files handed to `onFiles`. */
+export interface DropInfo {
+  /** Directly dropped/picked files that didn't match `accept`. */
+  rejected: File[];
+  /** Dropped folders that held no matching file (only with `directories`). */
+  emptyFolders: string[];
+}
+
 /**
  * Drag-and-drop / click-to-browse file picker for any file type and count.
  * (`PdfUploadArea` in features/pdf is single-PDF only.)
@@ -21,13 +29,6 @@ import { useToolPreview } from "@/components/tools/tool-preview-context";
  * complaint per stray file — but a folder with no matching file at all is
  * reported by name through `onRejected`'s second argument.
  */
-export interface DropInfo {
-  /** Directly dropped/picked files that didn't match `accept`. */
-  rejected: File[];
-  /** Dropped folders that held no matching file (only with `directories`). */
-  emptyFolders: string[];
-}
-
 export function FileDropZone({
   onFiles,
   onRejected,
@@ -65,7 +66,7 @@ export function FileDropZone({
   useEffect(() => {
     if (disabled || compact) return;
     const handed = takePendingFiles(accept, multiple);
-    if (handed) onFiles(handed);
+    if (handed) onFiles(handed, { rejected: [], emptyFolders: [] });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only handoff
   }, []);
 
