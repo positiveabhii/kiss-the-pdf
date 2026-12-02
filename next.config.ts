@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
       { source: "/open-source", destination: "/contact", permanent: true },
       { source: "/docs/contributing", destination: "/contact", permanent: true },
       { source: "/docs/development", destination: "/docs", permanent: true },
+      // AI stopped being a category and became a site-wide feature with its own hub.
+      { source: "/tools/ai", destination: "/ai-tools", permanent: true },
+      { source: "/docs/tools/ai", destination: "/ai-tools", permanent: true },
       // The internal home of the localized pages is never a public URL.
       { source: `${INTERNAL_PREFIX}/:path*`, destination: "/:path*", permanent: true },
     ];

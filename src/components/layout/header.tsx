@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useAppPathname, useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
+import { AiButton } from "@/features/tools/ai-kit/AiButton";
 
 interface HeaderProps {
   onOpenMobile: () => void;
@@ -13,6 +14,7 @@ interface HeaderProps {
 
 const SECTION: [prefix: string, label: MessageKey][] = [
   ["/tools", "common.allTools"],
+  ["/ai-tools", "sidebar.aiTools"],
   ["/guides", "common.guides"],
   ["/contact", "common.contact"],
 ];
@@ -59,6 +61,7 @@ export function Header({ onOpenMobile }: HeaderProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
+        <AiButton />
         <ThemeToggle className="hidden sm:inline-flex" />
         <Link href={href("/docs")} className="kp-tile h-9 w-9 bg-white" aria-label={t("header.documentation")} title={t("common.docs")}>
           <BookOpen size={16} />

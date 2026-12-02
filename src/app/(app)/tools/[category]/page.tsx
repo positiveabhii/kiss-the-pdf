@@ -92,7 +92,7 @@ export default async function CategoryPage({ params }: Props) {
   const list = toolsIn(category);
   const featured = (FEATURED[category] ?? []).map((id) => list.find((tool) => tool.id === id)).filter((tool) => !!tool);
   const index = CATEGORIES.indexOf(category);
-  const dark = category === "AI";
+  const dark = false;
   const number = (n: number) => String(n).padStart(2, "0");
   const presets = presetsIn(category);
   const reading = readingFor(category);
@@ -176,7 +176,7 @@ export default async function CategoryPage({ params }: Props) {
 
       <section aria-labelledby="all-tools">
         <SectionTitle id="all-tools">
-          All {list.length} {details.name.toLowerCase() === "ai" ? "AI" : details.name.toLowerCase()} tools
+          All {list.length} {details.name.toLowerCase()} tools
         </SectionTitle>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((tool) => (
@@ -220,7 +220,7 @@ export default async function CategoryPage({ params }: Props) {
 
       <section aria-labelledby="about" className="kp-card p-6 sm:p-8">
         <h2 id="about" className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          What the {details.name === "AI" ? "AI" : details.name.toLowerCase()} tools do
+          What the {details.name.toLowerCase()} tools do
         </h2>
         <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{details.summary}</p>
         <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">

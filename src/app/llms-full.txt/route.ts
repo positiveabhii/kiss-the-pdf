@@ -1,6 +1,8 @@
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
+import { toolVariants } from "@/config/tool-variants";
+import { isToolDocIndexable } from "@/lib/tool-docs";
 
 export async function GET() {
   const toolEntries = tools
@@ -8,13 +10,14 @@ export async function GET() {
       (tool) => `### ${tool.name} (${tool.id})
 - **Category**: ${tool.category}
 - **App URL**: ${siteConfig.url}${tool.href}
-- **Documentation URL**: ${siteConfig.url}/docs/tools/${tool.id}
-- **Description**: ${tool.description}
+${isToolDocIndexable(tool.id) ? `- **Reference docs**: ${siteConfig.url}/docs/tools/${tool.id}\n` : ""}- **Description**: ${tool.description}
 - **Status**: ${tool.status}
-- **SEO Title**: ${tool.seoTitle}
-- **SEO Description**: ${tool.seoDescription}
+- **Summary**: ${tool.seoDescription}
 - **Keywords**: ${tool.keywords?.join(", ") || "N/A"}
-`
+${(() => {
+  const presets = toolVariants.filter((v) => v.baseToolId === tool.id);
+  return presets.length ? `- **Preset pages**: ${presets.map((v) => `${v.definition.name} (${siteConfig.url}/${v.slug})`).join("; ")}\n` : "";
+})()}`
     )
     .join("\n");
 
@@ -30,7 +33,7 @@ export async function GET() {
 
   const content = `# KissThePDF — Full Capabilities, Documentation & Tool Catalogue Index
 
-This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of ${tools.length} browser-local PDF processing utilities.
+This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of ${tools.length} browser-local tools: PDF, business documents and calculators, fonts, design, developer, data, security and everyday utilities.
 
 ---
 
@@ -42,8 +45,9 @@ This document provides a comprehensive, machine-readable specification of the Ki
 - **Price**: Free to use, no account required
 - **Contact**: ${siteConfig.contact.email}
 - **Rendering & Framework**: Next.js (App Router), React, TypeScript, Tailwind CSS v4
-- **Execution Model**: 100% Client-Side Web Browsing Environment. Zero backend server storage.
-- **Core Libraries**: WebAssembly, pdf-lib, PDF.js (pdfjs-dist), Canvas API, Web Workers.
+- **Execution Model**: Client-side, in the browser tab. No backend processing or storage of user files.
+- **Core Libraries**: pdf-lib, PDF.js (pdfjs-dist), qpdf (WebAssembly), Tesseract.js, Web Crypto, Papa Parse, Canvas API, Web Workers.
+- **Source**: Closed source.
 
 ---
 
@@ -66,15 +70,17 @@ ${docCategoryEntries}
 
 ## Security & Privacy Model
 
-1. **Local File Memory Processing**: PDF files uploaded by the user are loaded exclusively into local browser RAM.
-2. **Zero Network Transmission**: Documents are processed via client-side JavaScript / WASM routines. No file bytes are sent to remote APIs or servers.
-3. **No Account Requirement**: All tools operate frictionlessly without sign-in, cookies tracking, or usage limits.
-4. **Security Policy**: ${siteConfig.url}/docs/security
-5. **Security Contact Endpoint**: ${siteConfig.url}/.well-known/security.txt
+1. **Local processing**: Files the user selects and text they paste are read into browser memory only.
+2. **No upload**: Tools run as client-side JavaScript and WebAssembly; no file bytes or typed text are sent to a KissThePDF server.
+3. **AI exception**: The optional AI tools send the document from the browser directly to the AI provider the user chooses, with the user's own API key.
+4. **Analytics**: Google Analytics counts page visits; it never receives files, text or results.
+5. **No account**: No sign-in, no usage limits. Recent tools, favorites and invoice drafts live in the browser's local storage.
+6. **Security Policy**: ${siteConfig.url}/docs/security
+7. **Security Contact Endpoint**: ${siteConfig.url}/.well-known/security.txt
 
 ---
 
-## PDF Tools Catalogue & Documentation
+## Tool Catalogue
 
 Total Registered Tools: ${tools.length}
 

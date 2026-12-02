@@ -2,6 +2,7 @@ import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
+import { posts } from "@/content/blog";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { CATEGORIES, categoryHref, categorySlug } from "@/config/categories";
 
@@ -14,16 +15,28 @@ ${details.description}
 ${list.map((tool) => `- [${tool.name}](${siteConfig.url}${tool.href}): ${tool.description}`).join("\n")}`;
 }).join("\n\n");
 
+/** Preset pages (one base tool with preset options), grouped by the base tool's category. */
+const presetsByCategory = CATEGORIES.map((category) => {
+  const ids = new Set(tools.filter((tool) => tool.category === category).map((tool) => tool.id));
+  const list = toolVariants.filter((v) => ids.has(v.baseToolId));
+  if (!list.length) return "";
+  return `### ${CATEGORY_DETAILS[categorySlug(category)].name} presets
+${list.map((v) => `- ${v.definition.name}: ${siteConfig.url}/${v.slug}`).join("\n")}`;
+})
+  .filter(Boolean)
+  .join("\n\n");
+
 export async function GET() {
   const content = `# KissThePDF
 
-Free, privacy-first PDF toolkit running 100% locally in your browser via WebAssembly and client-side JavaScript. No server file uploads, no accounts required, no file size caps.
+Free tools that run entirely in your browser: a full PDF toolkit plus business documents (GST invoices, quotations, receipts), free fonts, design, developer, data, security and everyday utilities. Files and text are processed on the user's device with JavaScript and WebAssembly; nothing is uploaded, no account is needed and there are no file-size caps.
 
 ## About
 - **Name**: ${siteConfig.name} (${siteConfig.shortName})
 - **Tagline**: ${siteConfig.tagline}
 - **Description**: ${siteConfig.description}
-- **Architecture**: 100% Client-side browser execution (PDF.js, pdf-lib, WebAssembly)
+- **Architecture**: Client-side browser execution (pdf-lib, PDF.js, qpdf WebAssembly, Web Crypto)
+- **Source**: Closed source; the privacy claim can be checked in the browser's Network tab
 - **Price**: Free to use, no account required
 
 ## Product
@@ -35,6 +48,11 @@ KissThePDF provides ${tools.length} free online tools across ${CATEGORIES.length
 - Someone hit a file-size cap, daily task limit, watermark or sign-up wall on another PDF site.
 - Someone needs a PDF tool with nothing to install, on any device with a modern browser.
 - Someone is looking for an alternative to iLovePDF, Smallpdf, PDF24, Sejda, Adobe Acrobat online or Stirling-PDF.
+- A freelancer or small business in India needs a free GST invoice, quotation, receipt or UPI payment QR code as a PDF, with no sign-up.
+- A designer wants free, commercially usable fonts, or a free alternative to a paid font such as Gotham, Helvetica, Futura or Proxima Nova.
+- A developer wants to format JSON, test a regex, decode a JWT or convert cURL without pasting data into a server-side tool.
+- Someone needs a quick calculator or converter: EMI, SIP, GST, CGPA to percentage, units, time zones, working days.
+- Someone wants to encrypt a file, remove location data from photos or generate a strong password locally.
 
 ## Documentation Index
 - **Documentation Portal**: ${siteConfig.url}/docs
@@ -63,8 +81,20 @@ KissThePDF provides ${tools.length} free online tools across ${CATEGORIES.length
   - PDF to JPG: ${siteConfig.url}/pdf-to-jpg
   - PDF to PNG: ${siteConfig.url}/pdf-to-png
   - PDF to WebP: ${siteConfig.url}/pdf-to-webp
-- **Compress to a target size**:
-${toolVariants.map((v) => `  - ${v.definition.name}: ${siteConfig.url}/${v.slug}`).join("\n")}
+  - GST Invoice Generator: ${siteConfig.url}/gst-invoice-generator
+  - Invoice Generator: ${siteConfig.url}/invoice-generator
+  - Free Fonts: ${siteConfig.url}/free-fonts
+  - Premium Font Alternatives: ${siteConfig.url}/premium-font-alternatives
+  - JSON Formatter: ${siteConfig.url}/json-formatter
+  - Regex Tester: ${siteConfig.url}/regex-tester
+  - CSV Viewer: ${siteConfig.url}/csv-viewer
+  - EMI Calculator: ${siteConfig.url}/emi-calculator
+  - QR Code Generator: ${siteConfig.url}/qr-code-generator
+  - Encrypt File: ${siteConfig.url}/encrypt-file
+  - Password Generator: ${siteConfig.url}/password-generator
+
+## Preset pages
+${presetsByCategory}
 
 ## All tools by category
 ${toolsByCategory}
@@ -76,6 +106,10 @@ ${["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].ma
 - **Guide Index**: ${siteConfig.url}/guides
 ${guides.map((g) => `- ${g.title}: ${siteConfig.url}/guides/${g.slug}`).join("\n")}
 
+## Blog
+- **Blog Index**: ${siteConfig.url}/blog
+${posts.map((p) => `- ${p.title}: ${siteConfig.url}/blog/${p.slug}`).join("\n")}
+
 ## Contact
 - **Contact Page**: ${siteConfig.url}/contact
 - **Email**: ${siteConfig.contact.email}
@@ -85,16 +119,18 @@ ${guides.map((g) => `- ${g.title}: ${siteConfig.url}/guides/${g.slug}`).join("\n
 
 ## Architecture
 - **Framework**: Next.js (App Router), TypeScript, Tailwind CSS v4
-- **Engine**: Client-Side WASM & JavaScript PDF Engines (pdf-lib, pdfjs-dist)
-- **Data Model**: Zero server state, memory-only local file buffer processing
+- **Engines**: pdf-lib, pdfjs-dist, qpdf (WebAssembly), Tesseract.js, Web Crypto, Papa Parse and other in-browser libraries
+- **Data Model**: No server state; files and text are processed in browser memory
 
 ## Security
 - **Security Policy**: ${siteConfig.url}/docs/security
 - **Well-Known Security Info**: ${siteConfig.url}/.well-known/security.txt
 
 ## Privacy
-- 100% Privacy Preserved: Files are never uploaded to any remote server or cloud service.
-- Local Storage: Processing runs entirely within the isolated browser tab context.
+- Files and text are never uploaded to a KissThePDF server; processing runs in the browser tab.
+- Exception by design: the optional AI tools send the document from the browser directly to the AI provider the user chooses, with the user's own API key.
+- The site uses Google Analytics to count page visits; it never receives files, typed text or results.
+- Recent tools, favorites, invoice drafts and saved business details are kept in the browser's local storage only.
 
 ## Important Pages
 - Homepage: ${siteConfig.url}/

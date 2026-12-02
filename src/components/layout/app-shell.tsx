@@ -7,6 +7,7 @@ import { MobileSidebar } from "./mobile-sidebar";
 import { Header } from "./header";
 import { SearchModal } from "./search-modal";
 import { LanguageSuggestion } from "@/components/i18n/language-switcher";
+import { AiSettingsDialog } from "@/features/tools/ai-kit/AiSettingsDialog";
 import { useAppPathname } from "@/i18n/client";
 
 
@@ -66,6 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <MobileSidebar isOpen={isMobileOpen} setIsOpen={setIsMobileOpen} />
       <SearchModal />
       <LanguageSuggestion />
+      <AiSettingsDialog />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Tool pages render their own top bar (with the tool name, favorite and related links). */}

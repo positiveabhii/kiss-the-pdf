@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Star } from "lucide-react";
+import { BookOpen, Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Sparkles, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -13,6 +13,7 @@ import { openSearch } from "./search-modal";
 import { useAppPathname, useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AiButton } from "@/features/tools/ai-kit/AiButton";
 
 /** Tools grouped by category, in config order. */
 function groupByCategory(tools: ToolIndexEntry[]): [string, ToolIndexEntry[]][] {
@@ -32,6 +33,7 @@ const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
   { label: "common.blog", href: "/blog", icon: Newspaper },
   { label: "common.guides", href: "/guides", icon: GraduationCap },
   { label: "common.docs", href: "/docs", icon: BookOpen },
+  { label: "sidebar.aiTools", href: "/ai-tools", icon: Sparkles },
 ];
 
 /** Body of the sidebar, shared by the desktop rail and the mobile drawer. */
@@ -122,6 +124,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
       <div className={cn("shrink-0 border-t-2 border-ink px-3 py-2", isCollapsed && "px-2")}>
         {isCollapsed ? (
           <>
+            <AiButton variant="rail" className="mb-2" />
             <a href={siteConfig.contact.buyMeACoffee} target="_blank" rel="noopener noreferrer" className="kp-tile mx-auto flex h-10 w-10 bg-butter" title={t("common.coffee")} aria-label={t("common.coffee")}>
               <Coffee size={17} />
             </a>
@@ -139,7 +142,8 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
             >
               <Coffee size={17} aria-hidden="true" /> {t("common.coffee")}
             </a>
-            <div className="mt-1.5 grid grid-cols-2 gap-x-1">
+            <AiButton variant="row" className="mt-1.5" />
+            <div className="mt-0.5 grid grid-cols-2 gap-x-1">
               {FOOTER.map(({ label, href, icon: Icon }) => (
                 <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-2 rounded-lg px-2 py-1 text-[12.5px] font-bold text-ink hover:bg-white">
                   <Icon size={14} aria-hidden="true" /> {t(label)}
