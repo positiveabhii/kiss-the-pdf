@@ -155,7 +155,7 @@ async function handleNavigation(request, url) {
       put(PAGES, pageKey(url), copy);
     }
     return response;
-  } catch (error) {
+  } catch {
     const cache = await caches.open(PAGES);
     const cached = await cache.match(pageKey(url), MATCH);
     if (cached) return cached;
@@ -197,7 +197,7 @@ async function put(cacheName, key, response) {
     await cache.put(key, response);
     putCounts[cacheName] = (putCounts[cacheName] || 0) + 1;
     if (putCounts[cacheName] % 25 === 0) await trim(cacheName);
-  } catch (error) {
+  } catch {
     // Storage full or an uncacheable response: the network copy was still served.
   }
 }
