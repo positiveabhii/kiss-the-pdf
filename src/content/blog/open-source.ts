@@ -149,7 +149,7 @@ export const openSourcePosts: BlogPost[] = [
             ],
             cons: [
               "OCR is basic: eight languages, no deskew or scan clean-up",
-              "No conversion to Word or Excel",
+              "No Excel conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)",
               "Cannot retype the original text; you cover it and add new text instead",
               "Closed source, so you cannot read or modify the code",
             ],
@@ -819,7 +819,7 @@ export const openSourcePosts: BlogPost[] = [
             type: "list",
             items: [
               "**Memory**: the whole file lives in RAM. Very large scans can be slow on phones or older laptops.",
-              "**OCR and Office conversion**: these need big models or full office suites. They are possible in the browser but heavy, which is why [OCR PDF](/ocr-pdf) in KissThePDF downloads its engine and language data on first use, and why KissThePDF does not offer PDF-to-Word.",
+              "**OCR and Office conversion**: these need big models or full office suites. They are possible in the browser but heavy, which is why [OCR PDF](/ocr-pdf) in KissThePDF downloads its engine and language data on first use, and why its [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns) with no Excel or PowerPoint conversion.",
               "**Editing existing text**: PDFs store positioned glyphs, not paragraphs, so retyping original text is hard anywhere. KissThePDF covers and replaces text instead.",
               "**Mobile browsers**: iPhone Safari in particular limits memory and full-screen behaviour.",
             ],
@@ -950,7 +950,7 @@ export const openSourcePosts: BlogPost[] = [
               ["Where files are processed", "Your Stirling server", "The user's own browser"],
               ["OCR for scans", "Yes", "Yes, in the browser (8 languages)"],
               ["Word, Excel, PowerPoint to PDF", "Yes", "No"],
-              ["PDF to Word", "Yes", "No"],
+              ["PDF to Word", "Yes", "[PDF to Word](/pdf-to-word), basic (text, headings, lists)"],
               ["Page tools, annotation, forms, security", "Yes", "Yes, about 100 tools"],
               ["API and automation pipelines", "Yes", "No"],
               ["Logins, teams, SSO", "Yes, some features on paid plans", "No accounts at all"],
@@ -984,7 +984,7 @@ export const openSourcePosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "If your team scans paper every day, needs PDF to Word, or wants to wire PDF processing into other systems, Stirling-PDF is the stronger choice and KissThePDF cannot replace it.",
+            text: "If your team scans paper every day, needs PDF to Word that keeps tables and columns, or wants to wire PDF processing into other systems, Stirling-PDF is the stronger choice and KissThePDF cannot replace it.",
           },
           {
             type: "p",
@@ -1005,7 +1005,7 @@ export const openSourcePosts: BlogPost[] = [
               "No accounts, limits or watermarks",
             ],
             cons: [
-              "No Office conversions and no API",
+              "No Excel, PowerPoint or Word-to-PDF conversion, only a basic [PDF to Word](/pdf-to-word), and no API",
               "Large files depend on the memory of the device in use",
               "No central administration for teams",
               "Closed source, and it cannot be self-hosted",
@@ -1032,7 +1032,7 @@ export const openSourcePosts: BlogPost[] = [
               ["Watermarks and page numbers", "Yes", "[Watermark](/watermark-pdf), [Page Numbers](/page-numbers)"],
               ["Images to PDF and PDF to images", "Yes", "JPG, PNG, WebP, GIF, BMP, TIFF, SVG"],
               ["OCR", "Yes", "[OCR PDF](/ocr-pdf), 8 languages"],
-              ["Word, Excel, PowerPoint conversion", "Yes", "No"],
+              ["Word, Excel, PowerPoint conversion", "Yes", "[PDF to Word](/pdf-to-word) only, basic (text, headings, lists)"],
             ],
           },
         ],
@@ -1099,7 +1099,7 @@ export const openSourcePosts: BlogPost[] = [
           {
             type: "list",
             items: [
-              "**You need OCR, PDF to Word or an API**: Stirling-PDF.",
+              "**You need OCR, PDF to Word that keeps tables and columns, or an API**: Stirling-PDF.",
               "**You need open source code or want to host the tool yourself**: Stirling-PDF.",
               "**You are an IT team serving many users**: Stirling-PDF, possibly with KissThePDF for quick tasks.",
               "**You are one person, or cannot install software**: KissThePDF.",
@@ -1128,7 +1128,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Can KissThePDF convert PDF to Word like Stirling-PDF?",
         answer:
-          "No. KissThePDF focuses on tasks that run well in a browser: page tools, editing, forms, security and image conversion. For PDF to Word or Office to PDF, use Stirling-PDF, LibreOffice or another converter.",
+          "Only at a basic level. [PDF to Word](/pdf-to-word) rebuilds text, headings, simple lists and optionally images as an editable .docx in your browser, but tables, forms and multi-column layouts come out as plain paragraphs. For those, or for Excel, PowerPoint or Office to PDF, use Stirling-PDF, LibreOffice or another converter.",
       },
       {
         question: "Do I need Docker experience to run Stirling-PDF?",
@@ -1983,7 +1983,7 @@ export const openSourcePosts: BlogPost[] = [
             items: [
               "**Scanned PDFs** are images. You can draw and type on them, but you cannot edit their text. [OCR PDF](/ocr-pdf) makes a scan searchable and copyable; it does not make the scanned words editable.",
               "**Whiteout is not redaction.** Covered text may still be in the file. Do not rely on it to hide sensitive data.",
-              "**PDF to Word** is not available in KissThePDF. LibreOffice can open some PDFs for editing, with mixed results on complex layouts.",
+              "**PDF to Word** is basic in KissThePDF: [PDF to Word](/pdf-to-word) keeps text, headings and lists, but tables and columns become plain paragraphs. LibreOffice can open some PDFs for editing, with mixed results on complex layouts.",
             ],
           },
           {

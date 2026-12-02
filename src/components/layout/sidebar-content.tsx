@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { BookOpen, Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Star } from "lucide-react";
 import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
@@ -9,6 +8,9 @@ import type { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { SidebarGroup } from "./sidebar-group";
 import { openSearch } from "./search-modal";
+import { useAppPathname, useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 /** Tools grouped by category, in config order. */
 const GROUPS: [string, ToolDefinition[]][] = (() => {
@@ -17,21 +19,29 @@ const GROUPS: [string, ToolDefinition[]][] = (() => {
   return [...map];
 })();
 
-const NAV = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Recent", href: "/#recent", icon: Clock },
-  { label: "Favorites", href: "/#favorites", icon: Star },
+const NAV: { label: MessageKey; href: string; icon: typeof Home }[] = [
+  { label: "sidebar.home", href: "/", icon: Home },
+  { label: "sidebar.recent", href: "/#recent", icon: Clock },
+  { label: "sidebar.favorites", href: "/#favorites", icon: Star },
+];
+
+const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
+  { label: "common.contact", href: "/contact", icon: Mail },
+  { label: "common.blog", href: "/blog", icon: Newspaper },
+  { label: "common.guides", href: "/guides", icon: GraduationCap },
+  { label: "common.docs", href: "/docs", icon: BookOpen },
 ];
 
 /** Body of the sidebar, shared by the desktop rail and the mobile drawer. */
 export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapsed?: boolean; onNavigate?: () => void }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
+  const { t, href: localize } = useI18n();
 
   return (
     <>
       <div className={cn("shrink-0 space-y-1 px-3 pt-3", isCollapsed && "px-2")}>
         {isCollapsed ? (
-          <button type="button" onClick={openSearch} className="kp-tile mx-auto mb-2 flex h-10 w-10 bg-white" aria-label="Search tools" title="Search (⌘K)">
+          <button type="button" onClick={openSearch} className="kp-tile mx-auto mb-2 flex h-10 w-10 bg-white" aria-label={t("sidebar.searchTools")} title={t("sidebar.searchTitle")}>
             <Search size={17} />
           </button>
         ) : (
@@ -41,7 +51,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
             className="mb-2 flex h-11 w-full items-center gap-2.5 rounded-xl border-2 border-ink bg-white px-3 text-left text-[14px] font-semibold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
           >
             <Search size={16} aria-hidden="true" />
-            <span className="flex-1">Search everything</span>
+            <span className="flex-1">{t("sidebar.searchEverything")}</span>
             <span className="flex gap-0.5" aria-hidden="true">
               <kbd className="kp-kbd">⌘</kbd>
               <kbd className="kp-kbd">K</kbd>
@@ -49,8 +59,10 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
           </button>
         )}
 
-        {NAV.map(({ label, href, icon: Icon }) => {
-          const active = href === "/" && pathname === "/";
+        {NAV.map(({ label: labelKey, href: path, icon: Icon }) => {
+          const active = path === "/" && pathname === "/";
+          const label = t(labelKey);
+          const href = localize(path);
           return isCollapsed ? (
             <Link key={href} href={href} onClick={onNavigate} title={label} aria-label={label} className={cn("kp-tile mx-auto my-1 flex h-10 w-10", active ? "bg-ink text-white" : "bg-white")}>
               <Icon size={17} />
@@ -73,9 +85,9 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
         })}
       </div>
 
-      {!isCollapsed && <p className="px-6 pb-1 pt-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Tools</p>}
+      {!isCollapsed && <p className="px-6 pb-1 pt-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("common.tools")}</p>}
 
-      <nav aria-label="Tool categories" className={cn("min-h-0 flex-1 space-y-1 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
+      <nav aria-label={t("sidebar.toolCategories")} className={cn("min-h-0 flex-1 space-y-1 overflow-y-auto pb-3", isCollapsed && "pt-2")}>
         {GROUPS.map(([category, list]) => (
           <SidebarGroup key={category} title={category} tools={list} isCollapsed={isCollapsed} onNavigate={onNavigate} />
         ))}
@@ -84,12 +96,13 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
       <div className={cn("shrink-0 space-y-1 border-t-2 border-ink p-3", isCollapsed && "px-2")}>
         {isCollapsed ? (
           <>
-            <a href={siteConfig.contact.buyMeACoffee} target="_blank" rel="noopener noreferrer" className="kp-tile mx-auto flex h-10 w-10 bg-butter" title="Buy me a coffee" aria-label="Buy me a coffee">
+            <a href={siteConfig.contact.buyMeACoffee} target="_blank" rel="noopener noreferrer" className="kp-tile mx-auto flex h-10 w-10 bg-butter" title={t("common.coffee")} aria-label={t("common.coffee")}>
               <Coffee size={17} />
             </a>
-            <Link href="/contact" onClick={onNavigate} className="kp-tile mx-auto mt-2 flex h-10 w-10 bg-white" title="Contact" aria-label="Contact">
+            <Link href="/contact" onClick={onNavigate} className="kp-tile mx-auto mt-2 flex h-10 w-10 bg-white" title={t("common.contact")} aria-label={t("common.contact")}>
               <Mail size={17} />
             </Link>
+            <ThemeToggle vertical className="mx-auto !mt-3 flex w-10" />
           </>
         ) : (
           <>
@@ -99,18 +112,17 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
               rel="noopener noreferrer"
               className="mb-2 flex items-center gap-2.5 rounded-xl border-2 border-ink bg-butter px-3 py-2.5 font-display text-[14.5px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
             >
-              <Coffee size={17} aria-hidden="true" /> Buy me a coffee
+              <Coffee size={17} aria-hidden="true" /> {t("common.coffee")}
             </a>
-            {[
-              { label: "Contact", href: "/contact", icon: Mail },
-              { label: "Blog", href: "/blog", icon: Newspaper },
-              { label: "Guides", href: "/guides", icon: GraduationCap },
-              { label: "Docs", href: "/docs", icon: BookOpen },
-            ].map(({ label, href, icon: Icon }) => (
+            {FOOTER.map(({ label, href, icon: Icon }) => (
               <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-[14px] font-bold text-ink hover:bg-white">
-                <Icon size={16} aria-hidden="true" /> {label}
+                <Icon size={16} aria-hidden="true" /> {t(label)}
               </Link>
             ))}
+            <div className="flex items-center justify-between px-3 pt-2">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Theme</span>
+              <ThemeToggle />
+            </div>
           </>
         )}
       </div>

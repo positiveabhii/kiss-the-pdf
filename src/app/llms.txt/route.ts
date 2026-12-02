@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
 
@@ -15,12 +16,12 @@ Free, privacy-first PDF toolkit running 100% locally in your browser via WebAsse
 - **Price**: Free to use, no account required
 
 ## Product
-KissThePDF provides 100 free online PDF tools categorized across 9 groups: Organization, Pages, Convert, Edit, Security, Forms, Enhancement, Reading, and AI. All PDF manipulation tasks execute inside the user's local web browser environment; the optional AI tools send document content directly from the browser to the AI provider the user picks, using the user's own API key.
+KissThePDF provides ${tools.length} free online PDF tools categorized across 9 groups: Organization, Pages, Convert, Edit, Security, Forms, Enhancement, Reading, and AI. All PDF manipulation tasks execute inside the user's local web browser environment; the optional AI tools send document content directly from the browser to the AI provider the user picks, using the user's own API key.
 
 ## Documentation Index
 - **Documentation Portal**: ${siteConfig.url}/docs
 - **Getting Started**: ${siteConfig.url}/docs/getting-started
-- **100 Tools Documentation Directory**: ${siteConfig.url}/docs/tools
+- **${tools.length} Tools Documentation Directory**: ${siteConfig.url}/docs/tools
 - **How It Works**: ${siteConfig.url}/docs/how-it-works
 - **Privacy Model**: ${siteConfig.url}/docs/privacy
 - **Technical Architecture**: ${siteConfig.url}/docs/architecture

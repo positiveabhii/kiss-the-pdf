@@ -7,6 +7,8 @@ import { tools } from "@/config/tools";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 
 const OPEN_EVENT = "kp:open-search";
 
@@ -18,6 +20,8 @@ export function openSearch() {
 /** ⌘K / Ctrl+K tool search. Mounted once by the app shell. */
 export function SearchModal() {
   const router = useRouter();
+  const i18n = useI18n();
+  const { t } = i18n;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -56,16 +60,22 @@ export function SearchModal() {
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
+  // Each tool in the page's language; the English name stays searchable too.
+  const localized = tools.map((source) => ({ source, tool: i18n.tool(source) }));
   const results = (q
-    ? tools.filter(
-        (t) =>
-          t.name.toLowerCase().includes(q) ||
-          t.description.toLowerCase().includes(q) ||
-          t.category.toLowerCase().includes(q) ||
-          t.keywords?.some((k) => k.toLowerCase().includes(q))
+    ? localized.filter(
+        ({ source, tool }) =>
+          tool.name.toLowerCase().includes(q) ||
+          tool.description.toLowerCase().includes(q) ||
+          source.name.toLowerCase().includes(q) ||
+          source.description.toLowerCase().includes(q) ||
+          source.category.toLowerCase().includes(q) ||
+          source.keywords?.some((k) => k.toLowerCase().includes(q))
       )
-    : tools
-  ).slice(0, 60);
+    : localized
+  )
+    .slice(0, 60)
+    .map(({ tool }) => tool);
 
   const go = (href: string) => {
     close();
@@ -75,7 +85,7 @@ export function SearchModal() {
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/40 px-4 pt-[12vh]">
       <div className="fixed inset-0" onClick={close} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label="Search tools" className="relative z-10 flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
+      <div role="dialog" aria-modal="true" aria-label={t("sidebar.searchTools")} className="relative z-10 flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
         <div className="flex items-center gap-2.5 border-b-2 border-ink bg-white px-4 py-3.5">
           <Search size={18} className="shrink-0 text-ink" aria-hidden="true" />
           <input
@@ -96,24 +106,24 @@ export function SearchModal() {
                 go(results[active].href);
               }
             }}
-            placeholder={`Search ${tools.length} tools…`}
-            aria-label="Search tools"
+            placeholder={t("search.placeholder", { count: tools.length })}
+            aria-label={t("sidebar.searchTools")}
             className="w-full bg-transparent text-base font-medium text-ink outline-none placeholder:text-ink-muted"
           />
-          <button onClick={close} className="kp-kbd" aria-label="Close search">
+          <button onClick={close} className="kp-kbd" aria-label={t("search.close")}>
             esc
           </button>
         </div>
         <ul className="flex-1 overflow-y-auto p-2" role="listbox">
           {results.length ? (
-            results.map((t, i) => {
-              const style = categoryStyle(t.category);
-              const Icon = toolIcon(t.icon);
+            results.map((tool, i) => {
+              const style = categoryStyle(tool.category);
+              const Icon = toolIcon(tool.icon);
               return (
-                <li key={t.id} role="option" aria-selected={i === active}>
+                <li key={tool.id} role="option" aria-selected={i === active}>
                   <button
                     onMouseEnter={() => setActive(i)}
-                    onClick={() => go(t.href)}
+                    onClick={() => go(tool.href)}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-xl border-2 p-2.5 text-left",
                       i === active ? "border-ink bg-white shadow-chunky-sm" : "border-transparent"
@@ -123,21 +133,21 @@ export function SearchModal() {
                       <Icon size={16} strokeWidth={2.2} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-display text-sm font-extrabold text-ink">{t.name}</span>
-                      <span className="block truncate text-xs text-ink-muted">{t.description}</span>
+                      <span className="block font-display text-sm font-extrabold text-ink">{tool.name}</span>
+                      <span className="block truncate text-xs text-ink-muted">{tool.description}</span>
                     </span>
-                    <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{style.label}</span>
+                    <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{t(`categoryLabel.${tool.category}` as MessageKey)}</span>
                   </button>
                 </li>
               );
             })
           ) : (
-            <li className="p-8 text-center text-sm text-ink-muted">No tools match “{query}”.</li>
+            <li className="p-8 text-center text-sm text-ink-muted">{t("search.empty", { query })}</li>
           )}
         </ul>
         <div className="flex items-center justify-between border-t-2 border-ink bg-white px-4 py-2 font-mono text-[11px] text-ink-muted">
-          <span>↑↓ to move · ↵ to open</span>
-          <span>{results.length} tools</span>
+          <span>{t("search.hint")}</span>
+          <span>{t("search.count", { count: results.length })}</span>
         </div>
       </div>
     </div>

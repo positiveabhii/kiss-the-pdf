@@ -7,18 +7,22 @@ import { PdfDocumentHeader } from "@/features/pdf/components/shared/PdfDocumentH
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 
+import { LiveRegion, ShortcutsHelp, useAnnouncer } from "../../core/a11y";
 import { FileDropZone } from "../../core/FileDropZone";
+import { isEditableTarget, msgAdded, msgDeleted, pageLabel } from "../../core/keyboard";
 import { PageViewer } from "../../core/PageViewer";
 import { loadPdf, outputName, readFileBytes, UserFacingError } from "../../core/pdf-io";
 import { usePdfJsDocument } from "../../core/pdfjs";
 import { ToolResultView, type ToolOutput } from "../../core/ToolResult";
 import { Notice, OptionsPanel, PrimaryButton } from "../../core/ui";
+import { describeObject, typeName } from "../a11y";
 import { exportEdits } from "../export";
 import { loadFontKit, type FontKit } from "../fonts";
 import {
   frameFor,
   newId,
   objectLabel,
+  offset,
   roughMeasure,
   translateObject,
   type EditObject,
@@ -44,8 +48,18 @@ interface PageInfo {
   rotation: number;
 }
 
-const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+/** Shown by the "Keyboard shortcuts" button. Bindings live in core/keyboard.ts. */
+const SHORTCUTS: [string, string][] = [
+  ["Tab", "With focus on the page: go to the next object (Shift+Tab: previous). Focusing an object selects it."],
+  ["Enter", "On the page: add the current tool's object in the middle of the page. On a text box or note: edit its text."],
+  ["Arrow keys", "Move the selected object by 1 point (Shift: 10 points)"],
+  ["Alt + Arrow keys", "Resize the selected object by 1 point (Shift: 10 points). Option on a Mac."],
+  ["Delete / Backspace", "Remove the selected object"],
+  ["Escape", "Deselect, or finish typing"],
+  ["Ctrl/⌘ + Enter", "Finish typing in a text box"],
+  ["Ctrl/⌘ + Z", "Undo (add Shift, or Ctrl + Y, to redo)"],
+  ["← → Home End", "In the toolbar: move between tools"],
+];
 
 /**
  * The in-browser PDF annotation editor. Every Edit tool page opens it with
@@ -77,8 +91,12 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
   const textRequested = useRef(new Set<number>());
   const [existing, setExisting] = useState<ExistingAnnot[] | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
-  const pendingImage = useRef<{ at: Pt; page: number; pageW: number } | null>(null);
+  const pendingImage = useRef<{ at: Pt; page: number; pageW: number; centred: boolean } | null>(null);
+  /** An object placed from the keyboard that the page should move focus to. */
+  const [focusObjectId, setFocusObjectId] = useState<string | null>(null);
+  const { message, announce } = useAnnouncer();
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const pageAreaRef = useRef<HTMLDivElement>(null);
 
   const [phase, setPhase] = useState<"edit" | "saving" | "done">("edit");
   const [output, setOutput] = useState<ToolOutput | null>(null);
@@ -113,6 +131,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     setImages({});
     setSelectedId(null);
     setFocusNoteId(null);
+    setFocusObjectId(null);
     setPageIndex(0);
     setPageInput("1");
     setPageInfo({});
@@ -246,8 +265,20 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
   };
 
   const deleteObject = (id: string) => {
-    commit(objects.filter((o) => o.id !== id));
+    const o = objects.find((x) => x.id === id);
+    if (!o) return;
+    commit(objects.filter((x) => x.id !== id));
     if (selectedId === id) setSelectedId(null);
+    announce(msgDeleted(describeObject(o)));
+  };
+
+  /**
+   * Deleting from a side panel removes the button that was pressed; put
+   * keyboard focus on the page instead of letting it fall back to the top.
+   */
+  const deleteFromPanel = (id: string) => {
+    deleteObject(id);
+    pageAreaRef.current?.querySelector<HTMLElement>("[data-editor-page]")?.focus({ preventScroll: true });
   };
 
   const duplicate = (o: EditObject) => {
@@ -258,6 +289,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     if (copy.type === "note") copy.createdAt = new Date().toISOString();
     commit([...objects, copy]);
     setSelectedId(copy.id);
+    announce(`${typeName(o)} duplicated`);
   };
 
   const reorder = (o: EditObject, front: boolean) => {
@@ -267,7 +299,11 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
 
   const gotoPage = (i: number) => {
     const n = Math.max(0, Math.min(pageCount - 1, i));
-    if (n !== pageIndex) setSelectedId(null);
+    if (n !== pageIndex) {
+      setSelectedId(null);
+      setFocusObjectId(null);
+      announce(pageLabel(n + 1, pageCount));
+    }
     setPageIndex(n);
     setPageInput(String(n + 1));
   };
@@ -279,9 +315,20 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
 
   // ------------------------------------------------------------ images
 
-  const onPlaceImage = (at: Pt, pageW: number) => {
-    pendingImage.current = { at, page: pageIndex, pageW };
+  const onPlaceImage = (at: Pt, pageW: number, centred = false) => {
+    pendingImage.current = { at, page: pageIndex, pageW, centred };
     imageInputRef.current?.click();
+  };
+
+  const undo = () => {
+    if (!history.canUndo) return;
+    history.undo();
+    announce("Undone");
+  };
+  const redo = () => {
+    if (!history.canRedo) return;
+    history.redo();
+    announce("Redone");
   };
 
   const onImageFile = async (f: File) => {
@@ -309,13 +356,16 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
         page: place.page,
         type: "image",
         imageId,
-        at: place.at,
+        // Keyboard placement names the image's centre; a click names its top-left.
+        at: place.centred ? offset(place.at, -w / 2, -h / 2, pageInfo[place.page]?.rotation ?? 0) : place.at,
         w,
         h,
       } as EditObject;
       commit([...objects, obj]);
       setSelectedId(obj.id);
       setTool("select");
+      announce(msgAdded("Image", place.page + 1));
+      if (place.centred) setFocusObjectId(obj.id);
     } catch (err) {
       setImageError(err instanceof UserFacingError ? err.message : `Couldn't add "${f.name}".`);
     }
@@ -323,29 +373,32 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
 
   // ------------------------------------------------------------ keyboard
 
-  const keyState = useRef({ selectedId, cfg, history, deleteObject, chooseTool });
+  // Move / resize / Tab / Enter on the page are handled in EditorCanvas (which
+  // also takes Delete when an object has keyboard focus, before this runs).
+  const keyState = useRef({ selectedId, cfg, undo, redo, deleteObject, chooseTool });
   useEffect(() => {
-    keyState.current = { selectedId, cfg, history, deleteObject, chooseTool };
+    keyState.current = { selectedId, cfg, undo, redo, deleteObject, chooseTool };
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) return;
+      if (isEditableTarget(e.target)) return;
       const k = keyState.current;
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
       if (mod && key === "z") {
         e.preventDefault();
-        if (e.shiftKey) k.history.redo();
-        else k.history.undo();
+        if (e.shiftKey) k.redo();
+        else k.undo();
         return;
       }
       if (mod && key === "y") {
         e.preventDefault();
-        k.history.redo();
+        k.redo();
         return;
       }
       if (e.defaultPrevented || mod || e.altKey) return;
-      if ((e.key === "Delete" || e.key === "Backspace") && k.selectedId) {
+      // Not on auto-repeat: a held key must not delete one object after another.
+      if ((e.key === "Delete" || e.key === "Backspace") && k.selectedId && !e.repeat) {
         e.preventDefault();
         k.deleteObject(k.selectedId);
         return;
@@ -357,11 +410,12 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
       const t = TOOL_KEYS[key];
       if (t && k.cfg.tools.includes(t) && !(e.target instanceof HTMLButtonElement && e.key === " ")) {
         k.chooseTool(t);
+        announce(`${TOOL_META[t].label} tool`);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [announce]);
 
   // ------------------------------------------------------------ save
 
@@ -496,9 +550,14 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
         onTool={chooseTool}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        onUndo={history.undo}
-        onRedo={history.redo}
+        onUndo={undo}
+        onRedo={redo}
       />
+      <ShortcutsHelp
+        items={SHORTCUTS}
+        note="Single letters switch tools (shown in each tool's tooltip). Positions are announced in points from the top-left corner of the page. Freehand drawing and placing a polygon's corners one by one need a mouse, finger or pen."
+      />
+      <LiveRegion message={message} />
 
       <div className="flex flex-col lg:flex-row gap-3">
         <div className="flex-1 min-w-0 space-y-2">
@@ -558,7 +617,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
             </div>
           </div>
 
-          <div className="max-h-[80vh] overflow-auto rounded-md border-2 border-ink bg-paper p-3">
+          <div ref={pageAreaRef} data-page-scroller="" className="max-h-[80vh] overflow-auto rounded-md border-2 border-ink bg-paper p-3">
             {doc ? (
               <div className="mx-auto" style={{ width: zoom === "fit" || !info ? "100%" : Math.round(info.width * zoom) }}>
                 <PageViewer doc={doc} pageNumber={pageIndex + 1}>
@@ -567,6 +626,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                       key={pageIndex}
                       g={g}
                       page={pageIndex}
+                      pageCount={pageCount}
                       objects={objects}
                       tool={tool}
                       protos={protos}
@@ -577,6 +637,9 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                       onSelect={setSelectedId}
                       history={history}
                       onPlaceImage={onPlaceImage}
+                      onDelete={deleteObject}
+                      announce={announce}
+                      focusObjectId={focusObjectId}
                       focusNoteId={focusNoteId}
                       onNoteCreated={setFocusNoteId}
                       onNoteChange={(id, patch) => updateObject(id, patch)}
@@ -586,8 +649,9 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                 </PageViewer>
               </div>
             ) : (
-              <div className="flex items-center justify-center py-24 text-ink-muted">
-                <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading PDF" />
+              <div role="status" className="flex items-center justify-center py-24 text-ink-muted">
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Loading PDF</span>
               </div>
             )}
           </div>
@@ -603,7 +667,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
               value={panelValue}
               onChange={onPanelChange}
               selected={!!selected}
-              onDelete={selected ? () => deleteObject(selected.id) : undefined}
+              onDelete={selected ? () => deleteFromPanel(selected.id) : undefined}
               onDuplicate={selected ? () => duplicate(selected) : undefined}
               onFront={selected ? () => reorder(selected, true) : undefined}
               onBack={selected ? () => reorder(selected, false) : undefined}
@@ -620,7 +684,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                 gotoPage(n.page);
                 setSelectedId(n.id);
               }}
-              onDeleteNote={deleteObject}
+              onDeleteNote={deleteFromPanel}
               onGoto={gotoPage}
             />
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Download, RotateCcw, ShieldCheck } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
 interface ToolSuccessStateProps {
   title: string;
@@ -18,13 +19,14 @@ export function ToolSuccessState({
   secondaryAction,
   children,
 }: ToolSuccessStateProps) {
+  const { t } = useI18n();
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center justify-center px-4 py-10 text-center">
       <div className="relative mb-5">
         <span className="kp-tile h-16 w-16 -rotate-3 rounded-2xl bg-mint shadow-chunky">
           <Check className="h-8 w-8" strokeWidth={3} aria-hidden="true" />
         </span>
-        <span className="kp-sticker absolute -right-7 -top-3 h-9 w-14 rotate-6 text-[9px]">Ready</span>
+        <span className="kp-sticker absolute -right-7 -top-3 h-9 w-14 rotate-6 text-[9px]">{t("result.ready")}</span>
       </div>
 
       <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink">{title}</h3>
@@ -50,7 +52,7 @@ export function ToolSuccessState({
         )}
       </div>
       <p className="mt-5 flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted">
-        <ShieldCheck size={13} aria-hidden="true" /> Created on your device · nothing was uploaded
+        <ShieldCheck size={13} aria-hidden="true" /> {t("result.footer")}
       </p>
     </div>
   );

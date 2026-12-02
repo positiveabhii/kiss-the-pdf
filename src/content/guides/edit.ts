@@ -120,13 +120,7 @@ export const editGuides: Guide[] = [
         answer: "No. The editor runs in your browser and the saved file is built on your device.",
       },
     ],
-    relatedGuides: [
-      "how-to-add-text-to-pdf",
-      "how-to-white-out-pdf",
-      "how-to-add-image-to-pdf",
-      "how-to-highlight-text-in-pdf",
-      "how-to-add-comments-to-pdf",
-    ],
+    relatedGuides: ["how-to-add-text-to-pdf", "how-to-add-image-to-pdf", "how-to-highlight-text-in-pdf"],
   },
 
   // ------------------------------------------------------------------ add-text
@@ -244,13 +238,7 @@ export const editGuides: Guide[] = [
         answer: "The characters are outside what the standard PDF fonts can draw, such as non-Latin scripts or emoji. Retype them with Latin characters.",
       },
     ],
-    relatedGuides: [
-      "how-to-edit-a-pdf",
-      "how-to-white-out-pdf",
-      "how-to-fill-pdf-forms",
-      "how-to-add-header-and-footer-to-pdf",
-      "how-to-add-image-to-pdf",
-    ],
+    relatedGuides: ["how-to-edit-a-pdf", "how-to-add-image-to-pdf"],
   },
 
   // ------------------------------------------------------------------ add-image
@@ -351,13 +339,7 @@ export const editGuides: Guide[] = [
         answer: "Not directly. Cover the old image with a [Whiteout](/whiteout-pdf) box and place the new one on top.",
       },
     ],
-    relatedGuides: [
-      "how-to-add-signature-image-to-pdf",
-      "how-to-add-watermark-to-pdf",
-      "how-to-convert-jpg-to-pdf",
-      "how-to-add-text-to-pdf",
-      "how-to-edit-a-pdf",
-    ],
+    relatedGuides: ["how-to-convert-jpg-to-pdf", "how-to-add-text-to-pdf", "how-to-edit-a-pdf"],
   },
 
   // ------------------------------------------------------------------ add-shape
@@ -464,13 +446,7 @@ export const editGuides: Guide[] = [
         answer: "A filled rectangle works visually, but the [Whiteout](/whiteout-pdf) tool is made for it. Neither one deletes the text underneath.",
       },
     ],
-    relatedGuides: [
-      "how-to-circle-something-in-pdf",
-      "how-to-add-a-rectangle-to-pdf",
-      "how-to-add-arrows-to-pdf",
-      "how-to-draw-straight-lines-on-pdf",
-      "how-to-draw-polygons-on-pdf",
-    ],
+    relatedGuides: ["how-to-circle-something-in-pdf"],
   },
 
   // ------------------------------------------------------------------ draw-on-pdf
@@ -574,13 +550,7 @@ export const editGuides: Guide[] = [
         answer: "You can, but [Draw Signature](/draw-signature) gives you a dedicated pad and lets you place the signature neatly.",
       },
     ],
-    relatedGuides: [
-      "how-to-use-a-pen-tool-on-pdf",
-      "how-to-erase-in-pdf",
-      "how-to-draw-straight-lines-on-pdf",
-      "how-to-sign-a-pdf-by-drawing",
-      "how-to-add-shapes-to-pdf",
-    ],
+    relatedGuides: ["how-to-use-a-pen-tool-on-pdf", "how-to-erase-in-pdf", "how-to-add-shapes-to-pdf"],
   },
 
   // ------------------------------------------------------------------ pen-tool
@@ -685,12 +655,7 @@ export const editGuides: Guide[] = [
         answer: "Use a wide pen at low opacity for a hand-drawn look. For neat highlights that snap to the text lines, use [Highlight PDF](/highlight-pdf).",
       },
     ],
-    relatedGuides: [
-      "how-to-draw-on-a-pdf",
-      "how-to-erase-in-pdf",
-      "how-to-sign-a-pdf-by-drawing",
-      "how-to-add-comments-to-pdf",
-    ],
+    relatedGuides: ["how-to-draw-on-a-pdf", "how-to-erase-in-pdf"],
   },
 
   // ------------------------------------------------------------------ eraser
@@ -804,13 +769,7 @@ export const editGuides: Guide[] = [
         answer: "Not with the eraser, since the scan is one image. Cover the handwriting with a [Whiteout](/whiteout-pdf) box in a matching color.",
       },
     ],
-    relatedGuides: [
-      "how-to-white-out-pdf",
-      "how-to-use-a-pen-tool-on-pdf",
-      "how-to-draw-on-a-pdf",
-      "how-to-remove-watermark-from-pdf",
-      "how-to-delete-pages-from-pdf",
-    ],
+    relatedGuides: ["how-to-use-a-pen-tool-on-pdf", "how-to-draw-on-a-pdf"],
   },
 
   // ------------------------------------------------------------------ highlight-pdf
@@ -924,13 +883,7 @@ export const editGuides: Guide[] = [
         answer: "Yes. They are part of the page, so they print in color, or as light gray on a black-and-white printer.",
       },
     ],
-    relatedGuides: [
-      "how-to-underline-text-in-pdf",
-      "how-to-strikethrough-text-in-pdf",
-      "how-to-add-comments-to-pdf",
-      "how-to-add-sticky-notes-to-pdf",
-      "how-to-search-text-in-pdf",
-    ],
+    relatedGuides: ["how-to-underline-text-in-pdf", "how-to-strikethrough-text-in-pdf", "how-to-add-sticky-notes-to-pdf"],
   },
 
   // ------------------------------------------------------------------ underline-pdf
@@ -1031,11 +984,6 @@ export const editGuides: Guide[] = [
         answer: "No. The words stay the same and remain selectable. Only a line is added under them.",
       },
     ],
-    relatedGuides: [
-      "how-to-highlight-text-in-pdf",
-      "how-to-strikethrough-text-in-pdf",
-      "how-to-draw-straight-lines-on-pdf",
-      "how-to-add-comments-to-pdf",
-    ],
+    relatedGuides: ["how-to-highlight-text-in-pdf", "how-to-strikethrough-text-in-pdf"],
   },
 ];

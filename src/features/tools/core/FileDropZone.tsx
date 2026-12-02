@@ -8,6 +8,7 @@ import { matchesAccept } from "@/lib/accept";
 import { takePendingFiles } from "@/lib/file-handoff";
 import { ValueArt } from "@/components/brand/value-art";
 import { useToolPreview } from "@/components/tools/tool-preview-context";
+import { useI18n } from "@/i18n/client";
 
 /** What else came with the files handed to `onFiles`. */
 export interface DropInfo {
@@ -61,6 +62,7 @@ export function FileDropZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const preview = useToolPreview();
+  const { t } = useI18n();
 
   // A file dropped on the home page's "Drop a file" card arrives here, once, when the tool opens.
   useEffect(() => {
@@ -136,14 +138,14 @@ export function FileDropZone({
             </span>
             <p className="text-center font-display text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-[28px]">{title}</p>
             <p className="mt-1 text-sm text-ink-soft">
-              {subtitle ?? `Drag and drop ${multiple ? "files" : "a file"} here, or click to browse`}
+              {subtitle ?? t(multiple ? "drop.subtitleMany" : "drop.subtitleOne")}
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-ink px-5 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform group-hover:-translate-x-px group-hover:-translate-y-px">
-              {multiple ? "Choose files" : "Choose file"}
+              {t(multiple ? "drop.chooseFiles" : "drop.chooseFile")}
             </span>
             <span className="mt-3.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
               <span className="h-2 w-2 rounded-full border border-ink bg-mint" aria-hidden="true" />
-              {formatsLabel ?? "Nothing leaves this device"}
+              {formatsLabel ?? t("drop.private")}
             </span>
           </>
         )}
@@ -169,7 +171,7 @@ export function FileDropZone({
     <div className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
       {zone}
       <div className="hidden flex-col overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-chunky lg:flex">
-        <p className="border-b-2 border-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">You&apos;ll get</p>
+        <p className="border-b-2 border-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{t("drop.youllGet")}</p>
         <ValueArt kind={preview.kind} tone={preview.tone} className="flex-1 rounded-none border-0" />
         <p className="border-t-2 border-ink px-4 py-3 text-sm font-semibold leading-snug text-ink">{preview.caption}</p>
       </div>

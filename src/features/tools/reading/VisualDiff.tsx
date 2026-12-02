@@ -273,7 +273,7 @@ function PageCanvas({
   );
 }
 
-const PAGE_FRAME = "block h-auto w-full rounded border border-slate-300 bg-white";
+const PAGE_FRAME = "kp-light block h-auto w-full rounded border border-slate-300 bg-white";
 
 function MissingPage({ children }: { children: React.ReactNode }) {
   return (

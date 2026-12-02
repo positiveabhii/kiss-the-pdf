@@ -238,7 +238,7 @@ function Tile({
     const fit = fitInTile(tile.blank.width, tile.blank.height, rotation);
     sheet = (
       <div
-        className="bg-white border border-dashed border-ink/20 shadow-chunky-sm flex items-center justify-center"
+        className="kp-light bg-white border border-dashed border-ink/20 shadow-chunky-sm flex items-center justify-center"
         style={{ width: fit.width, height: fit.height }}
       >
         <span className="text-[10px] font-medium text-ink-muted">Blank</span>
@@ -252,7 +252,7 @@ function Tile({
         src={tile.thumb.url}
         alt=""
         draggable={false}
-        className="bg-white shadow-chunky-sm transition-transform duration-200"
+        className="kp-light bg-white shadow-chunky-sm transition-transform duration-200"
         style={{
           width: fit.width,
           height: fit.height,

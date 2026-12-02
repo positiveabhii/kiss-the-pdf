@@ -77,10 +77,11 @@ function Placer({
           return (
             <BoxOverlay
               geom={geom}
-              ariaLabel="Signature position: drag to move, drag a corner to resize, arrow keys to nudge"
+              ariaLabel={`Signature position, page ${page} of ${pageCount}`}
               boxes={[
                 {
                   id: "sig",
+                  name: "Signature",
                   rect,
                   aspect,
                   tone: "image",
@@ -103,7 +104,8 @@ function Placer({
         }}
       </PageViewer>
       <p className="text-[11px] text-ink-muted text-center">
-        Click or drag on the page to place it · drag a corner to resize (proportions are kept)
+        Click or drag on the page to place it · drag a corner to resize (proportions are kept) · keyboard: focus the page, then
+        arrow keys move it, Alt + arrow keys resize it and Enter centres it (Shift for bigger steps)
       </p>
     </div>
   );

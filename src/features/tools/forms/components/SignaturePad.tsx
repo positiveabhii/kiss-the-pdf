@@ -142,12 +142,12 @@ export function SignaturePad({
 
   return (
     <div className="space-y-2">
-      <div ref={wrapRef} className="relative w-full">
+      <div ref={wrapRef} className="kp-light relative w-full">
         <canvas
           ref={canvasRef}
           aria-label="Signature drawing area"
           role="img"
-          className="block w-full bg-white border-2 border-ink rounded-md cursor-crosshair"
+          className="kp-light block w-full bg-white border-2 border-ink rounded-md cursor-crosshair"
           style={{ touchAction: "none", height: cssWidth ? (cssWidth * height) / width : height }}
           onPointerDown={(e) => {
             if (e.button !== 0) return;

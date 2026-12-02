@@ -1,0 +1,52 @@
+/*
+ * Typography for localized pages only (loaded by src/app/i18n/[lang]/layout.tsx).
+ * Everything is scoped to a .kp-locale-<code> wrapper, so English is untouched.
+ */
+
+/* Translated headlines can be longer and carry accents (Ê, Ã) that the very
+   tight English display leading has no room for. */
+[class*="kp-locale-"] :is(h1, h2) {
+  overflow-wrap: break-word;
+}
+[class*="kp-locale-"] h1,
+[class*="kp-locale-"] h1 > span {
+  line-height: 1.02;
+}
+
+/* Hindi: the Latin faces have no Devanagari glyphs, so add Noto Sans Devanagari
+   as the fallback in every font stack instead of leaving it to the system. */
+.kp-locale-hi {
+  --kp-hi-sans: var(--font-body), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --kp-hi-display: var(--font-display-face), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --kp-hi-mono: ui-monospace, SFMono-Regular, Menlo, var(--font-deva), monospace;
+  font-family: var(--kp-hi-sans);
+}
+/* Tailwind inlines its font stacks into the utilities, so each one is restated here. */
+.kp-locale-hi .font-sans {
+  font-family: var(--kp-hi-sans);
+}
+.kp-locale-hi :is(.font-display, .font-serif, .kp-display, .kp-heading, .kp-label, .kp-eyebrow, .kp-sticker, .kp-btn, .kp-btn-primary, .kp-btn-ink, .kp-btn-secondary, .kp-btn-butter) {
+  font-family: var(--kp-hi-display);
+}
+/* Monospace labels: a mono face gives Devanagari very wide word spaces, so labels use the body stack. */
+.kp-locale-hi .font-mono {
+  font-family: var(--kp-hi-sans);
+}
+.kp-locale-hi .kp-kbd {
+  font-family: var(--kp-hi-mono);
+}
+/* Devanagari joins letters under a headline; tracking pulls words apart. */
+.kp-locale-hi,
+.kp-locale-hi * {
+  letter-spacing: normal !important;
+}
+/* Vowel signs sit above and below the line, so the tight display leading clips them. */
+.kp-locale-hi :is(h1, h2, .kp-display, .kp-heading) {
+  line-height: 1.25;
+}
+.kp-locale-hi :is(h1, h2) > span {
+  line-height: 1.25;
+}
+.kp-locale-hi :is(.leading-none, .leading-tight, .leading-snug) {
+  line-height: 1.4;
+}

@@ -6,6 +6,7 @@ import { ChevronRight, Mail, Menu, Search } from "lucide-react";
 
 import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface DocsHeaderProps {
   onOpenMobileSidebar: () => void;
@@ -101,6 +102,7 @@ export function DocsHeader({ onOpenMobileSidebar, onOpenSearch }: DocsHeaderProp
             <kbd className="kp-kbd">K</kbd>
           </span>
         </button>
+        <ThemeToggle />
         <Link
           href="/contact"
           className="flex h-9 items-center gap-1.5 rounded-lg border-2 border-ink bg-ink px-2.5 text-[13px] font-semibold text-white shadow-chunky-sm transition-transform hover:-translate-y-0.5"

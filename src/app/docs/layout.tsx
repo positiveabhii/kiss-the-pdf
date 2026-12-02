@@ -6,7 +6,7 @@ import { baseOpenGraph } from "@/lib/og";
 export const metadata: Metadata = {
   title: {
     template: `%s | ${siteConfig.name} Docs`,
-    default: `Documentation — ${siteConfig.name}`,
+    default: "Documentation",
   },
   description:
     "Documentation for KissThePDF: how the browser-based PDF engine works, a reference for every tool, the architecture, and the privacy model.",

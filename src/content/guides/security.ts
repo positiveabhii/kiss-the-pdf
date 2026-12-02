@@ -119,12 +119,7 @@ export const securityGuides: Guide[] = [
         answer: "Open the file in [Remove PDF Password](/remove-pdf-password) and type the password once. You get a copy that opens without it. The guide on [removing a PDF password](/guides/how-to-remove-password-from-pdf) covers the details.",
       },
     ],
-    relatedGuides: [
-      "how-to-encrypt-pdf-with-aes",
-      "how-to-remove-password-from-pdf",
-      "how-to-set-pdf-permissions",
-      "how-to-remove-metadata-from-pdf",
-    ],
+    relatedGuides: ["how-to-encrypt-pdf-with-aes", "how-to-remove-password-from-pdf", "how-to-set-pdf-permissions", "how-to-remove-metadata-from-pdf"],
   },
 
   // -------------------------------------------------------- remove-pdf-password
@@ -243,12 +238,7 @@ export const securityGuides: Guide[] = [
         answer: "No. The file and password stay in your browser tab.",
       },
     ],
-    relatedGuides: [
-      "how-to-decrypt-pdf",
-      "how-to-password-protect-pdf",
-      "how-to-set-pdf-permissions",
-      "how-to-merge-pdf-files",
-    ],
+    relatedGuides: ["how-to-decrypt-pdf", "how-to-password-protect-pdf", "how-to-set-pdf-permissions", "how-to-merge-pdf-files"],
   },
 
   // ---------------------------------------------------------------- encrypt-pdf
@@ -361,12 +351,7 @@ export const securityGuides: Guide[] = [
         answer: "Not directly. Remove the existing protection with [Remove PDF Password](/remove-pdf-password) first, then encrypt it with the new settings.",
       },
     ],
-    relatedGuides: [
-      "how-to-password-protect-pdf",
-      "how-to-decrypt-pdf",
-      "how-to-set-pdf-permissions",
-      "how-to-edit-pdf-metadata",
-    ],
+    relatedGuides: ["how-to-password-protect-pdf", "how-to-decrypt-pdf", "how-to-set-pdf-permissions", "how-to-edit-pdf-metadata"],
   },
 
   // ---------------------------------------------------------------- decrypt-pdf
@@ -471,12 +456,7 @@ export const securityGuides: Guide[] = [
         answer: "Yes. Load the file and read the Encryption line in the Password panel, then simply close the tab.",
       },
     ],
-    relatedGuides: [
-      "how-to-remove-password-from-pdf",
-      "how-to-encrypt-pdf-with-aes",
-      "how-to-password-protect-pdf",
-      "how-to-edit-a-pdf",
-    ],
+    relatedGuides: ["how-to-remove-password-from-pdf", "how-to-encrypt-pdf-with-aes", "how-to-password-protect-pdf", "how-to-edit-a-pdf"],
   },
 
   // ------------------------------------------------------------ pdf-permissions
@@ -594,13 +574,7 @@ export const securityGuides: Guide[] = [
         answer: "It is the key that lets you, or anyone you give it to, lift the restrictions in a full editor such as Acrobat. If you lose it, decrypt and re-apply instead.",
       },
     ],
-    relatedGuides: [
-      "how-to-restrict-printing-pdf",
-      "how-to-prevent-copying-text-from-pdf",
-      "how-to-prevent-pdf-editing",
-      "how-to-restrict-comments-in-pdf",
-      "how-to-password-protect-pdf",
-    ],
+    relatedGuides: ["how-to-restrict-printing-pdf", "how-to-prevent-copying-text-from-pdf", "how-to-prevent-pdf-editing", "how-to-restrict-comments-in-pdf", "how-to-password-protect-pdf"],
   },
 
   // ------------------------------------------------------- printing-permissions
@@ -696,13 +670,7 @@ export const securityGuides: Guide[] = [
         answer: "No. Pages display exactly as before; only the print permission flag changes.",
       },
     ],
-    relatedGuides: [
-      "how-to-set-pdf-permissions",
-      "how-to-prevent-copying-text-from-pdf",
-      "how-to-prevent-pdf-editing",
-      "how-to-restrict-comments-in-pdf",
-      "how-to-add-watermark-to-pdf",
-    ],
+    relatedGuides: ["how-to-set-pdf-permissions", "how-to-prevent-copying-text-from-pdf", "how-to-prevent-pdf-editing", "how-to-restrict-comments-in-pdf"],
   },
 
   // ----------------------------------------------------------- copy-permissions
@@ -798,13 +766,7 @@ export const securityGuides: Guide[] = [
         answer: "Yes. Expand Other permissions and set Printing to Not allowed, or start from [Printing Permissions](/printing-permissions) and untick copying.",
       },
     ],
-    relatedGuides: [
-      "how-to-set-pdf-permissions",
-      "how-to-restrict-printing-pdf",
-      "how-to-prevent-pdf-editing",
-      "how-to-restrict-comments-in-pdf",
-      "how-to-add-watermark-to-pdf",
-    ],
+    relatedGuides: ["how-to-set-pdf-permissions", "how-to-restrict-printing-pdf", "how-to-prevent-pdf-editing", "how-to-restrict-comments-in-pdf"],
   },
 
   // -------------------------------------------------------- editing-permissions
@@ -904,13 +866,7 @@ export const securityGuides: Guide[] = [
         answer: "Yes, unless you tick Also require a password to open the PDF. Then only people with that password can view it.",
       },
     ],
-    relatedGuides: [
-      "how-to-set-pdf-permissions",
-      "how-to-restrict-comments-in-pdf",
-      "how-to-prevent-copying-text-from-pdf",
-      "how-to-restrict-printing-pdf",
-      "how-to-flatten-pdf-form",
-    ],
+    relatedGuides: ["how-to-set-pdf-permissions", "how-to-restrict-comments-in-pdf", "how-to-prevent-copying-text-from-pdf", "how-to-restrict-printing-pdf"],
   },
 
   // -------------------------------------------------------- comment-permissions
@@ -1010,12 +966,6 @@ export const securityGuides: Guide[] = [
         answer: "Unlock the file with [Remove PDF Password](/remove-pdf-password), or enter the owner password in a full PDF editor.",
       },
     ],
-    relatedGuides: [
-      "how-to-set-pdf-permissions",
-      "how-to-prevent-pdf-editing",
-      "how-to-flatten-pdf-form",
-      "how-to-add-comments-to-pdf",
-      "how-to-restrict-printing-pdf",
-    ],
+    relatedGuides: ["how-to-set-pdf-permissions", "how-to-prevent-pdf-editing", "how-to-restrict-printing-pdf"],
   },
 ];

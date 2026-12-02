@@ -1,6 +1,28 @@
 @import "tailwindcss";
 
 /*
+ * `dark:` follows the theme toggle: an explicit choice is stored as
+ * <html data-theme="light|dark"> (see src/lib/theme.ts); with no attribute
+ * ("System") the OS setting decides.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Lets a pastel surface give itself a light shadow without its children inheriting it. */
+@property --kp-own-shadow {
+  syntax: "*";
+  inherits: false;
+}
+
+/*
  * KissThePDF design system — "chunky" neo-brutalist.
  * Cream paper, ink outlines, hard offset shadows, violet actions, butter
  * highlights and one pastel per tool category. Display type is Bricolage
@@ -34,16 +56,21 @@
   --kp-accent-soft: #f1eeff;
   --kp-accent-border: #c8bcff;
   --kp-accent-glow: #e3ddff;
-  --kp-shadow-xs: 2px 2px 0 0 #15112e;
-  --kp-shadow-sm: 3px 3px 0 0 #15112e;
-  --kp-shadow-md: 4px 4px 0 0 #15112e;
-  --kp-shadow-lg: 8px 8px 0 0 #15112e;
+  --kp-shadow-xs: 2px 2px 0 0 var(--kp-shadow);
+  --kp-shadow-sm: 3px 3px 0 0 var(--kp-shadow);
+  --kp-shadow-md: 4px 4px 0 0 var(--kp-shadow);
+  --kp-shadow-lg: 8px 8px 0 0 var(--kp-shadow);
   --kp-duration-fast: 150ms;
   --kp-duration: 500ms;
   --kp-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --kp-radius-sm: 8px;
   --kp-radius-md: 12px;
   --kp-radius-lg: 16px;
+
+  /* Colour of the hard offset shadows, and of the highlighter stripe. */
+  --kp-shadow: #15112e;
+  --kp-highlight: #ffd45c;
+  color-scheme: light;
 }
 
 @theme {
@@ -73,10 +100,10 @@
   --color-teal: #7fdbe0;
   --color-teal-soft: #dcf6f7;
 
-  --shadow-chunky-sm: 2px 2px 0 0 #15112e;
-  --shadow-chunky: 4px 4px 0 0 #15112e;
-  --shadow-chunky-lg: 8px 8px 0 0 #15112e;
-  --shadow-chunky-xl: 12px 12px 0 0 #15112e;
+  --shadow-chunky-sm: 2px 2px 0 0 var(--kp-shadow);
+  --shadow-chunky: 4px 4px 0 0 var(--kp-shadow);
+  --shadow-chunky-lg: 8px 8px 0 0 var(--kp-shadow);
+  --shadow-chunky-xl: 12px 12px 0 0 var(--kp-shadow);
 
   --animate-marquee: kp-marquee 45s linear infinite;
   --animate-float: kp-float 5s ease-in-out infinite;
@@ -131,7 +158,7 @@ html {
 /* ---------------------------------------------------------------- textures */
 
 .kp-dot-grid {
-  background-image: radial-gradient(rgba(21, 17, 46, 0.12) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent) 1.2px, transparent 1.2px);
   background-size: 22px 22px;
 }
 .kp-dot-grid-light {
@@ -139,7 +166,7 @@ html {
   background-size: 22px 22px;
 }
 .kp-stripes {
-  background-image: repeating-linear-gradient(135deg, rgba(21, 17, 46, 0.07) 0 2px, transparent 2px 12px);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-ink) 7%, transparent) 0 2px, transparent 2px 12px);
 }
 .kp-mask-fade-x {
   mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
@@ -180,24 +207,24 @@ html {
 
 /* Hand-drawn highlighter under a word */
 .kp-highlight {
-  background-image: linear-gradient(transparent 60%, #ffd45c 60%, #ffd45c 92%, transparent 92%);
+  background-image: linear-gradient(transparent 60%, var(--kp-highlight) 60%, var(--kp-highlight) 92%, transparent 92%);
   padding: 0 0.08em;
 }
 
 /* --------------------------------------------------------------- surfaces */
 
 .kp-card {
-  border: 2px solid #15112e;
+  border: 2px solid var(--color-ink);
   border-radius: 1rem;
-  background: #ffffff;
-  box-shadow: 4px 4px 0 0 #15112e;
+  background: var(--color-white);
+  box-shadow: 4px 4px 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 .kp-card-hover {
   transition: transform 150ms var(--kp-ease-out), box-shadow 150ms var(--kp-ease-out);
 }
 .kp-card-hover:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 #15112e;
+  box-shadow: 6px 6px 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 
 /* Square icon tile with an ink outline; set the fill with a bg-* class. */
@@ -205,27 +232,27 @@ html {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #15112e;
+  border: 2px solid var(--color-ink);
   border-radius: 0.65rem;
-  box-shadow: 2px 2px 0 0 #15112e;
-  color: #15112e;
+  box-shadow: 2px 2px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  color: var(--color-ink);
 }
 
 .kp-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: 2px solid #15112e;
+  border: 2px solid var(--color-ink);
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--color-white);
   padding: 0.3rem 0.85rem;
   font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #15112e;
-  box-shadow: 2px 2px 0 0 #15112e;
+  color: var(--color-ink);
+  box-shadow: 2px 2px 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 
 .kp-kbd {
@@ -233,13 +260,13 @@ html {
   min-width: 1.4rem;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #15112e;
+  border: 1.5px solid var(--color-ink);
   border-radius: 0.35rem;
-  background: #ffffff;
+  background: var(--color-white);
   padding: 0 0.3rem;
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  box-shadow: 1px 1px 0 0 #15112e;
+  box-shadow: 1px 1px 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -254,13 +281,13 @@ html {
   justify-content: center;
   gap: 0.5rem;
   white-space: nowrap;
-  border: 2px solid #15112e;
+  border: 2px solid var(--color-ink);
   border-radius: 9999px;
   padding: 0.7rem 1.4rem;
   font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: 4px 4px 0 0 #15112e;
+  box-shadow: 4px 4px 0 0 var(--kp-own-shadow, var(--kp-shadow));
   transition: transform 150ms var(--kp-ease-out), box-shadow 150ms var(--kp-ease-out), background 150ms var(--kp-ease-out);
 }
 .kp-btn:hover,
@@ -269,7 +296,7 @@ html {
 .kp-btn-secondary:hover,
 .kp-btn-butter:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 #15112e;
+  box-shadow: 6px 6px 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 .kp-btn:active,
 .kp-btn-primary:active,
@@ -277,7 +304,7 @@ html {
 .kp-btn-secondary:active,
 .kp-btn-butter:active {
   transform: translate(3px, 3px);
-  box-shadow: 0 0 0 0 #15112e;
+  box-shadow: 0 0 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 .kp-btn:focus-visible,
 .kp-btn-primary:focus-visible,
@@ -287,27 +314,334 @@ html {
   outline: 3px solid #c8bcff;
   outline-offset: 2px;
 }
-.kp-btn-primary { background: #5b3df5; color: #ffffff; }
-.kp-btn-ink { background: #15112e; color: #ffffff; }
-.kp-btn-secondary { background: #ffffff; color: #15112e; }
-.kp-btn-butter { background: #ffd45c; color: #15112e; }
+.kp-btn-primary { background: var(--color-violet); color: var(--color-white); }
+.kp-btn-ink { background: var(--color-ink); color: var(--color-white); }
+.kp-btn-secondary { background: var(--color-white); color: var(--color-ink); }
+.kp-btn-butter { background: var(--color-butter); color: var(--color-ink); }
 
 /* Small sticker that wobbles on top of a card ("0 uploads", "Live") */
 .kp-sticker {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #15112e;
+  border: 2px solid var(--color-ink);
   border-radius: 9999px;
-  background: #ffd45c;
+  background: var(--color-butter);
   text-align: center;
   font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   font-weight: 800;
   text-transform: uppercase;
   line-height: 1.05;
-  box-shadow: 2px 2px 0 0 #15112e;
+  box-shadow: 2px 2px 0 0 var(--kp-own-shadow, var(--kp-shadow));
 }
 
+}
+
+/* ================================================================ dark theme
+ *
+ * Everything is driven by the colour variables, so Tailwind utilities
+ * (text-ink, border-ink, bg-white, bg-slate-50, shadow-chunky …) and the kp-*
+ * component classes re-theme without per-component `dark:` classes:
+ *
+ *  - :root gets the DARK set: ink becomes a light tint (text, outlines), cream /
+ *    paper / white become dark surfaces, the -soft pastels become deep tints
+ *    and the slate + status scales are mirrored.
+ *  - Saturated pastels (bg-butter, bg-mint …) keep their colour, so they are
+ *    "light islands": they re-declare the LIGHT set and everything on them
+ *    stays dark-on-pastel exactly as in the light theme. Add `kp-light` to
+ *    make any other element (e.g. a wrapper around a white PDF page) an island.
+ *  - Neutral surfaces (bg-white, kp-card, bg-slate-50 …) re-declare the DARK
+ *    set, so a card inside a pastel band is dark again.
+ *  - Violet / night panels keep real white for their text.
+ */
+
+/* DARK set */
+:root,
+.bg-white,
+.bg-cream,
+.bg-paper,
+.kp-card,
+.kp-eyebrow,
+.kp-kbd,
+.kp-btn-secondary,
+.bg-slate-50,
+.bg-slate-100,
+.bg-slate-200,
+.bg-violet-soft,
+.bg-butter-soft,
+.bg-sky-soft,
+.bg-mint-soft,
+.bg-coral-soft,
+.bg-lilac-soft,
+.bg-peach-soft,
+.bg-pink-soft,
+.bg-teal-soft {
+  @variant dark {
+    color-scheme: dark;
+    --color-ink: #f1edff;
+    --color-ink-soft: #cdc7ea;
+    --color-ink-muted: #a39dc9;
+    --color-cream: #110e26;
+    --color-paper: #1a1637;
+    --color-white: #1c1839;
+    --color-violet: #a999ff;
+    --color-violet-deep: #c0b3ff;
+    --color-violet-night: #20155a;
+    --color-violet-soft: #241d52;
+    --color-butter-soft: #3a3012;
+    --color-sky-soft: #1b2a4f;
+    --color-mint-soft: #143427;
+    --color-coral-soft: #45211a;
+    --color-lilac-soft: #2a2358;
+    --color-peach-soft: #3f2a10;
+    --color-pink-soft: #431d36;
+    --color-teal-soft: #12353a;
+    --kp-shadow: #f1edff;
+    --kp-highlight: #5b3df5;
+    --color-slate-50: #221e45;
+    --color-slate-100: #2a2553;
+    --color-slate-200: #37316a;
+    --color-slate-300: #4d4688;
+    --color-slate-400: #8f89bd;
+    --color-slate-500: #a8a2d0;
+    --color-slate-600: #bcb7de;
+    --color-slate-700: #cfcbe9;
+    --color-slate-800: #e2dff3;
+    --color-slate-900: #f1edff;
+    --color-slate-950: #faf8ff;
+    --color-red-50: oklch(25.8% 0.092 26.042);
+    --color-red-100: color-mix(in oklab, oklch(25.8% 0.092 26.042), oklch(39.6% 0.141 25.723));
+    --color-red-200: oklch(39.6% 0.141 25.723);
+    --color-red-300: oklch(44.4% 0.177 26.899);
+    --color-red-500: oklch(63.7% 0.237 25.331);
+    --color-red-600: oklch(70.4% 0.191 22.216);
+    --color-red-700: oklch(80.8% 0.114 19.571);
+    --color-red-800: oklch(88.5% 0.062 18.334);
+    --color-red-900: oklch(93.6% 0.032 17.717);
+    --color-amber-50: oklch(27.9% 0.077 45.635);
+    --color-amber-200: oklch(41.4% 0.112 45.904);
+    --color-amber-500: oklch(76.9% 0.188 70.08);
+    --color-amber-700: oklch(87.9% 0.169 91.605);
+    --color-amber-800: oklch(92.4% 0.12 95.746);
+    --color-emerald-50: oklch(26.2% 0.051 172.552);
+    --color-emerald-100: color-mix(in oklab, oklch(26.2% 0.051 172.552), oklch(37.8% 0.077 168.94));
+    --color-emerald-600: oklch(76.5% 0.177 163.223);
+    --color-emerald-700: oklch(84.5% 0.143 164.978);
+    --color-emerald-800: oklch(90.5% 0.093 164.15);
+    --color-emerald-900: oklch(95% 0.052 163.051);
+    --color-blue-50: oklch(28.2% 0.091 267.935);
+    --color-blue-400: oklch(54.6% 0.245 262.881);
+    --color-blue-500: oklch(62.3% 0.214 259.815);
+    --color-blue-600: oklch(70.7% 0.165 254.624);
+    --color-blue-700: oklch(80.9% 0.105 251.813);
+    --color-orange-100: color-mix(in oklab, oklch(26.6% 0.079 36.259), oklch(40.8% 0.123 38.172));
+    --color-orange-200: oklch(40.8% 0.123 38.172);
+    --color-orange-500: oklch(70.5% 0.213 47.604);
+    --color-orange-600: oklch(75% 0.183 55.934);
+    --color-orange-900: oklch(95.4% 0.038 75.164);
+    --color-purple-600: oklch(71.4% 0.203 305.504);
+    --color-lime-600: oklch(84.1% 0.238 128.85);
+  }
+}
+
+:root {
+  @variant dark {
+    --background: #110e26;
+    --foreground: #f1edff;
+    --kp-bg: #110e26;
+    --kp-bg-alt: #1a1637;
+    --kp-app-bg: #110e26;
+    --kp-sidebar-bg: #110e26;
+    --kp-header-bg: #110e26;
+    --kp-surface: #1c1839;
+    --kp-text: #f1edff;
+    --kp-text-primary: #f1edff;
+    --kp-text-secondary: #cdc7ea;
+    --kp-text-muted: #a39dc9;
+    --kp-border: #f1edff;
+    --kp-border-hover: #f1edff;
+    --kp-border-subtle: #37316a;
+    --kp-accent: #a999ff;
+    --kp-accent-hover: #c0b3ff;
+    --kp-accent-soft: #241d52;
+    --kp-accent-border: #4d4688;
+    --kp-accent-glow: #2a2358;
+  }
+}
+
+/* LIGHT set: pastel surfaces stay light islands */
+.bg-butter,
+.bg-mint,
+.bg-coral,
+.bg-lilac,
+.bg-sky,
+.bg-peach,
+.bg-pink,
+.bg-teal,
+.kp-btn-butter,
+.kp-sticker,
+.kp-light,
+.hover\:bg-butter:hover {
+  @variant dark {
+    color-scheme: light;
+    --color-ink: #15112e;
+    --color-ink-soft: #3b3660;
+    --color-ink-muted: #6b6790;
+    --color-cream: #fffbf2;
+    --color-paper: #fff4dc;
+    --color-white: #ffffff;
+    --color-violet: #5b3df5;
+    --color-violet-deep: #3e22d6;
+    --color-violet-night: #1b1146;
+    --color-violet-soft: #f1eeff;
+    --color-butter-soft: #fff1c2;
+    --color-sky-soft: #e3edff;
+    --color-mint-soft: #ddf8ea;
+    --color-coral-soft: #ffe1d8;
+    --color-lilac-soft: #ede8ff;
+    --color-peach-soft: #ffead2;
+    --color-pink-soft: #ffe3f1;
+    --color-teal-soft: #dcf6f7;
+    --kp-shadow: #15112e;
+    --kp-highlight: #ffd45c;
+    --color-slate-50: oklch(98.4% 0.003 247.858);
+    --color-slate-100: oklch(96.8% 0.007 247.896);
+    --color-slate-200: oklch(92.9% 0.013 255.508);
+    --color-slate-300: oklch(86.9% 0.022 252.894);
+    --color-slate-400: oklch(70.4% 0.04 256.788);
+    --color-slate-500: oklch(55.4% 0.046 257.417);
+    --color-slate-600: oklch(44.6% 0.043 257.281);
+    --color-slate-700: oklch(37.2% 0.044 257.287);
+    --color-slate-800: oklch(27.9% 0.041 260.031);
+    --color-slate-900: oklch(20.8% 0.042 265.755);
+    --color-slate-950: oklch(12.9% 0.042 264.695);
+    --color-red-50: oklch(97.1% 0.013 17.38);
+    --color-red-100: oklch(93.6% 0.032 17.717);
+    --color-red-200: oklch(88.5% 0.062 18.334);
+    --color-red-300: oklch(80.8% 0.114 19.571);
+    --color-red-500: oklch(63.7% 0.237 25.331);
+    --color-red-600: oklch(57.7% 0.245 27.325);
+    --color-red-700: oklch(50.5% 0.213 27.518);
+    --color-red-800: oklch(44.4% 0.177 26.899);
+    --color-red-900: oklch(39.6% 0.141 25.723);
+    --color-amber-50: oklch(98.7% 0.022 95.277);
+    --color-amber-200: oklch(92.4% 0.12 95.746);
+    --color-amber-500: oklch(76.9% 0.188 70.08);
+    --color-amber-700: oklch(55.5% 0.163 48.998);
+    --color-amber-800: oklch(47.3% 0.137 46.201);
+    --color-emerald-50: oklch(97.9% 0.021 166.113);
+    --color-emerald-100: oklch(95% 0.052 163.051);
+    --color-emerald-600: oklch(59.6% 0.145 163.225);
+    --color-emerald-700: oklch(50.8% 0.118 165.612);
+    --color-emerald-800: oklch(43.2% 0.095 166.913);
+    --color-emerald-900: oklch(37.8% 0.077 168.94);
+    --color-blue-50: oklch(97% 0.014 254.604);
+    --color-blue-400: oklch(70.7% 0.165 254.624);
+    --color-blue-500: oklch(62.3% 0.214 259.815);
+    --color-blue-600: oklch(54.6% 0.245 262.881);
+    --color-blue-700: oklch(48.8% 0.243 264.376);
+    --color-orange-100: oklch(95.4% 0.038 75.164);
+    --color-orange-200: oklch(90.1% 0.076 70.697);
+    --color-orange-500: oklch(70.5% 0.213 47.604);
+    --color-orange-600: oklch(64.6% 0.222 41.116);
+    --color-orange-900: oklch(40.8% 0.123 38.172);
+    --color-purple-600: oklch(55.8% 0.288 302.321);
+    --color-lime-600: oklch(64.8% 0.2 131.684);
+    /* Its own hard shadow sits on the dark page, so that one stays light. */
+    --kp-own-shadow: #f1edff;
+    &[class*="shadow-chunky"] {
+      --tw-shadow-color: #f1edff;
+    }
+  }
+}
+/* …unless the island sits directly on another island. */
+:is(.bg-butter, .bg-mint, .bg-coral, .bg-lilac, .bg-sky, .bg-peach, .bg-pink, .bg-teal, .kp-btn-butter, .kp-sticker, .kp-light, .hover\:bg-butter:hover) :is(.bg-butter, .bg-mint, .bg-coral, .bg-lilac, .bg-sky, .bg-peach, .bg-pink, .bg-teal, .kp-btn-butter, .kp-sticker, .kp-light, .hover\:bg-butter:hover) {
+  @variant dark {
+    --kp-own-shadow: #15112e;
+    &[class*="shadow-chunky"] {
+      --tw-shadow-color: #15112e;
+    }
+  }
+}
+:is(.bg-butter, .bg-mint, .bg-coral, .bg-lilac, .bg-sky, .bg-peach, .bg-pink, .bg-teal, .kp-btn-butter, .kp-sticker, .kp-light, .hover\:bg-butter:hover) :is(.bg-white, .bg-cream, .bg-paper, .kp-card, .kp-eyebrow, .kp-kbd, .kp-btn-secondary, .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-violet-soft, .bg-butter-soft, .bg-sky-soft, .bg-mint-soft, .bg-coral-soft, .bg-lilac-soft, .bg-peach-soft, .bg-pink-soft, .bg-teal-soft) :is(.bg-butter, .bg-mint, .bg-coral, .bg-lilac, .bg-sky, .bg-peach, .bg-pink, .bg-teal, .kp-btn-butter, .kp-sticker, .kp-light, .hover\:bg-butter:hover) {
+  @variant dark {
+    --kp-own-shadow: #f1edff;
+    &[class*="shadow-chunky"] {
+      --tw-shadow-color: #f1edff;
+    }
+  }
+}
+
+/* Solid violet / dark panels: white text stays white, the fill stays violet. */
+.bg-violet,
+.bg-violet-deep,
+.hover\:bg-violet-deep:hover,
+.bg-violet-night,
+.kp-btn-primary,
+.kp-night,
+.bg-black,
+.bg-neutral-900 {
+  @variant dark {
+    --color-white: #ffffff;
+    --color-violet: #5b3df5;
+    --color-violet-deep: #3e22d6;
+  }
+}
+
+/*
+ * bg-ink flips to a light fill in the dark theme, which is right for buttons
+ * and active pills. Large ink panels (footer, privacy band, code blocks) stay
+ * dark instead: sections/footers/pre and monospace blocks automatically, or
+ * anything marked `kp-night`.
+ */
+section.bg-ink,
+footer.bg-ink,
+pre.bg-ink,
+.bg-ink.font-mono,
+.kp-night {
+  @variant dark {
+    background-color: #08061a;
+    --color-white: #ffffff;
+    --color-cream: #fffbf2;
+  }
+}
+
+/* Modal scrims and crop shades stay dark. */
+.bg-ink\/40,
+.bg-ink\/45,
+.bg-ink\/50 {
+  @variant dark {
+    background-color: rgb(4 3 12 / 0.66);
+  }
+}
+.hover\:bg-butter\/60:hover {
+  @variant dark {
+    background-color: #51441b;
+  }
+}
+
+/*
+ * Inherited text colour does not follow the variables, so reset it where the
+ * surface changes. In the components layer so text-* utilities still win.
+ */
+@layer components {
+  .bg-butter,
+  .bg-mint,
+  .bg-coral,
+  .bg-lilac,
+  .bg-sky,
+  .bg-peach,
+  .bg-pink,
+  .bg-teal,
+  .kp-btn-butter,
+  .kp-sticker,
+  .kp-light,
+  .hover\:bg-butter:hover,
+  :is(.bg-butter, .bg-mint, .bg-coral, .bg-lilac, .bg-sky, .bg-peach, .bg-pink, .bg-teal, .kp-btn-butter, .kp-sticker, .kp-light, .hover\:bg-butter:hover) :is(.bg-white, .bg-cream, .bg-paper, .kp-card, .kp-eyebrow, .kp-kbd, .kp-btn-secondary, .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-violet-soft, .bg-butter-soft, .bg-sky-soft, .bg-mint-soft, .bg-coral-soft, .bg-lilac-soft, .bg-peach-soft, .bg-pink-soft, .bg-teal-soft) {
+    @variant dark {
+      color: var(--color-ink);
+    }
+  }
 }
 
 /* Scroll reveal animations */

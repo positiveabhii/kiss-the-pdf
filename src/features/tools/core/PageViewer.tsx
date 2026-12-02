@@ -136,7 +136,7 @@ export function PageViewer({ doc, pageNumber, maxWidth, className, children }: P
   return (
     <div ref={containerRef} className={className ?? "w-full"}>
       <div
-        className="relative mx-auto bg-white shadow-sm ring-1 ring-violet select-none"
+        className="kp-light relative mx-auto bg-white shadow-sm ring-1 ring-violet select-none"
         style={geom ? { width: geom.width, height: geom.height } : { minHeight: 240 }}
       >
         <div ref={holderRef} role="img" aria-label={`Page ${pageNumber} of ${doc.numPages}`} />

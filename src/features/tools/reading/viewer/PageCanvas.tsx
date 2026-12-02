@@ -84,7 +84,7 @@ export function PageCanvas({
   const h = size.height * scale;
   return (
     <div
-      className={`relative bg-white shadow-sm ring-1 ring-slate-200 overflow-hidden ${className}`}
+      className={`kp-light relative bg-white shadow-sm ring-1 ring-slate-200 overflow-hidden ${className}`}
       style={{ width: w, height: h }}
       data-page={pageNumber}
     >

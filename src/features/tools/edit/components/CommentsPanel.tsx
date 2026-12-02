@@ -51,7 +51,7 @@ export function CommentsPanel({
               const Icon = n.kind === "sticky" ? StickyNote : MessageSquare;
               return (
                 <li key={n.id} className={`flex items-start gap-2 rounded-md border p-2 ${n.id === selectedId ? "border-violet/50 bg-violet-soft" : "border-ink/20"}`}>
-                  <button type="button" onClick={() => onSelectNote(n)} className="flex min-w-0 flex-1 items-start gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
+                  <button type="button" aria-current={n.id === selectedId ? "true" : undefined} onClick={() => onSelectNote(n)} className="flex min-w-0 flex-1 items-start gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
                     <span className="mt-0.5 rounded p-0.5" style={{ background: n.color }}>
                       <Icon size={11} aria-hidden="true" />
                     </span>
@@ -64,7 +64,7 @@ export function CommentsPanel({
                   </button>
                   <button
                     type="button"
-                    aria-label="Delete comment"
+                    aria-label={`Delete ${n.kind === "sticky" ? "sticky note" : "comment"} on page ${n.page + 1}`}
                     title="Delete"
                     onClick={() => onDeleteNote(n.id)}
                     className="shrink-0 rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
@@ -84,7 +84,7 @@ export function CommentsPanel({
         </h4>
         {existing === null ? (
           <p className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-            <Loader2 size={12} className="animate-spin" /> Reading annotations…
+            <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Reading annotations…
           </p>
         ) : existing.length === 0 ? (
           <p className="text-[11px] text-ink-muted">This PDF has no comments or annotations.</p>

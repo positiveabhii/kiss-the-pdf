@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  cascadePoint,
   centredRect,
   clampGrowDelta,
   clampMoveDelta,
@@ -172,6 +173,19 @@ describe("centredRect", () => {
   });
   it("keeps the box on the page near an edge", () => {
     expect(centredRect({ x: 10, y: 795 }, { width: 120, height: 80 }, PAGE)).toEqual({ x: 0, y: 720, width: 120, height: 80 });
+  });
+});
+
+describe("cascadePoint", () => {
+  it("keeps a free spot", () => {
+    expect(cascadePoint({ x: 300, y: 400 }, [{ x: 100, y: 100 }], PAGE)).toEqual({ x: 300, y: 400 });
+  });
+  it("steps past objects already centred there", () => {
+    const taken = [{ x: 300, y: 400 }, { x: 312, y: 412 }];
+    expect(cascadePoint({ x: 300, y: 400 }, taken, PAGE)).toEqual({ x: 324, y: 424 });
+  });
+  it("stays on the page", () => {
+    expect(cascadePoint({ x: 595, y: 795 }, [{ x: 595, y: 795 }], PAGE)).toEqual({ x: 595, y: 795 });
   });
 });
 

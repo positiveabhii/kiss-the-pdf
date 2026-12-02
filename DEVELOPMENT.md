@@ -52,3 +52,61 @@ CI (`.github/workflows/ci.yml`) runs the typecheck, lint, unit tests, the guide 
 ## State Management
 
 For the initial phases, we rely on local React state (`useState`, `useReducer`) and React Context if necessary. Do not introduce heavy global state management libraries (like Redux) unless the complexity of the application genuinely requires it.
+
+## Localization
+
+English is the default language and lives at the un-prefixed URLs (`/`, `/merge-pdf`). Translated pages live under a locale prefix: `/hi`, `/hi/merge-pdf`, `/pt`, `/pt/merge-pdf`. Currently: Hindi (`hi`) and Brazilian Portuguese (`pt`, language tag `pt-BR`).
+
+What is translated: the app shell (sidebar, top bars, search, language switcher), the home page, the shared tool states (drop zone, processing, result panel, the standard single-PDF flow) and, for the tools listed in `TRANSLATED_TOOL_IDS`, the tool page copy (name, description, title, meta description, H1, intro, steps and FAQs). The options inside each individual tool, the tool directory (`/tools`), guides, blog and docs are English only. On a localized page, a link to a page without a translation goes to its English URL.
+
+### Where things are
+
+| File | What it holds |
+| --- | --- |
+| `src/i18n/locales.ts` | The locale list (`LOCALES`), the translated tool ids (`TRANSLATED_TOOL_IDS`) and the URL helpers (`localizePath`, `languageAlternates`). |
+| `src/i18n/messages/en.ts` | The English UI strings: the source of truth for the message keys. English tool copy stays in `src/config/tools.ts`. |
+| `src/i18n/messages/<code>.ts` | One file per language: `messages` (every key of `en.ts`) and `tools` (every id in `TRANSLATED_TOOL_IDS`). |
+| `src/i18n/core.ts` | `t()` with `{placeholders}`, and the `I18n` object (`t`, `href`, `tool`, `toolName`). |
+| `src/i18n/client.tsx` | `useI18n()` and `useAppPathname()` for client components. |
+| `src/i18n/server.ts` | `loadLocale()`, `localizedMetadata()` and `localizeTool()` for pages. |
+| `src/app/i18n/[lang]/` | The localized routes (layout, home, tool page). |
+
+### Using strings in components
+
+*   **Client components** call `const { t, href, tool } = useI18n()`. Without a provider this returns English, so the same component works on English pages unchanged. The provider is mounted only by `src/app/i18n/[lang]/layout.tsx`.
+*   **Server components** take an `i18n` prop that defaults to English (`i18n = EN` from `@/i18n/core`); the localized page passes its own.
+*   Add the English string to `en.ts` first, then use `t("your.key", { count })`. The English value must be exactly the text that was in the component, so English pages do not change.
+*   Use `href("/merge-pdf")` for internal links and `tool(definition)` for a tool's name, description and link in the page's language.
+*   Compare paths with `useAppPathname()` instead of `usePathname()`: it returns the English-equivalent path (`/merge-pdf` on `/hi/merge-pdf`).
+
+### Adding a language
+
+1.  Copy `src/i18n/messages/pt.ts` to `src/i18n/messages/<code>.ts` and translate every value. Keep the keys and the `{placeholders}` as they are. TypeScript reports any missing or extra key.
+2.  Add one line to `LOCALES` in `src/i18n/locales.ts`:
+    ```ts
+    { code: "es", htmlLang: "es", ogLocale: "es_ES", label: "Español", load: () => import("./messages/es").then((m) => m.default) },
+    ```
+
+That is all: the routes, the rewrites, `<html lang>`, the canonical and `hreflang` tags, the sitemap entries and the language switcher are derived from that list. Restart `npm run dev` after editing `locales.ts`, because `next.config.ts` reads it.
+
+Then check the result:
+
+```bash
+npx tsc --noEmit                 # every key present
+npx vitest run src/i18n          # same placeholders, every tool translated, title and description lengths
+```
+
+Open `/<code>` and `/<code>/merge-pdf` at desktop and phone widths. Translations are often longer than English: a display headline must not contain a single word wider than its column. If the language uses a script the site fonts do not cover, add a fallback font in `src/app/i18n/[lang]/layout.tsx` and scope its CSS in `src/app/i18n/i18n.css`, as Hindi does with Noto Sans Devanagari.
+
+Have a native speaker review a new language before it ships.
+
+### Translating another tool
+
+Add the tool's id to `TRANSLATED_TOOL_IDS` in `src/i18n/locales.ts`, then add its entry to the `tools` object of every `messages/<code>.ts`. The compiler lists the files that still miss it. The localized page, its `hreflang` tags (on the English page too) and its sitemap entries follow automatically.
+
+### How the routing works
+
+*   A root-level `[lang]` folder would collide with `src/app/(app)/[tool]`, so the localized pages live at the internal path `src/app/i18n/[lang]/…` and `next.config.ts` rewrites `/hi/…` and `/pt/…` onto it. The internal `/i18n/…` URLs redirect to the public ones.
+*   Only translated pages exist under a locale (`generateStaticParams` with `dynamicParams = false`): `/hi/add-polygon` is a 404, not an English page at a Hindi URL.
+*   `<html lang>` is set by `HtmlRoot` (`src/i18n/html-root.tsx`), which the root layout renders and which reads the route segment.
+*   English URLs are never redirected by browser language. A visitor whose browser (or earlier choice, stored in the `kp-locale` cookie) prefers a supported language sees a dismissible note on English pages that have a translation.

@@ -51,7 +51,7 @@ This document provides a comprehensive, machine-readable specification of the Ki
 
 - **Documentation Portal Hub**: ${siteConfig.url}/docs
 - **Getting Started Guide**: ${siteConfig.url}/docs/getting-started
-- **100 Tools Documentation Directory**: ${siteConfig.url}/docs/tools
+- **${tools.length} Tools Documentation Directory**: ${siteConfig.url}/docs/tools
 - **How It Works (Local Engine & WASM)**: ${siteConfig.url}/docs/how-it-works
 - **Privacy Model & Guarantee**: ${siteConfig.url}/docs/privacy
 - **Technical Architecture Reference**: ${siteConfig.url}/docs/architecture

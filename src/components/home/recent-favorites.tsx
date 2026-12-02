@@ -8,6 +8,8 @@ import { ToolIcon } from "@/components/layout/tool-icon";
 import { clearRecentTools, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 import type { ToolDefinition } from "@/types";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -21,7 +23,9 @@ function SectionTitle({ children, action }: { children: React.ReactNode; action?
   );
 }
 
-function ToolChip({ tool }: { tool: ToolDefinition }) {
+function ToolChip({ tool: source }: { tool: ToolDefinition }) {
+  const i18n = useI18n();
+  const tool = i18n.tool(source);
   return (
     <Link href={tool.href} className="kp-card kp-card-hover flex items-center gap-3 p-3">
       <span className={cn("kp-tile h-10 w-10 shrink-0", categoryStyle(tool.category).tile)}>
@@ -29,7 +33,7 @@ function ToolChip({ tool }: { tool: ToolDefinition }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-[15px] font-extrabold text-ink">{tool.name}</span>
-        <span className="block truncate text-xs font-semibold text-ink-muted">{categoryStyle(tool.category).label}</span>
+        <span className="block truncate text-xs font-semibold text-ink-muted">{i18n.t(`categoryLabel.${tool.category}` as MessageKey)}</span>
       </span>
       <ArrowRight size={15} className="shrink-0 text-ink" aria-hidden="true" />
     </Link>
@@ -39,6 +43,7 @@ function ToolChip({ tool }: { tool: ToolDefinition }) {
 /** "Recent" and "Your tools", from this browser only (tool ids, never files). */
 export function RecentAndFavorites() {
   const { recent, favorites } = useToolPrefs();
+  const { t } = useI18n();
   const recentTools = recent.map((id) => byId.get(id)).filter((t): t is ToolDefinition => !!t);
   const favoriteTools = favorites.map((id) => byId.get(id)).filter((t): t is ToolDefinition => !!t);
 
@@ -49,12 +54,12 @@ export function RecentAndFavorites() {
           action={
             recentTools.length > 0 && (
               <button type="button" onClick={clearRecentTools} className="font-mono text-[12px] font-bold uppercase tracking-wider text-ink hover:text-violet">
-                Clear
+                {t("home.clear")}
               </button>
             )
           }
         >
-          Recent tools
+          {t("home.recentTools")}
         </SectionTitle>
         {recentTools.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -64,16 +69,16 @@ export function RecentAndFavorites() {
           </div>
         ) : (
           <div className="kp-stripes rounded-2xl border-2 border-dashed border-ink p-7">
-            <p className="font-display text-xl font-extrabold uppercase tracking-tight text-ink">Nothing here yet</p>
+            <p className="font-display text-xl font-extrabold uppercase tracking-tight text-ink">{t("home.recentEmptyTitle")}</p>
             <p className="mt-2 max-w-md text-[15px] text-ink-soft">
-              Tools you open show up here so you can pick up where you left off. Only the tool names are kept, in this browser.
+              {t("home.recentEmptyText")}
             </p>
           </div>
         )}
       </div>
 
       <div id="favorites" className="scroll-mt-20">
-        <SectionTitle>Your tools</SectionTitle>
+        <SectionTitle>{t("home.yourTools")}</SectionTitle>
         {favoriteTools.length ? (
           <div className="grid gap-3">
             {favoriteTools.slice(0, 6).map((t) => (
@@ -83,8 +88,8 @@ export function RecentAndFavorites() {
         ) : (
           <div className="kp-card p-7">
             <Star size={26} strokeWidth={2.2} className="text-ink" aria-hidden="true" />
-            <p className="mt-3 font-display text-xl font-extrabold uppercase tracking-tight text-ink">Pin your favorites</p>
-            <p className="mt-2 text-[15px] text-ink-soft">Tap the star on any tool to keep it here. Favorites are stored in this browser.</p>
+            <p className="mt-3 font-display text-xl font-extrabold uppercase tracking-tight text-ink">{t("home.favEmptyTitle")}</p>
+            <p className="mt-2 text-[15px] text-ink-soft">{t("home.favEmptyText")}</p>
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
 import { siteConfig } from "@/config/site";
+import { ogFonts } from "@/lib/og-fonts";
 import { CATEGORY_STYLE, getPost, posts } from "@/content/blog";
 
 export function generateStaticParams() {
@@ -30,7 +31,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           display: "flex",
           background: CREAM,
           color: INK,
-          fontFamily: "sans-serif",
+          fontFamily: "Body",
           padding: 40,
           position: "relative",
         }}
@@ -70,6 +71,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
                   border: `3px solid ${INK}`,
                   background: "#FFFFFF",
                   boxShadow: `4px 4px 0 0 ${INK}`,
+                  fontFamily: "Display",
                   fontSize: 22,
                   fontWeight: 800,
                   letterSpacing: 2,
@@ -80,12 +82,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
               </div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
+              <div style={{ display: "flex", fontFamily: "Display", fontSize: titleSize, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
                 {post.title}
               </div>
-              <div style={{ display: "flex", fontSize: 28, fontWeight: 600, lineHeight: 1.3, color: "#3B3660" }}>{post.coverLine}</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 600, letterSpacing: -0.3, lineHeight: 1.3, color: "#3B3660" }}>{post.coverLine}</div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 800 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: "Display", fontSize: 26, fontWeight: 800 }}>
               <div
                 style={{
                   display: "flex",
@@ -102,7 +104,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
                 KP
               </div>
               {siteConfig.name}
-              <div style={{ display: "flex", fontSize: 20, fontWeight: 600, color: "#3B3660", marginLeft: 6 }}>
+              <div style={{ display: "flex", fontFamily: "Body", fontSize: 20, fontWeight: 600, color: "#3B3660", marginLeft: 6 }}>
                 Free · No upload · No sign-up
               </div>
             </div>
@@ -139,7 +141,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
               gap: 13,
             }}
           >
-            <div style={{ display: "flex", fontSize: 38, fontWeight: 800, color: VIOLET }}>{style.glyph}</div>
+            <div style={{ display: "flex", fontFamily: "Display", fontSize: 38, fontWeight: 800, color: VIOLET }}>{style.glyph}</div>
             {[92, 100, 74, 100, 62, 86].map((w, i) => (
               <div
                 key={i}
@@ -155,6 +157,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
                 borderRadius: 10,
                 background: INK,
                 color: "#FFFFFF",
+                fontFamily: "Display",
                 fontSize: 18,
                 fontWeight: 800,
               }}
@@ -166,28 +169,29 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           <div
             style={{
               display: "flex",
+              flexDirection: "column",
               position: "absolute",
-              right: -30,
-              top: -34,
-              width: 92,
-              height: 92,
+              right: -40,
+              top: -44,
+              width: 108,
+              height: 108,
               borderRadius: 999,
               background: BUTTER,
               border: `4px solid ${INK}`,
               alignItems: "center",
               justifyContent: "center",
-              textAlign: "center",
-              fontSize: 16,
+              fontFamily: "Display",
               fontWeight: 800,
-              lineHeight: 1.05,
+              lineHeight: 1,
               transform: "rotate(10deg)",
             }}
           >
-            0 B UPLOADED
+            <div style={{ display: "flex", fontSize: 30, letterSpacing: -1 }}>0 B</div>
+            <div style={{ display: "flex", fontSize: 12, letterSpacing: 1, marginTop: 4 }}>UPLOADED</div>
           </div>
         </div>
       </div>
     ),
-    { width: 1200, height: 630 }
+    { width: 1200, height: 630, fonts: await ogFonts() }
   );
 }

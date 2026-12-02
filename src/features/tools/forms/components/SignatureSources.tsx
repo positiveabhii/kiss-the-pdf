@@ -101,7 +101,7 @@ export function TypedSignatureInput({
               role="radio"
               aria-checked={family === f.family}
               onClick={() => setFamily(f.family)}
-              className={`px-3 py-2 text-left rounded-md border bg-white truncate ${
+              className={`kp-light px-3 py-2 text-left rounded-md border bg-white truncate ${
                 family === f.family ? "border-ink ring-1 ring-violet" : "border-ink/20 hover:border-ink/20"
               }`}
               style={{ fontFamily: `${f.family}, cursive`, color, fontSize: 24 }}
@@ -183,7 +183,7 @@ export function SignaturePreview({ img }: { img: SignatureImage | null }) {
   if (!img) return null;
   return (
     <div
-      className="flex items-center justify-center p-3 border-2 border-ink rounded-md"
+      className="kp-light flex items-center justify-center p-3 border-2 border-ink rounded-md dark:bg-white"
       style={{
         backgroundImage:
           "linear-gradient(45deg,#f1f5f9 25%,transparent 25%),linear-gradient(-45deg,#f1f5f9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f1f5f9 75%),linear-gradient(-45deg,transparent 75%,#f1f5f9 75%)",

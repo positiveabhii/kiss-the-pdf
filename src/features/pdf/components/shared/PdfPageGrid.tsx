@@ -79,7 +79,7 @@ function PageTile({
             <img
               src={thumbnail}
               alt=""
-              className="max-w-full max-h-full object-contain shadow-chunky-sm bg-white"
+              className="kp-light max-w-full max-h-full object-contain shadow-chunky-sm bg-white"
               draggable={false}
             />
           ) : (

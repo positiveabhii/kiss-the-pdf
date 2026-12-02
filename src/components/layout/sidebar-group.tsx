@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ToolDefinition } from "@/types";
 import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
+import { useAppPathname, useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 
 interface SidebarGroupProps {
   title: string;
@@ -27,7 +28,11 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = Object.fromEntries(
 const PREVIEW = 6;
 
 export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate }: SidebarGroupProps) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
+  const i18n = useI18n();
+  const { t } = i18n;
+  /** The category's name in the page's language ("Organization" in English). */
+  const name = t(`category.${title}` as MessageKey);
   const activeIndex = tools.findIndex((t) => t.href === pathname);
   const hasActiveTool = activeIndex >= 0;
   const style = categoryStyle(title);
@@ -48,8 +53,8 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
     return (
       <Link
         href={`/tools#${slug}`}
-        title={`${title} · ${tools.length} tools`}
-        aria-label={`${title} tools`}
+        title={t("sidebar.groupTitle", { category: name, count: tools.length })}
+        aria-label={t("sidebar.groupLabel", { category: name })}
         className={cn("kp-tile mx-auto my-1 flex h-10 w-10", style.tile, hasActiveTool && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
       >
         <CategoryIcon size={17} strokeWidth={2.2} />
@@ -77,15 +82,16 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
         <span className={cn("kp-tile h-8 w-8 shrink-0 !rounded-lg !shadow-none", style.tile)}>
           <CategoryIcon size={15} strokeWidth={2.2} aria-hidden="true" />
         </span>
-        <span className="flex-1 font-display text-[15px] font-extrabold tracking-tight text-ink">{style.label === "AI" ? "AI" : title}</span>
+        <span className="flex-1 font-display text-[15px] font-extrabold tracking-tight text-ink">{style.label === "AI" ? "AI" : name}</span>
         <span className="font-mono text-[11px] font-bold tabular-nums text-ink-muted">{tools.length}</span>
         {expanded ? <ChevronDown size={15} className="text-ink" aria-hidden="true" /> : <ChevronRight size={15} className="text-ink" aria-hidden="true" />}
       </button>
 
       {expanded && (
         <ul id={panelId} className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l-2 border-ink pl-2.5">
-          {visible.map((tool) => {
-            const active = tool.href === pathname;
+          {visible.map((source) => {
+            const active = source.href === pathname;
+            const tool = i18n.tool(source);
             return (
               <li key={tool.id}>
                 <Link
@@ -105,7 +111,7 @@ export function SidebarGroup({ title, tools, isCollapsed, forceOpen, onNavigate 
           {!forceOpen && tools.length > visible.length && (
             <li>
               <Link href={`/tools#${slug}`} onClick={onNavigate} className="block px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:text-violet">
-                All {tools.length} →
+                {t("sidebar.allCount", { count: tools.length })}
               </Link>
             </li>
           )}

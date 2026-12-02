@@ -2,9 +2,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** KissThePDF logo: a butter "KP" tile with an ink outline, plus the wordmark. */
-export function BrandMark({ compact = false, subtitle, onClick, className }: { compact?: boolean; subtitle?: string; onClick?: () => void; className?: string }) {
+export function BrandMark({ compact = false, subtitle, onClick, className, href = "/" }: { compact?: boolean; subtitle?: string; onClick?: () => void; className?: string; href?: string }) {
   return (
-    <Link href="/" onClick={onClick} className={cn("flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet", className)}>
+    <Link href={href} onClick={onClick} className={cn("flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet", className)}>
       <span className="kp-tile h-8 w-8 shrink-0 rounded-lg bg-butter font-display text-[13px] font-extrabold tracking-tight">KP</span>
       {!compact && (
         <span className="flex min-w-0 flex-col leading-none">

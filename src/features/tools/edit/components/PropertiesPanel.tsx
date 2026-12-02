@@ -171,7 +171,7 @@ export function PropertiesPanel({
               These characters aren&apos;t in the standard PDF fonts and will be saved as &quot;?&quot;: {unsupportedChars.join(" ")}
             </Notice>
           )}
-          <p className="text-[11px] text-ink-muted">Double-click the text to edit it. Drag a corner to resize.</p>
+          <p className="text-[11px] text-ink-muted">Double-click the text (or press Enter on it) to edit it. Drag a corner or press Alt + arrow keys to resize.</p>
         </>
       );
       break;
@@ -279,7 +279,7 @@ export function PropertiesPanel({
       );
       break;
     default:
-      body = <p className="text-[11px] text-ink-muted">Click an object you added to select it. Drag to move, use the handles to resize, Delete to remove.</p>;
+      body = <p className="text-[11px] text-ink-muted">Click an object you added to select it, or Tab to the page and Tab again to step through them. Drag or use the arrow keys to move, the handles or Alt + arrow keys to resize, Delete to remove.</p>;
   }
 
   return (

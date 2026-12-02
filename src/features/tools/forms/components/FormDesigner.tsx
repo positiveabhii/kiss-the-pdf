@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
   Calendar,
@@ -15,6 +15,8 @@ import {
 
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 
+import { LiveRegion, ShortcutsHelp, useAnnouncer, type Announce } from "../../core/a11y";
+import { msgAdded, msgDeleted, objectName, pageLabel } from "../../core/keyboard";
 import { PageViewer } from "../../core/PageViewer";
 import { SimplePdfTool } from "../../core/SimplePdfTool";
 import { loadPdf, outputName } from "../../core/pdf-io";
@@ -106,6 +108,27 @@ function boxLabel(f: DesignField): string {
   return f.type === "radio" ? `${f.groupName}: ${f.optionValue}` : f.name;
 }
 
+/** "Text field", "Checkbox", "Radio button"… */
+function typeName(t: DesignFieldType): string {
+  const noun = NOUN[t][0];
+  return noun.charAt(0).toUpperCase() + noun.slice(1);
+}
+
+/** What a screen reader calls a field: "Text field: text_1". */
+function fieldName(f: DesignField): string {
+  return objectName(typeName(f.type), boxLabel(f));
+}
+
+/** Shown by the "Keyboard shortcuts" button. Bindings live in core/keyboard.ts. */
+const SHORTCUTS: [string, string][] = [
+  ["Tab", "With focus on the page: go to the next field (Shift+Tab: previous). Focusing a field selects it."],
+  ["Enter", "On the page: add a field of the chosen type in the middle of the page"],
+  ["Arrow keys", "Move the selected field by 1 point (Shift: 10 points)"],
+  ["Alt + Arrow keys", "Resize the selected field by 1 point (Shift: 10 points). Option on a Mac."],
+  ["Delete / Backspace", "Remove the selected field"],
+  ["Escape", "Deselect"],
+];
+
 function Properties({
   field,
   all,
@@ -130,9 +153,9 @@ function Properties({
         <button
           type="button"
           onClick={remove}
-          className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-800"
+          className="inline-flex items-center gap-1 rounded text-xs text-red-600 hover:text-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
         >
-          <Trash2 size={13} /> Delete
+          <Trash2 size={13} aria-hidden="true" /> Delete
         </button>
       </div>
       {field.type === "radio" ? (
@@ -169,8 +192,9 @@ function Properties({
         <Checkbox id="fd-multi" checked={field.multiline} onChange={(multiline) => update({ multiline })} label="Multiple lines" />
       )}
       {field.type === "date" && (
-        <Field label="Date format">
+        <Field label="Date format" htmlFor="fd-dateformat">
           <Select
+            id="fd-dateformat"
             value={field.dateFormat}
             onChange={(dateFormat) => update({ dateFormat })}
             options={DATE_FORMATS.map((f) => ({ value: f, label: f }))}
@@ -186,8 +210,9 @@ function Properties({
               onChange={(e) => update({ options: e.target.value.split("\n") })}
             />
           </Field>
-          <Field label="Selected by default">
+          <Field label="Selected by default" htmlFor="fd-selected-option">
             <Select
+              id="fd-selected-option"
               value={field.defaultValue}
               onChange={(defaultValue) => update({ defaultValue })}
               options={[
@@ -217,8 +242,8 @@ function Properties({
       <div className="flex flex-wrap items-end gap-6">
         <Checkbox id="fd-required" checked={field.required} onChange={(required) => update({ required })} label="Required" />
         {hasFont && (
-          <Field label="Font size (0 = auto)">
-            <NumberInput value={field.fontSize} onChange={(fontSize) => update({ fontSize: Math.max(0, fontSize) })} min={0} max={72} suffix="pt" />
+          <Field label="Font size (0 = auto)" htmlFor="fd-fontsize">
+            <NumberInput id="fd-fontsize" value={field.fontSize} onChange={(fontSize) => update({ fontSize: Math.max(0, fontSize) })} min={0} max={72} suffix="pt" />
           </Field>
         )}
       </div>
@@ -237,6 +262,8 @@ function Canvas({
   onCreate,
   onMove,
   onDelete,
+  announce,
+  containerRef,
 }: {
   pdf: PDFDocumentProxy;
   pageCount: number;
@@ -248,18 +275,21 @@ function Canvas({
   onCreate: (rect: VisualRect | null, at: { x: number; y: number }, pageW: number, pageH: number) => void;
   onMove: (id: string, rect: VisualRect) => void;
   onDelete: (id: string) => void;
+  announce: Announce;
+  containerRef: React.RefObject<HTMLDivElement | null>;
 }) {
   return (
-    <div className="space-y-2">
+    <div ref={containerRef} className="space-y-2">
       <PageNav page={page} count={pageCount} onChange={setPage} />
       <PageViewer doc={pdf} pageNumber={page} maxWidth={760}>
         {(geom) => (
           <BoxOverlay
             geom={geom}
-            ariaLabel="Form layout: click or drag to add a field, drag to move, corners to resize, Delete to remove"
+            ariaLabel={`Form layout, ${pageLabel(page, pageCount).toLowerCase()}`}
+            announce={announce}
             boxes={fields
               .filter((f) => f.pageIndex === page - 1)
-              .map((f) => ({ id: f.id, rect: f.rect, label: boxLabel(f), tone: "field" as const }))}
+              .map((f) => ({ id: f.id, rect: f.rect, label: boxLabel(f), name: fieldName(f), tone: "field" as const }))}
             selectedId={selectedId}
             onSelect={setSelectedId}
             onChange={onMove}
@@ -278,6 +308,13 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
   const [design, setDesign] = useState<{ bytes: Uint8Array; fields: DesignField[] } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const { message, announce } = useAnnouncer();
+  const canvasRef = useRef<HTMLDivElement>(null);
+  /**
+   * Deleting from a panel removes the button that was pressed; put keyboard
+   * focus on the page instead of letting it fall back to the top.
+   */
+  const focusPage = () => canvasRef.current?.querySelector<HTMLElement>("[role='application']")?.focus({ preventScroll: true });
 
   const fieldsFor = (bytes: Uint8Array) => (design?.bytes === bytes ? design.fields : []);
 
@@ -322,8 +359,10 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
         const updateGroup = (oldName: string, patch: Partial<DesignField>) =>
           setFields((fs) => fs.map((f) => (f.type === "radio" && f.groupName === oldName ? { ...f, ...patch } : f)));
         const remove = (id: string) => {
+          const gone = fields.find((f) => f.id === id);
           setFields((fs) => fs.filter((f) => f.id !== id));
           setSelectedId(null);
+          if (gone) announce(msgDeleted(fieldName(gone)));
         };
 
         const onCreate = (rect: VisualRect | null, at: { x: number; y: number }, pageW: number, pageH: number) => {
@@ -373,6 +412,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
           }
           setFields((fs) => [...fs, base]);
           setSelectedId(base.id);
+          announce(msgAdded(fieldName(base), page));
         };
 
         return (
@@ -385,9 +425,11 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
               </Notice>
             )}
             {r?.error && <Notice tone="error">{r.error}</Notice>}
+            <LiveRegion message={message} />
             <OptionsPanel title="Field type">
               <SegmentedControl options={TYPES} value={type} onChange={setType} />
               <p className="text-[11px] text-ink-muted">{INTRO[type]}</p>
+              <ShortcutsHelp items={SHORTCUTS} note="Positions are announced in points from the top-left corner of the page." />
               {existing.length > 0 && (
                 <p className="text-[11px] text-ink-muted">
                   This PDF already has {existing.length} form field{existing.length === 1 ? "" : "s"}; they
@@ -404,6 +446,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                 setPage={(p) => {
                   setPage(p);
                   setSelectedId(null);
+                  announce(pageLabel(p, doc.pageCount));
                 }}
                 fields={fields}
                 selectedId={selectedId}
@@ -411,10 +454,13 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                 onCreate={onCreate}
                 onMove={(id, rect) => update(id, { rect })}
                 onDelete={remove}
+                announce={announce}
+                containerRef={canvasRef}
               />
             ) : (
-              <div className="flex items-center justify-center py-16 text-ink-muted">
-                <Loader2 className="w-5 h-5 animate-spin" />
+              <div role="status" className="flex items-center justify-center py-16 text-ink-muted">
+                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Loading page</span>
               </div>
             )}
 
@@ -425,7 +471,10 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                   all={fields}
                   update={(patch) => update(selected.id, patch)}
                   updateGroup={updateGroup}
-                  remove={() => remove(selected.id)}
+                  remove={() => {
+                    remove(selected.id);
+                    focusPage();
+                  }}
                 />
               </OptionsPanel>
             )}
@@ -437,11 +486,12 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                     <li key={f.id} className="flex items-center gap-2 py-1.5">
                       <button
                         type="button"
+                        aria-current={f.id === selectedId ? "true" : undefined}
                         onClick={() => {
                           setPage(f.pageIndex + 1);
                           setSelectedId(f.id);
                         }}
-                        className={`flex-1 min-w-0 text-left truncate ${f.id === selectedId ? "font-semibold text-ink" : "text-ink-soft hover:text-ink"}`}
+                        className={`flex-1 min-w-0 rounded text-left truncate focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${f.id === selectedId ? "font-semibold text-ink" : "text-ink-soft hover:text-ink"}`}
                       >
                         {boxLabel(f)}
                         <span className="text-ink-muted">
@@ -452,10 +502,13 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                       <button
                         type="button"
                         aria-label={`Delete ${boxLabel(f)}`}
-                        onClick={() => remove(f.id)}
-                        className="p-1 text-ink-muted hover:text-red-600"
+                        onClick={() => {
+                          remove(f.id);
+                          focusPage();
+                        }}
+                        className="rounded p-1 text-ink-muted hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={13} aria-hidden="true" />
                       </button>
                     </li>
                   ))}

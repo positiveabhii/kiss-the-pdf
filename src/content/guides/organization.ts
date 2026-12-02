@@ -115,7 +115,7 @@ export const organizationGuides: Guide[] = [
         answer: "Remove the password first with [Remove PDF Password](/remove-pdf-password), then duplicate the pages.",
       },
     ],
-    relatedGuides: ["how-to-rearrange-pages-in-pdf", "how-to-insert-blank-page-in-pdf", "how-to-delete-pages-from-pdf", "how-to-organize-pdf-pages", "how-to-extract-pages-from-pdf"],
+    relatedGuides: ["how-to-extract-pages-from-pdf"],
   },
   {
     slug: "how-to-merge-pdf-files",
@@ -234,7 +234,7 @@ export const organizationGuides: Guide[] = [
         answer: "No. Files are processed in your browser.",
       },
     ],
-    relatedGuides: ["how-to-split-a-pdf", "how-to-insert-pages-into-pdf", "how-to-move-pages-between-pdfs", "how-to-compress-a-pdf", "how-to-combine-images-into-one-pdf"],
+    relatedGuides: ["how-to-split-a-pdf", "how-to-combine-images-into-one-pdf"],
   },
   {
     slug: "how-to-split-a-pdf",
@@ -341,7 +341,7 @@ export const organizationGuides: Guide[] = [
         answer: "Unlock it with [Remove PDF Password](/remove-pdf-password) first, then split it.",
       },
     ],
-    relatedGuides: ["how-to-extract-pages-from-pdf", "how-to-merge-pdf-files", "how-to-extract-odd-pages-from-pdf", "how-to-delete-pages-from-pdf", "how-to-compress-a-pdf"],
+    relatedGuides: ["how-to-extract-pages-from-pdf", "how-to-merge-pdf-files"],
   },
   {
     slug: "how-to-extract-pages-from-pdf",
@@ -401,8 +401,8 @@ export const organizationGuides: Guide[] = [
             type: "list",
             items: [
               "**Extract Pages** gives one file with the chosen pages, always in their original order. Use it when you can see what you want.",
-              "**[Split PDF](/split-pdf)** gives several files at once, or, in **Ranges into one file** mode, one file whose pages follow the order you type, repeats included.",
-              "**[Delete Pages](/delete-pdf-pages)** is the mirror image. Pick it when you are removing a handful of pages rather than keeping a handful.",
+              "[Split PDF](/split-pdf) gives several files at once, or, in **Ranges into one file** mode, one file whose pages follow the order you type, repeats included.",
+              "[Delete Pages](/delete-pdf-pages) is the mirror image. Pick it when you are removing a handful of pages rather than keeping a handful.",
               "For alternate pages, [Extract Odd Pages](/extract-odd-pages) and [Extract Even Pages](/extract-even-pages) do it without any clicking.",
             ],
           },
@@ -445,6 +445,6 @@ export const organizationGuides: Guide[] = [
         answer: "No. Files are processed in your browser.",
       },
     ],
-    relatedGuides: ["how-to-split-a-pdf", "how-to-delete-pages-from-pdf", "how-to-extract-odd-pages-from-pdf", "how-to-extract-even-pages-from-pdf", "how-to-rearrange-pages-in-pdf"],
+    relatedGuides: ["how-to-split-a-pdf"],
   },
 ];

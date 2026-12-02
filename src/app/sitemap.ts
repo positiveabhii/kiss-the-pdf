@@ -5,13 +5,31 @@ import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
 import { allTags, MIN_TAG_POSTS, posts } from "@/content/blog";
+import { isTranslatedToolId, languageAlternates, LOCALES, localizePath } from "@/i18n/locales";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  // hreflang alternates for a page that exists in every locale (the same set on each language's entry).
+  const alternates = (path: string) => ({ alternates: { languages: languageAlternates(siteConfig.url, path) } });
+
   const toolRoutes = tools.map((tool) => ({
     url: `${siteConfig.url}${tool.href}`,
     changeFrequency: "weekly" as const,
     priority: 0.8,
+    ...(isTranslatedToolId(tool.id) ? alternates(tool.href) : {}),
   }));
+
+  // Localized pages: each locale's home and its translated tools.
+  const localizedRoutes = LOCALES.flatMap((locale) => [
+    { url: `${siteConfig.url}${localizePath(locale.code, "/")}`, changeFrequency: "daily" as const, priority: 0.9, ...alternates("/") },
+    ...tools
+      .filter((tool) => isTranslatedToolId(tool.id))
+      .map((tool) => ({
+        url: `${siteConfig.url}${localizePath(locale.code, tool.href)}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+        ...alternates(tool.href),
+      })),
+  ]);
 
   const variantRoutes = toolVariants.map((v) => ({
     url: `${siteConfig.url}/${v.slug}`,
@@ -81,6 +99,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: siteConfig.url,
       changeFrequency: "daily" as const,
       priority: 1.0,
+      ...alternates("/"),
     },
     {
       url: `${siteConfig.url}/tools`,
@@ -102,5 +121,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...variantRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
+  return [...staticRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
 }

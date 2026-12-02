@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
 import { Sidebar } from "./sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
 import { Header } from "./header";
 import { SearchModal } from "./search-modal";
+import { LanguageSuggestion } from "@/components/i18n/language-switcher";
+import { useAppPathname } from "@/i18n/client";
 
 const TOOL_PATHS = new Set([...tools.map((t) => t.href), ...toolVariants.map((v) => `/${v.slug}`)]);
 
@@ -50,7 +51,8 @@ function useFileShortcuts() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  // The English-equivalent path, so /hi/merge-pdf is laid out like /merge-pdf.
+  const pathname = useAppPathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   useFileShortcuts();
@@ -63,6 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
       <MobileSidebar isOpen={isMobileOpen} setIsOpen={setIsMobileOpen} />
       <SearchModal />
+      <LanguageSuggestion />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Tool pages render their own top bar (with the tool name, favorite and related links). */}

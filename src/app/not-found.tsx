@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { Search, Home, FileCode2, ArrowRight } from "lucide-react";
+import { tools } from "@/config/tools";
+import { Home, LayoutGrid } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `Page Not Found (404) | ${siteConfig.name}`,
+  title: { absolute: `Page Not Found (404) | ${siteConfig.name}` },
   description: "The page you requested could not be found.",
   robots: {
     index: false,
@@ -14,48 +15,24 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12 text-slate-900 selection:bg-orange-100 selection:text-orange-900">
-      <div className="max-w-md w-full text-center space-y-6">
-        {/* Visual Badge */}
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-orange-100 border border-orange-200 flex items-center justify-center text-orange-600 font-mono text-2xl font-bold shadow-2xs">
-          404
-        </div>
+    <div className="flex min-h-[70dvh] flex-col items-center justify-center bg-cream px-4 py-12 text-center text-ink">
+      <div className="relative">
+        <span className="kp-tile h-24 w-24 -rotate-6 rounded-3xl bg-butter font-display text-3xl font-extrabold shadow-chunky">404</span>
+        <span className="kp-sticker absolute -right-10 -top-3 rotate-12 bg-lilac px-2.5 py-1 text-xs">lost?</span>
+      </div>
 
-        {/* Text Details */}
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Page Not Found
-          </h1>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-            The page or tool route you requested does not exist or may have been moved. You can search our 100 client-side PDF tools or return to the main directory.
-          </p>
-        </div>
+      <h1 className="mt-8 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] sm:text-6xl">Page not found</h1>
+      <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-soft">
+        This page doesn&apos;t exist or has moved. Every one of our {tools.length} tools is still a click away, and none of them upload your files.
+      </p>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold rounded-lg shadow-2xs transition-all"
-          >
-            <Home size={14} />
-            <span>Return Home</span>
-          </Link>
-
-          <Link
-            href="/tools"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 text-xs font-semibold rounded-lg shadow-2xs transition-all"
-          >
-            <FileCode2 size={14} />
-            <span>Browse 100 Tools</span>
-            <ArrowRight size={13} className="text-slate-400" />
-          </Link>
-        </div>
-
-        {/* Search Callout */}
-        <div className="pt-6 border-t border-slate-200/80 text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
-          <Search size={13} className="text-slate-400" />
-          <span>Need help finding a PDF tool? Visit the <Link href="/tools" className="text-slate-700 underline font-medium hover:text-slate-900">PDF Tool Directory</Link>.</span>
-        </div>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Link href="/" className="kp-btn-ink !rounded-xl">
+          <Home size={16} /> Back to home
+        </Link>
+        <Link href="/tools" className="kp-btn-secondary !rounded-xl">
+          <LayoutGrid size={16} /> Browse all {tools.length} tools
+        </Link>
       </div>
     </div>
   );

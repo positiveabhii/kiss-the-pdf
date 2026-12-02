@@ -87,7 +87,7 @@ export const comparisonsPosts: BlogPost[] = [
             cons: [
               "Cannot rewrite text that is already in the PDF; the editor adds new content on top",
               "OCR is basic: eight languages, no deskew or scan clean-up",
-              "No PDF to Word, Excel or PowerPoint conversion",
+              "No Excel or PowerPoint conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)",
               "Very large files are limited by your device's memory",
             ],
           },
@@ -215,7 +215,7 @@ export const comparisonsPosts: BlogPost[] = [
     description:
       "Smallpdf, iLovePDF and KissThePDF compared on free limits, file uploads, price, tool coverage, OCR and Office conversion, so you can pick the right one.",
     summary:
-      "Smallpdf and iLovePDF are polished cloud services with OCR, Office conversion and e-signature workflows, but their free tiers are capped and your files are uploaded. KissThePDF is free with no task limits and processes files in your browser, but its OCR is more basic and it has no Word conversion. Pick by the task and by how sensitive the document is.",
+      "Smallpdf and iLovePDF are polished cloud services with OCR, Office conversion and e-signature workflows, but their free tiers are capped and your files are uploaded. KissThePDF is free with no task limits and processes files in your browser, but its OCR and PDF to Word conversion are more basic. Pick by the task and by how sensitive the document is.",
     coverLine: "Free limits, privacy and features, side by side",
     tags: ["comparison", "alternatives", "privacy", "free-tools", "pdf-editor"],
     keywords: [
@@ -240,7 +240,7 @@ export const comparisonsPosts: BlogPost[] = [
             items: [
               "Choose **Smallpdf** if you want a polished all-in-one service with Office conversion and e-signatures and you are happy to pay for Pro.",
               "Choose **iLovePDF** if you need OCR, Office conversion and batch work at a lower price than most competitors, and uploading files is acceptable.",
-              "Choose **KissThePDF** if you want unlimited free use, no account, and documents that never leave your device, and you do not need Word conversion.",
+              "Choose **KissThePDF** if you want unlimited free use, no account, and documents that never leave your device, and a basic [PDF to Word](/pdf-to-word) (text, headings and lists, no tables or columns) is enough for you.",
             ],
           },
         ],
@@ -257,7 +257,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Paid plan", "Pro, commonly listed around US$15/month billed monthly", "Premium, priced lower than Smallpdf", "None; fully free"],
               ["Where files are processed", "Smallpdf servers", "iLovePDF servers", "Your browser, on your device"],
               ["OCR", "Paid", "Premium", "Yes, in the browser (8 languages)"],
-              ["PDF to Word/Excel/PPT", "Yes", "Yes", "No"],
+              ["PDF to Word/Excel/PPT", "Yes", "Yes", "Word only, basic (text, headings, lists)"],
               ["E-signature requests", "Yes", "Yes (Premium)", "Sign yourself; no request workflow"],
               ["Form field designer", "Limited", "Limited", "Yes (text, checkbox, radio, dropdown, date, signature)"],
             ],
@@ -308,7 +308,7 @@ export const comparisonsPosts: BlogPost[] = [
           {
             type: "list",
             items: [
-              "**Only in the cloud services:** Office conversion, signature requests and cloud storage.",
+              "**Only in the cloud services:** Excel and PowerPoint conversion, PDF to Word that keeps tables and columns, signature requests and cloud storage.",
               "**Stronger in KissThePDF:** a form-field designer (text, checkbox, radio, dropdown, date and signature fields), granular [PDF permissions](/pdf-permissions), [metadata removal](/remove-pdf-metadata), page-size tools such as [A4](/a4-pdf) and [Letter](/letter-pdf), and size presets like [Compress PDF to 100 KB](/compress-pdf-to-100kb).",
               "**Reading tools:** KissThePDF also has a [full screen viewer](/fullscreen-pdf), [presentation mode](/pdf-presentation) and [PDF search](/pdf-search) in the browser.",
             ],
@@ -340,7 +340,7 @@ export const comparisonsPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "If your work regularly involves turning PDFs into editable Word files or making scans searchable, one of these paid plans (or a desktop tool like PDF24 Creator) is the right call. KissThePDF does not do either today.",
+            text: "If your work regularly involves turning PDFs into editable Word files or making scans searchable, one of these paid plans (or a desktop tool like PDF24 Creator) is the right call. KissThePDF does both only at a basic level: [PDF to Word](/pdf-to-word) keeps text, headings and lists but not tables or columns, and [OCR PDF](/ocr-pdf) covers eight languages.",
           },
         ],
       },
@@ -356,7 +356,7 @@ export const comparisonsPosts: BlogPost[] = [
               "About 100 focused tools, including form-field design, permissions and metadata cleanup",
               "You can confirm in your browser's Network tab that no file is uploaded",
             ],
-            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Office conversion", "No cloud storage or signature-request workflow"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Excel or PowerPoint conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)", "No cloud storage or signature-request workflow"],
           },
           {
             type: "p",
@@ -371,7 +371,7 @@ export const comparisonsPosts: BlogPost[] = [
             type: "steps",
             items: [
               { title: "Is the file sensitive?", text: "If yes, use a tool that processes locally, such as KissThePDF or a desktop app." },
-              { title: "Do you need OCR or Word conversion?", text: "If yes, use iLovePDF Premium, Smallpdf Pro or PDF24 Creator on Windows." },
+              { title: "Do you need heavy OCR or Word conversion that keeps tables?", text: "If yes, use iLovePDF Premium, Smallpdf Pro or PDF24 Creator on Windows." },
               { title: "Do you hit free limits often?", text: "If you do several tasks a day, a no-limit tool saves you from paying for routine merges and compressions." },
             ],
           },
@@ -397,7 +397,7 @@ export const comparisonsPosts: BlogPost[] = [
       {
         question: "Can KissThePDF convert PDF to Word?",
         answer:
-          "Not currently. It converts between PDF and images (JPG, PNG, WebP, TIFF and more). For Word conversion, use a tool with Office support.",
+          "Yes, at a basic level. [PDF to Word](/pdf-to-word) rebuilds text, headings, simple lists and optionally images as an editable .docx in your browser. Tables, forms and multi-column layouts come out as plain paragraphs, and there is no Excel or PowerPoint conversion.",
       },
       {
         question: "Which is best for compressing a PDF to 100 KB?",
@@ -456,7 +456,7 @@ export const comparisonsPosts: BlogPost[] = [
             caption: "As of November 2026",
             headers: ["Tool", "Type", "Free limits", "Uploads files?", "OCR", "Office conversion"],
             rows: [
-              ["KissThePDF", "Browser", "None", "No", "No", "No"],
+              ["KissThePDF", "Browser", "None", "No", "Basic (8 languages)", "PDF to Word only, basic"],
               ["PDF24 Tools / Creator", "Web + Windows app", "Free", "Web: yes; Creator: no", "Yes", "Yes"],
               ["Sejda", "Web + desktop", "Hourly task, size and page caps", "Web: yes", "Paid", "Yes"],
               ["Smallpdf", "Web + apps", "About 2 tasks/day (commonly reported)", "Yes", "Paid", "Yes"],
@@ -478,7 +478,7 @@ export const comparisonsPosts: BlogPost[] = [
             type: "proscons",
             title: "KissThePDF",
             pros: ["No limits or account", "Files stay on your device", "Form-field designer and permission controls"],
-            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Word, Excel or PowerPoint conversion", "No desktop app (it runs in the browser)"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Excel or PowerPoint conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)", "No desktop app (it runs in the browser)"],
           },
         ],
       },
@@ -542,7 +542,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Protect / Unlock PDF", "[Protect PDF](/protect-pdf), [Remove Password](/remove-pdf-password)", "None needed"],
               ["Organize PDF", "[Organize PDF](/organize-pdf)", "None needed"],
               ["OCR PDF", "[OCR PDF](/ocr-pdf) (8 languages)", "PDF24 Creator or Stirling-PDF for other languages"],
-              ["PDF to Word / Excel / PowerPoint", "Not available", "PDF24, Sejda, Smallpdf or LibreOffice"],
+              ["PDF to Word / Excel / PowerPoint", "[PDF to Word](/pdf-to-word), basic (text, headings, lists); Excel and PowerPoint not available", "PDF24, Sejda, Smallpdf or LibreOffice for tables, columns, Excel and PowerPoint"],
               ["Repair PDF", "Not available", "PDF24 or qpdf on the command line"],
             ],
           },
@@ -694,7 +694,7 @@ export const comparisonsPosts: BlogPost[] = [
               "Documents never leave your device",
               "Target-size compression presets for strict upload forms",
             ],
-            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No PDF to Word, Excel or PowerPoint", "No cloud storage or signature requests"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Excel or PowerPoint conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)", "No cloud storage or signature requests"],
           },
           {
             type: "p",
@@ -769,7 +769,7 @@ export const comparisonsPosts: BlogPost[] = [
             items: [
               "**Signature requests:** sending a document to other people to sign and tracking who has signed. Free tools let you sign yourself; they do not run the request workflow.",
               "**Document storage and sharing:** keeping files in Smallpdf's cloud and sharing links.",
-              "**Office conversion with good layout fidelity:** PDF to Word, Excel and PowerPoint.",
+              "**Office conversion with good layout fidelity:** PDF to Word, Excel and PowerPoint. KissThePDF's [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns) and it has no Excel or PowerPoint conversion.",
               "**OCR:** making scanned documents searchable.",
               "**Mobile apps** that sync with the web account.",
             ],
@@ -788,7 +788,7 @@ export const comparisonsPosts: BlogPost[] = [
             items: [
               "**You just want to stop hitting limits:** KissThePDF.",
               "**You need OCR on Windows for free:** PDF24 Creator.",
-              "**You need Word conversion and do not mind uploads:** iLovePDF.",
+              "**You need Word conversion that keeps tables and columns, and do not mind uploads:** iLovePDF.",
               "**Your company needs an internal PDF portal:** Stirling-PDF.",
               "**You use Smallpdf's e-signature requests and storage every day:** Smallpdf Pro is probably worth keeping.",
             ],
@@ -848,6 +848,7 @@ export const comparisonsPosts: BlogPost[] = [
       "sejda pdf editor alternative",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "Sejda's free limits in 2026",
@@ -897,7 +898,7 @@ export const comparisonsPosts: BlogPost[] = [
             ],
             cons: [
               "Cannot change text already in the PDF",
-              "No Office conversion",
+              "No Excel or PowerPoint conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)",
               "Batch processing is one tool run at a time",
             ],
           },
@@ -1081,7 +1082,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Files uploaded", "No", "Yes", "No"],
               ["Works offline", "Yes", "No", "Partly, once a tool page has loaded"],
               ["OCR", "Yes", "Yes", "Yes, in the browser (8 languages)"],
-              ["PDF to Word/Office", "Yes", "Yes", "No"],
+              ["PDF to Word/Office", "Yes", "Yes", "PDF to Word only, basic (text, headings, lists)"],
               ["Virtual PDF printer", "Yes", "No", "No"],
               ["Form-field designer", "Limited", "Limited", "Yes"],
             ],
@@ -1108,7 +1109,7 @@ export const comparisonsPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "If you work on Windows, handle scanned paperwork, or regularly convert PDFs to Word, PDF24 Creator does things KissThePDF does not. We would recommend it in that situation, and it pairs well with a browser tool for quick jobs on other machines.",
+            text: "If you work on Windows, handle scanned paperwork, or regularly convert PDFs with tables and complex layouts to Word, PDF24 Creator does things KissThePDF does not. We would recommend it in that situation, and it pairs well with a browser tool for quick jobs on other machines.",
           },
         ],
       },
@@ -1125,7 +1126,7 @@ export const comparisonsPosts: BlogPost[] = [
               "Fine-grained permissions and AES encryption",
               "You can check in the browser's Network tab that no file is uploaded",
             ],
-            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Office conversion", "No virtual printer"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Excel or PowerPoint conversion; [PDF to Word](/pdf-to-word) is basic (text, headings and lists, no tables or columns)", "No virtual printer"],
           },
           {
             type: "p",
@@ -1207,7 +1208,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Protect", "Protect PDF", "[Protect PDF](/protect-pdf), [Encrypt PDF](/encrypt-pdf)"],
               ["Remove metadata", "Not a dedicated tool", "[Remove PDF Metadata](/remove-pdf-metadata)"],
               ["OCR", "OCR PDF", "[OCR PDF](/ocr-pdf)"],
-              ["PDF to Word", "PDF to Word", "Not available"],
+              ["PDF to Word", "PDF to Word", "[PDF to Word](/pdf-to-word), basic (text, headings, lists)"],
             ],
           },
           {
@@ -1265,6 +1266,7 @@ export const comparisonsPosts: BlogPost[] = [
       "mac pdf editor without adobe",
     ],
     published: "2026-11-17",
+    updated: "2026-12-02",
     sections: [
       {
         heading: "What Preview can do with a PDF",
@@ -1348,7 +1350,7 @@ export const comparisonsPosts: BlogPost[] = [
             type: "proscons",
             title: "KissThePDF on Mac",
             pros: ["No install, works on any Mac", "Files stay on your Mac", "Free with no limits"],
-            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No PDF to Word or Pages", "Cannot rewrite existing text"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "[PDF to Word](/pdf-to-word) is basic (no tables or columns); no Pages export", "Cannot rewrite existing text"],
           },
         ],
       },

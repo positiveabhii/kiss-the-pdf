@@ -11,6 +11,7 @@ import { HomeHero } from "@/components/home/home-hero";
 import { RecentAndFavorites } from "@/components/home/recent-favorites";
 import { CategorySections, MostUsed } from "@/components/home/home-sections";
 import { posts } from "@/content/blog";
+import { languageAlternates } from "@/i18n/locales";
 
 export const metadata: Metadata = {
   title: {
@@ -20,6 +21,8 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   alternates: {
     canonical: siteConfig.url,
+    // hreflang: the home page exists in every locale (see src/i18n/locales.ts).
+    languages: languageAlternates(siteConfig.url, "/"),
   },
   openGraph: {
     title: `${siteConfig.name} — ${siteConfig.tagline}`,

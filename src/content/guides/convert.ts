@@ -120,13 +120,7 @@ export const convertGuides: Guide[] = [
         answer: "Yes. Grayscale and CMYK JPEGs are embedded unchanged, the same as ordinary colour photos.",
       },
     ],
-    relatedGuides: [
-      "how-to-combine-images-into-one-pdf",
-      "how-to-convert-png-to-pdf",
-      "how-to-make-a-photo-album-pdf",
-      "how-to-compress-a-pdf",
-      "how-to-convert-pdf-to-jpg",
-    ],
+    relatedGuides: ["how-to-combine-images-into-one-pdf", "how-to-convert-png-to-pdf", "how-to-make-a-photo-album-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -243,13 +237,7 @@ export const convertGuides: Guide[] = [
         answer: "Up to 100 PNGs per PDF, 25 MB each and 300 MB in total. Files are processed in your browser.",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-jpg-to-pdf",
-      "how-to-convert-webp-to-pdf",
-      "how-to-combine-images-into-one-pdf",
-      "how-to-convert-pdf-to-png",
-      "how-to-add-image-to-pdf",
-    ],
+    relatedGuides: ["how-to-convert-jpg-to-pdf", "how-to-convert-webp-to-pdf", "how-to-combine-images-into-one-pdf", "how-to-convert-pdf-to-png", "how-to-add-image-to-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -354,12 +342,7 @@ export const convertGuides: Guide[] = [
         answer: "No. Files are processed in your browser.",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-png-to-pdf",
-      "how-to-convert-gif-to-pdf",
-      "how-to-combine-images-into-one-pdf",
-      "how-to-convert-pdf-to-webp",
-    ],
+    relatedGuides: ["how-to-convert-png-to-pdf", "how-to-convert-gif-to-pdf", "how-to-combine-images-into-one-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -468,13 +451,7 @@ export const convertGuides: Guide[] = [
         answer: "No. Files are processed in your browser.",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-webp-to-pdf",
-      "how-to-convert-png-to-pdf",
-      "how-to-combine-images-into-one-pdf",
-      "how-to-make-a-contact-sheet-pdf",
-      "how-to-delete-pages-from-pdf",
-    ],
+    relatedGuides: ["how-to-convert-webp-to-pdf", "how-to-convert-png-to-pdf", "how-to-combine-images-into-one-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -579,12 +556,7 @@ export const convertGuides: Guide[] = [
         answer: "No. Files are processed in your browser.",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-png-to-pdf",
-      "how-to-convert-tiff-to-pdf",
-      "how-to-combine-images-into-one-pdf",
-      "how-to-compress-a-pdf",
-    ],
+    relatedGuides: ["how-to-convert-png-to-pdf", "how-to-convert-tiff-to-pdf", "how-to-combine-images-into-one-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -691,13 +663,7 @@ export const convertGuides: Guide[] = [
         answer: "No. Files are processed in your browser. Read more in the [privacy notes](/docs/privacy).",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-bmp-to-pdf",
-      "how-to-combine-images-into-one-pdf",
-      "how-to-convert-pdf-to-tiff",
-      "how-to-extract-pages-from-pdf",
-      "how-to-compress-a-pdf",
-    ],
+    relatedGuides: ["how-to-convert-bmp-to-pdf", "how-to-combine-images-into-one-pdf", "how-to-convert-pdf-to-tiff", "how-to-extract-pages-from-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -788,7 +754,7 @@ export const convertGuides: Guide[] = [
           {
             type: "list",
             items: [
-              "**Inkscape (free desktop app):** open the SVG and choose **File > Save As**, then pick **Portable Document Format (*.pdf)**. Paths and text stay vector. From the command line in Inkscape 1.x: **inkscape input.svg --export-filename=output.pdf**.",
+              "**Inkscape (free desktop app):** open the SVG and choose **File > Save As**, then pick **Portable Document Format (.pdf)**. Paths and text stay vector. From the command line in Inkscape 1.x: **inkscape input.svg --export-filename=output.pdf**.",
               "**rsvg-convert (librsvg, Linux and macOS):** **rsvg-convert -f pdf -o output.pdf input.svg** writes a vector PDF and is easy to script in a build step.",
               "**Java:** Apache Batik parses SVG, and Apache FOP provides a **PDFTranscoder** that plugs into Batik's transcoder API to write vector PDF.",
               "**C# / .NET:** a dependable route is to call rsvg-convert or Inkscape from your code with **Process.Start** and read the generated PDF. That avoids depending on how complete a pure .NET SVG renderer is.",
@@ -816,12 +782,7 @@ export const convertGuides: Guide[] = [
         answer: "No. Files are processed in your browser, so unreleased designs stay on your device.",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-png-to-pdf",
-      "how-to-combine-images-into-one-pdf",
-      "how-to-convert-pdf-to-png",
-      "how-to-add-image-to-pdf",
-    ],
+    relatedGuides: ["how-to-convert-png-to-pdf", "how-to-combine-images-into-one-pdf", "how-to-convert-pdf-to-png", "how-to-add-image-to-pdf"],
   },
 
   // ---------------------------------------------------------------------------
@@ -940,12 +901,6 @@ export const convertGuides: Guide[] = [
         answer: "No. Files are processed in your browser.",
       },
     ],
-    relatedGuides: [
-      "how-to-convert-jpg-to-pdf",
-      "how-to-make-a-photo-album-pdf",
-      "how-to-make-a-contact-sheet-pdf",
-      "how-to-merge-pdf-files",
-      "how-to-rearrange-pages-in-pdf",
-    ],
+    relatedGuides: ["how-to-convert-jpg-to-pdf", "how-to-make-a-photo-album-pdf", "how-to-merge-pdf-files"],
   },
 ];

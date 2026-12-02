@@ -2,10 +2,20 @@ import Link from "next/link";
 import { Coffee, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "./landing-header";
+import { EN, type I18n } from "@/i18n/core";
+import type { MessageKey } from "@/i18n/messages/en";
 
-const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
+/**
+ * `label` is literal text (tool and brand names); `key` is a translated
+ * message. A tool link with a translation shows the tool's localized name.
+ */
+type FooterLink = { href: string; label?: string; key?: MessageKey; vars?: Record<string, string> };
+
+const alternative = (name: string, slug: string): FooterLink => ({ key: "footer.alternative", vars: { name }, href: `/${slug}-alternative` });
+
+const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
   {
-    title: "Popular tools",
+    title: "footer.colPopular",
     links: [
       { label: "Merge PDF", href: "/merge-pdf" },
       { label: "Compress PDF", href: "/compress-pdf" },
@@ -17,64 +27,66 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     ],
   },
   {
-    title: "Convert",
+    title: "footer.colConvert",
     links: [
       { label: "PDF to JPG", href: "/pdf-to-jpg" },
       { label: "PDF to PNG", href: "/pdf-to-png" },
       { label: "JPG to PDF", href: "/jpg-to-pdf" },
       { label: "Photo album PDF", href: "/photo-album-pdf" },
       { label: "PDF to TIFF", href: "/pdf-to-tiff" },
-      { label: "All tools", href: "/tools" },
+      { key: "common.allTools", href: "/tools" },
     ],
   },
   {
-    title: "Learn",
+    title: "footer.colLearn",
     links: [
-      { label: "Blog", href: "/blog" },
-      { label: "How-to guides", href: "/guides" },
-      { label: "Documentation", href: "/docs" },
-      { label: "FAQ", href: "/docs/faq" },
-      { label: "How it works", href: "/docs/how-it-works" },
+      { key: "common.blog", href: "/blog" },
+      { key: "footer.guides", href: "/guides" },
+      { key: "footer.documentation", href: "/docs" },
+      { key: "footer.faq", href: "/docs/faq" },
+      { key: "footer.howItWorks", href: "/docs/how-it-works" },
     ],
   },
   {
-    title: "Compare",
+    title: "footer.colCompare",
     links: [
-      { label: "Adobe Acrobat alternative", href: "/adobe-acrobat-alternative" },
-      { label: "Smallpdf alternative", href: "/smallpdf-alternative" },
-      { label: "iLovePDF alternative", href: "/ilovepdf-alternative" },
-      { label: "Sejda alternative", href: "/sejda-alternative" },
-      { label: "PDF24 alternative", href: "/pdf24-alternative" },
-      { label: "Stirling-PDF alternative", href: "/stirling-pdf-alternative" },
+      alternative("Adobe Acrobat", "adobe-acrobat"),
+      alternative("Smallpdf", "smallpdf"),
+      alternative("iLovePDF", "ilovepdf"),
+      alternative("Sejda", "sejda"),
+      alternative("PDF24", "pdf24"),
+      alternative("Stirling-PDF", "stirling-pdf"),
     ],
   },
   {
-    title: "Project",
+    title: "footer.colProject",
     links: [
-      { label: "Contact", href: "/contact" },
-      { label: "Email", href: `mailto:${siteConfig.contact.email}` },
+      { key: "common.contact", href: "/contact" },
+      { key: "footer.email", href: `mailto:${siteConfig.contact.email}` },
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
       { label: "Instagram", href: siteConfig.contact.instagram },
       { label: "GitHub", href: siteConfig.contact.github },
-      { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
-      { label: "Architecture", href: "/docs/architecture" },
-      { label: "Privacy", href: "/docs/privacy" },
-      { label: "Security", href: "/docs/security" },
+      { key: "common.coffee", href: siteConfig.contact.buyMeACoffee },
+      { key: "footer.architecture", href: "/docs/architecture" },
+      { key: "footer.privacy", href: "/docs/privacy" },
+      { key: "footer.security", href: "/docs/security" },
     ],
   },
 ];
 
-export function LandingFooter() {
+export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
+  const { t, href } = i18n;
+  const text = (link: FooterLink) => (link.key ? t(link.key, link.vars) : i18n.toolName(link.href.slice(1), link.label ?? ""));
   return (
     <footer className="relative overflow-hidden border-t-2 border-ink bg-ink text-white">
       <div className="kp-dot-grid-light pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <div className="max-w-xs">
-            <Link href="/" aria-label="KissThePDF home">
+            <Link href={href("/")} aria-label={t("footer.home")}>
               <Wordmark dark />
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-white/65">Free PDF tools that run entirely in your browser. No uploads, no accounts, no watermarks.</p>
+            <p className="mt-4 text-sm leading-relaxed text-white/65">{t("footer.tagline")}</p>
             <a href={`mailto:${siteConfig.contact.email}`} className="kp-btn-butter mt-6 !px-4 !py-2 text-sm">
               <Mail size={15} /> {siteConfig.contact.email}
             </a>
@@ -84,24 +96,24 @@ export function LandingFooter() {
               rel="noopener noreferrer"
               className="mt-4 flex w-fit items-center gap-2 text-sm font-semibold text-white/75 underline decoration-butter decoration-2 underline-offset-4 transition-colors hover:text-white"
             >
-              <Coffee size={15} aria-hidden="true" /> Buy me a coffee
+              <Coffee size={15} aria-hidden="true" /> {t("common.coffee")}
             </a>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{col.title}</h3>
+                <h3 className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{t(col.title)}</h3>
                 <ul className="space-y-2.5">
                   {col.links.map((link) => (
-                    <li key={link.label}>
+                    <li key={link.href}>
                       {link.href.startsWith("http") || link.href.startsWith("mailto:") ? (
                         <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 transition-colors hover:text-white">
-                          {link.label}
+                          {text(link)}
                         </a>
                       ) : (
-                        <Link href={link.href} className="text-sm text-white/75 transition-colors hover:text-white">
-                          {link.label}
+                        <Link href={href(link.href)} className="text-sm text-white/75 transition-colors hover:text-white">
+                          {text(link)}
                         </Link>
                       )}
                     </li>
@@ -113,8 +125,8 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t-2 border-white/15 pt-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KissThePDF · All rights reserved</p>
-          <p>Made for people who would rather not upload their documents.</p>
+          <p>{t("footer.rights")}</p>
+          <p>{t("footer.made")}</p>
         </div>
       </div>
     </footer>

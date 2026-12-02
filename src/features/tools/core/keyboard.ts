@@ -242,6 +242,23 @@ export function visibleCenter(page: Rect, clips: Rect[]): Point {
   return { x: (left + right) / 2 - page.x, y: (top + bottom) / 2 - page.y };
 }
 
+/**
+ * A spot for a new object centred on `centre`: if something is already
+ * centred there (within `near`), step diagonally until the spot is free, so
+ * pressing Enter twice doesn't hide one object exactly under another.
+ */
+export function cascadePoint(centre: Point, occupied: Point[], page: Size, step = 12, near = 2): Point {
+  let p = centre;
+  for (let i = 0; i < 20; i++) {
+    const taken = occupied.some((o) => Math.abs(o.x - p.x) <= near && Math.abs(o.y - p.y) <= near);
+    if (!taken) return p;
+    const next = { x: p.x + step, y: p.y + step };
+    if (next.x > page.width || next.y > page.height) return p;
+    p = next;
+  }
+  return p;
+}
+
 // ------------------------------------------------------------------ order
 
 /**

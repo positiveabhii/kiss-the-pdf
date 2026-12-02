@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import type { Announce } from "../../core/a11y";
 import {
+  cascadePoint,
   centredRect,
   clampGrowDelta,
   clampMoveDelta,
@@ -159,8 +160,8 @@ const KEY_MARKUP = { w: 160, h: 14 };
 
 /** Marks a pending "focus the page itself" request. */
 const ROOT = "#page";
-/** Controls that own their arrow / Enter keys when they have focus. */
-const CONTROLS = "button, a[href], summary, [role='toolbar'], [role='button'], [role='slider'], [role='tab']";
+/** Widgets that use the arrow keys themselves when focus is inside them. */
+const ARROW_OWNERS = "[role='toolbar'], [role='slider'], [role='tablist'], [role='radiogroup'], [role='listbox'], [role='menu']";
 
 const findProxy = (root: HTMLElement | null, id: string) => root?.querySelector<HTMLElement>(`[data-okey="${id}"]`) ?? null;
 
@@ -753,7 +754,17 @@ export function EditorCanvas(props: Props) {
     const clips: Rect[] = [{ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }];
     const scroller = root.closest("[data-page-scroller]");
     if (scroller) clips.push(scroller.getBoundingClientRect());
-    const c = visibleCenter(root.getBoundingClientRect(), clips);
+    // The middle of what's on screen — stepped aside if an object already sits exactly there.
+    const c = cascadePoint(
+      visibleCenter(root.getBoundingClientRect(), clips),
+      pageObjects.map((o) => {
+        const r = screenBounds(o, g, measure);
+        return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+      }),
+      pagePx,
+      12 * s,
+      2 * s
+    );
     const boxAt = (wPt: number, hPt: number) => centredRect(c, { width: wPt * s, height: hPt * s }, pagePx);
     let made: EditObject | null = null;
     switch (tool) {
@@ -854,8 +865,6 @@ export function EditorCanvas(props: Props) {
 
     const intent = keyIntent(e);
     if (!intent || !root) return;
-    // Keys pressed on a control outside the page (toolbar, panel buttons) belong to that control.
-    if (!inCanvas && t?.closest(CONTROLS)) return;
 
     const focusedId = inCanvas ? (t?.closest("[data-okey]")?.getAttribute("data-okey") ?? null) : null;
     const obj = (focusedId ? pageObjects.find((o) => o.id === focusedId) : null) ?? selected;
@@ -897,8 +906,10 @@ export function EditorCanvas(props: Props) {
       case "move":
       case "resize": {
         // Nothing selected: the arrows scroll as usual. Resizing needs focus
-        // on the page so Alt+Left stays "Back" for people using a mouse.
+        // on the page so Alt+Left stays "Back" for people using a mouse, and
+        // arrows pressed in the toolbar move along the toolbar, not the object.
         if (!obj || editing || (intent.kind === "resize" && !inCanvas)) return;
+        if (!inCanvas && t?.closest(ARROW_OWNERS)) return;
         e.preventDefault();
         if (obj.id !== selectedId) onSelect(obj.id);
         if (intent.kind === "move") keyMove(obj, intent.dx, intent.dy);

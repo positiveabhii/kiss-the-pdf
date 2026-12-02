@@ -366,7 +366,11 @@ export default function DiffPdf() {
         ) : scanned.length > 0 ? (
           <div className="p-6">
             <Notice tone="warning">
-              {scanned.map((d) => d.name).join(" and ")} {scanned.length > 1 ? "have" : "has"} no text layer (likely scanned), so there is no text to compare. Use{" "}
+              {scanned.map((d) => d.name).join(" and ")} {scanned.length > 1 ? "have" : "has"} no text layer (likely scanned), so there is no text to compare. Run it through{" "}
+              <Link href="/ocr-pdf" className="font-semibold underline">
+                OCR PDF
+              </Link>{" "}
+              first, use{" "}
               <Link href="/compare-pdf" className="font-semibold underline">
                 AI Compare PDFs
               </Link>{" "}

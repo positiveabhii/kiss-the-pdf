@@ -34,7 +34,7 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
     groupName: "TOOLS DIRECTORY",
     items: [
       {
-        title: "All Tools (100)",
+        title: `All Tools (${tools.length})`,
         href: "/docs/tools",
         description: "Complete list of all 100 PDF tools organized by functional category.",
       },

@@ -67,7 +67,7 @@ export function TransformPreview({
 
   return (
     <div
-      className="relative bg-white shadow-sm ring-1 ring-violet"
+      className="kp-light relative bg-white shadow-sm ring-1 ring-violet"
       style={{ width: outWidth * display, height: outHeight * display }}
     >
       <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />

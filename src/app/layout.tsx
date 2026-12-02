@@ -5,6 +5,8 @@ import "./globals.css";
 import Script from "next/script";
 import { baseOpenGraph } from "@/lib/og";
 import { PwaClient } from "@/components/pwa/pwa-client";
+import { HtmlRoot } from "@/i18n/html-root";
+import { THEME_COLOR, themeInitScript } from "@/lib/theme";
 
 // Display: chunky grotesque for headings. Body: friendly geometric sans.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
@@ -63,9 +65,12 @@ export const metadata: Metadata = {
   },
 };
 
-// Matches --color-cream, the app header and the manifest's theme_color.
+// Matches --color-cream (light and dark), the app header and the manifest's theme_color.
 export const viewport: Viewport = {
-  themeColor: "#fffbf2",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
 };
 
 export default function RootLayout({
@@ -113,8 +118,10 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <HtmlRoot suppressHydrationWarning>
       <head>
+        {/* Applies a stored Light/Dark choice before first paint (no theme flash). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <meta name="msvalidate.01" content="0A3C6705B3F00C42AC17B790B5C5E6E8" />
         <script
           type="application/ld+json"
@@ -150,6 +157,6 @@ export default function RootLayout({
   `}
         </Script>
       </body>
-    </html>
+    </HtmlRoot>
   );
 }
