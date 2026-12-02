@@ -131,3 +131,14 @@ describe("helpers", () => {
     expect(validateGstin(s.from.taxId).ok).toBe(true);
   });
 });
+
+describe("GST halves", () => {
+  it("keeps CGST and SGST equal on odd paise", () => {
+    const base = createDoc("invoice", { currency: "INR", today });
+    const d = { ...base, gstSplit: "intra" as const, roundOff: false, items: [{ ...newItem(base), qty: 2.5, rate: 1000.5, taxPct: 18 }] };
+    const t = computeTotals(d);
+    expect(t.taxRows.map((r) => r.amount)).toEqual([225.11, 225.11]);
+    expect(t.tax).toBe(450.22);
+    expect(t.total).toBe(2951.47);
+  });
+});

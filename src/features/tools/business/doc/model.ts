@@ -245,6 +245,9 @@ function pctLabel(rate: number) {
 export function computeTotals(d: DocData): Totals {
   const cfg = KINDS[d.kind];
   const taxOn = cfg.taxes && d.taxMode !== "none";
+  const interState = d.taxMode === "gst" && isInterState(d);
+  // Intra-state GST: CGST and SGST are each rounded, so the two halves always match on the invoice.
+  const splitHalves = d.taxMode === "gst" && !interState;
   const lines: LineCalc[] = d.items.map((it) => {
     const qty = cfg.itemMode === "expense" ? 1 : fin(it.qty);
     const gross = round2(qty * fin(it.rate));
@@ -258,13 +261,12 @@ export function computeTotals(d: DocData): Totals {
         taxable = round2(net / (1 + t));
         tax = round2(net - taxable);
       } else {
-        tax = round2(net * t);
+        tax = splitHalves ? round2(2 * round2((net * t) / 2)) : round2(net * t);
       }
     }
     return { gross, discount, taxable, tax, amount: d.pricesIncludeTax ? net : taxable };
   });
 
-  const interState = d.taxMode === "gst" && isInterState(d);
   const map = new Map<number, RateGroup>();
   d.items.forEach((it, i) => {
     if (!taxOn) return;

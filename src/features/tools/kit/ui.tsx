@@ -239,7 +239,7 @@ export function StatGrid({
         <div key={it.label} className="group flex min-w-0 items-start gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2">
           <div className="min-w-0 flex-1">
             <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{it.label}</dt>
-            <dd className="mt-0.5 break-all font-display text-[17px] font-extrabold text-ink">{it.value}</dd>
+            <dd className="mt-0.5 break-words [overflow-wrap:anywhere] font-display text-[17px] font-extrabold text-ink">{it.value}</dd>
             {it.hint && <p className="text-[11px] text-ink-muted">{it.hint}</p>}
           </div>
           {it.copy !== false && <CopyButton text={it.value} size="icon" label={`Copy ${it.label}`} className="opacity-60 group-hover:opacity-100" />}
