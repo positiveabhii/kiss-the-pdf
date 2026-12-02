@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PROVIDERS, type ProviderId } from "./providers";
+import { PROVIDER_IDS, PROVIDERS, type ProviderId } from "./provider-meta";
 
 /**
- * AI settings shared by every AI tool in this browser.
+ * The one AI setting for the whole site: provider, model and the user's own
+ * API keys. Every AI feature (the PDF AI tools and every AI assist button)
+ * reads it, so a key is connected once.
  *
  * API keys never leave the browser except in requests to the provider they
  * belong to. By default they live in sessionStorage: kept for this tab only and
@@ -16,21 +18,21 @@ export interface AiSettings {
   provider: ProviderId;
   models: Record<ProviderId, string>;
   keys: Record<ProviderId, string>;
+  /** Base URL of the OpenAI-compatible custom endpoint. */
+  customBaseUrl: string;
   remember: boolean;
 }
 
 const PREFS_KEY = "kp-ai-prefs";
 const KEYS_KEY = "kp-ai-keys";
-const EMPTY_KEYS: Record<ProviderId, string> = { anthropic: "", openai: "", gemini: "" };
+const EMPTY_KEYS = Object.fromEntries(PROVIDER_IDS.map((p) => [p, ""])) as Record<ProviderId, string>;
+const DEFAULT_MODELS = Object.fromEntries(PROVIDER_IDS.map((p) => [p, PROVIDERS[p].defaultModel])) as Record<ProviderId, string>;
 
-const DEFAULTS: AiSettings = {
+export const DEFAULT_AI_SETTINGS: AiSettings = {
   provider: "anthropic",
-  models: {
-    anthropic: PROVIDERS.anthropic.defaultModel,
-    openai: PROVIDERS.openai.defaultModel,
-    gemini: PROVIDERS.gemini.defaultModel,
-  },
+  models: DEFAULT_MODELS,
   keys: EMPTY_KEYS,
+  customBaseUrl: "",
   remember: false,
 };
 
@@ -55,28 +57,38 @@ function write(storage: Storage | undefined, key: string, value: unknown) {
 const local = () => (typeof window === "undefined" ? undefined : window.localStorage);
 const session = () => (typeof window === "undefined" ? undefined : window.sessionStorage);
 
+const strings = (v: unknown): Record<string, string> =>
+  v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, s]) => typeof s === "string")) : {};
+
 function load(): AiSettings {
   const prefs = (read(local(), PREFS_KEY) ?? {}) as Partial<AiSettings>;
   const remember = prefs.remember === true;
-  const keys = (read(remember ? local() : session(), KEYS_KEY) ?? {}) as Partial<Record<ProviderId, string>>;
+  const keys = strings(read(remember ? local() : session(), KEYS_KEY));
   return {
-    provider: prefs.provider && prefs.provider in PROVIDERS ? prefs.provider : DEFAULTS.provider,
-    models: { ...DEFAULTS.models, ...(prefs.models ?? {}) },
+    provider: prefs.provider && prefs.provider in PROVIDERS ? prefs.provider : DEFAULT_AI_SETTINGS.provider,
+    models: { ...DEFAULT_MODELS, ...strings(prefs.models) },
     keys: { ...EMPTY_KEYS, ...keys },
+    customBaseUrl: typeof prefs.customBaseUrl === "string" ? prefs.customBaseUrl : "",
     remember,
   };
 }
 
 let state: AiSettings | null = null;
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 
 function get(): AiSettings {
   if (!state) state = load();
   return state;
 }
 
+/** The current settings outside React (e.g. when a request starts). */
+export function getAiSettings(): AiSettings {
+  return get();
+}
+
 function persist(next: AiSettings) {
-  write(local(), PREFS_KEY, { provider: next.provider, models: next.models, remember: next.remember });
+  write(local(), PREFS_KEY, { provider: next.provider, models: next.models, customBaseUrl: next.customBaseUrl, remember: next.remember });
   // Keys live in exactly one place, so turning "remember" off removes them from disk.
   const hasKeys = Object.values(next.keys).some(Boolean);
   write(next.remember ? local() : session(), KEYS_KEY, hasKeys ? next.keys : undefined);
@@ -88,18 +100,55 @@ export function updateAiSettings(patch: Partial<AiSettings> | ((s: AiSettings) =
   const next = { ...current, ...(typeof patch === "function" ? patch(current) : patch) };
   state = next;
   persist(next);
-  listeners.forEach((l) => l());
+  emit();
 }
 
-export function clearAiKeys() {
-  updateAiSettings({ keys: EMPTY_KEYS });
+/** Forget every key, in this tab and on this device. Provider and model choices stay. */
+export function forgetAllAiKeys() {
+  updateAiSettings({ keys: EMPTY_KEYS, remember: false });
+  write(local(), KEYS_KEY, undefined);
+  write(session(), KEYS_KEY, undefined);
+}
+
+/** True when the chosen provider has what it needs to send a request. */
+export function isAiConfigured(s: AiSettings): boolean {
+  const p = PROVIDERS[s.provider];
+  if (!s.models[s.provider]?.trim()) return false;
+  if (s.provider === "custom") return Boolean(s.customBaseUrl.trim());
+  return p.keyOptional || Boolean(s.keys[s.provider].trim());
 }
 
 function subscribe(l: () => void) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  // Another tab changed remembered settings: pick them up.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== PREFS_KEY && e.key !== KEYS_KEY) return;
+    state = load();
+    emit();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(l);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
+  };
 }
 
 export function useAiSettings(): AiSettings {
-  return useSyncExternalStore(subscribe, get, () => DEFAULTS);
+  return useSyncExternalStore(subscribe, get, () => DEFAULT_AI_SETTINGS);
+}
+
+// ---------------------------------------------------------------------------
+// The settings dialog: opened from the header, sidebar, tool bar or any AI feature.
+// ---------------------------------------------------------------------------
+
+const OPEN_EVENT = "kp:open-ai-settings";
+
+/** Open the global AI settings dialog (mounted once in the app shell). */
+export function openAiSettings() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+export function onOpenAiSettings(handler: () => void): () => void {
+  window.addEventListener(OPEN_EVENT, handler);
+  return () => window.removeEventListener(OPEN_EVENT, handler);
 }

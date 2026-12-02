@@ -11,21 +11,21 @@ const QUICK_START = [
   {
     href: "/docs/getting-started",
     title: "Getting Started",
-    text: "Understand how to select PDF tools, upload files, process documents locally, and save output.",
+    text: "Find a tool, open a file or paste text, run it on your device and download the result: PDFs, invoices, fonts, code and more.",
     icon: BookOpen,
     tone: "bg-butter",
   },
   {
     href: "/docs/tools",
     title: `${tools.length} Tools Directory`,
-    text: "Browse technical documentation for every PDF tool across all functional categories.",
+    text: "A reference page for every tool in all 15 categories: what it does, inputs and outputs, steps, privacy notes and limits.",
     icon: Layers,
     tone: "bg-sky",
   },
   {
     href: "/docs/architecture",
     title: "Technical Architecture",
-    text: "Explore Next.js 16 App Router, TypeScript engines, pdf-lib, PDF.js, and browser Web Workers.",
+    text: "How the site is built: Next.js App Router, the tool registry, PDF engines, Web Crypto, Web Workers and the font library.",
     icon: Terminal,
     tone: "bg-lilac",
   },
@@ -39,8 +39,8 @@ const QUICK_START = [
 ];
 
 const CORE = [
-  { href: "/docs/how-it-works", title: "How It Works", text: "Browser-first PDF processing, WASM, and memory buffers.", icon: Cpu, tone: "bg-peach-soft" },
-  { href: "/docs/privacy", title: "Privacy Model", text: "Zero server upload verification & data security.", icon: Lock, tone: "bg-mint-soft" },
+  { href: "/docs/how-it-works", title: "How It Works", text: "Browser-first processing for files, text and data: WASM, Web Crypto and memory buffers.", icon: Cpu, tone: "bg-peach-soft" },
+  { href: "/docs/privacy", title: "Privacy Model", text: "What stays on your device, what the AI tools send, and how to check it yourself.", icon: Lock, tone: "bg-mint-soft" },
   { href: "/docs/security", title: "Security Policy", text: "Vulnerability reporting & sandboxing principles.", icon: ShieldCheck, tone: "bg-lilac-soft" },
 ];
 
@@ -51,14 +51,14 @@ export default function DocsPortalPage() {
     <div className="space-y-14">
       <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }]} />
       <DocsPageHeader
-        eyebrow="Official developer & product documentation"
+        eyebrow="Product documentation"
         eyebrowIcon={<BookOpen size={13} />}
         title={
           <>
             KissThePDF <span className="kp-highlight">Documentation</span>
           </>
         }
-        lead="Welcome to the technical documentation system for KissThePDF—the free, privacy-first PDF toolkit running 100% locally in your web browser."
+        lead={`How KissThePDF works and how to use each of its ${tools.length} free tools. It started as a PDF toolkit and now also covers design, developer, data, business, fonts, security and everyday utilities, all running locally in your browser.`}
       />
 
       {/* Quick start */}
