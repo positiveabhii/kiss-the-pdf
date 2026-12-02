@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
@@ -10,11 +11,13 @@ import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/privacy"], path: "/docs/privacy", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
-  { id: "core-philosophy", text: "Privacy Philosophy", level: 2 },
-  { id: "file-data-flow", text: "File Data Flow Analysis", level: 2 },
-  { id: "zero-uploads", text: "Zero Upload Verification", level: 2 },
-  { id: "third-parties", text: "Hosting & Third-Party Infrastructure", level: 2 },
-  { id: "no-accounts", text: "No User Tracking & No Accounts", level: 2 },
+  { id: "core-philosophy", text: "Privacy philosophy", level: 2 },
+  { id: "file-data-flow", text: "Where your data goes", level: 2 },
+  { id: "stored-locally", text: "What is kept in your browser", level: 2 },
+  { id: "ai-tools", text: "AI tools and your API key", level: 2 },
+  { id: "zero-uploads", text: "Verify it yourself", level: 2 },
+  { id: "third-parties", text: "Hosting and third parties", level: 2 },
+  { id: "no-accounts", text: "No accounts, no file tracking", level: 2 },
 ];
 
 export default function PrivacyDocPage() {
@@ -23,75 +26,87 @@ export default function PrivacyDocPage() {
       <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Privacy model", path: "/docs/privacy" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
-            Privacy Model & Policy
-          </h1>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">Privacy Model &amp; Policy</h1>
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
-            KissThePDF was built on a simple technical principle: <em>the most secure way to handle private user data is never to receive it at all.</em>
+            KissThePDF is built on one principle: <em>the safest way to handle someone&apos;s files is never to receive them.</em> That applies to every tool, from Merge PDF to the GST invoice generator, the JSON formatter and the file encryptor.
           </p>
         </div>
 
-        {/* Section 1: Philosophy */}
         <section id="core-philosophy" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Privacy Philosophy</h2>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Privacy philosophy</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            Most online document software relies on centralized servers that receive, store, process, and return user files. This model exposes confidential contracts, medical records, financial statements, and personal identity documents to server logs, data leaks, and third-party subprocessors.
+            Upload-based tools receive, store and process your files on their servers. That exposes contracts, IDs, invoices with client details, API responses with tokens, customer CSVs and family photos to server logs, breaches and subprocessors. KissThePDF removes the server from the job.
           </p>
           <div className="space-y-1 rounded-xl border-2 border-ink bg-mint-soft p-4 text-[15px] leading-relaxed text-ink shadow-chunky-sm">
             <div className="flex items-center gap-1.5 font-bold text-emerald-800">
               <ShieldCheck size={16} />
-              <span>100% Client-Side Architecture</span>
+              <span>Client-side by design</span>
             </div>
             <p className="leading-relaxed">
-              KissThePDF eliminates cloud processing entirely. Every tool runs 100% locally inside your web browser environment.
+              Every tool runs inside your web browser. Files, pasted text, form values and results are processed on your device and are not sent to a KissThePDF server. The only exception is the optional AI tools, described below.
             </p>
           </div>
         </section>
 
-        {/* Section 2: Data Flow */}
         <section id="file-data-flow" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">File Data Flow Analysis</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Where your data goes</h2>
+          <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
             <div className="space-y-1 rounded-xl border-2 border-ink bg-mint-soft p-4 shadow-chunky-sm">
-              <span className="font-bold text-emerald-900 block text-sm">Client-Side Memory (RAM)</span>
-              <p className="text-ink-soft leading-relaxed">
-                When you drag a file into KissThePDF, it is stored temporarily in your device&apos;s RAM buffer (`ArrayBuffer`). It is cleared as soon as you close or refresh the browser tab.
+              <span className="block text-sm font-bold text-emerald-900">Your device&apos;s memory</span>
+              <p className="leading-relaxed text-ink-soft">
+                A file you add is read into the browser&apos;s memory (an <code>ArrayBuffer</code>); text you paste stays in the page. Both are cleared when you close or reload the tab.
               </p>
             </div>
             <div className="space-y-1 rounded-xl border-2 border-ink bg-coral-soft p-4 shadow-chunky-sm">
-              <span className="font-bold text-red-900 block text-sm">Remote Cloud Server</span>
-              <p className="text-ink-soft leading-relaxed">
-                Files are <strong>NEVER</strong> transmitted over the network to any server, database, S3 bucket, or external API endpoint.
+              <span className="block text-sm font-bold text-red-900">Servers</span>
+              <p className="leading-relaxed text-ink-soft">
+                Your files and text are <strong>not</strong> sent to any KissThePDF server, database or storage bucket. The site has no upload endpoint.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Zero Uploads */}
-        <section id="zero-uploads" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Zero Upload Verification</h2>
+        <section id="stored-locally" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">What is kept in your browser</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            We encourage users, security researchers, and developers to verify our claims:
+            Some conveniences are saved in your browser&apos;s local storage on this device only. KissThePDF cannot read them:
           </p>
-          <ul className="list-disc list-inside space-y-1 text-[15px] text-ink-soft leading-relaxed">
-            <li>Monitor the browser&apos;s Network tab while processing sensitive documents.</li>
-            <li>Use the web application in Offline Mode or Airplane Mode.</li>
+          <ul className="list-inside list-disc space-y-1 text-[15px] leading-relaxed text-ink-soft">
+            <li>recently used tools, favorites and theme;</li>
+            <li>invoice, quotation and receipt drafts, and the business details you choose to save;</li>
+            <li>AI API keys, for the current tab by default, or on this device if you tick &quot;Remember&quot;.</li>
+          </ul>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">Clearing this site&apos;s data in your browser settings removes all of it.</p>
+        </section>
+
+        <section id="ai-tools" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">AI tools and your API key</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            The <Link href="/tools/ai" className="font-semibold text-violet underline">AI tools</Link> are the one place where a document leaves your device, because a language model has to read it. You paste your own API key for Claude, ChatGPT or Gemini and your browser sends the document directly to that provider. Nothing passes through a KissThePDF server, conversations are not saved by the site, and the provider&apos;s terms apply to what you send. Every other tool works without any network request for your data.
+          </p>
+        </section>
+
+        <section id="zero-uploads" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Verify it yourself</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">The claims on this page are checkable:</p>
+          <ul className="list-inside list-disc space-y-1 text-[15px] leading-relaxed text-ink-soft">
+            <li>Watch the browser&apos;s Network tab while a tool processes a file: no request contains it.</li>
+            <li>Load a tool, switch to airplane mode, and run it: it still works.</li>
+            <li>See <Link href="/docs/how-it-works" className="font-semibold text-violet underline">how it works</Link> for the engines behind each kind of tool.</li>
           </ul>
         </section>
 
-        {/* Section 4: Hosting & Infrastructure */}
         <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hosting & Infrastructure Transparency</h2>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hosting and third parties</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The KissThePDF static web assets (HTML, CSS, compiled JS, WebAssembly binaries) are served over HTTPS via static web hosting providers (e.g. Vercel / GitHub Pages). These static CDN servers host web application assets only—they do not receive, store, or process user document files.
+            The site&apos;s pages, scripts, WebAssembly engines and the font library are served over HTTPS by a static hosting provider; they deliver code and assets, not your files. The fonts are self-hosted rather than loaded from a third-party font CDN. Two downloads come from elsewhere: the OCR tool fetches its language model from a public CDN the first time you run it (the model, never your pages), and the AI tools talk to the provider you pick.
           </p>
         </section>
 
-        {/* Section 5: No Accounts */}
         <section id="no-accounts" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">No Accounts, No Tracking of Your Files</h2>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">No accounts, no file tracking</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            KissThePDF requires no registration, sign-up, passwords, or personal identity information. No script or cookie ever reads the contents of your files. The site uses Google Analytics to count page visits (which pages are opened, from which country and device); it never receives your files, text or results.
+            KissThePDF needs no registration, sign-up or password. No script reads the contents of your files. The site uses Google Analytics to count page visits (which pages are opened, from which country and device); it never receives your files, the text you type or the results you make.
           </p>
         </section>
 

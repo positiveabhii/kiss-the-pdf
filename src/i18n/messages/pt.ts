@@ -95,6 +95,12 @@ const pack: LocalePack = {
     "sidebar.groupTitle": "{category} · {count} ferramentas",
     "sidebar.groupLabel": "Ferramentas de {category}",
     "sidebar.allCount": "Todas as {count} →",
+    "ai.button": "IA",
+    "ai.settings": "Configurações de IA",
+    "ai.connect": "Conectar",
+    "ai.connectedTo": "Conectado a {provider}",
+    "ai.notConnected": "Não conectado: adicione sua própria chave de IA",
+    "sidebar.aiTools": "Ferramentas de IA",
 
     "search.placeholder": "Buscar entre {count} ferramentas…",
     "search.close": "Fechar busca",

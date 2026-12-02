@@ -96,6 +96,12 @@ const pack: LocalePack = {
     "sidebar.groupTitle": "{category} · {count} टूल",
     "sidebar.groupLabel": "{category} के टूल",
     "sidebar.allCount": "सभी {count} →",
+    "ai.button": "AI",
+    "ai.settings": "AI सेटिंग्स",
+    "ai.connect": "जोड़ें",
+    "ai.connectedTo": "{provider} से जुड़ा है",
+    "ai.notConnected": "जुड़ा नहीं है: अपनी AI API की जोड़ें",
+    "sidebar.aiTools": "AI टूल्स",
 
     "search.placeholder": "{count} टूल में खोजें…",
     "search.close": "खोज बंद करें",

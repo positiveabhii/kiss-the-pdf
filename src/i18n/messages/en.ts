@@ -83,6 +83,12 @@ export const en = {
   "sidebar.groupTitle": "{category} · {count} tools",
   "sidebar.groupLabel": "{category} tools",
   "sidebar.allCount": "All {count} →",
+  "ai.button": "AI",
+  "ai.settings": "AI settings",
+  "ai.connect": "Connect",
+  "ai.connectedTo": "Connected to {provider}",
+  "ai.notConnected": "Not connected: add your own AI key",
+  "sidebar.aiTools": "AI tools",
 
   // Search (⌘K)
   "search.placeholder": "Search {count} tools…",

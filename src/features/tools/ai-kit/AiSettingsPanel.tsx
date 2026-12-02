@@ -1,98 +1,175 @@
 "use client";
 
-import { useState } from "react";
-import { Check, ChevronDown, Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, ExternalLink, Eye, EyeOff, KeyRound, Loader2, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
 
 import { Checkbox, Field, TextInput } from "../core/ui";
-import { PROVIDERS, type ProviderId } from "./providers";
-import type { ModelState } from "./models-store";
-import { clearAiKeys, updateAiSettings, useAiSettings } from "./settings";
+import { CUSTOM_PRESETS, PROVIDER_IDS, PROVIDERS } from "./provider-meta";
+import { providerConfig, retryModelList, useModelLists, type ModelState } from "./models-store";
+import { forgetAllAiKeys, isAiConfigured, updateAiSettings, useAiSettings } from "./settings";
+import { formatCost } from "./core";
 
-/** Provider, key and model setup. `forceOpen` keeps it expanded (e.g. opened from the model switcher). */
-export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: ModelState | null; forceOpen?: boolean; onClose?: () => void }) {
+/** What is and isn't sent, in plain words. Shared by the panel and the AI hub page. */
+export function AiTrustNotice({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="rounded-lg border-2 border-ink bg-mint-soft p-3 text-[12.5px] leading-relaxed text-ink">
+      <p className="flex items-center gap-1.5 font-display text-[13px] font-extrabold">
+        <ShieldCheck size={15} aria-hidden="true" /> Free, no account, no KissThePDF server
+      </p>
+      <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-ink-soft">
+        <li>Your key and the content you choose go straight from this browser to the provider you pick. KissThePDF has no backend or database, and never sees or stores either.</li>
+        <li>Only what an AI action needs is sent: the text, data or file in that tool, plus your instruction. Nothing else on your device is read.</li>
+        {!compact && <li>The provider bills your key and its privacy policy applies to what you send. Set a spending limit, and revoke the key any time in your provider&apos;s dashboard.</li>}
+      </ul>
+    </div>
+  );
+}
+
+function ModelPicker({ state }: { state: ModelState }) {
   const s = useAiSettings();
+  const [q, setQ] = useState("");
+  const chosen = s.models[s.provider];
+  const needle = q.trim().toLowerCase();
+  const list = useMemo(
+    () => state.models.filter((m) => !needle || `${m.label} ${m.id}`.toLowerCase().includes(needle)).slice(0, 200),
+    [state.models, needle]
+  );
+  const pick = (id: string) => updateAiSettings((cur) => ({ models: { ...cur.models, [cur.provider]: id } }));
+
+  return (
+    <div className="overflow-hidden rounded-md border-2 border-ink bg-white">
+      {state.models.length > 8 && (
+        <div className="flex items-center gap-2 border-b border-ink/20 px-2.5 py-1.5">
+          <Search size={13} className="text-ink-muted" aria-hidden="true" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={`Search ${state.models.length} models`}
+            aria-label="Search models"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-ink-muted"
+          />
+        </div>
+      )}
+      <ul className="kp-scroll max-h-52 overflow-y-auto py-1" role="listbox" aria-label="Models, newest first">
+        {list.map((m) => {
+          const active = m.id === chosen;
+          return (
+            <li key={m.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => pick(m.id)}
+                className={`flex w-full items-center justify-between gap-3 px-2.5 py-1.5 text-left hover:bg-cream ${active ? "bg-cream" : ""}`}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] text-ink">{m.label}</span>
+                  {m.label !== m.id && <span className="block truncate font-mono text-[10px] text-ink-muted">{m.id}</span>}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {m.price && (
+                    <span className="font-mono text-[10px] text-ink-muted" title="Price per million tokens in / out">
+                      {m.price.input === 0 && m.price.output === 0 ? "free" : `${formatCost(m.price.input * 1e6)}/${formatCost(m.price.output * 1e6)}`}
+                    </span>
+                  )}
+                  {active && <Check size={14} className="text-emerald-600" aria-hidden="true" />}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        {list.length === 0 && <li className="px-2.5 py-2 text-xs text-ink-muted">No matching models.</li>}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The global AI settings: provider, key, model, storage. Rendered in the AI
+ * settings dialog (opened from the header, sidebar, tool bar and every AI feature).
+ */
+export function AiSettingsPanel({ onDone }: { onDone?: () => void }) {
+  const s = useAiSettings();
+  const lists = useModelLists();
   const [showKey, setShowKey] = useState(false);
   const p = PROVIDERS[s.provider];
   const key = s.keys[s.provider];
-  const ready = models?.status === "ok" && Boolean(s.models[s.provider]);
-  // Open until the key works, then collapsed unless the user reopens it.
-  const [manualOpen, setOpen] = useState<boolean | null>(null);
-  const open = forceOpen || (manualOpen ?? !ready);
-  const currentModel = models?.models.find((m) => m.id === s.models[s.provider]);
-
-  if (ready && !open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-between gap-3 rounded-lg border-2 border-ink bg-white px-4 py-3 text-left text-sm hover:bg-cream"
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <Check size={15} className="shrink-0 text-emerald-600" />
-          <span className="truncate">
-            <span className="font-semibold text-ink">{p.label}</span>
-            <span className="text-ink-muted"> · {currentModel?.label ?? s.models[s.provider]}</span>
-          </span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-ink-muted">
-          Change <ChevronDown size={14} />
-        </span>
-      </button>
-    );
-  }
+  const state = lists[s.provider];
+  const cfg = providerConfig(s);
+  const ready = isAiConfigured(s) && (state?.status === "ok" || s.provider === "custom");
 
   return (
-    <div className="space-y-4 rounded-lg border-2 border-ink bg-white p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <KeyRound size={15} /> Connect your AI model
-          </h3>
-          <p className="mt-0.5 text-xs text-ink-muted">Bring your own API key. You pay your provider directly; KissThePDF never sees the key.</p>
-        </div>
-        {ready && (
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              onClose?.();
-            }}
-            className="text-xs font-medium text-ink-muted hover:text-ink"
-          >
-            Done
-          </button>
+    <div className="space-y-4">
+      <AiTrustNotice />
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="AI provider">
+        {PROVIDER_IDS.map((id) => {
+          const on = s.provider === id;
+          const connected = Boolean(lists[id]?.status === "ok");
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => updateAiSettings({ provider: id })}
+              className={`relative rounded-lg border-2 px-3 py-2 text-left transition-colors ${on ? "border-ink bg-ink text-white" : "border-ink/25 bg-white hover:border-ink"}`}
+            >
+              <span className="block text-sm font-bold">{PROVIDERS[id].label}</span>
+              <span className={`block truncate text-[11px] ${on ? "text-white/75" : "text-ink-muted"}`}>{PROVIDERS[id].company}</span>
+              {connected && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-emerald-500" title="Key works" aria-label="Connected" />}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-1 text-[12.5px] leading-relaxed">
+        <p className="text-ink-soft">{p.blurb} Called directly from your browser.</p>
+        {p.note && <p className="rounded-md bg-butter-soft px-2.5 py-1.5 text-ink">{p.note}</p>}
+        {p.privacyUrl && (
+          <a href={p.privacyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-violet hover:underline">
+            {p.company} privacy policy <ExternalLink size={11} aria-hidden="true" />
+          </a>
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="AI provider">
-        {(Object.keys(PROVIDERS) as ProviderId[]).map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={s.provider === id}
-            onClick={() => updateAiSettings({ provider: id })}
-            className={`rounded-md border px-3 py-2 text-left transition-colors ${
-              s.provider === id ? "border-ink bg-ink text-white" : "border-ink/20 hover:border-ink/20"
-            }`}
-          >
-            <span className="block text-sm font-semibold">{PROVIDERS[id].label}</span>
-            <span className={`block text-[11px] ${s.provider === id ? "text-white/70" : "text-ink-muted"}`}>{PROVIDERS[id].company}</span>
-          </button>
-        ))}
-      </div>
+      {s.provider === "custom" && (
+        <Field label="Base URL" htmlFor="ai-base-url" hint="OpenAI-compatible: the URL that /chat/completions and /models live under.">
+          <TextInput
+            id="ai-base-url"
+            value={s.customBaseUrl}
+            onChange={(e) => updateAiSettings({ customBaseUrl: e.target.value.trim() })}
+            placeholder="https://api.groq.com/openai/v1"
+            spellCheck={false}
+            autoComplete="off"
+            className="font-mono text-xs"
+          />
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {CUSTOM_PRESETS.map((preset) => (
+              <button
+                key={preset.url}
+                type="button"
+                onClick={() => updateAiSettings({ customBaseUrl: preset.url })}
+                className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${s.customBaseUrl === preset.url ? "border-ink bg-ink text-white" : "border-ink/30 text-ink-soft hover:border-ink"}`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </Field>
+      )}
 
       <Field
-        label={`${p.company} API key`}
+        label={p.keyOptional ? "API key (optional)" : `${p.company} API key`}
         htmlFor="ai-key"
-        hint={s.remember ? "Saved in this browser until you clear it." : "Kept for this tab only and erased when you close it."}
+        hint={s.remember ? "Remembered on this device until you forget it." : "Kept for this tab only and erased when you close it."}
       >
         <div className="flex gap-2" data-clarity-mask="true">
           <TextInput
             id="ai-key"
             type={showKey ? "text" : "password"}
             value={key}
-            onChange={(e) => updateAiSettings((cur) => ({ keys: { ...cur.keys, [s.provider]: e.target.value.trim() } }))}
+            onChange={(e) => updateAiSettings((cur) => ({ keys: { ...cur.keys, [cur.provider]: e.target.value.trim() } }))}
             placeholder={p.keyHint}
             autoComplete="off"
             spellCheck={false}
@@ -109,67 +186,66 @@ export function AiSetupPanel({ models, forceOpen = false, onClose }: { models: M
           </button>
         </div>
       </Field>
-      <p className="-mt-2 text-xs text-ink-muted">
-        No key yet?{" "}
-        <a href={p.keyUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-violet hover:underline">
-          Create one at {p.company}
-        </a>
-        . Set a spending limit on it.
-      </p>
-
-      {key && (
-        <Field label="Model" htmlFor="ai-model">
-          {models?.status === "loading" && (
-            <p className="flex items-center gap-2 text-xs text-ink-muted"><Loader2 size={13} className="animate-spin" /> Checking key and loading models…</p>
-          )}
-          {models?.status === "error" && <p className="text-xs text-red-600">{models.error}</p>}
-          {models?.status === "ok" && (
-            <div className="space-y-2">
-              <select
-                id="ai-model"
-                value={models.models.some((m) => m.id === s.models[s.provider]) ? s.models[s.provider] : "__custom"}
-                onChange={(e) =>
-                  e.target.value !== "__custom" &&
-                  updateAiSettings((cur) => ({ models: { ...cur.models, [s.provider]: e.target.value } }))
-                }
-                className="w-full rounded-md border-2 border-ink bg-white px-3 py-2 text-sm"
-              >
-                {models.models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label === m.id ? m.id : `${m.label} (${m.id})`}
-                  </option>
-                ))}
-                <option value="__custom">Other model id…</option>
-              </select>
-              <TextInput
-                aria-label="Model id"
-                value={s.models[s.provider]}
-                onChange={(e) => updateAiSettings((cur) => ({ models: { ...cur.models, [s.provider]: e.target.value.trim() } }))}
-                placeholder="Or type any model id"
-                spellCheck={false}
-                className="font-mono text-xs"
-              />
-            </div>
-          )}
-        </Field>
+      {p.keyUrl && (
+        <p className="-mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
+          <KeyRound size={12} aria-hidden="true" /> No key yet?{" "}
+          <a href={p.keyUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet hover:underline">
+            Create one at {p.company}
+          </a>
+          , and give it a spending limit.
+        </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/20 pt-3">
-        <Checkbox
-          id="ai-remember"
-          checked={s.remember}
-          onChange={(remember) => updateAiSettings({ remember })}
-          label="Remember keys on this device"
-        />
-        <button type="button" onClick={clearAiKeys} className="text-xs font-medium text-ink-muted hover:text-red-600">
-          Clear all keys
-        </button>
+      {cfg && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-ink">Model</span>
+            {state?.status === "error" && (
+              <button type="button" onClick={() => retryModelList(s, s.provider)} className="flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-ink">
+                <RefreshCw size={11} aria-hidden="true" /> Retry
+              </button>
+            )}
+          </div>
+          {state?.status === "loading" && (
+            <p className="flex items-center gap-2 text-xs text-ink-muted">
+              <Loader2 size={13} className="animate-spin" aria-hidden="true" /> Checking the key and loading models…
+            </p>
+          )}
+          {state?.status === "error" && <p className="rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700">{state.error}</p>}
+          {state?.status === "ok" && state.models.length > 0 && <ModelPicker state={state} />}
+          <TextInput
+            aria-label="Model id"
+            value={s.models[s.provider]}
+            onChange={(e) => updateAiSettings((cur) => ({ models: { ...cur.models, [cur.provider]: e.target.value.trim() } }))}
+            placeholder={s.provider === "custom" ? "Model id, e.g. llama3.2 or llama-3.3-70b-versatile" : "Or type any model id"}
+            spellCheck={false}
+            className="font-mono text-xs"
+          />
+          <p className="text-[11px] text-ink-muted">Newest first. Larger models are better at hard tasks; smaller ones are cheaper and faster.</p>
+        </div>
+      )}
+
+      <div className="space-y-2 border-t-2 border-ink/15 pt-3">
+        <Checkbox id="ai-remember" checked={s.remember} onChange={(remember) => updateAiSettings({ remember })} label="Remember keys on this device" />
+        <p className="text-[11px] leading-relaxed text-ink-muted">
+          Off: keys stay in this tab&apos;s memory and session storage and are gone when you close it. On: they are saved in this browser&apos;s local storage until you forget them. Anyone using this
+          browser profile could then use them.
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onClick={forgetAllAiKeys} className="flex items-center gap-1.5 rounded-md border-2 border-ink px-2.5 py-1 text-xs font-bold text-ink hover:bg-coral-soft">
+            <Trash2 size={13} aria-hidden="true" /> Forget all keys
+          </button>
+          {onDone && (
+            <button
+              type="button"
+              onClick={onDone}
+              className="rounded-full border-2 border-ink bg-violet px-4 py-1.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px"
+            >
+              {ready ? "Done" : "Close"}
+            </button>
+          )}
+        </div>
       </div>
-      <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-muted">
-        <ShieldCheck size={13} className="mt-px shrink-0 text-emerald-600" />
-        Your key goes only to {p.company}. Your PDF&apos;s content is sent from your browser to {p.company} to answer; nothing passes through
-        or is stored by KissThePDF, and chats disappear when you leave the page.
-      </p>
     </div>
   );
 }

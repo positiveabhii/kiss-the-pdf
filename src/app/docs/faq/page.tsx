@@ -7,18 +7,9 @@ import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { DOCS_SUFFIX } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { jsonLd } from "@/lib/json-ld";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/faq"], path: "/docs/faq", titleSuffix: DOCS_SUFFIX });
-
-const headings = [
-  { id: "is-it-free", text: "Is KissThePDF free?", level: 2 },
-  { id: "are-files-uploaded", text: "Are my PDFs uploaded to a server?", level: 2 },
-  { id: "account-required", text: "Do I need an account to use KissThePDF?", level: 2 },
-  { id: "supported-browsers", text: "Which browsers are supported?", level: 2 },
-  { id: "offline-usage", text: "Can I use KissThePDF offline?", level: 2 },
-  { id: "is-it-free", text: "Is KissThePDF free to use?", level: 2 },
-  { id: "contact", text: "How do I report a bug or request a tool?", level: 2 },
-];
 
 export default function FAQDocPage() {
   const faqs = [
@@ -26,44 +17,69 @@ export default function FAQDocPage() {
       id: "is-it-free",
       question: "Is KissThePDF free?",
       answer:
-        "Yes, 100% free! There are no subscription tiers, hidden fees, premium paywalls, or daily file processing limits. Every tool is freely accessible to everyone.",
+        "Yes. Every tool is free, with no subscription, paywall, watermark or daily limit. That covers the PDF tools, the invoice and receipt makers, the font library, the developer and data tools, the calculators and the converters.",
     },
     {
       id: "are-files-uploaded",
-      question: "Are my PDFs uploaded to a server?",
+      question: "Are my files uploaded to a server?",
       answer:
-        "No. KissThePDF processes documents 100% locally inside your web browser via JavaScript and WebAssembly. Your files never leave your device.",
+        "No. Files, pasted text and form values are processed in your browser with JavaScript and WebAssembly, and are not sent to a KissThePDF server. The optional AI tools are the exception: they send the document from your browser straight to the AI provider you choose, using your own API key.",
     },
     {
       id: "account-required",
-      question: "Do I need an account to use KissThePDF?",
+      question: "Do I need an account?",
       answer:
-        "No. There is no user registration, sign-up form, or login required. Simply navigate to any tool and process your documents immediately.",
+        "No. There is no sign-up or login. Recent tools, favorites, invoice drafts and saved business details are stored only in your own browser.",
+    },
+    {
+      id: "what-tools",
+      question: "What can KissThePDF do besides PDFs?",
+      answer:
+        "Make GST invoices, quotations and receipts as PDFs; preview and download free fonts and find free alternatives to premium ones; generate colours, gradients and favicons; format JSON, test regex and decode JWTs; clean and convert CSV files; encrypt files and remove photo metadata; and run calculators, unit converters, date tools, QR codes and timers.",
+    },
+    {
+      id: "fonts-licence",
+      question: "Can I use the fonts commercially?",
+      answer:
+        "The fonts in the library are published under open licences, mostly the SIL Open Font License 1.1 and a few under Apache 2.0. Both allow commercial use in designs, logos, websites, apps and documents. Each font page shows its licence and includes the licence file in the download.",
+    },
+    {
+      id: "invoices-gst",
+      question: "Are the GST invoices valid?",
+      answer:
+        "The GST invoice generator includes the fields a tax invoice needs, such as GSTIN, HSN or SAC codes, place of supply and the CGST, SGST or IGST split, and checks the GSTIN format. It does not file returns or generate e-invoice IRNs, and tax rules change, so confirm rates and requirements with the GST portal or your accountant.",
     },
     {
       id: "supported-browsers",
       question: "Which browsers are supported?",
       answer:
-        "All modern web browsers supporting WebAssembly and HTML5 File API are supported, including Google Chrome, Mozilla Firefox, Apple Safari, Microsoft Edge, Brave, and Opera on Desktop, Tablet, and Mobile devices.",
+        "Current versions of Chrome, Edge, Firefox, Safari, Brave and Opera on desktop and mobile. The tools need JavaScript and WebAssembly. Very large PDFs and batch jobs work best on a computer with more memory.",
     },
     {
       id: "offline-usage",
       question: "Can I use KissThePDF offline?",
       answer:
-        "Yes! Because all PDF processing libraries are downloaded with the application bundle, once the page is loaded (or cached), you can disconnect from the internet or use Airplane Mode to process your files completely offline.",
+        "Once a tool's page has loaded, most tools keep working without a connection because they run on your device. A few need a first download, such as the OCR language model or a font file, and the AI tools always need to reach your provider.",
     },
     {
-      id: "is-it-free",
-      question: "Is KissThePDF free to use?",
+      id: "analytics",
+      question: "Does the site track me?",
       answer:
-        "Yes. Every tool is free, with no account, no watermark and no paid tier. KissThePDF is not open source, but you can confirm for yourself that files stay on your device by watching the browser's Network tab while a tool runs.",
+        "The site uses Google Analytics to count page visits: which pages are opened, from which country and device. It never receives your files, the text you type or the results you make.",
+    },
+    {
+      id: "open-source",
+      question: "Is KissThePDF open source?",
+      answer:
+        "No. KissThePDF is closed source, but you don't need the code to check the privacy claim: open your browser's Network tab, or switch to airplane mode, while a tool runs and you will see that your file is not sent anywhere.",
     },
     {
       id: "contact",
       question: "How do I report a bug or request a tool?",
-      answer: `Email ${siteConfig.contact.email} or use the links on the Contact page. Describe what happened and which tool you used.`,
+      answer: `Email ${siteConfig.contact.email} or use the links on the Contact page. Say which tool you used, what you expected and what happened.`,
     },
   ];
+  const headings = faqs.map((f) => ({ id: f.id, text: f.question, level: 2 }));
 
   const jsonLdFaq = {
     "@context": "https://schema.org",
@@ -78,14 +94,14 @@ export default function FAQDocPage() {
   return (
     <div className="flex gap-10">
       <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "FAQ", path: "/docs/faq" }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdFaq) }} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
             Frequently Asked Questions
           </h1>
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
-            Find answers to common questions about KissThePDF features, privacy guarantees, supported browsers, and how to get in touch.
+            Answers to common questions about KissThePDF: what it costs, what it can do, how your files and data are handled, fonts and invoices, browsers and how to get in touch.
           </p>
         </div>
 

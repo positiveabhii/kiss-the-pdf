@@ -13,7 +13,9 @@ const headings = [
   { id: "tech-stack", text: "Technology Stack", level: 2 },
   { id: "directory-structure", text: "Codebase Structure", level: 2 },
   { id: "tool-registry", text: "Centralized Tool Registry", level: 2 },
-  { id: "pdf-engines", text: "PDF Engines & WASM", level: 2 },
+  { id: "variants", text: "Preset Pages and Category Hubs", level: 2 },
+  { id: "pdf-engines", text: "Engines & WASM", level: 2 },
+  { id: "performance", text: "Keeping Pages Light", level: 2 },
   { id: "system-diagram", text: "Architecture Data Flow Diagram", level: 2 },
 ];
 
@@ -27,7 +29,7 @@ export default function ArchitecturePage() {
             Technical Architecture
           </h1>
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
-            Developer documentation covering the codebase design, framework choices, state management, tool registry, and PDF processing engines.
+            How the site is put together: the framework, the tool registry behind every page, preset pages, the processing engines for PDFs, crypto, data and fonts, and how pages stay light.
           </p>
         </div>
 
@@ -75,29 +77,27 @@ export default function ArchitecturePage() {
             language="text"
             filename="Directory Hierarchy"
             code={`src/
-├── app/                  # Next.js App Router Pages & Layouts
-│   ├── (app)/            # Application shell group
-│   │   ├── [tool]/       # Dynamic tool routing handler
-│   │   ├── tools/        # Tool directory pages
-│   │   └── contact/      # Contact page
-│   ├── (landing)/        # Marketing homepage
-│   ├── docs/             # Documentation System (This Portal)
-│   ├── sitemap.ts        # Dynamic XML Sitemap Generator
-│   ├── robots.ts         # Robots.txt handler
-│   └── llms.txt/         # Machine-readable LLM documentation index
-├── components/           # Reusable UI Components
-│   ├── docs/             # Documentation layout, sidebar, search modal, TOC
-│   ├── layout/           # Main application header, sidebar, mobile menu
-│   ├── pdf/              # Shared PDF canvas renderers & dropzone components
-│   └── tools/            # Individual tool interface controls
-├── config/               # Centralized Application Configuration
-│   ├── site.ts           # Site metadata, contact links, SEO defaults
-│   ├── tools.ts          # Central Tool Registry (100 Tool Definitions)
-│   └── docs.ts           # Documentation navigation & category maps
-├── lib/                  # Helper Utilities & Core Engines
-│   ├── docs-utils.ts     # Search, TOC, and category helpers
-│   └── pdf-utils.ts      # Shared pdf-lib & PDF.js manipulation wrappers
-└── types/                # TypeScript Interfaces & Type Declarations`}
+├── app/                  # App Router pages, layouts and route handlers
+│   ├── (app)/            # App shell: home, [tool] pages, /tools/[category] hubs, guides
+│   ├── (site)/blog/      # Blog posts, tag pages and generated cover images
+│   ├── docs/             # This documentation portal
+│   ├── i18n/[lang]/      # Localized home and tool pages (Hindi, Portuguese)
+│   ├── sitemap.ts        # XML sitemap
+│   ├── robots.ts         # robots.txt
+│   └── llms.txt/         # Machine-readable site index (and llms-full.txt)
+├── components/           # Shared UI: layout, home, docs, blog, tool page chrome
+├── config/
+│   ├── tools.ts          # Tool registry: PDF tools + every toolset
+│   ├── toolsets/         # One file per family (design, developer, data, business…)
+│   │   └── *.variants.ts # Preset pages built on a base tool
+│   ├── tool-variants.ts  # All preset pages
+│   ├── tool-index.ts     # Slim tool list handed to client components
+│   ├── seo/              # Titles, descriptions and related-tool links
+│   └── docs.ts           # Docs navigation and category copy
+├── content/              # Blog posts, guides, tool reference docs, use-case pages
+├── features/tools/       # Each tool's UI and its pure processing core
+├── i18n/                 # Messages for en, hi and pt
+└── lib/                  # SEO helpers, JSON-LD, preferences, utilities`}
           />
         </section>
 
@@ -105,36 +105,56 @@ export default function ArchitecturePage() {
         <section id="tool-registry" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Centralized Tool Registry</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            To manage 100+ PDF tools cleanly without repeating UI boilerplate, tool definitions are stored centrally in <code>src/config/tools.ts</code>. The application sidebar, homepage grid, sitemap, documentation system, and LLM indices consume this single registry.
+            Every tool is described once, as a <code>ToolDefinition</code>. The PDF tools live in <code>src/config/tools.ts</code>; each newer family (Design, Developer, Data, Business, Utilities, Fonts and the general Security tools) has its own toolset file that the registry merges in. The sidebar, search, home page, category hubs, sitemap, docs, <code>llms.txt</code> and structured data all read from this one list.
           </p>
           <DocsCodeBlock
             language="typescript"
-            filename="src/types/index.ts"
-            code={`export interface ToolDefinition {
-  id: string;
+            filename="src/types/index.ts (abridged)"
+            code={`export type ToolDefinition = {
+  id: string;            // also the URL: /json-formatter
   name: string;
-  description: string;
-  category: "Organization" | "Pages" | "Convert" | "Edit" | "Security" | "Forms" | "Enhancement" | "Reading";
+  description: string;   // one line for cards and search
+  category: ToolCategory; // 15 categories, from "Organization" to "Fonts"
   href: string;
-  icon: string;
-  status: "implemented" | "placeholder";
+  icon: string;          // lucide icon name
+  status: ToolStatus;
   seoTitle: string;
   seoDescription: string;
-  keywords: string[];
-}`}
+  seoH1?: string;
+  introParagraph?: string;
+  howTo?: { name: string; description: string; steps: { name: string; text: string }[] };
+  faqs?: { question: string; answer: string }[];
+  relatedTools?: string[];
+};`}
           />
         </section>
 
-        {/* Section 4: PDF Engines */}
-        <section id="pdf-engines" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">PDF Engines & WASM Integration</h2>
+        <section id="variants" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Preset Pages and Category Hubs</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            PDF manipulation is divided into two primary processing layers:
+            A preset page reuses a base tool with different starting options and its own copy, for searches that want one specific result: <code>/compress-pdf-to-100kb</code>, <code>/json-minifier</code>, <code>/gst-invoice-generator</code>, <code>/upi-qr-code-generator</code>, a page per font such as <code>/montserrat-font</code>, and premium-font alternatives such as <code>/gotham-font-alternative</code>. Each category also has a hub at <code>/tools/&lt;category&gt;</code> that lists its tools and links to the presets built on them.
           </p>
-          <ul className="list-disc list-inside space-y-1.5 text-[15px] text-ink-soft leading-relaxed">
-            <li><strong>Structural Modification Layer (pdf-lib)</strong>: Handles binary modification of PDF object trees, page copying, rotation attributes, page removal, field flattening, and password encryption.</li>
-            <li><strong>Rendering & Preview Layer (PDF.js)</strong>: Uses Web Workers to compile PDF streams into PNG/JPEG image blobs or HTML5 Canvas layers for page previews.</li>
+        </section>
+
+        {/* Section 4: Engines */}
+        <section id="pdf-engines" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Engines & WASM Integration</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">Each tool keeps its processing in a pure module that is unit-tested separately from its UI. The main engines:</p>
+          <ul className="list-inside list-disc space-y-1.5 text-[15px] leading-relaxed text-ink-soft">
+            <li><strong>pdf-lib</strong>: PDF structure and content: page copying, rotation, stamping, form fields, flattening, and the invoice and receipt PDFs.</li>
+            <li><strong>PDF.js</strong>: rendering pages to canvas for previews, image export, text extraction and search, in a Web Worker.</li>
+            <li><strong>qpdf (WebAssembly)</strong>: PDF encryption, decryption, permissions and repair.</li>
+            <li><strong>Tesseract.js and docx</strong>: OCR for scanned pages and Word output.</li>
+            <li><strong>Web Crypto</strong>: random generation, hashing, HMAC, key pairs, TOTP and AES-GCM file and text encryption.</li>
+            <li><strong>Data and text libraries</strong>: Papa Parse for CSV, YAML, sql-formatter, js-beautify, JSONPath, culori for colour maths, SVGO for SVG, exifr for photo metadata, qrcode, jsQR and JsBarcode.</li>
           </ul>
+        </section>
+
+        <section id="performance" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Keeping Pages Light</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            Tool definitions carry a lot of search copy, so they stay on the server. Pages are prerendered, and client components receive a slim tool index (id, name, description, category, link, icon and a few keywords) through a context provider instead of importing the registry. Each tool&apos;s interface and engine are loaded only when that tool is opened.
+          </p>
         </section>
 
         {/* Section 5: System Diagram */}
@@ -161,8 +181,8 @@ export default function ArchitecturePage() {
 |                        Binary Streams / WASM                          |
 |                                   v                                   |
 |  +-----------------------------------------------------------------+  |
-|  |                       CLIENT PDF ENGINES                        |  |
-|  |          pdf-lib (Structure)  |  PDF.js (Rendering/Canvas)     |  |
+|  |                        CLIENT ENGINES                           |  |
+|  |  pdf-lib · PDF.js · qpdf WASM · Web Crypto · parsers · canvas   |  |
 |  +-----------------------------------------------------------------+  |
 |                                   |                                   |
 |                           Blob / Uint8Array                           |
