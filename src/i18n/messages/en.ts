@@ -334,7 +334,7 @@ export const en = {
   "faq.q2": "Do I need to create an account?",
   "faq.a2": "No. There is no sign-up or login. Open a tool and start working. Recent tools, favorites and saved business details are kept only in your own browser.",
   "faq.q3": "Are my files uploaded?",
-  "faq.a3": "No. Every tool processes files and text in your browser, and nothing is uploaded to a KissThePDF server. The optional AI tools are the one exception by design: they send the document from your browser straight to the AI provider you choose, using your own API key.",
+  "faq.a3": "No. Every tool processes files and text in your browser, and nothing is uploaded to a KissThePDF server. Optional AI features are the one exception by design: when you click one, it sends what that action needs from your browser straight to the AI provider you choose, using your own API key.",
   "faq.q4": "What can I do besides PDFs?",
   "faq.a4": "Plenty. Make GST invoices, quotations and receipts as PDFs, download free fonts and find free alternatives to paid ones, format JSON and test regex, clean CSV files, encrypt files, remove photo location data, and use calculators, unit converters, QR codes and timers.",
   "faq.q5": "Can I make a GST invoice here?",

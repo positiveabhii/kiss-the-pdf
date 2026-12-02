@@ -23,7 +23,7 @@ export default function FAQDocPage() {
       id: "are-files-uploaded",
       question: "Are my files uploaded to a server?",
       answer:
-        "No. Files, pasted text and form values are processed in your browser with JavaScript and WebAssembly, and are not sent to a KissThePDF server. The optional AI tools are the exception: they send the document from your browser straight to the AI provider you choose, using your own API key.",
+        "No. Files, pasted text and form values are processed in your browser with JavaScript and WebAssembly, and are not sent to a KissThePDF server. Optional AI features are the exception: when you click one, it sends what that action needs (for example the PDF in Chat with PDF, or the SQL you pasted) from your browser straight to the AI provider you choose, using your own API key. The AI tools page (/ai-tools) lists every AI feature.",
     },
     {
       id: "account-required",

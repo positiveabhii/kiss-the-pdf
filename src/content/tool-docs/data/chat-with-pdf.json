@@ -14,7 +14,7 @@
     "src/features/tools/core/pdf-io.ts",
     "src/hooks/use-online.ts"
   ],
-  "metaDescription": "Chat with PDF reference: what is sent to Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a custom endpoint and in which form, where the API key is stored, size thresholds and errors.",
+  "metaDescription": "Chat with PDF reference: what is sent to Claude, OpenAI, Gemini or other providers and in which form, where the API key is stored, size limits and errors.",
   "intro": "This page documents what the chat tool sends to the AI provider you connect, in which form, and under which size thresholds. It also lists the answer settings, where the API key is kept, and the errors and notices the tool can show.",
   "howItWorks": {
     "engine": ["PDF.js (text extraction)", "pdf-lib (page subsets)", "Anthropic SDK (@anthropic-ai/sdk)", "fetch with streaming (server-sent events)", "sessionStorage / localStorage"],
