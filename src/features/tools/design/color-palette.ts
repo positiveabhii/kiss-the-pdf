@@ -62,19 +62,30 @@ export type ScaleSwatch = { step: number; color: RGB; hex: string; isBase: boole
 
 /**
  * A 50–950 scale from one colour, built in OKLCH so steps look evenly spaced.
- * With `anchor`, the base colour lands exactly on its nearest step.
+ * With `anchor`, the base colour lands exactly on a step: `anchorStep` (e.g.
+ * 500), or the step with the nearest lightness when omitted. The other steps'
+ * lightness is stretched so the ramp stays smooth through the base.
  */
-export function colorScale(base: RGB, anchor = true): ScaleSwatch[] {
+export function colorScale(base: RGB, anchor = true, anchorStep?: number): ScaleSwatch[] {
   const o = rgbToOklch(base);
-  // Find the step whose lightness is nearest to the base.
-  let nearest = 0;
-  SCALE_L.forEach((l, i) => {
-    if (Math.abs(l - o.l) < Math.abs(SCALE_L[nearest] - o.l)) nearest = i;
+  let k = SCALE_STEPS.indexOf(anchorStep as (typeof SCALE_STEPS)[number]);
+  if (k < 0) {
+    k = 0;
+    SCALE_L.forEach((l, i) => {
+      if (Math.abs(l - o.l) < Math.abs(SCALE_L[k] - o.l)) k = i;
+    });
+  }
+  const first = SCALE_L[0];
+  const last = SCALE_L[SCALE_L.length - 1];
+  const lightness = SCALE_L.map((l, i) => {
+    if (!anchor || i === k) return anchor ? o.l : l;
+    if (i < k) return first + ((l - first) * (o.l - first)) / (SCALE_L[k] - first || 1);
+    return o.l + ((l - SCALE_L[k]) * (last - o.l)) / (last - SCALE_L[k] || 1);
   });
-  const peak = o.c / SCALE_C[nearest] || 0;
+  const peak = o.c / SCALE_C[k] || 0;
   return SCALE_STEPS.map((step, i) => {
-    const isBase = anchor && i === nearest;
-    const color = isBase ? base : oklchToRgb({ l: SCALE_L[i], c: Math.min(0.37, peak * SCALE_C[i]), h: o.h });
+    const isBase = anchor && i === k;
+    const color = isBase ? base : oklchToRgb({ l: Math.min(0.99, Math.max(0.05, lightness[i])), c: Math.min(0.37, peak * SCALE_C[i]), h: o.h });
     return { step, color, hex: rgbToHex(color, false), isBase };
   });
 }

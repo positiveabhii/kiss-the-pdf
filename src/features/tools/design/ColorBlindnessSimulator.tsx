@@ -18,7 +18,7 @@ const SAMPLE_PALETTE = "#d62728\n#2ca02c\n#1f77b4\n#ff7f0e\n#9467bd\n#8c564b\n#e
 
 /** A small built-in chart so people can try the tool without a file. */
 function sampleImage(): ImageData {
-  const { canvas, ctx } = makeCanvas(640, 400);
+  const { ctx } = makeCanvas(640, 400);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, 640, 400);
   ctx.fillStyle = "#1a1a1a";

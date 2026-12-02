@@ -152,7 +152,7 @@ export default function ColorConverter({ initial = "#5b3df5", highlight = "" }: 
             <p className="font-display text-2xl font-extrabold tracking-tight" aria-live="polite">
               {hex6.toUpperCase()}
             </p>
-            <p className="text-sm font-semibold capitalize">{name.exact ? name.name : `Close to ${name.name}`}</p>
+            <p className="text-sm font-semibold">{name.exact ? name.name : `Close to ${name.name}`}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">

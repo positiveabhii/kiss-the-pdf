@@ -125,3 +125,12 @@ describe("dominantColors", () => {
     expect(dominantColors(new Uint8ClampedArray([0, 0, 0, 0]), 3)).toEqual([]);
   });
 });
+
+describe("colorScale anchor step", () => {
+  it("puts the base on the chosen step and stays monotonic", () => {
+    const scale = colorScale(c("#5b3df5"), true, 500);
+    expect(scale.find((s) => s.step === 500)!.hex).toBe("#5b3df5");
+    const ls = scale.map((s) => rgbToOklch(s.color).l);
+    for (let i = 1; i < ls.length; i++) expect(ls[i]).toBeLessThan(ls[i - 1]);
+  });
+});

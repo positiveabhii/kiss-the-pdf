@@ -34,7 +34,7 @@ export function nearestPassing(color: RGB, against: RGB, target: number): RGB | 
     if (contrastRatio(end, against) < target) return null;
     // Contrast changes monotonically as lightness moves away from the other colour.
     let lo = o.l;
-    let hi = toward;
+    let hi: number = toward;
     for (let i = 0; i < 32; i++) {
       const mid = (lo + hi) / 2;
       if (contrastRatio(oklchToRgb({ ...o, l: mid }), against) >= target) hi = mid;

@@ -1,0 +1,300 @@
+/**
+ * Conservative minifiers for CSS, JavaScript and HTML. They only remove
+ * comments and whitespace that cannot change behaviour; they never rename,
+ * reorder or rewrite code. Strings, template literals, regular expressions,
+ * url(...) values and <pre>/<textarea> content are copied untouched.
+ */
+
+// ---------- CSS ----------
+
+/** Minifies CSS: strips comments (keeps /*! licence comments) and redundant whitespace. */
+export function minifyCss(input: string, keepLicense = true): string {
+  let out = "";
+  let i = 0;
+  const n = input.length;
+  let space = false;
+
+  const push = (s: string) => {
+    if (space && out && !NO_SPACE_AFTER.has(out[out.length - 1]) && !NO_SPACE_BEFORE.has(s[0])) out += " ";
+    space = false;
+    out += s;
+  };
+
+  while (i < n) {
+    const c = input[i];
+    if (c === "/" && input[i + 1] === "*") {
+      const end = input.indexOf("*/", i + 2);
+      const stop = end === -1 ? n : end + 2;
+      if (keepLicense && input[i + 2] === "!") push(input.slice(i, stop));
+      else space = true;
+      i = stop;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && input[j] !== c && input[j] !== "\n") j += input[j] === "\\" ? 2 : 1;
+      push(input.slice(i, j + 1));
+      i = j + 1;
+      continue;
+    }
+    // url( unquoted ) – copy verbatim.
+    if ((c === "u" || c === "U") && /^url\(\s*[^"'\s)]/i.test(input.slice(i, i + 6))) {
+      const end = input.indexOf(")", i);
+      const stop = end === -1 ? n : end + 1;
+      push(input.slice(i, stop).replace(/^url\(\s*/i, "url(").replace(/\s*\)$/, ")"));
+      i = stop;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      space = true;
+      i++;
+      continue;
+    }
+    if (c === "}") {
+      // Drop the optional last semicolon in a block.
+      if (out.endsWith(";")) out = out.slice(0, -1);
+      space = false;
+    }
+    push(c);
+    i++;
+  }
+  return out.replace(/;{2,}/g, ";").trim();
+}
+
+// Safe to drop whitespace around these in CSS. Not "+", "-" (calc), "(" (media
+// "and (") or ":" before (descendant ":hover" selectors) – only after ":".
+const NO_SPACE_BEFORE = new Set(["{", "}", ";", ",", ">", "~", ")", "!"]);
+const NO_SPACE_AFTER = new Set(["{", "}", ";", ",", ">", "~", ":", "("]);
+
+// ---------- JavaScript ----------
+
+const REGEX_AFTER_WORDS = new Set(["return", "typeof", "instanceof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "yield", "await"]);
+
+/**
+ * Whitespace-and-comments JavaScript minifier. Line breaks are kept (one per
+ * statement line) so automatic semicolon insertion behaves exactly as before;
+ * spaces next to punctuation are removed where that can never join tokens.
+ */
+export function minifyJs(input: string, keepLicense = true): string {
+  const lines: string[] = [];
+  let line = "";
+  let i = 0;
+  const n = input.length;
+  let space = false;
+  let lastSignificant = ""; // last non-space token text, for regex detection
+
+  const push = (s: string) => {
+    if (space && line && needsJsSpace(line[line.length - 1], s[0])) line += " ";
+    space = false;
+    line += s;
+    lastSignificant = s;
+  };
+  const newline = () => {
+    if (line.trim()) lines.push(line.trim());
+    line = "";
+    space = false;
+  };
+
+  const regexAllowed = () => {
+    if (!lastSignificant) return true;
+    const last = lastSignificant[lastSignificant.length - 1];
+    if (/[\w$]/.test(last)) {
+      const word = /[\w$]+$/.exec(line)?.[0] ?? "";
+      return REGEX_AFTER_WORDS.has(word);
+    }
+    if (last === ")" || last === "]" || last === "}") return false;
+    if (lastSignificant.length > 1 && /^["'`/]/.test(lastSignificant)) return false; // after a string/regex/template
+    return true;
+  };
+
+  /** Scans a template literal from i (at the backtick); returns the end index (exclusive). */
+  const scanTemplate = (start: number): number => {
+    let j = start + 1;
+    while (j < n) {
+      const ch = input[j];
+      if (ch === "\\") {
+        j += 2;
+        continue;
+      }
+      if (ch === "`") return j + 1;
+      if (ch === "$" && input[j + 1] === "{") {
+        j = scanBraces(j + 2);
+        continue;
+      }
+      j++;
+    }
+    return n;
+  };
+  /** Skips an expression inside ${ … } (handles nested strings/templates); returns index after "}". */
+  const scanBraces = (start: number): number => {
+    let depth = 1;
+    let j = start;
+    while (j < n && depth > 0) {
+      const ch = input[j];
+      if (ch === "'" || ch === '"') j = scanString(j);
+      else if (ch === "`") j = scanTemplate(j);
+      else {
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        j++;
+      }
+    }
+    return j;
+  };
+  const scanString = (start: number): number => {
+    const q = input[start];
+    let j = start + 1;
+    while (j < n && input[j] !== q && input[j] !== "\n") j += input[j] === "\\" ? 2 : 1;
+    return Math.min(j + 1, n);
+  };
+
+  while (i < n) {
+    const c = input[i];
+    const next = input[i + 1];
+    if (c === "\n" || c === "\r" || c === " " || c === " ") {
+      newline();
+      i++;
+      continue;
+    }
+    if (c === "/" && next === "/") {
+      const end = input.indexOf("\n", i);
+      i = end === -1 ? n : end;
+      space = true;
+      continue;
+    }
+    if (c === "/" && next === "*") {
+      const end = input.indexOf("*/", i + 2);
+      const stop = end === -1 ? n : end + 2;
+      const body = input.slice(i, stop);
+      if (keepLicense && body.startsWith("/*!")) {
+        push(body);
+      } else if (/[\n\r  ]/.test(body)) {
+        newline(); // a multi-line comment counts as a line break for ASI
+      } else {
+        space = true;
+      }
+      i = stop;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      const end = scanString(i);
+      push(input.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (c === "`") {
+      const end = scanTemplate(i);
+      // Template literals may span lines; keep them byte for byte.
+      push(input.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (c === "/" && regexAllowed()) {
+      let j = i + 1;
+      let inClass = false;
+      while (j < n && input[j] !== "\n") {
+        const ch = input[j];
+        if (ch === "\\") {
+          j += 2;
+          continue;
+        }
+        if (ch === "[") inClass = true;
+        else if (ch === "]") inClass = false;
+        else if (ch === "/" && !inClass) break;
+        j++;
+      }
+      j++;
+      while (j < n && /[a-z]/i.test(input[j])) j++; // flags
+      push(input.slice(i, j));
+      i = j;
+      continue;
+    }
+    if (c === " " || c === "\t" || c === "\f" || c === "\v" || c === " " || c === "﻿") {
+      space = true;
+      i++;
+      continue;
+    }
+    // Identifier / number run.
+    if (/[\w$\u0080-￿]/.test(c)) {
+      let j = i + 1;
+      while (j < n && /[\w$\u0080-￿]/.test(input[j])) j++;
+      push(input.slice(i, j));
+      i = j;
+      continue;
+    }
+    push(c);
+    i++;
+  }
+  newline();
+  return lines.join("\n");
+}
+
+const JS_PUNCT = new Set(["{", "}", "(", ")", "[", "]", ";", ",", ":", "=", "<", ">", "!", "?", "&", "|", "*", "%", "^", "~"]);
+
+function needsJsSpace(prev: string, next: string): boolean {
+  // Never let +/- merge into ++/-- or "/" into a comment or regex.
+  if (prev === "+" || prev === "-" || next === "+" || next === "-") return true;
+  if (prev === "/" || next === "/") return true;
+  if (prev === "." || next === ".") return true; // "1 .toString()"
+  return !(JS_PUNCT.has(prev) || JS_PUNCT.has(next));
+}
+
+// ---------- HTML ----------
+
+export type HtmlMinifyOptions = {
+  removeComments: boolean;
+  /** Drop whitespace that sits only between two tags (can remove a visible space between inline elements). */
+  removeInterTagSpace: boolean;
+  minifyInlineCss: boolean;
+  minifyInlineJs: boolean;
+};
+
+/** Minifies HTML: comments, whitespace runs, optional inline CSS/JS. <pre>, <textarea> are untouched. */
+export function minifyHtml(input: string, o: HtmlMinifyOptions): string {
+  const parts: string[] = [];
+  const raw = /<(pre|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = raw.exec(input))) {
+    parts.push(minifyHtmlText(input.slice(last, m.index), o));
+    parts.push(minifyRawBlock(m[0], m[1].toLowerCase(), o));
+    last = m.index + m[0].length;
+  }
+  parts.push(minifyHtmlText(input.slice(last), o));
+  let out = parts.join("");
+  if (o.removeInterTagSpace) out = out.replace(/>\s+</g, "><");
+  return out.trim();
+}
+
+function minifyHtmlText(s: string, o: HtmlMinifyOptions): string {
+  let t = s;
+  // Keep IE conditional comments and <!--! --> licence comments.
+  if (o.removeComments) t = t.replace(/<!--(?!\[if|<!|!)[\s\S]*?-->/g, "");
+  // Collapse whitespace inside tags (between attributes) and in text.
+  t = t.replace(/\s+/g, " ");
+  // Whitespace directly inside the brackets of a tag.
+  t = t.replace(/<([^>]*?)\s+(\/?)>/g, "<$1$2>");
+  return t;
+}
+
+function minifyRawBlock(block: string, tag: string, o: HtmlMinifyOptions): string {
+  if (tag === "pre" || tag === "textarea") return block;
+  const m = /^(<[^>]+>)([\s\S]*?)(<\/[^>]+>)$/.exec(block);
+  if (!m) return block;
+  const [, open, body, close] = m;
+  const openMin = open.replace(/\s+/g, " ").replace(/\s+>$/, ">");
+  if (tag === "style" && o.minifyInlineCss) return openMin + minifyCss(body) + close;
+  if (tag === "script" && o.minifyInlineJs) {
+    const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(open)?.[1]?.toLowerCase();
+    const isJs = !type || /^(text|application)\/(javascript|ecmascript)$|^module$/.test(type);
+    if (isJs) return openMin + minifyJs(body) + close;
+    if (type && /json/.test(type)) {
+      try {
+        return openMin + JSON.stringify(JSON.parse(body)) + close;
+      } catch {
+        return openMin + body.trim() + close;
+      }
+    }
+  }
+  return openMin + body + close;
+}

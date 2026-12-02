@@ -146,14 +146,12 @@ export type ParseOptions = {
 
 /** Makes header names unique and non-empty: "" → "Column 3", second "id" → "id (2)". */
 export function uniqueHeaders(raw: string[]): string[] {
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
   return raw.map((h, i) => {
-    let name = (h ?? "").trim() || `Column ${i + 1}`;
-    const base = name;
-    let n = seen.get(base.toLowerCase()) ?? 0;
-    while (n > 0 && seen.has(name.toLowerCase())) name = `${base} (${++n})`;
-    seen.set(base.toLowerCase(), Math.max(n, 1));
-    seen.set(name.toLowerCase(), seen.get(name.toLowerCase()) ?? 1);
+    const base = (h ?? "").trim() || `Column ${i + 1}`;
+    let name = base;
+    for (let k = 2; used.has(name.toLowerCase()); k++) name = `${base} (${k})`;
+    used.add(name.toLowerCase());
     return name;
   });
 }
@@ -172,7 +170,12 @@ export function parseCsv(input: string, opts: ParseOptions = {}): ParsedCsv {
     .slice(0, 200)
     .map((e) => ({ row: (e.row ?? 0) + 1, code: e.code, message: quoteMessage(e.code) }));
 
-  const header = opts.header !== false;
+  const table = tableFromRows(data, opts.header !== false);
+  return { ...table, delimiter, newline, hadBom, issues };
+}
+
+/** Raw parsed rows → rectangular table (pads short rows, names blank/duplicate headers). */
+export function tableFromRows(data: string[][], header = true): Table & { ragged: number } {
   const width = data.reduce((m, r) => Math.max(m, r.length), 0);
   const rawHeaders = header && data.length ? data[0] : [];
   const headers = uniqueHeaders(Array.from({ length: width }, (_, i) => rawHeaders[i] ?? ""));
@@ -186,10 +189,10 @@ export function parseCsv(input: string, opts: ParseOptions = {}): ParsedCsv {
     while (out.length < width) out.push("");
     return out;
   });
-  return { headers, rows, delimiter, newline, hadBom, ragged, issues };
+  return { headers, rows, ragged };
 }
 
-function quoteMessage(code: string): string {
+export function quoteMessage(code: string): string {
   if (code === "MissingQuotes") return "A quoted field is never closed, so the rest of the file may be read as one cell.";
   if (code === "InvalidQuotes") return "A quote appears inside an unquoted field or right after a closing quote.";
   return "Malformed quotes.";

@@ -8,6 +8,7 @@ import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui
 import { parseColor, readableOn, rgbToHex, type RGB } from "./color";
 import {
   HARMONIES,
+  SCALE_STEPS,
   colorScale,
   harmony,
   randomColor,
@@ -38,7 +39,7 @@ function Swatch({ color, label, big, onPick }: { color: RGB; label?: string; big
         style={{ background: hex, color: readableOn(color) }}
       >
         {label && <span className="font-mono text-[10px] font-bold opacity-80">{label}</span>}
-        <span className="truncate font-mono text-[11px] font-bold uppercase">{hex}</span>
+        <span className={`truncate font-mono font-bold uppercase ${big ? "text-[11px]" : "text-[9.5px] tracking-tight"}`}>{big ? hex : hex.slice(1)}</span>
       </button>
       <CopyButton text={hex} size="icon" label={`Copy ${hex}`} className="absolute right-0.5 top-0.5 bg-white/80 opacity-0 group-hover:opacity-100 focus:opacity-100" />
     </div>
@@ -82,13 +83,14 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
   const [kind, setKind] = useState<Harmony>(HARMONIES.some((h) => h.value === mode) ? (mode as Harmony) : "complementary");
   const [name, setName] = useState("brand");
   const [anchor, setAnchor] = useState(true);
+  const [anchorStep, setAnchorStep] = useState("auto");
   const [fmt, setFmt] = useState<Exported>("css");
   const [scope, setScope] = useState<"scale" | "harmony" | "all">("all");
 
   const baseRgb = useMemo(() => parseColor(base)!, [base]);
   const harmonyColors = useMemo(() => harmony(baseRgb, kind), [baseRgb, kind]);
   const { tints, shades } = useMemo(() => tintsAndShades(baseRgb, 5), [baseRgb]);
-  const scale = useMemo(() => colorScale(baseRgb, anchor), [baseRgb, anchor]);
+  const scale = useMemo(() => colorScale(baseRgb, anchor, anchorStep === "auto" ? undefined : Number(anchorStep)), [baseRgb, anchor, anchorStep]);
   const hint = HARMONIES.find((h) => h.value === kind)!.hint;
   const stem = slugName(name, "brand");
 
@@ -131,6 +133,16 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
             <TextInput id="pal-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
           </Field>
           <Checkbox id="pal-anchor" label="Keep my exact colour in the 50–950 scale" checked={anchor} onChange={setAnchor} />
+          {anchor && (
+            <Field label="Put my colour at step" htmlFor="pal-step" hint="Auto picks the step with the closest lightness.">
+              <Select
+                id="pal-step"
+                value={anchorStep}
+                onChange={setAnchorStep}
+                options={[{ value: "auto", label: "Auto" }, ...SCALE_STEPS.map((s) => ({ value: String(s), label: String(s) }))]}
+              />
+            </Field>
+          )}
           <p className="text-[11px] leading-relaxed text-ink-muted">Click any swatch to make it the base colour. Hover a swatch to copy its HEX.</p>
         </>
       }
