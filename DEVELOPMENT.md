@@ -110,3 +110,29 @@ Add the tool's id to `TRANSLATED_TOOL_IDS` in `src/i18n/locales.ts`, then add it
 *   Only translated pages exist under a locale (`generateStaticParams` with `dynamicParams = false`): `/hi/add-polygon` is a 404, not an English page at a Hindi URL.
 *   `<html lang>` is set by `HtmlRoot` (`src/i18n/html-root.tsx`), which the root layout renders and which reads the route segment.
 *   English URLs are never redirected by browser language. A visitor whose browser (or earlier choice, stored in the `kp-locale` cookie) prefers a supported language sees a dismissible note on English pages that have a translation.
+
+## SEO metadata
+
+Every page builds its `<title>`, meta description, canonical, Open Graph and Twitter tags through `pageMetadata()` in `src/lib/seo.ts`, so they cannot drift apart.
+
+- **Tool pages:** copy lives in `src/config/seo/tool-metadata.data.ts`, one entry per tool id: title (`{Action} Online Free – No Upload`), description, H1, primary keyword, three secondary keywords and a lead sentence. It is applied to every tool in `src/config/tools.ts`. A tool without an entry keeps the SEO fields from its own definition.
+- **Static, docs and category pages:** `src/config/seo/pages.ts`.
+- **Blog and guides:** the `seoTitle` and `description` of each post or guide.
+- **Hindi and Portuguese:** `seoTitle`, `seoDescription` and `h1` in `src/i18n/messages/`.
+
+Rules, enforced on the built HTML by `scripts/validate-seo.mjs` (runs after every `npm run build`):
+
+- title at most 60 characters (the site name is appended only when it fits), unique
+- description 140–158 characters, unique
+- absolute, self-referencing canonical on `https://www.kissthepdf.space`
+- Open Graph and Twitter title and description match the page's
+- JSON-LD on every page, with a `BreadcrumbList` everywhere except the home pages, `SoftwareApplication` on tool pages and `Article` or `BlogPosting` on guides and posts
+- the sitemap lists exactly the indexable pages
+
+```bash
+npm run build        # fails if any indexable page breaks a rule
+npm run seo:check    # re-run the check on the last build
+SEO_CHECK=warn npm run build   # report problems without failing
+node scripts/validate-seo.mjs --warn --csv reports/seo/after.csv   # one row per URL
+node scripts/seo-compare.mjs reports/seo/before.csv reports/seo/after.csv reports/seo/before-after.csv
+```
