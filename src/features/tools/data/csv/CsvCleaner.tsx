@@ -30,7 +30,7 @@ import {
   type FillMode,
   type OpResult,
 } from "./ops";
-import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, cellAddress, toolBtn, useTableView } from "./parts";
+import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, cellAddress, toolBtn, useTableView, useUndoKeys } from "./parts";
 import { useTableHistory } from "./useHistory";
 
 export type CleanOp = "trim" | "dedupe" | "case" | "replace" | "missing" | "empty" | "split" | "merge" | "columns";
@@ -80,6 +80,7 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
   }
   const table = hist.table ?? { headers: data.headers, rows: data.rows };
   const view = useTableView(table);
+  useUndoKeys(hist);
   const [op, setOp] = useState<CleanOp>(initial);
   const [notice, setNotice] = useState<{ tone: "info" | "error"; text: string } | null>(null);
   const [log, setLog] = useState<string[]>([]);

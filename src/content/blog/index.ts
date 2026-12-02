@@ -3,12 +3,27 @@ import { openSourcePosts } from "./open-source";
 import { comparisonsPosts } from "./comparisons";
 import { howToPosts } from "./how-to";
 import { explainersPosts } from "./explainers";
+import { businessPosts } from "./business";
+import { fontsDesignPosts } from "./fonts-design";
+import { developerDataPosts } from "./developer-data";
+import { everydayPosts } from "./everyday";
+import { privacySecurityPosts } from "./privacy-security";
 
 export type { BlogBlock, BlogCategory, BlogPost, BlogSection } from "./types";
 export { BLOG_CATEGORIES } from "./types";
 
 /** Newest first; ties keep authoring order. */
-export const posts: BlogPost[] = [...openSourcePosts, ...comparisonsPosts, ...howToPosts, ...explainersPosts]
+export const posts: BlogPost[] = [
+  ...openSourcePosts,
+  ...comparisonsPosts,
+  ...howToPosts,
+  ...explainersPosts,
+  ...businessPosts,
+  ...fontsDesignPosts,
+  ...developerDataPosts,
+  ...everydayPosts,
+  ...privacySecurityPosts,
+]
   .map((p, i) => ({ p, i }))
   .sort((a, b) => (b.p.updated ?? b.p.published).localeCompare(a.p.updated ?? a.p.published) || a.i - b.i)
   .map(({ p }) => p);
@@ -29,6 +44,11 @@ const TAG_LABELS: Record<string, string> = {
   "self-hosting": "Self-Hosting",
   ai: "AI",
   mac: "Mac",
+  gst: "GST",
+  csv: "CSV",
+  json: "JSON",
+  css: "CSS",
+  "qr-codes": "QR Codes",
 };
 
 export function tagLabel(tag: string): string {

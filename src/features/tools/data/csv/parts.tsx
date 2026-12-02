@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Columns3, Download, Redo2, Search, Undo2, X } from "lucide-react";
 import { CopyButton, downloadFile } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
@@ -231,4 +231,25 @@ export function cellAddress(col: number, row: number): string {
 
 export function StatusLine({ children }: { children: React.ReactNode }) {
   return <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{children}</p>;
+}
+
+/** Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z (or Ctrl+Y) redoes, except while typing in a field. */
+export function useUndoKeys(hist: ReturnType<typeof useTableHistory>) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) {
+        e.preventDefault();
+        hist.undo();
+      } else if ((k === "z" && e.shiftKey) || k === "y") {
+        e.preventDefault();
+        hist.redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hist]);
 }

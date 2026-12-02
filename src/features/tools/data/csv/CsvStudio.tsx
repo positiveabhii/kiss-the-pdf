@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowDownWideNarrow, Filter as FilterIcon, ListPlus, Rows3, TableProperties } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
 import { num } from "@/features/tools/kit/format";
@@ -9,7 +9,7 @@ import { CsvFileBar, CsvOpen, Popover, useCsvSource, type CsvSourceState } from 
 import { DataGrid, type CellEdit } from "./DataGrid";
 import { FilterBar } from "./FilterBar";
 import { addColumn, deleteColumns, deleteRows, insertRow, moveColumn, renameColumn, reorderRows } from "./ops";
-import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, cellAddress, toolBtn, useTableView } from "./parts";
+import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, cellAddress, toolBtn, useTableView, useUndoKeys } from "./parts";
 import { useTableHistory } from "./useHistory";
 
 /**
@@ -53,24 +53,7 @@ function Studio({ src, panel }: { src: CsvSourceState; panel: string }) {
     [hist]
   );
 
-  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y) anywhere in the tool, except while typing in a field.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]")) return;
-      if (!(e.metaKey || e.ctrlKey)) return;
-      const k = e.key.toLowerCase();
-      if (k === "z" && !e.shiftKey) {
-        e.preventDefault();
-        hist.undo();
-      } else if ((k === "z" && e.shiftKey) || k === "y") {
-        e.preventDefault();
-        hist.redo();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [hist]);
+  useUndoKeys(hist);
 
   const run = (fn: () => { table: typeof table; label: string; message?: string }) => {
     try {

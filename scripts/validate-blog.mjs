@@ -1,11 +1,11 @@
 // Checks every blog post for broken links, bad lengths, unknown tags and tools.
 // Usage: node --experimental-strip-types scripts/validate-blog.mjs
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
+import { createJiti } from "jiti";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (p) => readFileSync(join(root, p), "utf8");
 const load = async (dir, skip) => {
   const out = [];
   for (const f of readdirSync(join(root, dir))) {
@@ -20,11 +20,19 @@ export const TAGS = [
   "open-source", "privacy", "pdf-editor", "alternatives", "comparison", "free-tools", "linux", "mac", "windows",
   "mobile", "chromebook", "forms", "e-signature", "compression", "conversion", "security", "metadata",
   "accessibility", "developers", "ai", "resume", "scanning", "pdf-basics", "self-hosting",
+  // Added with the non-PDF toolkit (design, developer, data, business, utilities, fonts).
+  "fonts", "design", "colors", "css", "business", "invoicing", "gst", "india", "finance", "calculators",
+  "freelancers", "students", "data", "csv", "json", "qr-codes", "photos", "productivity", "encryption",
 ];
 
-const toolIds = [...read("src/config/tools.ts").matchAll(/^    id: "([^"]+)"/gm)].map((m) => m[1]);
-const toolHrefs = new Set([...read("src/config/tools.ts").matchAll(/^    href: "([^"]+)"/gm)].map((m) => m[1]));
-const { toolVariants } = await import(pathToFileURL(join(root, "src/config/tool-variants.ts")).href);
+// Tools now come from several toolset files, so load the real list (jiti resolves the "@/" alias).
+const jiti = createJiti(root + "/", { alias: { "@": join(root, "src") } });
+const { tools } = await jiti.import(join(root, "src/config/tools.ts"));
+const toolIds = tools.map((t) => t.id);
+const toolHrefs = new Set(tools.map((t) => t.href));
+const { toolVariants } = await jiti.import(join(root, "src/config/tool-variants.ts"));
+const { CATEGORY_STYLE } = await jiti.import(join(root, "src/config/category-style.ts"));
+const categorySlugs = Object.keys(CATEGORY_STYLE).map((c) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
 const guideSlugs = new Set((await load("src/content/guides", ["types.ts", "index.ts"])).map((g) => g.slug));
 const posts = await load("src/content/blog", ["types.ts", "index.ts"]);
 const postSlugs = new Set(posts.map((p) => p.slug));
@@ -34,6 +42,7 @@ const staticRoutes = new Set([
   "/docs/privacy", "/docs/architecture", "/docs/security", "/docs/faq",
   "/docs/changelog", ...["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].map((c) => `/${c}-alternative`),
   ...toolVariants.map((v) => `/${v.slug}`),
+  ...categorySlugs.map((c) => `/tools/${c}`),
 ]);
 const validHref = (h) =>
   /^https?:\/\//.test(h) || toolHrefs.has(h) || staticRoutes.has(h) ||
