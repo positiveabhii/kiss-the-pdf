@@ -35,7 +35,7 @@ const FAQ_ITEMS = [
   {
     question: "What PDF tools are available?",
     answer:
-      "KissPDF offers 100+ PDF tools covering organization, page manipulation, conversion, editing, security, forms, enhancement, and reading. OCR and Word/Excel conversion are not available yet.",
+      "KissPDF offers 100+ PDF tools covering organization, page manipulation, conversion, editing, security, forms, enhancement, and reading. Word/Excel conversion is not available yet.",
   },
   {
     question: "Are my files stored?",

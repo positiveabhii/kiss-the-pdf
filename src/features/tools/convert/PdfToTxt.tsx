@@ -34,13 +34,13 @@ function TextReport({ result }: { result: ExtractResult }) {
       {result.emptyPages.length > 0 && (
         <Notice tone="warning">
           {allEmpty
-            ? "No text was found in this PDF. It is probably scanned (pages are images), and this tool doesn't do OCR."
-            : `${result.emptyPages.length} page${result.emptyPages.length === 1 ? "" : "s"} had no text (${result.emptyPages.slice(0, 12).join(", ")}${result.emptyPages.length > 12 ? "…" : ""}), probably scanned images. This tool doesn't do OCR.`}{" "}
-          To read scanned pages, try{" "}
-          <Link href="/chat-with-pdf" className="font-medium underline">
-            Chat with PDF
+            ? "No text was found in this PDF. It is probably scanned (pages are images)."
+            : `${result.emptyPages.length} page${result.emptyPages.length === 1 ? "" : "s"} had no text (${result.emptyPages.slice(0, 12).join(", ")}${result.emptyPages.length > 12 ? "…" : ""}), probably scanned images.`}{" "}
+          To get the text of scanned pages, run the file through{" "}
+          <Link href="/ocr-pdf" className="font-medium underline">
+            OCR PDF
           </Link>{" "}
-          with Claude or Gemini, which read page images.
+          first.
         </Notice>
       )}
       {!allEmpty && (

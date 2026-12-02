@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Check, Copy, FileJson } from "lucide-react";
 
 import { downloadBlob } from "@/features/pdf/utils/download-utils";
@@ -30,7 +31,11 @@ function Report({ links, baseName }: { links: FoundLink[]; baseName: string }) {
     return (
       <Notice>
         No links found: no clickable links, and no web or e-mail addresses in the page text. Scanned pages have no
-        text to search — run OCR first if that&apos;s the case.
+        text to search — if that&apos;s the case, run{" "}
+        <Link href="/ocr-pdf" className="font-semibold underline">
+          OCR PDF
+        </Link>{" "}
+        first.
       </Notice>
     );
   }

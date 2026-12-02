@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import { Loader2, Search, X } from "lucide-react";
 
@@ -197,7 +198,15 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
           <li className="px-2.5 py-3 text-xs text-slate-500">
             No matches.
             {current.emptyPages === n
-              ? " This PDF has no searchable text — it's probably scanned. Run OCR first."
+              ? (
+                <>
+                  {" "}This PDF has no searchable text — it&apos;s probably scanned. Run it through{" "}
+                  <Link href="/ocr-pdf" className="font-semibold underline">
+                    OCR PDF
+                  </Link>{" "}
+                  first.
+                </>
+              )
               : current.emptyPages > 0
                 ? ` ${current.emptyPages} page${current.emptyPages === 1 ? " has" : "s have"} no text (scanned?) and couldn't be searched.`
                 : ""}

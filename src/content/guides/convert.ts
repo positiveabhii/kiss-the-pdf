@@ -668,7 +668,7 @@ export const convertGuides: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "On a Mac, open the TIFF in Preview and choose **File > Export as PDF**. Preview shows multi-page TIFFs as thumbnails in the sidebar. With ImageMagick installed, **magick input.tif output.pdf** converts every page. For batches of scans without installing anything, use [TIFF to PDF](/tiff-to-pdf). To make the scanned text searchable afterwards, you'll need an OCR tool; this conversion keeps pages as images.",
+            text: "On a Mac, open the TIFF in Preview and choose **File > Export as PDF**. Preview shows multi-page TIFFs as thumbnails in the sidebar. With ImageMagick installed, **magick input.tif output.pdf** converts every page. For batches of scans without installing anything, use [TIFF to PDF](/tiff-to-pdf). To make the scanned text searchable afterwards, run the PDF through [OCR PDF](/ocr-pdf); this conversion keeps pages as images.",
           },
         ],
       },

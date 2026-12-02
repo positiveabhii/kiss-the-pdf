@@ -148,7 +148,7 @@ export const openSourcePosts: BlogPost[] = [
               "No account, watermark or daily limit",
             ],
             cons: [
-              "No OCR, so scanned pages stay as images",
+              "OCR is basic: eight languages, no deskew or scan clean-up",
               "No conversion to Word or Excel",
               "Cannot retype the original text; you cover it and add new text instead",
               "Closed source, so you cannot read or modify the code",
@@ -196,7 +196,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Which open source PDF tools include OCR?",
         answer:
-          "Stirling-PDF includes OCR, and the command-line tool OCRmyPDF adds a searchable text layer to scanned PDFs. KissThePDF does not offer OCR.",
+          "Stirling-PDF includes OCR, and the command-line tool OCRmyPDF adds a searchable text layer to scanned PDFs. KissThePDF, which is not open source, has a free OCR PDF tool that runs in the browser.",
       },
       {
         question: "Is KissThePDF open source?",
@@ -253,7 +253,7 @@ export const openSourcePosts: BlogPost[] = [
               ["Merge PDFs", "PDFsam Basic, PDF Arranger", "qpdf, pdftk, pdfunite", "[Merge PDF](/merge-pdf)"],
               ["Split or extract pages", "PDFsam Basic, PDF Arranger", "qpdf, pdftk, pdfseparate", "[Split PDF](/split-pdf)"],
               ["Compress", "LibreOffice (re-export)", "Ghostscript", "[Compress PDF](/compress-pdf)"],
-              ["OCR a scan", "Stirling-PDF (self-hosted)", "OCRmyPDF", "Not available in KissThePDF"],
+              ["OCR a scan", "Stirling-PDF (self-hosted)", "OCRmyPDF", "[OCR PDF](/ocr-pdf)"],
               ["Annotate and highlight", "Okular, Xournal++", "n/a", "[Edit PDF](/edit-pdf)"],
               ["Sign", "Okular, LibreOffice", "n/a", "[Draw Signature](/draw-signature)"],
               ["Encrypt or decrypt", "PDFsam (limited)", "qpdf", "[Protect PDF](/protect-pdf)"],
@@ -322,7 +322,7 @@ export const openSourcePosts: BlogPost[] = [
           },
           {
             type: "tip",
-            text: "OCR is one area where browser tools are still weak, because the recognition models are large. KissThePDF does not do OCR. Use OCRmyPDF on a desktop or Stirling-PDF on a server.",
+            text: "OCR is heavier in a browser, because the recognition models are large. KissThePDF's [OCR PDF](/ocr-pdf) runs Tesseract on your device for eight languages. For deskewing, PDF/A output or big batches, use OCRmyPDF on a desktop or Stirling-PDF on a server.",
           },
         ],
       },
@@ -819,7 +819,7 @@ export const openSourcePosts: BlogPost[] = [
             type: "list",
             items: [
               "**Memory**: the whole file lives in RAM. Very large scans can be slow on phones or older laptops.",
-              "**OCR and Office conversion**: these need big models or full office suites. They are possible in the browser but heavy, which is why KissThePDF does not offer OCR or PDF-to-Word.",
+              "**OCR and Office conversion**: these need big models or full office suites. They are possible in the browser but heavy, which is why [OCR PDF](/ocr-pdf) in KissThePDF downloads its engine and language data on first use, and why KissThePDF does not offer PDF-to-Word.",
               "**Editing existing text**: PDFs store positioned glyphs, not paragraphs, so retyping original text is hard anywhere. KissThePDF covers and replaces text instead.",
               "**Mobile browsers**: iPhone Safari in particular limits memory and full-screen behaviour.",
             ],
@@ -948,7 +948,7 @@ export const openSourcePosts: BlogPost[] = [
             rows: [
               ["Setup", "Run a Docker container or Java app on a server", "None, open the website"],
               ["Where files are processed", "Your Stirling server", "The user's own browser"],
-              ["OCR for scans", "Yes", "No"],
+              ["OCR for scans", "Yes", "Yes, in the browser (8 languages)"],
               ["Word, Excel, PowerPoint to PDF", "Yes", "No"],
               ["PDF to Word", "Yes", "No"],
               ["Page tools, annotation, forms, security", "Yes", "Yes, about 100 tools"],
@@ -1005,7 +1005,7 @@ export const openSourcePosts: BlogPost[] = [
               "No accounts, limits or watermarks",
             ],
             cons: [
-              "No OCR, no Office conversions and no API",
+              "No Office conversions and no API",
               "Large files depend on the memory of the device in use",
               "No central administration for teams",
               "Closed source, and it cannot be self-hosted",
@@ -1031,7 +1031,7 @@ export const openSourcePosts: BlogPost[] = [
               ["AES-256 password and permissions", "Yes", "[Protect PDF](/protect-pdf), [Permissions](/pdf-permissions)"],
               ["Watermarks and page numbers", "Yes", "[Watermark](/watermark-pdf), [Page Numbers](/page-numbers)"],
               ["Images to PDF and PDF to images", "Yes", "JPG, PNG, WebP, GIF, BMP, TIFF, SVG"],
-              ["OCR", "Yes", "No"],
+              ["OCR", "Yes", "[OCR PDF](/ocr-pdf), 8 languages"],
               ["Word, Excel, PowerPoint conversion", "Yes", "No"],
             ],
           },
@@ -1123,7 +1123,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Does KissThePDF have OCR?",
         answer:
-          "No. Scanned pages stay as images. Use Stirling-PDF or the OCRmyPDF command-line tool for OCR.",
+          "Yes. Its OCR PDF tool recognises text in eight languages in the browser and adds a searchable text layer. For deskewing, PDF/A output or large batches, Stirling-PDF or the OCRmyPDF command-line tool go further.",
       },
       {
         question: "Can KissThePDF convert PDF to Word like Stirling-PDF?",
@@ -1981,7 +1981,7 @@ export const openSourcePosts: BlogPost[] = [
           {
             type: "list",
             items: [
-              "**Scanned PDFs** are images. You can draw and type on them, but you cannot edit their text without OCR, which KissThePDF does not offer.",
+              "**Scanned PDFs** are images. You can draw and type on them, but you cannot edit their text. [OCR PDF](/ocr-pdf) makes a scan searchable and copyable; it does not make the scanned words editable.",
               "**Whiteout is not redaction.** Covered text may still be in the file. Do not rely on it to hide sensitive data.",
               "**PDF to Word** is not available in KissThePDF. LibreOffice can open some PDFs for editing, with mixed results on complex layouts.",
             ],
@@ -2016,7 +2016,7 @@ export const openSourcePosts: BlogPost[] = [
       {
         question: "Can I edit a scanned PDF for free?",
         answer:
-          "You can add text, signatures and drawings on top of a scan with any of these tools. Changing the scanned words themselves requires OCR first, which KissThePDF does not offer.",
+          "You can add text, signatures and drawings on top of a scan with any of these tools. Changing the scanned words themselves requires OCR in an editor that rebuilds the text. KissThePDF's OCR PDF tool makes a scan searchable, not editable.",
       },
       {
         question: "Can I sign a PDF for free without an account?",

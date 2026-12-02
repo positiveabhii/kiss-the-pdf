@@ -136,7 +136,7 @@ export const howToPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "Scanned PDFs are photos of pages, so there is no text to edit until you run OCR. KissThePDF does not offer OCR; Google Docs' import and desktop apps that include OCR are the free routes.",
+            text: "Scanned PDFs are photos of pages, so there is no text to edit until you run OCR. KissThePDF's [OCR PDF](/ocr-pdf) makes a scan searchable and copyable, but it does not make the scanned words editable; Google Docs' import and desktop apps that include OCR are the free routes for that.",
           },
         ],
       },
@@ -208,7 +208,7 @@ export const howToPosts: BlogPost[] = [
       {
         question: "Can I edit a scanned PDF?",
         answer:
-          "You can annotate it, add text and sign it, but you cannot change the scanned words until the file has been through OCR. KissThePDF does not do OCR.",
+          "You can annotate it, add text and sign it, but you cannot change the scanned words until the file has been through OCR in an editor that rebuilds the text. KissThePDF's OCR PDF tool makes a scan searchable, not editable.",
       },
       {
         question: "Can I edit a password-protected PDF?",
@@ -1525,7 +1525,7 @@ export const howToPosts: BlogPost[] = [
           },
           {
             type: "tip",
-            text: "Scans are images, so you cannot select or search the text. If you need that, run the scan through an app with OCR; KissThePDF does not offer OCR.",
+            text: "Scans are images, so you cannot select or search the text. If you need that, run the scan through [OCR PDF](/ocr-pdf), which adds a searchable text layer in your browser.",
           },
         ],
       },
@@ -1559,7 +1559,7 @@ export const howToPosts: BlogPost[] = [
       {
         question: "Can I make the text in a scan searchable?",
         answer:
-          "Only with OCR, which turns the image of text into real text. Some scanner apps include it; KissThePDF does not.",
+          "Only with OCR, which turns the image of text into real text. Some scanner apps include it, and KissThePDF's OCR PDF tool adds it to a scanned PDF in your browser.",
       },
     ],
     relatedTools: ["images-to-pdf", "jpg-to-pdf", "merge-pdf", "rotate-pdf", "compress-pdf", "remove-blank-pages"],

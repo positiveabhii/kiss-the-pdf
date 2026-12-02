@@ -158,7 +158,7 @@ const DEFAULT_LINE = 100;
 const KEY_MARKUP = { w: 160, h: 14 };
 
 /** Marks a pending "focus the page itself" request. */
-const ROOT = "\u0000root";
+const ROOT = "#page";
 /** Controls that own their arrow / Enter keys when they have focus. */
 const CONTROLS = "button, a[href], summary, [role='toolbar'], [role='button'], [role='slider'], [role='tab']";
 
@@ -683,44 +683,264 @@ export function EditorCanvas(props: Props) {
 
   // ---------------------------------------------------------------- keys
 
-  const keyState = useRef({ poly, selected, objects, finishPolygon, pdfDelta, history });
-  useEffect(() => {
-    keyState.current = { poly, selected, objects, finishPolygon, pdfDelta, history };
-  });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) return;
-      const k = keyState.current;
-      if (k.poly.length) {
-        if (e.key === "Enter") {
+  /** Arrow keys: the same translation as a drag, in whole points, kept on the page. */
+  function keyMove(o: EditObject, dxPt: number, dyPt: number) {
+    const b = screenBounds(o, g, measure);
+    const d = clampMoveDelta(asRect(b), pagePx, dxPt * s, dyPt * s);
+    if (d.x || d.y) history.commit(moved(objects, o, d.x, d.y), `nudge:${o.id}`);
+    announce(msgMoved((b.x + d.x) / s, (b.y + d.y) / s), { settle: true });
+  }
+
+  /**
+   * Alt+Arrow: what dragging a handle does (`resized`), driven from the
+   * bottom-right — the top-left corner stays put. Lines and arrows move
+   * their end point.
+   */
+  function keyResize(o: EditObject, dwPt: number, dhPt: number) {
+    const rect = resizeRect(o);
+    if (!rect) {
+      announce(`${typeName(o)} can't be resized`);
+      return;
+    }
+    const grab = (handle: HandleId, start: Pt) => ({ kind: "resize" as const, id: o.id, handle, start, orig: o, rect, base: objects });
+    let next: EditObject;
+    if (o.type === "line" || o.type === "arrow") {
+      const end = g.toScreen(o.b.x, o.b.y);
+      const d = clampMoveDelta({ x: end.x, y: end.y, width: 0, height: 0 }, pagePx, dwPt * s, dhPt * s);
+      if (!d.x && !d.y) return;
+      next = resized(grab("b", end), { x: end.x + d.x, y: end.y + d.y }, false);
+    } else {
+      const c = clampGrowDelta(asRect(rect), pagePx, dwPt * s, dhPt * s, 4);
+      let dx = c.dw;
+      let dy = o.type === "underline" || o.type === "strikeout" ? 0 : c.dh;
+      let handle: HandleId = dx ? "e" : "s";
+      const locked = o.type === "text" || (o.type === "image" && o.lockAspect);
+      if (locked && rect.w > 0 && rect.h > 0) {
+        // Proportional: one arrow drives both sides (text scales by its height).
+        const ratio = rect.w / rect.h;
+        if (o.type === "text") {
+          dy = dx || dy;
+          dx = dy * ratio;
+        } else if (dx) dy = dx / ratio;
+        else dx = dy * ratio;
+        const k = Math.min(
+          1,
+          dx > 0 ? Math.max(0, g.width - rect.x - rect.w) / dx : 1,
+          dy > 0 ? Math.max(0, g.height - rect.y - rect.h) / dy : 1
+        );
+        dx *= k;
+        dy *= k;
+        handle = "se";
+      } else if (!handlesFor(o).includes(handle)) {
+        handle = "se";
+      }
+      if (!dx && !dy) {
+        announce(msgResized(rect.w / s, rect.h / s), { settle: true });
+        return;
+      }
+      const start = { x: rect.x + rect.w, y: rect.y + rect.h };
+      next = resized(grab(handle, start), { x: start.x + dx, y: start.y + dy }, false);
+    }
+    history.commit(replace(objects, next), `resize:${o.id}`);
+    const nb = resizeRect(next) ?? screenBounds(next, g, measure);
+    announce(msgResized(nb.w / s, nb.h / s), { settle: true });
+  }
+
+  /** Enter on the page: add the current tool's object at the centre of what's visible. */
+  function placeFromKeyboard() {
+    const root = overlayRef.current;
+    if (!root || editing) return;
+    const clips: Rect[] = [{ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }];
+    const scroller = root.closest("[data-page-scroller]");
+    if (scroller) clips.push(scroller.getBoundingClientRect());
+    const c = visibleCenter(root.getBoundingClientRect(), clips);
+    const boxAt = (wPt: number, hPt: number) => centredRect(c, { width: wPt * s, height: hPt * s }, pagePx);
+    let made: EditObject | null = null;
+    switch (tool) {
+      case "select":
+        announce("Select tool. Press Tab to reach the objects on this page, or choose a tool to add one.");
+        return;
+      case "eraser":
+        announce("To remove an object, press Tab to reach it, then Delete.");
+        return;
+      case "draw":
+      case "pen":
+        announce("Freehand drawing needs a mouse, finger or pen. The line and shape tools work from the keyboard.");
+        return;
+      case "text":
+        newTextAt({ x: Math.max(0, c.x - 60 * s), y: c.y });
+        return;
+      case "image":
+        props.onPlaceImage(toPdf(c), g.width / s, true);
+        return;
+      case "sticky":
+      case "comment": {
+        const r = centredRect(c, { width: NOTE_PX, height: NOTE_PX }, pagePx);
+        addNote(tool, { x: r.x, y: r.y });
+        return;
+      }
+      case "polygon": {
+        // A regular pentagon; its corners can't be placed one by one without a pointer.
+        const r = boxAt(100, 100);
+        const centre = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        const radius = Math.min(r.width, r.height) / 2;
+        const points = Array.from({ length: 5 }, (_, i) => {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+          return { x: centre.x + radius * Math.cos(angle), y: centre.y + radius * Math.sin(angle) };
+        });
+        finishPolygon(points, true);
+        return;
+      }
+      case "line":
+      case "arrow": {
+        const r = boxAt(DEFAULT_LINE, 0);
+        const a = { x: r.x, y: c.y };
+        made = makeBoxDraft(tool, a, a, true);
+        break;
+      }
+      case "rect":
+      case "ellipse":
+      case "whiteout": {
+        const size = defaultBox(tool);
+        const r = boxAt(size.w, size.h);
+        const a = { x: r.x, y: r.y };
+        made = makeBoxDraft(tool, a, a, true);
+        break;
+      }
+      case "highlight":
+      case "underline":
+      case "strikeout": {
+        // Sweep across the middle like a drag would: it snaps to a line of
+        // text there, or falls back to a plain box / line where there is none.
+        const r = boxAt(KEY_MARKUP.w, KEY_MARKUP.h);
+        const a = { x: r.x, y: c.y };
+        const b = { x: r.x + r.width, y: c.y };
+        const onText = !!textBoxes && snapToText(textBoxes, { x: a.x / s, y: a.y / s }, { x: b.x / s, y: b.y / s }).length > 0;
+        made = onText ? makeMarkup(tool, a, b) : makeMarkup(tool, { x: r.x, y: r.y }, { x: r.x + r.width, y: r.y + r.height });
+        break;
+      }
+    }
+    if (made) add(made, true, true);
+  }
+
+  /** Enter / Space on a focused object. */
+  function activateObject(o: EditObject) {
+    if (editing) return;
+    if (o.type === "text") startEditing(o, false);
+    else if (o.type === "note") overlayRef.current?.querySelector<HTMLTextAreaElement>("[data-note-text]")?.focus();
+  }
+
+  function handleKey(e: KeyboardEvent) {
+    if (isEditableTarget(e.target)) return;
+    const root = overlayRef.current;
+    const t = e.target instanceof Element ? e.target : null;
+    const inCanvas = !!root && !!t && root.contains(t);
+    pendingFocus.current = null;
+
+    if (poly.length) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        finishPolygon(poly, inCanvas);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setPoly([]);
+        setHover(null);
+      } else if (e.key === "Backspace" || e.key === "Delete") {
+        e.preventDefault();
+        setPoly((pl) => pl.slice(0, -1));
+      }
+      return;
+    }
+
+    const intent = keyIntent(e);
+    if (!intent || !root) return;
+    // Keys pressed on a control outside the page (toolbar, panel buttons) belong to that control.
+    if (!inCanvas && t?.closest(CONTROLS)) return;
+
+    const focusedId = inCanvas ? (t?.closest("[data-okey]")?.getAttribute("data-okey") ?? null) : null;
+    const obj = (focusedId ? pageObjects.find((o) => o.id === focusedId) : null) ?? selected;
+
+    switch (intent.kind) {
+      case "tab": {
+        // Objects aren't Tab stops themselves (their order on the page changes
+        // as they move); Tab walks them in reading order and then leaves the
+        // page natively, so there is no trap.
+        if (!inCanvas || editing) return;
+        const next = neighbourId(order, focusedId, intent.dir);
+        const el = next ? findProxy(root, next) : null;
+        if (el) {
           e.preventDefault();
-          k.finishPolygon(k.poly);
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          setPoly([]);
-          setHover(null);
-        } else if (e.key === "Backspace" || e.key === "Delete") {
-          e.preventDefault();
-          setPoly((pl) => pl.slice(0, -1));
+          el.focus();
         }
         return;
       }
-      if (k.selected && e.key.startsWith("Arrow") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      case "activate":
+        // On an object, Enter is that button's own click (see activateObject).
+        if (t !== root || e.repeat) return;
         e.preventDefault();
-        const step = e.shiftKey ? 10 : 1;
-        const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
-        const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
-        const d = k.pdfDelta(dx, dy);
-        const sel = k.selected;
-        k.history.commit(
-          k.objects.map((o) => (o.id === sel.id ? translateObject(o, d.x, d.y) : o)),
-          `nudge:${sel.id}`
-        );
+        placeFromKeyboard();
+        return;
+      case "deselect":
+        // The editor clears the selection; focus goes back to the page.
+        if (inCanvas && t !== root) root.focus({ preventScroll: true });
+        if (selected) announce("Selection cleared");
+        return;
+      case "delete": {
+        // Outside the page the editor's own handler deletes the selection.
+        if (!inCanvas || !obj) return;
+        e.preventDefault();
+        const next = t === root ? null : focusAfterDelete(order, obj.id);
+        props.onDelete(obj.id);
+        if (t !== root) ((next && findProxy(root, next)) || root).focus();
+        return;
       }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+      case "move":
+      case "resize": {
+        // Nothing selected: the arrows scroll as usual. Resizing needs focus
+        // on the page so Alt+Left stays "Back" for people using a mouse.
+        if (!obj || editing || (intent.kind === "resize" && !inCanvas)) return;
+        e.preventDefault();
+        if (obj.id !== selectedId) onSelect(obj.id);
+        if (intent.kind === "move") keyMove(obj, intent.dx, intent.dy);
+        else keyResize(obj, intent.dw, intent.dh);
+        return;
+      }
+    }
+  }
+
+  // The listener is on window (capture) so a mouse user's selection still
+  // answers to the arrow keys, and so Delete on a focused object is handled
+  // here before the editor's own shortcut handler sees it.
+  const keyHandler = useRef(handleKey);
+  useEffect(() => {
+    keyHandler.current = handleKey;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandler.current(e);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, []);
+
+  // Keyboard actions ask for focus on an object that only exists after the
+  // next render (a new shape, the text box just typed).
+  useEffect(() => {
+    const want = pendingFocus.current;
+    const root = overlayRef.current;
+    if (!want || !root) return;
+    if (want === ROOT) {
+      pendingFocus.current = null;
+      root.focus({ preventScroll: true });
+      return;
+    }
+    const el = findProxy(root, want);
+    if (el) {
+      pendingFocus.current = null;
+      el.focus();
+    }
+  });
+  useEffect(() => {
+    if (focusObjectId) findProxy(overlayRef.current, focusObjectId)?.focus();
+  }, [focusObjectId]);
 
   // ---------------------------------------------------------------- render
 
@@ -733,7 +953,12 @@ export function EditorCanvas(props: Props) {
   return (
     <div
       ref={overlayRef}
-      className="absolute inset-0 outline-none"
+      data-editor-page=""
+      role="application"
+      aria-label={`${pageLabel(page + 1, props.pageCount)}, editing area`}
+      aria-describedby={hintId}
+      tabIndex={0}
+      className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2"
       // Touch: in Select mode with nothing selected, one finger scrolls the page;
       // once something is selected (or another tool is active) it edits instead.
       style={{ cursor, touchAction: tool === "select" && !selected ? "pan-x pan-y pinch-zoom" : "none" }}
@@ -744,7 +969,13 @@ export function EditorCanvas(props: Props) {
       onPointerLeave={() => setHover(null)}
       onDoubleClick={onDoubleClick}
     >
-      <svg width={g.width} height={g.height} className="absolute inset-0 overflow-visible">
+      <p id={hintId} className="sr-only">
+        {order.length} {order.length === 1 ? "object" : "objects"} on this page. Enter adds one with the current tool in the middle of the
+        page. Tab moves through the objects. Arrow keys move the selected object, Alt plus arrow keys resize it, Delete removes it,
+        Escape deselects.
+      </p>
+      {/* The drawing is described by the focusable stand-ins below. */}
+      <svg width={g.width} height={g.height} aria-hidden="true" className="absolute inset-0 overflow-visible">
         {props.markers?.map((m, i) => {
           const a = g.toScreen(m.rect[0], m.rect[1]);
           const b = g.toScreen(m.rect[2], m.rect[3]);
@@ -826,6 +1057,31 @@ export function EditorCanvas(props: Props) {
         )}
       </svg>
 
+      {/*
+        Keyboard / screen-reader stand-ins: one focusable button per object,
+        laid over it. They ignore the pointer, so mouse and touch still hit the
+        drawing underneath. Focusing one selects its object.
+      */}
+      {pageObjects.map((o) => {
+        const r = screenBounds(o, g, measure);
+        return (
+          <button
+            key={o.id}
+            type="button"
+            data-okey={o.id}
+            tabIndex={-1}
+            aria-pressed={o.id === selectedId}
+            aria-label={positionedName(describeObject(o), order.indexOf(o.id), order.length)}
+            onFocus={() => {
+              if (o.id !== selectedId) onSelect(o.id);
+            }}
+            onClick={() => activateObject(o)}
+            className="pointer-events-none absolute rounded-sm bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2"
+            style={{ left: r.x - 5, top: r.y - 5, width: r.w + 10, height: r.h + 10 }}
+          />
+        );
+      })}
+
       {editing && (
         <TextEditor
           key={editing.obj.id}
@@ -843,11 +1099,12 @@ export function EditorCanvas(props: Props) {
           g={g}
           autoFocus={props.focusNoteId === selected.id}
           onChange={(patch) => props.onNoteChange(selected.id, patch)}
+          onExit={() => findProxy(overlayRef.current, selected.id)?.focus()}
         />
       )}
 
       {tool === "polygon" && poly.length > 0 && (
-        <div className="pointer-events-none absolute left-2 top-2 rounded bg-ink/85 px-2 py-1 text-[11px] text-white">
+        <div role="status" className="pointer-events-none absolute left-2 top-2 rounded bg-ink/85 px-2 py-1 text-[11px] text-white">
           Click to add points · double-click, Enter or click the first point to finish · Esc cancels
         </div>
       )}
@@ -866,9 +1123,11 @@ function TextEditor({
   g: PageGeometry;
   measure: MeasureFn;
   onChange: (t: string) => void;
-  onDone: () => void;
+  /** `viaKey`: ended with Escape or Ctrl/⌘+Enter rather than by clicking away. */
+  onDone: (viaKey: boolean) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const viaKey = useRef(false);
   const s = g.scale;
   const p = g.toScreen(obj.at.x, obj.at.y);
   const l = layoutText({ ...obj, text: obj.text || " " }, measure);
@@ -886,16 +1145,17 @@ function TextEditor({
     <textarea
       ref={ref}
       value={obj.text}
-      aria-label="Text"
+      aria-label="Text box content. Escape or Control Enter finishes."
       placeholder="Type here"
       wrap="off"
       spellCheck={false}
       onChange={(e) => onChange(e.target.value)}
-      onBlur={onDone}
+      onBlur={() => onDone(viaKey.current)}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         if (e.key === "Escape" || (e.key === "Enter" && (e.metaKey || e.ctrlKey))) {
           e.preventDefault();
+          viaKey.current = true;
           ref.current?.blur();
         }
       }}
@@ -923,11 +1183,14 @@ function NotePopup({
   g,
   autoFocus,
   onChange,
+  onExit,
 }: {
   note: NoteObj;
   g: PageGeometry;
   autoFocus: boolean;
   onChange: (patch: Partial<NoteObj>) => void;
+  /** Escape in the text: hand focus back to the note on the page. */
+  onExit: () => void;
 }) {
   const p = g.toScreen(note.at.x, note.at.y);
   const width = 220;
@@ -945,8 +1208,15 @@ function NotePopup({
         <span className="font-normal normal-case tracking-normal">{note.author || "Anonymous"}</span>
       </div>
       <textarea
-        aria-label={note.kind === "sticky" ? "Note text" : "Comment text"}
+        aria-label={note.kind === "sticky" ? "Note text. Escape returns to the page." : "Comment text. Escape returns to the page."}
+        data-note-text=""
         value={note.contents}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            onExit();
+          }
+        }}
         autoFocus={autoFocus}
         placeholder="Write your note…"
         onChange={(e) => onChange({ contents: e.target.value })}

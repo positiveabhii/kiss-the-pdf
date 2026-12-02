@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Loader2, Search, Trash2 } from "lucide-react";
 
@@ -26,7 +27,7 @@ export default function RedactPdf() {
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [wholeWord, setWholeWord] = useState(false);
   const [finding, setFinding] = useState(false);
-  const [findMsg, setFindMsg] = useState<{ tone: "info" | "warning"; text: string } | null>(null);
+  const [findMsg, setFindMsg] = useState<{ tone: "info" | "warning"; text: React.ReactNode } | null>(null);
 
   const reset = useCallback(() => {
     setMarks([]);
@@ -52,7 +53,15 @@ export default function RedactPdf() {
           tone: "warning",
           text:
             res.pagesWithoutText === pdfjs.numPages
-              ? "This PDF has no text layer (it looks scanned), so text search can't find anything. Draw boxes by hand instead."
+              ? (
+                <>
+                  This PDF has no text layer (it looks scanned), so text search can&apos;t find anything. Draw boxes by hand, or run it through{" "}
+                  <Link href="/ocr-pdf" className="font-semibold underline">
+                    OCR PDF
+                  </Link>{" "}
+                  first to add a text layer.
+                </>
+              )
               : `No ${label} found.`,
         });
         return;

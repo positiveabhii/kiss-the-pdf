@@ -53,7 +53,7 @@ export const comparisonsPosts: BlogPost[] = [
             caption: "Which free tool covers which Acrobat job (as of November 2026)",
             headers: ["Tool", "Platform", "Edit existing text", "Sign & fill forms", "OCR", "Uploads your file?"],
             rows: [
-              ["KissThePDF", "Any browser", "No (adds text, images, shapes)", "Yes", "No", "No, runs locally"],
+              ["KissThePDF", "Any browser", "No (adds text, images, shapes)", "Yes", "Yes", "No, runs locally"],
               ["Acrobat Reader", "Windows, Mac, mobile", "No", "Yes", "No", "No (cloud optional)"],
               ["Preview", "Mac only", "No", "Yes", "Text selection in images only", "No"],
               ["Microsoft Edge viewer", "Windows, Mac", "No", "Basic", "No", "No"],
@@ -86,7 +86,7 @@ export const comparisonsPosts: BlogPost[] = [
             ],
             cons: [
               "Cannot rewrite text that is already in the PDF; the editor adds new content on top",
-              "No OCR, so scanned pages stay as images",
+              "OCR is basic: eight languages, no deskew or scan clean-up",
               "No PDF to Word, Excel or PowerPoint conversion",
               "Very large files are limited by your device's memory",
             ],
@@ -215,7 +215,7 @@ export const comparisonsPosts: BlogPost[] = [
     description:
       "Smallpdf, iLovePDF and KissThePDF compared on free limits, file uploads, price, tool coverage, OCR and Office conversion, so you can pick the right one.",
     summary:
-      "Smallpdf and iLovePDF are polished cloud services with OCR, Office conversion and e-signature workflows, but their free tiers are capped and your files are uploaded. KissThePDF is free with no task limits and processes files in your browser, but it has no OCR or Word conversion. Pick by the task and by how sensitive the document is.",
+      "Smallpdf and iLovePDF are polished cloud services with OCR, Office conversion and e-signature workflows, but their free tiers are capped and your files are uploaded. KissThePDF is free with no task limits and processes files in your browser, but its OCR is more basic and it has no Word conversion. Pick by the task and by how sensitive the document is.",
     coverLine: "Free limits, privacy and features, side by side",
     tags: ["comparison", "alternatives", "privacy", "free-tools", "pdf-editor"],
     keywords: [
@@ -240,7 +240,7 @@ export const comparisonsPosts: BlogPost[] = [
             items: [
               "Choose **Smallpdf** if you want a polished all-in-one service with Office conversion and e-signatures and you are happy to pay for Pro.",
               "Choose **iLovePDF** if you need OCR, Office conversion and batch work at a lower price than most competitors, and uploading files is acceptable.",
-              "Choose **KissThePDF** if you want unlimited free use, no account, and documents that never leave your device, and you do not need OCR or Word conversion.",
+              "Choose **KissThePDF** if you want unlimited free use, no account, and documents that never leave your device, and you do not need Word conversion.",
             ],
           },
         ],
@@ -256,7 +256,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Free tier", "Capped, commonly reported at about 2 tasks per day", "Capped file size and batch size per task", "Unlimited, no account"],
               ["Paid plan", "Pro, commonly listed around US$15/month billed monthly", "Premium, priced lower than Smallpdf", "None; fully free"],
               ["Where files are processed", "Smallpdf servers", "iLovePDF servers", "Your browser, on your device"],
-              ["OCR", "Paid", "Premium", "No"],
+              ["OCR", "Paid", "Premium", "Yes, in the browser (8 languages)"],
               ["PDF to Word/Excel/PPT", "Yes", "Yes", "No"],
               ["E-signature requests", "Yes", "Yes (Premium)", "Sign yourself; no request workflow"],
               ["Form field designer", "Limited", "Limited", "Yes (text, checkbox, radio, dropdown, date, signature)"],
@@ -308,7 +308,7 @@ export const comparisonsPosts: BlogPost[] = [
           {
             type: "list",
             items: [
-              "**Only in the cloud services:** OCR, Office conversion, signature requests and cloud storage.",
+              "**Only in the cloud services:** Office conversion, signature requests and cloud storage.",
               "**Stronger in KissThePDF:** a form-field designer (text, checkbox, radio, dropdown, date and signature fields), granular [PDF permissions](/pdf-permissions), [metadata removal](/remove-pdf-metadata), page-size tools such as [A4](/a4-pdf) and [Letter](/letter-pdf), and size presets like [Compress PDF to 100 KB](/compress-pdf-to-100kb).",
               "**Reading tools:** KissThePDF also has a [full screen viewer](/fullscreen-pdf), [presentation mode](/pdf-presentation) and [PDF search](/pdf-search) in the browser.",
             ],
@@ -356,7 +356,7 @@ export const comparisonsPosts: BlogPost[] = [
               "About 100 focused tools, including form-field design, permissions and metadata cleanup",
               "You can confirm in your browser's Network tab that no file is uploaded",
             ],
-            cons: ["No OCR", "No Office conversion", "No cloud storage or signature-request workflow"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Office conversion", "No cloud storage or signature-request workflow"],
           },
           {
             type: "p",
@@ -478,7 +478,7 @@ export const comparisonsPosts: BlogPost[] = [
             type: "proscons",
             title: "KissThePDF",
             pros: ["No limits or account", "Files stay on your device", "Form-field designer and permission controls"],
-            cons: ["No OCR", "No Word, Excel or PowerPoint conversion", "No desktop app (it runs in the browser)"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Word, Excel or PowerPoint conversion", "No desktop app (it runs in the browser)"],
           },
         ],
       },
@@ -541,7 +541,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Page numbers", "[Page Numbers](/page-numbers)", "None needed"],
               ["Protect / Unlock PDF", "[Protect PDF](/protect-pdf), [Remove Password](/remove-pdf-password)", "None needed"],
               ["Organize PDF", "[Organize PDF](/organize-pdf)", "None needed"],
-              ["OCR PDF", "Not available", "PDF24 Creator or Stirling-PDF"],
+              ["OCR PDF", "[OCR PDF](/ocr-pdf) (8 languages)", "PDF24 Creator or Stirling-PDF for other languages"],
               ["PDF to Word / Excel / PowerPoint", "Not available", "PDF24, Sejda, Smallpdf or LibreOffice"],
               ["Repair PDF", "Not available", "PDF24 or qpdf on the command line"],
             ],
@@ -614,7 +614,7 @@ export const comparisonsPosts: BlogPost[] = [
       },
       {
         question: "Which alternative has OCR for free?",
-        answer: "PDF24 and the self-hosted Stirling-PDF both include OCR at no cost.",
+        answer: "KissThePDF, PDF24 and the self-hosted Stirling-PDF all include OCR at no cost.",
       },
       {
         question: "Can I compress a PDF like iLovePDF does?",
@@ -694,7 +694,7 @@ export const comparisonsPosts: BlogPost[] = [
               "Documents never leave your device",
               "Target-size compression presets for strict upload forms",
             ],
-            cons: ["No OCR", "No PDF to Word, Excel or PowerPoint", "No cloud storage or signature requests"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No PDF to Word, Excel or PowerPoint", "No cloud storage or signature requests"],
           },
           {
             type: "p",
@@ -897,7 +897,7 @@ export const comparisonsPosts: BlogPost[] = [
             ],
             cons: [
               "Cannot change text already in the PDF",
-              "No OCR or Office conversion",
+              "No Office conversion",
               "Batch processing is one tool run at a time",
             ],
           },
@@ -1080,7 +1080,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Mac, Linux, Chromebook", "No", "Yes", "Yes"],
               ["Files uploaded", "No", "Yes", "No"],
               ["Works offline", "Yes", "No", "Partly, once a tool page has loaded"],
-              ["OCR", "Yes", "Yes", "No"],
+              ["OCR", "Yes", "Yes", "Yes, in the browser (8 languages)"],
               ["PDF to Word/Office", "Yes", "Yes", "No"],
               ["Virtual PDF printer", "Yes", "No", "No"],
               ["Form-field designer", "Limited", "Limited", "Yes"],
@@ -1125,7 +1125,7 @@ export const comparisonsPosts: BlogPost[] = [
               "Fine-grained permissions and AES encryption",
               "You can check in the browser's Network tab that no file is uploaded",
             ],
-            cons: ["No OCR", "No Office conversion", "No virtual printer"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No Office conversion", "No virtual printer"],
           },
           {
             type: "p",
@@ -1206,7 +1206,7 @@ export const comparisonsPosts: BlogPost[] = [
               ["Sign", "Sign PDF", "[Draw Signature](/draw-signature), [Upload Signature](/upload-signature)"],
               ["Protect", "Protect PDF", "[Protect PDF](/protect-pdf), [Encrypt PDF](/encrypt-pdf)"],
               ["Remove metadata", "Not a dedicated tool", "[Remove PDF Metadata](/remove-pdf-metadata)"],
-              ["OCR", "OCR PDF", "Not available"],
+              ["OCR", "OCR PDF", "[OCR PDF](/ocr-pdf)"],
               ["PDF to Word", "PDF to Word", "Not available"],
             ],
           },
@@ -1348,7 +1348,7 @@ export const comparisonsPosts: BlogPost[] = [
             type: "proscons",
             title: "KissThePDF on Mac",
             pros: ["No install, works on any Mac", "Files stay on your Mac", "Free with no limits"],
-            cons: ["No OCR", "No PDF to Word or Pages", "Cannot rewrite existing text"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "No PDF to Word or Pages", "Cannot rewrite existing text"],
           },
         ],
       },
@@ -1713,7 +1713,7 @@ export const comparisonsPosts: BlogPost[] = [
             type: "proscons",
             title: "KissThePDF on Chromebook",
             pros: ["No install or extension", "Files stay on the device", "Free, no account, no limits"],
-            cons: ["No OCR", "Cannot rewrite existing text", "Very large files depend on the Chromebook's memory"],
+            cons: ["OCR is basic: eight languages, no deskew or scan clean-up", "Cannot rewrite existing text", "Very large files depend on the Chromebook's memory"],
           },
         ],
       },

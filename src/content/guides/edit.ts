@@ -856,7 +856,7 @@ export const editGuides: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "Snapping needs real text in the file. On a scanned page, the tool shows \"No selectable text on this page (it may be scanned)\" and your drag becomes a plain highlighted rectangle instead. That still works well: drag a box tightly around each line. If you want the highlights to snap, make the scan searchable with an OCR tool first.",
+            text: "Snapping needs real text in the file. On a scanned page, the tool shows \"No selectable text on this page (it may be scanned)\" and your drag becomes a plain highlighted rectangle instead. That still works well: drag a box tightly around each line. If you want the highlights to snap, make the scan searchable with [OCR PDF](/ocr-pdf) first.",
           },
         ],
       },
