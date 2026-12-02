@@ -3,27 +3,11 @@ import { siteConfig } from "@/config/site";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Zero-Install Stirling PDF Alternative (Web-Native)",
-  description: "Want Stirling PDF privacy without Docker setup? KissThePDF runs 100+ client-side tools instantly in your browser with zero server installation required.",
-  alternates: {
-    canonical: `${siteConfig.url}/stirling-pdf-alternative`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Zero-Install Stirling PDF Alternative (Web-Native) | ${siteConfig.name}`,
-    description: "Want Stirling PDF privacy without Docker setup? KissThePDF runs 100+ client-side tools instantly in your browser with zero server installation required.",
-    url: `${siteConfig.url}/stirling-pdf-alternative`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Zero-Install Stirling PDF Alternative (Web-Native) | ${siteConfig.name}`,
-    description: "Want Stirling PDF privacy without Docker setup? KissThePDF runs 100+ client-side tools instantly in your browser with zero server installation required.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/stirling-pdf"], path: "/stirling-pdf-alternative" });
 
 export default function CompetitorAlternativePage() {
   const jsonLdArticle = {
@@ -66,6 +50,7 @@ export default function CompetitorAlternativePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
+      <BreadcrumbJsonLd trail={[{ name: "Stirling-PDF alternative", path: "/stirling-pdf-alternative" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

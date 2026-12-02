@@ -3,27 +3,11 @@ import { siteConfig } from "@/config/site";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Free Adobe Acrobat Alternative (Browser-Local)",
-  description: "Looking for a free Adobe Acrobat alternative? KissThePDF gives you 100+ browser-local PDF editing and conversion tools with no sign-in or cloud upload.",
-  alternates: {
-    canonical: `${siteConfig.url}/adobe-acrobat-alternative`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Free Adobe Acrobat Alternative (Browser-Local) | ${siteConfig.name}`,
-    description: "Looking for a free Adobe Acrobat alternative? KissThePDF gives you 100+ browser-local PDF editing and conversion tools with no sign-in or cloud upload.",
-    url: `${siteConfig.url}/adobe-acrobat-alternative`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Free Adobe Acrobat Alternative (Browser-Local) | ${siteConfig.name}`,
-    description: "Looking for a free Adobe Acrobat alternative? KissThePDF gives you 100+ browser-local PDF editing and conversion tools with no sign-in or cloud upload.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/adobe-acrobat"], path: "/adobe-acrobat-alternative" });
 
 export default function CompetitorAlternativePage() {
   const jsonLdArticle = {
@@ -66,6 +50,7 @@ export default function CompetitorAlternativePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
+      <BreadcrumbJsonLd trail={[{ name: "Adobe Acrobat alternative", path: "/adobe-acrobat-alternative" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

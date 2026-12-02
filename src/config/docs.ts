@@ -36,7 +36,7 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
       {
         title: `All Tools (${tools.length})`,
         href: "/docs/tools",
-        description: "Complete list of every PDF tool, organized by functional category.",
+        description: "Complete list of every tool, organized by category.",
       },
       {
         title: "Organization",
@@ -90,6 +90,36 @@ export const DOCS_NAV_GROUPS: DocNavGroup[] = [
         title: "AI",
         href: "/docs/tools/ai",
         description: "Chat with, summarize, search and compare PDFs using your own AI API key.",
+        isCategory: true,
+      },
+      {
+        title: "Design",
+        href: "/docs/tools/design",
+        description: "Colour tools, CSS generators, gradients, patterns, SVG utilities and favicon makers.",
+        isCategory: true,
+      },
+      {
+        title: "Developer",
+        href: "/docs/tools/developer",
+        description: "Formatters, validators, encoders, decoders, converters and code generators for everyday development.",
+        isCategory: true,
+      },
+      {
+        title: "Data",
+        href: "/docs/tools/data",
+        description: "View, clean, analyse, chart and convert CSV and JSON data.",
+        isCategory: true,
+      },
+      {
+        title: "Business",
+        href: "/docs/tools/business",
+        description: "Invoices, receipts, quotes and other business documents, plus pricing and marketing calculators.",
+        isCategory: true,
+      },
+      {
+        title: "Utilities",
+        href: "/docs/tools/utilities",
+        description: "Calculators, unit converters, date and time tools, QR codes, barcodes, timers and more.",
         isCategory: true,
       },
     ],
@@ -272,5 +302,45 @@ export const CATEGORY_DETAILS: Record<
       "Find passages by meaning rather than exact keywords.",
       "Compare two versions of a document and list every changed term, date and amount.",
     ],
-  }
+  },
+  design: {
+    name: "Design",
+    slug: "design",
+    description: "Colour tools, CSS generators, gradients, patterns, SVG utilities and favicon makers.",
+    summary:
+      "Design tools cover the everyday jobs between an idea and a finished screen: picking and converting colours, checking contrast, generating gradients, shadows, glassmorphism and other CSS effects, building patterns and backgrounds, and preparing SVGs and favicons. Every preview renders in your browser and every output is copy-ready.",
+    workflows: ["Convert a brand colour between HEX, RGB, HSL and OKLCH and check it passes WCAG contrast.", "Generate a gradient, shadow or glass card with a live preview and copy the CSS.", "Optimize an SVG icon and export it as PNG at any size.", "Build a full favicon and app-icon set from one logo."],
+  },
+  developer: {
+    name: "Developer",
+    slug: "developer",
+    description: "Formatters, validators, encoders, decoders, converters and code generators for everyday development.",
+    summary:
+      "Developer tools handle the small, frequent tasks of writing software: formatting and validating JSON, YAML, XML, SQL, HTML and CSS; encoding and decoding Base64, URL, HTML entities and hex; testing regular expressions; decoding JWTs; converting timestamps; generating UUIDs, hashes and mock data; and calculating subnets and permissions. Everything runs locally, so tokens, keys and payloads never leave your device.",
+    workflows: ["Format and validate an API response, then generate TypeScript types from it.", "Decode a JWT to check its claims and expiry without pasting it into a server.", "Test a regular expression against sample text with live highlighting.", "Convert a cURL command into fetch, Axios or Python code."],
+  },
+  data: {
+    name: "Data",
+    slug: "data",
+    description: "View, clean, analyse, chart and convert CSV and JSON data.",
+    summary:
+      "Data tools open spreadsheets and JSON files directly in your browser. Sort and filter rows, remove duplicates, split and merge columns, find missing values, chart columns, compute statistics, and convert between CSV, TSV, JSON and SQL. Large files are parsed locally, so customer lists and exports stay private.",
+    workflows: ["Clean a CSV export: trim cells, remove duplicate rows and fix delimiters.", "Profile a dataset to see column types, missing values and outliers.", "Turn a CSV into JSON or SQL INSERT statements.", "Chart a column as a bar, line or pie chart and download the image."],
+  },
+  business: {
+    name: "Business",
+    slug: "business",
+    description: "Invoices, receipts, quotes and other business documents, plus pricing and marketing calculators.",
+    summary:
+      "Business tools create professional documents and answer everyday money questions. Build invoices, receipts, quotes, purchase orders, credit notes and packing slips and download them as PDFs, then calculate margins, markups, break-even points, ROI, ROAS, CTR, CPM and CPC. Client details and figures are processed in your browser and never stored on a server.",
+    workflows: ["Create a GST-ready invoice with line items, tax and discount and download the PDF.", "Turn timesheet hours into an invoice.", "Work out the selling price for a target margin.", "Check campaign ROAS, CTR and CPC in one place."],
+  },
+  utilities: {
+    name: "Utilities",
+    slug: "utilities",
+    description: "Calculators, unit converters, date and time tools, QR codes, barcodes, timers and more.",
+    summary:
+      "Utilities are the quick answers people search for every day: unit and currency-free conversions, percentage, EMI, SIP and loan calculators, date differences and time zones, QR codes and barcodes, random pickers, timers, and health calculators. Each one works instantly in your browser with no sign-up.",
+    workflows: ["Convert lengths, weights, temperatures and data sizes.", "Calculate an EMI or SIP and see the full schedule.", "Count working days between two dates or convert time zones.", "Make a QR code for a link or Wi-Fi network and download it as PNG or SVG."],
+  },
 };

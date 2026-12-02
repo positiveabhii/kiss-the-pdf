@@ -7,8 +7,8 @@ import type { MessageKey } from "@/i18n/messages/en";
 
 const OUTPUTS: { label: string; sub: MessageKey; href: string; kind: ValueKind; tone: string }[] = [
   { label: "Compress PDF", sub: "home.outCompress", href: "/compress-pdf", kind: "compress", tone: "bg-butter-soft" },
-  { label: "Redact PDF", sub: "home.outRedact", href: "/redact-pdf", kind: "redact", tone: "bg-lilac-soft" },
-  { label: "Merge PDF", sub: "home.outMerge", href: "/merge-pdf", kind: "merge", tone: "bg-sky-soft" },
+  { label: "Password Generator", sub: "home.outPassword", href: "/password-generator", kind: "protect", tone: "bg-lilac-soft" },
+  { label: "JSON Formatter", sub: "home.outJson", href: "/json-formatter", kind: "edit", tone: "bg-sky-soft" },
   { label: "Chat with PDF", sub: "home.outAi", href: "/chat-with-pdf", kind: "ai", tone: "bg-violet-soft" },
 ];
 
@@ -18,7 +18,7 @@ export interface HomePost {
   category: string;
 }
 
-/** Dashboard hero: headline, universal drop, stats; right column sells the output and links the blog. */
+/** Dashboard hero: "every tool you need" headline, universal drop, stats; right column shows PDF and everyday tools and links the blog. */
 export function HomeHero({ toolCount, categoryCount, posts, i18n = EN }: { toolCount: number; categoryCount: number; posts: HomePost[]; i18n?: I18n }) {
   const { t, href } = i18n;
   return (

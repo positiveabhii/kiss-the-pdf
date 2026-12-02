@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { ShieldCheck, CheckCircle2 } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Getting Started: How to Use the PDF Tools",
-  description: "Get started with KissThePDF's free, browser-based PDF tools: pick a tool, select a file, process it locally and download the result.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/getting-started"], path: "/docs/getting-started", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
   { id: "what-is-kissthepdf", text: "What is KissThePDF?", level: 2 },
@@ -22,6 +23,7 @@ const headings = [
 export default function GettingStartedPage() {
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Getting started", path: "/docs/getting-started" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">

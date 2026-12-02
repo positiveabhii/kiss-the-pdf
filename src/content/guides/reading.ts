@@ -5,9 +5,9 @@ export const readingGuides: Guide[] = [
     slug: "how-to-view-pdf-in-full-screen",
     toolId: "fullscreen-pdf",
     title: "How to View a PDF in Full Screen (Any Browser, No Install)",
-    seoTitle: "How to View a PDF in Full Screen (Free, Any Device)",
+    seoTitle: "How to View a PDF in Full Screen (Free, Online)",
     description:
-      "Open any PDF in full screen in seconds: one page at a time, arrow keys or swipe to turn pages. Plus the shortcuts for Chrome, Edge, Acrobat and Mac Preview.",
+      "Read or present a PDF one page per screen: press F, then turn pages with arrow keys or a swipe. Opens in your browser, no upload, no sign-up, free.",
     summary:
       "To view a PDF in full screen, open it in KissThePDF's Fullscreen PDF viewer, then click **Full screen** or press **F**. Each page fills the screen; turn pages with the arrow keys, Space, a click or a swipe, and press Esc to leave. Nothing is uploaded.",
     published: "2026-11-17",

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { tools } from "@/config/tools";
+import { pdfToolIds, tools } from "@/config/tools";
 import { toolVariants, type ToolVariant } from "@/config/tool-variants";
+import { relatedToolsFor } from "@/config/seo/related-tools";
 import { categoryStyle } from "@/config/category-style";
 import { categoryHref } from "@/config/categories";
 import { getGuideForTool } from "@/content/guides";
@@ -23,6 +24,16 @@ import { ToolPreviewProvider } from "./tool-preview-context";
  * localized one (app/i18n/[lang]/[tool]), which passes a `toolConfig` whose
  * copy and `href` are already in its language, plus that language's `i18n`.
  */
+/** schema.org applicationCategory per tool category (Google's documented values). */
+const APP_CATEGORY: Partial<Record<string, string>> = {
+  Design: "DesignApplication",
+  Developer: "DeveloperApplication",
+  Data: "DeveloperApplication",
+  Business: "BusinessApplication",
+  Utilities: "UtilitiesApplication",
+  AI: "BusinessApplication",
+};
+
 export function ToolPageView({
   toolConfig,
   baseId,
@@ -44,13 +55,8 @@ export function ToolPageView({
   // the H1. It lives in a drawer so the editor page itself never scrolls.
   const aboutText = toolConfig.introParagraph ?? guide?.summary ?? toolConfig.seoDescription;
   const faqs = toolConfig.faqs?.length ? toolConfig.faqs : (guide?.faqs ?? []);
-  const relatedTools = (
-    toolConfig.relatedTools?.length
-      ? toolConfig.relatedTools.map((id) => tools.find((tool) => tool.id === id))
-      : tools.filter((tool) => tool.category === toolConfig.category && tool.id !== baseId).slice(0, 8)
-  )
-    .filter((tool): tool is ToolDefinition => tool !== undefined)
-    .map((tool) => i18n.tool(tool));
+  // Every tool page links to 4–6 related tools: its own picks first, topped up from its category.
+  const relatedTools = relatedToolsFor(toolConfig, baseId).map((tool) => i18n.tool(tool));
 
   // Preset pages of this tool (e.g. /compress-pdf-to-100kb), cross-linked from the base tool and from each other.
   const sizeVariants = localized ? [] : toolVariants.filter((v) => v.baseToolId === baseId && v.slug !== toolConfig.id);
@@ -63,7 +69,7 @@ export function ToolPageView({
     "name": `${toolConfig.name} - ${siteConfig.name}`,
     "description": toolConfig.seoDescription,
     "url": canonicalUrl,
-    "applicationCategory": "UtilityApplication",
+    "applicationCategory": APP_CATEGORY[toolConfig.category] ?? "UtilitiesApplication",
     "operatingSystem": "All (Modern Web Browsers)",
     "browserRequirements": "Requires JavaScript and WebAssembly enabled.",
     ...(localized ? { "inLanguage": i18n.locale } : {}),
@@ -217,12 +223,20 @@ export function ToolPageView({
               </section>
             )}
 
+            {!localized && (
+              <section>
+                <Link href={`/docs/tools/${baseId}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-violet underline decoration-2 underline-offset-4 hover:text-ink">
+                  {tools.find((tool) => tool.id === baseId)?.name ?? toolConfig.name}: settings, limits and troubleshooting →
+                </Link>
+              </section>
+            )}
+
             {relatedTools.length > 0 && (
               <section className="space-y-3">
                 <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[2] || t("tool.related")}</h2>
                 <div className="flex flex-wrap gap-2">
                   {relatedTools.map((t) => (
-                    <Link key={t.id} href={t.href} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
+                    <Link key={t.id} href={t.href} title={t.description} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
                       {t.name}
                     </Link>
                   ))}
@@ -245,9 +259,13 @@ export function ToolPageView({
       {/* Canvas: the tool, centred in the available space */}
       <div className="flex flex-1 items-center justify-center px-3 py-6 sm:px-8 sm:py-8">
         <div className="w-full max-w-5xl">
-          <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
+          {pdfToolIds.has(baseId) ? (
+            <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
+              <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
+            </ToolPreviewProvider>
+          ) : (
             <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
-          </ToolPreviewProvider>
+          )}
         </div>
       </div>
 

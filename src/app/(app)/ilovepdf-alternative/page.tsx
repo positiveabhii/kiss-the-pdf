@@ -3,27 +3,11 @@ import { siteConfig } from "@/config/site";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Free iLovePDF Alternative (100% Client-Side)",
-  description: "Looking for a free alternative to iLovePDF? KissThePDF processes documents locally in your browser with no upload limits, paywalls, or privacy risks.",
-  alternates: {
-    canonical: `${siteConfig.url}/ilovepdf-alternative`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Free iLovePDF Alternative (100% Client-Side) | ${siteConfig.name}`,
-    description: "Looking for a free alternative to iLovePDF? KissThePDF processes documents locally in your browser with no upload limits, paywalls, or privacy risks.",
-    url: `${siteConfig.url}/ilovepdf-alternative`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Free iLovePDF Alternative (100% Client-Side) | ${siteConfig.name}`,
-    description: "Looking for a free alternative to iLovePDF? KissThePDF processes documents locally in your browser with no upload limits, paywalls, or privacy risks.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/ilovepdf"], path: "/ilovepdf-alternative" });
 
 export default function CompetitorAlternativePage() {
   const jsonLdArticle = {
@@ -66,6 +50,7 @@ export default function CompetitorAlternativePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
+      <BreadcrumbJsonLd trail={[{ name: "iLovePDF alternative", path: "/ilovepdf-alternative" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

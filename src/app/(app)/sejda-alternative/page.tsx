@@ -3,27 +3,11 @@ import { siteConfig } from "@/config/site";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Free Sejda PDF Alternative (Local & Private)",
-  description: "Looking for a free Sejda PDF alternative? KissThePDF processes PDFs locally in your browser with no 3 tasks/hour limit and zero file uploads.",
-  alternates: {
-    canonical: `${siteConfig.url}/sejda-alternative`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Free Sejda PDF Alternative (Local & Private) | ${siteConfig.name}`,
-    description: "Looking for a free Sejda PDF alternative? KissThePDF processes PDFs locally in your browser with no 3 tasks/hour limit and zero file uploads.",
-    url: `${siteConfig.url}/sejda-alternative`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Free Sejda PDF Alternative (Local & Private) | ${siteConfig.name}`,
-    description: "Looking for a free Sejda PDF alternative? KissThePDF processes PDFs locally in your browser with no 3 tasks/hour limit and zero file uploads.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/sejda"], path: "/sejda-alternative" });
 
 export default function CompetitorAlternativePage() {
   const jsonLdArticle = {
@@ -66,6 +50,7 @@ export default function CompetitorAlternativePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
+      <BreadcrumbJsonLd trail={[{ name: "Sejda alternative", path: "/sejda-alternative" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

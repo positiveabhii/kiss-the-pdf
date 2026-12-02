@@ -1,314 +1,426 @@
 import type { Metadata } from "next";
-import { baseOpenGraph } from "@/lib/og";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Layers, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Cpu, ExternalLink, Layers, ShieldCheck } from "lucide-react";
 import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
 import { CATEGORY_DETAILS as CategoryMap } from "@/config/docs";
-import { findCategoryBySlug, getToolDocDetails, slugifyCategory } from "@/lib/docs-utils";
+import { categoryHref } from "@/config/categories";
+import { findCategoryBySlug, slugifyCategory } from "@/lib/docs-utils";
+import { getToolDoc, isToolDocIndexable } from "@/lib/tool-docs";
+import { baseOpenGraph } from "@/lib/og";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { CategoryTile, DocsCallout, DocsCard, DocsPageHeader } from "@/components/docs/docs-ui";
-import { ValueArt, valueKindFor } from "@/components/brand/value-art";
-import { categoryStyle } from "@/config/category-style";
+import type { ToolDefinition } from "@/types";
+import { pageMetadata, pickDescription, pickTitle } from "@/lib/seo";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
 
-interface ToolOrCategoryDocPageProps {
+/**
+ * /docs/tools/<slug>: a category index or one tool's reference page.
+ *
+ * The tool page (/merge-pdf) is where the task gets done; this page is the
+ * reference: how the tool works, its settings and defaults, its limits and its
+ * error messages. That content comes from src/content/tool-docs/data/<id>.json,
+ * which is derived from the tool's code. A tool with no such file (or one
+ * marked `index: false`) is served noindex and left out of the sitemap, so the
+ * site never asks search engines to index a page that only repeats the tool page.
+ */
+
+interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const categoryParams = Object.keys(CategoryMap).map((slug) => ({ slug }));
-  const toolParams = tools.map((t) => ({ slug: t.id }));
-  return [...categoryParams, ...toolParams];
+// Every valid slug is known at build time (the reference data is read from disk then).
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return [...Object.keys(CategoryMap).map((slug) => ({ slug })), ...tools.map((t) => ({ slug: t.id }))];
 }
 
-export async function generateMetadata({ params }: ToolOrCategoryDocPageProps): Promise<Metadata> {
-  const { slug } = await params;
+const NOINDEX = { index: false, follow: true } as const;
 
-  // Check if category first
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const path = `/docs/tools/${slug}`;
+
   const cat = findCategoryBySlug(slug);
   if (cat) {
-    const title = `${cat.name} PDF Tools Reference`;
-    const description = `${cat.description} Browse each tool's docs and common workflows.`;
-    return { title, description, openGraph: { ...baseOpenGraph, title, description } };
+    const lead = `What each ${cat.name} tool runs on, the files it accepts and the limits it enforces`;
+    return pageMetadata({
+      title: `${cat.name} Tools Reference: Engines & Limits`,
+      description: pickDescription([
+        `${lead}, with a link to every tool's settings and troubleshooting page.`,
+        `${lead}, with a link to each tool's settings and troubleshooting notes.`,
+        `${lead}, plus links to each tool's settings and troubleshooting.`,
+      ]),
+      path,
+      titleSuffix: DOCS_SUFFIX,
+    });
   }
 
-  // Check if tool
   const tool = tools.find((t) => t.id === slug);
   if (tool) {
-    // Keep the description inside the ~120-160 character range search engines display.
-    const full = `${tool.description} ${tool.name} docs: how to use it, supported formats, privacy, and limitations.`;
-    const compact = `${tool.description} ${tool.name} docs: usage steps, formats, and privacy.`;
-    const title = `${tool.name} Reference`;
-    const description = full.length <= 158 ? full : compact;
-    return { title, description, openGraph: { ...baseOpenGraph, title, description } };
+    const doc = getToolDoc(tool.id);
+    return pageMetadata({
+      title: pickTitle([`${tool.name} – Settings, Limits & Troubleshooting`, `${tool.name} – Settings, Limits & Fixes`, `${tool.name} – Settings & Limits`, `${tool.name} Reference`]),
+      description: doc?.metaDescription ?? `Reference page for ${tool.name}. Open the tool to use it.`,
+      path,
+      titleSuffix: DOCS_SUFFIX,
+      noindex: !isToolDocIndexable(tool.id),
+    });
   }
 
-  return { title: "Documentation Page Not Found" };
+  return { title: "Documentation Page Not Found", robots: NOINDEX };
 }
 
-export default async function ToolOrCategoryDocPage({ params }: ToolOrCategoryDocPageProps) {
+const H2 = "font-display text-2xl font-extrabold tracking-tight text-ink";
+const PROSE = "text-[15.5px] leading-[1.75] text-ink-soft";
+
+export default async function ToolOrCategoryDocPage({ params }: Props) {
   const { slug } = await params;
 
-  // 1. Category page
   const cat = findCategoryBySlug(slug);
-  if (cat) {
-    const categoryTools = tools.filter((t) => t.category.toLowerCase() === cat.name.toLowerCase());
-    const style = categoryStyle(cat.name);
+  if (cat) return <CategoryReference cat={cat} />;
 
-    const headings = [
-      { id: "overview", text: `What ${cat.name} Tools Do`, level: 2 },
-      { id: "tools-list", text: `Tools in this Category (${categoryTools.length})`, level: 2 },
-      { id: "workflows", text: "Common Workflows", level: 2 },
-      { id: "other-categories", text: "Related Categories", level: 2 },
-    ];
-
-    return (
-      <div className="flex gap-10">
-        <div className="min-w-0 flex-1 space-y-8">
-          <DocsPageHeader
-            eyebrow="Category documentation"
-            eyebrowIcon={<Layers size={13} />}
-            title={
-              <span className="flex items-center gap-4">
-                <CategoryTile category={cat.name} size="lg" />
-                {cat.name} PDF Tools
-              </span>
-            }
-            lead={cat.description}
-          />
-
-          <DocsCard id="overview" title={`What ${cat.name} Tools Do`} className={style.soft}>
-            <p className="text-[16px] leading-[1.75] text-ink-soft">{cat.summary}</p>
-          </DocsCard>
-
-          <section id="tools-list" className="scroll-mt-24 space-y-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Tools in this Category ({categoryTools.length})</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {categoryTools.map((t) => {
-                const isImplemented = t.status === "implemented";
-                return (
-                  <Link key={t.id} href={`/docs/tools/${t.id}`} className="kp-card kp-card-hover group flex flex-col gap-2 p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-display text-[15px] font-extrabold text-ink">{t.name}</h3>
-                      {isImplemented ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-mint px-1.5 text-[10px] font-bold text-ink">
-                          <CheckCircle2 size={10} /> Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-butter px-1.5 text-[10px] font-bold text-ink">
-                          <AlertCircle size={10} /> Roadmap
-                        </span>
-                      )}
-                    </div>
-                    <p className="line-clamp-2 text-[13px] leading-relaxed text-ink-soft">{t.description}</p>
-                    <span className="flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-2 font-display text-[11px] font-bold uppercase tracking-wide text-ink">
-                      View specifications & step-by-step
-                      <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          <DocsCard id="workflows" title="Common Workflows">
-            <ol className="space-y-2.5">
-              {cat.workflows.map((wf, idx) => (
-                <li key={idx} className="flex items-start gap-3 rounded-xl border-2 border-ink bg-cream p-3 text-[15px] leading-relaxed text-ink-soft">
-                  <span className="kp-tile h-7 w-7 shrink-0 bg-butter font-display text-xs font-extrabold shadow-none">{idx + 1}</span>
-                  <span>{wf}</span>
-                </li>
-              ))}
-            </ol>
-          </DocsCard>
-
-          <section id="other-categories" className="scroll-mt-24 space-y-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Related Tool Categories</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {Object.values(CategoryMap)
-                .filter((c) => c.slug !== cat.slug)
-                .slice(0, 4)
-                .map((c) => (
-                  <Link key={c.slug} href={`/docs/tools/${c.slug}`} className="kp-card kp-card-hover flex items-center gap-2 p-3 text-[13px] font-bold text-ink">
-                    <CategoryTile category={c.name} size="sm" className="shadow-none" />
-                    <span className="truncate">{c.name} Tools</span>
-                  </Link>
-                ))}
-            </div>
-          </section>
-
-          <DocsCTA />
-        </div>
-
-        <DocsToc headings={headings} />
-      </div>
-    );
-  }
-
-  // 2. Tool page
   const tool = tools.find((t) => t.id === slug);
-  if (tool) {
-    const details = getToolDocDetails(tool);
-    const isImplemented = tool.status === "implemented";
-    const style = categoryStyle(tool.category);
+  if (tool) return <ToolReference tool={tool} />;
 
-    const headings = [
-      { id: "what-it-does", text: "What It Does", level: 2 },
-      { id: "when-to-use", text: "When to Use It", level: 2 },
-      { id: "how-to-use", text: "How to Use It", level: 2 },
-      { id: "inputs-and-outputs", text: "Input & Output Formats", level: 2 },
-      { id: "privacy", text: "Privacy & Data Security", level: 2 },
-      { id: "limitations", text: "Known Limitations", level: 2 },
-      { id: "related-tools", text: "Related Tools", level: 2 },
-    ];
+  notFound();
+}
 
-    const jsonLdBreadcrumbs = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Documentation", item: `${siteConfig.url}/docs` },
-        { "@type": "ListItem", position: 2, name: "Tools", item: `${siteConfig.url}/docs/tools` },
-        { "@type": "ListItem", position: 3, name: `${tool.category} tools`, item: `${siteConfig.url}/docs/tools/${slugifyCategory(tool.category)}` },
-        { "@type": "ListItem", position: 4, name: tool.name, item: `${siteConfig.url}/docs/tools/${tool.id}` },
-      ],
-    };
+/* ------------------------------------------------------------- category */
 
-    return (
-      <div className="flex gap-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumbs) }} />
-        <div className="min-w-0 flex-1 space-y-8">
-          <Link
-            href={`/docs/tools/${tool.category.toLowerCase()}`}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink hover:underline"
-          >
-            <ArrowLeft size={14} />
-            Back to {tool.category} Tools
+function CategoryReference({ cat }: { cat: { name: string; slug: string } }) {
+  const categoryTools = tools.filter((t) => t.category.toLowerCase() === cat.name.toLowerCase());
+  const documented = categoryTools.filter((t) => getToolDoc(t.id));
+  // The engines behind this category, most used first.
+  const engineCounts = new Map<string, number>();
+  for (const t of documented) for (const engine of getToolDoc(t.id)!.howItWorks.engine) engineCounts.set(engine, (engineCounts.get(engine) ?? 0) + 1);
+  const engines = [...engineCounts].sort((a, b) => b[1] - a[1]);
+
+  const headings = [
+    { id: "reference", text: "Tool reference", level: 2 },
+    ...(engines.length ? [{ id: "engines", text: "What these tools run on", level: 2 }] : []),
+    { id: "other-categories", text: "Other categories", level: 2 },
+  ];
+
+  return (
+    <div className="flex gap-10">
+      <div className="min-w-0 flex-1 space-y-8">
+        <DocsPageHeader
+          eyebrow="Category reference"
+          eyebrowIcon={<Layers size={13} />}
+          title={
+            <span className="flex items-center gap-4">
+              <CategoryTile category={cat.name} size="lg" />
+              {cat.name} tools reference
+            </span>
+          }
+          lead={`A lookup table for the ${categoryTools.length} ${cat.name} tools: the engine each one runs on, the files it accepts and the size limit it enforces. Each row links to that tool's settings, limits and troubleshooting page.`}
+        >
+          <Link href={categoryHref(cat.name)} className="kp-btn-primary">
+            Use the {cat.name} tools <ExternalLink size={15} />
           </Link>
+        </DocsPageHeader>
 
-          {/* Header + "what you get" */}
-          <div className="grid items-center gap-6 md:grid-cols-[1.2fr_1fr]">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="kp-eyebrow">
-                  <CategoryTile category={tool.category} size="sm" className="h-5 w-5 rounded-md shadow-none" />
-                  {tool.category}
-                </span>
-                {isImplemented ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-mint px-2.5 py-0.5 text-xs font-bold text-ink">
-                    <CheckCircle2 size={13} /> Implementation Available
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-butter px-2.5 py-0.5 text-xs font-bold text-ink">
-                    <AlertCircle size={13} /> Documentation Placeholder — Implementation pending
-                  </span>
-                )}
-              </div>
-              <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">{tool.name}</h1>
-              <p className="text-[17px] leading-relaxed text-ink-soft">{tool.description}</p>
-              <Link href={tool.href} className="kp-btn-primary">
-                Open the tool <ExternalLink size={15} />
-              </Link>
-            </div>
-            <div className="space-y-2">
-              <p className="kp-label flex items-center gap-1.5 text-ink-muted">
-                <Sparkles size={12} /> What you get
-              </p>
-              <ValueArt kind={valueKindFor(tool.id, tool.category)} tone={style.soft} className="min-h-52 shadow-chunky" />
-            </div>
+        <section id="reference" className="scroll-mt-24 space-y-4">
+          <h2 className={H2}>Tool reference</h2>
+          <div className="space-y-3">
+            {categoryTools.map((t) => {
+              const doc = getToolDoc(t.id);
+              return (
+                <div key={t.id} className="kp-card space-y-3 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-[17px] font-extrabold text-ink">{t.name}</h3>
+                    <span className="flex flex-wrap gap-x-4 gap-y-1 font-display text-[12px] font-bold uppercase tracking-wide">
+                      <Link href={`/docs/tools/${t.id}`} className="flex items-center gap-1 text-ink hover:text-violet">
+                        Reference <ArrowRight size={13} />
+                      </Link>
+                      <Link href={t.href} className="flex items-center gap-1 text-violet hover:underline">
+                        Open tool <ExternalLink size={12} />
+                      </Link>
+                    </span>
+                  </div>
+                  {doc ? (
+                    <dl className="grid gap-x-6 gap-y-2 text-[13.5px] leading-relaxed sm:grid-cols-[7rem_1fr]">
+                      <dt className="font-bold text-ink">Runs on</dt>
+                      <dd className="text-ink-soft">{doc.howItWorks.engine.join(", ")}</dd>
+                      <dt className="font-bold text-ink">Accepts</dt>
+                      <dd className="text-ink-soft">{doc.limits.inputs}</dd>
+                      <dt className="font-bold text-ink">Produces</dt>
+                      <dd className="text-ink-soft">{doc.limits.output}</dd>
+                      <dt className="font-bold text-ink">Size limit</dt>
+                      <dd className="text-ink-soft">{doc.limits.fileSize}</dd>
+                    </dl>
+                  ) : (
+                    <p className="text-[13.5px] text-ink-muted">No reference written for this tool yet.</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
+        </section>
 
-          {!isImplemented && (
-            <DocsCallout tone="warning" title="Implementation Status Notice" icon={<AlertCircle size={16} />}>
-              Documentation placeholder — implementation not yet available. This tool definition is registered in the centralized tool registry, but the
-              client-side WebAssembly execution module is under active community development.
-            </DocsCallout>
-          )}
-
-          <DocsCard id="what-it-does" title="What It Does">
-            <p className="text-[16px] leading-[1.75] text-ink-soft">
-              The <strong className="text-ink">{tool.name}</strong> tool allows users to {tool.description.toLowerCase()} All operations take place in memory
-              inside your browser window without uploading files to any external remote server.
-            </p>
-          </DocsCard>
-
-          <DocsCard id="when-to-use" title="When to Use It">
-            <ul className="space-y-2 text-[15px] leading-relaxed text-ink-soft">
-              {[
-                `When you need to ${tool.description.toLowerCase()} quickly and privately.`,
-                "When working with confidential documents that must not be uploaded to third-party cloud tools.",
-                "When you require instant processing without queue wait times or daily file caps.",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-emerald-700" />
-                  <span>{item}</span>
+        {engines.length > 0 && (
+          <DocsCard id="engines" title="What these tools run on" icon={<Cpu size={18} />}>
+            <ul className="space-y-1.5 text-[14.5px] text-ink-soft">
+              {engines.map(([engine, count]) => (
+                <li key={engine} className="flex items-baseline justify-between gap-4 border-b-2 border-dashed border-ink/10 pb-1.5 last:border-0">
+                  <span className="font-semibold text-ink">{engine}</span>
+                  <span className="shrink-0 font-mono text-[12px]">
+                    {count} of {documented.length} tools
+                  </span>
                 </li>
               ))}
             </ul>
           </DocsCard>
+        )}
 
-          <DocsCard id="how-to-use" title="How to Use It">
-            <ol className="space-y-2.5">
-              {details.steps.map((step, idx) => (
-                <li key={idx} className="flex items-start gap-3 rounded-xl border-2 border-ink bg-cream p-3 text-[15px] leading-relaxed text-ink-soft">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-violet font-display text-xs font-extrabold text-white">
-                    {idx + 1}
-                  </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </DocsCard>
-
-          <DocsCard id="inputs-and-outputs" title="Input & Output Formats">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1 rounded-xl border-2 border-ink bg-sky-soft p-4">
-                <span className="kp-label text-ink-muted">Supported Input</span>
-                <span className="block font-display text-base font-extrabold text-ink">PDF Documents (.pdf)</span>
-                <span className="block text-[13px] text-ink-soft">Loaded directly into browser memory buffers.</span>
-              </div>
-              <div className="space-y-1 rounded-xl border-2 border-ink bg-mint-soft p-4">
-                <span className="kp-label text-ink-muted">Target Output</span>
-                <span className="block font-display text-base font-extrabold text-ink">Processed PDF or Images</span>
-                <span className="block text-[13px] text-ink-soft">Generated locally and downloaded directly.</span>
-              </div>
-            </div>
-          </DocsCard>
-
-          <section id="privacy" className="scroll-mt-24 space-y-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Privacy Information</h2>
-            <DocsCallout tone="success" title="100% Client-Side Browser Guarantee" icon={<ShieldCheck size={17} />}>
-              {details.privacy}
-            </DocsCallout>
-          </section>
-
-          <DocsCard id="limitations" title="Known Limitations">
-            <p className="rounded-xl border-2 border-ink bg-cream p-4 font-mono text-[13px] leading-relaxed text-ink">{details.limitations}</p>
-          </DocsCard>
-
-          <section id="related-tools" className="scroll-mt-24 space-y-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Related Tools</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {details.relatedTools.map((rel) => (
-                <Link key={rel.id} href={`/docs/tools/${rel.id}`} className="kp-card kp-card-hover group space-y-1 p-4">
-                  <span className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-[15px] font-extrabold text-ink">{rel.name}</h3>
-                    <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                  <p className="line-clamp-1 text-[13px] text-ink-soft">{rel.description}</p>
+        <section id="other-categories" className="scroll-mt-24 space-y-4">
+          <h2 className={H2}>Other categories</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Object.values(CategoryMap)
+              .filter((c) => c.slug !== cat.slug)
+              .map((c) => (
+                <Link key={c.slug} href={`/docs/tools/${c.slug}`} className="kp-card kp-card-hover flex items-center gap-2 p-3 text-[13px] font-bold text-ink">
+                  <CategoryTile category={c.name} size="sm" className="shadow-none" />
+                  <span className="truncate">{c.name}</span>
                 </Link>
               ))}
-            </div>
-          </section>
+          </div>
+        </section>
 
-          <DocsCTA />
-        </div>
+        <DocsCTA />
+      </div>
 
-        <DocsToc headings={headings} />
+      <DocsToc headings={headings} />
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- tool */
+
+function ToolReference({ tool }: { tool: ToolDefinition }) {
+  const doc = getToolDoc(tool.id);
+  const categorySlug = slugifyCategory(tool.category);
+  const byId = new Map(tools.map((t) => [t.id, t]));
+
+  const backLink = (
+    <Link href={`/docs/tools/${categorySlug}`} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink hover:underline">
+      <ArrowLeft size={14} />
+      {tool.category} tools reference
+    </Link>
+  );
+
+  // No reference data: a signpost to the tool, served noindex (see generateMetadata).
+  if (!doc) {
+    return (
+      <div className="max-w-2xl space-y-6">
+        {backLink}
+        <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink">{tool.name} reference</h1>
+        <p className={PROSE}>The reference for this tool has not been written yet. The tool itself is available.</p>
+        <Link href={tool.href} className="kp-btn-primary">
+          Open {tool.name} <ExternalLink size={15} />
+        </Link>
       </div>
     );
   }
 
-  notFound();
+  const related = doc.related.map((id) => byId.get(id)).filter((t): t is ToolDefinition => !!t);
+  const headings = [
+    { id: "how-it-works", text: "How it works", level: 2 },
+    ...(doc.options.length ? [{ id: "options", text: "Options and defaults", level: 2 }] : []),
+    { id: "limits", text: "Limits and supported inputs", level: 2 },
+    ...(doc.errors.length ? [{ id: "errors", text: "Errors and fixes", level: 2 }] : []),
+    { id: "privacy", text: "What happens to your file", level: 2 },
+    { id: "when-to-use", text: "When to use it", level: 2 },
+    { id: "related-tools", text: "Related tools", level: 2 },
+  ];
+
+  const url = `${siteConfig.url}/docs/tools/${tool.id}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": url,
+        url,
+        headline: `${tool.name}: settings, limits and troubleshooting`,
+        description: doc.metaDescription,
+        about: { "@type": "SoftwareApplication", name: `${siteConfig.name} ${tool.name}`, url: `${siteConfig.url}${tool.href}`, applicationCategory: "UtilityApplication", operatingSystem: "Any (web browser)" },
+        publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Documentation", item: `${siteConfig.url}/docs` },
+          { "@type": "ListItem", position: 2, name: "Tools", item: `${siteConfig.url}/docs/tools` },
+          { "@type": "ListItem", position: 3, name: `${tool.category} tools`, item: `${siteConfig.url}/docs/tools/${categorySlug}` },
+          { "@type": "ListItem", position: 4, name: tool.name, item: url },
+        ],
+      },
+    ],
+  };
+
+  const limitRows: [string, string][] = [
+    ["Accepts", doc.limits.inputs],
+    ["Produces", doc.limits.output],
+    ["Size limits", doc.limits.fileSize],
+    ["Browser requirements", doc.limits.browsers],
+    ["Phones and tablets", doc.limits.mobile],
+  ];
+
+  return (
+    <div className="flex gap-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="min-w-0 flex-1 space-y-8">
+        {backLink}
+
+        <header className="space-y-4">
+          <span className="kp-eyebrow">
+            <BookOpen size={12} aria-hidden="true" />
+            Reference
+          </span>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
+            {tool.name}: settings, limits and troubleshooting
+          </h1>
+          <p className="text-[17px] leading-relaxed text-ink-soft">{doc.intro}</p>
+          <Link href={tool.href} className="kp-btn-primary">
+            Open {tool.name} <ExternalLink size={15} />
+          </Link>
+        </header>
+
+        <DocsCard id="how-it-works" title="How it works" icon={<Cpu size={18} />}>
+          <ul className="mb-4 flex flex-wrap gap-2" aria-label="Runs on">
+            {doc.howItWorks.engine.map((engine) => (
+              <li key={engine} className="rounded-full border-2 border-ink bg-cream px-2.5 py-0.5 font-mono text-[12px] font-bold text-ink">
+                {engine}
+              </li>
+            ))}
+          </ul>
+          <div className="space-y-3">
+            {doc.howItWorks.body.map((paragraph) => (
+              <p key={paragraph} className={PROSE}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </DocsCard>
+
+        {doc.options.length > 0 && (
+          <section id="options" className="scroll-mt-24 space-y-4">
+            <h2 className={H2}>Options and defaults</h2>
+            <div className="space-y-3">
+              {doc.options.map((option) => (
+                <div key={option.name} className="kp-card space-y-1.5 p-4">
+                  <h3 className="font-display text-[16px] font-extrabold text-ink">{option.name}</h3>
+                  <p className="text-[13.5px] text-ink">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">Default </span>
+                    {option.default}
+                  </p>
+                  <p className="text-[14.5px] leading-relaxed text-ink-soft">{option.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <DocsCard id="limits" title="Limits and supported inputs">
+          <dl className="grid gap-x-6 gap-y-3 text-[14.5px] leading-relaxed sm:grid-cols-[11rem_1fr]">
+            {limitRows.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="font-bold text-ink">{label}</dt>
+                <dd className="text-ink-soft">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {doc.limits.notes.length > 0 && (
+            <ul className="mt-5 space-y-2 border-t-2 border-dashed border-ink/15 pt-4 text-[14.5px] leading-relaxed text-ink-soft">
+              {doc.limits.notes.map((note) => (
+                <li key={note} className="flex items-start gap-2.5">
+                  <AlertTriangle size={15} className="mt-1 shrink-0 text-ink" aria-hidden="true" />
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DocsCard>
+
+        {doc.errors.length > 0 && (
+          <section id="errors" className="scroll-mt-24 space-y-4">
+            <h2 className={H2}>Errors and fixes</h2>
+            <div className="space-y-3">
+              {doc.errors.map((error) => (
+                <div key={error.message} className="kp-card space-y-2 p-4">
+                  <h3 className="rounded-lg border-2 border-ink bg-coral-soft px-3 py-2 font-mono text-[13px] font-bold leading-relaxed text-ink">{error.message}</h3>
+                  <p className="text-[14.5px] leading-relaxed text-ink-soft">
+                    <strong className="text-ink">Why: </strong>
+                    {error.cause}
+                  </p>
+                  <p className="text-[14.5px] leading-relaxed text-ink-soft">
+                    <strong className="text-ink">Fix: </strong>
+                    {error.fix}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="privacy" className="scroll-mt-24 space-y-4">
+          <h2 className={H2}>What happens to your file</h2>
+          <DocsCallout tone="success" icon={<ShieldCheck size={17} />}>
+            {doc.privacy.summary}
+          </DocsCallout>
+          <ol className="space-y-2">
+            {doc.privacy.steps.map((step, i) => (
+              <li key={step} className="flex items-start gap-3 text-[14.5px] leading-relaxed text-ink-soft">
+                <span className="kp-tile h-6 w-6 shrink-0 bg-butter font-display text-[11px] font-extrabold shadow-none">{i + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <DocsCard id="when-to-use" title="When to use it">
+          <ul className="space-y-2 text-[14.5px] leading-relaxed text-ink-soft">
+            {doc.useCases.map((useCase) => (
+              <li key={useCase} className="flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>{useCase}</span>
+              </li>
+            ))}
+          </ul>
+        </DocsCard>
+
+        <section id="related-tools" className="scroll-mt-24 space-y-4">
+          <h2 className={H2}>Related tools</h2>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {related.map((rel) => (
+              <li key={rel.id} className="kp-card flex items-center justify-between gap-3 p-4">
+                <span className="font-display text-[15px] font-extrabold text-ink">{rel.name}</span>
+                <span className="flex shrink-0 gap-3 font-display text-[12px] font-bold uppercase tracking-wide">
+                  <Link href={`/docs/tools/${rel.id}`} className="text-ink hover:text-violet">
+                    Reference
+                  </Link>
+                  <Link href={rel.href} className="text-violet hover:underline">
+                    Open
+                  </Link>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="kp-card flex flex-wrap items-center justify-between gap-4 bg-butter p-5">
+            <p className="font-display text-lg font-extrabold text-ink">Ready to use {tool.name}?</p>
+            <Link href={tool.href} className="kp-btn-ink">
+              Open the tool <ExternalLink size={15} />
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      <DocsToc headings={headings} />
+    </div>
+  );
 }

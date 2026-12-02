@@ -45,5 +45,8 @@ jobs:
       - name: Validate blog
         run: node --experimental-strip-types scripts/validate-blog.mjs
 
+      - name: Validate use-case pages (official sources, unique titles)
+        run: node scripts/validate-use-cases.mjs
+
       - name: Build
         run: npm run build

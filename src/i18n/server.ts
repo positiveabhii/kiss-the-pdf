@@ -5,6 +5,7 @@ import type { ToolDefinition } from "@/types";
 import { createI18n, type I18n, type ToolLabel } from "./core";
 import { getLocale, isTranslatedToolId, languageAlternates, localizePath, type LocaleInfo } from "./locales";
 import type { LocalePack } from "./messages/en";
+import { pageMetadata } from "@/lib/seo";
 
 export interface LocaleBundle {
   info: LocaleInfo;
@@ -31,18 +32,14 @@ export function localizedMetadata(
   { info }: LocaleBundle,
   page: { path: string; title: string; description: string; absoluteTitle?: boolean }
 ): Metadata {
-  const url = `${siteConfig.url}${localizePath(info.code, page.path)}`;
-  const socialTitle = page.absoluteTitle ? page.title : `${page.title} | ${siteConfig.name}`;
-  return {
-    title: page.absoluteTitle ? { absolute: page.title } : page.title,
+  return pageMetadata({
+    title: page.title,
     description: page.description,
-    alternates: {
-      canonical: url,
-      languages: languageAlternates(siteConfig.url, page.path),
-    },
-    openGraph: { ...baseOpenGraph, locale: info.ogLocale, title: socialTitle, description: page.description, url },
-    twitter: { card: "summary_large_image", title: socialTitle, description: page.description, images: [siteConfig.ogImage] },
-  };
+    path: localizePath(info.code, page.path),
+    absoluteTitle: page.absoluteTitle,
+    languages: languageAlternates(siteConfig.url, page.path),
+    locale: info.ogLocale,
+  });
 }
 
 /** A tool definition with its copy and link in the bundle's language. */

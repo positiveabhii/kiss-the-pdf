@@ -5,9 +5,9 @@ export const pagesLayoutGuides: Guide[] = [
     slug: "how-to-resize-pdf-pages",
     toolId: "resize-pdf",
     title: "How to Resize PDF Pages (A4, Letter, A3 or Custom Size)",
-    seoTitle: "How to Resize a PDF Page Size (Free, No Upload)",
+    seoTitle: "How to Resize PDF Pages (Free, No Upload)",
     description:
-      "Change PDF page dimensions to A4, Letter, A3, Legal or any custom width and height. Keep text sharp, choose fit or stretch, and never upload the file.",
+      "Change PDF pages to A4, Letter, A3, Legal or a custom size while text stays sharp, as pages are not re-rendered. In your browser, no upload or sign-up.",
     summary:
       "To resize PDF pages, open the file in KissThePDF's Resize PDF tool, pick a page size such as A4, Letter or a custom width and height, choose an orientation and how the content fits, then click Resize pages and download. Text stays sharp because pages are not re-rendered.",
     published: "2026-11-17",
@@ -126,9 +126,9 @@ export const pagesLayoutGuides: Guide[] = [
     slug: "how-to-convert-pdf-to-a4",
     toolId: "a4-pdf",
     title: "How to Convert a PDF to A4 Size (Including Letter to A4)",
-    seoTitle: "How to Convert PDF to A4 Size (Letter to A4, Free)",
+    seoTitle: "How to Convert PDF to A4 (Letter to A4, Free)",
     description:
-      "Put every PDF page on A4 paper (210 × 297 mm) in three steps. Convert US Letter to A4 without distortion, keep text sharp, and never upload your file.",
+      "Put every PDF page on A4 (210 x 297 mm) in 3 steps and convert US Letter without distortion. Free in your browser, with no upload and no sign-up.",
     summary:
       "To convert a PDF to A4, open it in KissThePDF's A4 PDF tool, leave Content on Fit (keep proportions) so nothing is distorted, choose which pages to change, then click Convert to A4 and download. Every page is placed on 210 × 297 mm paper without losing text quality.",
     published: "2026-11-17",
@@ -243,7 +243,7 @@ export const pagesLayoutGuides: Guide[] = [
     title: "How to Convert a PDF to A3 Size (A4 to A3 and Back)",
     seoTitle: "How to Convert PDF to A3 Size (A4 to A3, Free)",
     description:
-      "Enlarge PDF pages to A3 (297 × 420 mm) for posters, drawings and plans, or shrink A3 to A4. Free, keeps text sharp, and the file stays on your device.",
+      "Enlarge PDF pages to A3 (297 x 420 mm) for posters and plans; A4 scales up by about 141% with sharp text. In your browser, no upload, no sign-up.",
     summary:
       "To convert a PDF to A3, open it in KissThePDF's A3 PDF tool, keep Content on Fit (keep proportions) so A4 pages scale up evenly, choose the orientation, then click Convert to A3 and download. Pages are placed on 297 × 420 mm paper without being rasterised.",
     published: "2026-11-17",
@@ -347,9 +347,9 @@ export const pagesLayoutGuides: Guide[] = [
     slug: "how-to-remove-blank-pages-from-pdf",
     toolId: "remove-blank-pages",
     title: "How to Remove Blank Pages from a PDF (Automatic Detection)",
-    seoTitle: "How to Remove Blank Pages from a PDF (Free, Auto)",
+    seoTitle: "How to Remove Blank Pages from a PDF (Free)",
     description:
-      "Find and delete empty pages in a PDF automatically. Review what gets removed, tune the sensitivity for scans, and keep your file private in your browser.",
+      "Clear empty pages out of a PDF automatically, review each marked page and tune sensitivity for scans. Runs in your browser, no upload, no sign-up.",
     summary:
       "To remove blank pages from a PDF, open it in KissThePDF's Remove Blank Pages tool. Every page is checked for ink and empty ones are highlighted. Adjust the sensitivity slider if needed, click any page to mark or unmark it, then click Remove marked pages and download.",
     published: "2026-11-17",
@@ -455,7 +455,7 @@ export const pagesLayoutGuides: Guide[] = [
     title: "How to Add Margins to a PDF (for Printing and Binding)",
     seoTitle: "How to Add Margins to a PDF (Free, No Upload)",
     description:
-      "Add margins or padding around PDF pages for printing, binding or notes. Set each side in mm, inches or points, and choose to enlarge pages or shrink content.",
+      "Add margins to PDF pages for printing or binding, set per side in mm, inches or points, 10 mm by default. In your browser, no upload, no sign-up.",
     summary:
       "To add margins to a PDF, open it in KissThePDF's Add Margins tool, enter a margin (10 mm on every side by default) or set each side separately, choose Make pages bigger or Keep page size, shrink content, then click Add margins and download.",
     published: "2026-11-17",

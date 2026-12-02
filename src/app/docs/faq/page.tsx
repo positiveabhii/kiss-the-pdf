@@ -3,11 +3,12 @@ import { HelpCircle } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { siteConfig } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ)",
-  description: "Answers to common questions about KissThePDF tools, local processing, privacy, supported browsers, offline usage, and how to get in touch.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/faq"], path: "/docs/faq", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
   { id: "is-it-free", text: "Is KissThePDF free?", level: 2 },
@@ -76,6 +77,7 @@ export default function FAQDocPage() {
 
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "FAQ", path: "/docs/faq" }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>

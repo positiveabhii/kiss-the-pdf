@@ -10,7 +10,7 @@ export const explainersPosts: BlogPost[] = [
     title: "What Is PDF/A? PDF/A-1, 2, 3 and 4 Explained (Plus PDF/A-3u)",
     seoTitle: "What Is PDF/A? PDF/A-1, 2, 3, 4 and 3u Explained",
     description:
-      "PDF/A is the ISO standard for archiving PDFs. Learn how PDF/A-1, 2, 3 and 4 differ, what a, b and u mean, and how to create and validate PDF/A files.",
+      "PDF/A is the ISO 19005 standard for archiving PDFs. See how PDF/A-1, 2, 3 and 4 differ, what the a, b and u levels mean, and how to create one for free.",
     summary:
       "PDF/A is an ISO standard (ISO 19005) for PDFs that must still open and look identical decades from now. It bans anything that depends on the outside world, such as unembedded fonts, encryption and external links. PDF/A-1, 2, 3 and 4 are successive versions; the letters a, b and u describe how strictly text and structure are preserved.",
     coverLine: "The archival PDF standard, decoded",
@@ -214,9 +214,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "pdf-page-sizes-explained",
     category: "Explainers",
     title: "PDF Page Sizes Explained: A4 vs Letter vs Legal vs A3 (mm, Inches, Points)",
-    seoTitle: "PDF Page Sizes: A4 vs Letter vs A3 in mm, in & pt",
+    seoTitle: "PDF Page Sizes: A4 vs Letter vs A3 (mm, in, pt)",
     description:
-      "A4, Letter, Legal, A3 and Tabloid dimensions in millimetres, inches and PDF points, why prints get cropped, and how to change a PDF's page size for free.",
+      "A4 is 210 x 297 mm and Letter is 8.5 x 11 in. Get every common PDF page size in mm, inches and points, why prints get cropped, and how to change a page size.",
     summary:
       "Most PDFs use one of two families of page sizes: ISO A-series (A4 is 210 × 297 mm) used almost everywhere, and North American sizes (Letter is 8.5 × 11 in) used in the US, Canada and parts of Latin America. Inside a PDF, sizes are stored in points, where 72 points equal one inch. Mismatched sizes are the most common cause of cropped or shrunken prints.",
     coverLine: "A4, Letter, A3, Legal: every size in one place",
@@ -418,9 +418,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "pdf-password-vs-permissions",
     category: "Explainers",
     title: "PDF Open Password vs Permissions Password: What Actually Protects Your File",
-    seoTitle: "PDF Open Password vs Permissions Password Explained",
+    seoTitle: "PDF Open Password vs Permissions Password",
     description:
-      "The difference between a PDF open (user) password and a permissions (owner) password, RC4 vs AES-128 vs AES-256, and which protection to use for what.",
+      "An open password encrypts a PDF; a permissions password only asks apps to block printing or copying. Learn which to use and why AES-256 is the one to choose.",
     summary:
       "A PDF can have two passwords. The open password (user password) encrypts the file so nobody can read it without the password. The permissions password (owner password) only asks the reader app to block printing, copying or editing; the content is still readable, and many tools ignore the restrictions. For real confidentiality, use an open password with AES-256.",
     coverLine: "Open password or permissions? Only one is real security",
@@ -600,9 +600,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "what-your-pdf-metadata-reveals",
     category: "Explainers",
     title: "What Your PDF Metadata Reveals (and How to Remove It)",
-    seoTitle: "What Your PDF Metadata Reveals and How to Remove It",
+    seoTitle: "What PDF Metadata Reveals and How to Remove It",
     description:
-      "PDFs can carry your name, company, software, edit dates and hidden app data. See where PDF metadata lives, how to check it, and how to remove it for free.",
+      "A PDF can reveal your name, company, software and edit dates. See where metadata hides (Info dictionary, XMP, EXIF), how to check it and remove it free.",
     summary:
       "Most PDFs carry hidden metadata: the author's name, the title, the app and version that created it, creation and modification dates, and sometimes company or file-path details. It lives in the Info dictionary and an XMP stream, and embedded photos may carry their own EXIF data. Check it in your reader's Properties panel and strip it before sharing sensitive files.",
     coverLine: "The hidden details inside every PDF you send",
@@ -794,9 +794,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "how-to-make-an-ats-friendly-resume-pdf",
     category: "Explainers",
     title: "How to Make an ATS-Friendly Resume PDF (Checklist)",
-    seoTitle: "How to Make an ATS-Friendly Resume PDF (Checklist)",
+    seoTitle: "How to Make an ATS-Friendly Resume PDF",
     description:
-      "Make sure applicant tracking systems can read your resume PDF: text not images, simple layout, standard fonts, clean file name and metadata, small file size.",
+      "Make a resume PDF that applicant tracking systems can read: real text, one column, standard fonts and a clear file name. Plus a checklist and a quick test.",
     summary:
       "An ATS-friendly resume PDF is one whose text a parser can extract in the right order. Export it from a word processor (not a scan or image), use a single-column layout with standard section headings and common fonts, keep contact details out of headers, give it a clear file name and title, and keep the file small. Test it by copying all text out of the PDF.",
     coverLine: "Get your resume past the parser",
@@ -975,7 +975,7 @@ export const explainersPosts: BlogPost[] = [
     title: "How to Prepare PDFs for ChatGPT, Claude and Gemini (Limits, Privacy, Tips)",
     seoTitle: "How to Prepare PDFs for ChatGPT and AI Tools",
     description:
-      "Get better answers from ChatGPT, Claude and Gemini on PDFs: upload limits, splitting long files, removing sensitive data first, and handling scanned documents.",
+      "Get better answers from ChatGPT, Claude and Gemini on PDFs: check upload limits, send only the pages that matter, remove private data and fix scanned files.",
     summary:
       "To get good results from AI chat tools on a PDF, send only the pages that matter, make sure the text is real text rather than a scan, and remove personal or confidential details before uploading. Split very long documents into sections, check each tool's file and page limits, and ask about one section at a time.",
     coverLine: "Better AI answers start with a cleaner PDF",
@@ -1158,9 +1158,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "pdf-accessibility-checklist",
     category: "Explainers",
     title: "PDF Accessibility Checklist: Tags, Reading Order, Alt Text and PDF/UA",
-    seoTitle: "PDF Accessibility Checklist: Tags, Alt Text, PDF/UA",
+    seoTitle: "PDF Accessibility Checklist: Tags and PDF/UA",
     description:
-      "A practical PDF accessibility checklist: tags, reading order, alt text, document language, PDF/UA and WCAG, plus what the European Accessibility Act means.",
+      "A practical PDF accessibility checklist: tags, reading order, alt text, language and title, PDF/UA and WCAG, plus what the European Accessibility Act means.",
     summary:
       "An accessible PDF can be read by screen readers and reflowed on small screens. That requires tags describing headings, lists and tables, a logical reading order, alt text on meaningful images, a set document language and title, and real text rather than scans. PDF/UA (ISO 14289) is the technical standard; WCAG sets the success criteria most laws reference.",
     coverLine: "Make PDFs everyone can read",
@@ -1314,9 +1314,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "what-is-flattening-a-pdf",
     category: "Explainers",
     title: "What Does Flattening a PDF Mean? Forms, Annotations and Layers",
-    seoTitle: "What Does Flattening a PDF Mean? (Forms, Annotations)",
+    seoTitle: "What Does Flattening a PDF Mean? When to Do It",
     description:
-      "Flattening turns fillable fields, comments or layers into fixed page content. Learn the types of flattening, when to flatten a PDF, and how to do it for free.",
+      "Flattening turns form fields, comments or layers into fixed page content. See the three kinds of flattening, when to flatten, when not to, and how to do it.",
     summary:
       "Flattening a PDF turns interactive or separate elements into ordinary, fixed page content. Flattening a form converts filled-in fields into plain text that can no longer be edited. Flattening annotations bakes comments and drawings into the page. Flattening layers merges optional content into one view. Flatten when sending a final version, printing reliably, or submitting to strict portals.",
     coverLine: "Lock filled forms and markups into the page",
@@ -1500,9 +1500,9 @@ export const explainersPosts: BlogPost[] = [
     slug: "pdf-vs-word-which-to-send",
     category: "Explainers",
     title: "PDF vs Word: Which Format Should You Send?",
-    seoTitle: "PDF vs Word (DOCX): Which Format Should You Send?",
+    seoTitle: "PDF vs Word: Which Format Should You Send?",
     description:
-      "PDF or Word? Compare layout, editing, collaboration, security, accessibility and file size, with a quick guide for resumes, contracts, forms and reports.",
+      "Send a PDF when the document is final, such as a resume, invoice or contract. Send Word when the recipient must edit. Plus a decision guide by document type.",
     summary:
       "Send a PDF when the document is final and must look identical everywhere: resumes, invoices, contracts for signature, reports. Send Word (DOCX) when the recipient needs to edit, comment with tracked changes, or reuse the text. When in doubt, send the PDF and keep the DOCX ready, or attach both.",
     coverLine: "Final copy or working draft? Pick the right format",

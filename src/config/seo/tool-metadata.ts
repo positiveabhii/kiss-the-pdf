@@ -1,0 +1,45 @@
+import type { ToolDefinition } from "@/types";
+import { TOOL_SEO_DATA } from "./tool-metadata.data";
+
+/**
+ * Search copy for one tool page.
+ *
+ * - `title` is the <title> without the site name ("{Action} Online Free – No Upload");
+ *   the site name is appended when the whole title fits in 60 characters.
+ * - `description` is the meta description, 140–158 characters.
+ * - `primaryKeyword` appears in the title, the H1 and the first paragraph of the
+ *   page; `lead` is the sentence that opens that paragraph when the tool's own
+ *   intro does not already contain the keyword.
+ *
+ * The data lives in tool-metadata.data.ts, one entry per tool id. A tool without
+ * an entry keeps the SEO fields from its own definition. `scripts/validate-seo.mjs`
+ * and tool-metadata.test.ts enforce the rules.
+ */
+export type ToolSeo = {
+  title: string;
+  description: string;
+  h1: string;
+  primaryKeyword: string;
+  secondaryKeywords: [string, string, string];
+  lead: string;
+};
+
+export const TOOL_SEO: Record<string, ToolSeo> = TOOL_SEO_DATA;
+
+const includesPhrase = (text: string | undefined, phrase: string) => !!text && text.toLowerCase().includes(phrase.toLowerCase());
+
+/** The tool with its search copy applied (title, description, H1, keywords, first paragraph). */
+export function applyToolSeo(tool: ToolDefinition): ToolDefinition {
+  const seo = TOOL_SEO[tool.id];
+  if (!seo) return tool;
+  const intro = tool.introParagraph;
+  return {
+    ...tool,
+    seoTitle: seo.title,
+    seoDescription: seo.description,
+    seoH1: seo.h1,
+    keywords: [...new Set([seo.primaryKeyword, ...seo.secondaryKeywords, ...(tool.keywords ?? [])])],
+    // The primary keyword must be in the first paragraph: lead with it when the intro's opening sentence lacks it.
+    introParagraph: includesPhrase(intro?.split(/(?<=[.!?])\s/)[0], seo.primaryKeyword) ? intro : [seo.lead, intro].filter(Boolean).join(" "),
+  };
+}

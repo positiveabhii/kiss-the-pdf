@@ -1,5 +1,4 @@
 import { tools } from "@/config/tools";
-import { ToolDefinition } from "@/types";
 import { CATEGORY_DETAILS, DOCS_NAV_GROUPS } from "@/config/docs";
 
 export interface SearchResultItem {
@@ -81,31 +80,4 @@ export function getDocSearchResults(query: string): SearchResultItem[] {
     seen.add(item.href);
     return true;
   });
-}
-
-export function getToolDocDetails(tool: ToolDefinition) {
-  const categorySlug = slugifyCategory(tool.category);
-  const categoryInfo = findCategoryBySlug(categorySlug);
-
-  const relatedTools = tools
-    .filter((t) => t.category === tool.category && t.id !== tool.id)
-    .slice(0, 4);
-
-  return {
-    tool,
-    categoryInfo,
-    relatedTools,
-    steps: [
-      `Navigate to the ${tool.name} tool page or upload your PDF file directly into the designated drop zone.`,
-      `Configure settings, select specific page ranges, or customize options tailored for ${tool.name.toLowerCase()}.`,
-      `Click the action button to process your document instantly in your browser.`,
-      `Preview your output and click Download to save the result directly to your local device.`,
-    ],
-    privacy:
-      "100% Client-Side Processing. Files processed with this tool never leave your local device. Execution happens entirely inside your browser's local memory buffer via JavaScript/WebAssembly.",
-    limitations:
-      tool.status === "implemented"
-        ? "Processing speed depends on your device's memory and processor. Extremely large PDF files (500MB+) may require additional browser memory."
-        : "Implementation placeholder — this tool definition is registered in the core registry, but full client-side execution is currently under active development.",
-  };
 }

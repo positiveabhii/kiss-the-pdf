@@ -4,18 +4,15 @@ import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { ArrowRight, Coffee, Lock, Mail, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
 const title = "Contact the Maker of KissThePDF";
 const description =
   "Get in touch with Abhi, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn, Instagram and GitHub.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${siteConfig.url}/contact` },
-  openGraph: { ...baseOpenGraph, title: `${title} | ${siteConfig.name}`, description },
-  twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.contact, path: "/contact", absoluteTitle: true });
 
 const { email, linkedin, instagram, github, buyMeACoffee } = siteConfig.contact;
 
@@ -41,6 +38,7 @@ export default function ContactPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10 py-2 pb-10">
+      <BreadcrumbJsonLd trail={[{ name: "Contact", path: "/contact" }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="space-y-5 border-b-2 border-ink pb-10 text-center sm:text-left">

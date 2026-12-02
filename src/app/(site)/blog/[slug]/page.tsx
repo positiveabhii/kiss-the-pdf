@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Clock } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 import { tools } from "@/config/tools";
 import { getPost, isIndexableTag, posts, readingMinutes, tagLabel } from "@/content/blog";
 import { BlogBlock } from "@/components/blog/blog-block";
@@ -33,26 +34,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return { title: "Post Not Found" };
-  const url = `${siteConfig.url}/blog/${post.slug}`;
-  const image = `${siteConfig.url}/blog/${post.slug}/cover.png`;
-  return {
+  return pageMetadata({
     title: post.seoTitle,
     description: post.description,
-    alternates: { canonical: url },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      url,
-      siteName: siteConfig.name,
-      type: "article",
+    path: `/blog/${post.slug}`,
+    image: { url: `/blog/${post.slug}/cover.png`, alt: post.title },
+    article: {
       publishedTime: post.published,
       modifiedTime: post.updated ?? post.published,
       section: post.category,
       tags: post.tags.map(tagLabel),
-      images: [{ url: image, width: 1200, height: 630, alt: post.title }],
     },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: [image] },
-  };
+  });
 }
 
 export default async function BlogPostPage({ params }: Props) {

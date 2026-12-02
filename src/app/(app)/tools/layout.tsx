@@ -1,31 +1,12 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { tools } from "@/config/tools";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
 
-export const metadata: Metadata = {
-  title: "Free PDF Tools Directory (All 100+ Tools)",
-  description:
-    "Explore all 100+ free browser-local PDF tools. Merge, split, compress, edit, convert, organize, and secure PDF documents 100% client-side with KissThePDF.",
-  alternates: {
-    canonical: `${siteConfig.url}/tools`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Free PDF Tools Directory (All 100+ Tools) | ${siteConfig.name}`,
-    description:
-      "Explore all 100+ free browser-local PDF tools. Merge, split, compress, edit, convert, organize, and secure PDF documents 100% client-side with KissThePDF.",
-    url: `${siteConfig.url}/tools`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Free PDF Tools Directory (All 100+ Tools) | ${siteConfig.name}`,
-    description:
-      "Explore all 100+ free browser-local PDF tools. Merge, split, compress, edit, convert, organize, and secure PDF documents 100% client-side with KissThePDF.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.tools, path: "/tools" });
 
 export default function ToolsLayout({ children }: { children: React.ReactNode }) {
   // The directory itself is a client component, so the list is described here for crawlers.
@@ -48,6 +29,7 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <BreadcrumbJsonLd trail={[{ name: "All tools", path: "/tools" }]} />
       {children}
     </>
   );

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCodeBlock } from "@/components/docs/docs-code-block";
 import { DocsCTA } from "@/components/docs/docs-cta";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Technical Architecture",
-  description: "Technical reference for developers detailing framework stack, client-side execution, Web Worker isolation, and registry architecture.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/architecture"], path: "/docs/architecture", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
   { id: "tech-stack", text: "Technology Stack", level: 2 },
@@ -19,6 +20,7 @@ const headings = [
 export default function ArchitecturePage() {
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Architecture", path: "/docs/architecture" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">

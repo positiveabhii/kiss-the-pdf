@@ -8,6 +8,14 @@ import { formsTools } from "./forms/registry";
 import { enhancementTools } from "./enhancement/registry";
 import { readingTools } from "./reading/registry";
 import { aiTools } from "./ai/registry";
+import { designTools } from "./design/registry";
+import { developerTools } from "./developer/registry";
+import { dataTools } from "./data/registry";
+import { businessTools } from "./business/registry";
+import { utilitiesTools } from "./utilities/registry";
+import { secureTools } from "./secure/registry";
+import { webdevTools } from "./webdev/registry";
+import { everydayTools } from "./everyday/registry";
 
 /** Every implemented tool, by id. A tool id with no entry renders the "coming soon" panel. */
 export const toolLoaders: ToolLoaders = {
@@ -20,6 +28,14 @@ export const toolLoaders: ToolLoaders = {
   ...enhancementTools,
   ...readingTools,
   ...aiTools,
+  ...designTools,
+  ...developerTools,
+  ...dataTools,
+  ...businessTools,
+  ...utilitiesTools,
+  ...secureTools,
+  ...webdevTools,
+  ...everydayTools,
 };
 
 export function getToolLoader(id: string): ToolLoader | undefined {

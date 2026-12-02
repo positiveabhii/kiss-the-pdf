@@ -1,6 +1,16 @@
 import { ToolDefinition } from "@/types";
+import { applyToolSeo } from "./seo/tool-metadata";
+import { designTools } from "./toolsets/design";
+import { developerTools } from "./toolsets/developer";
+import { dataTools } from "./toolsets/data";
+import { businessTools } from "./toolsets/business";
+import { utilitiesTools } from "./toolsets/utilities";
+import { securityKitTools } from "./toolsets/security";
+import { developerWebTools } from "./toolsets/developer-web";
+import { utilitiesEverydayTools } from "./toolsets/utilities-everyday";
 
-export const tools: ToolDefinition[] = [
+/** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
+const pdfTools: ToolDefinition[] = [
   // ==========================================
   // Category 1: Organization (10 Tools)
   // ==========================================
@@ -1941,6 +1951,23 @@ export const tools: ToolDefinition[] = [
     relatedTools: ["diff-pdf", "chat-with-pdf", "summarize-pdf", "ai-pdf-search"],
   },
 ];
+
+/** Ids of the PDF tools (they get PDF-specific UI such as the "You'll get" illustration). */
+export const pdfToolIds: ReadonlySet<string> = new Set(pdfTools.map((t) => t.id));
+
+/** Every tool on the site. Each toolset file owns one category (security.ts adds to Security). */
+/** Every tool, with its search copy from src/config/seo/tool-metadata.ts applied. */
+export const tools: ToolDefinition[] = [
+  ...pdfTools,
+  ...securityKitTools,
+  ...designTools,
+  ...developerTools,
+  ...developerWebTools,
+  ...dataTools,
+  ...businessTools,
+  ...utilitiesTools,
+  ...utilitiesEverydayTools,
+].map(applyToolSeo);
 
 export const getToolsByCategory = (): Record<string, ToolDefinition[]> => {
   return tools.reduce((acc, tool) => {

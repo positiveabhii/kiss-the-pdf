@@ -3,11 +3,12 @@ import { AlertTriangle } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { siteConfig } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Security Policy & Vulnerability Reporting",
-  description: "KissThePDF's security policy: how client-side processing protects your files, and how to report a vulnerability responsibly.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/security"], path: "/docs/security", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
   { id: "security-policy", text: "Security Policy", level: 2 },
@@ -19,6 +20,7 @@ const headings = [
 export default function SecurityDocPage() {
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Security policy", path: "/docs/security" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">

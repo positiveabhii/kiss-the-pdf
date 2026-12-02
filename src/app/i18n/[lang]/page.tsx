@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { HomeHero } from "@/components/home/home-hero";
 import { CategorySections, MostUsed } from "@/components/home/home-sections";
+import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
 import { RecentAndFavorites } from "@/components/home/recent-favorites";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
@@ -49,6 +50,7 @@ export default async function LocalizedHome({ params }: PageProps<"/i18n/[lang]"
         i18n={i18n}
       />
       <QuickActions i18n={i18n} />
+      {info.code === "hi" && <GovtExamCallout locale="hi" />}
       <RecentAndFavorites />
       <MostUsed i18n={i18n} />
       <CategorySections i18n={i18n} />

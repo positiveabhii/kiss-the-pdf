@@ -1,0 +1,96 @@
+{
+  "id": "merge-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/organization/MergePdf.tsx",
+    "src/features/tools/organization/ops/merge.ts",
+    "src/features/tools/organization/ops/assemble.ts",
+    "src/features/tools/organization/ops/ranges.ts",
+    "src/features/tools/organization/components/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Merge PDF reference: the 40 MB per-file limit, per-file page ranges, what is kept from each source, and fixes for every error the tool can show.",
+  "intro": "This page documents how the merge tool behaves: the one setting each file has, the size limit it enforces, what survives from the source documents, and what each error message means. It is a reference, not a walkthrough.",
+  "howItWorks": {
+    "engine": ["pdf-lib", "File.arrayBuffer()", "Blob download"],
+    "body": [
+      "Each file you add is read into memory and opened with pdf-lib to count its pages. That happens as soon as the file is added, which is why a damaged or locked file is refused immediately instead of when you press Merge.",
+      "When you merge, the tool builds a page plan: for every file, in list order, either all of its pages or the pages named in that file's range field. A new empty document is created and pdf-lib's copyPages is called once per source file, so fonts and images shared by many pages of the same source are copied once, not once per page.",
+      "Copied pages keep their content, their annotations (links and form widgets), their resources and their own rotation. The result is saved with object streams enabled, which keeps the output compact, and no page is re-rendered or recompressed along the way."
+    ]
+  },
+  "options": [
+    {
+      "name": "File order",
+      "default": "The order the files were added",
+      "description": "Drag a row by its grip handle, or use the up and down arrows on each row. Pages appear in the output in exactly this order."
+    },
+    {
+      "name": "Pages to include (per file)",
+      "default": "Blank, meaning every page of that file",
+      "description": "A list such as 1-3, 5, 8-. Open-ended ranges work: 8- means page 8 to the end and -3 means pages 1 to 3. The pages are sorted and de-duplicated, so 5, 1-3 gives pages 1, 2, 3, 5 and a page listed twice is included once."
+    }
+  ],
+  "limits": {
+    "inputs": "PDF files only (application/pdf or a .pdf extension). Other files are rejected when you drop them.",
+    "output": "One PDF named after the first file in the list with -merged added, for example report-merged.pdf.",
+    "fileSize": "40 MB per file. There is no limit on the number of files or on the combined size, but every file is held in memory at once, so the practical ceiling is your device's free memory.",
+    "browsers": "Needs only standard JavaScript file APIs. No WebAssembly is involved in merging.",
+    "mobile": "Works on touch screens. Row dragging uses HTML drag-and-drop, which many phone browsers do not fire, so use the up and down arrows to reorder there.",
+    "notes": [
+      "At least two files are required; the Merge button stays disabled with one.",
+      "Password-protected files are refused. pdf-lib cannot decrypt, so unlock them first.",
+      "Bookmarks (the outline) of the source files are not carried over: pages are copied, not the document-level outline.",
+      "A range cannot repeat or reorder pages inside one file. To do that, use Organize PDF."
+    ]
+  },
+  "errors": [
+    {
+      "message": "\"name.pdf\" is 52.3 MB. The limit is 40 MB so your browser doesn't run out of memory.",
+      "cause": "The file is over the 40 MB per-file limit.",
+      "fix": "Compress the file first, or split it into parts under 40 MB and add the parts."
+    },
+    {
+      "message": "\"name.pdf\" is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted, including files that open without a password but carry permission restrictions.",
+      "fix": "Remove the password with the Remove PDF Password tool, then add the unlocked copy."
+    },
+    {
+      "message": "\"name.pdf\" couldn't be read as a PDF. It may be damaged or not a real PDF.",
+      "cause": "pdf-lib could not parse the file. It is corrupt, truncated, or a different format with a .pdf extension.",
+      "fix": "Run it through Repair PDF, or re-export it from the program that created it."
+    },
+    {
+      "message": "\"9\" isn't a valid page or range for a 6-page PDF. Use numbers between 1 and 6, like 1-3, 5, 8-.",
+      "cause": "A page range names a page the file does not have, or is not in the expected format.",
+      "fix": "Correct the highlighted range field. The page count is shown under each file name."
+    },
+    {
+      "message": "Add at least two PDFs to merge.",
+      "cause": "Only one file is in the list.",
+      "fix": "Add another file. To take pages out of a single PDF, use Extract Pages instead."
+    },
+    {
+      "message": "The merged PDF would have no pages.",
+      "cause": "The page ranges select nothing in any file.",
+      "fix": "Clear a range field to include that whole file."
+    }
+  ],
+  "privacy": {
+    "summary": "Merging makes no network request. The code that reads, combines and saves the files runs in the page and never sends file data anywhere.",
+    "steps": [
+      "The browser reads each chosen file into memory with File.arrayBuffer().",
+      "pdf-lib parses the bytes in the page to count pages and, on merge, to copy them.",
+      "The merged document is produced as bytes in memory and offered as a download through a temporary blob: URL, which is released after the download starts.",
+      "Pressing Start over, or closing the tab, drops the files from memory. Nothing is written to browser storage."
+    ]
+  },
+  "useCases": [
+    "Putting a cover letter, a CV and certificates into one application file, in that order.",
+    "Combining monthly statements into a single yearly file.",
+    "Joining only the signed pages of several contracts, using a page range on each file.",
+    "Appending an appendix or a scanned annex to the end of a report."
+  ],
+  "related": ["organize-pdf", "split-pdf", "extract-pdf-pages", "remove-pdf-password", "compress-pdf"]
+}

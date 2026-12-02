@@ -9,7 +9,7 @@ import type { MessageKey } from "@/i18n/messages/en";
  * `label` is literal text (tool and brand names); `key` is a translated
  * message. A tool link with a translation shows the tool's localized name.
  */
-type FooterLink = { href: string; label?: string; key?: MessageKey; vars?: Record<string, string> };
+type FooterLink = { href: string; label?: string; key?: MessageKey; vars?: Record<string, string>; locales?: string[] };
 
 const alternative = (name: string, slug: string): FooterLink => ({ key: "footer.alternative", vars: { name }, href: `/${slug}-alternative` });
 
@@ -20,6 +20,8 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
       { label: "Merge PDF", href: "/merge-pdf" },
       { label: "Compress PDF", href: "/compress-pdf" },
       { label: "Compress to 100 KB", href: "/compress-pdf-to-100kb" },
+      // Use-case hub; it also has a Hindi version (see src/content/use-cases).
+      { key: "footer.govtExamTools", href: "/government-exam-pdf-tools", locales: ["hi"] },
       { label: "Split PDF", href: "/split-pdf" },
       { label: "Edit PDF", href: "/edit-pdf" },
       { label: "Sign PDF", href: "/draw-signature" },
@@ -76,6 +78,7 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
 
 export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
   const { t, href } = i18n;
+  const linkHref = (link: FooterLink) => (link.locales?.includes(i18n.locale) ? `/${i18n.locale}${link.href}` : href(link.href));
   const text = (link: FooterLink) => (link.key ? t(link.key, link.vars) : i18n.toolName(link.href.slice(1), link.label ?? ""));
   return (
     <footer className="relative overflow-hidden border-t-2 border-ink bg-ink text-white">
@@ -112,7 +115,7 @@ export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
                           {text(link)}
                         </a>
                       ) : (
-                        <Link href={href(link.href)} className="text-sm text-white/75 transition-colors hover:text-white">
+                        <Link href={linkHref(link)} className="text-sm text-white/75 transition-colors hover:text-white">
                           {text(link)}
                         </Link>
                       )}

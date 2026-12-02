@@ -7,7 +7,7 @@ export const formsGuides: Guide[] = [
     title: "How to Add Checkboxes to a PDF Form (Free, No Upload)",
     seoTitle: "How to Add Checkboxes to a PDF Form (Free)",
     description:
-      "Insert clickable checkboxes into any PDF in three steps: click to place, name each box, save. Works in Acrobat, Chrome and Preview. Free, no sign-up.",
+      "Add clickable checkboxes to any PDF in 3 steps; they work in Acrobat, browsers and most PDF apps. Made in your browser with no upload and no sign-up.",
     summary:
       "To add a checkbox to a PDF, open the file in KissThePDF's Add Checkbox tool, click on the page wherever a box should go, optionally rename it or tick **Checked by default**, then click **Save form fields**. The result is a real, clickable AcroForm checkbox that works in Acrobat, browsers and most PDF apps.",
     published: "2026-11-17",
@@ -129,7 +129,7 @@ export const formsGuides: Guide[] = [
     title: "How to Add a Signature Field to a PDF (Free, No Upload)",
     seoTitle: "How to Add a Signature Field to a PDF (Free)",
     description:
-      "Add a clickable signature box to any PDF so others can sign it in Acrobat or another signing app. Place, resize and save in seconds, free in your browser.",
+      "Give others a clickable box to sign your PDF in Acrobat or another signing app. Place and name it in 3 steps in your browser, no upload, no sign-up.",
     summary:
       "To add a signature field to a PDF, open it in KissThePDF's Add Signature Field tool, click where the signature should go (or drag to size the box), rename the field if you like, and click **Save form fields**. Signers then see a box they can click to sign in Acrobat or other signing apps.",
     published: "2026-11-17",
@@ -246,9 +246,9 @@ export const formsGuides: Guide[] = [
     slug: "how-to-remove-metadata-from-pdf",
     toolId: "remove-pdf-metadata",
     title: "How to Remove Metadata from a PDF (Author, Title & More)",
-    seoTitle: "How to Remove Metadata from a PDF (Free, No Upload)",
+    seoTitle: "How to Remove Metadata from a PDF (Free)",
     description:
-      "Strip the author name, title, dates, software and hidden XMP data from a PDF before you share it. See what's inside first. Free and private in your browser.",
+      "Strip the author, title, dates and hidden XMP data from a PDF before sharing, with a before and after check. In your browser, no upload, no sign-up.",
     summary:
       "To remove metadata from a PDF, open it in KissThePDF's Remove PDF Metadata tool, review the list under **Found in this PDF**, keep the page-level option ticked, and click **Remove metadata**. The tool deletes the document properties and the XMP packet, then re-reads the saved file to show you a before and after.",
     published: "2026-11-17",
@@ -354,9 +354,9 @@ export const formsGuides: Guide[] = [
     slug: "how-to-edit-pdf-metadata",
     toolId: "edit-pdf-metadata",
     title: "How to Change a PDF's Title, Author and Other Properties",
-    seoTitle: "How to Change PDF Title & Author (Edit Metadata Free)",
+    seoTitle: "How to Change a PDF's Title and Author (Free)",
     description:
-      "Edit a PDF's Title, Author, Subject, Keywords, Creator, Producer and dates in your browser. Old XMP values are rewritten too. Free, no upload, no sign-up.",
+      "Change a PDF's Title, Author, Subject, Keywords and dates, or clear a field to remove it. Edited in your browser with no upload and no sign-up, free.",
     summary:
       "To change a PDF's title or author, open it in KissThePDF's Edit PDF Metadata tool, edit the fields under **Document properties** (Title, Author, Subject, Keywords, Creator, Producer, Created, Modified), leave any field empty to remove it, and click **Save metadata**. The tool also rewrites the XMP copy so readers don't keep showing the old values.",
     published: "2026-11-17",

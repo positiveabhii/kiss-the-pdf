@@ -5,9 +5,9 @@ export const editAnnotateGuides: Guide[] = [
     slug: "how-to-strikethrough-text-in-pdf",
     toolId: "strikethrough-pdf",
     title: "How to Strikethrough Text in a PDF (Free, No Upload)",
-    seoTitle: "How to Strikethrough Text in a PDF (Free, Online)",
+    seoTitle: "How to Strikethrough Text in a PDF (Free)",
     description:
-      "Cross out words, lines or whole paragraphs in a PDF in three steps. The line snaps to the text. Free, no sign-up, and your file never leaves your browser.",
+      "Cross out words or whole paragraphs in a PDF in 3 steps, with a line that snaps to the text. Free in your browser, with no upload and no sign-up.",
     summary:
       "To strikethrough text in a PDF, open the file in KissThePDF's Strikethrough tool, drag across the words you want to cross out and the line snaps to the middle of the text, pick a color if you like, then click Save PDF. The original text stays readable underneath.",
     published: "2026-11-17",
@@ -137,9 +137,9 @@ export const editAnnotateGuides: Guide[] = [
     slug: "how-to-circle-something-in-pdf",
     toolId: "add-circle",
     title: "How to Draw a Circle on a PDF (Free, No Upload)",
-    seoTitle: "How to Circle Something in a PDF (Free, 3 Steps)",
+    seoTitle: "How to Circle Something in a PDF (Free, Online)",
     description:
-      "Draw a circle or oval on any PDF page to point out a number, clause or signature line. Change the color and thickness. Free, no sign-up and no upload.",
+      "Draw a circle or oval around a number, clause or signature line on a PDF; hold Shift for a perfect circle. In your browser, no upload or sign-up.",
     summary:
       "To circle something in a PDF, open the file in KissThePDF's Add Circle tool, drag a box around the word or area you want to mark, then drag a corner handle with Shift held to make it a perfect circle. Change the color or thickness if needed and click Save PDF.",
     published: "2026-11-17",
@@ -276,7 +276,7 @@ export const editAnnotateGuides: Guide[] = [
     title: "How to Add Sticky Notes to a PDF (Free, No Upload)",
     seoTitle: "How to Add Sticky Notes to a PDF (Free Online)",
     description:
-      "Add sticky notes to any PDF page that open in Acrobat, Preview and Chrome. Set the author name and note color. Free, no sign-up, and no upload needed.",
+      "Leave sticky notes on any PDF page that open as real comments in Acrobat, Preview and Chrome. Added in your browser, with no upload and no sign-up.",
     summary:
       "To add a sticky note to a PDF, open the file in KissThePDF's Sticky Notes tool, click the spot on the page where the note belongs, type your note in the box that opens, then click Save PDF. Each note is saved as a real PDF comment that other readers can open.",
     published: "2026-11-17",

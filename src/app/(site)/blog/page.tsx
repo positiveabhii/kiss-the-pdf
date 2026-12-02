@@ -6,17 +6,13 @@ import { siteConfig } from "@/config/site";
 import { BLOG_CATEGORIES, CATEGORY_STYLE, MIN_TAG_POSTS, allTags, posts, tagLabel } from "@/content/blog";
 import { CategoryPill, PostCard } from "@/components/blog/post-card";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-const title = "PDF Blog: Comparisons, Guides & Privacy Explainers";
-const description =
-  "Honest comparisons of PDF editors and tools, privacy explainers and step-by-step tutorials from the team behind KissThePDF.";
+const { title, description } = PAGE_SEO.blog;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${siteConfig.url}/blog` },
-  openGraph: { ...baseOpenGraph, title, description, url: `${siteConfig.url}/blog`, siteName: siteConfig.name, type: "website" },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.blog, path: "/blog" });
 
 export default function BlogIndex() {
   const [featured, ...rest] = posts;
@@ -39,6 +35,7 @@ export default function BlogIndex() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-16 pb-10">
+      <BreadcrumbJsonLd trail={[{ name: "Blog", path: "/blog" }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <header className="max-w-3xl space-y-5 pt-2">

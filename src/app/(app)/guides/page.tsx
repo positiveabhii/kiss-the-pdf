@@ -8,16 +8,13 @@ import { guides } from "@/content/guides";
 import { categoryStyle } from "@/config/category-style";
 import { CategoryTile } from "@/components/guides/category-icon";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-const title = "PDF How-To Guides: Step-by-Step Tutorials";
-const description = `${guides.length} free step-by-step guides to merge, split, compress, convert, edit, sign and protect PDF files, all done in your browser with no upload.`;
+const { title, description } = PAGE_SEO.guides;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${siteConfig.url}/guides` },
-  openGraph: { ...baseOpenGraph, title, description, url: `${siteConfig.url}/guides`, siteName: siteConfig.name, type: "website" },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.guides, path: "/guides" });
 
 export default function GuidesIndex() {
   const categoryOf = new Map(tools.map((t) => [t.id, t.category]));
@@ -37,6 +34,7 @@ export default function GuidesIndex() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-12 pb-10">
+      <BreadcrumbJsonLd trail={[{ name: "Guides", path: "/guides" }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="space-y-4">
         <span className="kp-eyebrow">

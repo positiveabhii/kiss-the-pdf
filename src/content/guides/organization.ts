@@ -5,9 +5,9 @@ export const organizationGuides: Guide[] = [
     slug: "how-to-duplicate-pages-in-pdf",
     toolId: "duplicate-pages",
     title: "How to Duplicate a Page in a PDF (Free, No Upload)",
-    seoTitle: "How to Duplicate a Page in a PDF (Free, 3 Steps)",
+    seoTitle: "How to Duplicate a Page in a PDF (Free, Online)",
     description:
-      "Copy one page or many pages inside a PDF in three steps. Choose up to 10 copies and where they go. Free, no sign-up, and your file never leaves your browser.",
+      "Copy one page or several inside a PDF, up to 10 copies each, placed after the original or at the end. In your browser, no upload, no sign-up, free.",
     summary:
       "To duplicate a page in a PDF, open the file in KissThePDF's Duplicate Pages tool, click the page thumbnails you want to copy, choose how many copies (1–10) and whether they go right after each original or at the end, then click Duplicate pages and download the new PDF.",
     published: "2026-11-03",
@@ -121,9 +121,9 @@ export const organizationGuides: Guide[] = [
     slug: "how-to-merge-pdf-files",
     toolId: "merge-pdf",
     title: "How to Merge PDF Files into One (Free, No Upload)",
-    seoTitle: "How to Merge PDF Files into One Document (Free)",
+    seoTitle: "How to Merge PDF Files (Free, No Upload)",
     description:
-      "Combine two or more PDFs into one file, set their order, and choose which pages to keep from each. Free, no sign-up, and nothing is uploaded.",
+      "Combine two or more PDFs into one file, drag them into order and keep only the page ranges you need. Free in your browser, no upload, no sign-up.",
     summary:
       "To merge PDF files, open KissThePDF's Merge PDF tool and add two or more PDFs. Drag them into the order you want, type a page range next to any file you only need part of, then click the Merge button and download one combined PDF.",
     published: "2026-11-03",
@@ -242,7 +242,7 @@ export const organizationGuides: Guide[] = [
     title: "How to Split a PDF into Multiple Files (Free, Online)",
     seoTitle: "How to Split a PDF into Separate Files (Free)",
     description:
-      "Split a PDF by custom page ranges, into single pages, or every N pages, then download the parts one by one or as a ZIP. Free and private.",
+      "Split a PDF by custom ranges, every page or every N pages and download the parts as a ZIP. It runs in your browser with no upload and no sign-up.",
     summary:
       "To split a PDF, open KissThePDF's Split PDF tool, add the file, and pick a mode under How to split: Custom ranges, Every page, Every N pages, or Ranges into one file. Enter the ranges or page count, check the list of files it will create, click Split PDF, and download the parts or a ZIP.",
     published: "2026-11-03",
@@ -349,7 +349,7 @@ export const organizationGuides: Guide[] = [
     title: "How to Extract Pages from a PDF (Save Only the Pages You Need)",
     seoTitle: "How to Extract Pages from a PDF into a New File",
     description:
-      "Pick pages by clicking thumbnails or typing a range, then save just those pages as a new PDF. Free, no sign-up, and your file stays on your device.",
+      "Save only the pages you need as a new PDF by clicking thumbnails or typing a range such as 1-3, 7. In your browser, no upload, no sign-up, free.",
     summary:
       "To extract pages from a PDF, open KissThePDF's Extract Pages tool and add the file. Click the thumbnails of the pages you want, or type them in the Pages to extract box, such as 1-3, 7. Then click Extract pages and download a new PDF that holds only those pages.",
     published: "2026-11-03",

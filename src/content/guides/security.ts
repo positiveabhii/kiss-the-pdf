@@ -8,7 +8,7 @@ export const securityGuides: Guide[] = [
     title: "How to Password Protect a PDF (Free, No Upload)",
     seoTitle: "How to Password Protect a PDF (Free, AES-256)",
     description:
-      "Add an open password to any PDF with AES-256 encryption. Type a password, confirm it, download. Free, no sign-up, and the file never leaves your browser.",
+      "Lock a PDF with an open password and AES-256 encryption so it will not open without it. Encrypted in your browser: no upload, no sign-up, free.",
     summary:
       "To password protect a PDF, open KissThePDF's Protect PDF tool, drop in your file, type a password under Open password, type it again under Confirm password, then click Protect PDF. The tool encrypts the file with AES-256, re-opens it to check the password works, and gives you a copy that will not open without that password.",
     published: "2026-11-03",
@@ -129,7 +129,7 @@ export const securityGuides: Guide[] = [
     title: "How to Remove a Password From a PDF (When You Know It)",
     seoTitle: "How to Remove a Password From a PDF (Free)",
     description:
-      "Remove the open password or the print and copy restrictions from a PDF you're allowed to open. Enter the password once and download. Free and private.",
+      "Unlock a PDF you know the password for, or lift print and copy restrictions, in 3 steps. Handled in your browser with no upload and no sign-up.",
     summary:
       "To remove a password from a PDF, open KissThePDF's Remove PDF Password tool, add the file, type the password it opens with (or the owner password) and click Remove password. You need to know the password. If the file only has restrictions and opens without a password, the tool removes them without asking for one.",
     published: "2026-11-03",
@@ -246,9 +246,9 @@ export const securityGuides: Guide[] = [
     slug: "how-to-encrypt-pdf-with-aes",
     toolId: "encrypt-pdf",
     title: "How to Encrypt a PDF With AES-256 or AES-128",
-    seoTitle: "How to Encrypt a PDF With AES-256 (Free, Online)",
+    seoTitle: "How to Encrypt a PDF With AES-256 (Free)",
     description:
-      "Encrypt a PDF with AES-256 or AES-128, choose whether metadata stays readable, and add print or copy limits. Free, no sign-up, runs in your browser.",
+      "Encrypt a PDF with AES-256 or AES-128, decide whether metadata is encrypted and limit printing or copying. In your browser, no upload, no sign-up.",
     summary:
       "To encrypt a PDF, open KissThePDF's Encrypt PDF tool, add the file, set an open password and confirm it, pick AES-256 (recommended) or AES-128 (older readers), decide whether to encrypt the metadata, optionally restrict printing or copying, then click Encrypt PDF. The tool verifies the cipher and password in the new file before you download it.",
     published: "2026-11-03",
@@ -359,9 +359,9 @@ export const securityGuides: Guide[] = [
     slug: "how-to-decrypt-pdf",
     toolId: "decrypt-pdf",
     title: "How to Decrypt a PDF and Check Its Encryption",
-    seoTitle: "How to Decrypt a PDF (See the Cipher, Then Unlock)",
+    seoTitle: "How to Decrypt a PDF and Check Its Encryption",
     description:
-      "See whether a PDF uses AES-256, AES-128 or old RC4, then decrypt it with its password to get a plain copy. Free, private, and nothing is uploaded.",
+      "Check whether a PDF uses AES-256, AES-128 or old RC4, then decrypt it with its password for a plain copy. In your browser, no upload, no sign-up.",
     summary:
       "To decrypt a PDF, open KissThePDF's Decrypt PDF tool and add the file. It reports the encryption the file uses, such as AES-256 or RC4. Enter the open or owner password, click Decrypt PDF, and download a copy with no encryption. Files that only carry restrictions are decrypted without any password.",
     published: "2026-11-03",
@@ -466,7 +466,7 @@ export const securityGuides: Guide[] = [
     title: "How to Set PDF Permissions (Print, Copy, Edit, Comment)",
     seoTitle: "How to Set PDF Permissions: Print, Copy, Edit",
     description:
-      "Choose what readers may do with your PDF: print, copy, edit, comment or fill forms, all from one panel. Optional open password. Free and runs in your browser.",
+      "Decide what readers may do with your PDF: print, copy, edit, comment or fill forms, protected with AES-256. In your browser, no upload or sign-up.",
     summary:
       "To set PDF permissions, open KissThePDF's PDF Permissions tool, add your file, and use the What readers may do panel to set printing, copying, editing, page changes, comments and form filling. Optionally require an open password, then click Apply permissions and save the generated owner password before downloading.",
     published: "2026-11-03",
@@ -584,7 +584,7 @@ export const securityGuides: Guide[] = [
     title: "How to Restrict Printing of a PDF (Block or Low-Res Only)",
     seoTitle: "How to Restrict Printing of a PDF (Free)",
     description:
-      "Stop a PDF from printing, or allow only low-resolution prints, while people can still open and read it. Free, no sign-up, processed in your browser.",
+      "Block printing of a PDF or allow low-resolution prints only, while anyone can still open and read it. Free in your browser, no upload, no sign-up.",
     summary:
       "To restrict printing of a PDF, open KissThePDF's Printing Permissions tool, add the file, and leave Printing on Not allowed or switch it to Low resolution. Click Apply permissions, save the generated owner password, and download. Compliant readers such as Acrobat and Chrome then disable or degrade printing.",
     published: "2026-11-03",
@@ -680,7 +680,7 @@ export const securityGuides: Guide[] = [
     title: "How to Prevent Copying Text From a PDF",
     seoTitle: "How to Prevent Copying Text From a PDF (Free)",
     description:
-      "Turn off text and image copying in a PDF so readers can view it but not copy and paste. Screen readers keep working. Free, no sign-up, no upload.",
+      "Stop readers copying text and images out of a PDF while printing and comments stay allowed by default. In your browser, no upload, no sign-up, free.",
     summary:
       "To prevent copying from a PDF, open KissThePDF's Copy Permissions tool, add the file, and leave Allow copying text and images unticked. Click Apply permissions, keep the generated owner password, and download. Readers that honor PDF permissions will block selecting and copying text and images.",
     published: "2026-11-03",
@@ -774,9 +774,9 @@ export const securityGuides: Guide[] = [
     slug: "how-to-prevent-pdf-editing",
     toolId: "editing-permissions",
     title: "How to Prevent Editing of a PDF (Make It Read-Only)",
-    seoTitle: "How to Prevent PDF Editing (Make a PDF Read-Only)",
+    seoTitle: "How to Prevent Editing of a PDF (Read-Only)",
     description:
-      "Lock a PDF against content edits and page changes so it stays read-only in Acrobat and other readers. Free, no sign-up, and your file stays on your device.",
+      "Make a PDF read-only by blocking content edits and page changes; form filling stays on by default. Done in your browser with no upload or sign-up.",
     summary:
       "To prevent editing of a PDF, open KissThePDF's Editing Permissions tool and add the file. Allow editing page content and Allow inserting, rotating and deleting pages both start unticked. Click Apply permissions, save the generated owner password, and download. Compliant editors will refuse to change the content or the page order.",
     published: "2026-11-03",
@@ -876,7 +876,7 @@ export const securityGuides: Guide[] = [
     title: "How to Restrict Comments and Annotations in a PDF",
     seoTitle: "How to Restrict Comments in a PDF (Free)",
     description:
-      "Stop readers adding comments, highlights and sticky notes to a PDF, and choose whether they can still fill in form fields. Free and runs in your browser.",
+      "Stop readers adding comments, highlights and notes to a PDF and choose whether forms stay fillable. Applied in your browser, no upload, no sign-up.",
     summary:
       "To restrict comments in a PDF, open KissThePDF's Comment Permissions tool, add the file, and leave Allow comments and annotations unticked. Keep or untick Allow filling in form fields depending on whether readers should still complete the form. Click Apply permissions, save the owner password, and download.",
     published: "2026-11-03",

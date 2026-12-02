@@ -2,11 +2,13 @@ import { MetadataRoute } from "next";
 import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
 import { CATEGORIES, categoryHref } from "@/config/categories";
+import { isToolDocIndexable } from "@/lib/tool-docs";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
 import { allTags, MIN_TAG_POSTS, posts } from "@/content/blog";
 import { isTranslatedToolId, languageAlternates, LOCALES, localizePath } from "@/i18n/locales";
+import { HUB_SLUG, useCasePath, useCases } from "@/content/use-cases";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // hreflang alternates for a page that exists in every locale (the same set on each language's entry).
@@ -38,6 +40,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  // Use-case landing pages and their hub, in English and (when translated) Hindi.
+  // lastModified is the date the official requirement was last verified.
+  const useCasePair = (slug: string, hasHindi: boolean, lastModified?: string) => {
+    const languages = hasHindi
+      ? { en: `${siteConfig.url}${useCasePath("en", slug)}`, hi: `${siteConfig.url}${useCasePath("hi", slug)}`, "x-default": `${siteConfig.url}${useCasePath("en", slug)}` }
+      : undefined;
+    const entry = (locale: "en" | "hi") => ({
+      url: `${siteConfig.url}${useCasePath(locale, slug)}`,
+      ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
+      changeFrequency: "monthly" as const,
+      priority: slug === HUB_SLUG ? 0.85 : 0.75,
+      ...(languages ? { alternates: { languages } } : {}),
+    });
+    return hasHindi ? [entry("en"), entry("hi")] : [entry("en")];
+  };
+  const useCaseRoutes = [
+    ...useCasePair(HUB_SLUG, true),
+    ...useCases.flatMap((u) => useCasePair(u.slug, Boolean(u.hi), u.last_verified)),
+  ];
+
   const guideRoutes = [
     {
       url: `${siteConfig.url}/guides`,
@@ -67,7 +89,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .map(({ tag }) => ({ url: `${siteConfig.url}/blog/tag/${tag}`, changeFrequency: "weekly" as const, priority: 0.5 })),
   ];
 
-  const toolDocRoutes = tools.map((tool) => ({
+  // Only reference pages with real content; the rest are noindex (see docs/tools/[slug]/page.tsx).
+  const toolDocRoutes = tools.filter((tool) => isToolDocIndexable(tool.id)).map((tool) => ({
     url: `${siteConfig.url}/docs/tools/${tool.id}`,
     changeFrequency: "weekly" as const,
     priority: 0.7,
@@ -128,5 +151,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...useCaseRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
 }

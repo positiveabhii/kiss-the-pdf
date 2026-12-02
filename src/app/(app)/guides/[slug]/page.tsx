@@ -22,6 +22,7 @@ import {
 } from "@/components/blog/article-parts";
 import { ValueArt, valueKindFor } from "@/components/brand/value-art";
 import { categoryStyle } from "@/config/category-style";
+import { pageMetadata } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -38,24 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) return { title: "Guide Not Found" };
-  const url = `${siteConfig.url}/guides/${guide.slug}`;
-  const image = siteConfig.ogImage.startsWith("http") ? siteConfig.ogImage : `${siteConfig.url}${siteConfig.ogImage}`;
-  return {
+  return pageMetadata({
     title: guide.seoTitle,
     description: guide.description,
-    alternates: { canonical: url },
-    openGraph: {
-      title: guide.title,
-      description: guide.description,
-      url,
-      siteName: siteConfig.name,
-      type: "article",
-      publishedTime: guide.published,
-      modifiedTime: guide.updated ?? guide.published,
-      images: [{ url: image, width: 1200, height: 630, alt: guide.title }],
-    },
-    twitter: { card: "summary_large_image", title: guide.title, description: guide.description, images: [image] },
-  };
+    path: `/guides/${guide.slug}`,
+    article: { publishedTime: guide.published, modifiedTime: guide.updated ?? guide.published },
+  });
 }
 
 function Block({ block }: { block: GuideBlock }) {

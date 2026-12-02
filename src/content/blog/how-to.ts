@@ -8,9 +8,9 @@ export const howToPosts: BlogPost[] = [
     slug: "how-to-edit-a-pdf-for-free-without-acrobat",
     category: "How-To",
     title: "How to Edit a PDF for Free Without Adobe Acrobat (2026)",
-    seoTitle: "How to Edit a PDF for Free Without Acrobat (2026)",
+    seoTitle: "How to Edit a PDF Free Without Acrobat (2026)",
     description:
-      "Edit text, images, pages and annotations in a PDF for free, without Acrobat. Browser tools, Mac Preview, Word and LibreOffice compared, with honest limits.",
+      "Edit a PDF free without Acrobat: add text, images and signatures in your browser with no upload or sign-up, or use Preview, Edge, Word or LibreOffice Draw.",
     summary:
       "You can edit most PDFs for free without Acrobat. Use a browser editor such as KissThePDF to add text, images, highlights and signatures; a page tool to merge, reorder or delete pages; Mac Preview for quick markup; and Word or LibreOffice Draw when you must rewrite existing paragraphs. Rewriting text is the one job free tools handle least well.",
     coverLine: "Text, images, pages and notes, no Acrobat needed",
@@ -233,9 +233,9 @@ export const howToPosts: BlogPost[] = [
     slug: "how-to-sign-a-pdf-on-iphone-android-pc",
     category: "How-To",
     title: "How to Sign a PDF on iPhone, Android, Windows and Mac (Free)",
-    seoTitle: "How to Sign a PDF on iPhone, Android and PC (Free)",
+    seoTitle: "How to Sign a PDF on iPhone, Android and PC",
     description:
-      "Sign a PDF for free on iPhone, Android, Windows, Mac or any browser. Drawn, typed and certificate signatures explained, with step-by-step instructions.",
+      "Sign a PDF for free with Markup on iPhone, Drive on Android, Preview on Mac or Edge on Windows, or draw or type a signature in your browser with no upload.",
     summary:
       "To sign a PDF for free, open it in your phone's or computer's built-in tools: Markup on iPhone, the Drive annotate pen on Android, Preview on Mac, or Edge's Draw tool on Windows. For a cleaner result on any device, use a browser tool that lets you draw or type a signature and place it on one or many pages.",
     coverLine: "Every device, no app to buy",
@@ -469,9 +469,9 @@ export const howToPosts: BlogPost[] = [
     slug: "how-to-fill-out-a-pdf-form-without-acrobat",
     category: "How-To",
     title: "How to Fill Out a PDF Form Without Adobe Acrobat",
-    seoTitle: "How to Fill Out a PDF Form Without Acrobat (Free)",
+    seoTitle: "How to Fill Out a PDF Form Without Acrobat",
     description:
-      "Fill fillable and flat PDF forms for free without Acrobat, in your browser, on Mac, Windows or phone. Plus how to sign, flatten and send the finished form.",
+      "Fill out a PDF form for free without Acrobat. Check if it is fillable or flat, type your answers in the browser with no upload, then sign, flatten and send.",
     summary:
       "To fill out a PDF form without Acrobat, first check whether it has fillable fields. If it does, open it in a browser viewer or a free tool like KissThePDF Fill PDF Forms, type your answers and save. If it is flat, add text boxes over the blanks instead. Sign it, flatten it so answers stay fixed, then send.",
     coverLine: "Fillable or flat, done in minutes",
@@ -704,9 +704,9 @@ export const howToPosts: BlogPost[] = [
     slug: "how-to-compress-pdf-for-email",
     category: "How-To",
     title: "How to Compress a PDF for Email (Gmail, Outlook, Yahoo Limits)",
-    seoTitle: "How to Compress a PDF for Email: Size Limits & Fixes",
+    seoTitle: "How to Compress a PDF for Email: Gmail, Outlook",
     description:
-      "Email attachment limits for Gmail, Outlook and Yahoo, and how to compress a PDF to fit. Which settings shrink a PDF and what to do when it won't shrink.",
+      "Gmail and Yahoo cap attachments at 25 MB and Outlook.com at 20 MB. See how to compress a PDF to fit, which level to pick, and what to do if it won't shrink.",
     summary:
       "To email a large PDF, compress it below your provider's limit: 25 MB for Gmail and Yahoo, 20 MB for Outlook.com, and less in practice because attachments grow by about a third when sent. Use a compressor's balanced or smaller setting for scans and photos, split very long files, or share a cloud link instead.",
     coverLine: "Get under 25 MB without ruining it",
@@ -915,9 +915,9 @@ export const howToPosts: BlogPost[] = [
     slug: "how-to-compress-pdf-to-100kb-for-online-forms",
     category: "How-To",
     title: "How to Compress a PDF to 100 KB, 200 KB or 500 KB for Online Forms",
-    seoTitle: "How to Compress a PDF to 100 KB for Online Forms",
+    seoTitle: "How to Compress a PDF to 100 KB or 200 KB",
     description:
-      "Get a PDF under 100 KB, 200 KB or 500 KB for job, exam and government portals. Practical tips for scans, plus free target-size compressors in your browser.",
+      "Get a PDF under 100 KB, 200 KB or 500 KB for job, exam and government portals with a target-size compressor in your browser, plus 6 tricks for stubborn scans.",
     summary:
       "To compress a PDF to 100 KB, keep only the pages the portal asks for, then use a target-size compressor set to 100 KB. Scanned pages are photos, so crop margins, scan at 150 dpi or less and prefer black-and-white. One or two scanned pages usually fit under 100 KB; longer documents need splitting or a higher limit.",
     coverLine: "Hit the portal's size limit on the first try",
@@ -1143,7 +1143,7 @@ export const howToPosts: BlogPost[] = [
     title: "How to Combine PDFs on Mac and Windows (Free, 4 Ways)",
     seoTitle: "How to Combine PDFs on Mac and Windows (Free)",
     description:
-      "Merge PDF files into one on Mac with Preview, on Windows without Acrobat, in any browser, or from the command line with qpdf and pdfunite. Free and private.",
+      "Combine PDFs for free 4 ways: Preview on Mac, a browser merge tool on Windows with no upload or sign-up, qpdf or pdfunite in the terminal, or on your phone.",
     summary:
       "On a Mac, combine PDFs in Preview by dragging page thumbnails from one file into another. Windows has no built-in PDF merger, so use a free browser tool such as KissThePDF Merge PDF, which also works on Mac, Linux and Chromebook. Developers can merge from the terminal with qpdf or pdfunite.",
     coverLine: "Preview, Windows, browser and terminal",
@@ -1372,7 +1372,7 @@ export const howToPosts: BlogPost[] = [
     title: "How to Scan Documents to PDF With Your Phone (iPhone and Android)",
     seoTitle: "How to Scan Documents to PDF With Your Phone",
     description:
-      "Scan paper documents to clean PDFs with the free scanners built into iPhone and Android. Lighting tips, scan modes, and how to combine and shrink scans.",
+      "Scan paper to PDF with the free scanners built into iPhone (Files or Notes) and Android (Google Drive). Plus lighting tips, scan modes and file-size fixes.",
     summary:
       "To scan a document to PDF on iPhone, open Files or Notes and choose Scan Documents. On Android, open Google Drive, tap the add button and choose Scan. Shoot on a dark, flat surface in good light, crop to the page edges, and use black-and-white for text. Then combine pages and compress the PDF before sending.",
     coverLine: "No scanner needed, just good light",
@@ -1578,9 +1578,9 @@ export const howToPosts: BlogPost[] = [
     slug: "how-to-make-a-pdf-fillable",
     category: "How-To",
     title: "How to Make a PDF Fillable for Free (Text Fields, Checkboxes, Signatures)",
-    seoTitle: "How to Make a PDF Fillable for Free (No Acrobat)",
+    seoTitle: "How to Make a PDF Fillable for Free",
     description:
-      "Turn a flat PDF into a fillable form for free. Add text fields, checkboxes, radio buttons, dropdowns, dates and signature boxes in your browser or LibreOffice.",
+      "Make a PDF fillable for free in your browser: add text fields, checkboxes, radio buttons, dropdowns, dates and signature boxes, with no upload or sign-up.",
     summary:
       "To make a PDF fillable for free, open it in a form designer such as KissThePDF's Add Text Field tool, choose a field type (text, checkbox, radio, dropdown, date or signature), click on the page where each field goes, give each a unique name, then save. Anyone can then fill the form in Acrobat Reader, a browser or Preview.",
     coverLine: "Flat document in, real form out",
@@ -1793,7 +1793,7 @@ export const howToPosts: BlogPost[] = [
     title: "How to Remove Sensitive Information From a PDF Before Sharing",
     seoTitle: "How to Remove Sensitive Information From a PDF",
     description:
-      "Black boxes don't remove text. Learn how to truly redact a PDF for free, strip hidden metadata, and check a file is clean before you share it.",
+      "A black box does not remove text from a PDF. Learn 3 ways to truly redact for free, strip hidden metadata, and test that the file is clean before sharing.",
     summary:
       "Covering text with a black or white box does not remove it; the words stay in the file and can be copied out. To truly remove sensitive information, use a real redaction tool or rasterize the covered pages into images. Then remove metadata such as author names, delete unneeded pages, and test by searching the file for the hidden words.",
     coverLine: "A black box is not redaction",

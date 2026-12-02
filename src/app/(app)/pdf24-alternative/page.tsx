@@ -3,27 +3,11 @@ import { siteConfig } from "@/config/site";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Free PDF24 Alternative (Cross-Platform & Private)",
-  description: "Looking for a modern, browser-native PDF24 alternative? KissThePDF runs 100% client-side with no server uploads, across Mac, Windows, and Linux.",
-  alternates: {
-    canonical: `${siteConfig.url}/pdf24-alternative`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Free PDF24 Alternative (Cross-Platform & Private) | ${siteConfig.name}`,
-    description: "Looking for a modern, browser-native PDF24 alternative? KissThePDF runs 100% client-side with no server uploads, across Mac, Windows, and Linux.",
-    url: `${siteConfig.url}/pdf24-alternative`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Free PDF24 Alternative (Cross-Platform & Private) | ${siteConfig.name}`,
-    description: "Looking for a modern, browser-native PDF24 alternative? KissThePDF runs 100% client-side with no server uploads, across Mac, Windows, and Linux.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/pdf24"], path: "/pdf24-alternative" });
 
 export default function CompetitorAlternativePage() {
   const jsonLdArticle = {
@@ -66,6 +50,7 @@ export default function CompetitorAlternativePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
+      <BreadcrumbJsonLd trail={[{ name: "PDF24 alternative", path: "/pdf24-alternative" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Sparkles } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Changelog & Release Notes",
-  description: "Release history for KissThePDF: new PDF tools, design updates, fixes and improvements in each version of the free browser-based toolkit.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/changelog"], path: "/docs/changelog", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
   { id: "v0-1-0", text: "v0.1.0 — Initial Release", level: 2 },
@@ -15,6 +16,7 @@ const headings = [
 export default function ChangelogDocPage() {
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Changelog", path: "/docs/changelog" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">

@@ -3,27 +3,11 @@ import { siteConfig } from "@/config/site";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Free Smallpdf Alternative (No Daily Limits)",
-  description: "Tired of Smallpdf daily limits and paywalls? KissThePDF is a free alternative that processes PDFs locally in your browser without uploads.",
-  alternates: {
-    canonical: `${siteConfig.url}/smallpdf-alternative`,
-  },
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Free Smallpdf Alternative (No Daily Limits) | ${siteConfig.name}`,
-    description: "Tired of Smallpdf daily limits and paywalls? KissThePDF is a free alternative that processes PDFs locally in your browser without uploads.",
-    url: `${siteConfig.url}/smallpdf-alternative`,
-    siteName: siteConfig.name,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Free Smallpdf Alternative (No Daily Limits) | ${siteConfig.name}`,
-    description: "Tired of Smallpdf daily limits and paywalls? KissThePDF is a free alternative that processes PDFs locally in your browser without uploads.",
-  },
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["alt/smallpdf"], path: "/smallpdf-alternative" });
 
 export default function CompetitorAlternativePage() {
   const jsonLdArticle = {
@@ -66,6 +50,7 @@ export default function CompetitorAlternativePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col space-y-14 px-4 py-10">
+      <BreadcrumbJsonLd trail={[{ name: "Smallpdf alternative", path: "/smallpdf-alternative" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

@@ -6,17 +6,19 @@ import { CATEGORY_DETAILS } from "@/config/docs";
 import { categoryStyle } from "@/config/category-style";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { CategoryTile, DocsPageHeader } from "@/components/docs/docs-ui";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "All PDF Tools Reference",
-  description: "Complete technical documentation directory for all 100 KissThePDF tools across 8 functional domain categories.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/tools"], path: "/docs/tools", titleSuffix: DOCS_SUFFIX });
 
 export default function AllToolsDocsPage() {
   const categoryKeys = Object.keys(CATEGORY_DETAILS);
 
   return (
     <div className="space-y-14">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Tools reference", path: "/docs/tools" }]} />
       <DocsPageHeader
         eyebrow="Centralized tool registry"
         eyebrowIcon={<Layers size={13} />}

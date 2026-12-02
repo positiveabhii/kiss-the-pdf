@@ -1,4 +1,13 @@
 import type { ToolDefinition } from "@/types";
+import { designVariants } from "./toolsets/design.variants";
+import { developerVariants } from "./toolsets/developer.variants";
+import { developerWebVariants } from "./toolsets/developer-web.variants";
+import { dataVariants } from "./toolsets/data.variants";
+import { businessVariants } from "./toolsets/business.variants";
+import { utilitiesVariants } from "./toolsets/utilities.variants";
+import { utilitiesEverydayVariants } from "./toolsets/utilities-everyday.variants";
+import { securityVariants } from "./toolsets/security.variants";
+
 
 /**
  * Preset landing pages for a base tool, e.g. /compress-pdf-to-100kb opens the
@@ -198,7 +207,7 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
     definition: {
       name: `Compress PDF to ${s.label}`,
       description: `Reduce a PDF to under ${s.label} in your browser.`,
-      seoTitle: `Compress PDF to ${short} Online Free (No Upload)`,
+      seoTitle: `Compress PDF to ${short} Online Free – No Upload`,
       seoDescription: `Compress a PDF to under ${s.label} for forms and portals. Free, no sign-up, no watermark. The file is compressed in your browser and never uploaded.`,
       seoH1: `Compress PDF to ${s.label}`,
       keywords: [
@@ -228,7 +237,17 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
   };
 };
 
-export const toolVariants: ToolVariant[] = SIZES.map(compressVariant);
+export const toolVariants: ToolVariant[] = [
+  ...SIZES.map(compressVariant),
+  ...designVariants,
+  ...developerVariants,
+  ...developerWebVariants,
+  ...dataVariants,
+  ...businessVariants,
+  ...utilitiesVariants,
+  ...utilitiesEverydayVariants,
+  ...securityVariants,
+];
 
 export function getToolVariant(slug: string): ToolVariant | undefined {
   return toolVariants.find((v) => v.slug === slug);

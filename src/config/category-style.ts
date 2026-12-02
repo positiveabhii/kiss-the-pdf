@@ -28,6 +28,11 @@ export const CATEGORY_STYLE: Record<ToolCategory, CategoryStyle> = {
   Enhancement: { label: "Enhance", tile: "bg-peach", band: "bg-peach", soft: "bg-peach-soft", hex: "#FFBF7A", icon: "Sparkles" },
   Reading: { label: "Read", tile: "bg-teal", band: "bg-teal", soft: "bg-teal-soft", hex: "#7FDBE0", icon: "MonitorPlay" },
   AI: { label: "AI", tile: "bg-violet text-white", band: "bg-violet", soft: "bg-violet-soft", hex: "#5B3DF5", icon: "BrainCircuit" },
+  Design: { label: "Design", tile: "bg-lime", band: "bg-lime", soft: "bg-lime-soft", hex: "#C6F07E", icon: "Palette" },
+  Developer: { label: "Developer", tile: "bg-stone", band: "bg-stone", soft: "bg-stone-soft", hex: "#D9D2C5", icon: "Code2" },
+  Data: { label: "Data", tile: "bg-rose", band: "bg-rose", soft: "bg-rose-soft", hex: "#FF8FA3", icon: "Sheet" },
+  Business: { label: "Business", tile: "bg-cobalt", band: "bg-cobalt", soft: "bg-cobalt-soft", hex: "#8FA8FF", icon: "BriefcaseBusiness" },
+  Utilities: { label: "Utilities", tile: "bg-sand", band: "bg-sand", soft: "bg-sand-soft", hex: "#EAD3A8", icon: "Calculator" },
 };
 
 export function categoryStyle(category: string): CategoryStyle {

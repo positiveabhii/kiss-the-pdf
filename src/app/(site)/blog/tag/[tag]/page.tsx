@@ -5,6 +5,8 @@ import { siteConfig } from "@/config/site";
 import { allTags, isIndexableTag, postsWithTag, tagLabel } from "@/content/blog";
 import { PostCard } from "@/components/blog/post-card";
 import { Breadcrumbs } from "@/components/blog/article-parts";
+import { pageMetadata, pickDescription } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
 interface Props {
   params: Promise<{ tag: string }>;
@@ -19,14 +21,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const items = postsWithTag(tag);
   if (items.length === 0) return { title: "Topic Not Found" };
   const label = tagLabel(tag);
-  const url = `${siteConfig.url}/blog/tag/${tag}`;
-  return {
+  const count = `${items.length} ${items.length === 1 ? "article" : "articles"}`;
+  const body = "honest tool comparisons, plain-English explainers and step-by-step tutorials";
+  return pageMetadata({
     title: `${label} PDF Articles`,
-    description: `${items.length} ${items.length === 1 ? "article" : "articles"} on ${label} and PDF files: honest tool comparisons, plain-English explainers and step-by-step tutorials from KissThePDF.`,
-    alternates: { canonical: url },
+    description: pickDescription([
+      `${count} on ${label} and PDF files: ${body} from the makers of KissThePDF's free in-browser tools.`,
+      `${count} on ${label} and PDF files: ${body} from the makers of KissThePDF.`,
+      `${count} on ${label} and PDF files: ${body} from KissThePDF, free to read.`,
+      `${count} on ${label} and PDF files: ${body} from KissThePDF.`,
+    ]),
+    path: `/blog/tag/${tag}`,
     // Thin tag pages compete with the posts they list; let them pass link equity without being indexed.
-    robots: isIndexableTag(tag) ? undefined : { index: false, follow: true },
-  };
+    noindex: !isIndexableTag(tag),
+  });
 }
 
 export default async function TagPage({ params }: Props) {
@@ -36,6 +44,7 @@ export default async function TagPage({ params }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10 pb-10">
+      <BreadcrumbJsonLd trail={[{ name: "Blog", path: "/blog" }, { name: tagLabel(tag), path: `/blog/tag/${tag}` }]} />
       <header className="kp-card relative space-y-3 overflow-hidden bg-butter px-6 py-8 sm:px-10">
         <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative space-y-3">

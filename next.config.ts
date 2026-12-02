@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // One canonical host: the bare domain always redirects to www (the host also does this at the edge).
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "kissthepdf.space" }],
+        destination: "https://www.kissthepdf.space/:path*",
+        permanent: true,
+      },
       // Pages retired when the project stopped being open source.
       { source: "/open-source", destination: "/contact", permanent: true },
       { source: "/docs/contributing", destination: "/contact", permanent: true },

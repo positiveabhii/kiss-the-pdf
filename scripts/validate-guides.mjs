@@ -47,9 +47,10 @@ for (const g of guides) {
   if (toolsCovered.has(g.toolId)) err(g, `toolId ${g.toolId} already covered by ${toolsCovered.get(g.toolId)}`);
   toolsCovered.set(g.toolId, g.slug);
   // The layout appends " | KissThePDF" (13 chars); keep the full <title> within 70, where SEO tools flag it.
-  if (g.seoTitle.length > 57) err(g, `seoTitle ${g.seoTitle.length} chars (>57; full title would exceed 70)`);
+  // The site name is appended only when the whole <title> still fits in 60 characters (see src/lib/seo.ts).
+  if (g.seoTitle.length > 60) err(g, `seoTitle ${g.seoTitle.length} chars (>60)`);
   if (/kissthepdf/i.test(g.seoTitle)) err(g, "seoTitle must not include the site name (template adds it)");
-  if (g.description.length < 110 || g.description.length > 160) err(g, `description ${g.description.length} chars (want 110-160)`);
+  if (g.description.length < 140 || g.description.length > 158) err(g, `description ${g.description.length} chars (want 140-158)`);
   const sw = words(g.summary);
   if (sw < 30 || sw > 75) err(g, `summary ${sw} words (want 30-75)`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.published)) err(g, "bad published date");

@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { EN } from "@/i18n/core";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { ToolCategory } from "@/types";
+import { pageMetadata, pickDescription } from "@/lib/seo";
+import { CATEGORY_SEO } from "@/config/seo/pages";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -34,18 +36,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!category) return { title: { absolute: `Page Not Found (404) | ${siteConfig.name}` } };
 
   const details = CATEGORY_DETAILS[categorySlug(category)];
-  const title = `${details.name} PDF Tools (${toolsIn(category).length} Free Tools)`;
-  const description = `${details.description} Free and private: every tool runs in your browser.`;
-  const url = `${siteConfig.url}${categoryHref(category)}`;
-  return {
-    // Absolute: the /tools layout sets a plain title, so the root "%s | KissThePDF" template does not reach this page.
-    title: { absolute: `${title} | ${siteConfig.name}` },
-    description,
-    keywords: [...new Set([`${details.name.toLowerCase()} pdf tools`, ...toolsIn(category).flatMap((tool) => tool.keywords?.slice(0, 2) ?? [])])].slice(0, 20),
-    alternates: { canonical: url },
-    openGraph: { ...baseOpenGraph, title: `${title} | ${siteConfig.name}`, description, url },
-    twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description, images: [siteConfig.ogImage] },
+  // Hand-written copy per category; a new category falls back to a generated line until it gets its own.
+  const copy = CATEGORY_SEO[categorySlug(category)] ?? {
+    title: `Free ${details.name} Tools Online`,
+    description: pickDescription([
+      `${details.description} Free tools that run in your browser, with no upload, no sign-up and no watermark.`,
+      `${details.description} Free tools that run in your browser: no upload, no sign-up.`,
+      `${details.description} Free, in your browser, no sign-up.`,
+    ]),
   };
+  return pageMetadata({
+    ...copy,
+    path: categoryHref(category),
+    keywords: [...new Set([`${details.name.toLowerCase()} pdf tools`, ...toolsIn(category).flatMap((tool) => tool.keywords?.slice(0, 2) ?? [])])].slice(0, 20),
+  });
 }
 
 export default async function CategoryPage({ params }: Props) {

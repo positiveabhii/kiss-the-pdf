@@ -7,10 +7,11 @@ import { tools } from "@/config/tools";
 import { ToolCategory } from "@/types";
 import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
+import { CATEGORIES } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import { OfflineSaveCard } from "@/components/pwa/offline-save-card";
 
-const CATEGORY_IDS: ToolCategory[] = ["Organization", "Pages", "Convert", "Edit", "Security", "Forms", "Enhancement", "Reading", "AI"];
+const CATEGORY_IDS: ToolCategory[] = CATEGORIES;
 
 const iconFor = (name?: string) =>
   ((name && (LucideIcons[name as keyof typeof LucideIcons] as React.ElementType)) || LucideIcons.File) as React.ElementType;

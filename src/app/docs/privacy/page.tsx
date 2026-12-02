@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { DocsCTA } from "@/components/docs/docs-cta";
+import { pageMetadata } from "@/lib/seo";
+import { PAGE_SEO } from "@/config/seo/pages";
+import { DOCS_SUFFIX } from "@/config/seo/pages";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = {
-  title: "Privacy Model & Policy",
-  description: "Comprehensive technical privacy documentation detailing local browser processing, zero file upload guarantees, and third-party service transparency.",
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/privacy"], path: "/docs/privacy", titleSuffix: DOCS_SUFFIX });
 
 const headings = [
   { id: "core-philosophy", text: "Privacy Philosophy", level: 2 },
@@ -19,6 +20,7 @@ const headings = [
 export default function PrivacyDocPage() {
   return (
     <div className="flex gap-10">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Privacy model", path: "/docs/privacy" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">

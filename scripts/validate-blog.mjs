@@ -63,9 +63,10 @@ for (const p of posts) {
   if (guideSlugs.has(p.slug)) err(p, "slug collides with a guide");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)) err(p, "slug not kebab-case");
   // The layout appends " | KissThePDF" (13 chars); keep the full <title> within 70, where SEO tools flag it.
-  if (p.seoTitle.length > 57) err(p, `seoTitle ${p.seoTitle.length} chars (>57; full title would exceed 70)`);
+  // The site name is appended only when the whole <title> still fits in 60 characters (see src/lib/seo.ts).
+  if (p.seoTitle.length > 60) err(p, `seoTitle ${p.seoTitle.length} chars (>60)`);
   if (/kissthepdf/i.test(p.seoTitle) && !/vs/i.test(p.seoTitle)) err(p, "seoTitle must not include the site name (template adds it)");
-  if (p.description.length < 110 || p.description.length > 160) err(p, `description ${p.description.length} chars (want 110-160)`);
+  if (p.description.length < 140 || p.description.length > 158) err(p, `description ${p.description.length} chars (want 140-158)`);
   const sw = words(p.summary);
   if (sw < 30 || sw > 80) err(p, `summary ${sw} words (want 40-70)`);
   if (p.coverLine.length > 70) err(p, `coverLine ${p.coverLine.length} chars (>70)`);

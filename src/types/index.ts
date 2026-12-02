@@ -7,7 +7,12 @@ export type ToolCategory =
   | "Forms"
   | "Enhancement"
   | "Reading"
-  | "AI";
+  | "AI"
+  | "Design"
+  | "Developer"
+  | "Data"
+  | "Business"
+  | "Utilities";
 
 export type ToolStatus = "implemented" | "partially_implemented" | "planned" | "active" | "placeholder";
 

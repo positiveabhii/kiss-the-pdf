@@ -1,0 +1,117 @@
+{
+  "id": "watermark-pdf",
+  "index": true,
+  "sources": [
+    "src/features/tools/enhancement/WatermarkPdf.tsx",
+    "src/features/tools/enhancement/ops/watermark.ts",
+    "src/features/tools/enhancement/ops/page-draw.ts",
+    "src/features/tools/enhancement/components/shared.tsx",
+    "src/features/tools/enhancement/components/useFontMetrics.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/batch.ts",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Watermark PDF reference: text and image settings with defaults and ranges, how auto-size and tiling work, the over and behind layers, and errors.",
+  "intro": "Settings reference for text and image watermarks: defaults, ranges, how Fit to each page picks a size, what Behind content really means, and how the watermark is tagged inside the file so it can be found again.",
+  "howItWorks": {
+    "engine": ["pdf-lib", "PDF.js (page preview only)", "JSZip (batch download)"],
+    "body": [
+      "A text watermark is drawn with one of the standard PDF fonts. An image watermark is embedded once in the document, as PNG or JPEG, and referenced from every page that uses it. Opacity is applied through a graphics state, so a PNG's own transparency is kept and the chosen opacity is applied on top.",
+      "Placement is worked out on the visible page: the crop box turned by the page's rotation. The watermark therefore appears upright and centred as the reader sees the page, including on rotated or cropped pages.",
+      "With Fit to each page, the text size is computed per page so the rotated text fills about 85% of the page (Center) or about a third of it (Tiled), within 6 to 400 pt. Tiled repeats the mark in a brick pattern across the page.",
+      "Each page's watermark is one new content stream wrapped in an Artifact tag with subtype Watermark. Over content appends it after the page's content; Behind content inserts it first so the page paints over it. Existing content is not rewritten."
+    ]
+  },
+  "options": [
+    { "name": "Watermark", "default": "Text", "description": "Text or Image." },
+    { "name": "Text", "default": "CONFIDENTIAL", "description": "One line. Line breaks and tabs become spaces." },
+    { "name": "Font", "default": "Helvetica Bold", "description": "Helvetica, Helvetica Bold, Times, Times Bold, Courier or Courier Bold." },
+    { "name": "Size: Fit to each page", "default": "On", "description": "Sizes the text for each page separately. Turn it off to type a fixed size." },
+    { "name": "Size", "default": "64 pt (used only when Fit to each page is off)", "description": "6 to 400 pt." },
+    { "name": "Color", "default": "#dc2626", "description": "Text colour. Not used for image watermarks." },
+    { "name": "Rotation", "default": "45°", "description": "-90° to 90° in steps of 5°, counter-clockwise. Text only; images are not rotated." },
+    { "name": "Placement", "default": "Center", "description": "Center places one mark in the middle of the page. Tiled repeats it across the whole page. Text only." },
+    { "name": "Image", "default": "None", "description": "A PNG or JPG file. The tool sets no size limit on it." },
+    { "name": "Width", "default": "50%", "description": "Image width as a share of the visible page width, 5% to 100% in steps of 5%. Height follows the image's proportions." },
+    { "name": "Position", "default": "Center", "description": "Center, Top left, Top right, Bottom left, Bottom right or Tiled. Corner positions are inset by 5% of the page's shorter side." },
+    { "name": "Opacity", "default": "25%", "description": "5% to 100% in steps of 5%. Applies to text and images." },
+    { "name": "Layer", "default": "Over content", "description": "Over content or Behind content." },
+    { "name": "Pages", "default": "Blank, meaning all pages", "description": "A list such as 1-3, 5, 8-. Open-ended ranges are allowed." }
+  ],
+  "limits": {
+    "inputs": "PDF files for the document. PNG or JPG for an image watermark. Dropping several PDFs, or a folder, starts batch mode.",
+    "output": "One PDF named after the input with -watermarked added, for example offer-watermarked.pdf. A batch also offers watermarked-pdfs.zip.",
+    "fileSize": "40 MB per PDF and up to 200 PDFs per batch. No limit is enforced on the watermark image.",
+    "browsers": "Stamping needs only JavaScript file APIs. The preview uses PDF.js in a Web Worker and a canvas.",
+    "mobile": "Standard controls: fields, sliders, a colour picker and a file picker for the image. Nothing needs dragging on the page.",
+    "notes": [
+      "Behind content is hidden on scanned pages and on pages that start with a solid full-page background, because the page paints over it.",
+      "The watermark is ordinary tagged page content. It is not a security feature and can be removed, including with Remove Watermark.",
+      "The standard fonts cover Latin (WinAnsi) characters only. Other characters are replaced with a question mark.",
+      "A text watermark is a single line; there is no multi-line or two-colour text.",
+      "An image whose file is not PNG is embedded as JPEG. Other formats such as WebP, GIF or SVG are rejected when picked.",
+      "The same watermark settings apply to every selected page; per-page text is not available."
+    ]
+  },
+  "errors": [
+    {
+      "message": "Type the watermark text.",
+      "cause": "Text mode with an empty text field. The button is disabled.",
+      "fix": "Type the text, or switch to Image."
+    },
+    {
+      "message": "Choose a PNG or JPG image.",
+      "cause": "Image mode with no image picked.",
+      "fix": "Pick a PNG or JPG file."
+    },
+    {
+      "message": "\"logo.webp\" isn't a PNG or JPG.",
+      "cause": "The picked image is in another format.",
+      "fix": "Convert the image to PNG or JPG first. PNG keeps transparency."
+    },
+    {
+      "message": "\"logo.png\" couldn't be read as an image.",
+      "cause": "The browser could not decode the image file.",
+      "fix": "Open the image in an editor and export it again as PNG."
+    },
+    {
+      "message": "That image couldn't be read. Use a PNG or JPG file.",
+      "cause": "pdf-lib could not embed the image, for example a PNG or JPEG variant it does not support.",
+      "fix": "Re-export the image as a standard 8-bit PNG or baseline JPEG."
+    },
+    {
+      "message": "Use page numbers between 1 and 12, like 1-3, 5, 8-.",
+      "cause": "The Pages field names a page the file does not have or is not a valid range.",
+      "fix": "Correct the range or clear it for all pages."
+    },
+    {
+      "message": "The page range “1-20” doesn't fit this file, which has 8 pages.",
+      "cause": "Batch mode: the range does not fit this particular file. The other files continue.",
+      "fix": "Clear the range, or watermark that file on its own."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The PDF is encrypted.",
+      "fix": "Unlock it with Remove PDF Password first."
+    }
+  ],
+  "privacy": {
+    "summary": "Neither the PDF nor the watermark image is sent over the network. Both are read and combined in the page.",
+    "steps": [
+      "The PDF is read into memory with File.arrayBuffer() and parsed by pdf-lib.",
+      "A watermark image is read the same way and shown from a temporary blob: URL, which is released when the image is removed or replaced.",
+      "PDF.js renders the preview page in its worker; the watermark preview is drawn over it in the page.",
+      "On Add watermark, pdf-lib writes the watermark onto the selected pages and saves a new file in memory.",
+      "The result downloads through a temporary blob: URL. Process another file drops the PDF and result from memory. Nothing is kept in browser storage."
+    ]
+  },
+  "useCases": [
+    "Stamping DRAFT diagonally across every page of a document sent for review.",
+    "Placing a transparent company logo in the bottom right corner of a brochure.",
+    "Tiling a client's name across a quotation so shared copies can be traced.",
+    "Marking a folder of statements as COPY in one batch."
+  ],
+  "related": ["remove-watermark", "header-footer", "page-numbers", "add-qr-code", "remove-pdf-password"]
+}

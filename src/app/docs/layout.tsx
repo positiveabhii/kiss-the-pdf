@@ -2,20 +2,11 @@ import type { Metadata } from "next";
 import { DocsLayout } from "@/components/docs/docs-layout";
 import { siteConfig } from "@/config/site";
 import { baseOpenGraph } from "@/lib/og";
+import { pageMetadata } from "@/lib/seo";
+import { DOCS_SUFFIX, PAGE_SEO } from "@/config/seo/pages";
 
-export const metadata: Metadata = {
-  title: {
-    template: `%s | ${siteConfig.name} Docs`,
-    default: "Documentation",
-  },
-  description:
-    "Documentation for KissThePDF: how the browser-based PDF engine works, a reference for every tool, the architecture, and the privacy model.",
-  openGraph: {
-    ...baseOpenGraph,
-    title: `Documentation — ${siteConfig.name}`,
-    description: "Official developer & product documentation for KissThePDF.",
-  },
-};
+// Every docs page sets its own metadata through pageMetadata(); this is the fallback for /docs itself.
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.docs, path: "/docs", titleSuffix: DOCS_SUFFIX });
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <DocsLayout>{children}</DocsLayout>;

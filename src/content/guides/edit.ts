@@ -8,7 +8,7 @@ export const editGuides: Guide[] = [
     title: "How to Edit a PDF for Free (Text, Images, Shapes and Notes)",
     seoTitle: "How to Edit a PDF Online for Free (No Upload)",
     description:
-      "Add text, images, shapes, drawings, highlights and comments to any PDF in one editor. Free, no sign-up, and the file is edited inside your browser.",
+      "Add text, images, shapes, drawings, highlights and comments to a PDF up to 40 MB in one editor. It works in your browser, no upload, no sign-up.",
     summary:
       "To edit a PDF, open it in KissThePDF's Edit PDF tool, pick a tool from the toolbar (Text, Image, shapes, Draw, Pen, Highlight, Whiteout, Sticky note, Comment and more), click or drag on the page, adjust the style in the side panel, then click Save PDF and download the edited file.",
     published: "2026-11-03",
@@ -130,7 +130,7 @@ export const editGuides: Guide[] = [
     title: "How to Add Text to a PDF (Type Anywhere on the Page)",
     seoTitle: "How to Add Text to a PDF: Type Anywhere, Free",
     description:
-      "Click anywhere on a PDF page and type. Pick Helvetica, Times or Courier, set size, color and alignment, then save. Free, private, and no account needed.",
+      "Click anywhere on a PDF page and type, then set the font, size, color and alignment. Works on scanned pages too. In your browser, no upload or sign-up.",
     summary:
       "To add text to a PDF, open the file in KissThePDF's Add Text tool, click where the text should start and type. Press Escape or click away to finish, set the font, size, color and alignment in the side panel, then click Save PDF. You can type on any page, including scanned ones.",
     published: "2026-11-03",
@@ -246,9 +246,9 @@ export const editGuides: Guide[] = [
     slug: "how-to-add-image-to-pdf",
     toolId: "add-image",
     title: "How to Add an Image to a PDF (PNG, JPG, WebP or GIF)",
-    seoTitle: "How to Add an Image to a PDF (Insert a Photo or Logo)",
+    seoTitle: "How to Add an Image to a PDF (Photo or Logo)",
     description:
-      "Insert a logo, photo or stamp into an existing PDF page, then resize and position it. PNG transparency is kept. Free, no upload and no sign-up needed.",
+      "Place a logo, photo or stamp on a PDF page from a PNG, JPG, WebP or GIF, then drag and resize it. Done in your browser: no upload, no sign-up, free.",
     summary:
       "To add an image to a PDF, open it in KissThePDF's Add Image tool, click the spot on the page where the picture should go, choose a PNG, JPG, WebP or GIF file, then drag it into place and resize it with the corner handles. Click Save PDF to download the file with the image embedded.",
     published: "2026-11-03",
@@ -347,9 +347,9 @@ export const editGuides: Guide[] = [
     slug: "how-to-add-shapes-to-pdf",
     toolId: "add-shape",
     title: "How to Add Shapes to a PDF (Boxes, Circles, Lines, Arrows)",
-    seoTitle: "How to Add Shapes to a PDF: Boxes, Circles, Arrows",
+    seoTitle: "How to Add Shapes to a PDF: Boxes and Arrows",
     description:
-      "Draw rectangles, ellipses, lines, arrows and polygons on a PDF from one toolbar. Set stroke, fill and width. Free, no sign-up, runs in your browser.",
+      "Mark up a PDF with rectangles, ellipses, lines, arrows and polygons, with stroke widths from 0.5 to 24 pt. In your browser, no upload, no sign-up.",
     summary:
       "To add shapes to a PDF, open KissThePDF's Add Shape tool, choose Rectangle, Ellipse, Line, Arrow or Polygon from the toolbar, drag on the page (or click points for a polygon), then set Stroke, Fill and Stroke width in the side panel. Click Save PDF to download the marked-up file.",
     published: "2026-11-03",
@@ -456,7 +456,7 @@ export const editGuides: Guide[] = [
     title: "How to Draw on a PDF (Freehand, With a Mouse or Finger)",
     seoTitle: "How to Draw on a PDF Freehand (Free, No Upload)",
     description:
-      "Sketch, circle and scribble freehand on any PDF page with a mouse, trackpad, finger or stylus. Pick color and pen width. Free and fully in your browser.",
+      "Sketch and scribble freehand on any PDF page with a mouse, finger or stylus, in any color and pen width. Free in your browser, no upload or sign-up.",
     summary:
       "To draw on a PDF, open it in KissThePDF's Draw on PDF tool, set the Color, Pen width and Opacity in the side panel, then hold the mouse button (or touch the screen) and drag across the page. Each stroke is saved separately. Click Save PDF to download the file with your drawings.",
     published: "2026-11-03",
@@ -558,9 +558,9 @@ export const editGuides: Guide[] = [
     slug: "how-to-use-a-pen-tool-on-pdf",
     toolId: "pen-tool",
     title: "How to Use a Pen Tool on a PDF (Smooth Handwriting)",
-    seoTitle: "PDF Pen Tool: How to Write on a PDF by Hand",
+    seoTitle: "How to Use a Pen Tool on a PDF (Free, Online)",
     description:
-      "Write or sketch on a PDF with a smoothing pen that turns shaky mouse strokes into clean curves. Pick color and width. Free, private, no sign-up.",
+      "Write by hand on a PDF with a pen that smooths shaky strokes into clean vector curves that stay sharp. In your browser, no upload, no sign-up, free.",
     summary:
       "To use a pen tool on a PDF, open KissThePDF's Pen Tool, set the Color and Pen width, then drag on the page to write or sketch. Each stroke is smoothed into curves when you lift the pointer. Use Select to move or delete strokes, Ctrl+Z to undo, and Save PDF to download.",
     published: "2026-11-03",
@@ -663,9 +663,9 @@ export const editGuides: Guide[] = [
     slug: "how-to-erase-in-pdf",
     toolId: "eraser",
     title: "How to Erase in a PDF (and What You Can't Erase)",
-    seoTitle: "How to Erase in a PDF: Remove Drawings and Marks",
+    seoTitle: "How to Erase in a PDF (Free, No Upload)",
     description:
-      "Erase pen strokes, shapes and text you added to a PDF, and learn how to hide content that was already in the file. Free and works in your browser.",
+      "Remove pen strokes and marks you added to a PDF with a click or a drag, and see how to hide existing content. In your browser, no upload or sign-up.",
     summary:
       "To erase in a PDF with KissThePDF, open the Eraser tool, draw or add your marks, then click any added object to delete it or drag across pen strokes to remove them. The eraser only removes what you add in the same session; to hide content already in the PDF, cover it with Whiteout.",
     published: "2026-11-03",
@@ -777,9 +777,9 @@ export const editGuides: Guide[] = [
     slug: "how-to-highlight-text-in-pdf",
     toolId: "highlight-pdf",
     title: "How to Highlight Text in a PDF (Free PDF Highlighter)",
-    seoTitle: "How to Highlight Text in a PDF (Free PDF Highlighter)",
+    seoTitle: "How to Highlight Text in a PDF (Free, Online)",
     description:
-      "Highlight text in any PDF by dragging across it. Highlights snap to the text lines, in any color. Free online PDF highlighter, no upload or sign-up.",
+      "Highlight any passage in a PDF by dragging across it; the color snaps to the text lines, yellow by default. In your browser, no upload or sign-up.",
     summary:
       "To highlight text in a PDF, open KissThePDF's Highlight PDF tool, drag across the words you want to mark, and the highlight snaps to those lines of text. Change the Highlight color and Opacity in the side panel, highlight as many passages as you need, then click Save PDF.",
     published: "2026-11-03",
@@ -893,7 +893,7 @@ export const editGuides: Guide[] = [
     title: "How to Underline Text in a PDF (Lines That Snap to Text)",
     seoTitle: "How to Underline Text in a PDF (Free, Online)",
     description:
-      "Underline words in a PDF by dragging across them. The line snaps under the text and matches its size. Free, no sign-up, processed in your browser.",
+      "Underline words in a PDF by dragging across them; the line snaps under the text and scales to the font size. Free in your browser, no upload, no sign-up.",
     summary:
       "To underline text in a PDF, open KissThePDF's Underline PDF tool and drag across the words. A line snaps just below the text, with a thickness based on the font size. Pick a Color, adjust Thickness after placing it if needed, then click Save PDF to download the file.",
     published: "2026-11-03",

@@ -10,7 +10,7 @@ export const openSourcePosts: BlogPost[] = [
     title: "The Best Open Source PDF Editors in 2026 (Honest Comparison)",
     seoTitle: "Best Open Source PDF Editors in 2026 (Compared)",
     description:
-      "LibreOffice Draw, Okular, Xournal++, PDF Arranger, PDFsam and Stirling-PDF compared: what each edits, licenses, OCR and install needs, plus a no-install option.",
+      "6 open source PDF editors compared: LibreOffice Draw, Okular, Xournal++, PDF Arranger, PDFsam and Stirling-PDF. What each edits, plus a no-install option.",
     summary:
       "There is no single open source Acrobat replacement. LibreOffice Draw edits existing text, Okular and Xournal++ annotate and sign, PDF Arranger and PDFsam Basic rearrange pages, and Stirling-PDF adds OCR and conversions on a server you host. If you cannot install anything, KissThePDF is not open source, but it is free and covers about a hundred everyday tasks in the browser.",
     coverLine: "Seven free editors, what each one is actually good at",
@@ -223,7 +223,7 @@ export const openSourcePosts: BlogPost[] = [
     title: "Free Open Source PDF Tools for Every Task (GUI, CLI and Browser)",
     seoTitle: "Free Open Source PDF Tools for Every Task",
     description:
-      "The best free open source PDF tools by task: merge, split, compress, OCR, sign, convert and secure, with qpdf, Ghostscript, OCRmyPDF and browser options.",
+      "Free open source PDF tools by task: qpdf and pdftk to merge and split, Ghostscript to compress, OCRmyPDF for scans, Poppler to extract text and images.",
     summary:
       "For most PDF jobs there is a free open source tool: qpdf and pdftk for merging, splitting and encryption, Ghostscript for compression, OCRmyPDF for making scans searchable, Poppler for extracting text and images, and LibreOffice for converting documents. When you cannot install anything, KissThePDF is a free browser toolkit; it is not open source, but it processes files on your device.",
     coverLine: "Merge, compress, OCR, sign and convert without paying",
@@ -463,9 +463,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "is-it-safe-to-upload-pdf-online",
     category: "Tools & Privacy",
     title: "Is It Safe to Upload a PDF to an Online Converter?",
-    seoTitle: "Is It Safe to Upload PDFs Online? Risks and Safer Options",
+    seoTitle: "Is It Safe to Upload a PDF Online? Real Risks",
     description:
-      "What happens to a PDF when you upload it to an online tool, the real privacy risks, how to check a site in two minutes, and how to avoid uploading at all.",
+      "Uploading a PDF hands a copy to someone else's server. See the real risks, a two-minute check for any online tool, and how browser tools avoid uploads.",
     summary:
       "Uploading a PDF hands a copy to someone else's server. Reputable services encrypt transfers and delete files within hours, but you still rely on their retention, security and sub-processors. For contracts, IDs, medical or financial records, use a desktop app or a browser tool that processes the file locally, and strip hidden metadata before sharing.",
     coverLine: "What happens to your file, and how to keep it private",
@@ -666,9 +666,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "how-browser-based-pdf-tools-work",
     category: "Tools & Privacy",
     title: "How Browser-Based PDF Tools Work Without Uploading Your Files",
-    seoTitle: "How Browser PDF Tools Work Without Uploading Files",
+    seoTitle: "How Browser PDF Tools Work Without Uploads",
     description:
-      "How pdf.js, pdf-lib and WebAssembly let a web page merge, edit and encrypt PDFs on your device, and how to verify for yourself that nothing is uploaded.",
+      "How pdf.js, pdf-lib and WebAssembly let a web page merge, edit and encrypt PDFs on your device, and how to check in the Network tab that nothing is uploaded.",
     summary:
       "A browser-based PDF tool downloads its code once, then reads your file locally with the File API, renders pages with pdf.js, changes the document with libraries like pdf-lib, runs heavier engines such as qpdf compiled to WebAssembly, and hands the result back as a download. You can confirm nothing is uploaded in the Network tab or by going offline.",
     coverLine: "WebAssembly, pdf.js and pdf-lib, explained plainly",
@@ -908,9 +908,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "stirling-pdf-vs-kissthepdf",
     category: "Tools & Privacy",
     title: "Stirling-PDF vs KissThePDF: Self-Hosted Server or Browser Toolkit?",
-    seoTitle: "Stirling-PDF vs KissThePDF: Which Should You Use?",
+    seoTitle: "Stirling-PDF vs KissThePDF: Which One to Use?",
     description:
-      "An honest comparison of Stirling-PDF and KissThePDF: setup, privacy model, OCR and conversions, licensing, and which PDF toolkit fits your needs.",
+      "Stirling-PDF is open source and self-hosted with OCR and an API. KissThePDF is free, closed-source and runs in your browser with no setup. See which fits you.",
     summary:
       "Stirling-PDF is an open source, self-hosted server app with the bigger feature set, including OCR, Office conversions, an API and multi-user features. KissThePDF is a free, closed-source website that needs no installation and processes files in your browser, which suits individuals and quick tasks. Teams with IT support and heavy needs should pick Stirling-PDF; everyone else can start with KissThePDF.",
     coverLine: "Self-hosted server vs zero-install browser toolkit",
@@ -1157,9 +1157,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "best-pdf-tools-for-linux",
     category: "Tools & Privacy",
     title: "The Best PDF Tools for Linux: Readers, Editors and Command Line",
-    seoTitle: "Best PDF Tools for Linux in 2026 (Free and Open Source)",
+    seoTitle: "Best PDF Tools for Linux in 2026 (GUI and CLI)",
     description:
-      "The best PDF apps for Linux: Okular, Papers, Xournal++, PDF Arranger, LibreOffice Draw, qpdf, OCRmyPDF and more, with install commands and what each does.",
+      "The best PDF tools for Linux by task: Okular and Papers to read, Xournal++ for pen markup, PDF Arranger for pages, qpdf and OCRmyPDF, with install commands.",
     summary:
       "On Linux, use Okular or GNOME's Papers to read and annotate, Xournal++ for pen markup, PDF Arranger or PDFsam to reorganize pages, LibreOffice Draw to change existing text, and qpdf, Ghostscript, Poppler and OCRmyPDF on the command line. KissThePDF, a free browser toolkit that is not open source, fills the gaps without installing anything.",
     coverLine: "Readers, editors and CLI tools that run on any distro",
@@ -1390,9 +1390,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "open-source-pdf-libraries-javascript",
     category: "Tools & Privacy",
     title: "Open Source PDF Libraries for JavaScript: pdf-lib, pdf.js, jsPDF and More",
-    seoTitle: "Open Source JavaScript PDF Libraries Compared (2026)",
+    seoTitle: "Open Source JavaScript PDF Libraries (2026)",
     description:
-      "pdf.js, pdf-lib, jsPDF, PDFKit, qpdf-wasm and MuPDF.js compared: what each does, licenses (including AGPL), and which to use for viewing, editing or generating.",
+      "pdf.js, pdf-lib, jsPDF, PDFKit, qpdf-wasm and MuPDF.js compared: what each does, licenses (including AGPL), and which to pick to view, edit or generate PDFs.",
     summary:
       "Use pdf.js to render and read PDFs, pdf-lib to modify existing PDFs and fill forms, jsPDF or PDFKit to generate new documents, a WebAssembly build of qpdf for encryption, and MuPDF.js when you need a powerful all-in-one engine and can accept the AGPL or buy a commercial license.",
     coverLine: "Pick the right library for viewing, editing or generating",
@@ -1625,9 +1625,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "self-hosted-pdf-tools",
     category: "Tools & Privacy",
     title: "Self-Hosted PDF Tools: Stirling-PDF, Gotenberg and BentoPDF Compared",
-    seoTitle: "Self-Hosted PDF Tools: The Best Open Source Options",
+    seoTitle: "Self-Hosted PDF Tools: 3 Open Source Options",
     description:
-      "Run your own PDF tools: Stirling-PDF, Gotenberg and BentoPDF compared, with licenses, what each needs to run, quick setup notes and a security checklist.",
+      "Stirling-PDF, Gotenberg and BentoPDF compared for self-hosting: licenses, what each needs to run, quick setup notes and a security checklist for your server.",
     summary:
       "To self-host PDF tools, run Stirling-PDF for a full-featured server with OCR, Gotenberg for an API that converts documents to PDF, or deploy a browser-based toolkit such as BentoPDF, where your server only delivers code and files are processed on each user's device.",
     coverLine: "Run your own private PDF toolbox",
@@ -1805,9 +1805,9 @@ export const openSourcePosts: BlogPost[] = [
     slug: "free-pdf-editor-no-sign-up",
     category: "Tools & Privacy",
     title: "Free PDF Editor With No Sign-Up and No Watermark: What Actually Works",
-    seoTitle: "Free PDF Editor: No Sign-Up, No Watermark (2026)",
+    seoTitle: "Free PDF Editor, No Sign-Up or Watermark (2026)",
     description:
-      "Where to edit a PDF free with no account and no watermark: browser built-ins, Mac Preview, LibreOffice and KissThePDF, plus what each can and cannot change.",
+      "Edit a PDF free with no account and no watermark: KissThePDF in any browser with no upload, Edge and Firefox built-ins, Mac Preview or LibreOffice Draw.",
     summary:
       "You can edit a PDF free without an account or watermark using KissThePDF in any browser, the annotation tools built into Edge and Firefox, Preview on a Mac, or LibreOffice Draw on any desktop. Browser tools add text, images, highlights and signatures on top; to change the original words, use LibreOffice Draw.",
     coverLine: "Edit PDFs free, with no account and no watermark",

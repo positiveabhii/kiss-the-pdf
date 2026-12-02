@@ -5,6 +5,7 @@ import { tools } from "@/config/tools";
 import { categoryStyle } from "@/config/category-style";
 import { DocsCTA } from "@/components/docs/docs-cta";
 import { CategoryTile, DocsPageHeader } from "@/components/docs/docs-ui";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
 const QUICK_START = [
   {
@@ -48,6 +49,7 @@ export default function DocsPortalPage() {
 
   return (
     <div className="space-y-14">
+      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }]} />
       <DocsPageHeader
         eyebrow="Official developer & product documentation"
         eyebrowIcon={<BookOpen size={13} />}

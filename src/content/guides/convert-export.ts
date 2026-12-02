@@ -5,9 +5,9 @@ export const convertExportGuides: Guide[] = [
     slug: "how-to-make-a-photo-album-pdf",
     toolId: "photo-album-pdf",
     title: "How to Make a Photo Album PDF (Free, Photos Stay on Your Device)",
-    seoTitle: "How to Make a Photo Album PDF Online (Free, No Upload)",
+    seoTitle: "How to Make a Photo Album PDF (Free, No Upload)",
     description:
-      "Turn up to 150 photos into a PDF photo album: 1 to 9 photos per page, A4 or Letter, margins, captions and background color. Free, and nothing is uploaded.",
+      "Turn up to 150 photos into a PDF album with 1, 2, 4, 6 or 9 per page and optional captions. Built in your browser: no upload, no sign-up, free.",
     summary:
       "To make a photo album PDF, open KissThePDF's Photo Album PDF tool, add your photos, put them in order with the Up and Down buttons, then pick photos per page, page size, orientation, margins and captions. Check the page 1 preview, click **Create album** and download the PDF.",
     published: "2026-11-17",
@@ -129,9 +129,9 @@ export const convertExportGuides: Guide[] = [
     slug: "how-to-convert-pdf-to-tiff",
     toolId: "pdf-to-tiff",
     title: "How to Convert PDF to TIFF (Multi-Page or One File per Page)",
-    seoTitle: "How to Convert PDF to TIFF Free (Multi-Page TIFF)",
+    seoTitle: "How to Convert PDF to TIFF (Free, No Upload)",
     description:
-      "Convert PDF pages to TIFF at 72–600 DPI, as one multi-page TIFF or one file per page, with lossless compression. Free, and your PDF is never uploaded.",
+      "Save PDF pages as one multi-page TIFF or one file per page at 72 to 600 DPI, lossless. It runs in your browser with no upload and no sign-up.",
     summary:
       "To convert a PDF to TIFF, open KissThePDF's PDF to TIFF tool, choose your PDF, pick the pages, set the resolution (72, 150, 300 or 600 DPI), choose one multi-page TIFF or one TIFF per page, and click **Convert to TIFF**. The PDF is converted in your browser, never uploaded.",
     published: "2026-11-17",
@@ -249,9 +249,9 @@ export const convertExportGuides: Guide[] = [
     slug: "how-to-convert-pdf-to-png",
     toolId: "pdf-to-png",
     title: "How to Convert PDF to PNG (With a Transparent Background)",
-    seoTitle: "How to Convert PDF to PNG Online (Free, Transparent)",
+    seoTitle: "How to Convert PDF to PNG (Free, Transparent)",
     description:
-      "Convert PDF pages to PNG images at up to 600 DPI, with a white or transparent background. Pick all pages or just a few. Free, and nothing is uploaded.",
+      "Get crisp PNG images from any PDF page at up to 600 DPI, with a white or transparent background. Converted in your browser, no upload, no sign-up.",
     summary:
       "To convert a PDF to PNG, open KissThePDF's PDF to PNG tool, choose your PDF, select the pages, pick a resolution (72 to 600 DPI) and a white or transparent background, then click **Convert to PNG**. One page downloads as a PNG; several pages download as a ZIP.",
     published: "2026-11-17",
@@ -360,9 +360,9 @@ export const convertExportGuides: Guide[] = [
     slug: "how-to-convert-pdf-to-word",
     toolId: "pdf-to-word",
     title: "How to Convert a PDF to an Editable Word Document (Without Uploading It)",
-    seoTitle: "How to Convert PDF to Word Without Uploading (Free)",
+    seoTitle: "How to Convert PDF to Word (Free, No Upload)",
     description:
-      "Convert a PDF to an editable Word (.docx) file in your browser. Keeps headings, bold, lists and images. Free, no sign-up, no watermark, nothing uploaded.",
+      "Turn a PDF into an editable .docx that keeps headings, bold, lists and images. The conversion happens in your browser: no upload, no sign-up, free.",
     summary:
       "To convert a PDF to Word, open KissThePDF's PDF to Word tool, choose your PDF, pick the pages and whether to include images, then click **Convert to Word** and download the .docx. Headings, bold, italic and simple lists are kept, the layout is approximated, and the file is never uploaded.",
     published: "2026-12-02",
@@ -510,7 +510,7 @@ export const convertExportGuides: Guide[] = [
     title: "How to Make a Scanned PDF Searchable with OCR (Without Uploading It)",
     seoTitle: "How to Make a Scanned PDF Searchable (Free OCR)",
     description:
-      "Make a scanned PDF searchable with free OCR that runs in your browser. Adds an invisible text layer in 8 languages, plus a .txt copy. Nothing is uploaded.",
+      "Search, select and copy text in a scanned PDF. Free OCR in 8 languages adds an invisible text layer in your browser, with no upload and no sign-up.",
     summary:
       "To make a scanned PDF searchable, open KissThePDF's OCR PDF tool, choose the scan, tick the languages in the document and click **Make PDF searchable**. You get the same pages with an invisible text layer you can search, select and copy, plus the text as a .txt file. The document is not uploaded.",
     published: "2026-12-02",

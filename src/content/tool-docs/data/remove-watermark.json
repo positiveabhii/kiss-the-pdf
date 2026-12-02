@@ -1,0 +1,97 @@
+{
+  "id": "remove-watermark",
+  "index": true,
+  "sources": [
+    "src/features/tools/enhancement/RemoveWatermark.tsx",
+    "src/features/tools/enhancement/ops/remove-watermark.ts",
+    "src/features/tools/enhancement/ops/content-parser.ts",
+    "src/features/tools/core/SimplePdfTool.tsx",
+    "src/features/tools/core/open-pdf.ts",
+    "src/features/tools/core/pdf-io.ts",
+    "src/features/pdf/utils/upload-limits.ts"
+  ],
+  "metaDescription": "Remove Watermark reference: the three kinds of marked watermark it detects, what it leaves alone, why some files show none, and every message.",
+  "intro": "This tool only removes watermarks that the PDF itself labels as watermarks. This page explains the three labels it looks for, how the removal is kept from damaging the rest of the page, and why a visible watermark is sometimes reported as not removable.",
+  "howItWorks": {
+    "engine": ["pdf-lib", "a content-stream parser written for this tool"],
+    "body": [
+      "As soon as a file is opened it is scanned, page by page, and the findings are listed before anything is changed. Three things count as a watermark. First, annotations whose subtype is Watermark, or any annotation assigned to a layer whose name contains the word watermark. Second, page content wrapped in an Artifact tag with subtype Watermark, which is how Acrobat, Word and this site's Watermark PDF tool mark theirs. Third, page content or image objects that belong to a layer (optional content group) whose name contains watermark.",
+      "To find the second and third kinds, each page's content streams are decoded and parsed into operators with their exact byte positions. A matching section is cut out by position, so nothing else on the page is re-serialised. If the removed section opened or closed graphics states unevenly, matching save or restore operators are left in its place so the rest of the page keeps its layout.",
+      "On removal, a page that had cuts gets its content written back as one compressed stream, and the old streams are deleted from the file when no other page shares them. Watermark annotations are dropped from the page's annotation list, and emptied watermark layers are removed from the document's layer lists. The file is saved with object streams."
+    ]
+  },
+  "options": [],
+  "limits": {
+    "inputs": "One PDF file at a time. There are no settings and no batch mode.",
+    "output": "One PDF named after the input with -no-watermark added, for example sample-no-watermark.pdf.",
+    "fileSize": "40 MB.",
+    "browsers": "Needs only JavaScript file APIs. No canvas rendering or WebAssembly is involved.",
+    "mobile": "The whole flow is a file picker, a list of findings and one button, so it works with touch.",
+    "notes": [
+      "A watermark drawn as ordinary page content, with no artifact tag and no watermark layer, cannot be told apart from the document's own text and images. It is not removed and the tool says so.",
+      "Watermarks that are part of a scanned page image cannot be removed. They are pixels in the picture.",
+      "Only each page's own content streams are searched. A tagged watermark nested inside a reusable form object is not found unless that object sits on a watermark layer.",
+      "Layer matching is by name and looks for the English word watermark, in any letter case.",
+      "The scan cannot be narrowed to chosen pages or chosen findings. Everything listed is removed together.",
+      "If a watermark section splits a text block, it is left in place and reported, because cutting it could corrupt the page."
+    ]
+  },
+  "errors": [
+    {
+      "message": "No removable watermark found.",
+      "cause": "The scan found no watermark annotation, no tagged watermark artifact and no watermark layer. The button is disabled.",
+      "fix": "If a watermark is visible, it is ordinary page content or part of a scan. This tool cannot remove it. Ask the document's author for a clean copy."
+    },
+    {
+      "message": "Looking for watermarks…",
+      "cause": "The scan of the opened file is still running. The button is disabled until it finishes.",
+      "fix": "Wait a moment. Long documents take longer to scan."
+    },
+    {
+      "message": "This file couldn't be checked.",
+      "cause": "The scan failed. The reason is shown in a notice above the button.",
+      "fix": "Read the notice. Usually the file needs unlocking or repairing first."
+    },
+    {
+      "message": "This file couldn't be opened. If it is password-protected, unlock it first with the Remove PDF Password tool.",
+      "cause": "pdf-lib could not load the file during the scan.",
+      "fix": "Unlock the file with Remove PDF Password, or run Repair PDF, then try again."
+    },
+    {
+      "message": "Page 4: This page's content couldn't be read, so it was left as is.",
+      "cause": "The page's content stream could not be decoded or parsed.",
+      "fix": "The rest of the file is still processed. Repair PDF may make that page readable."
+    },
+    {
+      "message": "Page 4: A watermark section isn't properly closed, so it was left in place.",
+      "cause": "A tagged watermark section has no matching end tag in the page content.",
+      "fix": "Nothing can be done in this tool. The section is left untouched to avoid breaking the page."
+    },
+    {
+      "message": "Page 4: Marked watermark artifact couldn't be removed safely (it splits a text block).",
+      "cause": "The watermark section begins or ends in the middle of a text object.",
+      "fix": "That item stays. Other findings in the file are still removed."
+    },
+    {
+      "message": "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.",
+      "cause": "The file is encrypted and is refused when added.",
+      "fix": "Unlock it first."
+    }
+  ],
+  "privacy": {
+    "summary": "The file is scanned and rewritten in the page. No network request carries the file or the findings.",
+    "steps": [
+      "The file is read into memory with File.arrayBuffer().",
+      "pdf-lib parses it and the scan lists watermark items per page on screen.",
+      "On Remove watermark, the same scan runs again with removal enabled and a new file is saved in memory.",
+      "The result downloads through a temporary blob: URL. Process another file clears the file, the findings and the result from memory. No browser storage is used."
+    ]
+  },
+  "useCases": [
+    "Removing a DRAFT watermark added in Acrobat or Word once a document is final.",
+    "Undoing a watermark added earlier with this site's Watermark PDF tool.",
+    "Clearing a watermark layer from an exported design proof.",
+    "Checking whether a file's watermark is tagged at all before trying other approaches."
+  ],
+  "related": ["watermark-pdf", "remove-pdf-password", "repair-pdf", "crop-pdf"]
+}
