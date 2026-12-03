@@ -124,7 +124,14 @@ export default function PatternGenerator({ output = "svg" }: { output?: string }
         </>
       }
       preview={
-        <div className="h-full w-full rounded-xl border-2 border-ink shadow-chunky" style={{ backgroundImage: `url("${svgDataUri(full)}")` }} role="img" aria-label={`${o.kind} pattern preview`} />
+        <div
+          className="relative h-full w-full rounded-xl border-2 border-ink shadow-chunky"
+          style={{ backgroundImage: `url("${svgDataUri(full)}")${transparent ? ", linear-gradient(135deg, #6d28d9, #db2777)" : ""}` }}
+          role="img"
+          aria-label={`${o.kind} pattern preview`}
+        >
+          {transparent && <span className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-ink">Transparent, shown over a sample gradient</span>}
+        </div>
       }
       outputs={outputs}
     />
