@@ -83,7 +83,7 @@ export function DesignPanel({ resume, setSettings, pages, onFit, fitting, onTemp
             <Wand2 size={13} aria-hidden="true" /> Fit to {st.targetPages} {st.targetPages === 1 ? "page" : "pages"}
           </button>
         </div>
-        <p className={cn("mt-2 text-[12px]", pages > st.targetPages ? "font-bold text-coral" : "text-ink-muted")} role="status">
+        <p className={cn("mt-2 text-[12px]", pages > st.targetPages ? "font-bold text-red-700" : "text-ink-muted")} role="status">
           {pages > st.targetPages ? `Now ${pages} pages: ${pages - st.targetPages} over your target. Fit tightens spacing and type size; cutting older or weaker bullets works best.` : `Fits on ${pages} ${pages === 1 ? "page" : "pages"}.`}
         </p>
       </div>
