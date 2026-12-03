@@ -6,13 +6,11 @@ import { FromTheBlog } from "@/components/landing/from-the-blog";
 import { PrivacySection } from "@/components/landing/privacy-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { QuickActions } from "@/components/landing/showcase";
-import { HomeHero } from "@/components/home/home-hero";
-import { RecentAndFavorites } from "@/components/home/recent-favorites";
+import { HomeStart } from "@/components/home/home-start";
+import { UniversalDrop } from "@/components/home/universal-drop";
 import { CategoryGrid, PdfSpotlight } from "@/components/home/home-sections";
 import { UseCases } from "@/components/home/use-cases";
 import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
-import { posts } from "@/content/blog";
 import { languageAlternates } from "@/i18n/locales";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
@@ -30,8 +28,8 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * Section order: hero (with the universal drop) → quick actions → recent and
- * favorites → use cases by audience → exam-form callout → PDF spotlight →
+ * Section order: "what will you make" prompt with search → round shortcuts →
+ * continue/popular and favorites rows → universal drop → use cases by audience → exam-form callout → PDF spotlight →
  * all categories → how it works → blog → FAQ → footer.
  */
 export default function Home() {
@@ -55,16 +53,10 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdApp) }}
       />
-      <HomeHero
-        toolCount={tools.filter((t) => t.status === "implemented").length}
-        categoryCount={new Set(tools.map((t) => t.category)).size}
-        posts={(["Comparisons", "Tools & Privacy", "How-To"] as const)
-          .map((c) => posts.find((p) => p.category === c))
-          .filter((p) => p !== undefined)
-          .map(({ slug, title, category }) => ({ slug, title, category }))}
-      />
-      <QuickActions />
-      <RecentAndFavorites />
+      <HomeStart toolCount={tools.filter((t) => t.status === "implemented").length} />
+      <div className="px-4 sm:px-8">
+        <UniversalDrop />
+      </div>
       <UseCases />
       <GovtExamCallout locale="en" />
       <PdfSpotlight />

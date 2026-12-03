@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
-import { HomeHero } from "@/components/home/home-hero";
+import { HomeStart } from "@/components/home/home-start";
+import { UniversalDrop } from "@/components/home/universal-drop";
 import { CategoryGrid, PdfSpotlight } from "@/components/home/home-sections";
 import { UseCases } from "@/components/home/use-cases";
 import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
-import { RecentAndFavorites } from "@/components/home/recent-favorites";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { PrivacySection } from "@/components/landing/privacy-section";
-import { QuickActions } from "@/components/landing/showcase";
 import { loadLocale, localizedMetadata } from "@/i18n/server";
 import { jsonLd } from "@/lib/json-ld";
 
@@ -45,14 +44,10 @@ export default async function LocalizedHome({ params }: PageProps<"/i18n/[lang]"
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdWebSite) }} />
-      <HomeHero
-        toolCount={tools.filter((t) => t.status === "implemented").length}
-        categoryCount={new Set(tools.map((t) => t.category)).size}
-        posts={[]}
-        i18n={i18n}
-      />
-      <QuickActions i18n={i18n} />
-      <RecentAndFavorites />
+      <HomeStart toolCount={tools.filter((t) => t.status === "implemented").length} />
+      <div className="px-4 sm:px-8">
+        <UniversalDrop />
+      </div>
       <UseCases i18n={i18n} />
       {info.code === "hi" && <GovtExamCallout locale="hi" />}
       <PdfSpotlight i18n={i18n} />

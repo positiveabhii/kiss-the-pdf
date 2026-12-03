@@ -184,7 +184,7 @@ export function ratioLabel(w: number, h: number): string {
   const g = gcd(w, h);
   const a = w / g;
   const b = h / g;
-  if (a <= 32 && b <= 32) return `${a}:${b}`;
+  if (a <= 21 && b <= 21) return `${a}:${b}`;
   return w >= h ? `${(w / h).toFixed(2).replace(/\.?0+$/, "")}:1` : `1:${(h / w).toFixed(2).replace(/\.?0+$/, "")}`;
 }
 

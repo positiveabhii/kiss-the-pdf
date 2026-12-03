@@ -1,0 +1,103 @@
+"use client";
+
+import { useDeferredValue, useMemo, useState } from "react";
+import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { cn } from "@/lib/utils";
+import { ISSUE_LABEL, linkReport, type LinkRow } from "./md-tools";
+import { InputPanel, OptionsBar, StatusLine, paneHeight, useUndoableText } from "./shell";
+
+const SAMPLE = `# Docs
+
+See the [installation guide](#installation), the [API](#api-reference) and the [changelog][log].
+
+![Architecture diagram](images/arch.png)
+![](images/no-alt.png)
+
+Contact <team@example.com> or visit http://example.com/old-page.
+
+## Installation
+
+Download from [the releases page](https://github.com/example/app/releases "Releases").
+
+[log]: https://example.com/changelog
+[unused]: https://example.com/never-linked
+`;
+
+type Filter = "all" | "web" | "image" | "anchor" | "relative" | "issues";
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "web", label: "Web" },
+  { value: "image", label: "Images" },
+  { value: "anchor", label: "Anchors" },
+  { value: "relative", label: "Relative" },
+  { value: "issues", label: "Problems" },
+];
+
+const KIND: Record<LinkRow["kind"], string> = { link: "Link", image: "Image", autolink: "Autolink", reference: "Ref link", definition: "Definition" };
+
+const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+
+/** List every link, image and reference in a Markdown file and flag broken anchors and other problems. */
+export default function MarkdownLinkExtractor() {
+  const input = useUndoableText();
+  const [filter, setFilter] = useState<Filter>("all");
+  const deferred = useDeferredValue(input.text);
+  const { rows } = useMemo(() => linkReport(deferred), [deferred]);
+  const shown = rows.filter((r) => (filter === "all" ? true : filter === "issues" ? r.issues.length > 0 : r.type === filter));
+  const urls = [...new Set(shown.filter((r) => r.kind !== "definition" || r.issues.length).map((r) => r.url).filter(Boolean))].join("\n");
+  const csv = () => [["Line", "Kind", "Type", "Text", "URL", "Title", "Problems"], ...shown.map((r) => [r.line, KIND[r.kind], r.type, r.text, r.url, r.title ?? "", r.issues.map((i) => ISSUE_LABEL[i]).join("; ")])].map((r) => r.map(csvCell).join(",")).join("\n");
+  const problems = rows.filter((r) => r.issues.length).length;
+
+  return (
+    <div className="w-full space-y-3 text-left">
+      <OptionsBar className="items-center">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter links">
+          {FILTERS.map((f) => {
+            const n = f.value === "all" ? rows.length : f.value === "issues" ? problems : rows.filter((r) => r.type === f.value).length;
+            return (
+              <Chip key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>
+                {f.label} <span className="opacity-70">{n}</span>
+              </Chip>
+            );
+          })}
+        </div>
+      </OptionsBar>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <InputPanel title="Markdown" value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} mono accept=".md,.markdown,.txt,text/markdown" id="mle-input" />
+        <Panel
+          title={`${shown.length} link${shown.length === 1 ? "" : "s"}`}
+          bodyClassName="p-0"
+          className={paneHeight}
+          actions={
+            <>
+              <DownloadButton data={csv} fileName="links.csv" mime="text/csv;charset=utf-8" label="CSV" />
+              <CopyButton text={urls} label="Copy URLs" />
+            </>
+          }
+        >
+          {shown.length ? (
+            <ul className="kp-scroll h-full divide-y-2 divide-ink/10 overflow-auto" aria-label="Links found">
+              {shown.map((r, i) => (
+                <li key={`${r.line}-${i}`} className={cn("px-3 py-2", r.issues.length && "bg-coral-soft/50")}>
+                  <div className="flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                    <span>L{r.line}</span>
+                    <span>{KIND[r.kind]}</span>
+                    <span>{r.type}</span>
+                  </div>
+                  <p className="truncate text-sm font-semibold text-ink">{r.text || <span className="italic text-ink-muted">(no text)</span>}</p>
+                  <p className="break-all font-mono text-[12px] text-ink-soft">{r.url || "(empty)"}</p>
+                  {r.issues.length > 0 && <p className="mt-0.5 text-xs font-bold text-ink">{r.issues.map((x) => ISSUE_LABEL[x]).join(" · ")}</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="p-3 text-sm text-ink-muted">{deferred ? "No links match this filter." : "Links, images and reference definitions appear here."}</p>
+          )}
+        </Panel>
+      </div>
+      <StatusLine>
+        {rows.length} links · {problems} with problems · anchors are checked against this document&apos;s headings
+      </StatusLine>
+    </div>
+  );
+}

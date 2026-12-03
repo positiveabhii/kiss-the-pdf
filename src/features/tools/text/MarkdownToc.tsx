@@ -1,0 +1,88 @@
+"use client";
+
+import { useDeferredValue, useMemo, useState } from "react";
+import { Checkbox, Field, Select } from "@/features/tools/core/ui";
+import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
+import { DEFAULT_TOC, buildToc, insertToc, type TocOptions } from "./md-tools";
+import { InputPanel, Notice, OptionsBar, OutputPanel, StatusLine, useUndoableText } from "./shell";
+
+const SAMPLE = `# My Library
+
+A small library for formatting dates.
+
+## Installation
+
+### npm
+
+### Yarn
+
+## Usage
+
+### Formatting
+### Parsing
+
+## FAQ
+
+### What's the licence?
+
+## Contributing
+`;
+
+const LEVELS = [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `H${n}` }));
+
+/** Generate a Markdown table of contents with GitHub-style anchor links. */
+export default function MarkdownToc() {
+  const input = useUndoableText();
+  const [o, setO] = useState<TocOptions>(DEFAULT_TOC);
+  const [out, setOut] = useState<"toc" | "doc">("toc");
+  const set = <K extends keyof TocOptions>(k: K, v: TocOptions[K]) => setO((p) => ({ ...p, [k]: v }));
+  const deferred = useDeferredValue(input.text);
+  const { toc, count } = useMemo(() => buildToc(deferred, o), [deferred, o]);
+  const output = out === "toc" ? toc : toc ? insertToc(deferred, toc) : "";
+
+  return (
+    <div className="w-full space-y-3 text-left">
+      <OptionsBar>
+        <Field label="From" htmlFor="toc-min">
+          <Select id="toc-min" value={String(o.minLevel)} onChange={(v) => set("minLevel", Math.min(Number(v), o.maxLevel))} options={LEVELS} />
+        </Field>
+        <Field label="To" htmlFor="toc-max">
+          <Select id="toc-max" value={String(o.maxLevel)} onChange={(v) => set("maxLevel", Math.max(Number(v), o.minLevel))} options={LEVELS} />
+        </Field>
+        <SegmentedControl
+          label="List"
+          size="sm"
+          value={o.ordered ? "ol" : "ul"}
+          onChange={(v) => set("ordered", v === "ol")}
+          options={[
+            { value: "ul", label: "- Bullets" },
+            { value: "ol", label: "1. Numbers" },
+          ]}
+        />
+        <SegmentedControl
+          label="Output"
+          size="sm"
+          value={out}
+          onChange={setOut}
+          options={[
+            { value: "toc", label: "TOC only" },
+            { value: "doc", label: "Document with TOC" },
+          ]}
+        />
+        <div className="flex flex-wrap gap-x-4 gap-y-2 pb-2">
+          <Checkbox id="toc-links" label="Anchor links" checked={o.links} onChange={(v) => set("links", v)} />
+          <Checkbox id="toc-title" label="Skip the title (H1)" checked={o.skipTitle} onChange={(v) => set("skipTitle", v)} />
+          {!o.ordered && <Checkbox id="toc-indent" label="4-space indent" checked={o.indent === 4} onChange={(v) => set("indent", v ? 4 : 2)} />}
+        </div>
+      </OptionsBar>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <InputPanel title="Markdown" value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} mono accept=".md,.markdown,.txt,text/markdown" id="toc-input" />
+        <OutputPanel title={out === "toc" ? "Table of contents" : "Document with TOC"} value={output} fileName={out === "toc" ? "toc.md" : "README.md"} mime="text/markdown;charset=utf-8" mono onUseAsInput={out === "doc" ? () => input.replace(output) : undefined} />
+      </div>
+      {deferred && !count && <Notice>No headings between H{o.minLevel} and H{o.maxLevel} were found. Headings need a space after the # (## Title), and headings inside code blocks are ignored.</Notice>}
+      <StatusLine>
+        {count} headings · anchors follow GitHub&apos;s rules · re-running replaces the TOC between {"<!-- toc -->"} markers
+      </StatusLine>
+    </div>
+  );
+}

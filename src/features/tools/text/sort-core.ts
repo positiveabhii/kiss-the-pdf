@@ -1,6 +1,6 @@
 /** Sort Lines: alphabetical, natural, by length, numeric, random and reverse. */
 
-export type SortMode = "alpha" | "natural" | "length" | "numeric" | "words" | "reverse" | "shuffle";
+export type SortMode = "alpha" | "natural" | "length" | "numeric" | "words" | "reverse" | "shuffle" | "none";
 
 export type SortOptions = {
   mode: SortMode;
@@ -71,6 +71,9 @@ export function sortLines(input: string, o: SortOptions, rand?: (max: number) =>
 
   let sorted: string[];
   switch (o.mode) {
+    case "none":
+      sorted = [...lines];
+      break;
     case "reverse":
       sorted = [...lines].reverse();
       break;
@@ -96,7 +99,7 @@ export function sortLines(input: string, o: SortOptions, rand?: (max: number) =>
     default:
       sorted = [...lines].sort(byText);
   }
-  if (o.descending && o.mode !== "reverse" && o.mode !== "shuffle") {
+  if (o.descending && o.mode !== "reverse" && o.mode !== "shuffle" && o.mode !== "none") {
     if (o.mode === "numeric") {
       const withNum = sorted.filter((l) => !Number.isNaN(leadingNumber(l))).reverse();
       sorted = [...withNum, ...sorted.filter((l) => Number.isNaN(leadingNumber(l)))];
