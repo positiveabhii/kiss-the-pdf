@@ -1,3 +1,5 @@
+import { getTemplate, TEMPLATE_TITLES, templateDeclaration, templateFields, TEMPLATES, type DocTemplate, type ExtraKey } from "./templates";
+
 /**
  * Data model and pure maths for the document builder (invoices, receipts,
  * quotations, purchase orders, packing slips, expense reports…). Everything
@@ -19,7 +21,8 @@ export type DocKind =
 
 export type TaxMode = "gst" | "vat" | "sales" | "none";
 export type GstSplit = "auto" | "intra" | "inter";
-export type Template = "classic" | "modern" | "minimal";
+/** A template id from templates.ts ("classic", "gst-tax-invoice", "thermal-80"…). */
+export type Template = string;
 export type ItemMode = "standard" | "time" | "expense" | "packing";
 
 export type Party = { name: string; address: string; taxId: string; email: string; phone: string; state: string };
@@ -73,6 +76,10 @@ export type DocData = {
   signature: string;
   signatory: string;
   showWords: boolean;
+  /** Template-specific optional fields (templates.ts EXTRA_FIELDS), kept when switching templates. */
+  extras: Partial<Record<ExtraKey, string>>;
+  /** Boxed declaration near the end (export LUT, 80G note, challan statement…). */
+  declaration: string;
 };
 
 export type KindConfig = {
@@ -385,7 +392,7 @@ export function createDoc(kind: DocKind, opts: { currency: string; today: string
   const base: DocData = {
     v: 1,
     kind,
-    title: taxMode === "gst" && cfg.gstTitle ? cfg.gstTitle : cfg.title,
+    title: defaultTitle(kind, taxMode),
     template: "classic",
     accent: ACCENTS[0],
     pageSize: opts.currency === "USD" || opts.currency === "CAD" ? "Letter" : "A4",
@@ -416,6 +423,8 @@ export function createDoc(kind: DocKind, opts: { currency: string; today: string
     signature: "",
     signatory: "",
     showWords: true,
+    extras: {},
+    declaration: "",
   };
   base.items = [newItem(base, 0)];
   return base;
@@ -428,6 +437,9 @@ export function normalizeDoc(raw: Partial<DocData>, kind: DocKind, currency: str
     ...base,
     ...raw,
     kind,
+    template: getTemplate(raw.template, kind).id,
+    extras: raw.extras && typeof raw.extras === "object" ? { ...raw.extras } : {},
+    declaration: typeof raw.declaration === "string" ? raw.declaration : "",
     from: { ...base.from, ...raw.from },
     to: { ...base.to, ...raw.to },
     shipTo: { ...base.shipTo, ...raw.shipTo },
@@ -436,58 +448,40 @@ export function normalizeDoc(raw: Partial<DocData>, kind: DocKind, currency: str
   };
 }
 
-/** A sample document so people can see a filled-in layout. */
-export function sampleDoc(d: DocData): DocData {
-  const inr = d.currency === "INR";
-  const mode = KINDS[d.kind].itemMode;
-  const r = (x: number) => (inr ? x * 80 : x);
-  const items: Item[] =
-    mode === "time"
-      ? [
-          { ...newItem(d), date: d.issueDate, description: "Discovery workshop and requirements", qty: 6, rate: r(60), unit: "hrs" },
-          { ...newItem(d), date: addDays(d.issueDate, 1), description: "Wireframes for 8 screens", qty: 12.5, rate: r(60), unit: "hrs" },
-          { ...newItem(d), date: addDays(d.issueDate, 3), description: "Design review call", qty: 1.5, rate: r(60), unit: "hrs" },
-        ]
-      : mode === "expense"
-        ? [
-            { ...newItem(d), date: d.issueDate, category: "Travel", description: "Return flight to client site", rate: r(220) },
-            { ...newItem(d), date: d.issueDate, category: "Lodging", description: "Hotel, 2 nights", rate: r(180) },
-            { ...newItem(d), date: addDays(d.issueDate, 1), category: "Meals", description: "Team dinner with client", rate: r(64.5) },
-            { ...newItem(d), date: addDays(d.issueDate, 1), category: "Transport", description: "Taxi to airport", rate: r(28) },
-          ]
-        : mode === "packing"
-          ? [
-              { ...newItem(d), description: "Ceramic coffee mug, 350 ml", code: "MUG-350-WHT", qty: 12, unit: "pcs" },
-              { ...newItem(d), description: "Bamboo coasters (set of 4)", code: "CST-BMB-4", qty: 6, unit: "sets" },
-              { ...newItem(d), description: "Gift box, large", code: "BOX-L", qty: 2, unit: "pcs" },
-            ]
-          : [
-              { ...newItem(d), description: "Website design (5 pages)", code: inr ? "998314" : "", qty: 1, rate: r(1200) },
-              { ...newItem(d), description: "Hosting and maintenance (12 months)", code: inr ? "998315" : "", qty: 12, rate: r(25), discountPct: 10 },
-              { ...newItem(d), description: "Logo files and brand guide", code: inr ? "998391" : "", qty: 1, rate: r(300) },
-            ];
+/** The default title of a kind under a template and tax mode ("Tax Invoice", "Rent Receipt"…). */
+export function defaultTitle(kind: DocKind, taxMode: TaxMode, tpl?: DocTemplate): string {
+  const cfg = KINDS[kind];
+  if (taxMode === "gst" && cfg.gstTitle && cfg.taxes) return cfg.gstTitle;
+  return tpl?.titles?.[kind] ?? cfg.title;
+}
+
+/** Is this title one the tool set (so it may be replaced), rather than one the person typed? */
+export function isDefaultTitle(title: string): boolean {
+  const t = title.trim();
+  return !t || TEMPLATE_TITLES.has(t) || Object.values(KINDS).some((k) => k.title === t || k.gstTitle === t);
+}
+
+/**
+ * Switches template and keeps everything the person entered. Only things
+ * still at a default change: the title, the accent (always: it is part of
+ * the look), empty template fields and an untouched declaration.
+ */
+export function applyTemplate(d: DocData, id: string): DocData {
+  const next = getTemplate(id, d.kind);
+  const prev = getTemplate(d.template, d.kind);
+  const extras = { ...d.extras };
+  for (const k of templateFields(next, d.kind)) if (!extras[k]?.trim() && next.defaults?.[k]) extras[k] = next.defaults[k];
+  const prevDecl = templateDeclaration(prev, d.kind);
+  const declaration = !d.declaration.trim() || d.declaration === prevDecl ? templateDeclaration(next, d.kind) : d.declaration;
   return {
     ...d,
-    from: {
-      name: "Northwind Studio",
-      address: inr ? "42 MG Road, Indiranagar\nBengaluru, Karnataka 560038" : "120 Market Street, Suite 4\nSpringfield, IL 62701",
-      taxId: inr && d.taxMode === "gst" ? "29AAGCN1234F1ZN" : "",
-      email: "billing@northwind.example",
-      phone: inr ? "+91 98765 43210" : "+1 555 0100",
-      state: inr ? "29" : "",
-    },
-    to: {
-      name: d.kind === "purchase-order" ? "Acme Supplies" : "Blue Harbor Traders",
-      address: inr ? "7 Park Street\nKolkata, West Bengal 700016" : "88 Ocean Avenue\nPortland, OR 97201",
-      taxId: "",
-      email: "accounts@blueharbor.example",
-      phone: "",
-      state: inr ? "19" : "",
-    },
-    items,
-    bank: inr
-      ? { accountName: "Northwind Studio", bankName: "State Bank of India", accountNumber: "00000012345678", code: "IFSC: SBIN0001234", upi: "northwind@upi" }
-      : { accountName: "Northwind Studio LLC", bankName: "First National Bank", accountNumber: "000123456789", code: "Routing: 021000021", upi: "" },
-    signatory: "A. Rao",
+    template: next.id,
+    accent: next.accent,
+    title: isDefaultTitle(d.title) ? defaultTitle(d.kind, d.taxMode, next) : d.title,
+    extras,
+    declaration,
   };
 }
+
+/** Number of templates each document type offers (for the coverage table and copy). */
+export const templateCount = (kind: DocKind) => TEMPLATES.filter((t) => t.kinds.includes(kind)).length;

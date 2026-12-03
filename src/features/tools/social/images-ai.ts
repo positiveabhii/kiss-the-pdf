@@ -162,3 +162,58 @@ export function memeCaptionsAction(opts: {
     maxOutput: 900,
   });
 }
+
+/* ------------------------------------------------- Fill a post template */
+
+export type TemplateFill = { headline: string; subtext: string; eyebrow: string; cta: string; badge: string };
+
+export function parseTemplateFill(v: unknown): TemplateFill {
+  const o = asObject(v, "template text");
+  const headline = asString(o.headline, "a headline").trim().replace(/\.$/, "");
+  if (!headline) throw new AiError("The model's reply had an empty headline. Try again.", "format");
+  const clip = (x: unknown, n: number) => optString(x).trim().slice(0, n);
+  return { headline, subtext: optString(o.subtext).trim(), eyebrow: clip(o.eyebrow, 32), cta: clip(o.cta, 32), badge: clip(o.badge, 24) };
+}
+
+/**
+ * "Fill this template for…": rewrites every text slot of the chosen post
+ * template (label, headline, supporting text, button, badge) for the user's
+ * own business or topic, keeping each slot's purpose and length.
+ */
+export function templateFillAction(
+  current: { template: string; useCase: string; layout: string; format: string; fields: { eyebrow: boolean; cta: boolean; badge: string | false; subLabel: string; headLabel: string; multiline: boolean }; sample: Omit<TemplateFill, never> },
+  apply: (r: TemplateFill) => void
+) {
+  return defineAiAction<TemplateFill>({
+    id: "template-fill",
+    label: "Fill this template for…",
+    description: `Rewrites the text of the "${current.template}" template for your business, event or topic.`,
+    input: {
+      label: "Who or what is it for?",
+      required: true,
+      placeholder: "e.g. a bakery in Jaipur launching a sourdough subscription",
+      examples: ["A yoga studio opening a morning batch", "My podcast about personal finance, episode 12", "A small IT firm hiring two React developers"],
+    },
+    system: [
+      `You write the text for a social media image made from a template called "${current.template}" (${current.useCase}), size ${current.format}.`,
+      "Fill every slot with original, specific copy for the request, keeping the slot's purpose and roughly the sample's length.",
+      `headline (${current.fields.headLabel}): at most 60 characters. subtext (${current.fields.subLabel}): at most 110 characters${current.fields.multiline ? "; write 3 to 5 short points separated by \\n" : ""}.`,
+      current.fields.eyebrow ? "eyebrow: a 1 to 4 word label." : "eyebrow: empty.",
+      current.fields.cta ? "cta: a 1 to 4 word call to action." : "cta: empty.",
+      current.fields.badge ? `badge (${current.fields.badge}): at most 12 characters; a \\n may split it into two short lines.` : "badge: empty.",
+      "Never invent prices, dates, discounts or facts the request doesn't give: use a clear placeholder like [date] instead. No emoji, no hashtags, no clickbait. Match the language of the request.",
+    ].join(" "),
+    prompt: (input) => [`Fill the template for: ${input}`, dataBlock("template sample text", JSON.stringify(current.sample), 2000)].join("\n\n"),
+    output: {
+      schema: {
+        type: "object",
+        properties: { eyebrow: { type: "string" }, headline: { type: "string" }, subtext: { type: "string" }, cta: { type: "string" }, badge: { type: "string" } },
+        required: ["headline", "subtext", "eyebrow", "cta", "badge"],
+      },
+      parse: parseTemplateFill,
+    },
+    apply,
+    applyLabel: "Use this text",
+    maxOutput: 700,
+  });
+}

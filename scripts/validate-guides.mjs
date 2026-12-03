@@ -22,15 +22,12 @@ for (const f of readdirSync(guideDir)) {
 
 const slugs = new Set(guides.map((g) => g.slug));
 const staticRoutes = new Set([
-  "/", "/tools", "/guides", "/contact", "/docs", "/docs/getting-started", "/docs/tools", "/docs/how-it-works",
-  "/docs/privacy", "/docs/architecture", "/docs/security", "/docs/faq",
-  "/docs/changelog", ...["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].map((c) => `/${c}-alternative`),
+  "/", "/tools", "/guides", "/contact", "/privacy", "/security", ...["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].map((c) => `/${c}-alternative`),
   ...variantSlugs.map((s) => `/${s}`),
 ]);
 const validHref = (h) =>
   /^https?:\/\//.test(h) || toolHrefs.has(h) || staticRoutes.has(h) ||
-  (h.startsWith("/guides/") && slugs.has(h.slice(8))) ||
-  (h.startsWith("/docs/tools/") && toolIds.includes(h.slice(12)));
+  (h.startsWith("/guides/") && slugs.has(h.slice(8)));
 
 const errors = [];
 const warn = [];

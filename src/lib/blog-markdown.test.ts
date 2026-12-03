@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { posts } from "./index";
-import { postToMarkdown } from "./markdown";
-import type { BlogPost } from "./types";
+import { posts } from "@/content/blog";
+import { postToMarkdown } from "./blog-markdown";
+import type { BlogPost } from "@/content/blog/types";
 
 const SITE = "https://www.kissthepdf.space";
 const opts = { siteUrl: SITE, siteName: "KissThePDF" };

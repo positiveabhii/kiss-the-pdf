@@ -13,7 +13,6 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "check:docs": "node scripts/check-tool-docs.mjs",
     "check:use-cases": "node scripts/validate-use-cases.mjs",
     "test:watch": "vitest"
   },

@@ -44,6 +44,10 @@ export function parseMockPlan(v: unknown, makeKey: (i: number) => string = (i) =
     }
     if (params.includes("prefix")) field.prefix = optString(f.prefix);
     if (params.includes("start")) field.start = Math.round(optNumber(f.start, 1));
+    if (params.includes("pattern")) {
+      field.pattern = optString(f.pattern);
+      if (!field.pattern) throw new AiError(`The "${field.name}" field needs a pattern or formula. Try again.`, "format");
+    }
     if (field.min !== undefined && field.max !== undefined && field.min > field.max) [field.min, field.max] = [field.max, field.min];
     return field;
   });
@@ -73,7 +77,7 @@ export function describeDatasetAction(apply: (plan: MockPlan) => void, makeKey?:
     system: [
       "You design a fake dataset for a mock data generator. Use only these field types (value: label [params]):",
       fieldTypeMenu(),
-      "For each field give a snake_case name, a type from the list, and the params that type takes (min, max, decimals, options as a comma-separated list, prefix, start). Add blankPct (0–100) only when the user wants missing values.",
+      "For each field give a snake_case name, a type from the list, and the params that type takes (min, max, decimals, options as a comma-separated list where value=weight sets how often a value appears, prefix, start, pattern: # digit / ? letter / * either for a pattern, or a * b over earlier field names for a formula). Add blankPct (0–100) only when the user wants missing values.",
       "If something can't be represented exactly, use the closest type (e.g. enum with realistic options) and mention it in note. Also suggest a short table name.",
     ].join("\n"),
     prompt: (q) => `Dataset: ${q}`,
@@ -95,6 +99,7 @@ export function describeDatasetAction(apply: (plan: MockPlan) => void, makeKey?:
                 options: { type: "string" },
                 prefix: { type: "string" },
                 start: { type: "integer" },
+                pattern: { type: "string" },
                 blankPct: { type: "number" },
               },
               required: ["name", "type"],

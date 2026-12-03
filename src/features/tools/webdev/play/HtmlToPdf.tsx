@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Eraser, FileUp, Printer, Sparkles } from "lucide-react";
 import { Checkbox, Field, Notice, Select } from "@/features/tools/core/ui";
@@ -8,6 +8,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { writeDocumentHtml } from "./play-ai";
+import { DOC_TEMPLATES, type DocTemplate } from "./html-pdf-templates";
+import { LazyFrame, TemplatesButton, TemplatesDialog, UndoBar } from "./PlayTemplates";
 import { buildPrintDocument, DEFAULT_PAGE, guessTitle, pageSizeMm, sanitizeHtmlString, sanitizeWithDom, type Orientation, type PageOptions, type PageSize } from "./html-pdf-core";
 
 const SAMPLE = `<!doctype html>
@@ -49,6 +51,23 @@ const SIZE_OPTIONS: { value: PageSize; label: string }[] = [
 
 const MM_TO_PX = 96 / 25.4;
 
+/** Thumbnail of a template on its own page size, drawn by the same print document the tool builds. */
+function DocThumb({ t }: { t: DocTemplate }) {
+  const [w, h] = pageSizeMm(t.size, t.orientation);
+  const opts: PageOptions = { ...DEFAULT_PAGE, size: t.size, orientation: t.orientation, marginMm: t.marginMm };
+  return (
+    <LazyFrame
+      title={`${t.name} preview`}
+      // Same-origin only so the page can use the bundled fonts; scripts stay off (and templates have none).
+      sandbox="allow-same-origin"
+      pageW={w * MM_TO_PX}
+      pageH={h * MM_TO_PX}
+      inset={t.marginMm * MM_TO_PX}
+      srcDoc={() => buildPrintDocument(t.html, opts, t.name)}
+    />
+  );
+}
+
 /** Sanitises in two passes: strings first, then the parsed DOM. */
 function sanitize(html: string): { clean: string; removed: string[] } {
   const first = sanitizeHtmlString(html);
@@ -69,6 +88,19 @@ export default function HtmlToPdf() {
   const [printError, setPrintError] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 500, h: 400 });
+  const [fit, setFit] = useState<"page" | "width">("page");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const [undo, setUndo] = useState<{ name: string; html: string; opts: PageOptions } | null>(null);
+  const closePicker = useCallback(() => setPickerOpen(false), []);
+
+  const applyTemplate = (t: DocTemplate) => {
+    setUndo({ name: t.name, html, opts });
+    setHtml(t.html);
+    setOpts((o) => ({ ...o, size: t.size, orientation: t.orientation, marginMm: t.marginMm, printBackgrounds: true }));
+    setTemplateId(t.id);
+    setPickerOpen(false);
+  };
 
   useEffect(() => {
     const el = boxRef.current;
@@ -85,10 +117,15 @@ export default function HtmlToPdf() {
     return { doc: buildPrintDocument(s.clean, opts, title), removed: s.removed };
   }, [deferred, opts, title]);
 
-  const [pw] = pageSizeMm(opts.size, opts.orientation);
-  const contentWidthPx = Math.round((pw - 2 * Math.max(0, Math.min(50, opts.marginMm || 0))) * MM_TO_PX);
-  // Lay the page out at its real printable width, then shrink it to fit the panel.
-  const scale = Math.min(1, Math.max(0.2, box.w / contentWidthPx));
+  const [pw, ph] = pageSizeMm(opts.size, opts.orientation);
+  const marginMm = Math.max(0, Math.min(50, opts.marginMm || 0));
+  const contentWidthPx = Math.round((pw - 2 * marginMm) * MM_TO_PX);
+  const contentHeightPx = Math.round((ph - 2 * marginMm) * MM_TO_PX);
+  // Lay the page out at its real printable size, then shrink it to fit the panel:
+  // "page" shows the whole first page (later pages scroll inside it), "width" fills the width.
+  const widthScale = Math.min(1, Math.max(0.2, box.w / contentWidthPx));
+  const scale = fit === "page" ? Math.min(widthScale, Math.max(0.15, box.h / contentHeightPx)) : widthScale;
+  const frameHeight = fit === "page" ? contentHeightPx : (box.h - 4) / scale;
 
   const print = () => {
     setPrintError(null);
@@ -105,6 +142,18 @@ export default function HtmlToPdf() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <div className="flex min-w-0 flex-col gap-3">
+        {undo && (
+          <UndoBar
+            name={undo.name}
+            onUndo={() => {
+              setHtml(undo.html);
+              setOpts(undo.opts);
+              setTemplateId(undefined);
+              setUndo(null);
+            }}
+            onDismiss={() => setUndo(null)}
+          />
+        )}
         <Panel
           title="HTML"
           bodyClassName="p-0"
@@ -112,6 +161,7 @@ export default function HtmlToPdf() {
           actions={
             <>
               <AiAssist title="AI for HTML to PDF" className="!px-2 !py-0.5 text-xs !shadow-none" actions={[writeDocumentHtml(() => html, setHtml)]} />
+              <TemplatesButton onClick={() => setPickerOpen(true)} count={DOC_TEMPLATES.length} />
               <button type="button" onClick={() => setHtml(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
                 <Sparkles size={13} /> Sample
               </button>
@@ -179,18 +229,30 @@ export default function HtmlToPdf() {
           title={`Preview · ${Math.round(scale * 100)}%`}
           bodyClassName="p-0"
           className="h-[clamp(260px,calc(100dvh-430px),560px)]"
-          actions={<DownloadButton data={doc} fileName={`${title.replace(/[^\w.-]+/g, "-")}.html`} mime="text/html;charset=utf-8" label="Clean .html" />}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => setFit((f) => (f === "page" ? "width" : "page"))}
+                aria-label={fit === "page" ? "Fit preview to width" : "Show the whole page"}
+                className="rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft"
+              >
+                {fit === "page" ? "Fit width" : "Whole page"}
+              </button>
+              <DownloadButton data={doc} fileName={`${title.replace(/[^\w.-]+/g, "-")}.html`} mime="text/html;charset=utf-8" label="Clean .html" />
+            </>
+          }
         >
           <div ref={boxRef} className="h-full overflow-hidden bg-cream p-3">
             {doc ? (
-              <div className="mx-auto overflow-hidden border-2 border-ink bg-white shadow-chunky-sm" style={{ width: contentWidthPx * scale + 4, height: box.h }}>
+              <div className="mx-auto overflow-hidden border-2 border-ink bg-white shadow-chunky-sm" style={{ width: contentWidthPx * scale + 4, height: fit === "page" ? Math.min(box.h, frameHeight * scale + 4) : box.h }}>
                 <iframe
                   ref={frameRef}
                   title="Printable preview"
                   sandbox="allow-same-origin allow-modals"
                   srcDoc={doc}
                   className="block origin-top-left bg-white"
-                  style={{ width: contentWidthPx, height: (box.h - 4) / scale, maxWidth: "none", transform: `scale(${scale})` }}
+                  style={{ width: contentWidthPx, height: frameHeight, maxWidth: "none", transform: `scale(${scale})` }}
                 />
               </div>
             ) : (
@@ -216,6 +278,18 @@ export default function HtmlToPdf() {
         {removed.length > 0 && <Notice tone="warning">Removed for safety: {removed.join(", ")}.</Notice>}
         {printError && <Notice tone="error">{printError}</Notice>}
       </div>
+
+      <TemplatesDialog
+        open={pickerOpen}
+        onClose={closePicker}
+        title="Document templates"
+        intro="Print-ready pages with sample content. Picking one replaces the HTML and page setup; Undo brings your own back."
+        templates={DOC_TEMPLATES}
+        selectedId={templateId}
+        onSelect={applyTemplate}
+        renderPreview={(t) => <DocThumb t={t} />}
+        previewClassName="aspect-[1/1.2]"
+      />
 
       <input
         ref={fileRef}

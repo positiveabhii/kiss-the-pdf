@@ -125,11 +125,11 @@ export default function ContactPage() {
         </p>
         <p className="text-sm leading-relaxed text-ink-soft">
           For security issues, please email the details privately instead of posting them publicly. See the{" "}
-          <Link href="/docs/security" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
+          <Link href="/security" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
             security policy
           </Link>{" "}
           and{" "}
-          <Link href="/docs/privacy" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
+          <Link href="/privacy" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
             privacy model
           </Link>
           .

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Sparkles, Star } from "lucide-react";
+import { Clock, Coffee, GraduationCap, Home, Mail, Newspaper, Search, Sparkles, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -32,7 +32,6 @@ const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
   { label: "common.contact", href: "/contact", icon: Mail },
   { label: "common.blog", href: "/blog", icon: Newspaper },
   { label: "common.guides", href: "/guides", icon: GraduationCap },
-  { label: "common.docs", href: "/docs", icon: BookOpen },
   { label: "sidebar.aiTools", href: "/ai-tools", icon: Sparkles },
 ];
 

@@ -11,6 +11,9 @@ import { ColorInput, Field, Notice, NumberInput, OptionsPanel, Select, TextArea 
 import { PageNav, PageRangeField, parsePageList } from "../enhancement/components/shared";
 import { addQrCode, contrastOk, placeSquare, qrColor, type QrLevel, type QrPlacement } from "./ops/qr";
 import { capturePointer } from "../core/pointer";
+import { TemplateGallery } from "../kit/templates/TemplateGallery";
+import { QR_TEMPLATES, type QrTemplate } from "./qr-templates";
+import { QrTemplateThumb } from "./QrTemplateThumb";
 
 type Scope = "this" | "all" | "range";
 
@@ -114,6 +117,19 @@ export default function AddQrCode() {
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0.78, top: 0.04 });
   const [qr, setQr] = useState<QrImage | null>(null);
   const [qrError, setQrError] = useState<{ key: string; message: string } | null>(null);
+  const [templateId, setTemplateId] = useState<string | undefined>();
+
+  // A template sets the look and the spot; the link or text and the file stay yours.
+  const applyTemplate = (t: QrTemplate) => {
+    setTemplateId(t.id);
+    setSize(t.size);
+    setLevel(t.level);
+    setDark(t.dark);
+    setLight(t.light);
+    setMargin(t.margin);
+    setPos({ left: t.left, top: t.top });
+    setScope(t.scope);
+  };
 
   const text = content.trim();
   const valid = text !== "" && text !== "https://" && text !== "http://";
@@ -184,6 +200,17 @@ export default function AddQrCode() {
                 <TextArea id="qr-text" value={content} onChange={(e) => setContent(e.target.value)} rows={2} className="min-h-[60px]" />
               </Field>
               {error && <Notice tone="error">{error}</Notice>}
+              <div className="max-h-[280px] overflow-y-auto kp-scroll rounded-lg border border-slate-200 p-2.5">
+                <TemplateGallery
+                  title="Placement templates"
+                  templates={QR_TEMPLATES}
+                  selectedId={templateId}
+                  onSelect={applyTemplate}
+                  columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+                  previewClassName="aspect-[4/3]"
+                  renderPreview={(t) => <QrTemplateThumb t={t} />}
+                />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Size" htmlFor="qr-size" hint={`${(size / 72 * 2.54).toFixed(1)} cm wide`}>
                   <NumberInput id="qr-size" value={size} onChange={(v) => setSize(Math.min(600, Math.max(24, v)))} min={24} max={600} suffix="pt" />

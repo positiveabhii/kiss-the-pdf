@@ -9,13 +9,17 @@ import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 
 import { FileDropZone } from "../core/FileDropZone";
 import { ToolResultView } from "../core/ToolResult";
-import { Checkbox, ColorInput, Field, Notice, RangeInput } from "../core/ui";
+import { Checkbox, ColorInput, Field, Notice, RangeInput, Select, TextInput } from "../core/ui";
+import { TemplateGallery } from "../kit/templates/TemplateGallery";
 import { decodeImageFile } from "./decode";
 import { ImageCards } from "./ImageCards";
 import { ALBUM_LIMITS, ALBUM_MAX_DIMENSION } from "./limits";
-import { CAPTION_SIZE, albumPageLayout, buildAlbumPdf } from "./ops/album";
+import { albumPageLayout, buildAlbumPdf } from "./ops/album";
+import { PLAIN_STYLE, captionColorFor, captionCssFont, framedPlacement, type AlbumStyle, type CaptionFont } from "./ops/album-style";
+import { ALBUM_TEMPLATES, type AlbumSettings } from "./templates/album-templates";
+import { AlbumThumb } from "./templates/thumbs";
 import type { PreparedImage } from "./ops/images-pdf";
-import { albumPlacement, type AlbumPerPage, type FitMode } from "./ops/layout";
+import type { AlbumPerPage, FitMode } from "./ops/layout";
 import { acceptFor, type ImageFormat } from "./ops/sniff";
 import { useImageList, type ImageItem } from "./useImageList";
 import { useRunner } from "./useRunner";
@@ -43,25 +47,18 @@ const FITS: { value: FitMode; label: string }[] = [
   { value: "fill", label: "Fill cell (crop)" },
 ];
 
-interface Settings {
-  pageSize: "A4" | "Letter";
-  orientation: "portrait" | "landscape";
-  perPage: AlbumPerPage;
-  marginMm: number;
-  gapMm: number;
-  background: string;
-  fit: FitMode;
-  captions: boolean;
-}
+type Settings = AlbumSettings;
 
-function captionCss(bg: string): string {
-  const n = parseInt(bg.replace("#", ""), 16) || 0xffffff;
-  const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
-  return lum > 0.5 ? "rgb(51 65 85)" : "rgb(235 237 242)";
-}
+const CAPTION_FONTS: { value: CaptionFont; label: string }[] = [
+  { value: "sans", label: "Sans" },
+  { value: "sans-bold", label: "Sans bold" },
+  { value: "serif", label: "Serif" },
+  { value: "serif-italic", label: "Serif italic" },
+  { value: "mono", label: "Typewriter" },
+];
 
 /** Live mock of the first album page, drawn from the same layout math as the PDF. */
-function AlbumPreview({ items, s }: { items: ImageItem[]; s: Settings }) {
+function AlbumPreview({ items, s, style }: { items: ImageItem[]; s: Settings; style: AlbumStyle }) {
   const layout = albumPageLayout({
     pageSize: s.pageSize,
     orientation: s.orientation,
@@ -69,6 +66,7 @@ function AlbumPreview({ items, s }: { items: ImageItem[]; s: Settings }) {
     marginPt: s.marginMm * MM,
     gapPt: s.gapMm * MM,
     captions: s.captions,
+    style,
   });
   const W = layout.pageWidth;
   const H = layout.pageHeight;
@@ -87,24 +85,37 @@ function AlbumPreview({ items, s }: { items: ImageItem[]; s: Settings }) {
       >
         {layout.cells.map((c, i) => {
           const item = items[i];
+          const box = (r: { x: number; y: number; width: number; height: number }) => ({
+            left: pct(r.x, W),
+            top: pct(H - (r.y + r.height), H),
+            width: pct(r.width, W),
+            height: pct(r.height, H),
+          });
           if (!item) {
-            return (
-              <div
-                key={i}
-                className="absolute border border-dashed border-slate-300"
-                style={{ left: pct(c.image.x, W), top: pct(H - (c.image.y + c.image.height), H), width: pct(c.image.width, W), height: pct(c.image.height, H) }}
-              />
-            );
+            return <div key={i} className="absolute border border-dashed border-slate-300" style={box(c.image)} />;
           }
-          const place = albumPlacement(c, item.probe.width || 1, item.probe.height || 1, s.fit);
-          const box = place.clip;
-          const caption = s.captions ? item.caption.trim() : "";
+          const place = framedPlacement(c, item.probe.width || 1, item.probe.height || 1, s.fit, style);
+          const framed = style.matPt > 0 || style.matBottomPt > 0;
+          const raw = s.captions ? item.caption.trim() : "";
+          const caption = style.captionUpper ? raw.toUpperCase() : raw;
           return (
             <div key={item.id}>
-              <div
-                className="absolute overflow-hidden bg-slate-200/60"
-                style={{ left: pct(box.x, W), top: pct(H - (box.y + box.height), H), width: pct(box.width, W), height: pct(box.height, H) }}
-              >
+              {(framed || style.borderPt > 0 || style.shadow) && (
+                <div
+                  className="absolute"
+                  style={{
+                    ...box(place.frame),
+                    backgroundColor: framed ? style.matColor : undefined,
+                    boxShadow: [
+                      style.borderPt > 0 ? `inset 0 0 0 ${Math.max(0.5, (style.borderPt / W) * 230)}px ${style.borderColor}` : "",
+                      style.shadow ? "1.5px 1.5px 3px rgb(0 0 0 / 0.18)" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(", ") || undefined,
+                  }}
+                />
+              )}
+              <div className="absolute overflow-hidden bg-slate-200/60" style={box(place.photo)}>
                 {item.probe.previewUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.probe.previewUrl} alt="" className="w-full h-full" style={{ objectFit: s.fit === "fit" ? "contain" : "cover" }} />
@@ -114,12 +125,10 @@ function AlbumPreview({ items, s }: { items: ImageItem[]; s: Settings }) {
                 <div
                   className="absolute flex items-center justify-center overflow-hidden whitespace-nowrap"
                   style={{
-                    left: pct(place.caption.x, W),
-                    top: pct(H - (place.caption.y + place.caption.height), H),
-                    width: pct(place.caption.width, W),
-                    height: pct(place.caption.height, H),
-                    fontSize: `${(CAPTION_SIZE / W) * 100}cqw`,
-                    color: captionCss(s.background),
+                    ...box(place.caption),
+                    ...captionCssFont(style.captionFont),
+                    fontSize: `${(style.captionSize / W) * 100}cqw`,
+                    color: captionColorFor(style, s.background),
                   }}
                 >
                   <span className="truncate">{caption}</span>
@@ -146,9 +155,15 @@ export default function PhotoAlbumPdf() {
     fit: "fit",
     captions: false,
   });
+  const [style, setStyle] = useState<AlbumStyle>(PLAIN_STYLE);
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const [coverTitle, setCoverTitle] = useState("");
+  const [coverSubtitle, setCoverSubtitle] = useState("");
+  const coverHint = ALBUM_TEMPLATES.find((t) => t.id === templateId)?.coverHint ?? "Our album";
+  const setStyleKey = <K extends keyof AlbumStyle>(k: K, v: AlbumStyle[K]) => setStyle((p) => ({ ...p, [k]: v }));
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v }));
   const { items } = list;
-  const pages = Math.ceil(items.length / s.perPage);
+  const pages = Math.ceil(items.length / s.perPage) + (style.cover && items.length > 0 ? 1 : 0);
   const multiFrame = items.some((i) => i.probe.frames > 1);
 
   const build = () =>
@@ -183,6 +198,9 @@ export default function PhotoAlbumPdf() {
         background: s.background,
         fit: s.fit,
         captions: s.captions ? items.map((it) => it.caption) : null,
+        style,
+        coverTitle: coverTitle.trim() || "Photo album",
+        coverSubtitle,
       });
       return {
         kind: "file",
@@ -190,7 +208,7 @@ export default function PhotoAlbumPdf() {
         fileName: "photo-album.pdf",
         title: "Album created!",
         summary: [
-          `${items.length} photo${items.length === 1 ? "" : "s"} on ${pageCount} page${pageCount === 1 ? "" : "s"} · ${formatFileSize(bytes.byteLength)}`,
+          `${items.length} photo${items.length === 1 ? "" : "s"}${style.cover ? " and a cover" : ""} on ${pageCount} page${pageCount === 1 ? "" : "s"} · ${formatFileSize(bytes.byteLength)}`,
           ...[...notes].filter((n) => !/first of \d+ frames/.test(n)),
         ].join(" "),
       };
@@ -238,6 +256,22 @@ export default function PhotoAlbumPdf() {
       )}
       {list.error && <Notice tone="error">{list.error}</Notice>}
 
+      <div className="max-h-[360px] overflow-y-auto kp-scroll rounded-lg border border-slate-200 bg-white p-3">
+        <TemplateGallery
+          title="Album templates"
+          templates={ALBUM_TEMPLATES}
+          selectedId={templateId}
+          columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+          previewClassName="aspect-[4/3]"
+          onSelect={(t) => {
+            setTemplateId(t.id);
+            setS({ ...t.settings });
+            setStyle({ ...t.style });
+          }}
+          renderPreview={(t) => <AlbumThumb t={t} />}
+        />
+      </div>
+
       {items.length > 0 && (
         <>
           <div className="space-y-3">
@@ -281,8 +315,35 @@ export default function PhotoAlbumPdf() {
               <Field label="Background">
                 <ColorInput value={s.background} onChange={(v) => set("background", v)} />
               </Field>
+              <Field label="Photo mat" htmlFor="album-mat" hint="A border of colour around each photo, like a mounted print.">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <RangeInput id="album-mat" min={0} max={20} value={style.matPt} onChange={(v) => setStyleKey("matPt", v)} format={(v) => `${v} pt`} />
+                  </div>
+                  <ColorInput value={style.matColor} onChange={(v) => setStyleKey("matColor", v)} />
+                </div>
+              </Field>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <Checkbox id="album-shadow" checked={style.shadow} onChange={(v) => setStyleKey("shadow", v)} label="Soft shadow" />
+                <Checkbox id="album-cover" checked={style.cover} onChange={(v) => setStyleKey("cover", v)} label="Cover page" />
+              </div>
+              {style.cover && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Cover title" htmlFor="album-cover-title">
+                    <TextInput id="album-cover-title" value={coverTitle} onChange={(e) => setCoverTitle(e.target.value)} placeholder={coverHint} maxLength={80} />
+                  </Field>
+                  <Field label="Subtitle (optional)" htmlFor="album-cover-sub">
+                    <TextInput id="album-cover-sub" value={coverSubtitle} onChange={(e) => setCoverSubtitle(e.target.value)} placeholder="e.g. Goa · June 2026" maxLength={80} />
+                  </Field>
+                </div>
+              )}
               <div className="space-y-1">
                 <Checkbox id="album-captions" checked={s.captions} onChange={(v) => set("captions", v)} label="Add captions" />
+                {s.captions && (
+                  <Field label="Caption font" htmlFor="album-cap-font">
+                    <Select id="album-cap-font" value={style.captionFont} onChange={(v) => setStyleKey("captionFont", v)} options={CAPTION_FONTS} />
+                  </Field>
+                )}
                 {s.captions && (
                   <p className="text-[11px] text-slate-500">
                     Captions start as the file name — edit them under each photo above. Characters outside
@@ -293,7 +354,7 @@ export default function PhotoAlbumPdf() {
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Page 1 preview</p>
-              <AlbumPreview items={items} s={s} />
+              <AlbumPreview items={items} s={s} style={style} />
               <p className="text-[11px] text-slate-500 text-center">
                 {pages} page{pages === 1 ? "" : "s"}
               </p>

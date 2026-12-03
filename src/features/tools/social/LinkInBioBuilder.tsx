@@ -12,20 +12,45 @@ import { AiAssist } from "../ai-kit/AiAssist";
 import { ColorField, GroupLabel, SmallButton, SplitTool } from "../design/design-ui";
 import { loadImage, makeCanvas } from "../design/canvas";
 import { FONT_STACKS, stackFor } from "../design/icon-render";
-import { bioLength, buildLinkPage, normalizeUrl, type LinkItem, type PageTheme } from "./bio-core";
+import { bioLength, buildLinkPage, initials, normalizeUrl, pageBackground, type ButtonShadow, type LinkItem, type PageBackground, type PageTheme } from "./bio-core";
+import { LINK_THEMES, type LinkTheme } from "./linkinbio-templates";
+import { TemplatePicker } from "./template-ui";
 import { coverCrop } from "./image-core";
 import { bioAction, linkLabelsAction } from "./profiles-ai";
 
 const BIO_LIMIT = 160;
 const AVATAR_SIZE = 256;
 
-const THEMES: { name: string; theme: Omit<PageTheme, "shape" | "outline" | "font"> }[] = [
-  { name: "Paper", theme: { bg: "#fffaf0", text: "#1a1625", button: "#5b3df5", buttonText: "#ffffff" } },
-  { name: "Night", theme: { bg: "#0f172a", text: "#f8fafc", button: "#38bdf8", buttonText: "#0f172a" } },
-  { name: "Mint", theme: { bg: "#e7f9ef", text: "#10231a", button: "#10231a", buttonText: "#ffffff" } },
-  { name: "Coral", theme: { bg: "#ff8a6b", text: "#1a1625", button: "#ffffff", buttonText: "#1a1625" } },
-  { name: "Mono", theme: { bg: "#ffffff", text: "#111111", button: "#111111", buttonText: "#ffffff" } },
-];
+/** Gallery thumbnail: a tiny phone page in the theme, with the user's name and first links. */
+function ThemeThumb({ t, name, bio, labels }: { t: LinkTheme; name: string; bio: string; labels: string[] }) {
+  const th = { ...t, font: stackFor(t.font) };
+  return (
+    <div className="absolute inset-0 flex flex-col items-center overflow-hidden px-3 pt-3" style={{ background: pageBackground(th), color: t.text, fontFamily: th.font }} aria-hidden="true">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-bold" style={{ background: t.button, color: t.buttonText }}>
+        {initials(name) || "?"}
+      </span>
+      <span className="mt-1 max-w-full truncate text-[10px] font-bold">{name || "Your name"}</span>
+      {bio.trim() && <span className="line-clamp-2 max-w-full text-center text-[7.5px] leading-tight opacity-85">{bio}</span>}
+      <div className="mt-1.5 grid w-full gap-1">
+        {labels.slice(0, 4).map((l, i) => (
+          <span
+            key={i}
+            className="block truncate px-1.5 py-[3px] text-center text-[8px] font-semibold"
+            style={{
+              borderRadius: t.shape === "pill" ? 999 : t.shape === "rounded" ? 5 : 1.5,
+              background: t.outline ? "transparent" : t.button,
+              color: t.outline ? t.text : t.buttonText,
+              border: `1px solid ${t.outline ? t.text : t.button}`,
+              boxShadow: t.shadow === "hard" ? `2px 2px 0 ${t.text}` : t.shadow === "soft" ? "0 2px 6px rgba(0,0,0,.18)" : "none",
+            }}
+          >
+            {l || "Link"}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 let nextId = 0;
 const newId = () => `l${Date.now().toString(36)}${(nextId++).toString(36)}`;
@@ -53,14 +78,35 @@ export default function LinkInBioBuilder() {
   const [description, setDescription] = useState("");
   const [avatar, setAvatar] = useState("");
   const [links, setLinks] = useState<LinkItem[]>(START);
-  const [colors, setColors] = useState(THEMES[0].theme);
+  const [themeId, setThemeId] = useState<string | undefined>(LINK_THEMES[0].id);
+  const [colors, setColors] = useState({ bg: LINK_THEMES[0].bg, text: LINK_THEMES[0].text, button: LINK_THEMES[0].button, buttonText: LINK_THEMES[0].buttonText });
+  const [bg2, setBg2] = useState("#ff9ccf");
+  const [background, setBackground] = useState<PageBackground>("solid");
+  const [shadow, setShadow] = useState<ButtonShadow>("none");
   const [shape, setShape] = useState<PageTheme["shape"]>("pill");
   const [outline, setOutline] = useState(false);
   const [font, setFont] = useState("sans");
   const [error, setError] = useState("");
 
-  const theme: PageTheme = { ...colors, shape, outline, font: stackFor(font) };
-  const html = useMemo(() => buildLinkPage({ name, bio, avatar, links, theme, description }), [name, bio, avatar, links, description, colors, shape, outline, font]); // eslint-disable-line react-hooks/exhaustive-deps
+  const theme: PageTheme = { ...colors, shape, outline, font: stackFor(font), bg2, background, shadow };
+  const html = useMemo(() => buildLinkPage({ name, bio, avatar, links, theme, description }), [name, bio, avatar, links, description, colors, shape, outline, font, bg2, background, shadow]); // eslint-disable-line react-hooks/exhaustive-deps
+  const applyTheme = (t: LinkTheme) => {
+    setThemeId(t.id);
+    setColors({ bg: t.bg, text: t.text, button: t.button, buttonText: t.buttonText });
+    if (t.bg2) setBg2(t.bg2);
+    setBackground(t.background);
+    setShadow(t.shadow);
+    setShape(t.shape);
+    setOutline(t.outline);
+    setFont(t.font);
+  };
+  /** Any manual change means the page no longer matches a theme exactly. */
+  const custom = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
+    setThemeId(undefined);
+    fn(...a);
+  };
+  const themeName = LINK_THEMES.find((t) => t.id === themeId)?.name ?? "Custom";
+  const labels = links.map((l) => l.label || l.url);
   const bad = links.filter((l) => l.url.trim() && !normalizeUrl(l.url)).length;
   const fileSize = new Blob([html]).size;
 
@@ -185,25 +231,61 @@ export default function LinkInBioBuilder() {
 
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
             <GroupLabel>Look</GroupLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {THEMES.map((t) => (
-                <SmallButton key={t.name} onClick={() => setColors(t.theme)} active={t.theme.bg === colors.bg && t.theme.button === colors.button}>
-                  <span className="h-3 w-3 rounded-sm border border-ink" style={{ background: `linear-gradient(135deg, ${t.theme.bg} 50%, ${t.theme.button} 50%)` }} aria-hidden="true" />
-                  {t.name}
-                </SmallButton>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <TemplatePicker
+                title="Link page themes"
+                buttonLabel="Page themes"
+                templates={LINK_THEMES}
+                selectedId={themeId}
+                previewClassName="aspect-[4/5]"
+                columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+                renderPreview={(t) => <ThemeThumb t={t} name={name} bio={bio} labels={labels} />}
+                onSelect={applyTheme}
+              />
+              <span className="text-xs text-ink-soft">
+                Current: <span className="font-bold text-ink">{themeName}</span>
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <ColorField id="lib-bg" label="Background" value={colors.bg} onChange={(v) => setColors((p) => ({ ...p, bg: v }))} />
-              <ColorField id="lib-text" label="Text" value={colors.text} onChange={(v) => setColors((p) => ({ ...p, text: v }))} />
-              <ColorField id="lib-btn" label="Button" value={colors.button} onChange={(v) => setColors((p) => ({ ...p, button: v }))} />
-              <ColorField id="lib-btn-text" label="Button text" value={colors.buttonText} onChange={(v) => setColors((p) => ({ ...p, buttonText: v }))} />
+              <ColorField id="lib-bg" label="Background" value={colors.bg} onChange={custom((v: string) => setColors((p) => ({ ...p, bg: v })))} />
+              <ColorField id="lib-text" label="Text" value={colors.text} onChange={custom((v: string) => setColors((p) => ({ ...p, text: v })))} />
+              <ColorField id="lib-btn" label="Button" value={colors.button} onChange={custom((v: string) => setColors((p) => ({ ...p, button: v })))} />
+              <ColorField id="lib-btn-text" label="Button text" value={colors.buttonText} onChange={custom((v: string) => setColors((p) => ({ ...p, buttonText: v })))} />
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Background style" htmlFor="lib-bg-style">
+                <Select
+                  id="lib-bg-style"
+                  value={background}
+                  onChange={custom(setBackground)}
+                  options={[
+                    { value: "solid", label: "Solid" },
+                    { value: "gradient", label: "Gradient" },
+                    { value: "glow", label: "Soft glow" },
+                    { value: "dots", label: "Dots" },
+                    { value: "grid", label: "Grid" },
+                    { value: "stripes", label: "Stripes" },
+                  ]}
+                />
+              </Field>
+              {(background === "gradient" || background === "glow") && <ColorField id="lib-bg2" label="Second colour" value={bg2} onChange={custom((v: string) => setBg2(v))} />}
+            </div>
+            <SegmentedControl
+              label="Button shadow"
+              size="sm"
+              value={shadow}
+              onChange={custom(setShadow)}
+              options={[
+                { value: "none", label: "None" },
+                { value: "soft", label: "Soft" },
+                { value: "hard", label: "Hard" },
+              ]}
+            />
             <SegmentedControl
               label="Button shape"
               size="sm"
               value={shape}
-              onChange={setShape}
+              onChange={custom(setShape)}
               options={[
                 { value: "pill", label: "Pill" },
                 { value: "rounded", label: "Rounded" },
@@ -211,9 +293,9 @@ export default function LinkInBioBuilder() {
               ]}
             />
             <div className="flex flex-wrap items-end gap-4">
-              <Checkbox id="lib-outline" label="Outline buttons" checked={outline} onChange={setOutline} />
+              <Checkbox id="lib-outline" label="Outline buttons" checked={outline} onChange={custom(setOutline)} />
               <Field label="Font" htmlFor="lib-font">
-                <Select id="lib-font" value={font} onChange={setFont} options={FONT_STACKS.map((f) => ({ value: f.value, label: f.label }))} />
+                <Select id="lib-font" value={font} onChange={custom(setFont)} options={FONT_STACKS.map((f) => ({ value: f.value, label: f.label }))} />
               </Field>
             </div>
             <Field label="Page description (optional)" htmlFor="lib-desc" hint="Shown in search results and link previews. Defaults to your intro.">

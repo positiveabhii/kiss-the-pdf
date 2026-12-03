@@ -12,6 +12,8 @@ export type PlaceholderOptions = {
   font: string;
   weight: number;
   border: boolean;
+  /** Wireframe-style diagonal cross behind the label. */
+  cross?: boolean;
 };
 
 export const PLACEHOLDER_PRESETS: { label: string; w: number; h: number }[] = [
@@ -55,7 +57,9 @@ export function placeholderSvg(o: PlaceholderOptions): string {
     .map((l, i) => `<tspan x="50%" y="${+(top + i * lh).toFixed(2)}">${escapeXml(l)}</tspan>`)
     .join("");
   const border = o.border ? `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" fill="none" stroke="${o.fg}" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 6"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${o.bg}"/>${border}<text fill="${o.fg}" font-family="${escapeXml(o.font)}" font-size="${fs}" font-weight="${o.weight}" text-anchor="middle" dominant-baseline="central">${tspans}</text></svg>`;
+  const sw = Math.max(1, Math.round(Math.min(w, h) / 300));
+  const cross = o.cross ? `<path d="M0 0L${w} ${h}M${w} 0L0 ${h}" stroke="${o.fg}" stroke-opacity="0.22" stroke-width="${sw}"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${o.bg}"/>${cross}${border}<text fill="${o.fg}" font-family="${escapeXml(o.font)}" font-size="${fs}" font-weight="${o.weight}" text-anchor="middle" dominant-baseline="central">${tspans}</text></svg>`;
 }
 
 /** Compact data URI for <img src> (URL-encoded, smaller than base64 for SVG). */

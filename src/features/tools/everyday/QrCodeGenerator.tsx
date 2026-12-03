@@ -15,7 +15,6 @@ import {
   geoPayload,
   normaliseUrl,
   phonePayload,
-  qrSvg,
   smsPayload,
   upiPayload,
   vcardPayload,
@@ -23,6 +22,9 @@ import {
   wifiPayload,
   type VCardInput,
 } from "./qr-core";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { EYE_BALLS, EYE_FRAMES, filledFrame, FRAME_STYLES, MODULE_SHAPES, styledQrSvg, weakEyes, type QrLook } from "./qr-styles";
+import { QR_DESIGNS, type QrDesign } from "./qr-templates";
 
 type Kind = "url" | "text" | "wifi" | "vcard" | "email" | "sms" | "phone" | "whatsapp" | "location" | "upi" | "event";
 
@@ -101,20 +103,6 @@ function payloadFor(kind: Kind, f: Form): string {
   }
 }
 
-function escapeXml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-/** Wraps the QR svg with an optional caption underneath. */
-function compose(inner: string, modules: number, caption: string, fg: string, bg: string): string {
-  if (!caption.trim()) return inner;
-  const capH = Math.max(5, modules * 0.16);
-  const total = modules;
-  const body = inner.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
-  const bgRect = bg === "transparent" ? "" : `<rect width="${total}" height="${total + capH}" fill="${bg}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total + capH}">${bgRect}<svg x="0" y="0" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}">${body}</svg><text x="${total / 2}" y="${total + capH * 0.45}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${capH * 0.62}" fill="${fg}">${escapeXml(caption.trim())}</text></svg>`;
-}
-
 async function svgToPng(svg: string, width: number): Promise<Blob> {
   const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
   const ratio = m ? Number(m[2]) / Number(m[1]) : 1;
@@ -140,14 +128,12 @@ async function svgToPng(svg: string, width: number): Promise<Blob> {
 export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
   const [kind, setKind] = useState<Kind>(KINDS.some((k) => k.id === type) ? (type as Kind) : "url");
   const [form, setForm] = useState<Form>(INITIAL);
-  const [fg, setFg] = useState("#111111");
-  const [bg, setBg] = useState("#ffffff");
+  const [look, setLook] = useState<QrLook>(QR_DESIGNS[0].look);
+  const [designId, setDesignId] = useState<string>(QR_DESIGNS[0].id);
   const [transparent, setTransparent] = useState(false);
   const [ecc, setEcc] = useState<Ecc>("M");
   const [margin, setMargin] = useState(4);
   const [size, setSize] = useState(1024);
-  const [shape, setShape] = useState<"square" | "rounded" | "dots">("square");
-  const [caption, setCaption] = useState("");
   const [logo, setLogo] = useState<{ href: string; aspect: number; name: string } | null>(null);
   const [logoSize, setLogoSize] = useState(22);
   const [geoError, setGeoError] = useState<string | null>(null);
@@ -159,20 +145,40 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
 
   const effectiveEcc: Ecc = logo ? "H" : ecc;
 
-  const result = useMemo(() => {
+  const setL = <K extends keyof QrLook>(k: K, v: QrLook[K]) => setLook((l) => ({ ...l, [k]: v }));
+  // A design only changes the look; the data, logo, error correction and size stay.
+  const applyDesign = (d: QrDesign) => {
+    setLook(d.look);
+    setDesignId(d.id);
+    setTransparent(false);
+  };
+
+  const encoded = useMemo(() => {
     try {
       const payload = payloadFor(kind, form);
       const qr = QRCode.create(payload, { errorCorrectionLevel: effectiveEcc });
       const n = qr.modules.size;
-      const light = transparent ? "transparent" : bg;
-      const inner = qrSvg(n, (r, c) => !!qr.modules.get(r, c), { dark: fg, light, margin, shape, logoFraction: logo ? logoSize / 100 : 0 }, logo ?? undefined);
-      const svg = compose(inner, n + margin * 2, caption, fg, light);
-      return { payload, svg, version: qr.version, modules: n, error: null as string | null };
+      return { payload, n, get: (r: number, c: number) => !!qr.modules.get(r, c), version: qr.version, error: null as string | null };
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      return { payload: "", svg: "", version: 0, modules: 0, error: /too big|Bad data|amount of data/i.test(msg) ? "That is too much data for one QR code. Shorten the text or lower the error correction." : msg };
+      return { payload: "", n: 0, get: () => false, version: 0, error: /too big|Bad data|amount of data/i.test(msg) ? "That is too much data for one QR code. Shorten the text or lower the error correction." : msg };
     }
-  }, [kind, form, effectiveEcc, fg, bg, transparent, margin, shape, logo, logoSize, caption]);
+  }, [kind, form, effectiveEcc]);
+
+  const result = useMemo(() => {
+    if (encoded.error) return { payload: "", svg: "", version: 0, modules: 0, error: encoded.error };
+    const svg = styledQrSvg(encoded.n, encoded.get, look, { margin, transparent, logoFraction: logo ? logoSize / 100 : 0, logo: logo ?? undefined, idPrefix: "qr-main" });
+    return { payload: encoded.payload, svg, version: encoded.version, modules: encoded.n, error: null as string | null };
+  }, [encoded, look, transparent, margin, logo, logoSize]);
+
+  // Gallery thumbnails draw the visitor's own code in every design (cheap: one path per layer).
+  const thumbs = useMemo(() => {
+    const src = encoded.error ? { n: 21, get: () => false } : encoded;
+    const map = new Map<string, string>();
+    if (!src.n) return map;
+    for (const d of QR_DESIGNS) map.set(d.id, styledQrSvg(src.n, src.get, d.look, { margin: 3, idPrefix: `qrt-${d.id}` }));
+    return map;
+  }, [encoded]);
 
   // Keep the last good code visible while the user is mid-edit.
   const [lastGood, setLastGood] = useState(result);
@@ -181,8 +187,8 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
     if (!result.error) setLastGood(result);
   }, [result]);
   const shown = result.error ? lastGood : result;
-  const ratio = transparent ? 21 : contrastRatio(fg, bg);
-  const darkOnLight = transparent || contrastRatio(fg, "#000000") < contrastRatio(bg, "#000000");
+  const ratio = transparent ? 21 : Math.min(contrastRatio(look.dark, look.light), look.dark2 ? contrastRatio(look.dark2, look.light) : 21, look.eye ? contrastRatio(look.eye, look.light) : 21);
+  const darkOnLight = transparent || contrastRatio(look.dark, "#000000") < contrastRatio(look.light, "#000000");
 
   const fileBase = `qr-${kind}`;
 
@@ -360,17 +366,69 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
           </div>
         </Panel>
 
+        <Panel title="Designs">
+          <TemplateGallery
+            title="QR designs"
+            templates={QR_DESIGNS}
+            selectedId={designId}
+            onSelect={applyDesign}
+            columns="grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"
+            previewClassName="aspect-square p-2"
+            renderPreview={(t) => <div className="flex h-full w-full items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbs.get(t.id) ?? "" }} />}
+          />
+          <p className="mt-3 text-[11px] text-ink-muted">Designs change only the look. Your data, logo and error correction stay as they are, and every design keeps dark modules on a light background so it scans.</p>
+        </Panel>
+
         <Panel title="Style">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Foreground" htmlFor="qr-fg">
-              <ColorInput id="qr-fg" value={fg} onChange={setFg} />
+            <Field label="Module shape" htmlFor="qr-mod">
+              <Select id="qr-mod" value={look.module} onChange={(v) => setL("module", v)} options={MODULE_SHAPES} />
             </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Eye frame" htmlFor="qr-eyef">
+                <Select id="qr-eyef" value={look.eyeFrame} onChange={(v) => setL("eyeFrame", v)} options={EYE_FRAMES} />
+              </Field>
+              <Field label="Eye centre" htmlFor="qr-eyeb">
+                <Select id="qr-eyeb" value={look.eyeBall} onChange={(v) => setL("eyeBall", v)} options={EYE_BALLS} />
+              </Field>
+            </div>
+            <div className="space-y-1.5">
+              <Field label="Code colour" htmlFor="qr-fg">
+                <ColorInput id="qr-fg" value={look.dark} onChange={(v) => setL("dark", v)} />
+              </Field>
+              <Checkbox id="qr-grad" label="Gradient" checked={!!look.dark2} onChange={(v) => setL("dark2", v ? "#5b3df5" : "")} />
+              {look.dark2 && (
+                <Field label="Gradient end" htmlFor="qr-fg2">
+                  <ColorInput id="qr-fg2" value={look.dark2} onChange={(v) => setL("dark2", v)} />
+                </Field>
+              )}
+            </div>
             <div className="space-y-1.5">
               <Field label="Background" htmlFor="qr-bg">
-                <ColorInput id="qr-bg" value={bg} onChange={setBg} />
+                <ColorInput id="qr-bg" value={look.light} onChange={(v) => setL("light", v)} />
               </Field>
               <Checkbox id="qr-transp" label="Transparent" checked={transparent} onChange={setTransparent} />
+              <Checkbox id="qr-eyec" label="Different eye colour" checked={!!look.eye} onChange={(v) => setL("eye", v ? "#1d4ed8" : "")} />
+              {look.eye && (
+                <Field label="Eye colour" htmlFor="qr-eye">
+                  <ColorInput id="qr-eye" value={look.eye} onChange={(v) => setL("eye", v)} />
+                </Field>
+              )}
             </div>
+            <Field label="Frame" htmlFor="qr-frame">
+              <Select id="qr-frame" value={look.frame} onChange={(v) => setL("frame", v)} options={FRAME_STYLES} />
+            </Field>
+            <Field label="Caption" htmlFor="qr-cap" hint={look.frame === "none" ? "Shown under the code." : undefined}>
+              <TextInput id="qr-cap" value={look.caption} maxLength={40} placeholder="e.g. SCAN TO PAY" onChange={(e) => setL("caption", e.target.value)} />
+            </Field>
+            <Field label={filledFrame(look.frame) ? "Frame colour" : "Caption colour"} htmlFor="qr-framec">
+              <ColorInput id="qr-framec" value={look.frameColor} onChange={(v) => setL("frameColor", v)} />
+            </Field>
+            {filledFrame(look.frame) && (
+              <Field label="Caption colour" htmlFor="qr-framet">
+                <ColorInput id="qr-framet" value={look.frameText} onChange={(v) => setL("frameText", v)} />
+              </Field>
+            )}
             <SegmentedControl
               label="Error correction"
               size="sm"
@@ -383,25 +441,11 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 { value: "H", label: "H 30%" },
               ]}
             />
-            <SegmentedControl
-              label="Module shape"
-              size="sm"
-              value={shape}
-              onChange={setShape}
-              options={[
-                { value: "square", label: "Square" },
-                { value: "rounded", label: "Rounded" },
-                { value: "dots", label: "Dots" },
-              ]}
-            />
             <Field label="Quiet zone (margin)" htmlFor="qr-margin" hint="4 modules is the standard; less may not scan.">
               <RangeInput id="qr-margin" min={0} max={10} value={margin} onChange={setMargin} />
             </Field>
             <Field label="PNG size" htmlFor="qr-size">
               <RangeInput id="qr-size" min={256} max={4096} step={64} value={size} onChange={setSize} format={(v) => `${v}px`} />
-            </Field>
-            <Field label="Caption under the code" htmlFor="qr-cap">
-              <TextInput id="qr-cap" value={caption} maxLength={40} placeholder="e.g. Scan to pay" onChange={(e) => setCaption(e.target.value)} />
             </Field>
             <div className="space-y-1.5">
               <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Centre logo</span>
@@ -435,9 +479,9 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
           title={shown.version ? `Preview · version ${shown.version} · ${shown.modules}×${shown.modules}` : "Preview"}
           actions={shown.payload ? <CopyButton text={shown.payload} label="Copy data" /> : undefined}
         >
-          <div className={cn("mx-auto flex aspect-square w-full max-w-[340px] items-center justify-center rounded-lg", transparent && "kp-checker")}>
+          <div className={cn("mx-auto flex min-h-[240px] w-full max-w-[340px] items-center justify-center rounded-lg", transparent && "kp-checker")}>
             {shown.svg ? (
-              <div className={cn("w-full transition-opacity [&>svg]:h-auto [&>svg]:w-full", result.error && "opacity-30")} role="img" aria-label="QR code preview" dangerouslySetInnerHTML={{ __html: shown.svg }} />
+              <div className={cn("w-full transition-opacity [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[min(400px,48dvh)] [&>svg]:w-full", result.error && "opacity-30")} role="img" aria-label="QR code preview" dangerouslySetInnerHTML={{ __html: shown.svg }} />
             ) : (
               <p className="px-6 text-center text-sm text-ink-muted">Fill in the details and your QR code appears here.</p>
             )}
@@ -449,6 +493,10 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
         </Panel>
         {result.error && <Notice tone="warning">{result.error}</Notice>}
         {!result.error && ratio < 3 && <Notice tone="warning">The two colours are too similar ({ratio.toFixed(1)}:1). Many scanners need strong contrast; aim for at least 4:1.</Notice>}
+        {!result.error && weakEyes(look) && <Notice tone="warning">Circle eye frames with square centres are harder for some scanners. Pick a round or rounded eye centre for print.</Notice>}
+        {!result.error && look.caption.trim() && contrastRatio(filledFrame(look.frame) ? look.frameText : look.frameColor, filledFrame(look.frame) ? look.frameColor : look.light) < 4.5 && (
+          <Notice tone="warning">The caption is hard to read on its background. Choose colours with more contrast.</Notice>
+        )}
         {!result.error && !darkOnLight && <Notice tone="warning">Light code on a dark background (inverted) does not scan on some older phones. Test it before printing.</Notice>}
         {shown.payload && (
           <details className="rounded-xl border-2 border-ink bg-white p-3 text-xs shadow-chunky-sm">

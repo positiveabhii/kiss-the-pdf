@@ -261,7 +261,7 @@ export default function AiToolsPage() {
           ))}
         </div>
         <p className="text-sm text-ink-soft">
-          More detail on the data flow is in the <Link href="/docs/privacy#ai-tools" className="font-semibold text-violet underline">privacy model</Link>.
+          More detail on the data flow is in the <Link href="/privacy#ai-tools" className="font-semibold text-violet underline">privacy model</Link>.
         </p>
       </section>
     </div>

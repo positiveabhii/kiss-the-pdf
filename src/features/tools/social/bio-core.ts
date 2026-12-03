@@ -90,6 +90,9 @@ export function limitFor(target: TextLimitId): number {
 
 export type LinkItem = { id: string; label: string; url: string };
 
+export type PageBackground = "solid" | "gradient" | "dots" | "grid" | "stripes" | "glow";
+export type ButtonShadow = "none" | "soft" | "hard";
+
 export type PageTheme = {
   bg: string;
   text: string;
@@ -98,6 +101,10 @@ export type PageTheme = {
   shape: "pill" | "rounded" | "square";
   outline: boolean;
   font: string;
+  /** Second background colour (gradient end, glow colour). */
+  bg2?: string;
+  background?: PageBackground;
+  shadow?: ButtonShadow;
 };
 
 export type LinkPage = {
@@ -143,7 +150,43 @@ const safeColor = (c: string, fallback: string) => (/^#[0-9a-f]{3,8}$/i.test(c.t
 /** A CSS font stack with only safe characters. */
 const safeFont = (f: string) => f.replace(/[^\w\s,'"-]/g, "") || "system-ui, sans-serif";
 
-const RADIUS: Record<PageTheme["shape"], string> = { pill: "999px", rounded: "14px", square: "4px" };
+export const RADIUS: Record<PageTheme["shape"], string> = { pill: "999px", rounded: "14px", square: "4px" };
+
+/** "#rrggbb" + alpha → "rgba(r, g, b, a)" (3- and 6-digit hex; anything else → black). */
+export function rgba(hex: string, a: number): string {
+  let h = hex.trim().replace(/^#/, "");
+  if (h.length === 3) h = [...h].map((c) => c + c).join("");
+  const n = /^[0-9a-f]{6}/i.test(h) ? parseInt(h.slice(0, 6), 16) : 0;
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+/** The page's CSS `background` for a theme (patterns are pure CSS, no images). */
+export function pageBackground(th: Pick<PageTheme, "bg" | "bg2" | "text" | "background">): string {
+  const bg = safeColor(th.bg, "#fffaf0");
+  const bg2 = safeColor(th.bg2 ?? "", bg);
+  const fg = safeColor(th.text, "#1a1625");
+  switch (th.background) {
+    case "gradient":
+      return `linear-gradient(160deg, ${bg} 0%, ${bg2} 100%)`;
+    case "dots":
+      return `radial-gradient(${rgba(fg, 0.13)} 1.2px, transparent 1.6px) 0 0 / 18px 18px, ${bg}`;
+    case "grid":
+      return `linear-gradient(${rgba(fg, 0.07)} 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, ${rgba(fg, 0.07)} 1px, transparent 1px) 0 0 / 24px 24px, ${bg}`;
+    case "stripes":
+      return `repeating-linear-gradient(135deg, ${rgba(fg, 0.05)} 0 12px, transparent 12px 24px), ${bg}`;
+    case "glow":
+      return `radial-gradient(circle at 15% 8%, ${bg2} 0, transparent 42%), radial-gradient(circle at 92% 88%, ${bg2} 0, transparent 46%), ${bg}`;
+    default:
+      return bg;
+  }
+}
+
+/** The buttons' CSS `box-shadow` for a theme. */
+export function buttonShadow(th: Pick<PageTheme, "text" | "shadow">): string {
+  if (th.shadow === "hard") return `4px 4px 0 ${safeColor(th.text, "#1a1625")}`;
+  if (th.shadow === "soft") return "0 6px 18px rgba(0, 0, 0, 0.16)";
+  return "none";
+}
 
 /** Initials for the avatar placeholder. */
 export function initials(name: string): string {
@@ -162,7 +205,6 @@ export function initials(name: string): string {
  */
 export function buildLinkPage(p: LinkPage): string {
   const th = p.theme;
-  const bg = safeColor(th.bg, "#fffaf0");
   const fg = safeColor(th.text, "#1a1625");
   const btn = safeColor(th.button, "#5b3df5");
   const btnFg = safeColor(th.buttonText, "#ffffff");
@@ -189,14 +231,14 @@ export function buildLinkPage(p: LinkPage): string {
   <title>${escapeHtml(name)}</title>${desc ? `\n  <meta name="description" content="${escapeHtml(desc)}">\n  <meta property="og:title" content="${escapeHtml(name)}">\n  <meta property="og:description" content="${escapeHtml(desc)}">` : ""}
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: ${bg}; color: ${fg}; font-family: ${safeFont(th.font)}; line-height: 1.5; }
+    body { margin: 0; min-height: 100vh; background: ${pageBackground(th)}; background-attachment: fixed; color: ${fg}; font-family: ${safeFont(th.font)}; line-height: 1.5; }
     main { max-width: 480px; margin: 0 auto; padding: 48px 20px 40px; text-align: center; }
     .avatar { display: block; width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; }
     .initials { display: flex; align-items: center; justify-content: center; background: ${btn}; color: ${btnFg}; font-size: 40px; font-weight: 700; }
     h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
     .bio { margin: 0 auto 28px; max-width: 36ch; font-size: 15px; opacity: .85; overflow-wrap: anywhere; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    a { display: block; padding: 14px 18px; border-radius: ${RADIUS[th.shape] ?? RADIUS.pill}; background: ${th.outline ? "transparent" : btn}; color: ${th.outline ? fg : btnFg}; border: 2px solid ${th.outline ? fg : btn}; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; transition: transform .15s ease; }
+    a { display: block; padding: 14px 18px; border-radius: ${RADIUS[th.shape] ?? RADIUS.pill}; background: ${th.outline ? "transparent" : btn}; color: ${th.outline ? fg : btnFg}; border: 2px solid ${th.outline ? fg : btn}; box-shadow: ${buttonShadow(th)}; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; transition: transform .15s ease; }
     a:hover { transform: translateY(-2px); }
     a:focus-visible { outline: 3px solid ${fg}; outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) { a { transition: none; } a:hover { transform: none; } }

@@ -69,8 +69,8 @@ const FONT: Record<InitialsFont, StandardFonts> = {
 };
 
 /** Text box size for `text` at `height` points tall (with padding). */
-export function textBoxWidth(font: PDFFont, text: string, height: number): number {
-  const size = height * 0.62;
+export function textBoxWidth(font: PDFFont, text: string, height: number, sizeFactor = 0.62): number {
+  const size = height * sizeFactor;
   return font.widthOfTextAtSize(text, size) + height * 0.5;
 }
 
@@ -85,6 +85,10 @@ export interface TextStampOptions {
   pageIndices: number[];
   /** Draw a thin box around the initials. */
   border: boolean;
+  /** A TrueType font (a library handwriting face) to embed instead of `font`. */
+  fontBytes?: Uint8Array;
+  /** Font size as a fraction of the box height (default 0.62). */
+  sizeFactor?: number;
 }
 
 /** Initials as real (vector) text in a corner of each chosen page. */
@@ -93,16 +97,28 @@ export async function stampTextInCorner(bytes: Uint8Array, o: TextStampOptions):
   if (!text) throw new UserFacingError("Enter your initials.");
   if (o.pageIndices.length === 0) throw new UserFacingError("Choose at least one page.");
   const doc = await loadPdf(bytes);
-  const font = await doc.embedFont(FONT[o.font]);
+  let font: PDFFont;
+  if (o.fontBytes) {
+    const fontkit = (await import("@pdf-lib/fontkit")).default;
+    doc.registerFontkit(fontkit);
+    // Whole font, not a subset: pdf-lib's subsetter drops glyphs from some of these faces (Kalam lost "A" and ".").
+    font = await doc.embedFont(o.fontBytes, { subset: false });
+  } else {
+    font = await doc.embedFont(FONT[o.font]);
+  }
   try {
     font.encodeText(text);
+    if (o.fontBytes && [...text].some((ch) => ch.trim() && !font.getCharacterSet().includes(ch.codePointAt(0)!))) throw new Error("missing glyph");
   } catch {
     throw new UserFacingError(
-      "Those characters aren't in the built-in PDF fonts. Draw your initials instead."
+      o.fontBytes
+        ? "This handwriting style doesn't have some of those characters. Pick a serif or sans style, or draw your initials."
+        : "Those characters aren't in the built-in PDF fonts. Draw your initials instead."
     );
   }
-  const size = o.height * 0.62;
-  const width = textBoxWidth(font, text, o.height);
+  const factor = o.sizeFactor ?? 0.62;
+  const size = o.height * factor;
+  const width = textBoxWidth(font, text, o.height, factor);
   const color = rgb(o.color.r, o.color.g, o.color.b);
   for (const i of o.pageIndices) {
     const page = doc.getPage(i);

@@ -11,6 +11,7 @@ import { utilitiesEverydayTools } from "./toolsets/utilities-everyday";
 import { fontsTools } from "./toolsets/fonts";
 import { textTools } from "./toolsets/text";
 import { socialTools } from "./toolsets/social";
+import { resumeTools } from "./toolsets/resume";
 
 /** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
 const pdfTools: ToolDefinition[] = [
@@ -701,17 +702,18 @@ const pdfTools: ToolDefinition[] = [
     keywords: ["photo album pdf", "pdf album", "pdf photo album", "photos to pdf album", "create photo album pdf", "image album to pdf"],
     seoH1: "Create Photo Album PDF Online Free",
     seoH2s: ["How to Make a Photo Album PDF", "Frequently Asked Questions", "Related Tools"],
-    introParagraph: "Transform collections of digital photographs and graphics into beautifully structured PDF photo albums in seconds. KissThePDF allows you to import up to 150 JPG, PNG, WebP, GIF, BMP, TIFF, and SVG images and arrange them into clean, multi-image page layouts (1, 2, 4, 6, or 9 photos per page). Easily customize page orientations, adjust margin spacing, fine-tune gaps between images, and reorder photos with simple Up and Down controls before compiling the final album. Photos are scaled to 2,400 px on the long side, sharp enough for print while keeping the PDF small, with faithful color reproduction for family photo memories, real estate portfolios, design lookbooks, and event albums. Because the entire album generation process executes 100% locally inside your web browser, your personal memories and private photos are never uploaded to third-party cloud servers. Create as many PDF photo albums as you like for free, without watermarks or account registration. Download compact, high-quality PDF albums ready for instant email sharing, digital archiving, or high-resolution photo book printing.",
+    introParagraph: "Make a photo album PDF from your pictures in minutes, starting from one of 25 ready-made album templates or your own layout. Templates are built for real uses: a classic wedding album on ivory with a fine gold rule, a baby's first year with white mats, travel journals with instant-print frames and typewriter captions, a black gallery for exhibition prints, property listings, product catalogues, yearbooks, site inspections and before-and-after pages. Each one sets the grid (1, 2, 4, 6 or 9 photos per page), page size, margins, gaps, background colour, photo mats, borders, shadows, caption type and an optional cover page, and the thumbnail shows exactly that layout. Your photos, their order and your captions stay as they are when you switch. Add up to 150 JPG, PNG, WebP, GIF, BMP, TIFF and SVG images, reorder them, and fine-tune any setting by hand. Photos are scaled to 2,400 px on the long side, sharp for print yet compact. The whole album is built in your browser, so your photos are never uploaded.",
     howTo: {
       name: "How to Create a Photo Album PDF",
       description: "Convert batches of photos into a structured PDF album in 3 easy steps.",
       steps: [
         { name: "Select Your Photos", text: "Click Select photos or drag and drop your photos into the album builder." },
-        { name: "Choose Layout and Margins", text: "Select your grid layout (photos per page), orientation, margins, and spacing." },
-        { name: "Build and Download PDF", text: "Click Create album to build your PDF photo album and download it immediately." },
+        { name: "Pick an Album Template", text: "Choose a layout under Album templates, such as Wedding classic, Travel journal or Property listing." },
+        { name: "Adjust and Build", text: "Change photos per page, margins, mat, captions or the cover page if you like, then click Create album and download the PDF." },
       ]
     },
     faqs: [
+      { question: "What do the photo album templates change?", answer: "A template sets the layout and finish: photos per page, page size and orientation, margins and gaps, background colour, photo mats and borders, shadows, caption font and an optional cover page. It never changes your photos, their order or your caption text, and you can adjust every setting afterwards." },
       { question: "What image formats can I include in the photo album?", answer: "You can combine JPG, PNG, WebP, GIF, BMP, TIFF, and SVG files in the same album. Animated GIFs and multi-page TIFFs contribute their first frame or page." },
       { question: "Is there a limit on how many photos I can add?", answer: "You can add up to 150 photos per album, each up to 25 MB. There are no paywalls or daily limits." },
       { question: "Can I reorder photos before generating the PDF album?", answer: "Yes. Use the Up and Down buttons on each photo to set the order before you create the album." },
@@ -731,6 +733,26 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Create Image Contact Sheet PDF",
     seoDescription: "Arrange image thumbnails into a tidy contact sheet PDF for proofs and photo overviews. Free, no sign-up, and your images are never uploaded.",
     keywords: ["contact sheet pdf", "image grid pdf"],
+    seoH2s: ["How to Make a Contact Sheet PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph: "Make a contact sheet PDF that shows a whole folder of images as tidy, labelled thumbnails, so you can review, pick or file them from one printout. Start from one of 22 templates made for real work: a photographer's proof sheet, a darkroom-style proof on black, client proofing with a line for picks, casting sheets with tall headshots and notes, 16:9 storyboards with two ruled lines per frame, product and asset inventories, a home insurance inventory, a property condition report, scan and receipt indexes, screenshot reviews and a social grid preview. Each template sets the columns, page size and orientation, thumbnail shape (4:3, 3:2, 16:9, square, 4:5, tall or document), whole-image or cropped thumbnails, labels with file names or frame numbers, note lines, page colour and page numbers. Your images, their order and your title stay as they are when you switch. Up to hundreds of images fit in a small PDF because thumbnails are downscaled to print size, and everything runs in your browser, so nothing is uploaded.",
+    howTo: {
+      name: "How to Make a Contact Sheet PDF",
+      description: "Turn a set of images into a printable thumbnail index.",
+      steps: [
+        { name: "Select images", text: "Click Select images or drop a folder's worth of pictures, then reorder them if needed." },
+        { name: "Pick a template", text: "Choose a layout under Contact sheet templates, such as Proof sheet, Storyboard or Home insurance inventory." },
+        { name: "Adjust the sheet", text: "Change columns, thumbnail shape, labels, note lines, page colour or add a title." },
+        { name: "Create and download", text: "Click Create contact sheet and download the PDF." },
+      ],
+    },
+    faqs: [
+      { question: "What is a contact sheet?", answer: "A page of small thumbnails of many images, each with a label, used to review a shoot, choose shots or keep an index of a folder. Photographers once made them by printing film strips directly onto paper." },
+      { question: "What do the contact sheet templates change?", answer: "A template sets the columns, page size and orientation, thumbnail shape, whether thumbnails show the whole image or are cropped, the labels (file name, frame number or both), blank note lines, page colour and page numbers. Your images, their order and your title are never changed." },
+      { question: "How many thumbnails fit on one page?", answer: "It depends on the columns and thumbnail shape: five 3:2 frames across on A4 portrait with labels gives 40 per page, and eight square thumbnails gives 72. The line under the options shows columns × rows and the page count before you create the PDF." },
+      { question: "Can I write notes on the printed sheet?", answer: "Yes. Set Note lines to 1, 2 or 3 and each thumbnail gets ruled lines under it, which the Storyboard, Casting sheet and inventory templates use." },
+      { question: "Are my images uploaded?", answer: "No. The images are read and downscaled in your browser and the PDF is built on your device." },
+    ],
+    relatedTools: ["photo-album-pdf", "images-to-pdf", "jpg-to-pdf", "compress-pdf"],
   },
 
   // ==========================================
@@ -749,7 +771,7 @@ const pdfTools: ToolDefinition[] = [
     keywords: ["edit pdf", "online pdf editor", "free pdf editor", "edit pdf online", "modify pdf", "pdf editor no sign up", "edit pdf browser"],
     seoH1: "Free Online PDF Editor",
     seoH2s: ["How to Edit PDF Files Online", "Frequently Asked Questions", "Related Tools"],
-    introParagraph: "Edit PDF documents online with a comprehensive suite of powerful markup and document enhancement tools designed for speed, privacy, and precision. KissThePDF allows you to add custom text boxes, insert image overlays, draw geometric shapes (rectangles, circles, arrows, lines), write freehand ink notes, highlight text, strikethrough clauses, and attach sticky comments directly to your PDF pages. Powered by client-side WebAssembly, our editor delivers instantaneous rendering without latency, file size restrictions, daily task quotas, or intrusive watermarks. Unlike cloud-based PDF editors that store your sensitive files on third-party servers, KissThePDF executes all document modifications 100% locally inside your web browser sandbox. Your confidential business contracts, tax forms, personal identification documents, and creative designs remain completely secure on your machine. Compatible across desktop and mobile browsers, KissThePDF gives you the freedom to edit, annotate, and export professional PDFs in seconds without signing up. Experience complete PDF editing freedom with full undo/redo history, layer management, and crystal-clear vector output. Optionally, select a text box and let AI rewrite or draft it with your own key.",
+    introParagraph: "Edit PDF documents online with one editor for text, images, shapes, ink and comments. Add text boxes in Helvetica, Times or Courier, insert a logo or photo, draw rectangles, circles, arrows, lines and polygons, write with a freehand pen, highlight, underline or strike through text, cover mistakes with whiteout, and attach sticky notes that show up as real comments in Acrobat and Preview. A gallery of more than 30 business stamps sits beside the page: Approved, Rejected, Paid, Received with today's date, Confidential, Draft, Void, round Verified and Original seals, and yellow Sign here and Initial here flags. A stamp lands in the middle of the page as sharp vector artwork; drag it into place, resize it, and change its words or ink. Every change has undo and redo, and the saved PDF keeps your original pages untouched underneath. Nothing is uploaded: the file is opened, edited and saved inside your browser, so contracts, tax forms and ID documents stay on your device. Optionally, select a text box and let AI rewrite or draft it with your own key.",
     howTo: {
       name: "How to Edit a PDF Document Online",
       description: "Add text, annotations, shapes, and drawings to any PDF in 4 easy steps.",
@@ -764,6 +786,7 @@ const pdfTools: ToolDefinition[] = [
       { question: "Is KissThePDF really 100% free with no limits?", answer: "Yes. There are no paid tiers, daily usage quotas, file size limits, or watermark insertions." },
       { question: "Can I add new text and customize the font?", answer: "Yes. You can place text boxes anywhere on the document, choose font families, adjust font size, change text colors, and align text." },
       { question: "Can I add my signature to PDF documents?", answer: "Yes. You can draw a signature freehand, upload a signature image, or type your name using our built-in signature tools." },
+      { question: "How do I stamp a PDF as Approved, Paid or Received?", answer: "Open Add a stamp beside the page and click a stamp. It is placed in the middle of the current page, selected, so you can drag and resize it. Dated stamps such as Received and Paid use today's date, and you can edit the text, the second line and the ink colour in the panel. Stamps are saved as vector shapes and text, so they print crisply." },
       { question: "Are my uploaded PDFs sent to any third-party server?", answer: "No. KissThePDF runs entirely in your browser using client-side JavaScript and WebAssembly. Your documents are never uploaded, logged, or shared." },
       { question: "Which operating systems and browsers are supported?", answer: "KissThePDF works smoothly on Google Chrome, Apple Safari, Mozilla Firefox, Microsoft Edge, and modern mobile browsers across Windows, macOS, Linux, iOS, and Android." },
       { question: "Can AI help me rewrite text in my PDF?", answer: "Yes, if you want it. Select a text box you added and use the AI button to make it shorter, clearer or more formal, fix grammar, or write new text from a description. It uses your own AI key; only that box's text and your instruction are sent to your provider, never the PDF. Undo restores the old text." },
@@ -781,6 +804,25 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Add Text to PDF Online",
     seoDescription: "Add new text to PDF pages with your choice of font size and color, then download the edited file. Free, no sign-up, and nothing is uploaded.",
     keywords: ["add text to pdf", "write on pdf"],
+    seoH2s: ["How to Add Text to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph: "Add text to PDF pages exactly where you click: a missing date, a name on a form, a correction beside a clause or a heading on a scanned page. Each text box takes Helvetica, Times or Courier in regular, bold or italic, any size from 4 to 400 points, any colour, left, centre or right alignment and its own opacity, and several lines at once. Drag a box to move it, pull a corner to scale it, or nudge it with the arrow keys; undo and redo cover every step. For approvals and paperwork there is also a gallery of more than 30 ready-made stamps, from Approved, Paid and Received on today's date to Confidential, Draft, round seals and Sign here flags, each saved as crisp vector text and shapes that you can recolour and reword. The text is written into the page itself, so it prints and shows in every PDF reader. Your file is edited in the browser and never uploaded.",
+    howTo: {
+      name: "How to Add Text to a PDF",
+      description: "Type new text or a stamp onto any PDF page in your browser.",
+      steps: [
+        { name: "Open your PDF", text: "Select a PDF to edit. The first page opens with the Text tool ready." },
+        { name: "Click and type", text: "Click where the text should go and type. Set the font, size, colour and alignment in the side panel." },
+        { name: "Add a stamp if you need one", text: "Open Add a stamp, pick one such as Approved or Received, then drag it into place." },
+        { name: "Save PDF", text: "Click Save PDF and download the edited file." },
+      ],
+    },
+    faqs: [
+      { question: "Can I add text to a scanned PDF?", answer: "Yes. Text boxes are drawn on top of the page, so they work on scans and photos as well as on digital PDFs. Use whiteout first if you need to cover what is printed underneath." },
+      { question: "Which fonts can I use?", answer: "Helvetica, Times and Courier in regular, bold, italic and bold italic. They are the standard PDF fonts that every reader shows the same way. Characters outside Western European alphabets are replaced with a question mark, and the editor warns you before you save." },
+      { question: "What are the stamps for?", answer: "They are ready-made business stamps: Approved, Rejected, Paid, Received, Posted, Void, Draft, Confidential, Copy, Original seals and Sign here, Initial here and Date here flags. Click one to place it on the current page; dated stamps use today's date. You can change the words, the second line and the colour after placing it." },
+      { question: "Can I change or move text after adding it?", answer: "Yes, until you save. Double-click a text box to edit its words, drag it to move it, and use the side panel to change its style. Undo and redo work for every change." },
+      { question: "Is the text editable in the saved PDF?", answer: "It is real, selectable text in the page content, but it is not a form field. To change it later, open the saved PDF again and cover or add text, or keep your original file and redo the edit." },
+    ],
   },
   {
     id: "add-image",
@@ -1352,6 +1394,24 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Add Initials to PDF Document",
     seoDescription: "Add initials stamps and placeholders to PDF pages for contract sign-offs. Free, no sign-up, and your document never leaves your browser.",
     keywords: ["add initials pdf"],
+    seoH2s: ["How to Add Initials to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph: "Add initials to PDF pages the way a contract, lease or loan agreement asks for them: the same mark in the same corner of every page, in one pass. Type your initials or draw them on a pad, then choose the corner, the distance from the edges, the height and the ink. A gallery of 22 initials styles sets all of that in one click, from flowing script in navy for contracts and neat blue print for loan papers to boxed initials for sign-off sheets and a typewriter look for engineering records. Handwriting styles use open-licence fonts from this site and are embedded in the PDF as vector text, so they stay sharp when printed; the serif, sans and mono styles use the standard PDF fonts. Initial every page, only the current one, or a list such as 1-3, 7. The preview shows exactly where the mark lands on each page, upright even on rotated pages. Everything runs in your browser and the document is never uploaded.",
+    howTo: {
+      name: "How to Add Initials to Every Page of a PDF",
+      description: "Stamp your initials in a corner of the pages you choose.",
+      steps: [
+        { name: "Select your PDF", text: "Open the PDF that needs initials. The first page appears in the preview." },
+        { name: "Type or draw your initials", text: "Type them under Initials, or switch to Draw and write them on the pad. Pick a look in Initials styles or set the font and ink yourself." },
+        { name: "Choose where they go", text: "Under Position pick the corner, the distance from the edges, the height and the pages: all, this page or a range." },
+        { name: "Add initials", text: "Click Add initials and download the initialled PDF." },
+      ],
+    },
+    faqs: [
+      { question: "Why do contracts need initials on every page?", answer: "Initials on each page show that every page was seen and agreed, and make it harder to swap a page after signing. The full signature usually goes only on the last page; use [Draw Signature](/draw-signature) for that." },
+      { question: "What do the initials styles change?", answer: "Each style sets the font, ink colour, box, corner and height together, for example a navy script in the bottom-right corner for contracts or bold print in a box for checklists. Your initials and page choice stay as they are, and you can still adjust any setting after picking a style." },
+      { question: "Are handwriting-style initials real text?", answer: "Yes. The handwriting font is embedded in the PDF, so the initials are vector text that prints sharply. If a style doesn't have a character you typed, the tool tells you; pick a serif or sans style or draw your initials instead." },
+      { question: "Is this a legal electronic signature?", answer: "It adds a visible mark to the page, like initialling a paper copy. Whether that is enough depends on your contract and local law. It is not a cryptographic digital signature." },
+    ],
   },
   {
     id: "draw-signature",
@@ -1364,6 +1424,24 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Draw Signature on PDF Online",
     seoDescription: "Draw your signature on an on-screen pad and place it on any PDF page. Free, no sign-up, and your signature and file stay in your browser.",
     keywords: ["draw signature pdf", "e-sign pdf"],
+    seoH2s: ["How to Draw a Signature on a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph: "Draw signature on PDF pages with your mouse, finger or stylus, or type your name and pick a handwriting style instead. The pad smooths each stroke and follows stylus pressure, and you choose black, blue or navy ink, or any colour, and the stroke thickness. Type mode offers 24 signature styles built from open-licence handwriting fonts served by this site, from flowing formal script and a fine monoline pen to brush, felt-tip and marker looks, some with an underline or a closing flourish; each style also sets a sensible ink. Once your signature is ready, click or drag on the page preview to place it, resize it by the corner, and sign just this page, every page or a range such as 2, 5-6. The signature becomes a transparent PNG drawn into the page, so it prints and shows in every reader. This is a visible signature, not a cryptographic digital signature. Your name, your drawing and your PDF stay in the browser and are never uploaded.",
+    howTo: {
+      name: "How to Draw Your Signature on a PDF",
+      description: "Sign a PDF with a drawn or typed signature in your browser.",
+      steps: [
+        { name: "Select your PDF", text: "Open the PDF you want to sign." },
+        { name: "Draw or type your signature", text: "Draw on the pad, or choose Type, enter your name and pick one of the Signature styles. Choose the ink." },
+        { name: "Place it", text: "Click or drag on the page preview to position the signature and drag a corner to resize it. Choose the pages to sign." },
+        { name: "Sign PDF", text: "Click Sign PDF and download the signed file." },
+      ],
+    },
+    faqs: [
+      { question: "Is a drawn signature legally valid?", answer: "In many countries a visible electronic signature is accepted for everyday agreements, but some documents need a certified digital signature or a wet signature. Check what the other party or the law requires. This tool adds a visible signature, not a cryptographic one." },
+      { question: "What are the typed signature styles?", answer: "Type mode turns your name into a signature in one of 24 styles: elegant scripts, confident connected hands, everyday handwriting and bold marker looks, some with an underline or flourish. The fonts are open-licence and load from this site; picking a style also sets its ink, which you can change." },
+      { question: "Can I sign every page at once?", answer: "Yes. After placing the signature, choose all pages or a page range. It goes in the same spot, measured from the top-left corner, on each chosen page." },
+      { question: "Is my signature stored anywhere?", answer: "No. The pad, the typed name and the PDF are processed in your browser and are gone when you close the tab. Nothing is uploaded." },
+    ],
   },
   {
     id: "upload-signature",
@@ -1424,6 +1502,46 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Add Page Numbers to PDF Online",
     seoDescription: "Add page numbers to a PDF with custom position, font, and number format. Free, no sign-up, and the file is processed privately in your browser.",
     keywords: ["page numbers pdf", "add page numbers to pdf"],
+    seoH2s: ["How to Add Page Numbers to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Add page numbers to PDF files in the style the document calls for, not just a bare digit in the corner. Start from one of more than 20 numbering templates built for real jobs: thesis body and front matter in roman numerals, a book layout that keeps numbers on the outer edge of each spread, Bates numbers such as DOC-000001 for legal productions, exhibit pages, chapter-relative 3-1 numbering, letter continuation sheets and discreet slide-deck corners. Each template sets the position, format, font, size, colour and margin, and you can change any of them afterwards. Formats accept {page} and {total} plus number styles like {page:roman}, {page:ROMAN} and {page:000000} for zero-padding. Pick the first number, skip a cover page or limit numbering to a page range, and check the live preview on any page before you save. Numbers are drawn upright even on rotated pages and are tagged as pagination artifacts, so screen readers skip them. Several PDFs can be numbered in one batch, and everything runs in your browser without uploading the file.",
+    howTo: {
+      name: "How to Add Page Numbers to a PDF",
+      description: "Number the pages of a PDF in your browser.",
+      steps: [
+        { name: "Choose a PDF", text: "Drop one PDF, or several for a batch, onto the tool." },
+        { name: "Pick a template", text: "Open Templates and choose a numbering style such as Thesis body, Book, outer bottom or Bates numbering." },
+        { name: "Fine-tune", text: "Adjust Position, Format, First number, Skip first pages, font and Margin while watching the preview." },
+        { name: "Download", text: "Press Add page numbers and download the numbered PDF." },
+      ],
+    },
+    faqs: [
+      {
+        question: "What page number templates are included?",
+        answer:
+          "More than 20 styles for real documents: simple centred, Page X of Y, thesis body and roman front matter, book layouts with numbers on the outer edge, Bates numbering, exhibit and appendix pages, chapter-page numbers, letter continuation sheets, slide-deck corners and drawing sheets. A template only sets the style; your file and page range are kept.",
+      },
+      {
+        question: "How do I number pages with roman numerals or leading zeros?",
+        answer:
+          "Choose Custom format and write {page:roman} for i, ii, iii, {page:ROMAN} for I, II, III, or {page:000} for 001, 002. The same styles work for {total}.",
+      },
+      {
+        question: "How do I skip the cover page?",
+        answer:
+          "Set Skip first pages to 1. If the second page should show 2 rather than 1, also set First number to 2.",
+      },
+      {
+        question: "Can page numbers alternate left and right like a book?",
+        answer:
+          "Yes. Pick a left or right position and tick Mirror on even pages: odd pages get the number on the right, even pages on the left, so it always sits on the outer edge when printed double-sided.",
+      },
+      {
+        question: "Is my PDF uploaded?",
+        answer: "No. The numbers are added by code running in your browser, and the file never leaves your device.",
+      },
+    ],
+    relatedTools: ["header-footer", "table-of-contents", "watermark-pdf", "bookmarks"],
   },
   {
     id: "header-footer",
@@ -1436,6 +1554,45 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Add Header & Footer to PDF",
     seoDescription: "Add custom text, dates, and page counts to the headers and footers of a PDF. Free, no sign-up, and processed privately in your browser.",
     keywords: ["header footer pdf", "add header to pdf"],
+    seoH2s: ["How to Add a Header and Footer to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Add header and footer to PDF pages with layouts made for the documents people actually send. More than 20 templates cover board packs, financial statements, invoice footers with your contact line, tenders with a signature-and-seal reminder, contracts with initial boxes on every page, legal briefs, court filings, exhibits, thesis body and roman front matter, journal running heads, user manuals, newsletters, controlled SOPs, scanned records, medical reports and CVs. A template fills the left, centre and right slots of the header and footer and sets the font, size, colour, margins, divider line and whether the first page is skipped; replace placeholder words such as Company Name with your own. Slots accept tokens for the page number, total pages, date and file name, plus number styles like {page:roman} and {page:000}. The preview shows the result on any page before you save, text is drawn upright on rotated pages, and it is tagged as a pagination artifact. Everything happens in your browser, so the PDF is never uploaded.",
+    howTo: {
+      name: "How to Add a Header and Footer to a PDF",
+      description: "Stamp header and footer text on every page in your browser.",
+      steps: [
+        { name: "Choose a PDF", text: "Drop the PDF onto the tool." },
+        { name: "Pick a template", text: "Open Templates and choose a layout such as Board pack, Contract with initials or Thesis body." },
+        { name: "Edit the text", text: "Change the Header and Footer slots, using tokens like {page} and {date}, and adjust font, size, colour and margins." },
+        { name: "Download", text: "Press Add header & footer and download the PDF." },
+      ],
+    },
+    faqs: [
+      {
+        question: "Which header and footer templates are there?",
+        answer:
+          "Over 20 professional layouts: standard report, board pack, draft for review, financial statements, invoice footer, tender, confidential memo, client proposal, meeting minutes, contract with initials, legal brief, court filing, exhibit pages, thesis body and front matter, journal article, assignment, lecture handout, book running head, user manual, newsletter, controlled SOP, scanned records, medical report and CV.",
+      },
+      {
+        question: "What tokens can I use?",
+        answer:
+          "{page} for the page number, {total} for the page count, {date} for today's date and {filename} for the file name. Add a style to numbers: {page:roman}, {page:ROMAN} or {page:000} for zero-padding.",
+      },
+      {
+        question: "Can I leave the title page without a header?",
+        answer: "Yes. Tick Skip the first page and the header and footer start on page 2, while {page} still counts the cover as page 1.",
+      },
+      {
+        question: "Why do some characters show as question marks?",
+        answer:
+          "Headers use the standard PDF fonts (Helvetica, Times, Courier), which only cover Latin characters. Symbols outside that set, such as the rupee sign or Devanagari, are replaced with ? rather than breaking the file.",
+      },
+      {
+        question: "Is my PDF uploaded?",
+        answer: "No. The header and footer are written by code running in your browser; the file stays on your device.",
+      },
+    ],
+    relatedTools: ["page-numbers", "watermark-pdf", "table-of-contents", "edit-pdf-metadata"],
   },
   {
     id: "watermark-pdf",
@@ -1449,22 +1606,45 @@ const pdfTools: ToolDefinition[] = [
     seoDescription: "Stamp a custom text or logo image watermark on PDF pages to brand or protect documents. Free, no sign-up, and processed in your browser.",
     keywords: ["watermark pdf", "add watermark to pdf"],
     seoH1: "Watermark PDF Online Free",
-    seoH2s: ["How to Watermark PDF", "Related Tools"],
-    introParagraph: "Easily watermark pdf directly in your browser. Our free tool provides a fast, secure, and private way to process your files without any uploads.",
+    seoH2s: ["How to Add a Watermark to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Add watermark to PDF pages as text or as your own PNG or JPG logo, and start from a template instead of guessing at colours and angles. Thirty ready-made text watermarks cover the marks offices use every day: Confidential, Strictly confidential, Internal use only, Do not copy, Under NDA, Draft, Preliminary, Final, Superseded, For review, Approved, Rejected, Proof, Paid, Payment due, Void, Specimen, Received, Copy, Duplicate, Original, Sample, Not for sale, Evaluation copy, a tiled copyright notice, a tiled Prepared for client line and a faint brand mark behind the text. Each sets the wording, font, colour, opacity, rotation, centred or tiled placement and layer, and you can edit any of it. Text can fit itself to each page size, an image can sit in a corner, the centre or tile across the page, and a page range limits which pages are marked. The watermark is tagged the way Acrobat tags one, so Remove Watermark can take it off later. Batches of PDFs are supported and nothing is uploaded.",
     howTo: {
-      name: "How to Watermark PDF",
-      description: "Learn how to watermark pdf in a few simple steps.",
+      name: "How to Add a Watermark to a PDF",
+      description: "Stamp a text or logo watermark on PDF pages in your browser.",
       steps: [
-        { name: "Upload File", text: "Select your file or drag and drop it into the tool." },
-        { name: "Adjust Settings", text: "Choose your preferred options for processing." },
-        { name: "Download", text: "Click to process and instantly download your new file." }
-      ]
+        { name: "Choose a PDF", text: "Drop one PDF, or several for a batch, onto the tool." },
+        { name: "Pick a template", text: "Open Templates and choose a mark such as Confidential, Draft, Paid or a tiled copyright notice, or switch Watermark to Image for a logo." },
+        { name: "Adjust", text: "Edit the Text, Font, Color, Rotation, Opacity, Placement and Layer, and set Pages if only some pages need it." },
+        { name: "Download", text: "Press Add watermark and download the watermarked PDF." },
+      ],
     },
     faqs: [
-      { question: "Is this Watermark PDF tool free?", answer: "Yes, it is completely free to use with no hidden limits." },
-      { question: "Are my files secure?", answer: "Yes, all processing happens locally in your browser. Your files are never uploaded to any server." }
+      {
+        question: "Which watermark templates are included?",
+        answer:
+          "Thirty text styles grouped by use: legal (Confidential, Do not copy), status (Draft, Preliminary, Final, Superseded, Cancelled), review (For review, Approved, Rejected, Proof), finance (Paid, Payment due, Void, Specimen, Received), copies (Copy, Duplicate, Original), sales (Sample, Not for sale, Evaluation copy), tiled notices and brand marks behind the content.",
+      },
+      {
+        question: "Should the watermark go over or behind the content?",
+        answer:
+          "Over content with low opacity works on every page, including scans. Behind content looks cleaner on text documents but is hidden on scanned pages or pages with a solid background.",
+      },
+      {
+        question: "Can I add my logo as a watermark?",
+        answer: "Yes. Switch Watermark to Image, choose a PNG or JPG, then set its width, position (centre, a corner or tiled) and opacity. PNG transparency is kept.",
+      },
+      {
+        question: "Can the watermark be removed later?",
+        answer:
+          "It is stored as a tagged watermark artifact, so [Remove Watermark](/remove-watermark) can remove it again. It is not a security measure: anyone with a PDF editor can delete it.",
+      },
+      {
+        question: "Is my PDF uploaded?",
+        answer: "No. The watermark is added by code running in your browser and the file never leaves your device.",
+      },
     ],
-    relatedTools: ["merge-pdf", "split-pdf", "compress-pdf"],
+    relatedTools: ["remove-watermark", "header-footer", "protect-pdf", "page-numbers"],
   },
   {
     id: "remove-watermark",
@@ -1513,6 +1693,45 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Generate PDF Table of Contents",
     seoDescription: "Generate a hyperlinked table of contents page for a PDF from its headings. Free, no sign-up, and the file is processed in your browser.",
     keywords: ["table of contents pdf", "pdf index"],
+    seoH2s: ["How to Add a Table of Contents to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "Add table of contents to PDF documents as real, clickable contents pages that look like they belong to the document. Entries come from the PDF's bookmarks, from a list you type, or from optional AI suggestions with your own key. Then choose one of more than 20 contents-page templates: classic book, novel, elegant serif, magazine, academic thesis with 1.1-style numbering, research report with roman sections, school project, course workbook, legal brief, contract clauses, government report, corporate and annual reports, proposal, modern accent, portfolio, technical manual, policy handbook, developer docs and typewriter. Each template sets the font family, title size and alignment, colours, a rule under the title, dotted, dashed or line leaders, numbering, indents and spacing between sections, and you can change the main ones yourself. Page numbers in the contents are shifted automatically for the pages it adds, every line links to its page, and long outlines continue onto further pages. The whole job runs in your browser with no upload.",
+    howTo: {
+      name: "How to Add a Table of Contents to a PDF",
+      description: "Insert linked contents pages into a PDF in your browser.",
+      steps: [
+        { name: "Choose a PDF", text: "Drop the PDF onto the tool; its bookmarks are read automatically." },
+        { name: "Set the entries", text: "Keep From bookmarks, or choose Type my own and add titles with their page numbers." },
+        { name: "Pick a template", text: "Open Templates and choose a style such as Academic thesis, Corporate report or Classic book, then adjust Font, Leaders, Numbering and colours." },
+        { name: "Insert and download", text: "Choose where to insert it, press Insert table of contents and download the PDF." },
+      ],
+    },
+    faqs: [
+      {
+        question: "What table of contents styles are available?",
+        answer:
+          "More than 20 templates for books, academic work, legal documents, business reports and technical manuals. They differ in font (Helvetica, Times or Courier), title size and alignment, colours, leaders, numbering (none, 1., 1.1.1 or I.), indents and spacing.",
+      },
+      {
+        question: "Are the contents entries clickable?",
+        answer: "Yes. Every line is a link to its page, and the page numbers already account for the contents pages that are inserted.",
+      },
+      {
+        question: "My PDF has no bookmarks. Can I still make a contents page?",
+        answer:
+          "Yes. Choose Type my own and enter each title with its page number, or add bookmarks first with [Bookmarks](/bookmarks). With your own AI key you can also ask for suggested entries.",
+      },
+      {
+        question: "Why do some characters appear as question marks?",
+        answer:
+          "Contents pages use the standard PDF fonts, which cover Latin characters only. Characters outside that set, such as Hindi or Chinese text, are replaced with ?.",
+      },
+      {
+        question: "Is my PDF uploaded?",
+        answer: "No. The contents pages are built in your browser and the file never leaves your device.",
+      },
+    ],
+    relatedTools: ["bookmarks", "page-numbers", "header-footer", "add-hyperlinks"],
   },
   {
     id: "add-hyperlinks",
@@ -1553,6 +1772,26 @@ const pdfTools: ToolDefinition[] = [
     seoTitle: "Add QR Code to PDF Page",
     seoDescription: "Generate a scannable QR code for a URL or text and stamp it onto your PDF pages. Free, no sign-up, and processed privately in your browser.",
     keywords: ["add qr code to pdf", "stamp qr code"],
+    seoH2s: ["How to Add a QR Code to a PDF", "Frequently Asked Questions", "Related Tools"],
+    introParagraph: "Add a QR code to PDF pages in a few clicks: type a link or text, pick where it goes, and download the stamped file. To save the guesswork on size and position, choose one of 22 placement templates made for real documents: an invoice payment code in the bottom-right corner, a larger UPI or pay-now block, a certificate verification code in navy, a discreet report footer link on every page, a contract reference, an event ticket entry code, a poster code big enough to scan from across a room, a restaurant menu or table tent code, a Wi-Fi sign, product labels with high error correction and more. Each template sets the size, error correction, colours, quiet zone, position and which pages get the code, and always keeps a dark code on a light background so phones scan it. Your link and your PDF stay untouched when you switch. You can still drag the code anywhere on the page preview, and the PDF is processed in your browser, never uploaded.",
+    howTo: {
+      name: "How to Add a QR Code to a PDF",
+      description: "Stamp a scannable QR code onto one, some or all pages.",
+      steps: [
+        { name: "Choose your PDF", text: "Drop the PDF you want to add the code to." },
+        { name: "Type the link or text", text: "Enter it under Link or text; the code is made as you type." },
+        { name: "Pick a placement template", text: "Choose one such as Invoice payment, Report footer link or Event ticket, then drag the code on the preview if you want it elsewhere." },
+        { name: "Add and download", text: "Click Add QR code and download the PDF. Test the code with your phone before sharing." },
+      ],
+    },
+    faqs: [
+      { question: "What do the QR placement templates set?", answer: "Size, error correction, code and background colours, quiet zone, position on the page and whether it goes on this page or every page. Your link or text and your PDF are not changed, and you can adjust any setting afterwards." },
+      { question: "How big should a QR code be on a printed page?", answer: "At least 2 cm (about 57 pt) for a document held in the hand. A common rule is about one tenth of the scanning distance, so a poster read from 2 metres needs a code around 20 cm wide." },
+      { question: "Which error correction level should I use?", answer: "Medium suits most documents. Use Quartile or High for labels, tickets and posters that may get scuffed or folded; higher levels make the code denser, so keep it larger." },
+      { question: "Can I use colours?", answer: "Yes, as long as the code is clearly darker than its background. Light codes on dark backgrounds are not read by many phone cameras, so the tool warns you when the contrast is too low." },
+      { question: "Is my PDF uploaded?", answer: "No. The QR code is generated and stamped in your browser; the file never leaves your device." },
+    ],
+    relatedTools: ["qr-code-generator", "watermark-pdf", "header-footer", "add-hyperlinks"],
   },
   {
     id: "pdf-reader",
@@ -1979,6 +2218,7 @@ export const tools: ToolDefinition[] = [
   ...fontsTools,
   ...textTools,
   ...socialTools,
+  ...resumeTools,
 ].map(applyToolSeo);
 
 export const getToolsByCategory = (): Record<string, ToolDefinition[]> => {

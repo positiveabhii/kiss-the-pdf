@@ -17,6 +17,9 @@ import {
   type VAlign,
 } from "./ops/stamp-text";
 import { PageNav, TextPreviewOverlay, type PreviewText } from "./components/shared";
+import { TemplatePicker } from "./templates/TemplatePicker";
+import { HeaderFooterPreview } from "./templates/previews";
+import { HEADER_FOOTER_TEMPLATES, type HeaderFooterTemplate } from "./templates/header-footer-templates";
 
 type Slots = Record<HAlign, string>;
 const EMPTY: Slots = { left: "", center: "", right: "" };
@@ -53,7 +56,21 @@ export default function HeaderFooter() {
   const [divider, setDivider] = useState(false);
   const [skipFirst, setSkipFirst] = useState(false);
   const [previewPage, setPreviewPage] = useState(1);
+  const [templateId, setTemplateId] = useState<string>();
   const date = useMemo(() => new Date().toLocaleDateString(), []);
+
+  const applyTemplate = (t: HeaderFooterTemplate) => {
+    setTemplateId(t.id);
+    setHeader({ ...t.header });
+    setFooter({ ...t.footer });
+    setFont(t.font);
+    setSize(t.size);
+    setColor(t.color);
+    setMarginX(t.marginX);
+    setMarginY(t.marginY);
+    setDivider(t.divider);
+    setSkipFirst(t.skipFirst);
+  };
 
   return (
     <SimplePdfTool
@@ -68,12 +85,20 @@ export default function HeaderFooter() {
         const tokens = { page, total: doc.pageCount, date, filename: doc.file.name };
         return (
           <>
+            <TemplatePicker
+              title="Header & footer templates"
+              templates={HEADER_FOOTER_TEMPLATES}
+              selectedId={templateId}
+              onSelect={applyTemplate}
+              renderPreview={(t) => <HeaderFooterPreview t={t} />}
+            />
             <OptionsPanel>
               <SlotRow prefix="hf-h" label="Header" value={header} onChange={setHeader} />
               <SlotRow prefix="hf-f" label="Footer" value={footer} onChange={setFooter} />
               <p className="text-[11px] text-slate-500 -mt-2">
                 Tokens: <code>{"{page}"}</code> <code>{"{total}"}</code> <code>{"{date}"}</code> ({date}){" "}
-                <code>{"{filename}"}</code>
+                <code>{"{filename}"}</code>. Number styles: <code>{"{page:roman}"}</code> <code>{"{page:ROMAN}"}</code>{" "}
+                <code>{"{page:000}"}</code>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
                 <Field label="Font" htmlFor="hf-font">

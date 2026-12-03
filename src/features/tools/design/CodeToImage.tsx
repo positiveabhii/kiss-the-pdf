@@ -9,6 +9,8 @@ import { GroupLabel, SmallButton, SplitTool } from "./design-ui";
 import { assertCanvasSize, canvasToBlob, makeCanvas } from "./canvas";
 import { CODE_THEMES, LANGS, detectLang, expandTabs, tokenizeLines, type CodeTheme, type Lang } from "./code-tokenize";
 import { ErrorText, ExportButton } from "./icon-ui";
+import { CODE_FRAMES, CODE_TEMPLATES, type CodeTemplate } from "./templates/code";
+import { LazyCanvas, TemplatePicker } from "./templates/ui";
 
 const SAMPLE = `// Debounce: wait until calls stop for \`ms\` milliseconds
 export function debounce(fn, ms = 250) {
@@ -22,14 +24,9 @@ export function debounce(fn, ms = 250) {
 const onResize = debounce(() => console.log("resized"), 200);
 window.addEventListener("resize", onResize);`;
 
-const FRAMES: { name: string; css: string; stops: string[] | null }[] = [
-  { name: "Violet", css: "linear-gradient(135deg,#5b3df5,#ff9ccf)", stops: ["#5b3df5", "#ff9ccf"] },
-  { name: "Sunset", css: "linear-gradient(135deg,#ff8a6b,#ffd45c)", stops: ["#ff8a6b", "#ffd45c"] },
-  { name: "Mint", css: "linear-gradient(135deg,#9bebc2,#7fdbe0)", stops: ["#9bebc2", "#7fdbe0"] },
-  { name: "Deep sea", css: "linear-gradient(135deg,#0f2027,#2c5364)", stops: ["#0f2027", "#2c5364"] },
-  { name: "Cream", css: "#f3ead7", stops: ["#f3ead7"] },
-  { name: "None", css: "transparent", stops: null },
-];
+const FRAMES = CODE_FRAMES;
+
+const THUMB_CODE = 'function greet(name) {\n  // say hello\n  return "Hi, " + name;\n}';
 
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
@@ -174,6 +171,18 @@ export default function CodeToImage() {
   const [scale, setScale] = useState("2");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  /** Changes the look only; your code and title stay. */
+  const applyTemplate = (t: CodeTemplate) => {
+    setTemplateId(t.id);
+    setThemeName(t.theme);
+    setFrameName(t.frame);
+    setPadding(t.padding);
+    setChrome(t.chrome);
+    setLineNumbers(t.lineNumbers);
+    setFontSize(t.fontSize);
+    setShadow(t.shadow);
+  };
   const ref = useRef<HTMLCanvasElement>(null);
   const deferred = useDeferredValue(code);
 
@@ -216,6 +225,43 @@ export default function CodeToImage() {
       wide
       controls={
         <>
+          <TemplatePicker
+            title="Code card templates"
+            columns="grid-cols-2"
+            templates={CODE_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/10]"
+            renderPreview={(t) => (
+              <div className="kp-checker h-full w-full">
+                <LazyCanvas
+                  width={176}
+                  height={110}
+                  drawKey={t.id}
+                  draw={(ctx, w, h) => {
+                    const out = drawCode(
+                      {
+                        code: THUMB_CODE,
+                        lang: "javascript",
+                        theme: CODE_THEMES.find((x) => x.name === t.theme) ?? CODE_THEMES[0],
+                        frame: FRAMES.find((f) => f.name === t.frame) ?? FRAMES[0],
+                        padding: t.padding,
+                        chrome: t.chrome,
+                        title: "greet.js",
+                        lineNumbers: t.lineNumbers,
+                        fontSize: 15,
+                        tabSize: 2,
+                        shadow: t.shadow,
+                      },
+                      1
+                    );
+                    const k = Math.min(w / out.width, h / out.height);
+                    ctx.drawImage(out, (w - out.width * k) / 2, (h - out.height * k) / 2, out.width * k, out.height * k);
+                  }}
+                />
+              </div>
+            )}
+          />
           <Field label="Code" htmlFor="cti-code">
             <TextArea id="cti-code" rows={8} spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} className="kp-scroll min-h-[150px] font-mono text-[12px] leading-snug" />
           </Field>

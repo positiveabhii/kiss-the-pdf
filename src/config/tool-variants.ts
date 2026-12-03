@@ -10,6 +10,7 @@ import { securityVariants } from "./toolsets/security.variants";
 import { fontsVariants } from "./toolsets/fonts.variants";
 import { textVariants } from "./toolsets/text.variants";
 import { socialVariants } from "./toolsets/social.variants";
+import { resumeVariants } from "./toolsets/resume.variants";
 
 
 /**
@@ -253,6 +254,7 @@ export const toolVariants: ToolVariant[] = [
   ...fontsVariants,
   ...textVariants,
   ...socialVariants,
+  ...resumeVariants,
 ];
 
 export function getToolVariant(slug: string): ToolVariant | undefined {

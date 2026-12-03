@@ -7,8 +7,12 @@ import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Panel } from "@/features/tools/kit/ui";
 import { ColorField, GroupLabel, SmallButton, SplitTool } from "./design-ui";
 import { buildManifest, faviconHtml } from "./icon-ico";
-import { FONT_STACKS, faviconIco, faviconZip, readIconFile, stackFor, type IconShape, type IconSource, type IconStyle } from "./icon-render";
+import { faviconIco, faviconZip, readIconFile, type IconShape, type IconSource, type IconStyle } from "./icon-render";
 import { CodeTabs, ErrorText, ExportButton, IconCanvas } from "./icon-ui";
+import { EMOJI_GROUP, ICON_TEMPLATES, type IconTemplate } from "./templates/icons";
+import { IconTemplateThumb, useDesignFont } from "./templates/icon-thumb";
+import { DESIGN_FONT_OPTIONS, designFontStack } from "./templates/library-fonts";
+import { TemplatePicker } from "./templates/ui";
 
 const EMOJI = ["🚀", "🔥", "⭐", "💜", "🌿", "☕", "🎯", "📚", "🍕", "⚡"];
 
@@ -36,6 +40,11 @@ export default function FaviconGenerator({ source = "image", text: initialText =
   const [shape, setShape] = useState<IconShape>(source === "text" ? "rounded" : "square");
   const [radius, setRadius] = useState(22);
   const [padding, setPadding] = useState(source === "text" ? 12 : 0);
+  const [gradient, setGradient] = useState<IconStyle["gradient"]>(null);
+  const [ring, setRing] = useState<IconStyle["ring"]>(null);
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const [ownText, setOwnText] = useState(source === "text" && initialText !== "K");
+  const fontTick = useDesignFont(font, mode === "text");
 
   const [name, setName] = useState("My Site");
   const [shortName, setShortName] = useState("");
@@ -44,10 +53,34 @@ export default function FaviconGenerator({ source = "image", text: initialText =
   const [maskable, setMaskable] = useState(true);
 
   const src: IconSource = useMemo(
-    () => (mode === "image" ? { kind: "image", img, fit } : { kind: "text", text, font: stackFor(font), weight: Number(weight), color: fg }),
-    [mode, img, fit, text, font, weight, fg]
+    () => (mode === "image" ? { kind: "image", img, fit } : { kind: "text", text, font: designFontStack(font), weight: Number(weight), color: fg }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fontTick redraws once a library font has loaded
+    [mode, img, fit, text, font, weight, fg, fontTick]
   );
-  const iconStyle: IconStyle = useMemo(() => ({ background: transparent ? null : bg, shape, radius, padding }), [transparent, bg, shape, radius, padding]);
+  const iconStyle: IconStyle = useMemo(
+    () => ({ background: transparent ? null : bg, shape, radius, padding, gradient: transparent ? null : gradient, ring }),
+    [transparent, bg, shape, radius, padding, gradient, ring]
+  );
+
+  /** Styles the letters/emoji icon. Your own letters are kept, except for emoji templates. */
+  const applyTemplate = (t: IconTemplate) => {
+    setTemplateId(t.id);
+    setMode("text");
+    if (!ownText || t.group === EMOJI_GROUP) setText(t.text);
+    setFont(t.font);
+    setWeight(String(t.weight));
+    setFg(t.fg);
+    setTransparent(t.bg === null);
+    if (t.bg) {
+      setBg(t.bg);
+      setTheme(t.bg);
+    }
+    setGradient(t.gradient);
+    setShape(t.shape);
+    setRadius(t.radius);
+    setPadding(t.padding);
+    setRing(t.ring);
+  };
   const manifestOpts = { name, shortName, themeColor: theme, backgroundColor: transparent ? "#ffffff" : bg, maskable, path };
   const svgOut = mode === "image" ? svg : null;
   const ready = mode === "image" ? !!img : !!text.trim();
@@ -70,6 +103,14 @@ export default function FaviconGenerator({ source = "image", text: initialText =
     <SplitTool
       controls={
         <>
+          <TemplatePicker
+            title="Icon templates"
+            templates={ICON_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => <IconTemplateThumb t={t} />}
+          />
           <SegmentedControl
             label="Source"
             size="sm"
@@ -105,7 +146,7 @@ export default function FaviconGenerator({ source = "image", text: initialText =
           ) : (
             <div className="space-y-3">
               <Field label="Text" htmlFor="fav-text" hint="One to three letters, or a single emoji, read best at 16 px.">
-                <TextInput id="fav-text" value={text} maxLength={8} onChange={(e) => setText(e.target.value)} />
+                <TextInput id="fav-text" value={text} maxLength={8} onChange={(e) => (setText(e.target.value), setOwnText(true))} />
               </Field>
               <div className="flex flex-wrap gap-1.5">
                 {EMOJI.map((e) => (
@@ -116,7 +157,7 @@ export default function FaviconGenerator({ source = "image", text: initialText =
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Font" htmlFor="fav-font">
-                  <Select id="fav-font" value={font} onChange={setFont} options={FONT_STACKS.map((f) => ({ value: f.value, label: f.label }))} />
+                  <Select id="fav-font" value={font} onChange={setFont} options={DESIGN_FONT_OPTIONS} />
                 </Field>
                 <Field label="Weight" htmlFor="fav-weight">
                   <Select
@@ -126,6 +167,7 @@ export default function FaviconGenerator({ source = "image", text: initialText =
                     options={[
                       { value: "400", label: "Regular" },
                       { value: "600", label: "Semibold" },
+                      { value: "700", label: "Bold" },
                       { value: "800", label: "Extra bold" },
                     ]}
                   />
@@ -139,6 +181,26 @@ export default function FaviconGenerator({ source = "image", text: initialText =
             <GroupLabel>Background and shape</GroupLabel>
             <Checkbox id="fav-transparent" label="Transparent background" checked={transparent} onChange={setTransparent} />
             {!transparent && <ColorField id="fav-bg" label="Background colour" value={bg} onChange={setBg} />}
+            {!transparent && (
+              <Checkbox id="fav-grad" label="Gradient background" checked={!!gradient} onChange={(v) => setGradient(v ? { to: "#ff9ccf", angle: 135 } : null)} />
+            )}
+            {!transparent && gradient && (
+              <div className="grid grid-cols-2 items-end gap-3">
+                <ColorField id="fav-grad-to" label="Gradient end" value={gradient.to} onChange={(c) => setGradient({ ...gradient, to: c })} />
+                <Field label="Angle" htmlFor="fav-grad-angle">
+                  <RangeInput id="fav-grad-angle" min={0} max={360} value={gradient.angle} onChange={(v) => setGradient({ ...gradient, angle: v })} format={(v) => `${v}°`} />
+                </Field>
+              </div>
+            )}
+            <Checkbox id="fav-ring" label="Ring outline" checked={!!ring} onChange={(v) => setRing(v ? { color: fg, width: 5 } : null)} />
+            {ring && (
+              <div className="grid grid-cols-2 items-end gap-3">
+                <ColorField id="fav-ring-color" label="Ring colour" value={ring.color} onChange={(c) => setRing({ ...ring, color: c })} />
+                <Field label="Ring width" htmlFor="fav-ring-w">
+                  <RangeInput id="fav-ring-w" min={1} max={12} value={ring.width} onChange={(v) => setRing({ ...ring, width: v })} format={(v) => `${v}%`} />
+                </Field>
+              </div>
+            )}
             <SegmentedControl
               label="Shape"
               size="sm"

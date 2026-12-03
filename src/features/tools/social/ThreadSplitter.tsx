@@ -20,7 +20,7 @@ function ThreadThumb({ t }: { t: ThreadTemplate }) {
   const posts = t.body.split(/\n---\n/);
   return (
     <div className="absolute inset-0 flex flex-col gap-1 overflow-hidden bg-cream p-1.5" aria-hidden="true">
-      {posts.slice(0, 3).map((p, i) => (
+      {posts.slice(0, 4).map((p, i) => (
         <div key={i} className="relative shrink-0 overflow-hidden rounded-md border border-ink/70 bg-white py-1 pl-2.5 pr-1.5">
           <span className={cn("absolute inset-y-0 left-0 w-1", accentFor(t.group))} />
           <p className="line-clamp-3 whitespace-pre-wrap break-words text-[8.5px] leading-[1.3] text-ink">

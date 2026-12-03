@@ -20,7 +20,6 @@ import {
   chapterProblems,
   descriptionChecks,
   descriptionHashtags,
-  descriptionTemplate,
   formatChapters,
   formatTime,
   mergeTags,
@@ -35,6 +34,10 @@ import {
   truncateAt,
   type Check,
 } from "./youtube-core";
+import { YOUTUBE_TEMPLATES, applyYoutubeTemplate } from "./youtube-templates";
+import { fillTemplateAction } from "./template-ai";
+import { placeholdersIn } from "./template-core";
+import { AppliedNote, TemplatePicker, TextCardPreview, useApplied } from "./template-ui";
 
 type Tab = "tags" | "title" | "description" | "chapters";
 
@@ -129,11 +132,32 @@ export default function YoutubeHelper({ focus }: { focus?: string }) {
     setNote("");
   };
 
+  const { applied, setApplied, clear } = useApplied<string>();
   const ai = [
     youtubeTitlesAction({ video, apply: setTitle }),
     youtubeDescriptionAction({ video, chapters, apply: setDescription }),
     youtubeTagsAction({ video, apply: (t) => addTags(t) }),
+    fillTemplateAction({
+      text: description,
+      target: { label: "YouTube description", limit: DESCRIPTION_LIMIT, rule: "Keep the Chapters block exactly as it is, with its timestamps; only replace bracketed chapter names." },
+      apply: setDescription,
+    }),
   ];
+  const templatePicker = (
+    <TemplatePicker
+      title="YouTube description templates"
+      buttonLabel="Description templates"
+      templates={YOUTUBE_TEMPLATES}
+      selectedId={applied?.id}
+      previewClassName="aspect-[4/5]"
+      renderPreview={(t) => <TextCardPreview text={applyYoutubeTemplate(t, { title: title || "How to make crisp dosa at home", tags, chapters })} group={t.group} label={t.group} />}
+      onSelect={(t) => {
+        setApplied({ id: t.id, name: t.name, prev: description });
+        setDescription(applyYoutubeTemplate(t, { title, tags, chapters }));
+        setTab("description");
+      }}
+    />
+  );
 
   const titleField = (
     <Field label={`Video title (${num(graphemeCount(title))}/${TITLE_LIMIT})`} htmlFor="yt-title">
@@ -164,10 +188,13 @@ export default function YoutubeHelper({ focus }: { focus?: string }) {
             <Eraser size={13} aria-hidden="true" /> Clear all
           </HeaderButton>
         </div>
+        {templatePicker}
         <div className="ml-auto pb-0.5">
           <AiAssist key={tab} title="AI for YouTube" actions={ai} initialAction={TAB_ACTION[tab]} />
         </div>
       </OptionsBar>
+
+      {applied && tab === "description" && <AppliedNote name={applied.name} left={placeholdersIn(description).length} onUndo={() => (setDescription(applied.prev), clear())} onDismiss={clear} />}
 
       {tab === "tags" && (
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
@@ -265,9 +292,6 @@ export default function YoutubeHelper({ focus }: { focus?: string }) {
             title="Description"
             actions={
               <>
-                <HeaderButton onClick={() => setDescription(descriptionTemplate({ title, tags }))} ariaLabel="Insert a description template">
-                  <FileText size={13} aria-hidden="true" /> Template
-                </HeaderButton>
                 <CopyButton text={description} />
               </>
             }

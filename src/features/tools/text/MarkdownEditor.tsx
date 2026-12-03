@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils";
 import { markdownToHtml, mdStats } from "./md-core";
 import { MD_SAMPLE, fileSlug, mdDocument, mdTitle } from "./md-preview";
 import { InputPanel, OpenFileButton, OptionsBar, StatusLine, paneHeight, smallBtn, textAreaClass, useUndoableText } from "./shell";
-import { draftMarkdownAction, improveMarkdownAction } from "./text-ai";
+import { draftMarkdownAction, fillTemplateAction, improveMarkdownAction } from "./text-ai";
+import { DOC_TEMPLATES, DOC_TEMPLATE_BY_ID, hasOwnWriting, placeholderCount, type DocTemplate } from "./doc-templates";
+import { DocThumb, TemplateDrawer, TemplateGallery } from "./template-ui";
 
 type View = "split" | "preview" | "html";
 
@@ -20,6 +22,15 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
   const [view, setView] = useState<View>(initialView === "preview" || initialView === "html" ? initialView : "split");
   const [breaks, setBreaks] = useState(false);
   const [fullPage, setFullPage] = useState(false);
+  const [templateId, setTemplateId] = useState<string>();
+  const [pending, setPending] = useState<DocTemplate | null>(null);
+  const applyTemplate = (t: DocTemplate, mode: "replace" | "append" = "replace") => {
+    doc.replace(mode === "append" ? `${doc.text.replace(/\s+$/, "")}\n\n${t.body}` : t.body);
+    setTemplateId(t.id);
+    setPending(null);
+  };
+  const pickTemplate = (t: DocTemplate) => (hasOwnWriting(doc.text, MD_SAMPLE) ? setPending(t) : applyTemplate(t));
+  const placeholders = placeholderCount(doc.text);
   const deferred = useDeferredValue(doc.text);
   const rendered = useMemo(() => markdownToHtml(deferred, { breaks }), [deferred, breaks]);
   const title = mdTitle(deferred);
@@ -39,6 +50,33 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
 
   return (
     <div className="w-full space-y-3 text-left">
+      <TemplateDrawer label="Document templates" current={templateId ? DOC_TEMPLATE_BY_ID[templateId] : undefined} hint={`${DOC_TEMPLATES.length} ready-made documents: README, resume, PRD, meeting notes…`}>
+        <TemplateGallery
+          title="Start from a template"
+          templates={DOC_TEMPLATES}
+          selectedId={templateId}
+          onSelect={pickTemplate}
+          renderPreview={(t) => <DocThumb template={t} />}
+          previewClassName="aspect-[4/5]"
+          columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+        />
+      </TemplateDrawer>
+      {pending && (
+        <div role="alertdialog" aria-labelledby="md-tpl-q" className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-butter-soft px-3 py-2 text-sm text-ink">
+          <p id="md-tpl-q" className="mr-auto min-w-0">
+            Use <strong>{pending.name}</strong>? Your current text can be replaced (Undo brings it back) or kept with the template added below.
+          </p>
+          <button type="button" onClick={() => applyTemplate(pending)} className="rounded-lg border-2 border-ink bg-violet px-3 py-1 text-xs font-bold text-white">
+            Replace
+          </button>
+          <button type="button" onClick={() => applyTemplate(pending, "append")} className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-ink">
+            Add below
+          </button>
+          <button type="button" onClick={() => setPending(null)} className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-white">
+            Cancel
+          </button>
+        </div>
+      )}
       <OptionsBar className="items-center">
         <SegmentedControl
           size="sm"
@@ -56,7 +94,8 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
           {view === "html" && <Checkbox id="md-full" label="Full HTML page" checked={fullPage} onChange={setFullPage} />}
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2 pt-4">
-          <AiAssist title="AI writing" actions={[draftMarkdownAction(doc.text, doc.replace), improveMarkdownAction(doc.text, doc.replace)]} initialAction={doc.text.trim() ? "improve" : "draft"} />
+          <AiAssist title="AI writing" actions={[draftMarkdownAction(doc.text, doc.replace), fillTemplateAction(doc.text, doc.replace), improveMarkdownAction(doc.text, doc.replace)]}
+            initialAction={placeholders > 2 ? "fill" : doc.text.trim() ? "improve" : "draft"} />
           <DownloadButton data={doc.text} fileName={`${name}.md`} mime="text/markdown;charset=utf-8" label=".md" />
           <DownloadButton data={() => page} fileName={`${name}.html`} mime="text/html;charset=utf-8" label=".html" />
         </div>
@@ -103,7 +142,7 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
         )}
       </div>
       <StatusLine>
-        {stats.words.toLocaleString()} words · {stats.lines.toLocaleString()} lines · {rendered.headings.length} headings · {rendered.links.filter((l) => l.kind !== "definition").length} links · raw HTML is shown as text for safety
+        {stats.words.toLocaleString()} words · {stats.lines.toLocaleString()} lines · {rendered.headings.length} headings · {rendered.links.filter((l) => l.kind !== "definition").length} links{placeholders > 0 && ` · ${placeholders} [placeholders] to fill`} · raw HTML is shown as text for safety
       </StatusLine>
     </div>
   );

@@ -35,7 +35,25 @@ export type IconStyle = {
   radius: number;
   /** Space around the artwork, % of the side (0–40). */
   padding: number;
+  /** Optional second colour: the background becomes a linear gradient. */
+  gradient?: { to: string; angle: number } | null;
+  /** Optional inner ring, width in % of the side. */
+  ring?: { color: string; width: number } | null;
 };
+
+/** Fills the whole square with the style's background (solid or gradient). */
+function fillBackground(ctx: CanvasRenderingContext2D, size: number, color: string, style: IconStyle) {
+  if (style.gradient) {
+    const a = ((style.gradient.angle - 90) * Math.PI) / 180;
+    const dx = (Math.cos(a) * size) / 2;
+    const dy = (Math.sin(a) * size) / 2;
+    const g = ctx.createLinearGradient(size / 2 - dx, size / 2 - dy, size / 2 + dx, size / 2 + dy);
+    g.addColorStop(0, color);
+    g.addColorStop(1, style.gradient.to);
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = color;
+  ctx.fillRect(0, 0, size, size);
+}
 
 /**
  * How a particular file is drawn:
@@ -140,9 +158,19 @@ export function drawIcon(size: number, src: IconSource, style: IconStyle, role: 
     shapePath(ctx, size, style.shape, style.radius);
     ctx.clip();
   }
-  if (bg) {
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, size, size);
+  if (bg) fillBackground(ctx, size, bg, style);
+  if (style.ring && style.ring.width > 0) {
+    const lw = (style.ring.width / 100) * size;
+    const inset = size * (role === "maskable" ? 0.14 : 0.06) + lw / 2;
+    ctx.save();
+    ctx.strokeStyle = style.ring.color;
+    ctx.lineWidth = lw;
+    if (style.shape === "circle") {
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2 - inset, 0, Math.PI * 2);
+    } else roundRectPath(ctx, inset, inset, size - inset * 2, size - inset * 2, style.shape === "rounded" ? Math.max(0, (style.radius / 100) * size - inset) : 0);
+    ctx.stroke();
+    ctx.restore();
   }
   drawArtwork(ctx, size, box, src);
   ctx.restore();

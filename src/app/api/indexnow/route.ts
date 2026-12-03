@@ -16,7 +16,6 @@ export async function POST(request: Request) {
       urlList = [
         `${siteConfig.url}/`,
         `${siteConfig.url}/tools`,
-        `${siteConfig.url}/docs`,
         `${siteConfig.url}/contact`,
         ...tools.map((t) => `${siteConfig.url}${t.href}`),
       ];

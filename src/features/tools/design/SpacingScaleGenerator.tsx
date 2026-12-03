@@ -6,6 +6,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { Panel } from "@/features/tools/kit/ui";
 import { SplitTool } from "./design-ui";
 import { CodeTabs } from "./type-ui";
+import { SPACING_TEMPLATES, type SpacingTemplate } from "./templates/scales";
+import { TemplatePicker } from "./templates/ui";
 import { fmt, spacingScale, spacingToCss, spacingToJson, spacingToTailwind, type SpacingMode, type Unit } from "./type-core";
 
 /** Spacing tokens on a 4/8-pt grid or a ratio, with CSS / Tailwind / JSON output. */
@@ -18,6 +20,16 @@ export default function SpacingScaleGenerator() {
   const [unit, setUnit] = useState<Unit>("rem");
   const [prefix, setPrefix] = useState("space");
   const [zero, setZero] = useState(true);
+  const [templateId, setTemplateId] = useState<string | undefined>(SPACING_TEMPLATES[0].id);
+  const applyTemplate = (t: SpacingTemplate) => {
+    setTemplateId(t.id);
+    setMode(t.mode);
+    setBase(t.base);
+    setCount(t.count);
+    setRatio(t.ratio);
+    setZero(t.zero);
+    setPrefix(t.prefix);
+  };
 
   const result = useMemo(() => {
     try {
@@ -34,6 +46,27 @@ export default function SpacingScaleGenerator() {
     <SplitTool
       controls={
         <>
+          <TemplatePicker
+            title="Spacing templates"
+            templates={SPACING_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => {
+              const toks = spacingScale(t.mode, t.base, t.count, t.ratio, 16, false).slice(0, 8);
+              const mx = Math.max(...toks.map((x) => x.px), 1);
+              return (
+                <div className="flex h-full w-full flex-col justify-center gap-[3px] bg-white px-2">
+                  {toks.map((x) => (
+                    <span key={x.name} className="flex items-center gap-1">
+                      <span className="w-5 shrink-0 font-mono text-[8px] text-ink-muted">{x.name}</span>
+                      <span className="block h-[5px] rounded-sm bg-violet" style={{ width: `${Math.max(3, (x.px / mx) * 100)}%` }} />
+                    </span>
+                  ))}
+                </div>
+              );
+            }}
+          />
           <SegmentedControl
             label="Scale type"
             size="sm"

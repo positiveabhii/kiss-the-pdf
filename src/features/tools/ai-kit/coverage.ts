@@ -12,6 +12,7 @@
 
 import { textAiCoverage } from "@/features/tools/text/ai-coverage";
 import { socialAiCoverage } from "@/features/tools/social/ai-coverage";
+import { resumeAiCoverage } from "@/features/tools/resume/ai-coverage";
 
 export type AiCoverage = { ai: string[] } | { none: string };
 
@@ -419,6 +420,7 @@ export const AI_COVERAGE: Record<string, AiCoverage> = {
   // --- Text and Social: per-folder files ---------------------------------------
   ...textAiCoverage,
   ...socialAiCoverage,
+  ...resumeAiCoverage,
 };
 
 /** Tool ids that offer AI, in coverage order. */

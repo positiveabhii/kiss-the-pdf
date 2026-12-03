@@ -287,6 +287,28 @@ export function draftMarkdownAction(current: string, apply: (md: string) => void
   });
 }
 
+/** Fill the [placeholders] of a template (or any document) for a described situation, keeping its structure. */
+export function fillTemplateAction(md: string, apply: (md: string) => void) {
+  return defineAiAction({
+    id: "fill",
+    label: "Fill this template",
+    description: "Replaces the [bracketed placeholders] with content for your situation and keeps every heading, table and list.",
+    input: { label: "Who or what is it for?", required: true, examples: ["A Python CLI called photosort that renames photos by date", "Senior UX designer applying to a fintech startup", "Weekly report for a 5-person support team", "3-day trip to Lisbon for two"] },
+    system:
+      "You fill in Markdown templates. Replace every [bracketed placeholder] with specific, realistic content for the situation described. Keep the template's headings, order, tables, lists and checkboxes. Never invent facts the person must supply themselves (real names, prices, dates, contact details, account numbers): leave those as clear [placeholders]. No raw HTML.",
+    prompt: (what) => {
+      needText(md, "Pick a template or write a document first.");
+      return [`Fill this template for: ${what}`, dataBlock("Template", md, 12000)].join("\n\n");
+    },
+    output: { schema: textSchema, parse: parseText },
+    apply: (r) => apply(r.text),
+    applyLabel: "Replace the document",
+    render: (r) => <pre className="kp-scroll max-h-80 overflow-auto whitespace-pre-wrap rounded-md bg-cream p-2.5 font-mono text-[12px] text-ink">{r.text}</pre>,
+    maxOutput: 8000,
+    effort: "medium",
+  });
+}
+
 export function improveMarkdownAction(md: string, apply: (md: string) => void) {
   return rewriteTextAction({
     id: "improve",

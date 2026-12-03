@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Mail, Menu } from "lucide-react";
+import { Mail, Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useAppPathname, useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
@@ -62,9 +62,6 @@ export function Header({ onOpenMobile }: HeaderProps) {
       <div className="ml-auto flex items-center gap-2">
         <AiButton />
         <ThemeToggle className="hidden sm:inline-flex" />
-        <Link href={href("/docs")} className="kp-tile h-9 w-9 bg-white" aria-label={t("header.documentation")} title={t("common.docs")}>
-          <BookOpen size={16} />
-        </Link>
         <Link href={href("/contact")} className="kp-tile h-9 w-9 bg-white" aria-label={t("common.contact")} title={t("common.contact")}>
           <Mail size={16} />
         </Link>

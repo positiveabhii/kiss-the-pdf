@@ -9,6 +9,33 @@ import { DownloadButton } from "@/features/tools/kit/ui";
 import { canvasToBlob, loadSvg, makeCanvas, seeded } from "./canvas";
 import { ColorField, SmallButton } from "./design-ui";
 import { fillGrain, noiseCss, noiseSvg, svgDataUri, type NoiseOptions } from "./gen-noise";
+import { NOISE_TEMPLATES, type NoiseTemplate } from "./templates/noise";
+import { LazyCanvas, TemplatePicker } from "./templates/ui";
+
+/** Shown under transparent overlay templates so the texture is visible in the thumbnail. */
+const OVERLAY_DEMO = "linear-gradient(135deg, #6d28d9, #f472b6)";
+
+function NoiseThumb({ t }: { t: NoiseTemplate }) {
+  const bg = t.base ?? OVERLAY_DEMO;
+  if (t.engine === "svg")
+    return <div className="h-full w-full" style={{ background: `url("${svgDataUri(noiseSvg({ ...t.o, size: 160 }))}"), ${bg}`, backgroundSize: "160px 160px, cover" }} />;
+  return (
+    <div className="h-full w-full" style={{ background: bg }}>
+      <LazyCanvas
+        width={128}
+        height={80}
+        drawKey={t.id}
+        draw={(ctx, w, h) => {
+          const { canvas, ctx: g } = makeCanvas(w * 2, h * 2);
+          const img = g.createImageData(w * 2, h * 2);
+          fillGrain(img.data, seeded(t.o.seed), { mono: t.o.mono, opacity: t.o.opacity, amount: t.amount });
+          g.putImageData(img, 0, 0);
+          ctx.drawImage(canvas, 0, 0, w, h);
+        }}
+      />
+    </div>
+  );
+}
 
 type Engine = "svg" | "grain";
 
@@ -46,6 +73,15 @@ export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }:
   const [amount, setAmount] = useState(0.8);
   const [useBase, setUseBase] = useState(true);
   const [base, setBase] = useState("#5b3df5");
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const applyTemplate = (t: NoiseTemplate) => {
+    setTemplateId(t.id);
+    setEngine(t.engine);
+    setO({ ...t.o });
+    setAmount(t.amount);
+    setUseBase(t.base !== null);
+    if (t.base) setBase(t.base);
+  };
   const [grainUrl, setGrainUrl] = useState("");
   const set = <K extends keyof NoiseOptions>(k: K, v: NoiseOptions[K]) => setO((p) => ({ ...p, [k]: v }));
   const urlRef = useRef("");
@@ -76,6 +112,14 @@ export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }:
       background="checker"
       controls={
         <>
+          <TemplatePicker
+            title="Texture templates"
+            templates={NOISE_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/10]"
+            renderPreview={(t) => <NoiseThumb t={t} />}
+          />
           <SegmentedControl
             label="Noise type"
             size="sm"
@@ -136,11 +180,19 @@ export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }:
       }
       preview={
         <div
-          className="h-full w-full rounded-xl border-2 border-ink shadow-chunky"
-          style={{ backgroundColor: baseColor ?? "transparent", backgroundImage: previewBg, backgroundSize: `${o.size}px ${o.size}px` }}
+          className="relative h-full w-full rounded-xl border-2 border-ink shadow-chunky"
+          style={{
+            backgroundColor: baseColor ?? "transparent",
+            backgroundImage: baseColor ? previewBg : `${previewBg}, ${OVERLAY_DEMO}`,
+            backgroundSize: baseColor ? `${o.size}px ${o.size}px` : `${o.size}px ${o.size}px, cover`,
+          }}
           role="img"
           aria-label="Noise texture preview"
-        />
+        >
+          {!baseColor && (
+            <span className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-ink">Transparent tile, shown over a sample gradient</span>
+          )}
+        </div>
       }
       outputs={
         engine === "svg"

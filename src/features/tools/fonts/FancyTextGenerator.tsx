@@ -6,6 +6,8 @@ import { Field, Notice, TextArea } from "@/features/tools/core/ui";
 import { Chip, CopyButton, Panel, Workbench } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { FANCY_PRESETS, FANCY_STYLES, unchangedLetters, type FancyGroup, type FancyStyle } from "./fancy-text";
+import { FANCY_TEMPLATES, buildFancy } from "./fancy-templates";
+import { TemplatePicker } from "../design/templates/ui";
 
 const GROUPS: ("All" | FancyGroup)[] = ["All", "Bold & italic", "Script & gothic", "Sans & mono", "Enclosed", "Small & raised", "Lines", "Wide & flipped"];
 const SAMPLE = "Your Name Here";
@@ -17,6 +19,9 @@ export default function FancyTextGenerator({ preset }: { preset?: string }) {
   const [group, setGroup] = useState<(typeof GROUPS)[number]>("All");
   const input = useDeferredValue(text);
   const source = input || SAMPLE;
+  const [templateId, setTemplateId] = useState(FANCY_TEMPLATES[4].id);
+  const tpl = FANCY_TEMPLATES.find((t) => t.id === templateId) ?? FANCY_TEMPLATES[0];
+  const tplOut = buildFancy(tpl, source);
 
   const featured = useMemo(() => (p ? p.styles.map((id) => FANCY_STYLES.find((s) => s.id === id)!).filter(Boolean) : []), [p]);
   const rest = useMemo(
@@ -32,6 +37,15 @@ export default function FancyTextGenerator({ preset }: { preset?: string }) {
             <TextArea id="ft-text" value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={500} placeholder={SAMPLE} />
           </Field>
         </Panel>
+        <Panel title={`Template · ${tpl.name}`} actions={<CopyButton text={tplOut} label="Copy" />}>
+          <p className="break-words text-[22px] leading-snug text-ink" lang="und">
+            {tplOut}
+          </p>
+          <p className="mt-1 text-[11px] text-ink-muted">
+            {tpl.description}
+            {tpl.support !== "good" && " Some phones may not show every character."}
+          </p>
+        </Panel>
         <Notice tone="warning">
           These are Unicode look-alike characters, not real fonts. Screen readers may read them letter by letter or skip them, search (on Instagram, X, LinkedIn and Google) may not match them, and some devices show boxes. Keep them to a name or a short accent.
         </Notice>
@@ -41,6 +55,22 @@ export default function FancyTextGenerator({ preset }: { preset?: string }) {
       </div>
 
       <div className="kp-scroll flex min-h-0 flex-col gap-3 overflow-y-auto pr-1 max-lg:max-h-[80vh]">
+        <div className="shrink-0 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
+          <TemplatePicker
+            title="Name & bio templates"
+            templates={FANCY_TEMPLATES}
+            selectedId={templateId}
+            onSelect={(t) => setTemplateId(t.id)}
+            previewClassName="h-14"
+            maxHeight="min(300px, 36dvh)"
+            columns="grid-cols-2 sm:grid-cols-3"
+            renderPreview={(t) => (
+              <span className="flex h-full w-full items-center justify-center overflow-hidden bg-cream px-2 text-center text-[15px] leading-tight text-ink" lang="und">
+                <span className="line-clamp-2 break-words">{buildFancy(t, source)}</span>
+              </span>
+            )}
+          />
+        </div>
         {featured.length > 0 && (
           <section className="shrink-0 space-y-2">
             <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{p!.title}</h2>

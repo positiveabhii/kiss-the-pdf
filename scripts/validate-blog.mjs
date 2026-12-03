@@ -38,9 +38,7 @@ const posts = await load("src/content/blog", ["types.ts", "index.ts"]);
 const postSlugs = new Set(posts.map((p) => p.slug));
 
 const staticRoutes = new Set([
-  "/", "/tools", "/guides", "/blog", "/contact", "/docs", "/docs/getting-started", "/docs/tools", "/docs/how-it-works",
-  "/docs/privacy", "/docs/architecture", "/docs/security", "/docs/faq",
-  "/docs/changelog", ...["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].map((c) => `/${c}-alternative`),
+  "/", "/tools", "/guides", "/blog", "/contact", "/privacy", "/security", ...["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].map((c) => `/${c}-alternative`),
   ...toolVariants.map((v) => `/${v.slug}`),
   ...categorySlugs.map((c) => `/tools/${c}`),
 ]);
@@ -48,8 +46,7 @@ const validHref = (h) =>
   /^https?:\/\//.test(h) || toolHrefs.has(h) || staticRoutes.has(h) ||
   (h.startsWith("/guides/") && guideSlugs.has(h.slice(8))) ||
   (h.startsWith("/blog/") && postSlugs.has(h.slice(6))) ||
-  (h.startsWith("/blog/tag/") && TAGS.includes(h.slice(10))) ||
-  (h.startsWith("/docs/tools/") && toolIds.includes(h.slice(12)));
+  (h.startsWith("/blog/tag/") && TAGS.includes(h.slice(10)));
 
 const errors = [];
 const warn = [];

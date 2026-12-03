@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { AlertTriangle } from "lucide-react";
-import { DocsToc } from "@/components/docs/docs-toc";
-import { DocsCTA } from "@/components/docs/docs-cta";
+import { PageToc } from "@/components/legal/page-toc";
+import { PageCta } from "@/components/legal/page-cta";
 import { siteConfig } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
-import { DOCS_SUFFIX } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/security"], path: "/docs/security", titleSuffix: DOCS_SUFFIX });
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["security"], path: "/security" });
 
 const headings = [
   { id: "security-policy", text: "Security Policy", level: 2 },
@@ -17,10 +16,10 @@ const headings = [
   { id: "untrusted-input", text: "Untrusted Input Handling", level: 2 },
 ];
 
-export default function SecurityDocPage() {
+export default function SecurityPage() {
   return (
     <div className="flex gap-10">
-      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Security policy", path: "/docs/security" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Security policy", path: "/security" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
@@ -86,10 +85,10 @@ export default function SecurityDocPage() {
           </p>
         </section>
 
-        <DocsCTA />
+        <PageCta />
       </div>
 
-      <DocsToc headings={headings} />
+      <PageToc headings={headings} />
     </div>
   );
 }

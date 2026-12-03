@@ -7,12 +7,15 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { PageViewer } from "../core/PageViewer";
 import { SimplePdfTool } from "../core/SimplePdfTool";
 import { hexToRgb01, outputName } from "../core/pdf-io";
-import { Checkbox, Field, NumberInput, OptionsPanel, RangeInput, TextInput } from "../core/ui";
+import { TemplateGallery } from "../kit/templates/TemplateGallery";
+import { Checkbox, Field, NumberInput, OptionsPanel, RangeInput, Select, TextInput } from "../core/ui";
 import { PageNav } from "./components/BoxOverlay";
 import { PageTargets, resolveTargets, type Targets } from "./components/PageTargets";
 import { SignaturePad } from "./components/SignaturePad";
 import { InkPicker } from "./components/SignatureSources";
 import type { SignatureImage } from "./components/signature-image";
+import { fetchHandFontTtf, HAND_FONTS, handFontCss, useHandFonts } from "./components/handwriting";
+import { handId, INITIALS_STYLES, type InitialsFace, type InitialsStyle } from "./components/initials-styles";
 import { clampToPage, cornerRect, type Corner } from "./ops/geometry";
 import { cornerPlacements, stampImage, stampTextInCorner, type InitialsFont } from "./ops/stamp";
 
@@ -29,20 +32,64 @@ const FONTS: { value: InitialsFont; label: string; css: string }[] = [
   { value: "courier", label: "Mono", css: "bold {s}px 'Courier New', Courier, monospace" },
 ];
 
+const FACE_OPTIONS: { value: InitialsFace; label: string }[] = [
+  ...FONTS.map((f) => ({ value: f.value as InitialsFace, label: f.label })),
+  ...HAND_FONTS.map((f) => ({ value: `hand:${f.id}` as InitialsFace, label: `${f.label} (handwriting)` })),
+];
+
+/** Handwriting faces draw small for their point size; give them more of the box. */
+const sizeFactor = (face: InitialsFace) => (handId(face) ? 0.78 : 0.62);
+
+/** CSS `font` for a face at `px`. */
+function faceCss(face: InitialsFace, px: number): string {
+  const hand = handId(face);
+  return hand ? handFontCss(hand, px) : FONTS.find((f) => f.value === face)!.css.replace("{s}", String(px));
+}
+
 /** Same box width formula as ops/stamp textBoxWidth, measured with the browser's equivalent font. */
-function previewTextWidth(text: string, font: InitialsFont, height: number): number {
+function previewTextWidth(text: string, face: InitialsFace, height: number): number {
   const c = document.createElement("canvas").getContext("2d");
-  const size = height * 0.62;
+  const size = height * sizeFactor(face);
   if (!c) return text.length * size * 0.6 + height * 0.5;
-  c.font = FONTS.find((f) => f.value === font)!.css.replace("{s}", String(size));
+  c.font = faceCss(face, size);
   return c.measureText(text).width + height * 0.5;
+}
+
+/** Thumbnail: a page corner with the initials where the style puts them. */
+function InitialsThumb({ style, text }: { style: InitialsStyle; text: string }) {
+  const h = 22;
+  const top = style.corner.startsWith("top");
+  const left = style.corner.endsWith("left");
+  return (
+    <span className="kp-light absolute inset-0 bg-white">
+      <span className="absolute inset-x-3 top-3 space-y-1.5" aria-hidden="true">
+        {[90, 75, 85, 60].map((w, i) => (
+          <span key={i} className="block h-1 rounded bg-slate-200" style={{ width: `${w}%` }} />
+        ))}
+      </span>
+      <span
+        className="absolute flex items-center justify-center px-1.5 leading-none whitespace-nowrap"
+        style={{
+          [top ? "top" : "bottom"]: 6,
+          [left ? "left" : "right"]: 8,
+          height: h,
+          color: style.color,
+          font: faceCss(style.face, h * sizeFactor(style.face)),
+          border: style.border ? `1px solid ${style.color}` : undefined,
+        }}
+      >
+        {text}
+      </span>
+    </span>
+  );
 }
 
 export default function AddInitials() {
   const [mode, setMode] = useState<"type" | "draw">("type");
   const [text, setText] = useState("");
-  const [font, setFont] = useState<InitialsFont>("times-italic");
-  const [color, setColor] = useState("#0b2a6f");
+  const [face, setFace] = useState<InitialsFace>(INITIALS_STYLES[0].face);
+  const [styleId, setStyleId] = useState<string | undefined>(INITIALS_STYLES[0].id);
+  const [color, setColor] = useState(INITIALS_STYLES[0].color);
   const [img, setImgState] = useState<SignatureImage | null>(null);
   const [corner, setCorner] = useState<Corner>("bottom-right");
   const [margin, setMargin] = useState(28);
@@ -59,6 +106,20 @@ export default function AddInitials() {
   }, []);
 
   const ready = mode === "type" ? text.trim().length > 0 : !!img;
+  // Load every handwriting face the gallery shows; the state change re-measures the preview box.
+  useHandFonts(INITIALS_STYLES.map((st) => handId(st.face) ?? "").concat(handId(face) ?? ""));
+  const custom = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setStyleId(undefined);
+  };
+  const applyStyle = (st: InitialsStyle) => {
+    setStyleId(st.id);
+    setFace(st.face);
+    setColor(st.color);
+    setBorder(st.border);
+    setCorner(st.corner);
+    setHeight(st.height);
+  };
 
   return (
     <SimplePdfTool
@@ -74,12 +135,12 @@ export default function AddInitials() {
         const boxW =
           mode === "type"
             ? text.trim()
-              ? previewTextWidth(text.trim(), font, height)
+              ? previewTextWidth(text.trim(), face, height)
               : height * 1.5
             : img
               ? (height * img.width) / img.height
               : height * 1.5;
-        const fontCss = FONTS.find((f) => f.value === font)!.css;
+
         return (
           <>
             <OptionsPanel title="Initials">
@@ -102,8 +163,8 @@ export default function AddInitials() {
                       placeholder="J.D."
                     />
                   </Field>
-                  <Field label="Style">
-                    <SegmentedControl options={FONTS} value={font} onChange={setFont} size="sm" />
+                  <Field label="Font" htmlFor="ini-face">
+                    <Select id="ini-face" value={face} onChange={custom(setFace)} options={FACE_OPTIONS} />
                   </Field>
                 </div>
               ) : (
@@ -119,22 +180,35 @@ export default function AddInitials() {
                 </div>
               )}
               <Field label="Ink">
-                <InkPicker value={color} onChange={setColor} />
+                <InkPicker value={color} onChange={custom(setColor)} />
               </Field>
+              {mode === "type" && (
+                <div className="kp-scroll max-h-[300px] overflow-y-auto pr-1">
+                  <TemplateGallery
+                    title="Initials styles"
+                    templates={INITIALS_STYLES}
+                    selectedId={styleId}
+                    onSelect={applyStyle}
+                    columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+                    previewClassName="h-20"
+                    renderPreview={(st) => <InitialsThumb style={st} text={text.trim() || "J.D."} />}
+                  />
+                </div>
+              )}
             </OptionsPanel>
 
             <OptionsPanel title="Position">
-              <SegmentedControl label="Corner" options={CORNERS} value={corner} onChange={setCorner} />
+              <SegmentedControl label="Corner" options={CORNERS} value={corner} onChange={custom(setCorner)} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Distance from edges">
                   <NumberInput value={margin} onChange={setMargin} min={0} max={200} step={2} suffix="pt" />
                 </Field>
                 <Field label="Height">
-                  <RangeInput value={height} onChange={setHeight} min={12} max={72} format={(v) => `${v} pt`} />
+                  <RangeInput value={height} onChange={custom(setHeight)} min={12} max={72} format={(v) => `${v} pt`} />
                 </Field>
               </div>
               {mode === "type" && (
-                <Checkbox id="ini-border" checked={border} onChange={setBorder} label="Draw a box around them" />
+                <Checkbox id="ini-border" checked={border} onChange={custom(setBorder)} label="Draw a box around them" />
               )}
               <PageTargets value={targets} onChange={setTargets} pageCount={doc.pageCount} current={page} />
             </OptionsPanel>
@@ -161,7 +235,7 @@ export default function AddInitials() {
                           height: r.height * s,
                           borderColor: color,
                           color,
-                          font: fontCss.replace("{s}", String(height * 0.62 * s)),
+                          font: faceCss(face, height * sizeFactor(face) * s),
                           lineHeight: 1,
                         }}
                         title={onThisPage ? undefined : "Not added on this page"}
@@ -184,11 +258,14 @@ export default function AddInitials() {
       run={async ({ file, bytes, pageCount }) => {
         const { indices, error } = resolveTargets(targets, page, pageCount);
         if (error) throw new Error(error);
+        const hand = handId(face);
         const result =
           mode === "type"
             ? await stampTextInCorner(bytes, {
                 text,
-                font,
+                font: hand ? "helvetica-bold" : (face as InitialsFont),
+                fontBytes: hand ? await fetchHandFontTtf(hand) : undefined,
+                sizeFactor: sizeFactor(face),
                 height,
                 color: hexToRgb01(color),
                 corner,

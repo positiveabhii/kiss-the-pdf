@@ -6,157 +6,68 @@ import { Checkbox, Field, NumberInput, RangeInput, Select, TextArea, TextInput }
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Panel } from "@/features/tools/kit/ui";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 import { AiAssist } from "../ai-kit/AiAssist";
 import { ColorField, SplitTool } from "../design/design-ui";
 import { ErrorText, ExportButton } from "../design/icon-ui";
 import { canvasToBlob, loadImage, makeCanvas, slugName } from "../design/canvas";
-import { FONT_STACKS, stackFor } from "../design/icon-render";
-import { fitFontSize, wrapText } from "../design/img-og";
-import { captionBarHeight, fitWithin, memeText, sizeError } from "./image-core";
+import { sizeError } from "./image-core";
 import { memeCaptionsAction, type MemeCaption } from "./images-ai";
 import { imageForAi } from "./image-ui";
+import { MEME_TEMPLATE_BY_ID, MEME_TEMPLATES, type MemeTemplate, type MemeText } from "./meme-templates";
+import { drawMeme, MAX_SIDE, MEME_LAYOUTS, memeFonts, memeSize, slotsFor, type Meme, type MemeLayout } from "./tpl-visual-meme";
+import { ensureFonts, FONT_OPTIONS } from "./tpl-visual-fonts";
+import { PATTERN_LABELS, PATTERNS, type Pattern } from "./tpl-visual-patterns";
+import { CanvasThumb, EditorTabs, revealPreview, TabPanel, ThumbFrame } from "./tpl-visual-ui";
 
-type Mode = "meme" | "caption";
+const MEME_FONT_OPTIONS = [{ value: "impact", label: "Impact (classic meme)" }, ...FONT_OPTIONS];
+const TEXT_KEYS = ["top", "bottom", "caption", "name", "handle"] as const;
+const TWO_PART: MemeLayout[] = ["classic", "compare", "stack", "poster"];
 
-type Meme = {
-  mode: Mode;
-  top: string;
-  bottom: string;
-  caption: string;
-  uppercase: boolean;
-  fill: string;
-  stroke: string;
-  strokeScale: number;
-  sizeScale: number;
-  position: "above" | "below";
-  bar: string;
-  ink: string;
-  font: string;
-  captionSize: number;
-  align: CanvasTextAlign;
-};
+const fromTemplate = (tp: MemeTemplate): Meme => ({ layout: tp.layout, ...tp.text, labels: [...tp.text.labels], ...tp.style });
 
-const MEME_FONT = "Impact, Anton, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif";
-const MAX_SIDE = 2400;
-
-type Source = { img: HTMLImageElement | null; blankW: number; blankH: number; blankColor: string };
-
-/** Size of the picture area (before any caption bar). */
-function baseSize(src: Source) {
-  return src.img ? fitWithin(src.img.naturalWidth, src.img.naturalHeight, MAX_SIDE) : { width: src.blankW, height: src.blankH };
+function startTemplate(mode?: string, template?: string) {
+  if (template && MEME_TEMPLATE_BY_ID.has(template)) return MEME_TEMPLATE_BY_ID.get(template)!;
+  return MEME_TEMPLATE_BY_ID.get(mode === "caption" ? "caption-top" : "classic-white")!;
 }
 
-/** Lines and bar height for caption mode at a given picture width. */
-function captionLayout(ctx: CanvasRenderingContext2D, m: Meme, w: number) {
-  const size = Math.max(12, (w * m.captionSize) / 100);
-  const pad = Math.round(size * 0.9);
-  ctx.font = `600 ${size}px ${stackFor(m.font)}`;
-  const lines = m.caption.trim() ? wrapText(m.caption.trim(), w - pad * 2, (s) => ctx.measureText(s).width).lines : [];
-  return { size, pad, lines, bar: captionBarHeight(lines.length, size, 1.28, pad) };
-}
+type Pic = { img: HTMLImageElement; name: string } | null;
 
-/** Output size for the current settings (caption mode adds the bar). */
-export function outputSize(ctx: CanvasRenderingContext2D, m: Meme, src: Source) {
-  const b = baseSize(src);
-  if (m.mode === "meme") return b;
-  return { width: b.width, height: b.height + captionLayout(ctx, m, b.width).bar };
-}
-
-export function drawMeme(ctx: CanvasRenderingContext2D, m: Meme, src: Source) {
-  const { width: w, height: h } = baseSize(src);
-  const layout = m.mode === "caption" ? captionLayout(ctx, m, w) : null;
-  const imgY = layout && m.position === "above" ? layout.bar : 0;
-  const totalH = h + (layout?.bar ?? 0);
-  ctx.clearRect(0, 0, w, totalH);
-  if (src.img) {
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(src.img, 0, imgY, w, h);
-  } else {
-    ctx.fillStyle = src.blankColor;
-    ctx.fillRect(0, imgY, w, h);
-  }
-
-  if (layout) {
-    if (!layout.bar) return;
-    const barY = m.position === "above" ? 0 : h;
-    ctx.fillStyle = m.bar;
-    ctx.fillRect(0, barY, w, layout.bar);
-    ctx.font = `600 ${layout.size}px ${stackFor(m.font)}`;
-    ctx.fillStyle = m.ink;
-    ctx.textAlign = m.align;
-    ctx.textBaseline = "top";
-    const x = m.align === "center" ? w / 2 : m.align === "right" ? w - layout.pad : layout.pad;
-    const lh = layout.size * 1.28;
-    layout.lines.forEach((l, i) => ctx.fillText(l, x, barY + layout.pad + i * lh + (lh - layout.size) / 2));
-    return;
-  }
-
-  const maxW = w * 0.92;
-  const draw = (raw: string, where: "top" | "bottom") => {
-    const text = memeText(raw.trim(), m.uppercase);
-    if (!text) return;
-    const measureAt = (size: number) => {
-      ctx.font = `${size}px ${MEME_FONT}`;
-      return (s: string) => ctx.measureText(s).width;
-    };
-    const size = Math.round(fitFontSize(text, maxW, 3, (h / 7) * m.sizeScale, Math.max(12, h / 28), measureAt));
-    ctx.font = `${size}px ${MEME_FONT}`;
-    const lines = wrapText(text, maxW, (s) => ctx.measureText(s).width, 3).lines;
-    const lh = size * 1.08;
-    const margin = h * 0.03;
-    const startY = where === "top" ? margin : h - margin - lines.length * lh;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.lineJoin = "round";
-    ctx.miterLimit = 2;
-    ctx.lineWidth = Math.max(2, (size / 7) * m.strokeScale);
-    ctx.strokeStyle = m.stroke;
-    ctx.fillStyle = m.fill;
-    lines.forEach((l, i) => {
-      if (m.strokeScale > 0) ctx.strokeText(l, w / 2, startY + i * lh);
-      ctx.fillText(l, w / 2, startY + i * lh);
-    });
-  };
-  draw(m.top, "top");
-  draw(m.bottom, "bottom");
-}
-
-/** Classic top/bottom meme text, or a clean caption bar above or below a picture. */
-export default function MemeGenerator({ mode }: { mode?: string }) {
-  const startMode: Mode = mode === "caption" ? "caption" : "meme";
-  const [m, setM] = useState<Meme>({
-    mode: startMode,
-    top: "When the code works on the first try",
-    bottom: "Suspicious, but I'll take it",
-    caption: "When the code works on the first try and you have no idea why.",
-    uppercase: true,
-    fill: "#ffffff",
-    stroke: "#000000",
-    strokeScale: 1,
-    sizeScale: 1,
-    position: "above",
-    bar: "#ffffff",
-    ink: "#111111",
-    font: "sans",
-    captionSize: 5,
-    align: "left",
-  });
-  const [img, setImg] = useState<HTMLImageElement | null>(null);
-  const [name, setName] = useState("");
+/** Memes from 26 original layouts: classic text, caption bars, comparisons, panels, post cards, posters and more. */
+export default function MemeGenerator({ mode, template }: { mode?: string; template?: string }) {
+  const first = useMemo(() => startTemplate(mode, template), [mode, template]);
+  const [m, setM] = useState<Meme>(() => fromTemplate(first));
+  const [templateId, setTemplateId] = useState(first.id);
+  const [sample, setSample] = useState<MemeText>(first.text);
+  const [keepText, setKeepText] = useState(true);
+  const [tab, setTab] = useState<"templates" | "edit">("templates");
+  const [pics, setPics] = useState<Pic[]>([null, null, null, null]);
   const [blankW, setBlankW] = useState(1080);
   const [blankH, setBlankH] = useState(1080);
-  const [blankColor, setBlankColor] = useState("#5b3df5");
   const [sendImage, setSendImage] = useState(false);
+  const [fontTick, setFontTick] = useState(0);
   const [error, setError] = useState("");
   const ref = useRef<HTMLCanvasElement>(null);
   const set = <K extends keyof Meme>(k: K, v: Meme[K]) => setM((p) => ({ ...p, [k]: v }));
+  const setLabel = (i: number, v: string) => setM((p) => ({ ...p, labels: p.labels.map((l, j) => (j === i ? v : l)) }));
 
+  const slots = slotsFor(m.layout);
+  const img = pics[0]?.img ?? null;
+  const imgs = useMemo(() => pics.map((p) => p?.img ?? null), [pics]);
   const blankError = img ? "" : sizeError(blankW, blankH);
-  const src: Source = { img, blankW: Math.round(blankW), blankH: Math.round(blankH), blankColor };
-  const dims = useMemo(
-    () => (blankError ? { width: 1, height: 1 } : outputSize(makeCanvas(1, 1).ctx, m, { img, blankW: Math.round(blankW), blankH: Math.round(blankH), blankColor })),
-    [m, img, blankW, blankH, blankColor, blankError]
-  );
+  const src = useMemo(() => ({ imgs, blankW: Math.round(blankW), blankH: Math.round(blankH) }), [imgs, blankW, blankH]);
+  const dims = useMemo(() => {
+    void fontTick;
+    return blankError ? { width: 1, height: 1 } : memeSize(makeCanvas(1, 1).ctx, m, src);
+  }, [m, src, blankError, fontTick]);
+
+  useEffect(() => {
+    let alive = true;
+    ensureFonts(memeFonts(m)).then(() => alive && setFontTick((n) => n + 1));
+    return () => {
+      alive = false;
+    };
+  }, [m.font]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const c = ref.current;
@@ -165,20 +76,79 @@ export default function MemeGenerator({ mode }: { mode?: string }) {
     if (!ctx) return;
     c.width = dims.width;
     c.height = dims.height;
-    drawMeme(ctx, m, { img, blankW: Math.round(blankW), blankH: Math.round(blankH), blankColor });
-  }, [m, img, blankW, blankH, blankColor, blankError, dims]);
+    drawMeme(ctx, m, src);
+  }, [m, src, blankError, dims, fontTick]);
+
+  const applyTemplate = (tp: MemeTemplate) => {
+    setTemplateId(tp.id);
+    setM((prev) => {
+      const next = fromTemplate(tp);
+      if (keepText) {
+        for (const k of TEXT_KEYS) if (prev[k] !== sample[k] && prev[k].trim()) next[k] = prev[k];
+        next.labels = next.labels.map((l, i) => (prev.labels[i] !== sample.labels[i] && prev.labels[i].trim() ? prev.labels[i] : l));
+      }
+      return next;
+    });
+    setSample(tp.text);
+    revealPreview("mg-preview");
+  };
 
   const exportAs = async (type: "image/png" | "image/jpeg") => {
     if (blankError) throw new Error(blankError);
-    const probe = makeCanvas(1, 1).ctx;
-    const s = outputSize(probe, m, src);
+    await ensureFonts(memeFonts(m));
+    const s = memeSize(makeCanvas(1, 1).ctx, m, src);
     const { canvas, ctx } = makeCanvas(s.width, s.height);
     drawMeme(ctx, m, src);
     return canvasToBlob(canvas, type, 0.92);
   };
   const applyCaption = (c: MemeCaption) =>
-    setM((p) => (p.mode === "caption" ? { ...p, caption: [c.top, c.bottom].filter(Boolean).join(" ") } : { ...p, top: c.top, bottom: c.bottom }));
-  const fileBase = slugName(m.mode === "caption" ? m.caption : `${m.top} ${m.bottom}`, "meme");
+    setM((p) => {
+      if (p.layout === "classic" || p.layout === "poster") return { ...p, top: c.top, bottom: c.bottom };
+      if (p.layout === "compare" || p.layout === "stack") return { ...p, labels: [c.top, c.bottom, p.labels[2], p.labels[3]] };
+      return { ...p, caption: [c.top, c.bottom].filter(Boolean).join(" ") };
+    });
+  const textForName = m.layout === "classic" || m.layout === "poster" ? `${m.top} ${m.bottom}` : m.layout === "compare" || m.layout === "stack" || m.layout === "grid4" ? m.labels.join(" ") : m.caption;
+  const fileBase = slugName(textForName, "meme");
+
+  const openPic = (i: number) => async (f: File[]) => {
+    try {
+      const loaded = await loadImage(f[0]);
+      setPics((p) => p.map((x, j) => (j === i ? { img: loaded, name: f[0].name } : x)));
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "This picture couldn't be opened.");
+    }
+  };
+  const removePic = (i: number) => setPics((p) => p.map((x, j) => (j === i ? null : x)));
+  const current = MEME_TEMPLATE_BY_ID.get(templateId);
+  const thumbSrc = useMemo(() => ({ imgs, blankW: 1080, blankH: 1080 }), [imgs]);
+  const picKey = pics.map((p) => p?.name ?? "-").join("|");
+
+  const colourPair = (barLabel: string, inkLabel: string) => (
+    <div className="grid grid-cols-2 gap-3">
+      <ColorField id="mg-bar" label={barLabel} value={m.bar} onChange={(v) => set("bar", v)} />
+      <ColorField id="mg-ink" label={inkLabel} value={m.ink} onChange={(v) => set("ink", v)} />
+    </div>
+  );
+  const outlineControls = (
+    <>
+      <Field label="Text size" htmlFor="mg-size">
+        <RangeInput id="mg-size" min={0.4} max={1.6} step={0.05} value={m.sizeScale} onChange={(v) => set("sizeScale", v)} format={(v) => `${Math.round(v * 100)}%`} />
+      </Field>
+      <Field label="Outline" htmlFor="mg-stroke">
+        <RangeInput id="mg-stroke" min={0} max={2} step={0.1} value={m.strokeScale} onChange={(v) => set("strokeScale", v)} format={(v) => (v ? `${v.toFixed(1)}×` : "Off")} />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <ColorField id="mg-fill" label="Text colour" value={m.fill} onChange={(v) => set("fill", v)} />
+        <ColorField id="mg-outline" label="Outline colour" value={m.stroke} onChange={(v) => set("stroke", v)} />
+      </div>
+    </>
+  );
+  const captionSizeControl = (
+    <Field label="Text size" htmlFor="mg-csize">
+      <RangeInput id="mg-csize" min={2.5} max={9} step={0.25} value={m.captionSize} onChange={(v) => set("captionSize", v)} format={(v) => `${v}%`} />
+    </Field>
+  );
 
   return (
     <SplitTool
@@ -190,7 +160,13 @@ export default function MemeGenerator({ mode }: { mode?: string }) {
               title="AI captions"
               actions={[
                 {
-                  ...memeCaptionsAction({ mode: m.mode, hasImage: Boolean(img), sendImage, image: () => (img ? imageForAi(img, 768) : Promise.resolve([])), apply: applyCaption }),
+                  ...memeCaptionsAction({
+                    mode: TWO_PART.includes(m.layout) ? "meme" : "caption",
+                    hasImage: Boolean(img),
+                    sendImage,
+                    image: () => (img ? imageForAi(img, 768) : Promise.resolve([])),
+                    apply: applyCaption,
+                  }),
                   render: (list: MemeCaption[]) => (
                     <ul className="space-y-2">
                       {list.map((c, i) => (
@@ -211,117 +187,219 @@ export default function MemeGenerator({ mode }: { mode?: string }) {
             />
             <Checkbox id="mg-send" label="Let AI see the picture" checked={sendImage} onChange={setSendImage} />
           </div>
-          <SegmentedControl
-            label="Style"
-            size="sm"
-            value={m.mode}
-            onChange={(v) => set("mode", v)}
-            options={[
-              { value: "meme", label: "Top and bottom text" },
-              { value: "caption", label: "Caption bar" },
+          {Array.from({ length: slots }, (_, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <FileDropZone
+                  compact
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"
+                  title={pics[i] ? `Replace ${pics[i]!.name}` : slots > 1 ? `Choose picture ${i + 1}` : "Choose a picture"}
+                  onFiles={openPic(i)}
+                  onRejected={() => setError("Use a PNG, JPG, WebP, GIF, AVIF or BMP image.")}
+                />
+              </div>
+              {pics[i] && (
+                <button type="button" aria-label={`Remove picture ${i + 1}`} onClick={() => removePic(i)} className="rounded-md p-1.5 hover:bg-coral-soft">
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          ))}
+          <EditorTabs
+            idBase="mg"
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { id: "templates", label: `Layouts · ${MEME_TEMPLATES.length}` },
+              { id: "edit", label: "Text and style" },
             ]}
           />
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <FileDropZone
-                compact
-                accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"
-                title={name ? `Replace ${name}` : "Choose a picture"}
-                onFiles={async (f) => {
-                  try {
-                    setImg(await loadImage(f[0]));
-                    setName(f[0].name);
-                    setError("");
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : "This picture couldn't be opened.");
-                  }
-                }}
-                onRejected={() => setError("Use a PNG, JPG, WebP, GIF, AVIF or BMP image.")}
-              />
-            </div>
-            {img && (
-              <button type="button" aria-label="Remove picture" onClick={() => (setImg(null), setName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
-                <X size={16} />
-              </button>
-            )}
-          </div>
-          {!img && (
-            <div className="grid grid-cols-3 gap-2">
-              <Field label="Blank width" htmlFor="mg-bw">
-                <NumberInput id="mg-bw" value={blankW} min={16} max={8192} onChange={setBlankW} />
-              </Field>
-              <Field label="Blank height" htmlFor="mg-bh">
-                <NumberInput id="mg-bh" value={blankH} min={16} max={8192} onChange={setBlankH} />
-              </Field>
-              <ColorField id="mg-bc" label="Colour" value={blankColor} onChange={setBlankColor} />
-            </div>
-          )}
+          <TabPanel idBase="mg" id="templates" active={tab === "templates"}>
+            <Checkbox id="mg-keep" label="Keep the text I've typed when switching" checked={keepText} onChange={setKeepText} />
+            <TemplateGallery
+              title="Meme layouts"
+              templates={MEME_TEMPLATES}
+              selectedId={templateId}
+              onSelect={applyTemplate}
+              compact
+              previewClassName="aspect-square"
+              renderPreview={(tp) => {
+                const tm = fromTemplate(tp);
+                const g = memeSize(makeCanvas(1, 1).ctx, tm, thumbSrc);
+                return (
+                  <ThumbFrame>
+                    <CanvasThumb
+                      width={g.width}
+                      height={g.height}
+                      fonts={memeFonts(tm)}
+                      drawKey={`${tp.id}-${picKey}`}
+                      draw={(ctx) => drawMeme(ctx, tm, thumbSrc)}
+                      className="rounded-[3px] shadow-sm"
+                      max={320}
+                    />
+                  </ThumbFrame>
+                );
+              }}
+            />
+          </TabPanel>
+          <TabPanel idBase="mg" id="edit" active={tab === "edit"}>
+            <Field label="Layout" htmlFor="mg-layout">
+              <Select id="mg-layout" value={m.layout} onChange={(v) => set("layout", v as MemeLayout)} options={MEME_LAYOUTS.map((l) => ({ value: l.value, label: l.label }))} />
+            </Field>
 
-          {m.mode === "meme" ? (
-            <>
-              <Field label="Top text" htmlFor="mg-top">
-                <TextInput id="mg-top" value={m.top} onChange={(e) => set("top", e.target.value)} />
+            {(m.layout === "classic" || m.layout === "poster") && (
+              <>
+                <Field label={m.layout === "poster" ? "Title" : "Top text"} htmlFor="mg-top">
+                  <TextInput id="mg-top" value={m.top} onChange={(e) => set("top", e.target.value)} />
+                </Field>
+                <Field label={m.layout === "poster" ? "Subtitle" : "Bottom text"} htmlFor="mg-bottom">
+                  <TextInput id="mg-bottom" value={m.bottom} onChange={(e) => set("bottom", e.target.value)} />
+                </Field>
+              </>
+            )}
+            {m.layout === "post" && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Display name" htmlFor="mg-name">
+                  <TextInput id="mg-name" value={m.name} onChange={(e) => set("name", e.target.value)} />
+                </Field>
+                <Field label="Handle" htmlFor="mg-handle">
+                  <TextInput id="mg-handle" value={m.handle} onChange={(e) => set("handle", e.target.value)} />
+                </Field>
+              </div>
+            )}
+            {m.layout === "live" && (
+              <Field label="Tag" htmlFor="mg-tag">
+                <TextInput id="mg-tag" value={m.labels[0]} placeholder="e.g. Live, Update, Just in" onChange={(e) => setLabel(0, e.target.value)} />
               </Field>
-              <Field label="Bottom text" htmlFor="mg-bottom">
-                <TextInput id="mg-bottom" value={m.bottom} onChange={(e) => set("bottom", e.target.value)} />
+            )}
+            {!["classic", "poster", "stack"].includes(m.layout) && (
+              <Field label={m.layout === "compare" || m.layout === "grid4" ? "Title (optional)" : m.layout === "post" ? "Post text" : m.layout === "live" ? "Headline" : "Caption"} htmlFor="mg-caption">
+                <TextArea id="mg-caption" rows={m.layout === "compare" || m.layout === "grid4" ? 1 : 3} value={m.caption} onChange={(e) => set("caption", e.target.value)} />
               </Field>
+            )}
+            {(m.layout === "compare" || m.layout === "stack" || m.layout === "grid4") && (
+              <div className="grid grid-cols-2 gap-3">
+                {Array.from({ length: slots }, (_, i) => (
+                  <Field key={i} label={`${m.layout === "grid4" ? "Panel" : m.layout === "stack" ? "Row" : "Label"} ${i + 1}`} htmlFor={`mg-label-${i}`}>
+                    <TextInput id={`mg-label-${i}`} value={m.labels[i]} onChange={(e) => setLabel(i, e.target.value)} />
+                  </Field>
+                ))}
+              </div>
+            )}
+
+            {(m.layout === "classic" || m.layout === "grid4") && outlineControls}
+            {m.layout === "subtitle" && (
+              <>
+                {captionSizeControl}
+                <div className="grid grid-cols-2 gap-3">
+                  <ColorField id="mg-fill" label="Text colour" value={m.fill} onChange={(v) => set("fill", v)} />
+                  <ColorField id="mg-outline" label="Outline colour" value={m.stroke} onChange={(v) => set("stroke", v)} />
+                </div>
+              </>
+            )}
+            {m.layout === "caption" && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <SegmentedControl
+                    label="Position"
+                    size="sm"
+                    value={m.position}
+                    onChange={(v) => set("position", v)}
+                    options={[
+                      { value: "above", label: "Above" },
+                      { value: "below", label: "Below" },
+                    ]}
+                  />
+                  <SegmentedControl
+                    label="Align"
+                    size="sm"
+                    value={m.align}
+                    onChange={(v) => set("align", v)}
+                    options={[
+                      { value: "left", label: "Left" },
+                      { value: "center", label: "Centre" },
+                    ]}
+                  />
+                </div>
+                {colourPair("Bar colour", "Text colour")}
+                {captionSizeControl}
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" onClick={() => setM((p) => ({ ...p, bar: "#ffffff", ink: "#111111" }))} className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
+                    White bar
+                  </button>
+                  <button type="button" onClick={() => setM((p) => ({ ...p, bar: "#111111", ink: "#ffffff" }))} className="rounded-lg border-2 border-ink bg-ink px-2.5 py-1 text-xs font-bold text-white">
+                    Black bar
+                  </button>
+                </div>
+              </>
+            )}
+            {(m.layout === "compare" || m.layout === "stack") && colourPair("Background", "Text colour")}
+            {m.layout === "stack" && (
               <Field label="Text size" htmlFor="mg-size">
                 <RangeInput id="mg-size" min={0.4} max={1.6} step={0.05} value={m.sizeScale} onChange={(v) => set("sizeScale", v)} format={(v) => `${Math.round(v * 100)}%`} />
               </Field>
-              <Field label="Outline" htmlFor="mg-stroke">
-                <RangeInput id="mg-stroke" min={0} max={2} step={0.1} value={m.strokeScale} onChange={(v) => set("strokeScale", v)} format={(v) => (v ? `${v.toFixed(1)}×` : "Off")} />
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <ColorField id="mg-fill" label="Text colour" value={m.fill} onChange={(v) => set("fill", v)} />
-                <ColorField id="mg-outline" label="Outline colour" value={m.stroke} onChange={(v) => set("stroke", v)} />
-              </div>
-              <Checkbox id="mg-upper" label="ALL CAPS" checked={m.uppercase} onChange={(v) => set("uppercase", v)} />
-            </>
-          ) : (
-            <>
-              <Field label="Caption" htmlFor="mg-caption">
-                <TextArea id="mg-caption" rows={3} value={m.caption} onChange={(e) => set("caption", e.target.value)} />
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <SegmentedControl
-                  label="Position"
-                  size="sm"
-                  value={m.position}
-                  onChange={(v) => set("position", v)}
-                  options={[
-                    { value: "above", label: "Above" },
-                    { value: "below", label: "Below" },
-                  ]}
-                />
-                <SegmentedControl
-                  label="Align"
-                  size="sm"
-                  value={m.align}
-                  onChange={(v) => set("align", v)}
-                  options={[
-                    { value: "left", label: "Left" },
-                    { value: "center", label: "Centre" },
-                  ]}
-                />
-                <ColorField id="mg-bar" label="Bar colour" value={m.bar} onChange={(v) => set("bar", v)} />
-                <ColorField id="mg-ink" label="Text colour" value={m.ink} onChange={(v) => set("ink", v)} />
-              </div>
-              <Field label="Text size" htmlFor="mg-csize">
-                <RangeInput id="mg-csize" min={2.5} max={9} step={0.25} value={m.captionSize} onChange={(v) => set("captionSize", v)} format={(v) => `${v}%`} />
-              </Field>
+            )}
+            {m.layout === "post" && (
+              <>
+                {colourPair("Card", "Text")}
+                <ColorField id="mg-pata" label="Avatar colour" value={m.patA} onChange={(v) => set("patA", v)} />
+                {captionSizeControl}
+              </>
+            )}
+            {(m.layout === "poster" || m.layout === "polaroid") && (
+              <>
+                {colourPair(m.layout === "poster" ? "Frame" : "Paper", "Text colour")}
+                <Field label="Text size" htmlFor="mg-size">
+                  <RangeInput id="mg-size" min={0.4} max={1.6} step={0.05} value={m.sizeScale} onChange={(v) => set("sizeScale", v)} format={(v) => `${Math.round(v * 100)}%`} />
+                </Field>
+              </>
+            )}
+            {m.layout === "live" && (
+              <>
+                {colourPair("Bar", "Headline colour")}
+                <div className="grid grid-cols-2 gap-3">
+                  <ColorField id="mg-pata" label="Tag colour" value={m.patA} onChange={(v) => set("patA", v)} />
+                  <ColorField id="mg-fill" label="Tag text" value={m.fill} onChange={(v) => set("fill", v)} />
+                </div>
+                {captionSizeControl}
+              </>
+            )}
+            {m.layout === "sticker" && (
+              <>
+                {colourPair("Sticker", "Text colour")}
+                <ColorField id="mg-outline" label="Sticker edge" value={m.stroke} onChange={(v) => set("stroke", v)} />
+                {captionSizeControl}
+              </>
+            )}
+
+            <div className="grid grid-cols-2 items-end gap-3">
               <Field label="Font" htmlFor="mg-font">
-                <Select id="mg-font" value={m.font} onChange={(v) => set("font", v)} options={FONT_STACKS.map((f) => ({ value: f.value, label: f.label }))} />
+                <Select id="mg-font" value={m.font} onChange={(v) => set("font", v)} options={MEME_FONT_OPTIONS} />
               </Field>
-              <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => setM((p) => ({ ...p, bar: "#ffffff", ink: "#111111" }))} className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-                  White bar
-                </button>
-                <button type="button" onClick={() => setM((p) => ({ ...p, bar: "#111111", ink: "#ffffff" }))} className="rounded-lg border-2 border-ink bg-ink px-2.5 py-1 text-xs font-bold text-white">
-                  Black bar
-                </button>
+              <Checkbox id="mg-upper" label="ALL CAPS" checked={m.uppercase} onChange={(v) => set("uppercase", v)} />
+            </div>
+
+            <div className="space-y-3 border-t-2 border-ink/10 pt-3">
+              <p className="text-[11px] text-ink-muted">Picture slots without a photo use this background.</p>
+              {!img && slots === 1 && m.layout !== "post" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Blank width" htmlFor="mg-bw">
+                    <NumberInput id="mg-bw" value={blankW} min={16} max={8192} onChange={setBlankW} />
+                  </Field>
+                  <Field label="Blank height" htmlFor="mg-bh">
+                    <NumberInput id="mg-bh" value={blankH} min={16} max={8192} onChange={setBlankH} />
+                  </Field>
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-3">
+                <ColorField id="mg-bc" label="Background" value={m.blankColor} onChange={(v) => set("blankColor", v)} />
+                <Field label="Pattern" htmlFor="mg-pattern">
+                  <Select id="mg-pattern" value={m.pattern} onChange={(v) => set("pattern", v as Pattern)} options={PATTERNS.map((x) => ({ value: x, label: PATTERN_LABELS[x] }))} />
+                </Field>
+                {m.pattern !== "none" && <ColorField id="mg-patb" label="Pattern colour" value={m.layout === "post" || m.layout === "live" ? m.patB : m.patA} onChange={(v) => set(m.layout === "post" || m.layout === "live" ? "patB" : "patA", v)} />}
               </div>
-            </>
-          )}
+            </div>
+          </TabPanel>
         </>
       }
     >
@@ -331,9 +409,10 @@ export default function MemeGenerator({ mode }: { mode?: string }) {
         ) : (
           <div className="flex justify-center">
             <canvas
+              id="mg-preview"
               ref={ref}
               role="img"
-              aria-label={m.mode === "caption" ? `Picture with caption: ${m.caption}` : `Meme: ${m.top} ${m.bottom}`}
+              aria-label={`Meme: ${textForName}`}
               className="kp-checker block h-auto rounded-md border-2 border-ink"
               style={{ width: `min(100%, calc(60dvh * ${(dims.width / dims.height).toFixed(4)}))` }}
             />
@@ -344,7 +423,8 @@ export default function MemeGenerator({ mode }: { mode?: string }) {
         <ExportButton primary label="Download PNG" fileName={`${fileBase}.png`} onError={setError} disabled={Boolean(blankError)} make={() => exportAs("image/png")} />
         <ExportButton label="JPG" fileName={`${fileBase}.jpg`} onError={setError} disabled={Boolean(blankError)} make={() => exportAs("image/jpeg")} />
         <span className="min-w-0 flex-1 text-[11px] text-ink-muted">
-          {img ? `Large pictures are scaled to ${MAX_SIDE.toLocaleString()} px on the long side. ` : "No picture yet: a blank background is used. "}No watermark.
+          {current ? `Layout: ${current.name}. ` : ""}
+          {img ? `Large pictures are scaled to ${MAX_SIDE.toLocaleString()} px on the long side. ` : "No picture yet: an original pattern fills the frame. "}No watermark.
         </span>
       </div>
       <ErrorText>{error}</ErrorText>

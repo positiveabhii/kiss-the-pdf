@@ -9,6 +9,7 @@ import {
   verifyItems,
   writeFindPatternAction,
   draftMarkdownAction,
+  fillTemplateAction,
   improveMarkdownAction,
   simplifyAction,
   explainReadabilityAction,
@@ -35,6 +36,17 @@ describe("rewrite actions", () => {
     await expect(buildRequest(improveMarkdownAction("  ", () => {}), "")).rejects.toThrow("Type or paste some text first.");
     await expect(runWithReply(varyWordingAction("a a", ["a"], () => {}), JSON.stringify({ text: " " }))).rejects.toMatchObject({ kind: "format" });
     await expect(runWithReply(tidyTextAction("x", () => {}), "not json")).rejects.toMatchObject({ kind: "format" });
+  });
+
+  it("fills a template's placeholders and refuses an empty document", async () => {
+    const apply = vi.fn();
+    const action = fillTemplateAction("# [Project name]\n\n[One sentence]", apply);
+    const { value, body } = await runWithReply(action, JSON.stringify({ text: "# photosort\n\nRenames photos." }), "A CLI that renames photos");
+    expect(body.messages[1].content).toContain("Fill this template for: A CLI that renames photos");
+    expect(body.messages[1].content).toContain("[Project name]");
+    action.apply!(value);
+    expect(apply).toHaveBeenCalledWith("# photosort\n\nRenames photos.");
+    await expect(buildRequest(fillTemplateAction(" ", apply), "x")).rejects.toThrow("Pick a template");
   });
 
   it("drafts markdown even with an empty editor", async () => {

@@ -69,7 +69,7 @@ export default function CaptionFormatter({ platform, spacer }: { platform?: stri
             title="Caption templates"
             templates={CAPTION_TEMPLATES}
             selectedId={applied?.id}
-            previewClassName="aspect-[4/5]"
+            previewClassName="aspect-square"
             renderPreview={(t) => <TextCardPreview text={t.body} group={t.group} label={t.group} />}
             onSelect={(t) => {
               setApplied({ id: t.id, name: t.name, prev: input });

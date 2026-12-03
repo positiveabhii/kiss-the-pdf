@@ -5,7 +5,10 @@ import JsBarcode from "jsbarcode";
 import { Checkbox, ColorInput, Field, Notice, RangeInput, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { cn } from "@/lib/utils";
 import { FORMATS, validateBarcode, type BarcodeFormat, type Validation } from "./barcode-core";
+import { FIELD_ORDER, fittedBarHeight, LABEL_TEMPLATES, labelSvg, mergeFields, newInfo, parseBarcodeSvg, type LabelField, type LabelTemplate } from "./barcode-labels";
 
 type Opts = { width: number; height: number; displayValue: boolean; fontSize: number; margin: number; lineColor: string; background: string };
 
@@ -21,6 +24,42 @@ function renderPng(value: string, format: BarcodeFormat, o: Opts, scale = 3): Pr
   JsBarcode(canvas, value, { format, ...o, width: o.width * scale, height: o.height * scale, fontSize: o.fontSize * scale, margin: o.margin * scale, textMargin: 4 * scale, font: "Arial, Helvetica, sans-serif" });
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't create the PNG."))), "image/png"));
 }
+
+/** Rasterises an SVG string at `width` px (labels print at 600 dpi). */
+async function svgToPng(svg: string, width: number, height: number): Promise<Blob> {
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(img, 0, 0, width, height);
+    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't create the PNG."))), "image/png"));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+type Fields = Partial<Record<LabelField, string>>;
+
+/** The label SVG for one value: the barcode is redrawn with a bar height that fills the label's barcode box. */
+function labelFor(value: string, format: BarcodeFormat, o: Opts, tpl: LabelTemplate, fields: Fields): { svg: string; moduleMm: number } {
+  const first = parseBarcodeSvg(renderSvg(value, format, o));
+  const info = newInfo();
+  labelSvg(tpl, fields, null, info);
+  const art = first ? parseBarcodeSvg(renderSvg(value, format, { ...o, height: fittedBarHeight(info, first, o.height) })) : null;
+  const svg = labelSvg(tpl, fields, art, info);
+  return { svg, moduleMm: art ? (info.barcodeW / art.w) * o.width : 0 };
+}
+
+const sampleFields = (t: LabelTemplate): Fields => Object.fromEntries(FIELD_ORDER.map((f) => [f, t.fields[f]?.sample ?? ""]));
+
+const DPI = 600;
+const px = (mm: number) => Math.round((mm / 25.4) * DPI);
+const labelPng = (tpl: LabelTemplate, svg: string) => svgToPng(svg, px(tpl.w), px(tpl.h));
 
 function trySvg(value: string, format: BarcodeFormat, o: Opts): string {
   try {
@@ -41,6 +80,13 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
   const [o, setO] = useState<Opts>({ width: 2, height: 90, displayValue: true, fontSize: 18, margin: 10, lineColor: "#000000", background: "#ffffff" });
   const set = <K extends keyof Opts>(k: K, v: Opts[K]) => setO((p) => ({ ...p, [k]: v }));
   const fmt = FORMATS.find((f) => f.id === format)!;
+  const [labelId, setLabelId] = useState<string | null>(null);
+  const [fields, setFields] = useState<Partial<Record<LabelField, string>>>({});
+  const label = LABEL_TEMPLATES.find((t) => t.id === labelId) ?? null;
+  const pickLabel = (t: LabelTemplate) => {
+    setLabelId(t.id);
+    setFields((v) => mergeFields(t, v));
+  };
 
   const chooseFormat = (f: BarcodeFormat) => {
     setFormat(f);
@@ -86,10 +132,39 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
       const n = used.get(base) ?? 0;
       used.set(base, n + 1);
       const name = `${base}${n ? `-${n + 1}` : ""}.${kind}`;
-      z.file(name, kind === "svg" ? renderSvg(r.v.value, format, o) : await renderPng(r.v.value, format, o));
+      if (label) {
+        const ls = labelFor(r.v.value, format, o, label, fields).svg;
+        z.file(name, kind === "svg" ? ls : await labelPng(label, ls));
+      } else z.file(name, kind === "svg" ? renderSvg(r.v.value, format, o) : await renderPng(r.v.value, format, o));
     }
     return z.generateAsync({ type: "blob" });
   };
+
+  // Labels and thumbnails need the DOM (jsbarcode draws into an element), so they are built after render.
+  const [labelOut, setLabelOut] = useState({ svg: "", moduleMm: 0 });
+  const [thumbs, setThumbs] = useState<Map<string, string>>(new Map());
+  const thumbValue = single.ok ? single.value : FORMATS.find((f) => f.id === format)!.sample;
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- derived from jsbarcode, which needs the DOM
+      setLabelOut(label && svg && single.ok ? labelFor(single.value, format, o, label, fields) : { svg: "", moduleMm: 0 });
+    } catch {
+      setLabelOut({ svg: "", moduleMm: 0 });
+    }
+  }, [label, svg, single, format, o, fields]);
+  useEffect(() => {
+    const map = new Map<string, string>();
+    try {
+      const v = validateBarcode(format, thumbValue);
+      for (const t of LABEL_TEMPLATES) map.set(t.id, v.ok ? labelFor(v.value, format, o, t, sampleFields(t)).svg : labelSvg(t, sampleFields(t), null));
+    } catch {
+      /* invalid value: keep the old thumbnails */
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- derived from jsbarcode, which needs the DOM
+    if (map.size) setThumbs(map);
+  }, [format, thumbValue, o]);
+  const shownSvg = label ? (svg ? labelOut.svg : "") : svg;
+  const fileBase = `${safeName(single.ok ? single.value : "barcode")}${label ? `-${label.id}` : ""}`;
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -136,21 +211,84 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
           </Field>
         </div>
         <Checkbox id="bc-text" label="Show the number under the bars" checked={o.displayValue} onChange={(v) => set("displayValue", v)} />
+        <div className="space-y-3 border-t-2 border-ink/10 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLabelId(null)}
+              aria-pressed={!label}
+              className={cn("rounded-full border-2 border-ink px-3 py-1 text-[11px] font-bold", !label ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
+            >
+              Barcode only
+            </button>
+            <span className="text-[11px] text-ink-muted">or put it on a printable label:</span>
+          </div>
+          <TemplateGallery
+            title="Label layouts"
+            templates={LABEL_TEMPLATES}
+            selectedId={labelId ?? undefined}
+            onSelect={pickLabel}
+            columns="grid-cols-2 sm:grid-cols-3"
+            previewClassName="aspect-[4/3] p-1.5"
+            renderPreview={(t) => <div className="flex h-full w-full items-center justify-center [&>svg]:h-full [&>svg]:w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbs.get(t.id) ?? "" }} />}
+          />
+          {label && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {FIELD_ORDER.filter((f) => label.fields[f]).map((f) => {
+                const spec = label.fields[f]!;
+                return (
+                  <div key={f} className={cn(spec.multiline && "sm:col-span-2")}>
+                    <Field label={spec.label} htmlFor={`bc-l-${f}`}>
+                      {spec.multiline ? (
+                        <TextArea id={`bc-l-${f}`} rows={3} value={fields[f] ?? ""} onChange={(e) => setFields((v) => ({ ...v, [f]: e.target.value }))} />
+                      ) : (
+                        <TextInput id={`bc-l-${f}`} value={fields[f] ?? ""} maxLength={60} onChange={(e) => setFields((v) => ({ ...v, [f]: e.target.value }))} />
+                      )}
+                    </Field>
+                  </div>
+                );
+              })}
+              <p className="text-[11px] text-ink-muted sm:col-span-2">
+                {label.w} × {label.h} mm. PNG exports at 600 dpi ({px(label.w)} × {px(label.h)} px); SVG keeps the exact size for label printers.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="min-w-0 space-y-3">
         {mode === "single" ? (
           <>
-            <Panel title={`${fmt.label} preview`}>
+            <Panel title={label ? `${label.name} · ${fmt.label}` : `${fmt.label} preview`}>
               <div className="kp-scroll flex min-h-[180px] items-center justify-center overflow-auto rounded-lg bg-cream p-4">
-                {svg ? <div className="max-w-full [&>svg]:h-auto [&>svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg }} role="img" aria-label={`${fmt.label} barcode for ${single.ok ? single.value : ""}`} /> : <p className="text-sm text-ink-muted">Enter a valid value to see the barcode.</p>}
+                {shownSvg ? (
+                  <div
+                    className={cn("max-w-full", label ? "w-full [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[min(440px,50dvh)] [&>svg]:w-full [&>svg]:drop-shadow-[3px_3px_0_var(--color-ink)]" : "[&>svg]:h-auto [&>svg]:max-w-full")}
+                    dangerouslySetInnerHTML={{ __html: shownSvg }}
+                    role="img"
+                    aria-label={`${label ? `${label.name} with ` : ""}${fmt.label} barcode for ${single.ok ? single.value : ""}`}
+                  />
+                ) : (
+                  <p className="text-sm text-ink-muted">Enter a valid value to see the barcode.</p>
+                )}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <DownloadButton primary data={() => renderPng((single as { value: string }).value, format, o)} fileName={`${safeName(single.ok ? single.value : "barcode")}.png`} label="PNG" className={!svg ? "pointer-events-none opacity-40" : ""} />
-                <DownloadButton primary data={() => svg} fileName={`${safeName(single.ok ? single.value : "barcode")}.svg`} mime="image/svg+xml" label="SVG" className={`bg-white !text-ink ${!svg ? "pointer-events-none opacity-40" : ""}`} />
+                <DownloadButton
+                  primary
+                  data={() => (label ? labelPng(label, labelOut.svg) : renderPng((single as { value: string }).value, format, o))}
+                  fileName={`${fileBase}.png`}
+                  label="PNG"
+                  className={!svg ? "pointer-events-none opacity-40" : ""}
+                />
+                <DownloadButton primary data={() => shownSvg} fileName={`${fileBase}.svg`} mime="image/svg+xml" label="SVG" className={`bg-white !text-ink ${!svg ? "pointer-events-none opacity-40" : ""}`} />
               </div>
             </Panel>
             {!single.ok && <Notice tone="warning">{single.error}</Notice>}
+            {label && labelOut.moduleMm > 0 && labelOut.moduleMm < 0.17 && (
+              <Notice tone="warning">
+                The narrowest bar on this label is {labelOut.moduleMm.toFixed(2)} mm, below the 0.17 mm most scanners need. Shorten the value, raise the bar width, or pick a larger label.
+              </Notice>
+            )}
             {single.ok && single.note && <Notice>{single.note}</Notice>}
             {renderError && <Notice tone="error">{renderError}</Notice>}
           </>
@@ -181,6 +319,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
               ))}
             </div>
             {rows.length > 60 && <p className="mt-2 text-xs text-ink-muted">Showing the first 60. The ZIP includes all {okRows.length} valid barcodes.</p>}
+            {label && <p className="mt-2 text-xs text-ink-muted">ZIP downloads put every barcode on the {label.name} layout with the label text you set.</p>}
           </Panel>
         )}
         <p className="text-[11px] text-ink-muted">Retail barcodes (EAN/UPC) only scan in shops if the number is registered to your company with GS1. For your own stock, events or libraries, Code 128 is the usual choice.</p>

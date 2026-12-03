@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { ChevronDown, Stamp } from "lucide-react";
 
 import { TemplateGallery } from "../../kit/templates/TemplateGallery";
 import type { MeasureFn } from "../model";
@@ -14,31 +15,39 @@ import { StampShapes } from "./ObjectView";
 export function StampGallery({ measure, onPick }: { measure: MeasureFn; onPick: (t: StampTemplate) => void }) {
   const now = useMemo(() => new Date(), []);
   return (
-    <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-      <div className="kp-scroll max-h-[340px] overflow-y-auto pr-1">
-        <TemplateGallery
-          title="Stamps"
-          templates={STAMP_TEMPLATES}
-          onSelect={onPick}
-          compact
-          previewClassName="h-16"
-          renderPreview={(t) => {
-            const pad = 8;
-            const look = { ...lookFromTemplate(t, now), w: t.w, h: t.h };
-            return (
-              <svg
-                viewBox={`${-pad} ${-pad} ${t.w + pad * 2} ${t.h + pad * 2}`}
-                className="absolute inset-0 h-full w-full bg-white"
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              >
-                <StampShapes look={look} measure={measure} />
-              </svg>
-            );
-          }}
-        />
+    <details className="group rounded-xl border-2 border-ink bg-white shadow-chunky-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet [&::-webkit-details-marker]:hidden">
+        <Stamp size={14} aria-hidden="true" />
+        <span className="flex-1">Add a stamp</span>
+        <span className="font-mono text-[11px] text-ink-muted">{STAMP_TEMPLATES.length}</span>
+        <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="border-t-2 border-ink px-3 pb-3 pt-2">
+        <div className="kp-scroll max-h-[340px] overflow-y-auto pr-1">
+          <TemplateGallery
+            title="Stamps"
+            templates={STAMP_TEMPLATES}
+            onSelect={onPick}
+            compact
+            previewClassName="h-16"
+            renderPreview={(t) => {
+              const pad = 8;
+              const look = { ...lookFromTemplate(t, now), w: t.w, h: t.h };
+              return (
+                <svg
+                  viewBox={`${-pad} ${-pad} ${t.w + pad * 2} ${t.h + pad * 2}`}
+                  className="absolute inset-0 h-full w-full bg-white"
+                  preserveAspectRatio="xMidYMid meet"
+                  aria-hidden="true"
+                >
+                  <StampShapes look={look} measure={measure} />
+                </svg>
+              );
+            }}
+          />
+        </div>
+        <p className="mt-2 text-[11px] text-ink-muted">Click a stamp to add it to this page. Dated stamps use today&apos;s date; edit the text after placing.</p>
       </div>
-      <p className="mt-2 text-[11px] text-ink-muted">Click a stamp to add it to this page. Dated stamps use today&apos;s date; edit the text after placing.</p>
-    </div>
+    </details>
   );
 }

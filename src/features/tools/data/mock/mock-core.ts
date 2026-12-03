@@ -53,7 +53,7 @@ export const FIELD_TYPES: FieldDef[] = [
   { value: "float", label: "Decimal in range", group: "Numbers", kind: "number", params: ["min", "max", "decimals"] },
   { value: "price", label: "Price", group: "Numbers", kind: "number", params: ["min", "max"] },
   { value: "boolean", label: "Boolean", group: "Numbers", kind: "boolean" },
-  { value: "enum", label: "One of a list (value=weight)", group: "Numbers", kind: "string", params: ["options"] },
+  { value: "enum", label: "One of a list", group: "Numbers", kind: "string", params: ["options"] },
   { value: "formula", label: "Calculated (a * b)", group: "Numbers", kind: "number", params: ["pattern", "decimals"] },
   { value: "product", label: "Product name", group: "Commerce & web", kind: "string" },
   { value: "color", label: "Colour name", group: "Commerce & web", kind: "string" },

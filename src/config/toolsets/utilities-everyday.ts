@@ -17,14 +17,14 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "QR Code Generator",
     seoH2s: ["How to Make a QR Code", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Make a QR code for a website, a Wi-Fi network, a contact card, a UPI payment, an email, a text message, a phone call, a WhatsApp chat, a map location or a calendar event. Pick the type, fill in the fields and the code updates as you type. You can change the foreground and background colours (or make the background transparent), choose square, rounded or dotted modules, set the error-correction level and quiet zone, add a caption such as “Scan to pay”, and place your logo in the centre; the tool switches to the highest error correction so the code still scans. Download a crisp PNG at up to 4096 px for print, or an SVG that scales to any size. The codes are static: the data sits inside the pattern itself, so there is no tracking link in the middle, no account, and nothing that stops working after a trial. It warns you when colours are too similar to scan reliably. Everything is generated in your browser.",
+      "Make a QR code for a website, a Wi-Fi network, a contact card, a UPI payment, an email, a text message, a phone call, a WhatsApp chat, a map location or a calendar event. Pick the type, fill in the fields and the code updates as you type. Start from one of 27 designs made for real uses, such as a restaurant menu card, cafe Wi-Fi ticket, business card, review stand, app download poster or event ticket, or style it yourself: dots, fluid, classy or bar-shaped modules, rounded or leaf eyes, gradients, and frames with a caption such as “Scan to pay”. Add your logo in the centre and the tool switches to the highest error correction so the code still scans. Download a crisp PNG at up to 4096 px for print, or an SVG that scales to any size. The codes are static: the data sits inside the pattern itself, so there is no tracking link in the middle, no account, and nothing that stops working after a trial. It warns you when colours are too similar to scan reliably. Everything is generated in your browser.",
     howTo: {
       name: "How to Create a QR Code",
       description: "Make a scannable QR code and download it in four steps.",
       steps: [
         { name: "Choose the type", text: "Pick URL, Text, Wi-Fi, Contact, UPI payment, Email, SMS, Phone, WhatsApp, Location or Event." },
         { name: "Fill in the details", text: "Type the link or the fields. The preview updates as you type and tells you if something is missing." },
-        { name: "Style it", text: "Set colours, module shape, error correction and margin, add a caption or upload a centre logo." },
+        { name: "Pick a design", text: "Choose a design under Designs, then adjust module shape, eyes, colours, frame and caption in Style, or upload a centre logo." },
         { name: "Download", text: "Click PNG for print and documents, or SVG for a file that scales to any size. Scan it with your phone to test." },
       ],
     },
@@ -33,7 +33,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "How do I make a QR code for my Wi-Fi?", answer: "Choose Wi-Fi, type the network name and password and pick the security type (WPA for almost all modern routers). Guests point their phone camera at the code and tap to join, without typing the password." },
       { question: "Can I put my logo in the middle of a QR code?", answer: "Yes. Use Add logo. The tool clears the centre and switches to error correction level H, which can recover up to 30% of the code, so a logo covering around a fifth of the width still scans. Test it with a couple of phones before printing." },
       { question: "What size should a printed QR code be?", answer: "A common rule is a width of at least one tenth of the scanning distance: about 2–3 cm for a business card read at 25 cm, and 20 cm or more for a poster read from 2 metres. Keep the white margin around it." },
-      { question: "How do I make a UPI QR code for payments?", answer: "Choose UPI payment, enter your UPI ID and the name on your bank account, and optionally a fixed amount and note. It creates a standard upi://pay code that Google Pay, PhonePe, Paytm and BHIM can scan. The money goes directly to your UPI ID." },
+      { question: "Will a styled QR code with dots or a frame still scan?", answer: "Yes. Every design keeps dark modules on a light background with at least 4.5:1 contrast, a full quiet zone and solid finder and alignment patterns, and each one is tested by decoding it at several sizes. Frames and captions sit outside the quiet zone. If you pick your own colours, the tool warns you when contrast is too low." },
       { question: "Is my data uploaded?", answer: "No. The QR code is drawn in your browser. Wi-Fi passwords, contact details and payment IDs never leave your device." },
     ],
     relatedTools: ["qr-code-scanner", "barcode-generator", "add-qr-code", "password-generator"],
@@ -158,7 +158,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Random Name Picker",
     seoH2s: ["How to Pick a Random Name", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste a list of names, one per line or separated by commas, and pick a winner by spinning a colourful wheel or with an instant draw. Teachers use it to call on students, streamers and shops use it for giveaways, and teams use it to choose who presents next or where to eat. Turn on “Remove winner” to take each winner off the list so nobody is picked twice, or draw several winners at once in a numbered order for first, second and third place. The list can be shuffled, sorted and cleaned of duplicates in one click, and every pick is kept in a history you can copy. The winner is chosen by your browser's cryptographic random generator before the wheel starts turning, and every entry has an equal slice, so the result is fair and can't be nudged by when you click. It works with hundreds of entries, respects reduced-motion settings, and nothing you paste leaves your device.",
+      "Paste a list of names, one per line or separated by commas, and pick a winner by spinning a colourful wheel or with an instant draw. Teachers use it to call on students, streamers and shops use it for giveaways, and teams use it to choose who presents next or where to eat. Turn on “Remove winner” to take each winner off the list so nobody is picked twice, or draw several winners at once in a numbered order for first, second and third place. The list can be shuffled, sorted and cleaned of duplicates in one click, and every pick is kept in a history you can copy. The winner is chosen by your browser's cryptographic random generator before the wheel starts turning, and every entry has an equal slice, so the result is fair and can't be nudged by when you click. Dress the wheel in one of 23 themes, from classroom primaries and pastel party to casino lights, neon arcade and wedding blush; themes only change the look, never the odds. It works with hundreds of entries, respects reduced-motion settings, and nothing you paste leaves your device.",
     howTo: {
       name: "How to Pick a Random Name",
       description: "Pick a fair winner from any list in three steps.",
@@ -171,7 +171,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     faqs: [
       { question: "Is the wheel really random?", answer: "Yes. The winner is drawn with crypto.getRandomValues, without bias, before the animation starts; the wheel then turns to land on that entry. Every entry has exactly the same chance." },
       { question: "Can I remove a name after it is picked?", answer: "Yes. Tick “Remove winner from the list” and each winner is taken off after the spin or draw, so you can keep spinning until everyone has had a turn." },
-      { question: "How many names can I add?", answer: "Hundreds. Labels are hidden on very crowded wheels, but the draw stays fair. For large raffles, Instant draw is quicker." },
+      { question: "Can I change the colours of the wheel?", answer: "Yes. Pick one of the wheel themes, such as Classroom, Game show, Casino night or High contrast for projectors. Labels switch between dark and light text automatically so every name stays readable, and the theme has no effect on who wins." },
       { question: "Can I pick more than one winner?", answer: "Yes. Switch to Instant draw and set How many winners. They are listed in the order drawn, which you can use for 1st, 2nd and 3rd place." },
       { question: "Do you store my list?", answer: "No. The list stays in this page in your browser and is never uploaded. To split a list into groups, use the [Random Team Generator](/random-team-generator)." },
     ],
@@ -458,7 +458,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Countdown to a Date",
     seoH2s: ["How to Create a Countdown", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Count down to a birthday, wedding, exam, product launch, holiday or flight with a big live display of days, hours, minutes and seconds. Name the event, pick the date and time, or start from a preset such as New Year, Christmas, Friday 5 pm or the end of the month, and the countdown starts immediately. Turn on “Show the countdown in the browser tab” to keep an eye on it while you work in other tabs. To share it, copy the link: the event name and the exact moment are written into the address itself, so anyone who opens it sees the same countdown, correctly converted to their own time zone, without any account, database or server involved. When the moment arrives the display changes to “It's here!”. Below the timer you also get the full date and the time left in hours and weeks. It works on phones, tablets and a big screen at an event, and nothing about your event is stored online.",
+      "Count down to a birthday, wedding, exam, product launch, holiday or flight with a big live display of days, hours, minutes and seconds. Name the event, pick the date and time, or start from a preset such as New Year, Christmas, Friday 5 pm or the end of the month, and the countdown starts immediately. Turn on “Show the countdown in the browser tab” to keep an eye on it while you work in other tabs. To share it, copy the link: the event name and the exact moment are written into the address itself, so anyone who opens it sees the same countdown, correctly converted to their own time zone, without any account, database or server involved. Pick one of 24 themes made for the occasion, such as birthday confetti, an elegant wedding serif, a New Year flip clock, a product launch starfield, exam notebook paper or a flash-sale banner; the theme travels in the shared link too. When the moment arrives the display changes to “It's here!”. Below the timer you also get the full date and the time left in hours and weeks. It works on phones, tablets and big screens, and nothing is stored online.",
     howTo: {
       name: "How to Make a Countdown",
       description: "Create and share a countdown in three steps.",
@@ -472,6 +472,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "How many days until Christmas?", answer: "Click the Christmas preset: the countdown shows the days, hours, minutes and seconds until 25 December at midnight in your time zone." },
       { question: "Does the shared link work in other time zones?", answer: "Yes. The link stores the exact moment in UTC, and each viewer's browser shows the countdown and the date in their own time zone." },
       { question: "Is my event stored anywhere?", answer: "No. The name and date travel inside the link you copy; nothing is saved on a server, and only people you send the link to can see it." },
+      { question: "Can I change how the countdown looks?", answer: "Yes. Choose a theme under Themes: there are designs for birthdays, weddings, holidays, launches, exams, sales, trips and more, each with its own colours, background and fonts. The theme is saved in the share link, so everyone sees the same design." },
       { question: "Can I count up from a past date?", answer: "When the date passes, the countdown shows “It's here!”. To measure time since an event, use the [Date Difference Calculator](/date-difference-calculator)." },
     ],
     relatedTools: ["countdown-timer", "date-difference-calculator", "world-clock", "relative-time-calculator"],
@@ -887,14 +888,14 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Barcode Generator",
     seoH2s: ["How to Create a Barcode", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Create printable barcodes for products, stock, shipping, libraries and events. Choose from Code 128 (any text, the usual choice for internal labels), EAN-13 and EAN-8 (retail products worldwide), UPC-A and UPC-E (retail in North America), Code 39, ITF-14 for cartons, MSI Plessey and Codabar. The tool checks what you type against each format's rules and explains any problem in plain words; for EAN, UPC and ITF-14 it calculates the GS1 check digit for you, or verifies the one you entered and tells you the correct digit if it's wrong. Adjust bar width, height, margin, text size and colours, then download a PNG at three times the screen resolution for crisp printing, or an SVG that scales to any label size. Bulk mode turns a list of up to 500 values into barcodes at once, flags invalid lines and downloads them all as a ZIP of PNG or SVG files. Everything is generated in your browser.",
+      "Create printable barcodes for products, stock, shipping, libraries and events. Choose from Code 128 (any text, the usual choice for internal labels), EAN-13 and EAN-8 (retail products worldwide), UPC-A and UPC-E (retail in North America), Code 39, ITF-14 for cartons, MSI Plessey and Codabar. The tool checks what you type against each format's rules and explains any problem in plain words; for EAN, UPC and ITF-14 it calculates the GS1 check digit for you, or verifies the one you entered and tells you the correct digit if it's wrong. Adjust bar width, height, margin, text size and colours, then download a PNG or an SVG that scales to any size. To print, put the barcode on one of 24 label layouts: product stickers, shelf and sale tags, 4 × 6 shipping labels, inventory bins, asset tags, name badges, library cards, tickets with a tear-off stub and hang tags, each with editable text and exported at 600 dpi. Bulk mode turns a list of up to 500 values into barcodes at once, flags invalid lines and downloads them all as a ZIP of PNG or SVG files. Everything is generated in your browser.",
     howTo: {
       name: "How to Make a Barcode",
       description: "Create and download barcodes in three steps.",
       steps: [
         { name: "Choose the type", text: "Pick the barcode type. The hint explains what it is used for and what it accepts." },
         { name: "Enter the value", text: "Type the value, or switch to Bulk and paste one value per line. Check digits are added for EAN, UPC and ITF-14." },
-        { name: "Download", text: "Adjust size and colours, then download PNG or SVG, or a ZIP of all bulk barcodes." },
+        { name: "Download", text: "Adjust size and colours, optionally pick a label layout and fill in its text, then download PNG or SVG, or a ZIP of all bulk barcodes." },
       ],
     },
     faqs: [
@@ -902,7 +903,8 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "How is the EAN-13 check digit calculated?", answer: "Multiply the first 12 digits alternately by 1 and 3, add them up, and the check digit is the amount needed to reach the next multiple of 10. The tool does this automatically." },
       { question: "Can I make a barcode for my product to sell in shops?", answer: "You can draw any EAN or UPC number here, but retailers require numbers registered to your company by GS1. Buy a GS1 company prefix, then use this tool to draw the barcodes." },
       { question: "Should I download PNG or SVG?", answer: "SVG is vector, so it stays sharp at any size and is best for label software and print designers. PNG works everywhere; it is exported at three times screen resolution." },
-      { question: "Can I generate many barcodes at once?", answer: "Yes. Switch to Bulk, paste up to 500 values, and download a ZIP of PNG or SVG files named after each value." },
+      { question: "Can I generate many barcodes at once?", answer: "Yes. Switch to Bulk, paste up to 500 values, and download a ZIP of PNG or SVG files named after each value. If a label layout is selected, every file in the ZIP is a finished label." },
+      { question: "Can I print the barcode on a label with a price or address?", answer: "Yes. Pick a layout under Label layouts, such as a shelf price tag, shipping label or asset tag, and edit its text. The barcode keeps its white quiet zone and black bars, and the tool warns you if the label makes the bars too thin to scan." },
     ],
     relatedTools: ["qr-code-generator", "qr-code-scanner", "add-qr-code", "random-number-generator"],
   },

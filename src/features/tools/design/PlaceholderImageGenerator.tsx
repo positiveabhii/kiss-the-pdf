@@ -10,6 +10,11 @@ import { assertCanvasSize, canvasToBlob, loadSvg, makeCanvas, supportsWebp, type
 import { PLACEHOLDER_PRESETS, autoFontSize, placeholderLabel, placeholderSvg, svgDataUri } from "./img-placeholder";
 import { FONT_STACKS, stackFor } from "./icon-render";
 import { ErrorText, ExportButton } from "./icon-ui";
+import { PLACEHOLDER_TEMPLATES, type PlaceholderTemplate } from "./templates/placeholders";
+import { TemplatePicker } from "./templates/ui";
+
+const thumbSvg = (t: PlaceholderTemplate) =>
+  placeholderSvg({ width: t.w, height: t.h, bg: t.bg, fg: t.fg, text: t.text, fontSize: 0, font: stackFor(t.font), weight: t.bold ? 700 : 400, border: t.border, cross: t.cross });
 
 type Format = "png" | "jpg" | "webp" | "svg";
 const MIME: Record<Exclude<Format, "svg">, RasterType> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
@@ -25,12 +30,28 @@ export default function PlaceholderImageGenerator() {
   const [font, setFont] = useState("sans");
   const [bold, setBold] = useState(true);
   const [border, setBorder] = useState(false);
+  const [cross, setCross] = useState(false);
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const [ownText, setOwnText] = useState(false);
+  const applyTemplate = (t: PlaceholderTemplate) => {
+    setTemplateId(t.id);
+    setW(t.w);
+    setH(t.h);
+    setBg(t.bg);
+    setFg(t.fg);
+    if (!ownText) setText(t.text);
+    setFontSize(0);
+    setFont(t.font);
+    setBold(t.bold);
+    setBorder(t.border);
+    setCross(t.cross);
+  };
   const [format, setFormat] = useState<Format>("png");
   const [error, setError] = useState("");
 
   const width = Math.max(1, Math.min(8000, Math.round(w) || 1));
   const height = Math.max(1, Math.min(8000, Math.round(h) || 1));
-  const opts = { width, height, bg, fg, text, fontSize, font: stackFor(font), weight: bold ? 700 : 400, border };
+  const opts = { width, height, bg, fg, text, fontSize, font: stackFor(font), weight: bold ? 700 : 400, border, cross };
   const svg = placeholderSvg(opts);
   const uri = svgDataUri(svg);
   const autoSize = autoFontSize(width, height, placeholderLabel(opts));
@@ -50,6 +71,19 @@ export default function PlaceholderImageGenerator() {
     <SplitTool
       controls={
         <>
+          <TemplatePicker
+            title="Placeholder templates"
+            templates={PLACEHOLDER_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => (
+              <div className="kp-checker flex h-full w-full items-center justify-center p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG data URI */}
+                <img src={svgDataUri(thumbSvg(t))} alt="" loading="lazy" className="max-h-full max-w-full object-contain shadow-chunky-sm" />
+              </div>
+            )}
+          />
           <div className="flex items-end gap-2">
             <Field label="Width" htmlFor="ph-w">
               <NumberInput id="ph-w" min={1} max={8000} value={w} onChange={setW} suffix="px" />
@@ -76,7 +110,7 @@ export default function PlaceholderImageGenerator() {
             <ColorField id="ph-fg" label="Text" value={fg} onChange={setFg} />
           </div>
           <Field label="Text" htmlFor="ph-text" hint={`Leave empty to show ${width}×${height}. New lines are kept.`}>
-            <TextArea id="ph-text" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={`${width}×${height}`} className="min-h-[56px]" />
+            <TextArea id="ph-text" rows={2} value={text} onChange={(e) => (setText(e.target.value), setOwnText(true))} placeholder={`${width}×${height}`} className="min-h-[56px]" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Font" htmlFor="ph-font">
@@ -89,6 +123,7 @@ export default function PlaceholderImageGenerator() {
           <div className="flex flex-wrap gap-4">
             <Checkbox id="ph-bold" label="Bold" checked={bold} onChange={setBold} />
             <Checkbox id="ph-border" label="Dashed border" checked={border} onChange={setBorder} />
+            <Checkbox id="ph-cross" label="Wireframe cross" checked={cross} onChange={setCross} />
           </div>
           <SegmentedControl
             label="Format"

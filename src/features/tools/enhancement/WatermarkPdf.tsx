@@ -21,6 +21,9 @@ import {
 } from "./ops/watermark";
 import { PageNav, PageRangeField, TextPreviewOverlay, parsePageList } from "./components/shared";
 import { useFontMetrics } from "./components/useFontMetrics";
+import { TemplatePicker } from "./templates/TemplatePicker";
+import { WatermarkPreview } from "./templates/previews";
+import { WATERMARK_TEMPLATES, type WatermarkTemplate } from "./templates/watermark-templates";
 
 type Kind = "text" | "image";
 
@@ -61,7 +64,23 @@ export default function WatermarkPdf() {
   const [layer, setLayer] = useState<WatermarkLayer>("over");
   const [rangeText, setRangeText] = useState("");
   const [previewPage, setPreviewPage] = useState(1);
+  const [templateId, setTemplateId] = useState<string>();
   const metrics = useFontMetrics(font);
+
+  // A template sets the look of a text watermark; the file, page range and
+  // any picked image are left alone.
+  const applyTemplate = (t: WatermarkTemplate) => {
+    setTemplateId(t.id);
+    setKind("text");
+    setText(t.text);
+    setFont(t.font);
+    setAutoSize(true);
+    setColor(t.color);
+    setOpacity(t.opacity);
+    setAngle(t.angle);
+    setLayout(t.layout);
+    setLayer(t.layer);
+  };
 
   useEffect(() => () => {
     if (image) URL.revokeObjectURL(image.url);
@@ -111,6 +130,13 @@ export default function WatermarkPdf() {
         const onThisPage = !range.pages.length || range.pages.includes(page);
         return (
           <>
+            <TemplatePicker
+              title="Watermark templates"
+              templates={WATERMARK_TEMPLATES}
+              selectedId={templateId}
+              onSelect={applyTemplate}
+              renderPreview={(t) => <WatermarkPreview t={t} />}
+            />
             <OptionsPanel>
               <SegmentedControl
                 label="Watermark"

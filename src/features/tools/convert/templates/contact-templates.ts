@@ -107,7 +107,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
     group: "Production",
     description: "Three 16:9 frames across, numbered, with two ruled lines for action and dialogue.",
     tags: ["storyboard", "film", "video", "frames"],
-    settings: c({ cols: 3, orientation: "landscape", aspect: 0.5625, labelMode: "number", noteLines: 2, gapPt: 14 }),
+    settings: c({ cols: 3, orientation: "landscape", aspect: 0.5625, labelMode: "number", noteLines: 2, gapPt: 10, marginPt: 24 }),
     titleHint: "Ad film · scene 3",
   },
   {

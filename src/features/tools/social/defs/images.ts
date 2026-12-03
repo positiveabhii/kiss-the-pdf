@@ -74,14 +74,14 @@ export const imagesToolDefs: ToolDefinition[] = [
   {
     id: "social-media-post-maker",
     name: "Social Media Post Maker",
-    description: "Design a post image with a headline, supporting text and handle on a colour, gradient or photo, at any social size.",
+    description: "Design a post image from 35 use-case templates (sales, hiring, events, tips, quotes, video covers) or from scratch, at any social size.",
     category: "Social",
     href: "/social-media-post-maker",
     icon: "LayoutTemplate",
     status: "implemented",
     seoTitle: "Social Media Post Maker: Text on Image",
     seoDescription:
-      "Make a social media post image: headline, subtext and handle on a colour, gradient or photo, sized for Instagram, LinkedIn, X or YouTube. Free, no sign-up.",
+      "Make a social media post image from 35 templates for sales, hiring, events, tips and quotes, sized for Instagram, LinkedIn, X or YouTube. Free, no sign-up.",
     keywords: [
       "social media post maker",
       "social media post generator",
@@ -95,18 +95,23 @@ export const imagesToolDefs: ToolDefinition[] = [
     seoH1: "Social Media Post Maker",
     seoH2s: ["How to Make a Social Media Post Image", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "A social media post maker for the everyday graphics that don't need a design app: an announcement, a tip, a carousel cover, a sale, a quote. Choose the size from a list covering Instagram, Facebook, X, LinkedIn, YouTube, TikTok, Pinterest and more, or set your own. Four layouts handle most posts: a centred headline, a bold left-aligned headline with an accent bar for thumbnails, a bottom band that leaves room for a photo, and a quote card with an attribution line. Put the text on a solid colour, a two-colour gradient or your own photo, darken the photo so words stay legible, and nudge its focus point. Text sizes itself to fit and stays inside each platform's safe area, so Story buttons and profile photos never cover it. Themes, colour pickers, six font styles and an optional outline cover the rest. Everything is drawn in your browser and exported at full resolution as PNG or JPG, with no watermark. Optional AI assist can write the headline and supporting line from a short description.",
+      "A social media post maker for the everyday graphics that don't need a design app. Start from 35 templates written for real jobs: a product launch, a flash sale with an offer badge, a hiring post, an event with a date tile, a webinar, a customer review card, a milestone number, a tip, a carousel cover, a checklist, a podcast episode, recipe, travel, fitness and money posts, quotes, and four YouTube thumbnail styles. Each one is a distinct composition with its own fonts, colours and original patterns, and switching keeps the text you've typed. Then edit everything: thirteen layouts, a label, headline, supporting text, button, badge and handle, colour, gradient or your own photo, and fonts from the site's bundled library. Pick the size from a list covering Instagram, Facebook, X, LinkedIn, YouTube, TikTok and Pinterest, or set your own; text fits itself and stays inside each platform's safe area. Everything is drawn in your browser and exported as PNG or JPG with no watermark. Optional AI assist can fill a template for your business.",
     howTo: {
       name: "How to Make a Social Media Post Image",
       description: "Design and download a post graphic in four steps.",
       steps: [
         { name: "Pick a size", text: "Open Size and choose the platform format, for example Instagram portrait post 1080×1350, or Custom size." },
-        { name: "Choose a layout", text: "Pick Centred, Bold left, Bottom band or Quote, then type the Headline, Supporting text and Handle or website." },
-        { name: "Style the background", text: "Choose Colour, Gradient or Photo, pick a theme or your own colours, and adjust Text size and Font." },
+        { name: "Choose a template", text: "On the Templates tab, filter by group or search, and click a design such as Flash sale, We're hiring or Challenge video." },
+        { name: "Make it yours", text: "Open Text and style to change the headline, label, button and badge, switch Background to Photo, or adjust colours, pattern and fonts." },
         { name: "Download", text: "Press Download PNG, or JPG for a smaller file. The safe-area guide is not included in the export." },
       ],
     },
     faqs: [
+      {
+        question: "What templates are included?",
+        answer:
+          "35 original designs in eight groups: Promote (launch, sales, discount code, giveaway), Business (hiring, announcement, review, milestone), Events, Education (tips, carousel cover, checklist), Creators, Video covers, Lifestyle and Quotes. The thumbnails are drawn live at your chosen size, so what you pick is what you get.",
+      },
       {
         question: "What is the best size for a social media post image?",
         answer:
@@ -115,21 +120,21 @@ export const imagesToolDefs: ToolDefinition[] = [
       {
         question: "How do I make text readable on a photo?",
         answer:
-          "Raise Darken photo until the text stands out, use white text on dark photos, and turn on Text outline for busy backgrounds. Large, short headlines read better in a fast-scrolling feed than long sentences.",
+          "Raise Darken photo until the text stands out, use white text on dark photos, and turn on Text outline for busy backgrounds. Every template's colours already meet the WCAG AA contrast ratio of 4.5:1.",
       },
       {
         question: "Can I make carousel slides with it?",
         answer:
-          "Yes. Keep the same size, layout and colours, change the text, and download each slide in turn. Name the files in order so they upload in the right sequence.",
+          "Yes. Start from Carousel cover for slide one, then keep the same size and colours, switch to Card or Numbered list for the inner slides, and download each in turn. Name the files in order so they upload in sequence.",
       },
       {
         question: "Which fonts are used?",
         answer:
-          "Fonts come from your device, so nothing is downloaded and the export looks exactly like the preview. Choose Sans, Serif, Mono, Rounded, Condensed or Slab. For Unicode styled text in captions, try the [Fancy Text Generator](/fancy-text-generator).",
+          "Templates use open-licence fonts bundled with the site, such as Anton, Montserrat, Fraunces and Playfair Display, loaded from our own server, so the export matches the preview. You can also pick system fonts. For styled Unicode text in captions, try the [Fancy Text Generator](/fancy-text-generator).",
       },
       {
-        question: "Can AI write the text for my post?",
-        answer: `Yes, optionally. Click AI, describe the post, and apply the suggested headline and supporting line, then edit them. Only your description and the current text are sent. ${AI_KEY_NOTE}`,
+        question: "Can AI fill a template for my business?",
+        answer: `Yes, optionally. Click AI, choose Fill this template, describe your business or event, and apply the suggested label, headline, supporting text, button and badge. Only your description and the current text are sent. ${AI_KEY_NOTE}`,
       },
     ],
     relatedTools: ["social-media-image-resizer", "og-image-generator", "gradient-generator", "fancy-text-generator", "meme-generator"],
@@ -137,14 +142,14 @@ export const imagesToolDefs: ToolDefinition[] = [
   {
     id: "profile-picture-maker",
     name: "Profile Picture Maker",
-    description: "Make a round, rounded or square profile picture with zoom, background colour and an optional gradient ring.",
+    description: "Make a round, rounded or square profile picture from 25 templates: rings, status banners, backgrounds and photo looks.",
     category: "Social",
     href: "/profile-picture-maker",
     icon: "CircleUserRound",
     status: "implemented",
     seoTitle: "Profile Picture Maker: Circle Crop & Ring",
     seoDescription:
-      "Make a profile picture from any photo: circle, rounded or square crop, zoom, background colour and a gradient ring, sized for every platform. Free and private.",
+      "Make a profile picture from any photo: circle crop, 25 templates with rings, status banners, backgrounds and duotone looks, sized for every platform. Free.",
     keywords: [
       "profile picture maker",
       "pfp maker",
@@ -158,13 +163,13 @@ export const imagesToolDefs: ToolDefinition[] = [
     seoH1: "Profile Picture Maker",
     seoH2s: ["How to Make a Profile Picture", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Use this profile picture maker to turn any photo into a clean avatar for Instagram, LinkedIn, X, Facebook, YouTube, TikTok, WhatsApp or a team page. Drag the photo or use the arrow keys to centre your face, zoom in, and pick a circle, rounded square or square shape. Most platforms crop uploads to a circle, so the live preview shows exactly what will survive, along with small 110, 56 and 32 px versions like the ones people see in feeds and comment threads. A background colour fills transparent images and frames cut-out portraits nicely, and an optional ring in one colour or a two-colour gradient, with or without a gap, helps your photo stand out. Export at the recommended size for each platform, or any square size from 32 to 4,096 px, as a PNG with transparent corners or as a JPG. The picture is redrawn in your browser, so location and camera details from the original file are left behind, and nothing is uploaded.",
+      "Use this profile picture maker to turn any photo into a clean avatar for Instagram, LinkedIn, X, Facebook, YouTube, TikTok, WhatsApp or a team page. Drag the photo or use the arrow keys to centre your face, zoom in, and pick a circle, rounded square or square shape. Then try 25 templates, each previewed live with your own photo: gradient, segmented, dashed and double rings; curved status banners such as Open to new roles, We're hiring or Available for projects; an online dot; backgrounds with original patterns that show behind cut-out portraits; professional greys and navies; and photo looks including black and white, duotone, warm and cool. Everything stays editable, including the banner wording. The preview also shows 110, 56 and 32 px versions like the ones people see in comments. Export at the recommended size for each platform, or any square from 32 to 4,096 px, as PNG with transparent corners or JPG. The picture is redrawn in your browser, so location and camera details are left behind, and nothing is uploaded.",
     howTo: {
       name: "How to Make a Profile Picture",
       description: "Crop and style a profile photo in three steps.",
       steps: [
-        { name: "Choose a photo", text: "Click Choose a photo. Drag the preview or use the arrow keys to centre your face, and adjust Zoom." },
-        { name: "Style it", text: "Pick a Shape, a Background colour, and set Ring width and colours if you want a border." },
+        { name: "Choose a photo", text: "Click Choose a photo. Drag the preview or use the arrow keys to centre your face." },
+        { name: "Pick a template", text: "On the Templates tab, click a ring, status banner, background or photo look; open Adjust to change shape, zoom, colours or the banner text." },
         { name: "Download", text: "Choose the Output size for your platform and press Download PNG, or JPG for a solid background." },
       ],
     },
@@ -185,9 +190,14 @@ export const imagesToolDefs: ToolDefinition[] = [
           "PNG keeps transparent corners and sharp edges. JPG is smaller and fills the corners with your background colour. Platforms convert uploads anyway, so either works; choose JPG if there's a file-size limit.",
       },
       {
-        question: "How do I add a coloured ring around my profile picture?",
+        question: "How do I add an open to work style banner to my photo?",
         answer:
-          "Raise Ring width, pick one colour or turn on Gradient ring for two, and keep Gap inside ring on for the look of a Story ring. The ring is part of the image, so it shows on every platform.",
+          "Pick a template from the Status banner group, or type your own words in Status banner on the Adjust tab. The text curves along the bottom of a round picture and becomes a strip on rounded or square ones. Keep it under about 24 characters so it stays readable.",
+      },
+      {
+        question: "Why don't I see the template background behind me?",
+        answer:
+          "A normal photo covers the whole circle, so backgrounds and patterns only show behind a cut-out portrait: a PNG with a transparent background. Rings, banners, the status dot and photo looks work with any photo.",
       },
     ],
     relatedTools: ["social-media-image-resizer", "favicon-generator", "app-icon-generator", "color-extractor", "fancy-text-generator"],
@@ -195,37 +205,42 @@ export const imagesToolDefs: ToolDefinition[] = [
   {
     id: "meme-generator",
     name: "Meme Generator",
-    description: "Add classic top and bottom meme text, or a clean caption bar, to any picture or a blank background.",
+    description: "Make memes from 26 original layouts: classic text, caption bars, comparisons, four panels, post cards, posters and stickers.",
     category: "Social",
     href: "/meme-generator",
     icon: "Laugh",
     status: "implemented",
     seoTitle: "Meme Generator: Add Text to Any Picture",
     seoDescription:
-      "Make a meme from your own picture: bold outlined top and bottom text or a clean caption bar, auto-sized to fit. Download PNG or JPG with no watermark. Free.",
+      "Make a meme from your own pictures with 26 original layouts: top and bottom text, caption bars, two and four panels, post cards. No watermark, free and private.",
     keywords: ["meme generator", "meme maker", "make a meme", "add text to meme", "meme creator online", "custom meme generator", "meme maker no watermark", "caption meme maker"],
     seoH1: "Meme Generator",
     seoH2s: ["How to Make a Meme", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "A no-fuss meme generator for your own pictures. Add a photo or screenshot, type the top and bottom lines, and the text appears in the classic bold, white-with-black-outline style, sized automatically so each line fits across the image in up to three rows. You can change the text and outline colours, the outline thickness, the overall text size, and switch ALL CAPS off for a calmer look. Prefer the modern format with the joke in plain text above the picture? Switch Style to Caption bar for a white or black band above or below the image, with your choice of font, size and alignment. No picture yet? Start from a blank background in any size and colour. Large photos are scaled to 2,400 px on the long side to keep files easy to share, and downloads are PNG or JPG with no watermark. Your images are processed in your browser and never uploaded. Optional AI assist can suggest several caption ideas from a description.",
+      "A no-fuss meme generator for your own pictures, with 26 original layouts instead of borrowed photos. Pick classic top and bottom text in bold outlined capitals, a modern caption bar above or below, two pictures side by side with labels, a two-row choice layout, a four-panel story, a social post card with your name and handle, a poster with a spaced title, an instant-photo frame with a handwritten caption, a film subtitle, a live update banner or a tilted sticker. Each layout is a frame you fill with your own picture or screenshot; slots without a photo get an original pattern such as a sunburst, night sky, notebook paper or halftone dots, so text-only jokes work too. Text sizes itself to fit, and you can change fonts, colours, outline, size and capitals. Switching layouts keeps the text you've typed. Large photos are scaled to 2,400 px on the long side, and downloads are PNG or JPG with no watermark. Everything runs in your browser. Optional AI assist can suggest caption ideas.",
     howTo: {
       name: "How to Make a Meme",
       description: "Make and download a meme in three steps.",
       steps: [
-        { name: "Choose a picture", text: "Click Choose a picture, or leave it empty and set a blank width, height and colour." },
-        { name: "Write the text", text: "With Style set to Top and bottom text, type the Top text and Bottom text; or switch to Caption bar." },
-        { name: "Adjust and download", text: "Tune Text size, Outline and colours, then press Download PNG or JPG." },
+        { name: "Pick a layout", text: "On the Layouts tab, choose a design such as Classic outline, Caption above, Plan versus result or Four-panel week." },
+        { name: "Add pictures and text", text: "Click Choose a picture for each slot, or leave them empty for a pattern, then type your text on the Text and style tab." },
+        { name: "Adjust and download", text: "Tune text size, outline, colours and font, then press Download PNG or JPG." },
       ],
     },
     faqs: [
       {
+        question: "What meme layouts are included?",
+        answer:
+          "26 original layouts in groups: Classic, Caption, Compare, Four panels, Post card, Poster, Video frame and No picture needed. None uses a famous meme photo; every one is a frame for your own picture, with an original pattern drawn when a slot is empty.",
+      },
+      {
         question: "What font do memes use?",
         answer:
-          "Classic memes use Impact in white with a black outline. The generator uses Impact where your device has it (Windows and macOS do) and falls back to a similar bold condensed font elsewhere.",
+          "Classic memes use Impact in white with a black outline. The generator uses Impact where your device has it and falls back to Anton, bundled with the site, elsewhere. Other layouts use fonts such as Inter, Caveat and Playfair Display.",
       },
       {
         question: "Is there a watermark?",
-        answer: "No. The download contains only your picture and your text.",
+        answer: "No. The download contains only your pictures and your text.",
       },
       {
         question: "Can I use any image for a meme?",
@@ -234,7 +249,7 @@ export const imagesToolDefs: ToolDefinition[] = [
       },
       {
         question: "How do I put the text above the picture instead of on it?",
-        answer: "Switch Style to Caption bar, choose Above, and type the caption. Use the White bar or Black bar buttons for the familiar looks.",
+        answer: "Pick Caption above (or Dark caption) from the Layouts tab, or set Layout to Caption bar and Position to Above. Use the White bar or Black bar buttons for the familiar looks.",
       },
       {
         question: "Can AI suggest meme captions?",
@@ -537,12 +552,12 @@ export const imagesVariants: ToolVariant[] = [
       keywords: ["youtube thumbnail maker", "thumbnail maker", "youtube thumbnail creator", "make youtube thumbnail", "thumbnail with text", "free thumbnail maker no watermark", "1280x720 thumbnail"],
       seoH1: "YouTube Thumbnail Maker",
       introParagraph:
-        "A YouTube thumbnail has to be readable at the size of a postage stamp, so it needs few words, big letters and strong contrast. This YouTube thumbnail maker opens at 1280×720 with the Bold left layout: a heavy headline with an accent bar and a black outline that stays legible on any background. Add a frame grab or photo as the background, darken it until the words pop, and slide the focus so your face stays in view. The text fits itself to the space and keeps away from the lower right corner, where YouTube puts the video length. Switch to the Centred or Bottom band layouts for other looks, and pick from six font styles and colour themes. Download PNG for the crispest text or JPG for a smaller file. Optional AI assist can suggest short, specific headline text.",
+        "A YouTube thumbnail has to be readable at the size of a postage stamp, so it needs few words, big letters and strong contrast. This YouTube thumbnail maker opens at 1280×720 with the Bold left layout: a heavy headline with an accent bar and a black outline that stays legible on any background. Add a frame grab or photo as the background, darken it until the words pop, and slide the focus so your face stays in view. The text fits itself to the space and keeps away from the lower right corner, where YouTube puts the video length. For other looks, the Video covers templates add a tilted corner sticker for a day count, a duration or a score, and 30 more templates cover posts and covers of every kind. Download PNG for the crispest text or JPG for a smaller file. Optional AI assist can suggest short, specific headline text.",
       howTo: {
         name: "How to Make a YouTube Thumbnail",
         description: "Make a 1280×720 thumbnail in three steps.",
         steps: [
-          { name: "Add your photo", text: "Under Background choose Photo, then Choose a background photo and adjust Darken photo." },
+          { name: "Add your photo", text: "Open Text and style, set Background to Photo, then Choose a background photo and adjust Darken photo." },
           { name: "Write the headline", text: "Type three to five words in Headline. Keep Text outline on and raise Text size if needed." },
           { name: "Download", text: "Press Download PNG, then upload it in YouTube Studio as a custom thumbnail." },
         ],
@@ -551,6 +566,7 @@ export const imagesVariants: ToolVariant[] = [
         { question: "How many words should a thumbnail have?", answer: "Three to five. Thumbnails are seen small, mostly on phones, and the video title already sits beside them, so the image text should add to it, not repeat it." },
         { question: "Why can't I upload a custom thumbnail?", answer: "Custom thumbnails need a verified YouTube account. Verify with a phone number in YouTube Studio, then the upload option appears." },
         { question: "Is there a watermark?", answer: "No. The thumbnail is drawn in your browser and downloaded as a plain PNG or JPG." },
+        { question: "Are there thumbnail templates?", answer: "Yes. The Video covers group has Challenge video, Tutorial video, Review video and Vlog cover, each with its own font, colours and outline. Your photo and typed text stay when you switch." },
         { question: "Can AI write my thumbnail text?", answer: "Yes, optionally. Click AI, describe the video, and apply a short headline. It uses your own AI key; only the description and current text are sent." },
       ],
     },
@@ -569,7 +585,7 @@ export const imagesVariants: ToolVariant[] = [
       keywords: ["quote post maker", "quote image maker", "quote maker", "instagram quote maker", "quote card generator", "text quote to image", "quote graphic maker"],
       seoH1: "Quote Post Maker",
       introParagraph:
-        "Quote posts are some of the most shared images on Instagram and LinkedIn, and they are quick to make well. This quote post maker opens with the Quote layout: a large opening quote mark in your accent colour, the quote set in italics and sized to fit, an attribution line beneath it and your handle at the bottom. It starts at 1080×1350 for the Instagram and LinkedIn feeds; switch Size to square, Story or X formats without redoing anything. Use a soft paper background for a calm look, a gradient for something brighter, or one of your own photos with the darkening slider. Pick Serif for a bookish feel or Sans for a modern one. Please quote accurately and credit the source; when a line is your own, put your name in Attribution. Everything is rendered in your browser and downloaded without a watermark.",
+        "Quote posts are some of the most shared images on Instagram and LinkedIn, and they are quick to make well. This quote post maker opens with the Quote layout: a large opening quote mark in your accent colour, the quote set in italics and sized to fit, an attribution line beneath it and your handle at the bottom. It starts at 1080×1350 for the Instagram and LinkedIn feeds; switch Size to square, Story or X formats without redoing anything. Use a soft paper background for a calm look, a gradient for something brighter, or one of your own photos with the darkening slider. Three quote templates, Quote on paper, Quote at night and Bold statement, set fonts, colours and patterns for you. Please quote accurately and credit the source; when a line is your own, put your name in Attribution. Everything is rendered in your browser and downloaded without a watermark.",
       howTo: {
         name: "How to Make a Quote Image",
         description: "Make a quote post in three steps.",
@@ -582,6 +598,7 @@ export const imagesVariants: ToolVariant[] = [
       faqs: [
         { question: "Can I post quotes by famous people?", answer: "Short quotes with clear attribution are widely shared, but check that the quote is genuine; many popular lines are misattributed. Long excerpts from books or songs may be protected by copyright." },
         { question: "What size should a quote post be?", answer: "1080×1350 suits Instagram and LinkedIn feeds; 1080×1080 is a safe square. See all sizes in the [size guide](/social-media-image-sizes)." },
+        { question: "Are there quote templates?", answer: "Yes: Quote on paper (calm serif on cream), Quote at night (italic on a starry blue sky) and Bold statement (loud capitals). The other templates work for quotes too, and your text stays when you switch." },
         { question: "Should I also put the quote in the caption?", answer: "Yes. Text inside an image can't be read by screen readers or found in search, so repeat the quote in the caption or alt text." },
       ],
     },
@@ -600,7 +617,7 @@ export const imagesVariants: ToolVariant[] = [
       keywords: ["add caption to image", "add text above image", "caption maker", "add text below picture", "image caption generator", "put text on top of picture", "caption bar"],
       seoH1: "Add Caption to Image",
       introParagraph:
-        "Sometimes the words belong next to the picture rather than on top of it: a screenshot with context, a before-and-after explanation, or the modern meme with a plain-text joke above the image. This tool adds a caption bar above or below any picture, so nothing in the image is hidden. Type your caption and it wraps across as many lines as it needs; the bar grows to fit. Choose a white bar with dark text, a black bar with white text, or any colours you like, then pick the font, text size and left or centred alignment. Large photos are scaled to 2,400 px on the long side so the result stays easy to share, and the download is a PNG or JPG with no watermark. Want classic outlined text on the picture itself? Switch Style to Top and bottom text.",
+        "Sometimes the words belong next to the picture rather than on top of it: a screenshot with context, a before-and-after explanation, or the modern meme with a plain-text joke above the image. This tool adds a caption bar above or below any picture, so nothing in the image is hidden. Type your caption and it wraps across as many lines as it needs; the bar grows to fit. Choose a white bar with dark text, a black bar with white text, or any colours you like, then pick the font, text size and left or centred alignment. Large photos are scaled to 2,400 px on the long side so the result stays easy to share, and the download is a PNG or JPG with no watermark. Want outlined text on the picture, two pictures compared or a poster frame? Pick another of the 26 layouts.",
       howTo: {
         name: "How to Add a Caption to an Image",
         description: "Add a caption bar to a picture in three steps.",
@@ -613,6 +630,7 @@ export const imagesVariants: ToolVariant[] = [
       faqs: [
         { question: "Does the caption cover part of my image?", answer: "No. The caption bar is added above or below the picture, and the image keeps all of its pixels." },
         { question: "Can I add a caption to a screenshot?", answer: "Yes. PNG screenshots stay sharp if you download as PNG. To hide private details in a screenshot first, use [Image Redact](/image-redact)." },
+        { question: "Are there other caption styles?", answer: "Yes. Dark caption, Caption below and Notebook confession are ready-made caption layouts, and the Layouts tab has 26 in all, from film subtitles to instant-photo frames." },
         { question: "How long can the caption be?", answer: "As long as you like; the bar grows with the text. For social posts, one or two lines read best." },
       ],
     },
@@ -623,7 +641,7 @@ export const imagesVariants: ToolVariant[] = [
 
 export const imagesAiCoverage: Record<string, AiCoverage> = {
   "social-media-image-resizer": { ai: ["Write alt text for the uploaded photo (vision models)"] },
-  "social-media-post-maker": { ai: ["Write the headline and supporting line, or an original quote, from a short description"] },
+  "social-media-post-maker": { ai: ["Fill the chosen template (label, headline, text, button, badge) for your business", "Write the headline and supporting line, or an original quote, from a short description"] },
   "profile-picture-maker": { none: NONE.visualControls },
   "meme-generator": { ai: ["Suggest several meme or caption ideas from a description, optionally looking at the picture"] },
   "social-media-image-sizes": { none: NONE.reference },

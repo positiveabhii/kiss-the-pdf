@@ -27,10 +27,23 @@ const nextConfig: NextConfig = {
       // Pages retired when the project stopped being open source.
       { source: "/open-source", destination: "/contact", permanent: true },
       { source: "/docs/contributing", destination: "/contact", permanent: true },
-      { source: "/docs/development", destination: "/docs", permanent: true },
       // AI stopped being a category and became a site-wide feature with its own hub.
       { source: "/tools/ai", destination: "/ai-tools", permanent: true },
       { source: "/docs/tools/ai", destination: "/ai-tools", permanent: true },
+      // The /docs section was removed (Dec 2026). Its policies moved to /privacy and
+      // /security; category and tool reference pages fall back to the live pages.
+      { source: "/docs/privacy", destination: "/privacy", permanent: true },
+      { source: "/docs/security", destination: "/security", permanent: true },
+      { source: "/docs/how-it-works", destination: "/blog/how-browser-based-pdf-tools-work", permanent: true },
+      { source: "/docs/tools", destination: "/tools", permanent: true },
+      {
+        source: "/docs/tools/:category(organization|pages|convert|edit|security|forms|enhancement|reading|design|developer|data|business|text|social|fonts|utilities)",
+        destination: "/tools/:category",
+        permanent: true,
+      },
+      { source: "/docs/tools/:tool", destination: "/:tool", permanent: true },
+      { source: "/docs", destination: "/", permanent: true },
+      { source: "/docs/:path*", destination: "/", permanent: true },
       // The internal home of the localized pages is never a public URL.
       { source: `${INTERNAL_PREFIX}/:path*`, destination: "/:path*", permanent: true },
     ];

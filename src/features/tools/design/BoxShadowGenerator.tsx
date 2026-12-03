@@ -9,26 +9,28 @@ import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { boxShadowCss, twArbitrary, type ShadowLayer } from "./css-core";
 import { DesignAiRow } from "./ai-preview";
 import { shadowAction } from "./design-ai";
+import { BOX_SHADOW_TEMPLATES, type BoxShadowTemplate } from "./templates/shadows";
+import { TemplatePicker } from "./templates/ui";
 
 const L = (x: number, y: number, blur: number, spread: number, opacity: number, color = "#000000", inset = false): ShadowLayer => ({ x, y, blur, spread, color, opacity, inset });
 
-const PRESETS: { name: string; layers: ShadowLayer[] }[] = [
-  { name: "Subtle", layers: [L(0, 1, 2, 0, 5)] },
-  { name: "Soft", layers: [L(0, 4, 6, -1, 10), L(0, 2, 4, -2, 10)] },
-  { name: "Elevated", layers: [L(0, 1, 1, 0, 8), L(0, 2, 2, 0, 8), L(0, 4, 4, 0, 8), L(0, 8, 8, 0, 8), L(0, 16, 16, 0, 8)] },
-  { name: "Floating", layers: [L(0, 25, 50, -12, 25)] },
-  { name: "Hard", layers: [L(6, 6, 0, 0, 100, "#111111")] },
-  { name: "Inner", layers: [L(0, 2, 6, 0, 20, "#000000", true)] },
-  { name: "Glow", layers: [L(0, 0, 0, 4, 30, "#5b3df5"), L(0, 8, 24, 0, 45, "#5b3df5")] },
-  { name: "Ring", layers: [L(0, 0, 0, 2, 100, "#ffffff"), L(0, 0, 0, 5, 100, "#5b3df5")] },
-];
 
 export default function BoxShadowGenerator() {
-  const [layers, setLayers] = useState<ShadowLayer[]>(PRESETS[2].layers);
+  const t0 = BOX_SHADOW_TEMPLATES[6];
+  const [layers, setLayers] = useState<ShadowLayer[]>(t0.layers);
   const [sel, setSel] = useState(0);
-  const [box, setBox] = useState("#ffffff");
-  const [stage, setStage] = useState("#f3efe6");
-  const [radius, setRadius] = useState(16);
+  const [box, setBox] = useState(t0.box);
+  const [stage, setStage] = useState(t0.stage);
+  const [radius, setRadius] = useState(t0.radius);
+  const [templateId, setTemplateId] = useState<string | undefined>(t0.id);
+  const applyTemplate = (t: BoxShadowTemplate) => {
+    setTemplateId(t.id);
+    setLayers(t.layers.map((l) => ({ ...l })));
+    setSel(0);
+    setBox(t.box);
+    setStage(t.stage);
+    setRadius(t.radius);
+  };
 
   const i = Math.min(sel, layers.length - 1);
   const cur = layers[i];
@@ -40,6 +42,18 @@ export default function BoxShadowGenerator() {
       background="cream"
       controls={
         <>
+          <TemplatePicker
+            title="Shadow templates"
+            templates={BOX_SHADOW_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => (
+              <div className="flex h-full w-full items-center justify-center" style={{ background: t.stage }}>
+                <div className="h-[46%] w-[52%]" style={{ background: t.box, borderRadius: Math.min(t.radius, 14), boxShadow: boxShadowCss(t.layers) }} />
+              </div>
+            )}
+          />
           <DesignAiRow
             title="AI shadow"
             hint="Describe the look, e.g. soft floating card."
@@ -59,23 +73,6 @@ export default function BoxShadowGenerator() {
               },
             ]}
           />
-          <div className="space-y-2">
-            <GroupLabel>Presets</GroupLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
-                <SmallButton
-                  key={p.name}
-                  onClick={() => {
-                    setLayers(p.layers);
-                    setSel(0);
-                  }}
-                >
-                  {p.name}
-                </SmallButton>
-              ))}
-            </div>
-          </div>
-
           <div className="space-y-2">
             <GroupLabel>Layers · {layers.length}</GroupLabel>
             <div className="flex flex-wrap items-center gap-1.5">

@@ -7,7 +7,10 @@ export { onColor };
 
 export type PdfFont = PageFontKey;
 
-export const PDF_FONTS: { value: PdfFont; label: string }[] = PAGE_FONT_KEYS.map((k) => ({ value: k, label: PAGE_FONTS[k].label }));
+/** Library fonts whose glyph data the bundled fontkit can't read; they're used for print CSS only. */
+export const PDF_UNSUPPORTED_FONTS: ReadonlySet<PdfFont> = new Set<PdfFont>(["crimson", "space-grotesk", "plex-mono"]);
+
+export const PDF_FONTS: { value: PdfFont; label: string }[] = PAGE_FONT_KEYS.filter((k) => !PDF_UNSUPPORTED_FONTS.has(k)).map((k) => ({ value: k, label: PAGE_FONTS[k].label }));
 
 export type PdfHeader = "plain" | "rule" | "band" | "center";
 export type PdfFooter = "center" | "right" | "page-of" | "dash";
@@ -119,7 +122,7 @@ export type TextPdfResult = { bytes: Uint8Array; pages: number; replaced: number
  */
 export async function buildTextPdf(text: string, opts: TextPdfOptions, fonts?: FontSource): Promise<TextPdfResult> {
   const o: TextPdfOptions = { ...DEFAULT_TEXT_PDF, ...opts };
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   doc.setTitle(o.title || "Text document");
   doc.setCreator("KissThePDF Text to PDF");
@@ -138,8 +141,8 @@ export async function buildTextPdf(text: string, opts: TextPdfOptions, fonts?: F
     bold = decorated ? await doc.embedFont(await load(spec.files.bold), { subset: false }) : font;
   } else {
     const std = spec.standard!;
-    font = await doc.embedFont(std.regular as (typeof StandardFonts)[keyof typeof StandardFonts]);
-    bold = decorated ? await doc.embedFont(std.bold as (typeof StandardFonts)[keyof typeof StandardFonts]) : font;
+    font = await doc.embedFont(std.regular);
+    bold = decorated ? await doc.embedFont(std.bold) : font;
   }
 
   // Replace characters the font can't draw, and report them.

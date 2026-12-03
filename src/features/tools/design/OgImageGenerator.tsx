@@ -3,36 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Checkbox, Field, RangeInput, Select, TextArea, TextInput } from "@/features/tools/core/ui";
-import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Panel } from "@/features/tools/kit/ui";
 import { ColorField, GroupLabel, SmallButton, SplitTool } from "./design-ui";
 import { canvasToBlob, makeCanvas, slugName } from "./canvas";
 import { parseColor, readableOn } from "./color";
 import { OG_HEIGHT as H, OG_WIDTH as W, fitFontSize, ogMetaTags, wrapText } from "./img-og";
-import { FONT_STACKS, readIconFile, stackFor } from "./icon-render";
+import { readIconFile } from "./icon-render";
 import { CodeTabs, ErrorText, ExportButton } from "./icon-ui";
 import { DesignAiRow } from "./ai-preview";
 import { ogTextAction } from "./design-ai";
-
-type Layout = "classic" | "centered" | "split" | "bold";
-type Pattern = "none" | "dots" | "grid";
-
-type Og = {
-  layout: Layout;
-  title: string;
-  subtitle: string;
-  tag: string;
-  site: string;
-  bg: string;
-  bg2: string;
-  gradient: boolean;
-  angle: number;
-  fg: string;
-  accent: string;
-  pattern: Pattern;
-  font: string;
-};
+import { OG_TEMPLATES, type Og, type OgTemplate } from "./templates/og";
+import { DESIGN_FONT_OPTIONS, designFontStack, ensureDesignFont } from "./templates/library-fonts";
+import { LazyCanvas, TemplatePicker } from "./templates/ui";
 
 const THEMES: { name: string; bg: string; bg2: string; fg: string; accent: string; gradient: boolean }[] = [
   { name: "Violet", bg: "#5b3df5", bg2: "#ff9ccf", fg: "#ffffff", accent: "#ffd45c", gradient: true },
@@ -43,7 +26,7 @@ const THEMES: { name: string; bg: string; bg2: string; fg: string; accent: strin
 ];
 
 function font(o: Og, weight: number, size: number) {
-  return `${weight} ${size}px ${stackFor(o.font)}`;
+  return `${weight} ${size}px ${designFontStack(o.font)}`;
 }
 
 /** Draws word-wrapped text; returns the block height. */
@@ -116,7 +99,30 @@ export function drawOg(ctx: CanvasRenderingContext2D, o: Og, logo: HTMLImageElem
     ctx.fillStyle = g;
   } else ctx.fillStyle = o.bg;
   ctx.fillRect(0, 0, W, H);
-  if (o.pattern !== "none") {
+  if (o.pattern === "glow") {
+    const glow = (x: number, y: number, r: number, color: string, a: number) => {
+      const c = parseColor(color) ?? { r: 255, g: 255, b: 255 };
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${c.r},${c.g},${c.b},${a})`);
+      g.addColorStop(1, `rgba(${c.r},${c.g},${c.b},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    };
+    glow(W * 0.88, H * 0.05, 460, o.accent, 0.32);
+    glow(W * 0.06, H * 1.02, 420, o.fg, 0.1);
+  } else if (o.pattern === "diagonal") {
+    ctx.save();
+    ctx.globalAlpha = 0.07;
+    ctx.strokeStyle = o.fg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = -H; x < W; x += 28) {
+      ctx.moveTo(x, H);
+      ctx.lineTo(x + H, 0);
+    }
+    ctx.stroke();
+    ctx.restore();
+  } else if (o.pattern !== "none") {
     ctx.save();
     ctx.globalAlpha = o.pattern === "dots" ? 0.16 : 0.1;
     ctx.fillStyle = o.fg;
@@ -144,6 +150,89 @@ export function drawOg(ctx: CanvasRenderingContext2D, o: Og, logo: HTMLImageElem
     return (s: string) => ctx.measureText(s).width;
   };
   const pad = 80;
+
+  if (o.layout === "quote") {
+    ctx.font = font(o, 800, 260);
+    ctx.fillStyle = o.accent;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("\u201C", pad - 12, pad - 40);
+    const maxW = W - pad * 2;
+    let y = pad + 150;
+    const size = fitFontSize(o.title, maxW, 4, 60, 32, measureAt(700));
+    y += block(ctx, o.title, { font: font(o, 700, size), x: pad, y, maxWidth: maxW, maxLines: 4, lh: size * 1.18, align: "left", color: o.fg }) + 26;
+    if (o.subtitle.trim()) {
+      ctx.fillStyle = o.accent;
+      ctx.fillRect(pad, y + 18, 44, 5);
+      block(ctx, o.subtitle, { font: font(o, 600, 28), x: pad + 64, y, maxWidth: maxW - 64, maxLines: 1, lh: 40, align: "left", color: o.fg });
+    }
+    if (o.site.trim() || logo) footer(ctx, o, logo, pad, H - pad - 40, "left", o.fg);
+    return;
+  }
+
+  if (o.layout === "event") {
+    const box = 210;
+    ctx.fillStyle = o.accent;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, box, box, 28);
+    ctx.fill();
+    const onAccent = readableOn(parseColor(o.accent) ?? { r: 255, g: 255, b: 255 });
+    const [big = "", ...rest] = o.tag.trim().split(/\s+/);
+    ctx.fillStyle = onAccent;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (big) {
+      const bigSize = fitFontSize(big, box - 36, 1, 104, 40, measureAt(800));
+      ctx.font = font(o, 800, bigSize);
+      ctx.fillText(big, pad + box / 2, pad + (rest.length ? box * 0.42 : box / 2));
+    }
+    if (rest.length) {
+      const small = rest.join(" ").toUpperCase();
+      const smallSize = fitFontSize(small, box - 30, 1, 34, 16, measureAt(700));
+      ctx.font = font(o, 700, smallSize);
+      ctx.fillText(small, pad + box / 2, pad + box * 0.76);
+    }
+    const x = pad + box + 56;
+    const maxW = W - x - pad;
+    let y = pad - 4;
+    const size = fitFontSize(o.title, maxW, 4, 66, 36, measureAt(800));
+    y += block(ctx, o.title, { font: font(o, 800, size), x, y, maxWidth: maxW, maxLines: 4, lh: size * 1.1, align: "left", color: o.fg }) + 22;
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    block(ctx, o.subtitle, { font: font(o, 500, 30), x, y, maxWidth: maxW, maxLines: 2, lh: 40, align: "left", color: o.fg });
+    ctx.restore();
+    ctx.fillStyle = o.accent;
+    ctx.fillRect(0, H - 16, W, 16);
+    if (o.site.trim() || logo) footer(ctx, o, logo, pad, H - pad - 40, "left", o.fg);
+    return;
+  }
+
+  if (o.layout === "minimal") {
+    const top = pad - 10;
+    if (o.site.trim() || logo) footer(ctx, o, logo, pad, top, "left", o.fg);
+    if (o.tag.trim()) {
+      ctx.font = font(o, 700, 24);
+      ctx.fillStyle = o.accent;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(o.tag.toUpperCase(), W - pad, top + 26);
+    }
+    const maxW = W - pad * 2;
+    const size = fitFontSize(o.title, maxW, 3, 80, 40, measureAt(800));
+    const titleFont = font(o, 800, size);
+    const subFont = font(o, 400, 30);
+    const titleH = block(ctx, o.title, { font: titleFont, x: pad, y: 0, maxWidth: maxW, maxLines: 3, lh: size * 1.08, align: "left", color: o.fg, dryRun: true });
+    const subH = block(ctx, o.subtitle, { font: subFont, x: pad, y: 0, maxWidth: maxW, maxLines: 2, lh: 40, align: "left", color: o.fg, dryRun: true });
+    let y = H - pad - titleH - (subH ? subH + 22 : 0);
+    ctx.fillStyle = o.accent;
+    ctx.fillRect(pad, y - 34, 88, 7);
+    y += block(ctx, o.title, { font: titleFont, x: pad, y, maxWidth: maxW, maxLines: 3, lh: size * 1.08, align: "left", color: o.fg }) + 22;
+    ctx.save();
+    ctx.globalAlpha = 0.82;
+    block(ctx, o.subtitle, { font: subFont, x: pad, y, maxWidth: maxW, maxLines: 2, lh: 40, align: "left", color: o.fg });
+    ctx.restore();
+    return;
+  }
 
   if (o.layout === "split") {
     const panelX = Math.round(W * 0.64);
@@ -215,17 +304,19 @@ export function drawOg(ctx: CanvasRenderingContext2D, o: Og, logo: HTMLImageElem
 
 /** 1200×630 Open Graph / Twitter card designer with PNG/JPG export and meta tags. */
 export default function OgImageGenerator() {
-  const [o, setO] = useState<Og>({
-    layout: "classic",
-    title: "How we cut our page load time in half",
-    subtitle: "A practical guide to images, fonts and caching for faster websites.",
-    tag: "Engineering blog",
-    site: "example.com",
-    ...THEMES[0],
-    angle: 135,
-    pattern: "dots",
-    font: "sans",
-  });
+  const [o, setO] = useState<Og>({ ...OG_TEMPLATES[0].style, ...OG_TEMPLATES[0].sample });
+  const [templateId, setTemplateId] = useState<string | undefined>(OG_TEMPLATES[0].id);
+  /** Once the person edits the text, templates only change the design. */
+  const [ownText, setOwnText] = useState(false);
+  const [fontTick, setFontTick] = useState(0);
+  const applyTemplate = (t: OgTemplate) => {
+    setTemplateId(t.id);
+    setO((p) => (ownText ? { ...p, ...t.style } : { ...t.style, ...t.sample }));
+  };
+  const setText = (k: "title" | "subtitle" | "tag" | "site", v: string) => {
+    setOwnText(true);
+    setO((p) => ({ ...p, [k]: v }));
+  };
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
   const [logoName, setLogoName] = useState("");
   const [error, setError] = useState("");
@@ -233,13 +324,23 @@ export default function OgImageGenerator() {
   const ref = useRef<HTMLCanvasElement>(null);
   const set = <K extends keyof Og>(k: K, v: Og[K]) => setO((p) => ({ ...p, [k]: v }));
 
+  // Library fonts load on demand; redraw once the chosen one is ready.
+  useEffect(() => {
+    let live = true;
+    void ensureDesignFont(o.font).then(() => live && setFontTick((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, [o.font]);
+
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
     if (ctx) drawOg(ctx, o, logo);
-  }, [o, logo]);
+  }, [o, logo, fontTick]);
 
   const fileBase = slugName(o.title, "og-image");
   const exportAs = async (type: "image/png" | "image/jpeg") => {
+    await ensureDesignFont(o.font);
     const { canvas, ctx } = makeCanvas(W, H);
     drawOg(ctx, o, logo);
     return canvasToBlob(canvas, type, 0.92);
@@ -251,12 +352,35 @@ export default function OgImageGenerator() {
       wide
       controls={
         <>
+          <TemplatePicker
+            title="Social card templates"
+            columns="grid-cols-2"
+            templates={OG_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[1200/630]"
+            renderPreview={(t) => (
+              <LazyCanvas
+                width={240}
+                height={126}
+                drawKey={t.id}
+                draw={async (ctx) => {
+                  await ensureDesignFont(t.style.font);
+                  ctx.scale(240 / W, 126 / H);
+                  drawOg(ctx, { ...t.style, ...t.sample }, null);
+                }}
+              />
+            )}
+          />
           <DesignAiRow
             title="AI card text"
             hint="Describe the page to write the title, subtitle and tag."
             actions={[
               {
-                ...ogTextAction({ title: o.title, subtitle: o.subtitle, tag: o.tag, site: o.site }, (r) => setO((p) => ({ ...p, title: r.title, subtitle: r.subtitle, tag: r.tag }))),
+                ...ogTextAction({ title: o.title, subtitle: o.subtitle, tag: o.tag, site: o.site }, (r) => {
+                  setOwnText(true);
+                  setO((p) => ({ ...p, title: r.title, subtitle: r.subtitle, tag: r.tag }));
+                }),
                 render: (r) => (
                   <div className="space-y-1.5">
                     {r.tag && <span className="inline-block rounded-full bg-butter px-2 py-0.5 text-[11px] font-bold text-ink">{r.tag}</span>}
@@ -268,30 +392,34 @@ export default function OgImageGenerator() {
               },
             ]}
           />
-          <SegmentedControl
-            label="Layout"
-            size="sm"
-            value={o.layout}
-            onChange={(v) => set("layout", v)}
-            options={[
-              { value: "classic", label: "Classic" },
-              { value: "centered", label: "Centred" },
-              { value: "split", label: "Split" },
-              { value: "bold", label: "Bold card" },
-            ]}
-          />
+          <Field label="Layout" htmlFor="og-layout">
+            <Select
+              id="og-layout"
+              value={o.layout}
+              onChange={(v) => set("layout", v)}
+              options={[
+                { value: "classic", label: "Classic" },
+                { value: "centered", label: "Centred" },
+                { value: "split", label: "Split with panel" },
+                { value: "bold", label: "Bold card" },
+                { value: "minimal", label: "Minimal editorial" },
+                { value: "event", label: "Event (date in tag, e.g. 18 JUN)" },
+                { value: "quote", label: "Quote (subtitle = author)" },
+              ]}
+            />
+          </Field>
           <Field label="Title" htmlFor="og-title">
-            <TextArea id="og-title" rows={2} value={o.title} onChange={(e) => set("title", e.target.value)} className="min-h-[56px]" />
+            <TextArea id="og-title" rows={2} value={o.title} onChange={(e) => setText("title", e.target.value)} className="min-h-[56px]" />
           </Field>
           <Field label="Subtitle" htmlFor="og-sub">
-            <TextArea id="og-sub" rows={2} value={o.subtitle} onChange={(e) => set("subtitle", e.target.value)} className="min-h-[56px]" />
+            <TextArea id="og-sub" rows={2} value={o.subtitle} onChange={(e) => setText("subtitle", e.target.value)} className="min-h-[56px]" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Tag" htmlFor="og-tag">
-              <TextInput id="og-tag" value={o.tag} onChange={(e) => set("tag", e.target.value)} />
+              <TextInput id="og-tag" value={o.tag} onChange={(e) => setText("tag", e.target.value)} />
             </Field>
             <Field label="Site name" htmlFor="og-site">
-              <TextInput id="og-site" value={o.site} onChange={(e) => set("site", e.target.value)} />
+              <TextInput id="og-site" value={o.site} onChange={(e) => setText("site", e.target.value)} />
             </Field>
           </div>
           <Field label="Page URL (for the meta tags)" htmlFor="og-url">
@@ -357,11 +485,13 @@ export default function OgImageGenerator() {
                     { value: "none", label: "None" },
                     { value: "dots", label: "Dots" },
                     { value: "grid", label: "Grid" },
+                    { value: "diagonal", label: "Diagonal lines" },
+                    { value: "glow", label: "Accent glow" },
                   ]}
                 />
               </Field>
               <Field label="Font" htmlFor="og-font">
-                <Select id="og-font" value={o.font} onChange={(v) => set("font", v)} options={FONT_STACKS.map((f) => ({ value: f.value, label: f.label }))} />
+                <Select id="og-font" value={o.font} onChange={(v) => set("font", v)} options={DESIGN_FONT_OPTIONS} />
               </Field>
             </div>
           </div>
@@ -374,7 +504,7 @@ export default function OgImageGenerator() {
       <div className="flex flex-wrap items-center gap-2">
         <ExportButton primary label="Download PNG" fileName={`${fileBase}.png`} onError={setError} make={() => exportAs("image/png")} />
         <ExportButton label="JPG" fileName={`${fileBase}.jpg`} onError={setError} make={() => exportAs("image/jpeg")} />
-        <span className="text-[11px] text-ink-muted">Fonts come from your device, so the image looks exactly like the preview.</span>
+        <span className="text-[11px] text-ink-muted">System fonts come from your device and library fonts from this site, so the image matches the preview.</span>
       </div>
       <ErrorText>{error}</ErrorText>
       <CodeTabs title="Meta tags" items={[{ label: "HTML", code: ogMetaTags({ title: o.title, description: o.subtitle, url: pageUrl, image: imageUrl, siteName: o.site }) }]} />

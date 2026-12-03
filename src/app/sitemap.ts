@@ -2,8 +2,6 @@ import { MetadataRoute } from "next";
 import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
 import { CATEGORIES, categoryHref } from "@/config/categories";
-import { isToolDocIndexable } from "@/lib/tool-docs";
-import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
 import { allTags, MIN_TAG_POSTS, posts } from "@/content/blog";
@@ -89,38 +87,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .map(({ tag }) => ({ url: `${siteConfig.url}/blog/tag/${tag}`, changeFrequency: "weekly" as const, priority: 0.5 })),
   ];
 
-  // Only reference pages with real content; the rest are noindex (see docs/tools/[slug]/page.tsx).
-  const toolDocRoutes = tools.filter((tool) => isToolDocIndexable(tool.id)).map((tool) => ({
-    url: `${siteConfig.url}/docs/tools/${tool.id}`,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
-
-  // Category references are noindex until at least one of their tools has reference data (same rule as the page).
-  const categoryDocRoutes = Object.values(CATEGORY_DETAILS)
-    .filter((cat) => tools.some((t) => t.category.toLowerCase() === cat.name.toLowerCase() && isToolDocIndexable(t.id)))
-    .map((cat) => ({
-    url: `${siteConfig.url}/docs/tools/${cat.slug}`,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  const staticDocsRoutes = [
-    "/docs",
-    "/docs/getting-started",
-    "/docs/tools",
-    "/docs/how-it-works",
-    "/docs/privacy",
-    "/docs/architecture",
-    "/docs/security",
-    "/docs/faq",
-    "/docs/changelog",
-  ].map((route) => ({
-    url: `${siteConfig.url}${route}`,
-    changeFrequency: "weekly" as const,
-    priority: 0.85,
-  }));
-
   const staticRoutes = [
     {
       url: siteConfig.url,
@@ -138,6 +104,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.85,
     },
+    { url: `${siteConfig.url}/privacy`, changeFrequency: "monthly" as const, priority: 0.5 },
+    { url: `${siteConfig.url}/security`, changeFrequency: "monthly" as const, priority: 0.4 },
     {
       url: `${siteConfig.url}/contact`,
       changeFrequency: "monthly" as const,
@@ -159,5 +127,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...staticDocsRoutes, ...categoryDocRoutes, ...toolDocRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
 }

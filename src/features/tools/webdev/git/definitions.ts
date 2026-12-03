@@ -90,12 +90,12 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: "Cron Expression Generator",
     seoH2s: ["How to Build a Cron Expression", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Write cron schedules without memorising the five fields. Pick a preset such as every 15 minutes, weekdays at 9:00 or the first of every month, or set each field in the builder: every value, every N, a list of specific values, or a range. The expression updates as you click, and typing an expression updates the builder, so you can paste a line from a crontab and adjust it. Every schedule is described in plain English and checked as you go, with messages that name the field and the allowed values when something is out of range. The next 10 run times are listed in the time zone you choose, which matters because servers, Kubernetes CronJobs and CI runners often run in UTC while you think in local time. Turn on the seconds field for Quartz, Spring and node-cron style six-field expressions. Parsing happens in your browser. With your own AI key you can also describe a schedule in plain English and get an expression, checked by the same parser before you use it; only your description is sent.",
+      "Write cron schedules without memorising the five fields. Open Schedule templates for 28 ready-made jobs, each drawn as a mini map of the hours, weekdays and months it runs: health checks every 5 minutes, a nightly database backup at 02:00, cache warm-ups every 15 minutes in office hours, a Monday digest, month-end close on the last day, quarterly reports and more. Or set each field in the builder: every value, every N, a list of specific values, or a range. The expression updates as you click, and typing an expression updates the builder, so you can paste a line from a crontab and adjust it. Every schedule is described in plain English and checked as you go. The next 10 run times are listed in the time zone you choose, which matters because servers, Kubernetes CronJobs and CI runners often run in UTC. Turn on the seconds field for Quartz, Spring and node-cron style expressions. Parsing happens in your browser. With your own AI key you can also describe a schedule in plain English and get an expression, checked by the same parser.",
     howTo: {
       name: "How to Build a Cron Expression",
       description: "Create and check a cron schedule in four steps.",
       steps: [
-        { name: "Start from a preset", text: "Click a preset such as Every 15 minutes or Weekdays at 9:00, or type an expression into Cron expression." },
+        { name: "Start from a template", text: "Open Schedule templates and pick a job such as Health check or Nightly database backup, or type an expression into Cron expression." },
         { name: "Adjust each field", text: "In Builder, choose Every, Every N, Specific values or Range for minute, hour, day of month, month and day of week." },
         { name: "Check the schedule", text: "Read the plain-English description and the Next 10 runs, and pick the Time zone your server uses." },
         { name: "Copy it", text: "Click Copy next to the expression and paste it into crontab, a CI workflow or your scheduler." },
@@ -122,8 +122,9 @@ export const gitDefinitions: ToolDefinition[] = [
           "Standard (Vixie) cron runs the job when either one matches, not both. 0 0 1 * 1 runs on the 1st of each month and on every Monday. The next-runs list follows this rule so you can see the effect.",
       },
       {
-        question: "Is @reboot a valid cron schedule?",
-        answer: "Yes, in most crontab implementations @reboot runs a command once when the cron daemon starts, usually at boot. It has no clock schedule, so there are no upcoming run times to show.",
+        question: "Which cron schedule templates are there?",
+        answer:
+          "28 templates grouped by job: monitoring (every minute, every 2 or 5 minutes, a 10-second six-field probe, a daily certificate check), backups (nightly, hourly incremental, weekly full, weekend batch), data and sync, reports (weekday 09:00, Monday digest, Friday timesheets, last Friday of the month), billing (1st, 7th and 15th of the month, month-end, quarterly, 1 April) and housekeeping such as log rotation. Templates using L or # need a scheduler that supports them, such as Quartz or cron-parser; classic crontab does not.",
       },
       { question: "Can AI help me write a cron expression?", answer: "Yes, optionally. Click AI next to the expression, describe the schedule in plain words (\"every weekday at 9:30 and 17:30\"), and the suggested expression is checked by the tool's own cron parser and described in English before you apply it. Only your description, the current expression and your time zone name are sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
@@ -153,12 +154,12 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: ".gitignore Generator",
     seoH2s: ["How to Create a .gitignore File", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Start a repository with a .gitignore that already covers your stack. Pick the languages, frameworks, platforms and editors you use, such as Node, Python, Go, Rust, .NET, Next.js, Django, Flutter, Android, iOS, Unity, Terraform, macOS, Windows, JetBrains IDEs and VS Code, and the generator merges them into one file with a header per template. Patterns that appear in more than one template, like node_modules/, *.log or .env, are written only once, and a comment is dropped when every pattern under it was already covered, so the file stays short and readable. Search by alias (intellij finds JetBrains, golang finds Go), start from a stack preset, add your own lines at the end, and switch headers or comments off for a compact file. The templates are bundled with the page, so the file is built instantly and offline. Copy it or download it as .gitignore. With your own AI key, you can also describe your stack and AI picks the matching templates plus a few extra patterns.",
+      "Start a repository with a .gitignore that already covers your stack. The 31 templates are shown as cards with a peek at their first rules: languages, frameworks, platforms, editors and tooling such as Node, Python, Go, Rust, .NET, Next.js, Django, Flutter, Android, iOS, Unity, Terraform, Docker, macOS, Windows, JetBrains IDEs and VS Code. Tap as many as you need and the generator merges them into one file with a header per template. Patterns that appear in more than one template, like node_modules/, *.log or .env, are written only once, and a comment is dropped when every pattern under it was already covered, so the file stays short and readable. Filter the cards by group, search by alias (intellij finds JetBrains, golang finds Go), start from a stack preset, add your own lines at the end, and switch headers or comments off for a compact file. Everything is bundled with the page, so the file is built instantly and offline. With your own AI key, you can also describe your stack and AI picks the matching templates plus a few extra patterns.",
     howTo: {
       name: "How to Generate a .gitignore File",
       description: "Combine templates into one clean .gitignore.",
       steps: [
-        { name: "Choose templates", text: "Click the languages, frameworks, platforms and editors you use, search for one, or pick a stack under Stacks." },
+        { name: "Choose templates", text: "Tap the template cards for the languages, frameworks, platforms and editors you use, filter or search them, or pick a stack under Stacks." },
         { name: "Add your own lines", text: "Type project-specific patterns in Custom patterns; they are added last." },
         { name: "Tidy the output", text: "Turn Section headers and Keep comments on or off. The counter shows how many duplicates were removed." },
         { name: "Save it", text: "Click Download or Copy and save the file as .gitignore in the root of your repository." },
@@ -181,9 +182,9 @@ export const gitDefinitions: ToolDefinition[] = [
           "Commit lock files for applications so every install gets the same dependency versions. For Rust libraries, Cargo.lock has traditionally been left out; the Rust template mentions this as a commented line you can enable.",
       },
       {
-        question: "What does a ! at the start of a line do?",
+        question: "Which .gitignore templates are included?",
         answer:
-          "It re-includes something an earlier pattern ignored. For example .vscode/* followed by !.vscode/settings.json ignores personal editor files but keeps the shared settings. A file inside an ignored directory cannot be re-included; ignore the directory's contents with /* instead.",
+          "31 templates written for this tool: 11 languages (Node, Python, Java, Kotlin, Go, Rust, C/C++, .NET, Ruby, PHP, Swift), 5 frameworks (Flutter/Dart, Next.js, React/Vite, Angular, Django), 6 platforms (Android, iOS, Unity, macOS, Windows, Linux), 6 editors (JetBrains, VS Code, Vim, Emacs, Eclipse, Sublime) and 3 tooling sets (Terraform, Docker, env files and secrets). Pick several and they are merged without duplicates; a ! line in Custom patterns re-includes a file a template ignores.",
       },
       {
         question: "How do I ignore files only on my machine?",
@@ -278,12 +279,12 @@ export const gitDefinitions: ToolDefinition[] = [
     seoH1: "Conventional Commit Message Generator",
     seoH2s: ["How to Write a Conventional Commit", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Produce commit messages that follow the Conventional Commits 1.0.0 format, which tools like semantic-release, release-please and commitlint use to work out version numbers and changelogs. Choose a type (feat, fix, docs, refactor, perf, build, ci, chore and the rest, each with a short explanation), add an optional scope and a subject, and write a body that is wrapped at 72 characters for you while keeping paragraphs and bullet lists. Mark a breaking change to add the ! marker and a BREAKING CHANGE footer, link issues with Closes, Fixes or Refs, and credit pair partners with Co-authored-by lines that GitHub recognises. As you type, lint hints point out a header over 72 or 100 characters, a trailing full stop, a capitalised or past-tense subject, and malformed co-authors. You also get the release impact (major, minor, patch or none) and a git commit command quoted safely for bash and zsh. Nothing leaves your browser unless you use the optional AI button, which writes the message from a pasted diff using your own AI key.",
+      "Produce commit messages that follow the Conventional Commits 1.0.0 format, which tools like semantic-release, release-please and commitlint use to work out version numbers and changelogs. Start from one of 24 commit templates for real situations, such as a scoped feature, a bug fix that closes an issue, a breaking API change with its migration note, a dependency bump, a CI change, a revert or a release commit, then replace the specifics. Or choose a type yourself, add an optional scope and a subject, and write a body that is wrapped at 72 characters for you while keeping paragraphs and bullet lists. Mark a breaking change to add the ! marker and a BREAKING CHANGE footer, link issues with Closes, Fixes or Refs, and credit pair partners with Co-authored-by lines that GitHub recognises. Lint hints flag a long header, a trailing full stop or a past-tense subject. You also get the release impact and a git commit command quoted safely for bash and zsh. Nothing leaves your browser unless you use the optional AI button.",
     howTo: {
       name: "How to Write a Conventional Commit Message",
       description: "Build a valid commit message in four steps.",
       steps: [
-        { name: "Pick a type", text: "Click a Type such as feat or fix and add an optional Scope like api." },
+        { name: "Pick a template or type", text: "Choose a scenario in Commit templates, or click a Type such as feat or fix and add an optional Scope like api." },
         { name: "Describe the change", text: "Write the Subject in the imperative mood and, if needed, a Body explaining what and why." },
         { name: "Add footers", text: "Tick Breaking change and describe the migration, add Issues and Co-authors." },
         { name: "Copy", text: "Fix any hints shown, then copy the Commit message or the Terminal command." },
@@ -308,8 +309,9 @@ export const gitDefinitions: ToolDefinition[] = [
         answer: "Aim for 50–72 characters for the whole header so it isn't cut off in git log --oneline and on GitHub. commitlint's conventional config rejects headers longer than 100 characters.",
       },
       {
-        question: "How do I add a co-author to a commit?",
-        answer: "Add a footer line Co-authored-by: Name <email@example.com> for each person, using the email linked to their GitHub account. GitHub then shows every co-author on the commit.",
+        question: "What do the commit templates fill in?",
+        answer:
+          "Each of the 24 templates sets the type, scope, subject, body, breaking-change note and issue footer with a worked example, so you see what a good message for that situation looks like and only swap in your details. Your co-authors and wrap width stay as they are. Every template passes the built-in lint, and the release impact updates with it: a breaking template shows a major bump, a feat a minor one.",
       },
       { question: "Can AI write the commit message from my diff?", answer: "Yes, optionally. Click AI, paste the output of git diff --staged or describe the change, and the type, scope, subject, body and breaking flag are filled in for you to review; the lint hints still apply. Only what you paste is sent, so leave out secrets. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],

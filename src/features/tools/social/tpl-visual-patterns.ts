@@ -62,6 +62,17 @@ export function seeded(seed: number) {
   };
 }
 
+function seg(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number) {
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+}
+
+/** Open polyline from flat [x, y, x, y…] points (adds to the current path). */
+function poly(ctx: CanvasRenderingContext2D, pts: number[]) {
+  ctx.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+}
+
 function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(cx, cy - r);
@@ -110,8 +121,9 @@ export function drawPattern(ctx: CanvasRenderingContext2D, kind: Pattern | strin
         ctx.arc(xx, yy, (1 - d) * step * 0.46, 0, Math.PI * 2);
         ctx.fill();
       }
-      for (let yy = y + h; yy > y + h - reach; yy -= step) for (let xx = x; xx < x + reach; xx += step) {
-        const d = Math.hypot(xx - x, y + h - yy) / reach;
+      // Second, smaller corner at the lower right, away from left-aligned text and handles.
+      for (let yy = y + h; yy > y + h - reach * 0.6; yy -= step) for (let xx = x + w; xx > x + w - reach * 0.6; xx -= step) {
+        const d = Math.hypot(x + w - xx, y + h - yy) / (reach * 0.6);
         if (d >= 1) continue;
         ctx.beginPath();
         ctx.arc(xx, yy, (1 - d) * step * 0.4, 0, Math.PI * 2);
@@ -125,8 +137,8 @@ export function drawPattern(ctx: CanvasRenderingContext2D, kind: Pattern | strin
       ctx.lineWidth = Math.max(1, 2 * u);
       const step = 60 * u;
       ctx.beginPath();
-      for (let xx = x; xx <= x + w; xx += step) (ctx.moveTo(xx, y), ctx.lineTo(xx, y + h));
-      for (let yy = y; yy <= y + h; yy += step) (ctx.moveTo(x, yy), ctx.lineTo(x + w, yy));
+      for (let xx = x; xx <= x + w; xx += step) seg(ctx, xx, y, xx, y + h);
+      for (let yy = y; yy <= y + h; yy += step) seg(ctx, x, yy, x + w, yy);
       ctx.stroke();
       break;
     }
@@ -256,10 +268,10 @@ export function drawPattern(ctx: CanvasRenderingContext2D, kind: Pattern | strin
       const m = 40 * u;
       const l = 110 * u;
       ctx.beginPath();
-      ctx.moveTo(x + m, y + m + l), ctx.lineTo(x + m, y + m), ctx.lineTo(x + m + l, y + m);
-      ctx.moveTo(x + w - m - l, y + m), ctx.lineTo(x + w - m, y + m), ctx.lineTo(x + w - m, y + m + l);
-      ctx.moveTo(x + w - m, y + h - m - l), ctx.lineTo(x + w - m, y + h - m), ctx.lineTo(x + w - m - l, y + h - m);
-      ctx.moveTo(x + m + l, y + h - m), ctx.lineTo(x + m, y + h - m), ctx.lineTo(x + m, y + h - m - l);
+      poly(ctx, [x + m, y + m + l, x + m, y + m, x + m + l, y + m]);
+      poly(ctx, [x + w - m - l, y + m, x + w - m, y + m, x + w - m, y + m + l]);
+      poly(ctx, [x + w - m, y + h - m - l, x + w - m, y + h - m, x + w - m - l, y + h - m]);
+      poly(ctx, [x + m + l, y + h - m, x + m, y + h - m, x + m, y + h - m - l]);
       ctx.stroke();
       break;
     }
@@ -295,7 +307,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, kind: Pattern | strin
       ctx.lineWidth = Math.max(1, 2.5 * u);
       const step = 54 * u;
       ctx.beginPath();
-      for (let yy = y + step * 2; yy < y + h; yy += step) (ctx.moveTo(x, yy), ctx.lineTo(x + w, yy));
+      for (let yy = y + step * 2; yy < y + h; yy += step) seg(ctx, x, yy, x + w, yy);
       ctx.stroke();
       alpha(0.6);
       ctx.strokeStyle = b;
@@ -352,8 +364,12 @@ export function drawPattern(ctx: CanvasRenderingContext2D, kind: Pattern | strin
       const draw = (yy: number, dir: 1 | -1) => {
         ctx.beginPath();
         ctx.moveTo(x, yy);
-        for (let xx = x; xx <= x + w + s; xx += s) ctx.lineTo(xx + s / 2, yy + dir * s * 0.6), ctx.lineTo(xx + s, yy);
-        ctx.lineTo(x + w + s, yy - dir * s), ctx.lineTo(x, yy - dir * s);
+        for (let xx = x; xx <= x + w + s; xx += s) {
+          ctx.lineTo(xx + s / 2, yy + dir * s * 0.6);
+          ctx.lineTo(xx + s, yy);
+        }
+        ctx.lineTo(x + w + s, yy - dir * s);
+        ctx.lineTo(x, yy - dir * s);
         ctx.closePath();
         ctx.fill();
       };

@@ -1,27 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, CopyPlus, Download, FilePlus2, FolderOpen, ImagePlus, Loader2, Plus, Printer, Save, Trash2, X } from "lucide-react";
+import { ChevronDown, CopyPlus, Download, FilePlus2, FolderOpen, ImagePlus, LayoutTemplate, Loader2, Plus, Printer, Save, Trash2, X } from "lucide-react";
 import { Checkbox, Field, Notice, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { openPdfJs, releaseCanvas, renderPageToCanvas } from "@/features/tools/core/pdfjs";
 import { Chip, downloadFile } from "@/features/tools/kit/ui";
 import { CURRENCIES, defaultCurrency, isoDate } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 import {
   ACCENTS,
   addDays,
+  applyTemplate,
   computeTotals,
+  defaultTitle,
   createDoc,
   defaultTaxRate,
   EXPENSE_CATEGORIES,
   GST_STATES,
+  isDefaultTitle,
   isInterState,
   KINDS,
   newItem,
   nextNumber,
   normalizeDoc,
-  sampleDoc,
   stateName,
   validateGstin,
   type DocData,
@@ -31,8 +34,11 @@ import {
   type TaxMode,
 } from "./model";
 import { currencySymbol, docMoney, renderDocument } from "./pdf";
+import { sampleDoc, sampleName } from "./samples";
+import { EXTRA_FIELDS, getTemplate, templateFields, templatesFor, type DocTemplate } from "./templates";
+import { TemplateThumb } from "./TemplateThumb";
 import { AiAssist } from "../../ai-kit/AiAssist";
-import { appendItems, docAiActions, type DraftItems, type DraftWording } from "./doc-ai";
+import { appendItems, docAiActions, type DraftItems, type DraftWording, type TemplatePick } from "./doc-ai";
 import {
   deleteDraft,
   imageToDataUrl,
@@ -205,7 +211,10 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       const profile = loadProfile();
       const currency = profile?.currency || defaultCurrency();
       let d = createDoc(kind, { currency, today: isoDate(), taxMode: preset });
-      if (profile) d = { ...d, from: { ...d.from, ...profile.from }, bank: { ...d.bank, ...profile.bank }, logo: profile.logo, signature: profile.signature, signatory: profile.signatory, template: profile.template, accent: profile.accent };
+      if (profile) {
+        d = applyTemplate(d, profile.template);
+        d = { ...d, from: { ...d.from, ...profile.from }, bank: { ...d.bank, ...profile.bank }, logo: profile.logo, signature: profile.signature, signatory: profile.signatory, accent: profile.accent || d.accent };
+      }
       if (number) d.number = number;
       return d;
     },
@@ -226,9 +235,14 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
   const [preview, setPreview] = useState<Preview>({ urls: [], pages: 0, missing: [] });
   const [rendering, setRendering] = useState(true);
   const [hourly, setHourly] = useState(0);
+  const [gallery, setGallery] = useState(false);
   const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const totals = useMemo(() => computeTotals(doc), [doc]);
+  const tpl = getTemplate(doc.template, kind);
+  const kindTemplates = useMemo(() => templatesFor(kind), [kind]);
+  const tplFields = templateFields(tpl, kind);
+  const otherExtras = Object.entries(doc.extras).filter(([k, v]) => v?.trim() && !tplFields.includes(k as keyof typeof EXTRA_FIELDS) && k in EXTRA_FIELDS).length;
   const taxOn = cfg.taxes && doc.taxMode !== "none";
   const mode = cfg.itemMode;
   const money = (v: number) => docMoney(v, doc.currency);
@@ -309,6 +323,8 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       const r = await renderDocument(doc, totals);
       const pdf = await openPdfJs(r.bytes);
       const urls: string[] = [];
+      const vp = (await pdf.getPage(1)).getViewport({ scale: 1 });
+      const mm = (pt: number) => `${((pt * 25.4) / 72).toFixed(1)}mm`;
       for (let i = 1; i <= pdf.numPages; i++) {
         const canvas = await renderPageToCanvas(await pdf.getPage(i), 2.6);
         urls.push(canvas.toDataURL("image/png"));
@@ -320,7 +336,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
       document.body.appendChild(frame);
       const fd = frame.contentDocument!;
-      const size = doc.pageSize === "Letter" ? "letter" : "A4";
+      const size = `${mm(vp.width)} ${mm(vp.height)}`;
       fd.open();
       fd.write(
         `<!doctype html><html><head><title>${fileName.replace(/</g, "")}</title><style>@page{size:${size};margin:0}html,body{margin:0;padding:0}img{display:block;width:100%;height:auto;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>${urls.map((u) => `<img src="${u}" alt="">`).join("")}</body></html>`
@@ -376,11 +392,18 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
 
   function setTaxMode(m: TaxMode) {
     setDoc((d) => {
-      const title = d.title === cfg.title || d.title === cfg.gstTitle ? (m === "gst" && cfg.gstTitle ? cfg.gstTitle : cfg.title) : d.title;
+      const title = isDefaultTitle(d.title) ? defaultTitle(kind, m, getTemplate(d.template, kind)) : d.title;
       const rate = defaultTaxRate(m);
       const oldDefault = defaultTaxRate(d.taxMode);
       return { ...d, taxMode: m, title, items: d.items.map((it) => (it.taxPct === oldDefault ? { ...it, taxPct: rate } : it)), roundOff: m === "gst" && d.currency === "INR" ? true : d.roundOff };
     });
+  }
+
+  function chooseTemplate(t: DocTemplate) {
+    setDoc((d) => applyTemplate(d, t.id));
+    setGallery(false);
+    setTab("preview");
+    say(`${t.name} template applied. Your details are unchanged.`);
   }
 
   const addItem = () => setDoc((d) => ({ ...d, items: [...d.items, newItem(d, mode === "time" ? hourly : 0)] }));
@@ -408,10 +431,13 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       setOpen((o) => ({ ...o, notes: true }));
       say("Notes updated from AI. Edit them as you like.");
     },
+    applyTemplate: chooseTemplate,
   }).map((a) =>
     a.id === "wording"
       ? { ...a, render: (w: DraftWording) => <AiWording w={w} kind={kind} /> }
-      : { ...a, render: (r: DraftItems) => <AiItems r={r} currency={doc.currency} mode={mode} /> }
+      : a.id === "template"
+        ? { ...a, render: (r: TemplatePick) => <p className="text-[13px] text-ink"><span className="font-bold">{r.template.name}</span> ({r.template.group}). {r.reason || r.template.description}</p> }
+        : { ...a, render: (r: DraftItems) => <AiItems r={r} currency={doc.currency} mode={mode} /> }
   );
 
   // ---------------- Items editor ----------------
@@ -470,7 +496,13 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
               </div>
             )}
             {mode === "packing" && (
-              <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.9fr)] gap-2">
+              <div className={cn("grid gap-2", tpl.binColumn ? "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.9fr)]" : "grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.9fr)]")}>
+                {tpl.binColumn && (
+                  <div>
+                    <label htmlFor={`${id}-bin`} className={lab}>Bin / location</label>
+                    <input id={`${id}-bin`} value={it.category} onChange={(e) => setItem(it.id, { category: e.target.value })} placeholder="A-04-02" className={cn(inputCls, "font-mono")} />
+                  </div>
+                )}
                 <div>
                   <label htmlFor={`${id}-code`} className={lab}>SKU / code</label>
                   <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "font-mono")} />
@@ -486,17 +518,23 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
               </div>
             )}
             {(mode === "standard" || mode === "time") && (
-              <div className={cn("grid gap-2", mode === "standard" ? "grid-cols-2 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]" : "grid-cols-3")}>
-                {mode === "standard" && (
+              <div className={cn("grid gap-2", mode === "standard" ? "grid-cols-3 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(0,0.7fr)]" : tpl.codeLabel ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
+                {(mode === "standard" || tpl.codeLabel) && (
                   <div>
-                    <label htmlFor={`${id}-code`} className={lab}>{doc.taxMode === "gst" ? "HSN/SAC" : "Item code"}</label>
-                    <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "font-mono")} placeholder="Optional" />
+                    <label htmlFor={`${id}-code`} className={lab}>{mode === "time" ? tpl.codeLabel : doc.taxMode === "gst" ? "HSN/SAC" : (tpl.codeLabel ?? "Item code")}</label>
+                    <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "px-2 font-mono")} placeholder="Optional" />
                   </div>
                 )}
                 <div>
                   <label htmlFor={`${id}-qty`} className={lab}>{mode === "time" ? "Hours" : "Qty"}</label>
-                  <NumInput id={`${id}-qty`} value={it.qty} onChange={(v) => setItem(it.id, { qty: v })} step={mode === "time" ? 0.25 : "any"} />
+                  <NumInput id={`${id}-qty`} value={it.qty} onChange={(v) => setItem(it.id, { qty: v })} step={mode === "time" ? 0.25 : "any"} className="px-2" />
                 </div>
+                {mode === "standard" && (
+                  <div>
+                    <label htmlFor={`${id}-unit`} className={lab}>Unit</label>
+                    <input id={`${id}-unit`} value={it.unit} onChange={(e) => setItem(it.id, { unit: e.target.value })} placeholder="pcs" className={cn(inputCls, "px-2")} />
+                  </div>
+                )}
                 <div>
                   <label htmlFor={`${id}-rate`} className={lab}>{mode === "time" ? "Rate / hr" : "Rate"} ({sym})</label>
                   <NumInput id={`${id}-rate`} value={it.rate} onChange={(v) => setItem(it.id, { rate: v })} />
@@ -581,6 +619,33 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
           </datalist>
         </div>
       </Section>
+
+      {/* Template-specific fields */}
+      {tplFields.length > 0 && (
+        <Section title={`${tpl.name} fields`} open={open.tplf ?? true} onToggle={() => setOpen((o) => ({ ...o, tplf: !(o.tplf ?? true) }))}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {tplFields.map((k) => {
+              const f = EXTRA_FIELDS[k];
+              const value = doc.extras[k] ?? "";
+              const onChange = (v: string) => setDoc((d) => ({ ...d, extras: { ...d.extras, [k]: v } }));
+              return (
+                <div key={k} className={cn(f.place === "box" && "sm:col-span-2")}>
+                  <Field label={f.label} htmlFor={`x-${k}`} hint={"hint" in f ? f.hint : undefined}>
+                    {f.place === "box" ? (
+                      <TextArea id={`x-${k}`} value={value} onChange={(e) => onChange(e.target.value)} rows={2} />
+                    ) : k === "weekEnding" ? (
+                      <TextInput id={`x-${k}`} type="date" value={value} onChange={(e) => onChange(e.target.value)} className="font-mono" />
+                    ) : (
+                      <TextInput id={`x-${k}`} value={value} onChange={(e) => onChange(e.target.value)} />
+                    )}
+                  </Field>
+                </div>
+              );
+            })}
+          </div>
+          {otherExtras > 0 && <p className="text-[11px] text-ink-muted">{otherExtras} field{otherExtras === 1 ? "" : "s"} from another template {otherExtras === 1 ? "is" : "are"} kept in this document but not printed by {tpl.name}. Switch back to show {otherExtras === 1 ? "it" : "them"}.</p>}
+        </Section>
+      )}
 
       {/* From */}
       <Section
@@ -767,6 +832,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       <Section title="Notes and terms" open={!!open.notes} onToggle={() => toggle("notes")}>
         <Field label="Notes" htmlFor="d-notes"><TextArea id="d-notes" value={doc.notes} onChange={(e) => set({ notes: e.target.value })} rows={2} /></Field>
         <Field label={kind === "packing-slip" || kind === "expense-report" ? "Other details" : "Terms and conditions"} htmlFor="d-terms"><TextArea id="d-terms" value={doc.terms} onChange={(e) => set({ terms: e.target.value })} rows={3} /></Field>
+        <Field label="Declaration" htmlFor="d-decl" hint="Optional boxed statement, e.g. an LUT export note, an 80G note or a challan statement. Leave empty to hide it."><TextArea id="d-decl" value={doc.declaration} onChange={(e) => set({ declaration: e.target.value })} rows={2} /></Field>
       </Section>
 
       {/* Signature */}
@@ -785,13 +851,15 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
   const previewPane = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b-2 border-ink bg-cream px-3 py-2">
-        <div className="flex gap-1" role="group" aria-label="Template">
-          {(["classic", "modern", "minimal"] as const).map((t) => (
-            <Chip key={t} active={doc.template === t} onClick={() => set({ template: t })}>
-              {t[0].toUpperCase() + t.slice(1)}
-            </Chip>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => setGallery((g) => !g)}
+          aria-expanded={gallery}
+          className="inline-flex min-w-0 max-w-[14rem] items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
+        >
+          <LayoutTemplate size={13} className="shrink-0" aria-hidden="true" />
+          <span className="truncate">{gallery ? "Close templates" : `Template: ${tpl.name}`}</span>
+        </button>
         <div className="flex gap-1" role="group" aria-label="Accent colour">
           {ACCENTS.map((c) => (
             <button key={c} type="button" onClick={() => set({ accent: c })} aria-label={`Accent ${c}`} aria-pressed={doc.accent === c} className={cn("h-5 w-5 rounded-full border-2 border-ink", doc.accent === c && "ring-2 ring-ink ring-offset-1")} style={{ background: c }} />
@@ -801,13 +869,31 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
             <input type="color" value={doc.accent} onChange={(e) => set({ accent: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
         </div>
-        <div className="ml-auto flex gap-1" role="group" aria-label="Page size">
-          {(["A4", "Letter"] as const).map((s) => (
-            <Chip key={s} active={doc.pageSize === s} onClick={() => set({ pageSize: s })}>{s}</Chip>
-          ))}
-        </div>
+        {tpl.style.roll ? (
+          <span className="ml-auto font-mono text-[11px] font-bold text-ink-soft">{tpl.style.roll} mm roll</span>
+        ) : (
+          <div className="ml-auto flex gap-1" role="group" aria-label="Page size">
+            {(["A4", "Letter"] as const).map((s) => (
+              <Chip key={s} active={doc.pageSize === s} onClick={() => set({ pageSize: s })}>{s}</Chip>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="kp-scroll relative min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3">
+      {gallery && (
+        <div className="kp-scroll min-h-0 flex-1 overflow-auto bg-cream/60 p-3">
+          <TemplateGallery
+            templates={kindTemplates}
+            selectedId={tpl.id}
+            onSelect={chooseTemplate}
+            title={`${cfg.title} templates`}
+            columns="grid-cols-2 sm:grid-cols-3"
+            previewClassName={kindTemplates.length ? "aspect-[12/17]" : undefined}
+            renderPreview={(t) => <TemplateThumb tpl={t} kind={kind} title={defaultTitle(kind, doc.taxMode, t)} name={sampleName(t.sample)} />}
+          />
+          <p className="mt-3 text-[11px] text-ink-muted">Switching keeps everything you typed. Fill sample shows each template with data for its use case.</p>
+        </div>
+      )}
+      <div className={cn("kp-scroll relative min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3", gallery && "hidden")}>
         {rendering && (
           <span className="absolute right-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink">
             <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Updating
@@ -817,7 +903,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
         <div className="space-y-3">
           {preview.urls.map((u, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={u} src={u} alt={`${doc.title} preview, page ${i + 1} of ${preview.urls.length}`} className="mx-auto block w-full max-w-[640px] border-2 border-ink bg-white shadow-chunky-sm" />
+            <img key={u} src={u} alt={`${doc.title} preview, page ${i + 1} of ${preview.urls.length}`} className={cn("mx-auto block w-full border-2 border-ink bg-white shadow-chunky-sm", tpl.style.roll ? "max-w-[300px]" : "max-w-[640px]")} />
           ))}
           {!preview.urls.length && !preview.error && <div className="mx-auto aspect-[1/1.414] w-full max-w-[640px] animate-pulse border-2 border-ink/20 bg-white" />}
         </div>
@@ -877,7 +963,8 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
         <button type="button" className={btn} onClick={saveAsDraft}><Save size={14} /> Save draft</button>
         <button type="button" className={btn} onClick={newDoc}><FilePlus2 size={14} /> New</button>
         <button type="button" className={btn} onClick={duplicate}><CopyPlus size={14} /> Duplicate</button>
-        <button type="button" className={btn} onClick={() => setDoc((d) => sampleDoc(d))}>Fill sample</button>
+        <button type="button" className={btn} onClick={() => { setDoc((d) => sampleDoc(d)); say(`Filled with ${tpl.name} sample data.`); }}>Fill sample</button>
+        <button type="button" className={btn} aria-expanded={gallery} onClick={() => { setGallery((g) => !g); setTab("preview"); }}><LayoutTemplate size={14} /> Templates</button>
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-soft" role="status" aria-live="polite">{status}</span>
         <button type="button" className={btn} onClick={print} disabled={busy !== ""}>
           {busy === "print" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Print

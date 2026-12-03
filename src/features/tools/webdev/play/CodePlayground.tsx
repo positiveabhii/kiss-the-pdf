@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { writePlayground } from "./play-ai";
 import { buildDocument, isConsoleMessage, SAMPLES, type Lang, type LogLevel } from "./playground-core";
+import { PLAY_TEMPLATES, type PlayTemplate } from "./playground-templates";
+import { LazyFrame, TemplatesButton, TemplatesDialog, UndoBar } from "./PlayTemplates";
 
 type Layout = "split" | "stacked" | "preview";
 type Code = Record<Lang, string>;
@@ -37,6 +39,11 @@ function loadSaved(key: string): Code | null {
     /* storage unavailable */
   }
   return null;
+}
+
+/** Live thumbnail: the template's own page at desktop width. Scripts are stripped (the frame couldn't run them anyway). */
+function PlayThumb({ t }: { t: PlayTemplate }) {
+  return <LazyFrame title={`${t.name} preview`} pageW={1024} pageH={720} srcDoc={() => buildDocument(t, { withBridge: false, title: t.name }).replace(/<script\b[\s\S]*?<\/script>/gi, "")} />;
 }
 
 const newToken = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -71,6 +78,10 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
   const consoleEnd = useRef<HTMLDivElement>(null);
 
   const lastRun = useRef<Code | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const [undo, setUndo] = useState<{ name: string; code: Code } | null>(null);
+  const closePicker = useCallback(() => setPickerOpen(false), []);
 
   const execute = useCallback((c: Code) => {
     lastRun.current = c;
@@ -123,6 +134,16 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
     setCode(next);
     setTab(next.html.trim() ? "html" : next.css.trim() ? "css" : "js");
   }, []);
+
+  const applyTemplate = (t: PlayTemplate) => {
+    const next: Code = { html: t.html, css: t.css, js: t.js };
+    setUndo({ name: t.name, code });
+    setCode(next);
+    setTab(next[focusLang].trim() ? focusLang : "html");
+    setTemplateId(t.id);
+    setPickerOpen(false);
+    execute(next);
+  };
 
   const errors = useMemo(() => logs.filter((l) => l.level === "error").length, [logs]);
   const exportHtml = () => buildDocument(code, { withBridge: false, title: "Playground export" });
@@ -273,6 +294,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
           >
             <Play size={13} /> Run
           </button>
+          <TemplatesButton onClick={() => setPickerOpen(true)} count={PLAY_TEMPLATES.length} />
           <button type="button" onClick={() => setCode(sampleFor(focusLang))} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
             <Sparkles size={13} /> Sample
           </button>
@@ -288,6 +310,19 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
           </button>
         </div>
       </div>
+
+      {undo && (
+        <UndoBar
+          name={undo.name}
+          onUndo={() => {
+            setCode(undo.code);
+            execute(undo.code);
+            setTemplateId(undefined);
+            setUndo(null);
+          }}
+          onDismiss={() => setUndo(null)}
+        />
+      )}
 
       {layout === "split" && (
         <div className="grid gap-3 lg:h-[calc(100dvh-330px)] lg:min-h-[380px] lg:grid-cols-2">
@@ -313,6 +348,18 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
           {consolePanel}
         </div>
       )}
+
+      <TemplatesDialog
+        open={pickerOpen}
+        onClose={closePicker}
+        title="Starter templates"
+        intro="Working HTML, CSS and JavaScript examples. Picking one replaces all three editors; Undo brings your code back."
+        templates={PLAY_TEMPLATES}
+        selectedId={templateId}
+        onSelect={applyTemplate}
+        renderPreview={(t) => <PlayThumb t={t} />}
+        previewClassName="aspect-[4/3]"
+      />
 
       <p id="pg-editor-help" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
         Tab indents · Esc then Tab leaves the editor · Ctrl/Cmd + Enter runs · code is saved in this browser only

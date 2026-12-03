@@ -6,6 +6,8 @@ import { Checkbox, Field, NumberInput, Select } from "@/features/tools/core/ui";
 import { Panel } from "@/features/tools/kit/ui";
 import { markdownToHtml } from "./md-core";
 import { MD_SAMPLE, MD_THEMES, mdDocument, mdTitle, type MdTheme, type PrintSetup } from "./md-preview";
+import { MD_STYLES, MD_STYLE_BY_ID, type MdStyle } from "./md-styles";
+import { FontFaces, MdStyleThumb, TemplateDrawer, TemplateGallery, mdThumbFonts } from "./template-ui";
 import { InputPanel, Notice, OptionsBar, paneHeight, useUndoableText } from "./shell";
 
 const SIZES: { value: PrintSetup["size"]; label: string }[] = [
@@ -15,6 +17,8 @@ const SIZES: { value: PrintSetup["size"]; label: string }[] = [
   { value: "A5", label: "A5" },
 ];
 
+const THUMB_FONTS = mdThumbFonts(MD_STYLES);
+
 /** Style Markdown for print and save it as a PDF through the browser's print dialog (any language, selectable text). */
 export default function MarkdownToPdf() {
   const doc = useUndoableText(MD_SAMPLE);
@@ -23,6 +27,11 @@ export default function MarkdownToPdf() {
   const [landscape, setLandscape] = useState(false);
   const [margin, setMargin] = useState(18);
   const [fontSize, setFontSize] = useState(14);
+  const applyStyle = (st: MdStyle) => {
+    setTheme(st.id);
+    setFontSize(st.size);
+    setMargin(st.margin);
+  };
   const frame = useRef<HTMLIFrameElement>(null);
   const deferred = useDeferredValue(doc.text);
   const html = useMemo(() => markdownToHtml(deferred).html, [deferred]);
@@ -41,9 +50,21 @@ export default function MarkdownToPdf() {
 
   return (
     <div className="w-full space-y-3 text-left">
+      <TemplateDrawer label="Print styles" current={MD_STYLE_BY_ID[theme]}>
+        <FontFaces fonts={THUMB_FONTS} />
+        <TemplateGallery
+          title="Pick a print style"
+          templates={MD_STYLES}
+          selectedId={theme}
+          onSelect={applyStyle}
+          renderPreview={(t) => <MdStyleThumb style={t} />}
+          previewClassName="aspect-[4/5]"
+          columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+        />
+      </TemplateDrawer>
       <OptionsBar>
         <Field label="Style" htmlFor="mp-theme">
-          <Select id="mp-theme" value={theme} onChange={setTheme} options={MD_THEMES} />
+          <Select id="mp-theme" value={theme} onChange={(v) => (MD_STYLE_BY_ID[v] ? applyStyle(MD_STYLE_BY_ID[v]) : setTheme(v))} options={MD_THEMES} />
         </Field>
         <Field label="Paper" htmlFor="mp-size">
           <Select id="mp-size" value={size} onChange={setSize} options={SIZES} />

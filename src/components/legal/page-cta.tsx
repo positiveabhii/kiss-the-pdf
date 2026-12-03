@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
 
-export function DocsCTA() {
+export function PageCta() {
   return (
     <div className="kp-dot-grid-light relative my-12 overflow-hidden rounded-2xl border-2 border-ink bg-violet p-6 text-white shadow-chunky sm:p-8">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">

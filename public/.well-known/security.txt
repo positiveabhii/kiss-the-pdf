@@ -1,4 +1,4 @@
 Contact: mailto:abhijain3002@gmail.com
-Policy: https://www.kissthepdf.space/docs/security
+Policy: https://www.kissthepdf.space/security
 Preferred-Languages: en
 Canonical: https://kissthepdf.space/.well-known/security.txt

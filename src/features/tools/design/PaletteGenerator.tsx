@@ -207,21 +207,20 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
         </>
       }
     >
-      {template && (
-        <Panel title={`${template.name} · brand roles`} bodyClassName="p-2">
-          <div className="flex gap-1.5">
+      <Panel
+        title={template ? `${template.name} · roles + ${HARMONIES.find((h) => h.value === kind)!.label.toLowerCase()} harmony` : `${HARMONIES.find((h) => h.value === kind)!.label} harmony`}
+        bodyClassName="p-2"
+      >
+        {template && (
+          <div className="mb-1.5 flex gap-1.5" title={`${template.description} Ink on surface passes WCAG AA; the roles are included in every export.`}>
             {PALETTE_ROLES.map((role) => (
               <Swatch key={role} color={parseColor(template.roles[role])!} label={role} big />
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-ink-muted">{template.description} Ink on surface passes WCAG AA. The roles are included in every export below.</p>
-        </Panel>
-      )}
-
-      <Panel title={`${HARMONIES.find((h) => h.value === kind)!.label} harmony`} bodyClassName="p-2">
+        )}
         <div className="flex gap-1.5">
           {harmonyColors.map((c, i) => (
-            <Swatch key={i} color={c} big onPick={() => changeBase(rgbToHex(c, false))} />
+            <Swatch key={i} color={c} big={!template} onPick={() => changeBase(rgbToHex(c, false))} />
           ))}
         </div>
       </Panel>
@@ -292,7 +291,7 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
             }
           />
         </div>
-        <pre className="kp-scroll max-h-[24dvh] overflow-auto whitespace-pre p-3 font-mono text-[12.5px] leading-relaxed text-ink">{code}</pre>
+        <pre className={`kp-scroll ${template ? "max-h-[14dvh]" : "max-h-[24dvh]"} overflow-auto whitespace-pre p-3 font-mono text-[12.5px] leading-relaxed text-ink`}>{code}</pre>
       </Panel>
     </SplitTool>
   );

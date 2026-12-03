@@ -3,10 +3,23 @@ import { NO_TEMPLATES, type TemplateCoverage } from "../coverage-types";
 /** Template coverage for this area (see ../coverage-types.ts). Every tool id the area owns needs an entry. */
 export const coverage: Record<string, TemplateCoverage> = {
   // ── Social (src/features/tools/social) ──
+  "social-media-post-maker": { templates: 35, source: "src/features/tools/social/post-templates.ts" },
+  "meme-generator": { templates: 26, source: "src/features/tools/social/meme-templates.ts" },
+  "profile-picture-maker": { templates: 25, source: "src/features/tools/social/avatar-templates.ts" },
+  "bio-generator": { templates: 24, source: "src/features/tools/social/bio-templates.ts" },
+  "caption-formatter": { templates: 23, source: "src/features/tools/social/caption-templates.ts" },
+  "hashtag-generator": { templates: 24, source: "src/features/tools/social/hashtag-templates.ts" },
+  "thread-splitter": { templates: 21, source: "src/features/tools/social/thread-templates.ts" },
+  "youtube-tag-generator": { templates: 23, source: "src/features/tools/social/youtube-templates.ts" },
+  "link-in-bio-builder": { templates: 24, source: "src/features/tools/social/linkinbio-templates.ts" },
+  "social-media-image-resizer": { none: "Resizes your own photo to an exact platform size; the fill behind a fitted photo is a setting, not a design." },
   "social-media-image-sizes": { none: NO_TEMPLATES.reference },
   "social-post-preview": { none: "Previews your own post as it will appear in a feed; it shows your content, it doesn't design it." },
 
   // ── Text (src/features/tools/text) ──
+  "markdown-editor": { templates: 25, source: "src/features/tools/text/doc-templates.ts" },
+  "text-to-pdf": { templates: 31, source: "src/features/tools/text/text-pdf-styles.ts" },
+  "markdown-to-pdf": { templates: 26, source: "src/features/tools/text/md-styles.ts" },
   "text-cleaner": { none: NO_TEMPLATES.textTransform },
   "sort-lines": { none: NO_TEMPLATES.textTransform },
   "text-extractor": { none: NO_TEMPLATES.textTransform },
@@ -24,6 +37,10 @@ export const coverage: Record<string, TemplateCoverage> = {
   "image-to-ascii-art": { none: NO_TEMPLATES.convert },
 
   // ── Everyday (src/features/tools/everyday) ──
+  "qr-code-generator": { templates: 27, source: "src/features/tools/everyday/qr-templates.ts" },
+  "barcode-generator": { templates: 24, source: "src/features/tools/everyday/barcode-labels.ts" },
+  "countdown-to-date": { templates: 24, source: "src/features/tools/everyday/countdown-themes.ts" },
+  "random-picker": { templates: 23, source: "src/features/tools/everyday/wheel-themes.ts" },
   "word-counter": { none: NO_TEMPLATES.validator },
   "date-difference-calculator": { none: NO_TEMPLATES.calculator },
   "time-zone-converter": { none: NO_TEMPLATES.calculator },

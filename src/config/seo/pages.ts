@@ -2,9 +2,6 @@
  * Titles are given without the site name; pageMetadata() appends it when the result fits in 60 characters.
  * Descriptions are 140–158 characters here (the site-wide hard limit is 160, enforced by scripts/validate-seo.mjs).
  */
-/** Appended to documentation titles when the result fits in 60 characters. */
-export const DOCS_SUFFIX = "KissThePDF Docs";
-
 export type PageCopy = { title: string; description: string };
 
 export const PAGE_SEO = {
@@ -56,41 +53,13 @@ export const PAGE_SEO = {
     title: "Stirling-PDF Alternative – No Docker, No Server",
     description: "A Stirling-PDF alternative with nothing to host: 100+ PDF tools run in your browser, so there is no Docker, no server, no upload and no sign-up to deal with.",
   },
-  "docs": {
-    title: "KissThePDF Documentation",
-    description: "Documentation for KissThePDF: how the in-browser tools work, a reference page for every PDF, business, font, design, developer and data tool, privacy and FAQ.",
-  },
-  "docs/getting-started": {
-    title: "Getting Started: How to Use KissThePDF",
-    description: "Get started with KissThePDF in four steps: find a tool, add a file or text, run it in your browser and download or copy the result. No sign-up, no upload.",
-  },
-  "docs/tools": {
-    title: "Tools Reference: Every Tool Documented",
-    description: "Reference docs for every KissThePDF tool in 14 categories, from PDF and invoices to fonts, JSON and calculators: what each does, how to use it and its limits.",
-  },
-  "docs/how-it-works": {
-    title: "How KissThePDF Works: Tools in Your Browser",
-    description: "How KissThePDF runs PDF, data, crypto and design tools without uploads: pdf-lib, PDF.js, qpdf WebAssembly and Web Crypto work on your own device.",
-  },
-  "docs/privacy": {
+  "privacy": {
     title: "Privacy Model: Your Files Are Never Uploaded",
     description: "KissThePDF's privacy model: files and text are processed in your browser and never uploaded, what is stored locally, how AI tools differ and how to verify it.",
   },
-  "docs/architecture": {
-    title: "Technical Architecture",
-    description: "Technical reference for KissThePDF: the Next.js stack, the tool registry and toolsets, preset pages, in-browser engines, Web Workers and how pages stay light.",
-  },
-  "docs/security": {
+  "security": {
     title: "Security Policy & Vulnerability Reporting",
     description: "KissThePDF's security policy: how in-browser processing limits what an attacker can reach, how untrusted PDFs are handled, and how to report a vulnerability.",
-  },
-  "docs/faq": {
-    title: "KissThePDF FAQ: Privacy, Fonts, Invoices & Limits",
-    description: "Answers to common questions about KissThePDF: is it free, are files uploaded, can you use the fonts commercially, GST invoices, browsers and offline use.",
-  },
-  "docs/changelog": {
-    title: "Changelog & Release Notes",
-    description: "Release history for KissThePDF: new PDF tools, design updates, fixes and improvements in each version of the free PDF toolkit that runs in your browser.",
   },
 } satisfies Record<string, PageCopy>;
 

@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "./qr-core";
-import { buildQr, filledFrame, modelToSvg, rasterise } from "./qr-styles";
+import { buildQr, EYE_BALLS, EYE_FRAMES, filledFrame, modelToSvg, MODULE_SHAPES, rasterise, weakEyes } from "./qr-styles";
 import { QR_DESIGNS } from "./qr-templates";
 
 const decode = (payload: string, design: (typeof QR_DESIGNS)[number], ecc: "M" | "H" = "M", logoFraction = 0, scale = 6) => {
@@ -34,11 +34,11 @@ describe("QR designs", () => {
       }
     });
 
-    it(`${d.id}: scans a URL and a contact card`, () => {
-      const url = "https://kissthepdf.com/qr-code-generator?ref=menu";
-      expect(decode(url, d).result?.data).toBe(url);
+    it(`${d.id}: scans short, URL and contact payloads at several print sizes`, () => {
       const card = "BEGIN:VCARD\nVERSION:3.0\nN:Rao;Asha;;;\nFN:Asha Rao\nORG:Example Studio\nTEL;TYPE=CELL:+91 98123 45678\nEMAIL:asha@example.com\nEND:VCARD";
-      expect(decode(card, d).result?.data).toBe(card);
+      for (const payload of ["WIFI:T:WPA;S:Cafe Guest;P:latte2026;;", "https://kissthepdf.com/qr-code-generator?ref=menu", card]) {
+        for (const scale of [5, 7, 9, 12]) expect(decode(payload, d, "M", 0, scale).result?.data, `${payload.slice(0, 12)} @${scale}px`).toBe(payload);
+      }
     });
   }
 
@@ -46,6 +46,17 @@ describe("QR designs", () => {
     for (const d of QR_DESIGNS.filter((_, i) => i % 3 === 0)) {
       const url = "https://example.com/menu";
       expect(decode(url, d, "H", 0.22).result?.data, d.id).toBe(url);
+    }
+  });
+
+  it("every module shape and every non-flagged eye combination scans", () => {
+    const url = "https://kissthepdf.com/menu?table=12";
+    const d = QR_DESIGNS[0];
+    for (const m of MODULE_SHAPES) for (const scale of [6, 10]) expect(decode(url, { ...d, look: { ...d.look, module: m.value } }, "M", 0, scale).result?.data, m.value).toBe(url);
+    for (const ef of EYE_FRAMES) for (const eb of EYE_BALLS) {
+      const look = { ...d.look, eyeFrame: ef.value, eyeBall: eb.value };
+      if (weakEyes(look)) continue;
+      for (const scale of [6, 10]) expect(decode(url, { ...d, look }, "M", 0, scale).result?.data, `${ef.value}/${eb.value}@${scale}`).toBe(url);
     }
   });
 

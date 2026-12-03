@@ -46,9 +46,7 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
     links: [
       { key: "common.blog", href: "/blog" },
       { key: "footer.guides", href: "/guides" },
-      { key: "footer.documentation", href: "/docs" },
-      { key: "footer.faq", href: "/docs/faq" },
-      { key: "footer.howItWorks", href: "/docs/how-it-works" },
+      { key: "footer.howItWorks", href: "/blog/how-browser-based-pdf-tools-work" },
     ],
   },
   {
@@ -71,9 +69,8 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
       { label: "Instagram", href: siteConfig.contact.instagram },
       { label: "GitHub", href: siteConfig.contact.github },
       { key: "common.coffee", href: siteConfig.contact.buyMeACoffee },
-      { key: "footer.architecture", href: "/docs/architecture" },
-      { key: "footer.privacy", href: "/docs/privacy" },
-      { key: "footer.security", href: "/docs/security" },
+      { key: "footer.privacy", href: "/privacy" },
+      { key: "footer.security", href: "/security" },
     ],
   },
 ];

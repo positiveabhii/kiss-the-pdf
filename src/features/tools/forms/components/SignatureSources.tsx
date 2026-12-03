@@ -4,13 +4,10 @@ import { useEffect, useState } from "react";
 
 import { FileDropZone } from "../../core/FileDropZone";
 import { Checkbox, Field, Notice, RangeInput, TextInput } from "../../core/ui";
-import {
-  fontInstalled,
-  processUpload,
-  renderTypedSignature,
-  SCRIPT_FONTS,
-  type SignatureImage,
-} from "./signature-image";
+import { TemplateGallery } from "../../kit/templates/TemplateGallery";
+import { handFontCss, useHandFonts } from "./handwriting";
+import { processUpload, renderStyledSignature, type SignatureImage } from "./signature-image";
+import { SIGNATURE_STYLES } from "./signature-styles";
 
 /** Ink colours people actually sign with, plus a custom picker. */
 export const INK_COLORS = [
@@ -44,31 +41,36 @@ export function InkPicker({ value, onChange }: { value: string; onChange: (v: st
   );
 }
 
-/** "Type your signature" in a cursive font already installed on this device. */
+/**
+ * "Type your signature": your name in one of the handwriting styles from the
+ * site's own font library. Picking a style also sets its ink; the ink picker
+ * can still change it.
+ */
 export function TypedSignatureInput({
   color,
+  onColor,
   onImage,
   defaultText = "",
 }: {
   color: string;
+  onColor: (c: string) => void;
   onImage: (img: SignatureImage | null) => void;
   defaultText?: string;
 }) {
-  // Tools render on the client only (ToolRenderer), so a canvas is available here.
-  const [fonts] = useState(() =>
-    typeof document === "undefined" ? null : SCRIPT_FONTS.filter((f) => fontInstalled(f.family))
-  );
-  const [family, setFamily] = useState<string | null>(() => fonts?.[0]?.family ?? null);
+  const [styleId, setStyleId] = useState(SIGNATURE_STYLES[0].id);
   const [text, setText] = useState(defaultText);
+  const style = SIGNATURE_STYLES.find((s) => s.id === styleId) ?? SIGNATURE_STYLES[0];
+  const ready = useHandFonts(SIGNATURE_STYLES.map((s) => s.font));
+  const sample = text.trim() || "Jane Doe";
 
   useEffect(() => {
     let cancelled = false;
-    if (!text.trim() || !family) {
+    if (!text.trim()) {
       onImage(null);
       return;
     }
     const t = setTimeout(() => {
-      void renderTypedSignature(text.trim(), family, color).then((img) => {
+      void renderStyledSignature(text.trim(), style, color).then((img) => {
         if (!cancelled) onImage(img);
         else if (img) URL.revokeObjectURL(img.url);
       });
@@ -77,42 +79,46 @@ export function TypedSignatureInput({
       cancelled = true;
       clearTimeout(t);
     };
-  }, [text, family, color, onImage]);
+  }, [text, style, color, onImage]);
 
-  if (fonts && fonts.length === 0) {
-    return (
-      <Notice>
-        No handwriting-style fonts are installed on this device, and we don&apos;t download any. Draw
-        your signature instead.
-      </Notice>
-    );
-  }
   return (
     <div className="space-y-3">
       <Field label="Your name" htmlFor="sig-typed">
-        <TextInput id="sig-typed" value={text} onChange={(e) => setText(e.target.value)} placeholder="Jane Doe" />
+        <TextInput id="sig-typed" value={text} onChange={(e) => setText(e.target.value)} placeholder="Jane Doe" maxLength={60} />
       </Field>
-      {fonts && (
-        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Style">
-          {fonts.map((f) => (
-            <button
-              key={f.family}
-              type="button"
-              role="radio"
-              aria-checked={family === f.family}
-              onClick={() => setFamily(f.family)}
-              className={`kp-light px-3 py-2 text-left rounded-md border bg-white truncate ${
-                family === f.family ? "border-ink ring-1 ring-violet" : "border-ink/20 hover:border-ink/20"
-              }`}
-              style={{ fontFamily: `${f.family}, cursive`, color, fontSize: 24 }}
-              title={f.label}
+      <div className="kp-scroll max-h-[320px] overflow-y-auto pr-1">
+        <TemplateGallery
+          title="Signature styles"
+          templates={SIGNATURE_STYLES}
+          selectedId={styleId}
+          onSelect={(s) => {
+            setStyleId(s.id);
+            onColor(s.color);
+          }}
+          columns="grid-cols-2 sm:grid-cols-3"
+          previewClassName="h-16"
+          renderPreview={(s) => (
+            <span
+              className="kp-light absolute inset-0 flex items-center justify-center overflow-hidden bg-white px-2"
+              style={{ color: s.color, opacity: ready.has(s.font) ? 1 : 0.35 }}
             >
-              {text.trim() || "Jane Doe"}
-            </button>
-          ))}
-        </div>
-      )}
-      <p className="text-[11px] text-ink-muted">Styles use fonts already on your device; nothing is downloaded.</p>
+              <span
+                className="block max-w-full truncate leading-[1.6]"
+                style={{
+                  font: handFontCss(s.font, Math.round(26 * s.scale)),
+                  transform: s.slant ? `skewX(${-s.slant}deg)` : undefined,
+                  borderBottom: s.finish === "line" ? `1.5px solid ${s.color}` : undefined,
+                }}
+              >
+                {sample}
+              </span>
+            </span>
+          )}
+        />
+      </div>
+      <p className="text-[11px] text-ink-muted">
+        Styles use open-licence handwriting fonts served by this site; your name never leaves your browser.
+      </p>
     </div>
   );
 }

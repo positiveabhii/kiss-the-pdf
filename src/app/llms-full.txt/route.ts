@@ -2,7 +2,6 @@ import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
-import { isToolDocIndexable } from "@/lib/tool-docs";
 
 export async function GET() {
   const toolEntries = tools
@@ -10,7 +9,7 @@ export async function GET() {
       (tool) => `### ${tool.name} (${tool.id})
 - **Category**: ${tool.category}
 - **App URL**: ${siteConfig.url}${tool.href}
-${isToolDocIndexable(tool.id) ? `- **Reference docs**: ${siteConfig.url}/docs/tools/${tool.id}\n` : ""}- **Description**: ${tool.description}
+- **Description**: ${tool.description}
 - **Status**: ${tool.status}
 - **Summary**: ${tool.seoDescription}
 - **Keywords**: ${tool.keywords?.join(", ") || "N/A"}
@@ -21,19 +20,19 @@ ${(() => {
     )
     .join("\n");
 
-  const docCategoryEntries = Object.values(CATEGORY_DETAILS)
+  const categoryEntries = Object.values(CATEGORY_DETAILS)
     .map(
-      (cat) => `### ${cat.name} Category Documentation
-- **URL**: ${siteConfig.url}/docs/tools/${cat.slug}
+      (cat) => `### ${cat.name} tools
+- **URL**: ${siteConfig.url}/tools/${cat.slug}
 - **Description**: ${cat.description}
 - **Summary**: ${cat.summary}
 `
     )
     .join("\n");
 
-  const content = `# KissThePDF — Full Capabilities, Documentation & Tool Catalogue Index
+  const content = `# KissThePDF — Full Capabilities & Tool Catalogue Index
 
-This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture, documentation portal (/docs), and its full catalogue of ${tools.length} browser-local tools: PDF, business documents and calculators, fonts, design, developer, data, security and everyday utilities.
+This document provides a comprehensive, machine-readable specification of the KissThePDF toolkit, its technical architecture and its full catalogue of ${tools.length} browser-local tools: PDF, business documents and calculators, fonts, design, developer, data, security and everyday utilities.
 
 ---
 
@@ -41,7 +40,6 @@ This document provides a comprehensive, machine-readable specification of the Ki
 
 - **Project Name**: ${siteConfig.name} (${siteConfig.shortName})
 - **Website URL**: ${siteConfig.url}
-- **Documentation Portal**: ${siteConfig.url}/docs
 - **Price**: Free to use, no account required
 - **Contact**: ${siteConfig.contact.email}
 - **Rendering & Framework**: Next.js (App Router), React, TypeScript, Tailwind CSS v4
@@ -51,20 +49,14 @@ This document provides a comprehensive, machine-readable specification of the Ki
 
 ---
 
-## Complete Documentation Index (/docs)
+## Policies
 
-- **Documentation Portal Hub**: ${siteConfig.url}/docs
-- **Getting Started Guide**: ${siteConfig.url}/docs/getting-started
-- **${tools.length} Tools Documentation Directory**: ${siteConfig.url}/docs/tools
-- **How It Works (Local Engine & WASM)**: ${siteConfig.url}/docs/how-it-works
-- **Privacy Model & Guarantee**: ${siteConfig.url}/docs/privacy
-- **Technical Architecture Reference**: ${siteConfig.url}/docs/architecture
-- **Security Policy & Vulnerability Reporting**: ${siteConfig.url}/docs/security
-- **Frequently Asked Questions (FAQ)**: ${siteConfig.url}/docs/faq
-- **Changelog & Release Notes**: ${siteConfig.url}/docs/changelog
+- **Privacy Policy**: ${siteConfig.url}/privacy
+- **Security Policy & Vulnerability Reporting**: ${siteConfig.url}/security
 
-### Category Documentation Pages
-${docCategoryEntries}
+## Tool Categories
+
+${categoryEntries}
 
 ---
 
@@ -75,7 +67,7 @@ ${docCategoryEntries}
 3. **AI exception**: The optional AI tools send the document from the browser directly to the AI provider the user chooses, with the user's own API key.
 4. **Analytics**: Google Analytics counts page visits; it never receives files, text or results.
 5. **No account**: No sign-in, no usage limits. Recent tools, favorites and invoice drafts live in the browser's local storage.
-6. **Security Policy**: ${siteConfig.url}/docs/security
+6. **Security Policy**: ${siteConfig.url}/security
 7. **Security Contact Endpoint**: ${siteConfig.url}/.well-known/security.txt
 
 ---
@@ -91,7 +83,6 @@ ${toolEntries}
 ## Project Links & Discovery
 
 - **Homepage**: ${siteConfig.url}/
-- **Documentation Hub**: ${siteConfig.url}/docs
 - **Tool Directory**: ${siteConfig.url}/tools
 - **Contact Page**: ${siteConfig.url}/contact
 - **Report Bug / Request Feature**: ${siteConfig.contact.email}

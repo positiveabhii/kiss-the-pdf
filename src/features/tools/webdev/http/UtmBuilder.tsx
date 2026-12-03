@@ -3,22 +3,43 @@
 import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Field, Notice, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
-import { Chip, CopyButton, DataTable, downloadFile, Panel } from "@/features/tools/kit/ui";
+import { CopyButton, DataTable, downloadFile, Panel } from "@/features/tools/kit/ui";
 import { buildUtmUrl, type UtmFields, type UtmOptions } from "./url-core";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { utmNamesAction, type UtmSuggestion } from "./http-ai";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { cn } from "@/lib/utils";
+import { TemplateDrawer } from "../git/TemplateDrawer";
+import { applyUtmTemplate, UTM_TEMPLATES, type UtmTemplate } from "./utm-templates";
 
-const PRESETS: { label: string; source: string; medium: string }[] = [
-  { label: "Google Ads", source: "google", medium: "cpc" },
-  { label: "Microsoft Ads", source: "bing", medium: "cpc" },
-  { label: "Facebook", source: "facebook", medium: "paid_social" },
-  { label: "Instagram", source: "instagram", medium: "social" },
-  { label: "LinkedIn", source: "linkedin", medium: "social" },
-  { label: "X (Twitter)", source: "twitter", medium: "social" },
-  { label: "Newsletter", source: "newsletter", medium: "email" },
-  { label: "QR code on print", source: "qr", medium: "print" },
-  { label: "Affiliate", source: "partner_name", medium: "affiliate" },
-];
+const GROUP_TONE: Record<UtmTemplate["group"], string> = {
+  Email: "bg-sky",
+  "Paid search": "bg-butter",
+  "Paid social": "bg-peach",
+  "Organic social": "bg-mint",
+  Messaging: "bg-lime",
+  "Video & audio": "bg-lilac",
+  Offline: "bg-sand",
+  Partners: "bg-pink",
+};
+
+/** Thumbnail: source / medium as the analytics report shows them, plus the tag string. */
+function UtmThumb({ t }: { t: UtmTemplate }) {
+  return (
+    <div className="flex h-full flex-col justify-center gap-1 bg-white px-2">
+      <div className="flex min-w-0 items-center gap-1">
+        <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full border border-ink", GROUP_TONE[t.group])} aria-hidden="true" />
+        <span className="truncate font-mono text-[10.5px] font-bold text-ink">
+          {t.fields.source} / {t.fields.medium}
+        </span>
+      </div>
+      <p className="truncate font-mono text-[9px] text-ink-muted">
+        ?utm_campaign={t.fields.campaign}
+        {t.fields.content ? `&utm_content=${t.fields.content}` : t.fields.term ? `&utm_term=${t.fields.term.replace(/ /g, "_")}` : ""}
+      </p>
+    </div>
+  );
+}
 
 const FIELD_META: { key: keyof UtmFields; label: string; hint: string; placeholder: string }[] = [
   { key: "source", label: "utm_source (required)", hint: "Where the traffic comes from.", placeholder: "google, newsletter, facebook" },
@@ -46,7 +67,13 @@ export default function UtmBuilder() {
   const [f, setF] = useState<UtmFields>({ source: "newsletter", medium: "email", campaign: "spring_sale", term: "", content: "", id: "" });
   const [o, setO] = useState<UtmOptions>({ lowercase: true, spaces: "underscore" });
   const [qr, setQr] = useState<{ png: string; svg: string; for: string } | null>(null);
-  const set = (k: keyof UtmFields, v: string) => setF((s) => ({ ...s, [k]: v }));
+  const [templateId, setTemplateId] = useState<string>();
+  const [campaignTouched, setCampaignTouched] = useState(false);
+  const template = UTM_TEMPLATES.find((t) => t.id === templateId);
+  const set = (k: keyof UtmFields, v: string) => {
+    if (k === "campaign") setCampaignTouched(true);
+    setF((s) => ({ ...s, [k]: v }));
+  };
 
   const single = useMemo(() => buildUtmUrl(url, f, o), [url, f, o]);
 
@@ -124,16 +151,21 @@ export default function UtmBuilder() {
           </div>
         )}
 
-        <div className="space-y-1.5">
-          <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Presets</span>
-          <div className="flex flex-wrap gap-1.5">
-            {PRESETS.map((p) => (
-              <Chip key={p.label} active={f.source === p.source && f.medium === p.medium} onClick={() => setF((s) => ({ ...s, source: p.source, medium: p.medium }))}>
-                {p.label}
-              </Chip>
-            ))}
-          </div>
-        </div>
+        <TemplateDrawer label="Channel templates" count={UTM_TEMPLATES.length} current={template?.name}>
+          <TemplateGallery
+            templates={UTM_TEMPLATES}
+            selectedId={templateId}
+            onSelect={(t) => {
+              setTemplateId(t.id);
+              setF((cur) => applyUtmTemplate(t, cur, campaignTouched));
+            }}
+            renderPreview={(t) => <UtmThumb t={t} />}
+            title="Channels"
+            columns="grid-cols-2 sm:grid-cols-3"
+            previewClassName="h-[48px]"
+          />
+          <p className="mt-2 text-[11px] text-ink-muted">Sets source, medium and an example content or term. Your page URL, and a campaign name you typed, stay as they are.</p>
+        </TemplateDrawer>
 
         <div className="grid gap-3 sm:grid-cols-2">
           {FIELD_META.map((m) => (

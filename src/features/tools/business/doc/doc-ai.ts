@@ -21,6 +21,7 @@ import {
   type JsonSchema,
 } from "../../ai-kit/core";
 import { defaultTaxRate, EXPENSE_CATEGORIES, KINDS, newItem, round2, type DocData, type Item } from "./model";
+import { templatesFor, type DocTemplate } from "./templates";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -275,14 +276,67 @@ export function wordingAction(doc: DocData, apply: (w: DraftWording) => void) {
   });
 }
 
-/** The AI actions for a document: rows from notes (time / expense) or drafted items, plus wording. */
+// ---------------------------------------------------------------------------
+// Template choice
+// ---------------------------------------------------------------------------
+
+export type TemplatePick = { template: DocTemplate; reason: string };
+
+/** Parses the model's pick, accepting only a template this document type offers. */
+export function parseTemplatePick(value: unknown, doc: Pick<DocData, "kind">): TemplatePick {
+  const o = asObject(value, "a template choice");
+  const id = optString(o.templateId).trim();
+  const template = templatesFor(doc.kind).find((t) => t.id === id);
+  if (!template) throw new Error("The AI suggested a template that doesn't exist for this document. Try again or pick one from the gallery.");
+  return { template, reason: optString(o.reason).trim().slice(0, 400) };
+}
+
+/** "Pick a template for my business": matches a description of the business to one of the templates. */
+export function templateAction(doc: DocData, apply: (t: DocTemplate) => void) {
+  const list = templatesFor(doc.kind);
+  return defineAiAction<TemplatePick>({
+    id: "template",
+    label: "Pick a template for my business",
+    description: `Describe your business and who you send this ${kindName(doc)} to; you get one of the ${list.length} templates and why.`,
+    input: {
+      label: "Your business",
+      required: true,
+      placeholder: "e.g. dental clinic in Pune, patients pay at the counter",
+      examples: ["Freelance photographer, weddings and events", "Spice exporter shipping to Europe", "Kirana shop with a Bluetooth receipt printer"],
+    },
+    system: [
+      `You choose the best document template for a small business. Answer with one templateId from the list and a one-sentence reason.`,
+      "Prefer a use-case template when the business clearly matches one; otherwise pick a general style that suits its tone.",
+    ].join(" "),
+    prompt: (input) =>
+      [
+        `Document: ${kindName(doc)}. Tax: ${doc.taxMode}. Currency: ${doc.currency}.`,
+        "Templates (id: name, use):",
+        ...list.map((t) => `- ${t.id}: ${t.name}. ${t.description}`),
+        "",
+        "The business:",
+        dataBlock("business", input, 1500),
+      ].join("\n"),
+    output: {
+      schema: { type: "object", properties: { templateId: { type: "string", enum: list.map((t) => t.id) }, reason: { type: "string" } }, required: ["templateId"] },
+      parse: (v) => parseTemplatePick(v, doc),
+    },
+    apply: (r) => apply(r.template),
+    applyLabel: (r) => `Use ${r.template.name}`,
+    maxOutput: 400,
+  });
+}
+
+/** The AI actions for a document: rows from notes (time / expense) or drafted items, wording and a template pick. */
 export function docAiActions(
   doc: DocData,
-  opts: { hourly: number; addItems: (items: Item[]) => void; applyWording: (w: DraftWording) => void }
+  opts: { hourly: number; addItems: (items: Item[]) => void; applyWording: (w: DraftWording) => void; applyTemplate?: (t: DocTemplate) => void }
 ): AnyAiAction[] {
   const mode = KINDS[doc.kind].itemMode;
   const rows = mode === "time" || mode === "expense" ? notesToRowsAction(doc, opts.hourly, opts.addItems) : draftItemsAction(doc, opts.addItems);
-  return [rows, wordingAction(doc, opts.applyWording)];
+  const out: AnyAiAction[] = [rows, wordingAction(doc, opts.applyWording)];
+  if (opts.applyTemplate) out.push(templateAction(doc, opts.applyTemplate));
+  return out;
 }
 
 /** Append drafted items, dropping the empty placeholder row a fresh document starts with. */

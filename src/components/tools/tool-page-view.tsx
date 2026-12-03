@@ -1,7 +1,7 @@
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { pdfToolIds, tools } from "@/config/tools";
+import { pdfToolIds } from "@/config/tools";
 import { toolVariants, type ToolVariant } from "@/config/tool-variants";
 import { relatedToolsFor } from "@/config/seo/related-tools";
 import { categoryStyle } from "@/config/category-style";
@@ -227,13 +227,6 @@ export function ToolPageView({
               </section>
             )}
 
-            {!localized && (
-              <section>
-                <Link href={`/docs/tools/${baseId}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-violet underline decoration-2 underline-offset-4 hover:text-ink">
-                  {tools.find((tool) => tool.id === baseId)?.name ?? toolConfig.name}: settings, limits and troubleshooting →
-                </Link>
-              </section>
-            )}
 
             {relatedTools.length > 0 && (
               <section className="space-y-3">

@@ -113,7 +113,7 @@ export const convertGuides: Guide[] = [
       },
       {
         question: "Are my photos uploaded?",
-        answer: "No. Files are processed in your browser. See [how it works](/docs/how-it-works).",
+        answer: "No. Files are processed in your browser. See [how it works](/blog/how-browser-based-pdf-tools-work).",
       },
       {
         question: "Do CMYK or grayscale JPEGs work?",
@@ -660,7 +660,7 @@ export const convertGuides: Guide[] = [
       },
       {
         question: "Are scans uploaded anywhere?",
-        answer: "No. Files are processed in your browser. Read more in the [privacy notes](/docs/privacy).",
+        answer: "No. Files are processed in your browser. Read more in the [privacy notes](/privacy).",
       },
     ],
     relatedGuides: ["how-to-convert-bmp-to-pdf", "how-to-combine-images-into-one-pdf", "how-to-convert-pdf-to-tiff", "how-to-extract-pages-from-pdf"],

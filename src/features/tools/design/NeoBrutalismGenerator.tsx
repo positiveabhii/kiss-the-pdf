@@ -4,13 +4,21 @@ import { useState } from "react";
 import { Checkbox, Field, RangeInput } from "@/features/tools/core/ui";
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { ColorField, GroupLabel } from "./design-ui";
-import { brutalCss, brutalTailwind, type BrutalOptions } from "./css-core";
+import { brutalCss, brutalShadow, brutalTailwind, type BrutalOptions } from "./css-core";
+import { BRUTAL_TEMPLATES, type BrutalTemplate } from "./templates/surfaces";
+import { TemplatePicker } from "./templates/ui";
 
 const SWATCHES = ["#ffd45c", "#ff9ccf", "#9bebc2", "#a9c8ff", "#c8bcff", "#ff8a6b", "#ffffff", "#b8f35a"];
 
 export default function NeoBrutalismGenerator() {
-  const [o, setO] = useState<BrutalOptions>({ bg: "#ffd45c", text: "#111111", border: "#111111", borderWidth: 3, offsetX: 6, offsetY: 6, shadow: "#111111", radius: 10, hoverLift: true });
-  const [stage, setStage] = useState("#f3efe6");
+  const [o, setO] = useState<BrutalOptions>(BRUTAL_TEMPLATES[0].o);
+  const [stage, setStage] = useState(BRUTAL_TEMPLATES[0].stage);
+  const [templateId, setTemplateId] = useState<string | undefined>(BRUTAL_TEMPLATES[0].id);
+  const applyTemplate = (t: BrutalTemplate) => {
+    setTemplateId(t.id);
+    setO({ ...t.o });
+    setStage(t.stage);
+  };
   const set = <K extends keyof BrutalOptions>(k: K, v: BrutalOptions[K]) => setO((p) => ({ ...p, [k]: v }));
 
   const css = brutalCss(o);
@@ -21,6 +29,30 @@ export default function NeoBrutalismGenerator() {
       background="white"
       controls={
         <>
+          <TemplatePicker
+            title="Neo-brutal templates"
+            templates={BRUTAL_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => (
+              <div className="flex h-full w-full items-center justify-center" style={{ background: t.stage }}>
+                <div
+                  className="w-[64%] px-2 py-1.5"
+                  style={{
+                    background: t.o.bg,
+                    color: t.o.text,
+                    border: `${Math.min(3, t.o.borderWidth)}px solid ${t.o.border}`,
+                    borderRadius: Math.min(t.o.radius, 14),
+                    boxShadow: brutalShadow({ offsetX: Math.round(t.o.offsetX / 2), offsetY: Math.round(t.o.offsetY / 2), shadow: t.o.shadow }),
+                  }}
+                >
+                  <span className="block font-display text-[11px] font-extrabold leading-tight">Aa Bold</span>
+                  <span className="mt-1 block h-1 w-3/4 rounded-full" style={{ background: t.o.text, opacity: 0.5 }} />
+                </div>
+              </div>
+            )}
+          />
           <div className="space-y-2">
             <GroupLabel>Fill swatches</GroupLabel>
             <div className="flex flex-wrap gap-1.5">

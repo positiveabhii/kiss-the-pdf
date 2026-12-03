@@ -393,7 +393,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     const h = t.h * k;
     // Step each further stamp on this page down-right so they don't stack exactly.
     const n = objects.filter((o) => o.page === pageIndex && o.type === "stamp").length % 6;
-    const at = offset(info.center, -w / 2 + n * 14, -h / 2 + n * 14, info.rotation);
+    const at = offset(info.center, -w / 2 + n * 28, -h / 2 + n * 28, info.rotation);
     const obj: StampObj = {
       ...lookFromTemplate(t, new Date()),
       id: newId(),
@@ -719,6 +719,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
               unsupportedChars={unsupported}
             />
           </OptionsPanel>
+          {STAMP_MODES.includes(mode) && <StampGallery measure={measure} onPick={placeStamp} />}
           {(mode === "edit-pdf" || mode === "add-text") &&
             (selected?.type === "text" ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 shadow-chunky-sm">
@@ -762,7 +763,6 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
             </p>
             {saveError && <Notice tone="error">{saveError}</Notice>}
           </div>
-          {STAMP_MODES.includes(mode) && <StampGallery measure={measure} onPick={placeStamp} />}
         </aside>
       </div>
 

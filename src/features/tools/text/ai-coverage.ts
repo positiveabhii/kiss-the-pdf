@@ -10,7 +10,7 @@ export const textAiCoverage: Record<string, AiCoverage> = {
   "add-line-numbers": { none: NONE.deterministicFormat },
   "repeated-phrase-finder": { ai: ["Reduce repetition: rewrite only the repetitive sentences", "Suggest alternatives for your most repeated words"] },
   "readability-checker": { ai: ["Simplify the text to a target reading level", "Explain what makes the text hard, with rewrites of the hardest sentences"] },
-  "markdown-editor": { ai: ["Draft a Markdown document from a description", "Improve the writing while keeping the Markdown structure"] },
+  "markdown-editor": { ai: ["Draft a Markdown document from a description", "Fill a template's placeholders for your situation", "Improve the writing while keeping the Markdown structure"] },
   "html-to-markdown": { none: "A structural conversion with exact rules; a model could drop or invent content." },
   "markdown-toc-generator": { none: "The table of contents comes straight from your headings and GitHub's anchor rules, which AI can't improve." },
   "markdown-link-extractor": { none: "Lists and checks links exactly from your document; nothing to write or guess." },

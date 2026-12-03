@@ -4,24 +4,15 @@ import { useState } from "react";
 import { Checkbox, Field, RangeInput, Select, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
-import { ColorField, GroupLabel, SmallButton } from "./design-ui";
+import { ColorField, GroupLabel } from "./design-ui";
 import { buttonCss, buttonTailwind, type ButtonOptions, type ButtonState, type ShadowKind } from "./css-core";
 import { DesignAiRow } from "./ai-preview";
 import { buttonAction } from "./design-ai";
+import { BUTTON_TEMPLATES, type ButtonTemplate } from "./templates/buttons";
+import { TemplatePicker } from "./templates/ui";
 
 type Tab = "normal" | "hover" | "active" | "focus";
 
-const S = (bg: string, text: string, border: string, shadow: ShadowKind = "none", lift = 0): ButtonState => ({ bg, text, border, shadow, lift });
-const base = { focusRing: "#ffd45c", ringWidth: 3, ringOffset: 2, borderWidth: 2, radius: 10, padX: 22, padY: 11, fontSize: 15, fontWeight: 700, uppercase: false, duration: 150 };
-
-const PRESETS: { name: string; o: ButtonOptions }[] = [
-  { name: "Primary", o: { ...base, normal: S("#5b3df5", "#ffffff", "#5b3df5", "soft"), hover: S("#4a2ee0", "#ffffff", "#4a2ee0", "medium", 1), active: S("#3d24c2", "#ffffff", "#3d24c2", "none") } },
-  { name: "Outline", o: { ...base, normal: S("#ffffff", "#5b3df5", "#5b3df5"), hover: S("#5b3df5", "#ffffff", "#5b3df5"), active: S("#4a2ee0", "#ffffff", "#4a2ee0"), focusRing: "#5b3df5" } },
-  { name: "Pill", o: { ...base, radius: 999, padX: 26, normal: S("#111111", "#ffffff", "#111111"), hover: S("#333333", "#ffffff", "#333333", "medium", 2), active: S("#000000", "#ffffff", "#000000") } },
-  { name: "Brutal", o: { ...base, radius: 6, borderWidth: 3, normal: S("#ffd45c", "#111111", "#111111", "hard"), hover: S("#ffc629", "#111111", "#111111", "hard", 2), active: S("#ffc629", "#111111", "#111111", "none"), focusRing: "#5b3df5" } },
-  { name: "Glow", o: { ...base, radius: 12, normal: S("#ff3cac", "#ffffff", "#ff3cac", "soft"), hover: S("#ff3cac", "#ffffff", "#ff3cac", "glow", 1), active: S("#e02590", "#ffffff", "#e02590", "soft") } },
-  { name: "Soft", o: { ...base, uppercase: true, fontSize: 13, radius: 8, normal: S("#e8e3ff", "#3d24c2", "#e8e3ff"), hover: S("#d7ceff", "#3d24c2", "#d7ceff"), active: S("#c8bcff", "#2c1a99", "#c8bcff"), focusRing: "#5b3df5" } },
-];
 
 const SHADOWS: { value: ShadowKind; label: string }[] = [
   { value: "none", label: "None" },
@@ -32,7 +23,15 @@ const SHADOWS: { value: ShadowKind; label: string }[] = [
 ];
 
 export default function CssButtonGenerator() {
-  const [o, setO] = useState<ButtonOptions>(PRESETS[0].o);
+  const [o, setO] = useState<ButtonOptions>(BUTTON_TEMPLATES[0].o);
+  const [stage, setStage] = useState(BUTTON_TEMPLATES[0].stage);
+  const [templateId, setTemplateId] = useState<string | undefined>(BUTTON_TEMPLATES[0].id);
+  /** Keeps the person's own button text; only the style changes. */
+  const applyTemplate = (t: ButtonTemplate) => {
+    setTemplateId(t.id);
+    setO(t.o);
+    setStage(t.stage);
+  };
   const [tab, setTab] = useState<Tab>("normal");
   const [label, setLabel] = useState("Get started");
   const [cls, setCls] = useState("btn");
@@ -52,6 +51,19 @@ export default function CssButtonGenerator() {
       background="white"
       controls={
         <>
+          <TemplatePicker
+            title="Button templates"
+            templates={BUTTON_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/9]"
+            renderPreview={(t) => (
+              <div className="flex h-full w-full items-center justify-center overflow-hidden" style={{ background: t.stage }}>
+                <style>{buttonCss({ ...t.o, padX: Math.min(t.o.padX, 22) * 0.7, padY: t.o.padY * 0.7, fontSize: Math.max(10, t.o.fontSize * 0.72) }, `kp-tb-${t.id}`)}</style>
+                <span className={`kp-tb-${t.id} whitespace-nowrap`}>{t.label}</span>
+              </div>
+            )}
+          />
           <DesignAiRow
             title="AI button"
             hint="Describe the brand or style to set every state at once."
@@ -74,16 +86,6 @@ export default function CssButtonGenerator() {
               },
             ]}
           />
-          <div className="space-y-2">
-            <GroupLabel>Presets</GroupLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
-                <SmallButton key={p.name} onClick={() => setO(p.o)}>
-                  {p.name}
-                </SmallButton>
-              ))}
-            </div>
-          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Button text" htmlFor="btn-label">
               <TextInput id="btn-label" value={label} maxLength={30} onChange={(e) => setLabel(e.target.value)} />
@@ -158,11 +160,12 @@ export default function CssButtonGenerator() {
               <RangeInput id="btn-dur" min={0} max={500} step={10} value={o.duration} onChange={(v) => set("duration", v)} format={(v) => `${v}ms`} />
             </Field>
             <Checkbox id="btn-upper" label="Uppercase" checked={o.uppercase} onChange={(v) => set("uppercase", v)} />
+            <ColorField id="btn-stage" label="Page background (preview only)" value={stage} onChange={setStage} />
           </div>
         </>
       }
       preview={
-        <div className="flex h-full w-full flex-col items-center justify-center gap-6">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-6 rounded-lg" style={{ background: stage }}>
           <style>{previewCss}</style>
           <button type="button" className="kp-btn-prev">
             {label || "Button"}
@@ -177,7 +180,7 @@ export default function CssButtonGenerator() {
               ] as const
             ).map(([name, extra]) => (
               <div key={name} className="flex flex-col items-center gap-2">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">{name}</span>
+                <span className="rounded bg-white/90 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-soft">{name}</span>
                 <span className={`kp-btn-prev ${extra}`} aria-hidden="true">
                   {label || "Button"}
                 </span>

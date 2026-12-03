@@ -22,7 +22,7 @@ import {
 } from "@/components/blog/article-parts";
 import { guidePlainText } from "@/components/guides/guide-text";
 import { ShareBar } from "@/components/blog/share-bar";
-import { postToMarkdown } from "@/content/blog/markdown";
+import { postToMarkdown } from "@/lib/blog-markdown";
 import type { ToolDefinition } from "@/types";
 
 interface Props {

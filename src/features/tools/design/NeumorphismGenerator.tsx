@@ -7,6 +7,14 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { neumorphismCss, twArbitrary, type LightSource, type NeuOptions, type NeuShape } from "./css-core";
+import { NEU_TEMPLATES, type NeuTemplate } from "./templates/surfaces";
+import { TemplatePicker } from "./templates/ui";
+
+function neuStyle(o: NeuOptions) {
+  const lines = neumorphismCss(o);
+  const value = (prop: string) => lines.find((l) => l.startsWith(`${prop}:`))!.slice(prop.length + 1).trim().replace(/;$/, "");
+  return { borderRadius: value("border-radius"), background: value("background"), boxShadow: value("box-shadow") };
+}
 
 const LIGHTS: { value: LightSource; label: string; Icon: typeof ArrowUpLeft }[] = [
   { value: "top-left", label: "Light from top left", Icon: ArrowUpLeft },
@@ -16,8 +24,14 @@ const LIGHTS: { value: LightSource; label: string; Icon: typeof ArrowUpLeft }[] 
 ];
 
 export default function NeumorphismGenerator() {
-  const [size, setSize] = useState(220);
-  const [o, setO] = useState<NeuOptions>({ color: "#e0e5ec", radius: 40, distance: 18, blur: 36, intensity: 0.15, shape: "flat", light: "top-left" });
+  const [size, setSize] = useState(NEU_TEMPLATES[0].size);
+  const [o, setO] = useState<NeuOptions>(NEU_TEMPLATES[0].o);
+  const [templateId, setTemplateId] = useState<string | undefined>(NEU_TEMPLATES[0].id);
+  const applyTemplate = (t: NeuTemplate) => {
+    setTemplateId(t.id);
+    setO({ ...t.o });
+    setSize(t.size);
+  };
   const set = <K extends keyof NeuOptions>(k: K, v: NeuOptions[K]) => setO((p) => ({ ...p, [k]: v }));
 
   const lines = neumorphismCss(o);
@@ -30,6 +44,22 @@ export default function NeumorphismGenerator() {
       background="white"
       controls={
         <>
+          <TemplatePicker
+            title="Soft UI templates"
+            templates={NEU_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => {
+              const k = 0.32;
+              const scaled = { ...t.o, radius: t.o.radius * k, distance: Math.max(2, t.o.distance * k), blur: Math.max(4, t.o.blur * k) };
+              return (
+                <div className="flex h-full w-full items-center justify-center" style={{ background: t.o.color }}>
+                  <div style={{ width: Math.min(76, t.size * k * 1.1), height: Math.min(76, t.size * k * 1.1) * (t.size < 130 ? 0.55 : 1), ...neuStyle(scaled) }} />
+                </div>
+              );
+            }}
+          />
           <ColorField id="neu-color" label="Surface colour" value={o.color} onChange={(c) => set("color", c)} />
           <SegmentedControl<NeuShape>
             label="Shape"

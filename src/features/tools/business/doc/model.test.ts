@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addDays, computeTotals, createDoc, isInterState, newItem, nextNumber, normalizeDoc, sampleDoc, validateGstin, type DocData, type Item } from "./model";
+import { sampleDoc } from "./samples";
+import { addDays, computeTotals, createDoc, isInterState, newItem, nextNumber, normalizeDoc, validateGstin, type DocData, type Item } from "./model";
 
 const today = "2026-12-02";
 function doc(patch: Partial<DocData> = {}, items: Partial<Item>[] = []): DocData {

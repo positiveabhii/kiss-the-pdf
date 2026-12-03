@@ -56,16 +56,9 @@ KissThePDF provides ${tools.length} free online tools across ${CATEGORIES.length
 - Someone wants to encrypt a file, remove location data from photos or generate a strong password locally.
 - Someone wants AI help (chat with a PDF, write a regex or cron expression, draft invoice items, clean a CSV) using their own API key, with no account and no middleman server.
 
-## Documentation Index
-- **Documentation Portal**: ${siteConfig.url}/docs
-- **Getting Started**: ${siteConfig.url}/docs/getting-started
-- **${tools.length} Tools Documentation Directory**: ${siteConfig.url}/docs/tools
-- **How It Works**: ${siteConfig.url}/docs/how-it-works
-- **Privacy Model**: ${siteConfig.url}/docs/privacy
-- **Technical Architecture**: ${siteConfig.url}/docs/architecture
-- **Security Policy**: ${siteConfig.url}/docs/security
-- **FAQ**: ${siteConfig.url}/docs/faq
-- **Changelog**: ${siteConfig.url}/docs/changelog
+## Policies
+- **Privacy Policy**: ${siteConfig.url}/privacy
+- **Security Policy**: ${siteConfig.url}/security
 
 ## Tools
 - **Tool Directory**: ${siteConfig.url}/tools
@@ -125,7 +118,7 @@ ${posts.map((p) => `- ${p.title}: ${siteConfig.url}/blog/${p.slug}`).join("\n")}
 - **Data Model**: No server state; files and text are processed in browser memory
 
 ## Security
-- **Security Policy**: ${siteConfig.url}/docs/security
+- **Security Policy**: ${siteConfig.url}/security
 - **Well-Known Security Info**: ${siteConfig.url}/.well-known/security.txt
 
 ## Privacy
@@ -136,7 +129,6 @@ ${posts.map((p) => `- ${p.title}: ${siteConfig.url}/blog/${p.slug}`).join("\n")}
 
 ## Important Pages
 - Homepage: ${siteConfig.url}/
-- Documentation: ${siteConfig.url}/docs
 - Tool Directory: ${siteConfig.url}/tools
 - AI tools (bring your own key): ${siteConfig.url}/ai-tools
 - Contact: ${siteConfig.url}/contact

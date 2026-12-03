@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AreaChart, BarChart3, ChartScatter, Image as ImageIcon, LineChart, PieChart, Table2 } from "lucide-react";
+import { AreaChart, BarChart3, ChartScatter, Image as ImageIcon, LayoutTemplate, LineChart, PieChart, Table2 } from "lucide-react";
 import { Checkbox, Field, Notice, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { num } from "@/features/tools/kit/format";
@@ -11,7 +11,9 @@ import { inferTableTypes, swapExt, type Table } from "./csv-core";
 import { CsvFileBar, CsvOpen, useCsvSource, type CsvSourceState } from "./CsvSource";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { suggestChartAction, type ChartSuggestion } from "./csv-ai";
-import { buildModel, PALETTE, renderSvg, short, type Agg, type ChartModel, type ChartSpec, type ChartType, type SortMode } from "./chart";
+import { buildModel, PALETTE, renderSvg, short, type Agg, type ChartModel, type ChartSpec, type ChartTheme, type ChartType, type SortMode } from "./chart";
+import { CHART_TEMPLATES, sampleModel, type ChartTemplate } from "./chart-templates";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 
 const TYPES: { value: ChartType; label: string; icon: React.ReactNode }[] = [
   { value: "bar", label: "Bar", icon: <BarChart3 size={16} /> },
@@ -69,7 +71,11 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
   const [grid, setGrid] = useState(true);
   const [horizontal, setHorizontal] = useState(false);
   const [size, setSize] = useState<keyof typeof SIZES>("wide");
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [view, setView] = useState<"chart" | "table" | "templates">("chart");
+  const [colors, setColors] = useState<string[]>(PALETTE);
+  const [theme, setTheme] = useState<Partial<ChartTheme>>({});
+  const [templateId, setTemplateId] = useState<string | undefined>(undefined);
+  const template = CHART_TEMPLATES.find((t) => t.id === templateId);
 
   const numericSet = new Set(d.numeric);
   const singleY = type === "pie" || type === "scatter" || type === "histogram";
@@ -105,6 +111,8 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
         values: type === "pie" ? pieLabels : values,
         grid,
         horizontal,
+        colors,
+        theme,
       })
     : "";
   const base = swapExt(data.fileName, "chart");
@@ -141,6 +149,32 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
     setView("chart");
   };
 
+  const chooseType = (next: ChartType) => {
+    setType(next);
+    if (next === "pie" && !top) setTop(8);
+    if (type === "pie" && next !== "pie") setTop(0);
+    if ((next === "line" || next === "area") && d.dateCol >= 0 && !numericSet.has(x) && type !== "line" && type !== "area") setX(d.dateCol);
+    if (next === "scatter" && !numericSet.has(x) && d.numeric.length) setX(d.numeric.find((c) => c !== ys[0]) ?? d.numeric[0]);
+    if ((next === "scatter" || next === "histogram") && !ys.length && d.numeric.length) setYs([d.y ?? d.numeric[0]]);
+  };
+
+  /** Restyles the chart; the CSV, columns, summary and titles stay as they are. */
+  const applyTemplate = (t: ChartTemplate) => {
+    chooseType(t.type);
+    setColors(t.colors);
+    setTheme(t.theme);
+    if (t.type === "pie") setPieLabels(t.values);
+    else setValues(t.values);
+    setGrid(t.grid);
+    setHorizontal(!!t.horizontal);
+    if (t.sort) setSort(t.sort);
+    if (t.top !== undefined) setTop(t.top);
+    else if (t.type !== "pie") setTop(0);
+    if (t.size) setSize(t.size);
+    setTemplateId(t.id);
+    setView("chart");
+  };
+
   const colOptions = table.headers.map((h, i) => (
     <option key={i} value={i}>
       {h}
@@ -155,6 +189,16 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
       </CsvFileBar>
       <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)]">
         <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm lg:max-h-[clamp(360px,calc(100dvh-250px),1000px)]">
+          <button
+            type="button"
+            onClick={() => setView(view === "templates" ? "chart" : "templates")}
+            aria-pressed={view === "templates"}
+            className="flex w-full items-center gap-2 rounded-lg border-2 border-ink bg-violet px-2.5 py-1.5 text-left text-xs font-bold text-white shadow-chunky-sm hover:brightness-110"
+          >
+            <LayoutTemplate size={14} aria-hidden="true" className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{template ? `Style: ${template.name}` : `Style templates · ${CHART_TEMPLATES.length}`}</span>
+            <span className="shrink-0 text-[11px] font-semibold opacity-90">{view === "templates" ? "Close" : "Browse"}</span>
+          </button>
           <fieldset>
             <legend className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Chart type</legend>
             <div className="grid grid-cols-3 gap-1.5">
@@ -163,14 +207,7 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
                   key={t.value}
                   type="button"
                   aria-pressed={type === t.value}
-                  onClick={() => {
-                    setType(t.value);
-                    if (t.value === "pie" && !top) setTop(8);
-                    if (type === "pie" && t.value !== "pie") setTop(0);
-                    if ((t.value === "line" || t.value === "area") && d.dateCol >= 0 && !numericSet.has(x) && type !== "line" && type !== "area") setX(d.dateCol);
-                    if (t.value === "scatter" && !numericSet.has(x) && d.numeric.length) setX(d.numeric.find((c) => c !== ys[0]) ?? d.numeric[0]);
-                    if ((t.value === "scatter" || t.value === "histogram") && !ys.length && d.numeric.length) setYs([d.y ?? d.numeric[0]]);
-                  }}
+                  onClick={() => chooseType(t.value)}
                   className={cn("flex flex-col items-center gap-0.5 rounded-lg border-2 border-ink px-1 py-1.5 text-[11px] font-bold", type === t.value ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
                 >
                   {t.icon}
@@ -210,7 +247,7 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
                         disabled={!ys.includes(c) && ys.length >= 8}
                         onChange={(e) => setYs(e.target.checked ? [...ys, c] : ys.filter((v) => v !== c))}
                       />
-                      {ys.includes(c) && <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: PALETTE[ys.indexOf(c) % PALETTE.length] }} aria-hidden="true" />}
+                      {ys.includes(c) && <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: colors[ys.indexOf(c) % colors.length] }} aria-hidden="true" />}
                       <span className="truncate">{table.headers[c]}</span>
                     </label>
                   ))}
@@ -296,15 +333,30 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
           bodyClassName="flex min-h-0 flex-col gap-2"
           actions={
             <>
-              <SegmentedControl
-                size="sm"
-                value={view}
-                onChange={setView}
-                options={[
-                  { value: "chart", label: "Chart", icon: <ImageIcon size={12} /> },
-                  { value: "table", label: "Table", icon: <Table2 size={12} /> },
-                ]}
-              />
+              {/* Phones get the style templates from the button above the options; the header has no room for a third tab. */}
+              <div className="hidden sm:block">
+                <SegmentedControl
+                  size="sm"
+                  value={view}
+                  onChange={setView}
+                  options={[
+                    { value: "chart", label: "Chart", icon: <ImageIcon size={12} /> },
+                    { value: "table", label: "Table", icon: <Table2 size={12} /> },
+                    { value: "templates", label: "Styles", icon: <LayoutTemplate size={12} /> },
+                  ]}
+                />
+              </div>
+              <div className="sm:hidden">
+                <SegmentedControl
+                  size="sm"
+                  value={view === "templates" ? "chart" : view}
+                  onChange={setView}
+                  options={[
+                    { value: "chart", label: "Chart", icon: <ImageIcon size={12} /> },
+                    { value: "table", label: "Table", icon: <Table2 size={12} /> },
+                  ]}
+                />
+              </div>
               <DownloadButton data={svg} fileName={`${base}.svg`} mime="image/svg+xml" label="SVG" />
               <DownloadButton data={png} fileName={`${base}.png`} label="PNG" primary className="!px-2.5 !py-1 !text-xs" />
               <CopyButton text={svg} label="Copy SVG" className="hidden sm:inline-flex" />
@@ -320,6 +372,19 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
             </div>
           )}
           {model && view === "table" && <ModelTable model={model} />}
+          {view === "templates" && (
+            <div className="kp-scroll min-h-0 flex-1 overflow-auto pr-1">
+              <TemplateGallery
+                title="Chart style templates"
+                templates={CHART_TEMPLATES}
+                selectedId={templateId}
+                onSelect={applyTemplate}
+                columns="grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+                previewClassName="aspect-[8/5]"
+                renderPreview={(t) => <TemplateThumb template={t} />}
+              />
+            </div>
+          )}
         </Panel>
       </div>
     </div>
@@ -365,4 +430,19 @@ function ModelTable({ model }: { model: ChartModel }) {
       </table>
     </div>
   );
+}
+
+const thumbCache = new Map<string, string>();
+
+/** The template drawn by the real renderer on fixed sample data. */
+function TemplateThumb({ template: t }: { template: ChartTemplate }) {
+  let svg = thumbCache.get(t.id);
+  if (!svg) {
+    const model = sampleModel(t.type, t.type === "bar" && !t.horizontal && t.colors.length > 1);
+    svg = renderSvg(model, t.type, { width: 400, height: 250, title: t.name, values: t.values, grid: t.grid, horizontal: t.horizontal, colors: t.colors, theme: t.theme })
+      .replace(/ width="\d+" height="\d+"/, ' width="100%" height="100%"')
+      .replace(/ role="img"[^>]*>/, ' aria-hidden="true">');
+    thumbCache.set(t.id, svg);
+  }
+  return <div className="absolute inset-0 [&>svg]:block" dangerouslySetInnerHTML={{ __html: svg }} />;
 }

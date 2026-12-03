@@ -45,7 +45,7 @@ export const PALETTE_TEMPLATES: PaletteTemplate[] = [
   { id: "alpine-lodge", name: "Alpine Lodge", group: "Nature & travel", description: "Pine, slate and ember for outdoor gear.", harmony: "analogous", roles: r("#166534", "#475569", "#ea580c", "#f8faf8", "#111c16"), tags: ["outdoor", "hiking", "camping"] },
   // Real estate and pro services
   { id: "property-trust", name: "Property Trust", group: "Services", description: "Navy and gold for real estate and law firms.", harmony: "complementary", roles: r("#1e3a5f", "#64748b", "#c9a227", "#f8fafc", "#0f1c2e"), tags: ["real estate", "law", "consulting"] },
-  { id: "agency-bold", name: "Creative Agency", group: "Services", description: "Hot coral and ink for studios and agencies.", harmony: "split", roles: r("#f43f5e", "#111827", "#22d3ee", "#fff7f7", "#111827"), tags: ["agency", "studio", "portfolio"] },
+  { id: "agency-bold", name: "Creative Agency", group: "Services", description: "Hot coral and ink for studios and agencies.", harmony: "split", roles: r("#f43f5e", "#475569", "#22d3ee", "#fff7f7", "#111827"), tags: ["agency", "studio", "portfolio"] },
   // Mood
   { id: "midnight-gaming", name: "Midnight Gaming", group: "Moods", description: "Neon magenta and cyan on deep purple for gaming.", harmony: "triadic", roles: r("#a21caf", "#0891b2", "#facc15", "#f5f3ff", "#1e0b33"), tags: ["gaming", "esports", "neon"] },
   { id: "pastel-dream", name: "Pastel Dream", group: "Moods", description: "Soft lilac, mint and peach for gentle brands.", harmony: "triadic", roles: r("#8b5cf6", "#10b981", "#fb923c", "#fbf9ff", "#2e1065"), tags: ["pastel", "soft", "wedding"] },

@@ -112,53 +112,62 @@ export async function processUpload(
 }
 
 /**
- * Cursive-looking typefaces that ship with common operating systems. Nothing
- * is downloaded: a style is offered only if the font is actually installed
- * (detected by measuring text against a fallback).
+ * Render a typed signature in one of the library handwriting styles
+ * (signature-styles.ts) to a trimmed transparent PNG at print resolution.
  */
-export const SCRIPT_FONTS: { label: string; family: string }[] = [
-  { label: "Snell Roundhand", family: "'Snell Roundhand'" },
-  { label: "Brush Script", family: "'Brush Script MT'" },
-  { label: "Segoe Script", family: "'Segoe Script'" },
-  { label: "Lucida Handwriting", family: "'Lucida Handwriting'" },
-  { label: "Apple Chancery", family: "'Apple Chancery'" },
-  { label: "Zapfino", family: "Zapfino" },
-  { label: "Savoye", family: "'Savoye LET'" },
-  { label: "Bradley Hand", family: "'Bradley Hand'" },
-];
-
-export function fontInstalled(family: string): boolean {
-  const c = document.createElement("canvas").getContext("2d");
-  if (!c) return false;
-  const sample = "Signature Ag 123";
-  return ["monospace", "serif"].some((fallback) => {
-    c.font = `40px ${fallback}`;
-    const base = c.measureText(sample).width;
-    c.font = `40px ${family}, ${fallback}`;
-    return Math.abs(c.measureText(sample).width - base) > 0.5;
-  });
-}
-
-/** Render text in a font to a trimmed transparent PNG. */
-export async function renderTypedSignature(
+export async function renderStyledSignature(
   text: string,
-  family: string,
-  color: string,
-  italic = false
+  style: { font: string; slant: number; finish: "none" | "line" | "swash"; scale: number },
+  color: string
 ): Promise<SignatureImage | null> {
-  const size = 120;
+  const { handFontCss, loadHandFont } = await import("./handwriting");
+  await loadHandFont(style.font);
+  const size = Math.round(140 * style.scale);
+  const font = handFontCss(style.font, size);
+  try {
+    await document.fonts.load(font, text);
+  } catch {
+    // Falls back to the cursive stand-in; still a usable image.
+  }
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d")!;
-  const font = `${italic ? "italic " : ""}${size}px ${family}, cursive`;
   ctx.font = font;
-  const w = Math.ceil(ctx.measureText(text).width) + size;
-  canvas.width = Math.min(4000, w);
-  canvas.height = Math.round(size * 2);
+  const textW = Math.ceil(ctx.measureText(text).width);
+  const lean = Math.tan((style.slant * Math.PI) / 180);
+  canvas.width = Math.min(5000, textW + size * 2);
+  canvas.height = Math.round(size * 2.4);
+  const x0 = size * 0.6;
+  const baseline = canvas.height * 0.58;
   ctx.font = font; // reset by resizing
   ctx.fillStyle = color;
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, size / 2, canvas.height / 2);
-  const out = await trimToPng(canvas, 6);
+  ctx.strokeStyle = color;
+  ctx.textBaseline = "alphabetic";
+  // Shear around the baseline: tops lean right for a positive slant.
+  ctx.setTransform(1, 0, -lean, 1, lean * baseline, 0);
+  ctx.fillText(text, x0, baseline);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.lineCap = "round";
+  if (style.finish === "line") {
+    ctx.lineWidth = Math.max(2, size * 0.028);
+    ctx.beginPath();
+    ctx.moveTo(x0 - size * 0.1, baseline + size * 0.22);
+    ctx.lineTo(x0 + textW + size * 0.1, baseline + size * 0.22);
+    ctx.stroke();
+  } else if (style.finish === "swash") {
+    ctx.lineWidth = Math.max(2, size * 0.032);
+    ctx.beginPath();
+    ctx.moveTo(x0 + textW * 0.04, baseline + size * 0.3);
+    ctx.bezierCurveTo(
+      x0 + textW * 0.35,
+      baseline + size * 0.52,
+      x0 + textW * 0.7,
+      baseline + size * 0.08,
+      x0 + textW * 1.02,
+      baseline + size * 0.16
+    );
+    ctx.stroke();
+  }
+  const out = await trimToPng(canvas, 8);
   canvas.width = 0;
   canvas.height = 0;
   return out;

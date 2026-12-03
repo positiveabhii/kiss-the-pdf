@@ -251,16 +251,17 @@ export const textTools: ToolDefinition[] = [
     seoTitle: "Markdown Editor Online with Live Preview",
     seoDescription:
       "Free online Markdown editor with a live preview: GitHub tables, task lists, code blocks and heading anchors. Export .md or HTML. Runs in your browser.",
-    keywords: ["markdown editor", "markdown editor online", "online markdown editor with preview", "markdown live preview", "github markdown editor", "write markdown online", "readme editor online", "free markdown editor"],
+    keywords: ["markdown editor", "markdown editor online", "online markdown editor with preview", "markdown live preview", "github markdown editor", "write markdown online", "readme editor online", "free markdown editor", "markdown templates"],
     seoH1: "Online Markdown Editor",
     seoH2s: ["How to Use the Markdown Editor", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Write a README, release notes, documentation or a blog draft in Markdown and see it rendered as you type. The preview follows GitHub-flavoured Markdown: headings with GitHub-style anchors, bold, italic and strikethrough, nested bullet and numbered lists, task lists with checkboxes, pipe tables with column alignment, block quotes, fenced code blocks with a language, horizontal rules, reference-style links and bare URLs that become links automatically. The preview runs in a sandboxed frame, raw HTML is shown as text rather than executed, and only safe link types are allowed, so pasting a document from anywhere is harmless. Switch to Preview for a full-width read or to HTML to copy the generated markup, as a fragment or a complete page with styles. Download your work as a .md file or a standalone .html page, open existing .md files, and use Undo after big changes. Word, line, heading and link counts update live. With your own AI key you can draft a document from a description or polish the writing. Nothing leaves your browser otherwise.",
+      "Write a README, release notes, documentation or a blog draft in Markdown and see it rendered as you type. Start from one of 25 document templates, including a README, resume, cover letter, PRD, meeting notes, SOP, changelog and lesson plan, each with [placeholders] to fill. The preview follows GitHub-flavoured Markdown: headings with GitHub-style anchors, bold, italic and strikethrough, nested bullet and numbered lists, task lists with checkboxes, pipe tables with column alignment, block quotes, fenced code blocks with a language, horizontal rules, reference-style links and bare URLs that become links automatically. The preview runs in a sandboxed frame, raw HTML is shown as text rather than executed, and only safe link types are allowed, so pasting a document from anywhere is harmless. Switch to Preview for a full-width read or to HTML to copy the generated markup, as a fragment or a complete page with styles. Download your work as a .md file or a standalone .html page, open existing .md files, and use Undo after big changes. With your own AI key you can draft a document, fill a template for your situation or polish the writing. Nothing leaves your browser otherwise.",
     howTo: {
       name: "How to Use the Markdown Editor",
-      description: "Write and export Markdown in three steps.",
+      description: "Write and export Markdown in four steps.",
       steps: [
-        { name: "Write or open Markdown", text: "Type in the Markdown pane, open a .md file, or start from the example document." },
+        { name: "Pick a template (optional)", text: "Open Document templates and choose one, such as Project README, Resume or Meeting notes. If you already wrote something, choose Replace or Add below." },
+        { name: "Write or open Markdown", text: "Type in the Markdown pane, open a .md file, or start from the example document. Replace the [placeholders] with your details." },
         { name: "Check the preview", text: "The Preview pane updates as you type. Tick Line breaks as <br> for comment-style line breaks, or switch View to Preview or HTML." },
         { name: "Export", text: "Click .md or .html to download, or Copy HTML to paste the markup into a CMS or email." },
       ],
@@ -271,6 +272,7 @@ export const textTools: ToolDefinition[] = [
       { question: "Is my document saved?", answer: "It stays in the page while it is open but isn't stored anywhere. Download the .md file to keep it. Nothing is uploaded." },
       { question: "Can AI write or improve the document?", answer: "Yes, optionally. With your own AI key, Draft a document writes Markdown from a description, and Improve writing edits the prose while keeping headings, links and code blocks. The text goes only to the provider you connected, and you review it before it replaces yours." },
       { question: "How do I turn Markdown into a PDF?", answer: "Use [Markdown to PDF](/markdown-to-pdf): it styles the document for print and saves it through your browser's print dialog, with selectable text in any language." },
+      { question: "Which document templates are included?", answer: "25 original Markdown templates in groups for developers (README, contributing guide, API docs), product (PRD, design doc, changelog, release notes), work (meeting notes, project brief, weekly report, OKRs, SOP, postmortem), careers (resume, cover letter, job description), writing, education, events and personal plans. Each uses bracketed placeholders, and the status line counts how many are left." },
     ],
     relatedTools: ["markdown-to-pdf", "html-to-markdown", "markdown-toc-generator", "markdown-formatter", "json-formatter"],
   },
@@ -421,13 +423,14 @@ export const textTools: ToolDefinition[] = [
     seoH1: "Markdown to PDF",
     seoH2s: ["How to Convert Markdown to PDF", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Turn a README, meeting notes, a report or documentation written in Markdown into a tidy PDF to send, print or attach. Paste or open a .md file and see a print preview with your chosen style: a clean sans-serif layout, a book-like serif, a GitHub-like look or a compact style that fits more on a page. Set the paper size (A4, US Letter, Legal or A5), portrait or landscape, margins in millimetres and the text size. Tables, task lists, block quotes and code blocks are styled for paper, and the layout avoids splitting code blocks, images and tables across pages where possible. Save as PDF opens your browser's print dialog with the document ready; choose Save as PDF as the printer. Because your browser draws the text with your system fonts, every language works, including Hindi, Arabic, Chinese, Japanese and emoji, and the text in the PDF stays selectable and searchable. Raw HTML is shown as text and nothing runs, so it is safe for any file, and nothing is uploaded.",
+      "Turn a README, meeting notes, a report or documentation written in Markdown into a tidy PDF to send, print or attach. Paste or open a .md file, pick one of 26 print styles, from business report, proposal and contract to manuscript, thesis, newsletter, recipe and README, each with its own fonts, heading treatment, colours and table style, and check the print preview. Set the paper size (A4, US Letter, Legal or A5), portrait or landscape, margins in millimetres and the text size. Tables, task lists, block quotes and code blocks are styled for paper, and the layout avoids splitting code blocks, images and tables across pages where possible. Save as PDF opens your browser's print dialog with the document ready; choose Save as PDF as the printer. Because your browser draws the text with your system fonts, every language works, including Hindi, Arabic, Chinese, Japanese and emoji, and the text in the PDF stays selectable and searchable. Raw HTML is shown as text and nothing runs, so it is safe for any file, and nothing is uploaded.",
     howTo: {
       name: "How to Convert Markdown to PDF",
-      description: "Make a PDF from Markdown in three steps.",
+      description: "Make a PDF from Markdown in four steps.",
       steps: [
         { name: "Paste or open Markdown", text: "Paste your Markdown or open a .md file. The example document shows every element." },
-        { name: "Set the page", text: "Choose Style, Paper, Margin, Text size and Landscape, and check the Print preview." },
+        { name: "Pick a print style", text: "Open Print styles and choose a look such as Business report, Manuscript or Project README. Your Markdown stays as it is." },
+        { name: "Set the page", text: "Adjust Paper, Margin, Text size and Landscape, and check the Print preview." },
         { name: "Save as PDF", text: "Click Save as PDF and choose Save as PDF (or Microsoft Print to PDF) as the printer. Turn off Headers and footers for a clean page." },
       ],
     },
@@ -437,6 +440,7 @@ export const textTools: ToolDefinition[] = [
       { question: "Can I make a page break?", answer: "Markdown has no page-break syntax, and raw HTML is shown as text here for safety. Long code blocks, tables and images are kept on one page when they fit, and headings are not left alone at the bottom of a page." },
       { question: "Does it work on a phone?", answer: "Yes. On iPhone and iPad, tap Save as PDF, then Share and Save to Files. On Android, choose Save as PDF as the printer." },
       { question: "What about plain text files?", answer: "Use [Text to PDF](/text-to-pdf), which builds the PDF directly with page numbers and optional line numbers." },
+      { question: "What do the print styles change?", answer: "Each style sets the body and heading fonts (from the site's own open-licence font library, with system fonts as fallback for other scripts), text size, line spacing, margins, heading decoration, link and accent colour, quotes, tables and code blocks. Picking one never edits your Markdown, and you can still change paper, margin and size afterwards." },
     ],
     relatedTools: ["markdown-editor", "text-to-pdf", "merge-pdf", "compress-pdf", "html-to-markdown"],
   },
@@ -455,13 +459,14 @@ export const textTools: ToolDefinition[] = [
     seoH1: "Text to PDF Converter",
     seoH2s: ["How to Convert Text to PDF", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Turn notes, a log file, a transcript, a code listing or any .txt file into a clean PDF that opens the same on every device. Paste text or open a file, choose A4, US Letter, Legal or A5 in portrait or landscape, set the margins in millimetres, the font size and the line spacing, and add an optional title at the top of each page, page numbers at the bottom and line numbers in the margin, which is handy for transcripts, contracts under review and code. Long lines wrap at word boundaries (very long words and URLs are broken so nothing runs off the page) and tabs are expanded. Noto Sans covers accented Latin, Greek, Cyrillic and Vietnamese; Courier gives a monospaced look for code and logs; Times and Helvetica are classic alternatives for English. Characters a font can't draw are reported instead of silently vanishing. The PDF is built in your browser with pdf-lib, keeps real selectable text and is ready to download in a second. For Hindi, Chinese or emoji, Markdown to PDF uses your system fonts instead.",
+      "Turn notes, a log file, a transcript, a code listing or any .txt file into a clean PDF that opens the same on every device. Pick one of 31 page styles, such as manuscript, academic paper, business report, ruled notebook, code listing or large print, to set fonts, spacing, title, page numbers and colours in one click. Paste text or open a file, choose A4, US Letter, Legal or A5 in portrait or landscape, set the margins in millimetres, the font size and the line spacing, and add an optional title at the top of each page, page numbers at the bottom and line numbers in the margin, which is handy for transcripts, contracts under review and code. Long lines wrap at word boundaries and tabs are expanded. Noto Sans covers accented Latin, Greek, Cyrillic and Vietnamese; Courier gives a monospaced look for code and logs; Characters a font can't draw are reported instead of silently vanishing. The PDF is built in your browser with pdf-lib, keeps real selectable text and is ready to download in a second. For Hindi, Chinese or emoji, Markdown to PDF uses your system fonts instead.",
     howTo: {
       name: "How to Convert Text to PDF",
-      description: "Create a PDF from text in three steps.",
+      description: "Create a PDF from text in four steps.",
       steps: [
         { name: "Add your text", text: "Paste text into the Text box or open a .txt file. Click Sample to try it." },
-        { name: "Set up the page", text: "Choose Page size, Font, Font size, Margin and Line spacing, add a Title, and tick Landscape, Page numbers or Line numbers." },
+        { name: "Pick a page style", text: "Open Page styles and choose one, such as Standard manuscript, Business report or Ruled notebook. Your text and title stay." },
+        { name: "Fine-tune the page", text: "Adjust Page size, Font, Font size, Margin, Line spacing, Title style and Accent colour, and tick Landscape, Page numbers or Line numbers." },
         { name: "Create the PDF", text: "Click Create PDF. It downloads straight away and a preview appears; change a setting and create it again if needed." },
       ],
     },
@@ -469,6 +474,7 @@ export const textTools: ToolDefinition[] = [
       { question: "Is the text in the PDF selectable?", answer: "Yes. The PDF contains real text, not an image, so you can search it, copy from it and have it read aloud. Run it through [OCR PDF](/ocr-pdf) only if you start from a scan." },
       { question: "Why were some characters replaced with a question mark?", answer: "The chosen font has no shape for them. Courier, Times and Helvetica only cover Western European letters; Noto Sans adds Greek, Cyrillic and Vietnamese. For Indian scripts, Chinese, Arabic or emoji, use [Markdown to PDF](/markdown-to-pdf), which prints with your system fonts." },
       { question: "Can I keep my line breaks exactly?", answer: "Yes. Every line break in your text starts a new line in the PDF. Lines that are wider than the page wrap onto the next line, and with Line numbers on, the number is shown only on the first part of a wrapped line." },
+      { question: "What do the page styles do?", answer: "A page style is a complete set of settings: font (built-in PDF fonts or open-licence fonts from the site's library), size, line spacing, margins, paper and text colours, a plain, ruled, banded or centred title, the page-number format, and extras such as notebook lines, a margin rule, a border or paragraph indents. Every style keeps text at WCAG AA contrast." },
       { question: "How many pages can it make?", answer: "There is no fixed limit; a few hundred pages of text take a second or two. The page count and file size are shown after you create the PDF." },
     ],
     relatedTools: ["markdown-to-pdf", "merge-pdf", "add-line-numbers", "pdf-to-txt", "compress-pdf"],

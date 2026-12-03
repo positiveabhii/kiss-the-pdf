@@ -761,7 +761,7 @@ export const privacySecurityPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "Two honest caveats. First, the private key is exported **without a passphrase**, so add one straight after saving it with **ssh-keygen -p -f ~/.ssh/id_ed25519**, and run **chmod 600** on it on Mac or Linux. Second, a key made in a browser and then saved to disk passes through your downloads folder; if you can run ssh-keygen, do. The more general [Key Pair Generator](/key-pair-generator) also exports PEM (SPKI and PKCS#8) and JWK, which suits TLS experiments and JWT signing rather than SSH. Its documentation page, [Key Pair Generator docs](/docs/tools/key-pair-generator), lists every option, and the rest of the [Security tools](/tools/security) cover passwords, secrets and checksums.",
+            text: "Two honest caveats. First, the private key is exported **without a passphrase**, so add one straight after saving it with **ssh-keygen -p -f ~/.ssh/id_ed25519**, and run **chmod 600** on it on Mac or Linux. Second, a key made in a browser and then saved to disk passes through your downloads folder; if you can run ssh-keygen, do. The more general [Key Pair Generator](/key-pair-generator) also exports PEM (SPKI and PKCS#8) and JWK, which suits TLS experiments and JWT signing rather than SSH. The rest of the [Security tools](/tools/security) cover passwords, secrets and checksums.",
           },
         ],
       },
@@ -1369,7 +1369,7 @@ export const privacySecurityPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "Our explainer on [how browser-based tools work](/blog/how-browser-based-pdf-tools-work) shows what a local tool does under the hood and why the Network tab tells the truth. KissThePDF's own commitments, including what analytics it uses, are on the [privacy page](/docs/privacy).",
+            text: "Our explainer on [how browser-based tools work](/blog/how-browser-based-pdf-tools-work) shows what a local tool does under the hood and why the Network tab tells the truth. KissThePDF's own commitments, including what analytics it uses, are on the [privacy page](/privacy).",
           },
         ],
       },

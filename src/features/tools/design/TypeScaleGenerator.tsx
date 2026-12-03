@@ -6,19 +6,31 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { Panel } from "@/features/tools/kit/ui";
 import { SplitTool } from "./design-ui";
 import { CodeTabs } from "./type-ui";
+import { TYPE_SCALE_TEMPLATES, type TypeScaleTemplate } from "./templates/scales";
+import { TemplatePicker } from "./templates/ui";
 import { RATIOS, SYSTEM_STACKS, fmt, lineHeightFor, scaleToCss, scaleToJson, scaleToTailwind, scaleToTailwindV4, typeScale, type Unit } from "./type-core";
 
 /** Modular type scale with a live specimen and CSS / Tailwind / JSON output. */
 export default function TypeScaleGenerator() {
-  const [base, setBase] = useState(16);
-  const [ratioKey, setRatioKey] = useState("1.25");
+  const t0 = TYPE_SCALE_TEMPLATES.find((t) => t.id === "design-system-core")!;
+  const [base, setBase] = useState(t0.base);
+  const [ratioKey, setRatioKey] = useState(String(t0.ratio));
   const [custom, setCustom] = useState(1.3);
-  const [up, setUp] = useState(5);
-  const [down, setDown] = useState(2);
+  const [up, setUp] = useState(t0.up);
+  const [down, setDown] = useState(t0.down);
   const [root, setRoot] = useState(16);
   const [unit, setUnit] = useState<Unit>("rem");
   const [prefix, setPrefix] = useState("text");
-  const [font, setFont] = useState("system-ui");
+  const [font, setFont] = useState(t0.font);
+  const [templateId, setTemplateId] = useState<string | undefined>(t0.id);
+  const applyTemplate = (t: TypeScaleTemplate) => {
+    setTemplateId(t.id);
+    setBase(t.base);
+    setRatioKey(String(t.ratio));
+    setUp(t.up);
+    setDown(t.down);
+    setFont(t.font);
+  };
   const [sample, setSample] = useState("The quick brown fox jumps over the lazy dog");
 
   const ratio = ratioKey === "custom" ? custom : Number(ratioKey);
@@ -36,6 +48,24 @@ export default function TypeScaleGenerator() {
     <SplitTool
       controls={
         <>
+          <TemplatePicker
+            title="Type scale templates"
+            templates={TYPE_SCALE_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => {
+              const stack = SYSTEM_STACKS.find((x) => x.id === t.font)?.stack;
+              const k = 10 / t.base;
+              return (
+                <div className="flex h-full w-full flex-col justify-center gap-0.5 overflow-hidden bg-white px-2 text-ink" style={{ fontFamily: stack }}>
+                  <span className="truncate font-bold leading-none" style={{ fontSize: Math.min(20, t.base * t.ratio ** Math.min(t.up, 4) * k) }}>{t.sample}</span>
+                  <span className="truncate font-semibold leading-tight" style={{ fontSize: t.base * t.ratio ** 2 * k }}>Subheading</span>
+                  <span className="truncate leading-snug text-ink-soft" style={{ fontSize: 10 }}>Body text at {t.base}px · ×{t.ratio}</span>
+                </div>
+              );
+            }}
+          />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Base size" htmlFor="ts-base" hint="Body text size">
               <NumberInput id="ts-base" value={base} min={1} max={200} step={1} onChange={setBase} suffix="px" />

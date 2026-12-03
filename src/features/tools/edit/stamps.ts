@@ -260,13 +260,13 @@ export function stampLayout(look: StampLook, measure: StampMeasure): StampPrim[]
   if (label && sub) {
     const labelH = th * 0.58;
     const subH = th - labelH;
-    const ls = fit(label, tw, labelH * 0.92);
+    const ls = fit(label, tw * 0.92, labelH * 0.92);
     const ss = Math.min(fit(sub, tw * 0.9, subH * 0.8), ls * 0.62);
     put(label, ls, ty, labelH);
     put(sub, ss, ty + labelH, subH);
   } else if (label || sub) {
     const text = label || sub;
-    put(text, fit(text, tw, th * 0.78), ty, th);
+    put(text, fit(text, tw * 0.92, th * 0.74), ty, th);
   }
   return out;
 }

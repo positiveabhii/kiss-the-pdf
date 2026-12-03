@@ -1450,7 +1450,7 @@ export const businessPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "How the privacy side works is explained on the [privacy page](/docs/privacy).",
+            text: "How the privacy side works is explained on the [privacy page](/privacy).",
           },
         ],
       },

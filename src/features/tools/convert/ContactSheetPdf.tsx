@@ -9,12 +9,16 @@ import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 
 import { FileDropZone } from "../core/FileDropZone";
 import { ToolResultView } from "../core/ToolResult";
-import { Checkbox, Field, Notice, TextInput } from "../core/ui";
+import { Checkbox, ColorInput, Field, Notice, Select, TextInput } from "../core/ui";
+import { TemplateGallery } from "../kit/templates/TemplateGallery";
 import { decodeImageFile } from "./decode";
 import { ImageRows } from "./ImageCards";
 import { CONTACT_JPEG_QUALITY, CONTACT_LIMITS, CONTACT_THUMB_MAX } from "./limits";
 import { buildContactSheetPdf, contactPageLayout } from "./ops/album";
 import type { PreparedImage } from "./ops/images-pdf";
+import type { FitMode } from "./ops/layout";
+import { ASPECTS, CONTACT_TEMPLATES, type LabelMode } from "./templates/contact-templates";
+import { ContactThumb } from "./templates/thumbs";
 import { acceptFor, type ImageFormat } from "./ops/sniff";
 import { useImageList } from "./useImageList";
 import { useRunner } from "./useRunner";
@@ -26,6 +30,26 @@ const SIZES: { value: "A4" | "Letter"; label: string }[] = [
   { value: "A4", label: "A4" },
   { value: "Letter", label: "Letter" },
 ];
+const LABELS: { value: LabelMode; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "filename", label: "File name" },
+  { value: "number", label: "Frame number" },
+  { value: "number-filename", label: "Number and file name" },
+];
+const FITS: { value: FitMode; label: string }[] = [
+  { value: "fit", label: "Whole image" },
+  { value: "fill", label: "Crop to fill" },
+];
+const ASPECT_OPTIONS = ASPECTS.map((a) => ({ value: String(a.value), label: a.label }));
+const NOTE_LINES = [0, 1, 2, 3].map((n) => ({ value: n, label: String(n) }));
+
+function labelFor(mode: LabelMode, index: number, name: string): string {
+  const n = String(index + 1).padStart(3, "0");
+  if (mode === "number") return n;
+  if (mode === "number-filename") return `${n} · ${name}`;
+  return name;
+}
+
 const ORIENTATIONS: { value: "portrait" | "landscape"; label: string }[] = [
   { value: "portrait", label: "Portrait" },
   { value: "landscape", label: "Landscape" },
@@ -37,12 +61,21 @@ export default function ContactSheetPdf() {
   const [cols, setCols] = useState(5);
   const [pageSize, setPageSize] = useState<"A4" | "Letter">("A4");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
-  const [labels, setLabels] = useState(true);
+  const [labelMode, setLabelMode] = useState<LabelMode>("filename");
   const [title, setTitle] = useState("");
   const [pageNumbers, setPageNumbers] = useState(true);
+  const [aspect, setAspect] = useState(0.75);
+  const [fit, setFit] = useState<FitMode>("fit");
+  const [noteLines, setNoteLines] = useState(0);
+  const [background, setBackground] = useState("#ffffff");
+  const [spacing, setSpacing] = useState({ marginPt: 28, gapPt: 8 });
+  const [templateId, setTemplateId] = useState<string | undefined>();
+  const titleHint = CONTACT_TEMPLATES.find((t) => t.id === templateId)?.titleHint ?? "e.g. Shoot 2026-10-04";
+  const labels = labelMode !== "none";
   const { items } = list;
+  const style = { aspect, fit, noteLines, background, ...spacing };
 
-  const layout = contactPageLayout({ pageSize, orientation, cols, title, pageNumbers, labels, count: items.length });
+  const layout = contactPageLayout({ pageSize, orientation, cols, title, pageNumbers, labels, count: items.length, ...style });
 
   // Thumbnails only need ~200 DPI at their printed size: keeps a 200-photo sheet small.
   const cellBox = layout.cells[0]?.image;
@@ -80,9 +113,10 @@ export default function ContactSheetPdf() {
         pageSize,
         orientation,
         cols,
-        labels: labels ? items.map((it) => it.file.name) : null,
+        labels: labels ? items.map((it, i) => labelFor(labelMode, i, it.file.name)) : null,
         title,
         pageNumbers,
+        ...style,
       });
       return {
         kind: "file",
@@ -134,6 +168,31 @@ export default function ContactSheetPdf() {
       )}
       {list.error && <Notice tone="error">{list.error}</Notice>}
 
+      <div className="max-h-[360px] overflow-y-auto kp-scroll rounded-lg border border-slate-200 bg-white p-3">
+        <TemplateGallery
+          title="Contact sheet templates"
+          templates={CONTACT_TEMPLATES}
+          selectedId={templateId}
+          columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+          previewClassName="aspect-[4/3]"
+          onSelect={(t) => {
+            const v = t.settings;
+            setTemplateId(t.id);
+            setCols(v.cols);
+            setPageSize(v.pageSize);
+            setOrientation(v.orientation);
+            setAspect(v.aspect);
+            setFit(v.fit);
+            setLabelMode(v.labelMode);
+            setNoteLines(v.noteLines);
+            setPageNumbers(v.pageNumbers);
+            setBackground(v.background);
+            setSpacing({ marginPt: v.marginPt, gapPt: v.gapPt });
+          }}
+          renderPreview={(t) => <ContactThumb t={t} />}
+        />
+      </div>
+
       {items.length > 0 && (
         <>
           <div className="space-y-3">
@@ -157,10 +216,24 @@ export default function ContactSheetPdf() {
               <SegmentedControl label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} size="sm" />
             </div>
             <Field label="Title (optional)" htmlFor="cs-title" hint="Printed at the top of every page.">
-              <TextInput id="cs-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Shoot 2026-10-04" maxLength={120} />
+              <TextInput id="cs-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={titleHint} maxLength={120} />
             </Field>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <Checkbox id="cs-labels" checked={labels} onChange={setLabels} label="File names under thumbnails" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Thumbnail shape" htmlFor="cs-aspect">
+                <Select id="cs-aspect" value={String(aspect)} onChange={(v) => setAspect(Number(v))} options={ASPECT_OPTIONS} />
+              </Field>
+              <Field label="Labels" htmlFor="cs-labels">
+                <Select id="cs-labels" value={labelMode} onChange={setLabelMode} options={LABELS} />
+              </Field>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <SegmentedControl label="Thumbnails" options={FITS} value={fit} onChange={setFit} size="sm" />
+              <SegmentedControl label="Note lines" options={NOTE_LINES} value={noteLines} onChange={setNoteLines} size="sm" />
+            </div>
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+              <Field label="Page colour">
+                <ColorInput value={background} onChange={setBackground} />
+              </Field>
               <Checkbox id="cs-pages" checked={pageNumbers} onChange={setPageNumbers} label="Page numbers" />
             </div>
             <p className="text-[11px] font-mono text-slate-500">

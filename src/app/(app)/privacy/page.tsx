@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { DocsToc } from "@/components/docs/docs-toc";
-import { DocsCTA } from "@/components/docs/docs-cta";
+import { PageToc } from "@/components/legal/page-toc";
+import { PageCta } from "@/components/legal/page-cta";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
-import { DOCS_SUFFIX } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
-export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["docs/privacy"], path: "/docs/privacy", titleSuffix: DOCS_SUFFIX });
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["privacy"], path: "/privacy" });
 
 const headings = [
   { id: "core-philosophy", text: "Privacy philosophy", level: 2 },
@@ -20,10 +19,10 @@ const headings = [
   { id: "no-accounts", text: "No accounts, no file tracking", level: 2 },
 ];
 
-export default function PrivacyDocPage() {
+export default function PrivacyPage() {
   return (
     <div className="flex gap-10">
-      <BreadcrumbJsonLd trail={[{ name: "Documentation", path: "/docs" }, { name: "Privacy model", path: "/docs/privacy" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Privacy policy", path: "/privacy" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">Privacy Model &amp; Policy</h1>
@@ -113,8 +112,7 @@ export default function PrivacyDocPage() {
           <ul className="list-inside list-disc space-y-1 text-[15px] leading-relaxed text-ink-soft">
             <li>Watch the browser&apos;s Network tab while a tool processes a file: no request contains it.</li>
             <li>Load a tool, switch to airplane mode, and run it: it still works.</li>
-            <li>See <Link href="/docs/how-it-works" className="font-semibold text-violet underline">how it works</Link> for the engines behind each kind of tool.</li>
-          </ul>
+                      </ul>
         </section>
 
         <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
@@ -131,10 +129,10 @@ export default function PrivacyDocPage() {
           </p>
         </section>
 
-        <DocsCTA />
+        <PageCta />
       </div>
 
-      <DocsToc headings={headings} />
+      <PageToc headings={headings} />
     </div>
   );
 }

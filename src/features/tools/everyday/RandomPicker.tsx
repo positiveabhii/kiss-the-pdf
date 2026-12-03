@@ -8,22 +8,16 @@ import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { cryptoRng, parseList, segmentAt, shuffle, spinTarget } from "./random-core";
 import { ActionButton, audioContext } from "./shared";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { loadFamily } from "@/features/tools/fonts/font-loader";
+import { familyFor } from "./theme-fonts";
+import { labelColor, segmentColor, WHEEL_BY_ID, WHEEL_THEMES, type WheelTheme } from "./wheel-themes";
 
 const SAMPLES: Record<string, string> = {
   names: "Aarav\nMaya\nNoah\nPriya\nLiam\nSofia\nArjun\nEmma",
   yesno: "Yes\nNo",
   food: "Pizza\nBiryani\nSushi\nTacos\nPasta\nDosa\nBurgers\nRamen",
 };
-
-const COLORS = ["--color-violet", "--color-butter", "--color-mint", "--color-coral", "--color-sky", "--color-pink", "--color-teal", "--color-peach", "--color-lime", "--color-lilac"];
-const DARK_TEXT_ON = new Set(["--color-violet"]);
-
-/** Segment colour; the last segment never matches the first one it touches. */
-function colorFor(i: number, n: number): string {
-  let c = i % COLORS.length;
-  if (n > 1 && i === n - 1 && c === 0) c = 2;
-  return COLORS[c];
-}
 
 function tick() {
   try {
@@ -42,7 +36,78 @@ function tick() {
   }
 }
 
-function Wheel({ items, rotation, duration, onEnd }: { items: string[]; rotation: number; duration: number; onEnd: () => void }) {
+function Pointer({ t, r }: { t: WheelTheme; r: number }) {
+  const common = { fill: t.pointerColor, stroke: t.pointerStroke, strokeWidth: 2.5, strokeLinejoin: "round" as const };
+  switch (t.pointer) {
+    case "pin":
+      return <path d={`M${r - 7} 1a7 7 0 1 1 14 0L${r} 18Z`} {...common} />;
+    case "arrow":
+      return <path d={`M${r - 10} -3H${r + 10}V4L${r} 20L${r - 10} 4Z`} {...common} />;
+    case "notch":
+      return <path d={`M${r - 7} -3h14v3l-7 12l-7-12z`} {...common} strokeWidth={1.5} />;
+    default:
+      return <path d={`M${r - 9} -3 L${r + 9} -3 L${r} 16 Z`} {...common} />;
+  }
+}
+
+function Hub({ t, r }: { t: WheelTheme; r: number }) {
+  switch (t.hub) {
+    case "ring":
+      return (
+        <>
+          <circle cx={r} cy={r} r="14" fill={t.hubColor} stroke={t.hubStroke} strokeWidth="2.5" />
+          <circle cx={r} cy={r} r="7" fill="none" stroke={t.hubStroke} strokeWidth="1.5" />
+        </>
+      );
+    case "star": {
+      const pts = Array.from({ length: 16 }, (_, i) => {
+        const a = (i * Math.PI) / 8 - Math.PI / 2;
+        const rad = i % 2 ? 8 : 15;
+        return `${(r + rad * Math.cos(a)).toFixed(2)},${(r + rad * Math.sin(a)).toFixed(2)}`;
+      }).join(" ");
+      return <polygon points={pts} fill={t.hubColor} stroke={t.hubStroke} strokeWidth="1.5" strokeLinejoin="round" />;
+    }
+    case "dot":
+      return (
+        <>
+          <circle cx={r} cy={r} r="10" fill={t.hubColor} stroke={t.hubStroke} strokeWidth="2" />
+          <circle cx={r} cy={r} r="3.5" fill={t.hubStroke} />
+        </>
+      );
+    default:
+      return <circle cx={r} cy={r} r="12" fill={t.hubColor} stroke={t.hubStroke} strokeWidth="3" />;
+  }
+}
+
+function Rim({ t, r }: { t: WheelTheme; r: number }) {
+  switch (t.rim) {
+    case "thick":
+      return <circle cx={r} cy={r} r={r - 3} fill="none" stroke={t.rimColor} strokeWidth="6" />;
+    case "double":
+      return (
+        <>
+          <circle cx={r} cy={r} r={r} fill="none" stroke={t.rimColor} strokeWidth="3" />
+          <circle cx={r} cy={r} r={r - 6} fill="none" stroke={t.rimColor} strokeWidth="1" />
+        </>
+      );
+    case "lights":
+      return (
+        <>
+          <circle cx={r} cy={r} r={r - 4} fill="none" stroke={t.rimColor} strokeWidth="8" />
+          {Array.from({ length: 20 }, (_, i) => {
+            const a = (i / 20) * Math.PI * 2;
+            return <circle key={i} cx={r + (r - 4) * Math.cos(a)} cy={r + (r - 4) * Math.sin(a)} r="1.9" fill={t.lightColor} />;
+          })}
+        </>
+      );
+    case "none":
+      return null;
+    default:
+      return <circle cx={r} cy={r} r={r} fill="none" stroke={t.rimColor} strokeWidth="3" />;
+  }
+}
+
+function Wheel({ items, rotation, duration, onEnd, theme: t, compact = false }: { items: string[]; rotation: number; duration: number; onEnd?: () => void; theme: WheelTheme; compact?: boolean }) {
   const n = Math.max(1, items.length);
   const seg = 360 / n;
   const r = 100;
@@ -51,44 +116,44 @@ function Wheel({ items, rotation, duration, onEnd }: { items: string[]; rotation
     return [r + rad * Math.cos(a), r + rad * Math.sin(a)];
   };
   const fontSize = Math.max(5, Math.min(13, 260 / n, 140 / Math.max(...items.map((s) => s.length), 4)));
+  const inset = t.rim === "thick" || t.rim === "lights" ? 15 : 10;
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[min(420px,52dvh)]">
-      <svg viewBox="-4 -4 208 208" className="h-full w-full drop-shadow-[4px_4px_0_var(--color-ink)]" aria-hidden="true">
+    <div className={cn("relative mx-auto aspect-square w-full", !compact && "max-w-[min(420px,52dvh)]")}>
+      <svg viewBox="-4 -4 208 208" className={cn("h-full w-full", t.shadow && (compact ? "drop-shadow-[2px_2px_0_var(--color-ink)]" : "drop-shadow-[4px_4px_0_var(--color-ink)]"))} aria-hidden="true">
         <g style={{ transform: `rotate(${rotation}deg)`, transformOrigin: "100px 100px", transition: duration ? `transform ${duration}ms cubic-bezier(0.12, 0.6, 0.08, 1)` : "none" }} onTransitionEnd={onEnd}>
-          {items.length === 0 && <circle cx={r} cy={r} r={r} fill="var(--color-stone-soft)" stroke="var(--color-ink)" strokeWidth="2" />}
-          {items.length === 1 && <circle cx={r} cy={r} r={r} fill={`var(${COLORS[0]})`} stroke="var(--color-ink)" strokeWidth="2" />}
+          {items.length <= 1 && <circle cx={r} cy={r} r={r} fill={items.length ? t.colors[0] : "#e7e5e4"} stroke={t.stroke} strokeWidth="2" />}
           {items.length > 1 &&
             items.map((name, i) => {
               const [x0, y0] = pt(i * seg);
               const [x1, y1] = pt((i + 1) * seg);
-              const color = colorFor(i, n);
-              return <path key={i} d={`M${r} ${r}L${x0} ${y0}A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${x1} ${y1}Z`} fill={`var(${color})`} stroke="var(--color-ink)" strokeWidth={n > 80 ? 0.4 : 1.2} />;
+              return <path key={i} d={`M${r} ${r}L${x0} ${y0}A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${x1} ${y1}Z`} fill={segmentColor(t, i, n)} stroke={t.stroke} strokeWidth={n > 80 ? 0.4 : t.strokeWidth} />;
             })}
-          {n <= 120 &&
+          {!compact &&
+            n <= 120 &&
             items.map((name, i) => {
               const mid = (i + 0.5) * seg;
-              const color = colorFor(i, n);
               const label = name.length > 18 ? `${name.slice(0, 17)}…` : name;
               return (
                 <text
                   key={`t${i}`}
-                  x={2 * r - 10}
+                  x={2 * r - inset}
                   y={r}
                   transform={`rotate(${mid - 90} ${r} ${r})`}
                   textAnchor="end"
                   dominantBaseline="central"
                   fontSize={fontSize}
                   fontWeight={700}
-                  fill={DARK_TEXT_ON.has(color) ? "#ffffff" : "var(--color-ink)"}
+                  fontFamily={familyFor(t.font)}
+                  fill={labelColor(items.length > 1 ? segmentColor(t, i, n) : t.colors[0])}
                 >
                   {label}
                 </text>
               );
             })}
-          <circle cx={r} cy={r} r={r} fill="none" stroke="var(--color-ink)" strokeWidth="3" />
+          <Rim t={t} r={r} />
         </g>
-        <circle cx={r} cy={r} r="12" fill="var(--color-cream)" stroke="var(--color-ink)" strokeWidth="3" />
-        <path d={`M${r - 9} -3 L${r + 9} -3 L${r} 16 Z`} fill="var(--color-coral)" stroke="var(--color-ink)" strokeWidth="2.5" strokeLinejoin="round" />
+        <Hub t={t} r={r} />
+        <Pointer t={t} r={r} />
       </svg>
     </div>
   );
@@ -106,6 +171,12 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
   const [spinning, setSpinning] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [winners, setWinners] = useState<string[]>([]);
+  const [themeId, setThemeId] = useState("classic");
+  const theme = WHEEL_BY_ID.get(themeId) ?? WHEEL_THEMES[0];
+  useEffect(() => {
+    void loadFamily(theme.font);
+  }, [theme]);
+
   const [history, setHistory] = useState<string[]>([]);
   const [drawn, setDrawn] = useState<string[]>([]);
   const lastSeg = useRef(-1);
@@ -113,6 +184,8 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
   const start = useRef({ t: 0, from: 0, to: 0 });
 
   const items = useMemo(() => parseList(text), [text]);
+  // Thumbnails show the visitor's own wheel (up to 12 segments) in each theme.
+  const thumbItems = useMemo(() => (items.length >= 2 ? items.slice(0, 12) : Array.from({ length: 8 }, (_, i) => String(i))), [items]);
   const duplicates = items.length - new Set(items).size;
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
@@ -182,7 +255,7 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-      <div className="min-w-0 space-y-3">
+      <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto lg:pr-1">
         <Panel
           title={`Entries · ${items.length}`}
           actions={
@@ -234,30 +307,50 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
             {mode === "wheel" && <Checkbox id="rp-sound" label="Tick sound" checked={sound} onChange={setSound} />}
           </div>
         </div>
+        {mode === "wheel" && (
+          <Panel title="Wheel themes">
+            <div>
+              <TemplateGallery
+                title="Wheel themes"
+                templates={WHEEL_THEMES}
+                selectedId={themeId}
+                onSelect={(t) => setThemeId(t.id)}
+                columns="grid-cols-3"
+                previewClassName="aspect-square p-2"
+                renderPreview={(t) => (
+                  <div className="h-full w-full rounded-lg p-1" style={{ background: t.bg }}>
+                    <Wheel items={thumbItems} rotation={0} duration={0} theme={t} compact />
+                  </div>
+                )}
+              />
+              <p className="mt-2 text-[11px] text-ink-muted">Themes change only the look. The odds stay equal for every entry.</p>
+            </div>
+          </Panel>
+        )}
       </div>
 
       <div className="min-w-0 space-y-3">
         {mode === "wheel" ? (
-          <div className="rounded-xl border-2 border-ink bg-cream p-4 shadow-chunky-sm">
+          <div className="rounded-xl border-2 border-ink p-4 shadow-chunky-sm" style={{ background: theme.bg, color: theme.fg }}>
             <button type="button" onClick={spin} disabled={items.length < 2 || spinning} aria-label="Spin the wheel" className="block w-full cursor-pointer disabled:cursor-default">
-              <Wheel items={items} rotation={rotation} duration={duration} onEnd={finish} />
+              <Wheel items={items} rotation={rotation} duration={duration} onEnd={finish} theme={theme} />
             </button>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <ActionButton onClick={spin} disabled={items.length < 2 || spinning} className="min-w-40">
                 {spinning ? "Spinning…" : "Spin"}
               </ActionButton>
             </div>
-            <p className="mt-3 min-h-[2.25rem] text-center font-display text-2xl font-extrabold text-ink" aria-live="assertive">
+            <p className="mt-3 min-h-[2.25rem] text-center font-display text-2xl font-extrabold" style={{ color: theme.fg }} aria-live="assertive">
               {!spinning && winners[0] ? (
-                <span className="inline-flex items-center gap-2">
-                  <Trophy size={22} className="text-violet" aria-hidden="true" /> {winners[0]}
+                <span className="inline-flex items-center gap-2" style={{ fontFamily: familyFor(theme.font) }}>
+                  <Trophy size={22} aria-hidden="true" /> {winners[0]}
                 </span>
               ) : spinning ? (
                 ""
               ) : items.length < 2 ? (
-                <span className="text-sm font-semibold text-ink-muted">Add at least two entries to spin.</span>
+                <span className="text-sm font-semibold">Add at least two entries to spin.</span>
               ) : (
-                <span className="text-sm font-semibold text-ink-muted">Click the wheel or press Spin.</span>
+                <span className="text-sm font-semibold">Click the wheel or press Spin.</span>
               )}
             </p>
           </div>

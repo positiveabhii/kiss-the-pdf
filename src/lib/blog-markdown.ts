@@ -1,4 +1,4 @@
-import type { BlogBlock, BlogPost } from "./types";
+import type { BlogBlock, BlogPost } from "@/content/blog/types";
 
 /**
  * A blog post as portable Markdown, for cross-posting (dev.to, Hashnode,

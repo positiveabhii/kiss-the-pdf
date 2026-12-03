@@ -14,7 +14,7 @@ import { HeaderButton, LimitMeter, OptionsBar, textareaClass } from "./posts-ui"
 import { BIO_TEMPLATES, applyBioTemplate, previewBioTemplate } from "./bio-templates";
 import { fillTemplateAction } from "./template-ai";
 import { placeholdersIn } from "./template-core";
-import { AppliedNote, TemplatePicker, TextCardPreview, useApplied } from "./template-ui";
+import { AppliedNote, ProfileCardPreview, TemplatePicker, useApplied } from "./template-ui";
 
 const EMPTY: BioFields = { role: "", topics: "", audience: "", location: "", proof: "", cta: "" };
 
@@ -73,8 +73,8 @@ export default function BioGenerator({ platform }: { platform?: string }) {
             title="Bio templates"
             templates={BIO_TEMPLATES}
             selectedId={applied?.id}
-            previewClassName="aspect-[5/4]"
-            renderPreview={(t) => <TextCardPreview text={previewBioTemplate(t, fields)} group={t.group} label={t.group} />}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => <ProfileCardPreview text={previewBioTemplate(t, fields)} group={t.group} />}
             onSelect={(t) => {
               setApplied({ id: t.id, name: t.name, prev: bio });
               setBio(applyBioTemplate(t, fields));

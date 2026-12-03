@@ -7,10 +7,13 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { SimplePdfTool } from "../core/SimplePdfTool";
 import { PageViewer } from "../core/PageViewer";
 import { outputName } from "../core/pdf-io";
-import { ColorInput, Field, Notice, NumberInput, OptionsPanel, Select, TextInput } from "../core/ui";
+import { Checkbox, ColorInput, Field, Notice, NumberInput, OptionsPanel, Select, TextInput } from "../core/ui";
 import { FONT_CHOICES, type FontChoice } from "./ops/page-draw";
-import { addPageNumbers, formatTemplate, numberedPages, slotAnchor, type HAlign, type VAlign } from "./ops/stamp-text";
+import { addPageNumbers, formatTemplate, numberedPages, sideFor, slotAnchor, type HAlign, type VAlign } from "./ops/stamp-text";
 import { PageNav, PageRangeField, TextPreviewOverlay, parsePageList } from "./components/shared";
+import { TemplatePicker } from "./templates/TemplatePicker";
+import { PageNumberPreview } from "./templates/previews";
+import { PAGE_NUMBER_TEMPLATES, type PageNumberTemplate } from "./templates/page-number-templates";
 
 type FormatId = "n" | "page-n" | "n-of" | "page-n-of" | "custom";
 
@@ -44,6 +47,28 @@ export default function PageNumbers() {
   const [margin, setMargin] = useState(28);
   const [previewPage, setPreviewPage] = useState(1);
   const [rangeText, setRangeText] = useState("");
+  const [mirror, setMirror] = useState(false);
+  const [templateId, setTemplateId] = useState<string>();
+
+  // A template sets the numbering style; the page range stays the person's.
+  const applyTemplate = (t: PageNumberTemplate) => {
+    setTemplateId(t.id);
+    setValign(t.valign);
+    setHalign(t.halign);
+    setMirror(t.mirror);
+    const preset = FORMATS.find((f) => f.value !== "custom" && f.template === t.template);
+    if (preset) setFormat(preset.value);
+    else {
+      setFormat("custom");
+      setCustom(t.template);
+    }
+    setFont(t.font);
+    setSize(t.size);
+    setColor(t.color);
+    setMargin(t.margin);
+    setStart(t.start);
+    setSkip(t.skip);
+  };
 
   const template = format === "custom" ? custom : FORMATS.find((f) => f.value === format)!.template;
   const makeOpts = (pageCount: number) => ({
@@ -57,6 +82,7 @@ export default function PageNumbers() {
     skipFirst: Math.max(0, Math.round(skip)),
     pages: parsePageList(rangeText, pageCount).pages,
     margin,
+    mirror: mirror && halign !== "center",
   });
 
   return (
@@ -84,7 +110,7 @@ export default function PageNumbers() {
         const rangeError = parsePageList(rangeText, doc.pageCount).error;
         if (rangeError) return rangeError;
         if (!template.trim()) return "Type a number format.";
-        if (!/\{page\}/.test(template)) return "The format needs {page} somewhere.";
+        if (!/\{page(:[^{}]+)?\}/.test(template)) return "The format needs {page} somewhere.";
         if (!numberedPages(doc.pageCount, makeOpts(doc.pageCount)).length) return "No pages left to number with these settings.";
         return null;
       }}
@@ -96,6 +122,13 @@ export default function PageNumbers() {
         const shownPage = Math.min(previewPage, doc.pageCount);
         return (
           <>
+            <TemplatePicker
+              title="Page number templates"
+              templates={PAGE_NUMBER_TEMPLATES}
+              selectedId={templateId}
+              onSelect={applyTemplate}
+              renderPreview={(t) => <PageNumberPreview t={t} />}
+            />
             <OptionsPanel>
               <Field label="Position">
                 <div className="grid grid-cols-3 gap-1 max-w-xs" role="group" aria-label="Position">
@@ -122,6 +155,14 @@ export default function PageNumbers() {
                   })}
                 </div>
               </Field>
+              {halign !== "center" && (
+                <Checkbox
+                  id="pn-mirror"
+                  checked={mirror}
+                  onChange={setMirror}
+                  label="Mirror on even pages (outer edge, for printed books)"
+                />
+              )}
               <SegmentedControl
                 label="Format"
                 size="sm"
@@ -130,7 +171,11 @@ export default function PageNumbers() {
                 onChange={setFormat}
               />
               {format === "custom" && (
-                <Field label="Custom format" htmlFor="pn-custom" hint="Use {page} for the number and {total} for the last number.">
+                <Field
+                  label="Custom format"
+                  htmlFor="pn-custom"
+                  hint="Use {page} for the number and {total} for the last number. Styles: {page:roman}, {page:ROMAN}, {page:000} for zero-padding."
+                >
                   <TextInput id="pn-custom" value={custom} onChange={(e) => setCustom(e.target.value)} />
                 </Field>
               )}
@@ -180,7 +225,8 @@ export default function PageNumbers() {
                     if (!current) return null;
                     const W = g.width / g.scale;
                     const H = g.height / g.scale;
-                    const a = slotAnchor(W, H, valign, halign, size, margin, margin);
+                    const side = sideFor(halign, shownPage, opts.mirror);
+                    const a = slotAnchor(W, H, valign, side, size, margin, margin);
                     return (
                       <TextPreviewOverlay
                         width={g.width}
@@ -194,7 +240,7 @@ export default function PageNumbers() {
                             text: formatTemplate(template, { page: current.number, total }),
                             u: a.u,
                             v: a.v,
-                            anchor: halign === "left" ? "start" : halign === "right" ? "end" : "middle",
+                            anchor: side === "left" ? "start" : side === "right" ? "end" : "middle",
                           },
                         ]}
                       />

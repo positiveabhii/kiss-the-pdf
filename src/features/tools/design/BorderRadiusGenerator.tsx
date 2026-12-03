@@ -7,6 +7,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { borderRadiusCss, twArbitrary, type Corner, type Corners } from "./css-core";
+import { RADIUS_TEMPLATES, type RadiusTemplate } from "./templates/surfaces";
+import { TemplatePicker } from "./templates/ui";
 
 type Key = keyof Corners;
 const KEYS: { key: Key; label: string }[] = [
@@ -16,29 +18,30 @@ const KEYS: { key: Key; label: string }[] = [
   { key: "bl", label: "Bottom left" },
 ];
 
-const all = (x: number, y = x): Corners => ({ tl: { x, y }, tr: { x, y }, br: { x, y }, bl: { x, y } });
 const c4 = (tl: Corner, tr: Corner, br: Corner, bl: Corner): Corners => ({ tl, tr, br, bl });
 
-const PRESETS: { name: string; unit: "px" | "%"; corners: Corners }[] = [
-  { name: "Rounded", unit: "px", corners: all(16) },
-  { name: "Pill", unit: "px", corners: all(9999) },
-  { name: "Circle", unit: "%", corners: all(50) },
-  { name: "Leaf", unit: "%", corners: c4({ x: 0, y: 0 }, { x: 70, y: 70 }, { x: 0, y: 0 }, { x: 70, y: 70 }) },
-  { name: "Drop", unit: "%", corners: c4({ x: 50, y: 50 }, { x: 0, y: 0 }, { x: 50, y: 50 }, { x: 50, y: 50 }) },
-  { name: "Blob", unit: "%", corners: c4({ x: 30, y: 30 }, { x: 70, y: 30 }, { x: 70, y: 70 }, { x: 30, y: 70 }) },
-  { name: "Wobble", unit: "%", corners: c4({ x: 63, y: 25 }, { x: 37, y: 50 }, { x: 54, y: 75 }, { x: 46, y: 50 }) },
-  { name: "Egg", unit: "%", corners: c4({ x: 50, y: 60 }, { x: 50, y: 60 }, { x: 50, y: 40 }, { x: 50, y: 40 }) },
-  { name: "Ticket", unit: "px", corners: c4({ x: 24, y: 24 }, { x: 4, y: 4 }, { x: 24, y: 24 }, { x: 4, y: 4 }) },
-];
+const sc = (c: Corner, k: number): Corner => ({ x: Math.round(Math.min(c.x, 400) * k), y: Math.round(Math.min(c.y, 400) * k) });
 
 export default function BorderRadiusGenerator() {
-  const [unit, setUnit] = useState<"px" | "%">("%");
-  const [corners, setCorners] = useState<Corners>(PRESETS[6].corners);
+  const t0 = RADIUS_TEMPLATES.find((t) => t.id === "wobble")!;
+  const [unit, setUnit] = useState<"px" | "%">(t0.unit);
+  const [corners, setCorners] = useState<Corners>(t0.corners);
   const [linked, setLinked] = useState(false);
   const [elliptical, setElliptical] = useState(true);
-  const [w, setW] = useState(260);
-  const [h, setH] = useState(200);
-  const [fill, setFill] = useState("#5b3df5");
+  const [w, setW] = useState(t0.w);
+  const [h, setH] = useState(t0.h);
+  const [fill, setFill] = useState(t0.fill);
+  const [templateId, setTemplateId] = useState<string | undefined>(t0.id);
+  const applyTemplate = (t: RadiusTemplate) => {
+    setTemplateId(t.id);
+    setUnit(t.unit);
+    setCorners(t.corners);
+    setElliptical(Object.values(t.corners).some((c: Corner) => c.x !== c.y));
+    setLinked(false);
+    setW(t.w);
+    setH(t.h);
+    setFill(t.fill);
+  };
 
   const max = unit === "%" ? 100 : Math.max(200, Math.ceil(Math.max(w, h) / 2));
   const css = borderRadiusCss(corners, unit);
@@ -70,27 +73,26 @@ export default function BorderRadiusGenerator() {
       background="checker"
       controls={
         <>
+          <TemplatePicker
+            title="Shape templates"
+            templates={RADIUS_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => {
+              const k = Math.min(110 / t.w, 72 / t.h);
+              const css = t.unit === "px" ? borderRadiusCss({ tl: sc(t.corners.tl, k), tr: sc(t.corners.tr, k), br: sc(t.corners.br, k), bl: sc(t.corners.bl, k) }, "px") : borderRadiusCss(t.corners, "%");
+              return (
+                <div className="flex h-full w-full items-center justify-center bg-white">
+                  <div className="border-2 border-ink" style={{ width: t.w * k, height: t.h * k, borderRadius: css, background: t.fill }} />
+                </div>
+              );
+            }}
+          />
           <div className="space-y-2">
-            <GroupLabel>Presets</GroupLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
-                <SmallButton
-                  key={p.name}
-                  onClick={() => {
-                    setUnit(p.unit);
-                    setCorners(p.corners);
-                    const ell = Object.values(p.corners).some((c: Corner) => c.x !== c.y);
-                    setElliptical(ell);
-                    setLinked(false);
-                  }}
-                >
-                  {p.name}
-                </SmallButton>
-              ))}
-              <SmallButton onClick={random}>
-                <Shuffle size={13} /> Random blob
-              </SmallButton>
-            </div>
+            <SmallButton onClick={random}>
+              <Shuffle size={13} /> Random blob
+            </SmallButton>
           </div>
           <div className="flex flex-wrap items-end gap-4">
             <SegmentedControl

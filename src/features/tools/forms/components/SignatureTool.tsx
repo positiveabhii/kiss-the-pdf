@@ -163,7 +163,7 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
                 {mode === "draw" ? (
                   <SignaturePad color={color} thickness={thickness} onImage={setImg} />
                 ) : (
-                  <TypedSignatureInput color={color} onImage={setImg} />
+                  <TypedSignatureInput color={color} onColor={setColor} onImage={setImg} />
                 )}
                 <div className="flex flex-wrap items-end gap-6">
                   <Field label="Ink">

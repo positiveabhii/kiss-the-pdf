@@ -8,44 +8,8 @@
 
 ## Documentation
 
-- [Documentation](https://www.kissthepdf.space/docs): Official developer and user documentation for KissThePDF. Learn how the browser-first PDF engine works, explore 100 tools, inspect the technical architecture
-- [How KissThePDF Works](https://www.kissthepdf.space/docs/how-it-works): Deep dive into browser-first PDF processing, client-side WebAssembly execution, memory buffers, and zero server upload architecture
-- [Privacy Model & Policy](https://www.kissthepdf.space/docs/privacy): Comprehensive technical privacy documentation detailing local browser processing, zero file upload guarantees, and third-party service transparency
-- [All 100 Tools Documentation](https://www.kissthepdf.space/docs/tools): Complete technical documentation directory for all 100 KissThePDF tools across 8 functional domain categories
-- [Getting Started with KissThePDF | How to Use Our Free PDF Tools](https://www.kissthepdf.space/docs/getting-started): Your comprehensive guide to using KissThePDF's free, browser-based PDF tools. Learn how to upload files, process documents locally, and download results securely without uploads
-- [Technical Architecture](https://www.kissthepdf.space/docs/architecture): Technical reference for developers detailing framework stack, client-side execution, Web Worker isolation, and registry architecture
-- [Changelog & Release Notes](https://www.kissthepdf.space/docs/changelog): Official release history and version changelog for KissThePDF releases
-- [Frequently Asked Questions (FAQ)](https://www.kissthepdf.space/docs/faq): Answers to common questions about KissThePDF tools, local processing, privacy, supported browsers, offline usage, and how to get in touch
-- [KissThePDF Security Policy & Vulnerability Reporting | Privacy-First PDF Tools](https://www.kissthepdf.space/docs/security): Understand KissThePDF's official security policy, client-side processing, and how to responsibly report vulnerabilities for our privacy-first PDF tools
-- [Convert PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/convert): Tools for converting between PDFs, image formats (JPG, PNG, WebP, GIF, BMP, TIFF, SVG), and ZIP packages
-- [Pages PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/pages): Tools for rotating, resizing, cropping, and standardizing page dimensions
-- [Organization PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/organization): Tools for combining, splitting, reordering, deleting, and managing PDF document pages
-- [Security PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/security): Tools for password protection, AES encryption, decryption, and setting document permissions
-- [Edit PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/edit): Interactive tools to add text, drawings, freehand sketches, geometric shapes, sticky notes, and whiteout overlays
-- [Enhancement PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/enhancement): Tools for adding page numbers, headers, footers, watermarks, bookmarks, and hyperlinked tables of contents
-- [Reading PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/reading): Tools for viewing PDFs, keyword text search, fullscreen presentations, QR code stamping, and file compression
-- [Forms PDF Tools Documentation](https://www.kissthepdf.space/docs/tools/forms): Tools for filling PDF forms, placing interactive form fields, drawing e-signatures, and flattening forms
-- [Split PDF Documentation](https://www.kissthepdf.space/docs/tools/split-pdf): Separate pages or page ranges from a PDF into independent files
-- [Merge PDF Documentation](https://www.kissthepdf.space/docs/tools/merge-pdf): Combine multiple PDF files into one unified document
-- [Extract Pages Documentation](https://www.kissthepdf.space/docs/tools/extract-pdf-pages): Create a new PDF containing only selected pages
-- [Delete Pages Documentation](https://www.kissthepdf.space/docs/tools/delete-pdf-pages): Remove unwanted pages from your PDF securely
-- [Reorder Pages Documentation](https://www.kissthepdf.space/docs/tools/reorder-pages): Rearrange PDF pages into any custom sequence
-- [Insert Blank Page Documentation](https://www.kissthepdf.space/docs/tools/insert-blank-page): Insert a clean blank page anywhere inside a PDF document
-- [Duplicate Pages Documentation](https://www.kissthepdf.space/docs/tools/duplicate-pages): Duplicate selected pages within a PDF document
-- [Insert PDF Pages Documentation](https://www.kissthepdf.space/docs/tools/insert-pdf-pages): Insert pages from another PDF into your document
-- [Rotate Entire PDF Documentation](https://www.kissthepdf.space/docs/tools/rotate-entire-pdf): Rotate every page in a PDF document by 90°, 180°, or 270°
-- [Organize PDF Documentation](https://www.kissthepdf.space/docs/tools/organize-pdf): Complete page manager to reorder, delete, rotate, and duplicate pages
-- [Change Page Orientation Documentation](https://www.kissthepdf.space/docs/tools/change-page-orientation): Convert pages between Portrait and Landscape orientations
-- [Resize PDF Documentation](https://www.kissthepdf.space/docs/tools/resize-pdf): Change PDF page dimensions to standard or custom sizes
-- [A3 PDF Documentation](https://www.kissthepdf.space/docs/tools/a3-pdf): Standardize PDF pages to A3 paper format (297 x 420 mm)
-- [Legal PDF Documentation](https://www.kissthepdf.space/docs/tools/legal-pdf): Standardize PDF pages to US Legal format (8.5 x 14 in)
-- [Move Pages Between PDFs Documentation](https://www.kissthepdf.space/docs/tools/move-pages-between-pdfs): Select and transfer pages between multiple PDF documents
-- [Custom Page Size Documentation](https://www.kissthepdf.space/docs/tools/custom-page-size): Set exact custom width and height dimensions for PDF pages
-- [Letter PDF Documentation](https://www.kissthepdf.space/docs/tools/letter-pdf): Standardize PDF pages to US Letter format (8.5 x 11 in)
-- [Crop PDF Documentation](https://www.kissthepdf.space/docs/tools/crop-pdf): Crop margins or specific rectangular areas from PDF pages
-- [A4 PDF Documentation](https://www.kissthepdf.space/docs/tools/a4-pdf): Standardize all PDF pages to standard A4 format (210 x 297 mm)
-- [Rotate PDF Documentation](https://www.kissthepdf.space/docs/tools/rotate-pdf): Rotate individual PDF pages or the entire document
-- [Change Page Size Documentation](https://www.kissthepdf.space/docs/tools/change-page-size): Adjust PDF pages to standard paper formats (A4, Letter, Legal)
+- [Privacy Policy](https://www.kissthepdf.space/privacy): How files are processed locally in the browser, what is stored, and which third-party services are used
+- [Security Policy & Vulnerability Reporting](https://www.kissthepdf.space/security): Security model and how to report a vulnerability
 
 ## Tools
 

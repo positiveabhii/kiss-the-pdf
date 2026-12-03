@@ -8,12 +8,32 @@ import { CopyButton, Workbench } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { CATEGORY_LABELS, FONTS, FONT_BY_SLUG, SCRIPT_SAMPLES, type FontCategory, type FontFamily } from "./catalog";
 import { fontStack } from "./font-css";
-import { CURATED_PAIRS, suggestBodies } from "./pairing";
+import { CURATED_PAIRS, suggestBodies, type CuratedPair } from "./pairing";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 import { Specimen, ZipButton, nearestWeight } from "./fonts-ui";
 import { AiAssist } from "../ai-kit/AiAssist";
 import { pairingAction, type PairPick } from "./fonts-ai";
 
 type Mode = "curated" | "generator" | "ai";
+
+/** The curated pairs as templates for the shared picker (searchable by family names too). */
+const PAIR_TEMPLATES = CURATED_PAIRS.map((p) => ({
+  ...p,
+  description: p.use,
+  tags: [FONT_BY_SLUG.get(p.heading)?.family ?? p.heading, FONT_BY_SLUG.get(p.body)?.family ?? p.body, p.use],
+}));
+
+function PairThumb({ p }: { p: CuratedPair }) {
+  const ph = FONT_BY_SLUG.get(p.heading)!;
+  const pb = FONT_BY_SLUG.get(p.body)!;
+  const headline = ph.nativeScript ? SCRIPT_SAMPLES[ph.nativeScript].split(" ").slice(0, 2).join(" ") : "Aa";
+  return (
+    <div className="flex h-full w-full flex-col justify-center gap-0.5 overflow-hidden bg-white px-2.5">
+      <Specimen slug={ph.slug} as="span" text={headline} size={30} weight={nearestWeight(ph, 700)} className="block truncate leading-none text-ink" />
+      <Specimen slug={pb.slug} as="span" text={`${ph.family} + ${pb.family}`} size={10.5} className="block truncate leading-tight text-ink-soft" />
+    </div>
+  );
+}
 type View = "hero" | "article" | "card";
 
 const CATS: FontCategory[] = ["sans", "serif", "display", "handwriting", "mono"];
@@ -106,21 +126,15 @@ export default function FontPairingStudio() {
               <li className="px-1 pt-1 text-[10.5px] text-ink-muted">Suggested by AI from this library. Judge them on the preview.</li>
             </ul>
           ) : mode === "curated" ? (
-            <ul className="space-y-1.5">
-              {CURATED_PAIRS.map((p) => {
-                const ph = FONT_BY_SLUG.get(p.heading)!;
-                const pb = FONT_BY_SLUG.get(p.body)!;
-                const active = p.heading === heading && p.body === body;
-                return (
-                  <li key={`${p.heading}-${p.body}`}>
-                    <button type="button" onClick={() => pick(p.heading, p.body)} aria-pressed={active} className={cn("w-full rounded-lg border-2 px-2.5 py-2 text-left", active ? "border-ink bg-butter-soft" : "border-transparent hover:border-ink/30")}>
-                      <Specimen slug={ph.slug} as="span" text={p.name} size={18} weight={nearestWeight(ph, 700)} className="block leading-tight text-ink" />
-                      <Specimen slug={pb.slug} as="span" text={`${ph.family} + ${pb.family} · ${p.use}`} size={12} className="mt-0.5 block text-ink-muted" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <TemplateGallery
+              title="Pairing templates"
+              templates={PAIR_TEMPLATES}
+              selectedId={PAIR_TEMPLATES.find((p) => p.heading === heading && p.body === body)?.id}
+              onSelect={(p) => pick(p.heading, p.body)}
+              renderPreview={(p) => <PairThumb p={p} />}
+              columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-2"
+              previewClassName="aspect-[16/9]"
+            />
           ) : (
             <div className="space-y-2">
               <p className="px-1 text-[11.5px] text-ink-soft">Body fonts that suit {h.family}, ranked by contrast, x-height, weights and script coverage:</p>

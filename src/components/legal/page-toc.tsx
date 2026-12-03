@@ -9,11 +9,11 @@ export interface TocHeading {
   level: number;
 }
 
-interface DocsTocProps {
+interface PageTocProps {
   headings: TocHeading[];
 }
 
-export function DocsToc({ headings }: DocsTocProps) {
+export function PageToc({ headings }: PageTocProps) {
   const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {

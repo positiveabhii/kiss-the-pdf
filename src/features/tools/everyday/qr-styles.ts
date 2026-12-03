@@ -7,7 +7,7 @@
 
 export type ModuleShape = "square" | "rounded" | "dots" | "fluid" | "classy" | "diamond" | "vbars" | "hbars";
 export type EyeFrame = "square" | "soft" | "rounded" | "circle" | "leaf";
-export type EyeBall = "square" | "rounded" | "circle" | "leaf" | "diamond";
+export type EyeBall = "square" | "rounded" | "circle" | "leaf";
 export type FrameStyle = "none" | "caption" | "banner" | "banner-top" | "bubble" | "ticket" | "badge" | "corners";
 
 export type QrLook = {
@@ -51,7 +51,6 @@ export const EYE_BALLS: { value: EyeBall; label: string }[] = [
   { value: "rounded", label: "Rounded" },
   { value: "circle", label: "Circle" },
   { value: "leaf", label: "Leaf" },
-  { value: "diamond", label: "Diamond" },
 ];
 export const FRAME_STYLES: { value: FrameStyle; label: string }[] = [
   { value: "none", label: "No frame" },
@@ -63,6 +62,9 @@ export const FRAME_STYLES: { value: FrameStyle; label: string }[] = [
   { value: "badge", label: "Badge tab" },
   { value: "corners", label: "Viewfinder corners" },
 ];
+
+/** Eye combinations that some scanners find harder to lock on to. */
+export const weakEyes = (look: Pick<QrLook, "eyeFrame" | "eyeBall">) => look.eyeFrame === "circle" && look.eyeBall === "square";
 
 /** True when the frame paints its caption on `frameColor` (else on `light`). */
 export const filledFrame = (f: FrameStyle) => f === "banner" || f === "banner-top" || f === "bubble" || f === "ticket" || f === "badge";
@@ -297,7 +299,7 @@ export function buildQr(n: number, get: (r: number, c: number) => boolean, look:
         if (isOn && start < 0) start = b;
         if (!isOn && start >= 0) {
           const len = b - start;
-          mods.push(vertical ? rr(ox + a + 0.1, oy + start + 0.04, 0.8, len - 0.08, 0.4) : rr(ox + start + 0.04, oy + a + 0.1, len - 0.08, 0.8, 0.4));
+          mods.push(vertical ? rr(ox + a + 0.07, oy + start + 0.04, 0.86, len - 0.08, 0.43) : rr(ox + start + 0.04, oy + a + 0.07, len - 0.08, 0.86, 0.43));
           start = -1;
         }
       }
@@ -391,16 +393,13 @@ export function buildQr(n: number, get: (r: number, c: number) => boolean, look:
     let ball: Prim;
     switch (look.eyeBall) {
       case "circle":
-        ball = { t: "circle", cx: x + 3.5, cy: y + 3.5, r: 1.5 };
+        ball = { t: "circle", cx: x + 3.5, cy: y + 3.5, r: 1.68 };
         break;
       case "rounded":
         ball = rr(x + 2, y + 2, 3, 3, 0.9);
         break;
       case "leaf":
         ball = rr(x + 2, y + 2, 3, 3, radii(1.4));
-        break;
-      case "diamond":
-        ball = { t: "poly", pts: [[x + 3.5, y + 1.85], [x + 5.15, y + 3.5], [x + 3.5, y + 5.15], [x + 1.85, y + 3.5]] };
         break;
       default:
         ball = rr(x + 2, y + 2, 3, 3);

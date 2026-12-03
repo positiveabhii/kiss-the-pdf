@@ -7,9 +7,12 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 
 import { SimplePdfTool } from "../core/SimplePdfTool";
 import { outputName } from "../core/pdf-io";
-import { Checkbox, Field, Notice, NumberInput, OptionsPanel, Select, TextInput } from "../core/ui";
+import { Checkbox, ColorInput, Field, Notice, NumberInput, OptionsPanel, Select, TextInput } from "../core/ui";
 import { loadOutline, type OutlineEntry } from "./ops/outline";
-import { insertToc, type TocEntry } from "./ops/toc";
+import { DEFAULT_TOC_STYLE, insertToc, type TocEntry, type TocFamily, type TocLeader, type TocNumbering, type TocStyle } from "./ops/toc";
+import { TemplatePicker } from "./templates/TemplatePicker";
+import { TocPreview } from "./templates/previews";
+import { TOC_TEMPLATES, type TocTemplate } from "./templates/toc-templates";
 import { OutlineEditor, newId, type EditorItem } from "./components/OutlineEditor";
 import { OUTLINE_AI_BUDGET, suggestOutlineAction } from "./ops/outline-ai";
 import { PageTextLoader } from "../reading/ops/page-text-loader";
@@ -44,7 +47,15 @@ export default function TableOfContents() {
   const [where, setWhere] = useState<Where>("front");
   const [afterPage, setAfterPage] = useState(1);
   const [fontSize, setFontSize] = useState(11);
-  const [leaders, setLeaders] = useState(true);
+  const [style, setStyle] = useState<TocStyle>(DEFAULT_TOC_STYLE);
+  const [templateId, setTemplateId] = useState<string>("standard");
+  const patchStyle = (p: Partial<TocStyle>) => setStyle((s) => ({ ...s, ...p }));
+  // A template sets the look only; the entries, title and position stay.
+  const applyTemplate = (t: TocTemplate) => {
+    setTemplateId(t.id);
+    setStyle({ ...t.style });
+    setFontSize(t.fontSize);
+  };
   const [depth, setDepth] = useState("2");
   // Page text for the optional AI suggestions; read locally, sent only if that action runs.
   const [pageTexts, setPageTexts] = useState<string[] | null>(null);
@@ -170,6 +181,13 @@ export default function TableOfContents() {
                     pages and are shifted automatically to account for the inserted contents pages.
                   </p>
                 </OptionsPanel>
+                <TemplatePicker
+                  title="Contents page templates"
+                  templates={TOC_TEMPLATES}
+                  selectedId={templateId}
+                  onSelect={applyTemplate}
+                  renderPreview={(t) => <TocPreview t={t} />}
+                />
                 <OptionsPanel>
                   <Field label="Title" htmlFor="toc-title">
                     <TextInput id="toc-title" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -199,12 +217,65 @@ export default function TableOfContents() {
                     <Field label="Text size" htmlFor="toc-size">
                       <NumberInput id="toc-size" value={fontSize} onChange={(v) => setFontSize(Math.min(18, Math.max(7, v)))} min={7} max={18} suffix="pt" />
                     </Field>
+                    <Field label="Font" htmlFor="toc-family">
+                      <Select<TocFamily>
+                        id="toc-family"
+                        value={style.family}
+                        onChange={(v) => patchStyle({ family: v })}
+                        options={[
+                          { value: "Helvetica", label: "Helvetica" },
+                          { value: "Times", label: "Times" },
+                          { value: "Courier", label: "Courier" },
+                        ]}
+                      />
+                    </Field>
+                    <Field label="Leaders" htmlFor="toc-leader">
+                      <Select<TocLeader>
+                        id="toc-leader"
+                        value={style.leader}
+                        onChange={(v) => patchStyle({ leader: v })}
+                        options={[
+                          { value: "dots", label: "Dots . . ." },
+                          { value: "dashes", label: "Dashes - - -" },
+                          { value: "line", label: "Thin line" },
+                          { value: "none", label: "None" },
+                        ]}
+                      />
+                    </Field>
+                    <Field label="Numbering" htmlFor="toc-numbering">
+                      <Select<TocNumbering>
+                        id="toc-numbering"
+                        value={style.numbering}
+                        onChange={(v) => patchStyle({ numbering: v })}
+                        options={[
+                          { value: "none", label: "None" },
+                          { value: "decimal", label: "1. 2. 3. (top level)" },
+                          { value: "outline", label: "1, 1.1, 1.1.1" },
+                          { value: "roman", label: "I. II. III. (top level)" },
+                        ]}
+                      />
+                    </Field>
+                    <Field label="Title colour" htmlFor="toc-title-color">
+                      <ColorInput id="toc-title-color" value={style.titleColor} onChange={(v) => patchStyle({ titleColor: v })} />
+                    </Field>
+                    <Field label="Accent colour" htmlFor="toc-accent" hint="Leaders and the title rule">
+                      <ColorInput id="toc-accent" value={style.accentColor} onChange={(v) => patchStyle({ accentColor: v })} />
+                    </Field>
                   </div>
-                  <Checkbox id="toc-leaders" checked={leaders} onChange={setLeaders} label="Dotted leaders" />
+                  <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    <Checkbox
+                      id="toc-center"
+                      checked={style.titleAlign === "center"}
+                      onChange={(v) => patchStyle({ titleAlign: v ? "center" : "left" })}
+                      label="Centre the title"
+                    />
+                    <Checkbox id="toc-rule" checked={style.titleRule} onChange={(v) => patchStyle({ titleRule: v })} label="Rule under the title" />
+                    <Checkbox id="toc-bold" checked={style.topLevelBold} onChange={(v) => patchStyle({ topLevelBold: v })} label="Bold top level" />
+                  </div>
                 </OptionsPanel>
                 <Notice>
                   Each line links to its page. The contents pages match the size of the page they follow (or the first page when
-                  inserted at the front). Titles use Helvetica, which covers Latin characters only; anything else shows as “?”.
+                  inserted at the front). Titles use a standard PDF font (Helvetica, Times or Courier), which covers Latin characters only; anything else shows as “?”.
                 </Notice>
               </>
             )}
@@ -218,7 +289,7 @@ export default function TableOfContents() {
           entries,
           insertAt: where === "front" ? 0 : afterPage,
           fontSize,
-          leaders,
+          style,
         });
         return {
           kind: "file",

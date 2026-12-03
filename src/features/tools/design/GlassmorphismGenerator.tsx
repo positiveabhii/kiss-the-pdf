@@ -5,34 +5,30 @@ import { Checkbox, Field, RangeInput } from "@/features/tools/core/ui";
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { glassCss, rgba, twArbitrary, type GlassOptions } from "./css-core";
+import { GLASS_BACKDROPS, GLASS_TEMPLATES, type GlassTemplate } from "./templates/surfaces";
+import { TemplatePicker } from "./templates/ui";
 
 const BACKDROPS: { name: string; css: string }[] = [
-  {
-    name: "Aurora",
-    css: "radial-gradient(circle at 20% 25%, #ff9ccf 0 18%, transparent 19%), radial-gradient(circle at 80% 70%, #7fdbe0 0 22%, transparent 23%), radial-gradient(circle at 70% 15%, #ffd45c 0 12%, transparent 13%), linear-gradient(135deg, #5b3df5, #a06bff)",
-  },
-  {
-    name: "Sunset",
-    css: "radial-gradient(circle at 30% 70%, #ffd45c 0 20%, transparent 21%), radial-gradient(circle at 75% 30%, #ff3cac 0 18%, transparent 19%), linear-gradient(160deg, #ff8a6b, #784ba0)",
-  },
-  {
-    name: "Ocean",
-    css: "radial-gradient(circle at 25% 30%, #9bebc2 0 16%, transparent 17%), radial-gradient(circle at 70% 75%, #2b86c5 0 24%, transparent 25%), linear-gradient(200deg, #0f2027, #2c5364)",
-  },
-  { name: "Stripes", css: "repeating-linear-gradient(45deg, #111 0 18px, #ffd45c 18px 36px)" },
+  { name: "Aurora", css: GLASS_BACKDROPS.aurora },
+  { name: "Sunset", css: GLASS_BACKDROPS.sunset },
+  { name: "Ocean", css: GLASS_BACKDROPS.ocean },
+  { name: "Night", css: GLASS_BACKDROPS.night },
+  { name: "Mint", css: GLASS_BACKDROPS.mint },
+  { name: "Blush", css: GLASS_BACKDROPS.blush },
+  { name: "Ember", css: GLASS_BACKDROPS.ember },
+  { name: "Stripes", css: GLASS_BACKDROPS.stripes },
 ];
 
-const PRESETS: { name: string; o: GlassOptions }[] = [
-  { name: "Frosted", o: { tint: "#ffffff", opacity: 20, blur: 14, saturation: 180, borderOpacity: 35, radius: 20, shadow: true } },
-  { name: "Clear", o: { tint: "#ffffff", opacity: 8, blur: 6, saturation: 120, borderOpacity: 25, radius: 16, shadow: false } },
-  { name: "Heavy", o: { tint: "#ffffff", opacity: 35, blur: 30, saturation: 200, borderOpacity: 50, radius: 24, shadow: true } },
-  { name: "Dark", o: { tint: "#111827", opacity: 40, blur: 16, saturation: 160, borderOpacity: 12, radius: 18, shadow: true } },
-  { name: "Tinted", o: { tint: "#5b3df5", opacity: 25, blur: 12, saturation: 180, borderOpacity: 30, radius: 20, shadow: true } },
-];
 
 export default function GlassmorphismGenerator() {
-  const [o, setO] = useState<GlassOptions>(PRESETS[0].o);
+  const [o, setO] = useState<GlassOptions>(GLASS_TEMPLATES[0].o);
   const [backdrop, setBackdrop] = useState(0);
+  const [templateId, setTemplateId] = useState<string | undefined>(GLASS_TEMPLATES[0].id);
+  const applyTemplate = (t: GlassTemplate) => {
+    setTemplateId(t.id);
+    setO({ ...t.o });
+    setBackdrop(Math.max(0, BACKDROPS.findIndex((b) => b.css === t.backdrop)));
+  };
   const set = <K extends keyof GlassOptions>(k: K, v: GlassOptions[K]) => setO((p) => ({ ...p, [k]: v }));
 
   const lines = glassCss(o);
@@ -54,16 +50,27 @@ export default function GlassmorphismGenerator() {
       background="white"
       controls={
         <>
-          <div className="space-y-2">
-            <GroupLabel>Presets</GroupLabel>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
-                <SmallButton key={p.name} onClick={() => setO(p.o)}>
-                  {p.name}
-                </SmallButton>
-              ))}
-            </div>
-          </div>
+          <TemplatePicker
+            title="Glass templates"
+            templates={GLASS_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[4/3]"
+            renderPreview={(t) => {
+              const f = `blur(${Math.round(t.o.blur / 2)}px) saturate(${t.o.saturation}%)`;
+              return (
+                <div className="flex h-full w-full items-center justify-center" style={{ background: t.backdrop }}>
+                  <div
+                    className="h-[56%] w-[66%] p-1.5"
+                    style={{ background: rgba(t.o.tint, t.o.opacity), backdropFilter: f, WebkitBackdropFilter: f, border: `1px solid ${rgba("#ffffff", t.o.borderOpacity)}`, borderRadius: Math.min(16, t.o.radius / 1.6), boxShadow: t.o.shadow ? "0 6px 18px rgba(0,0,0,0.18)" : undefined }}
+                  >
+                    <span className="block h-1.5 w-1/2 rounded-full bg-white/80" />
+                    <span className="mt-1 block h-1 w-3/4 rounded-full bg-white/50" />
+                  </div>
+                </div>
+              );
+            }}
+          />
           <ColorField id="gl-tint" label="Glass tint" value={o.tint} onChange={(c) => set("tint", c)} />
           <Field label="Tint opacity" htmlFor="gl-op">
             <RangeInput id="gl-op" min={0} max={100} value={o.opacity} onChange={(v) => set("opacity", v)} format={(v) => `${v}%`} />

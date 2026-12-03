@@ -8,13 +8,11 @@ import { DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { assertCanvasSize, canvasToBlob, makeCanvas, seeded } from "./canvas";
 import { ColorField, GroupLabel, SmallButton, SplitTool } from "./design-ui";
-import { PATTERN_KINDS, type PatternKind } from "./gen-pattern";
+import { PATTERN_KINDS } from "./gen-pattern";
 import { drawGrain, drawLinear, drawMesh, drawPattern, drawRadial } from "./gen-render";
 import type { MeshPoint } from "./gen-mesh";
 import { BACKGROUND_TEMPLATES, type BackgroundState, type BackgroundTemplate } from "./templates/backgrounds";
 import { LazyCanvas, TemplatePicker } from "./templates/ui";
-
-type Base = "solid" | "linear" | "radial" | "mesh";
 
 type State = BackgroundState;
 

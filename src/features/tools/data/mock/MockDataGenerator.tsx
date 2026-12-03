@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Dices, Loader2, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Dices, LayoutTemplate, ListTree, Loader2, Plus, RotateCcw, X } from "lucide-react";
 import type { Faker } from "@faker-js/faker";
 import { Field, Notice, Select, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -10,7 +10,9 @@ import { bytes, num } from "@/features/tools/kit/format";
 import { DIALECTS, type Dialect } from "../sql/sql-core";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { describeDatasetAction, type MockPlan } from "./mock-ai";
-import { DEFAULT_FIELDS, FIELD_TYPES, fieldDef, generateRows, MAX_ROWS, toCsv, toJson, toSql, toTypeScript, validateFields, type FieldType, type MockField, type OutputFormat, type Row } from "./mock-core";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { MOCK_TEMPLATES, type MockTemplate } from "./mock-templates";
+import { FIELD_TYPES, fieldDef, generateRows, MAX_ROWS, toCsv, toJson, toSql, toTypeScript, validateFields, type FieldType, type MockField, type OutputFormat, type Row } from "./mock-core";
 
 const FORMATS: { value: OutputFormat; label: string; ext: string; mime: string }[] = [
   { value: "json", label: "JSON", ext: "json", mime: "application/json" },
@@ -29,10 +31,11 @@ const loadFaker = () => (fakerPromise ??= import("@faker-js/faker/locale/en").th
 
 const newKey = () => Math.random().toString(36).slice(2, 9);
 const randomSeed = () => Math.floor(Math.random() * 1_000_000);
+const fromTemplate = (t: MockTemplate): MockField[] => t.fields.map((f) => ({ ...f, key: newKey() }));
 
 /** Schema builder → seeded fake rows → JSON, CSV, SQL or TypeScript. */
 export default function MockDataGenerator({ format: initialFormat = "json" }: { format?: string }) {
-  const [fields, setFields] = useState<MockField[]>(DEFAULT_FIELDS);
+  const [fields, setFields] = useState<MockField[]>(() => fromTemplate(MOCK_TEMPLATES[0]));
   const [count, setCount] = useState(50);
   const [seed, setSeed] = useState(42);
   const [format, setFormat] = useState<OutputFormat>(FORMATS.some((f) => f.value === initialFormat) ? (initialFormat as OutputFormat) : "json");
@@ -41,6 +44,9 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
   const [view, setView] = useState<"code" | "table">("code");
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(true);
+  const [templateId, setTemplateId] = useState<string | undefined>("app-users");
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [faker, setFaker] = useState<Faker | null>(null);
   const [error, setError] = useState<string | null>(null);
   const run = useRef(0);
 
@@ -53,6 +59,7 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
       setBusy(true);
       loadFaker()
         .then((faker) => {
+          setFaker((cur) => cur ?? faker);
           if (id !== run.current) return;
           setRows(generateRows(faker, fields, count, seed));
           setError(null);
@@ -79,9 +86,21 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
   }, [output]);
 
   const fmt = FORMATS.find((f) => f.value === format)!;
-  const update = (key: string, patch: Partial<MockField>) => setFields((fs) => fs.map((f) => (f.key === key ? { ...f, ...patch } : f)));
+  const editFields = (next: React.SetStateAction<MockField[]>) => {
+    setFields(next);
+    setTemplateId(undefined);
+  };
+  const update = (key: string, patch: Partial<MockField>) => editFields((fs) => fs.map((f) => (f.key === key ? { ...f, ...patch } : f)));
+  const applyTemplate = (t: MockTemplate) => {
+    // Keeps the row count, seed and output format the person chose.
+    setFields(fromTemplate(t));
+    setTable(t.table);
+    setTemplateId(t.id);
+    setShowTemplates(false);
+  };
+  const current = MOCK_TEMPLATES.find((t) => t.id === templateId);
   const move = (i: number, d: -1 | 1) =>
-    setFields((fs) => {
+    editFields((fs) => {
       const j = i + d;
       if (j < 0 || j >= fs.length) return fs;
       const next = [...fs];
@@ -95,6 +114,8 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
     if (type === "price") Object.assign(patch, { min: f.min ?? 1, max: f.max ?? 500 });
     if (type === "enum") patch.options = f.options || "red, green, blue";
     if (type === "sequence") Object.assign(patch, { prefix: f.prefix ?? "ID-", start: f.start ?? 1000 });
+    if (type === "pattern") patch.pattern = f.type === "pattern" && f.pattern ? f.pattern : "ID-####-??";
+    if (type === "formula") Object.assign(patch, { pattern: f.type === "formula" && f.pattern ? f.pattern : "quantity * unit_price", decimals: f.decimals ?? 2 });
     update(f.key, patch);
   };
 
@@ -116,7 +137,31 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
             </div>
           </Field>
           <SegmentedControl label="Output" size="sm" value={format} onChange={setFormat} options={FORMATS.map(({ value, label }) => ({ value, label }))} />
+          <button
+            type="button"
+            onClick={() => setShowTemplates((v) => !v)}
+            aria-expanded={showTemplates}
+            aria-controls="mock-templates"
+            className="ml-auto inline-flex max-w-full items-center gap-1.5 rounded-lg border-2 border-ink bg-violet px-2.5 py-1.5 text-xs font-bold text-white shadow-chunky-sm hover:brightness-110"
+          >
+            {showTemplates ? <ListTree size={14} aria-hidden="true" /> : <LayoutTemplate size={14} aria-hidden="true" />}
+            <span className="truncate">{showTemplates ? "Back to fields" : `Templates · ${current ? current.name : MOCK_TEMPLATES.length}`}</span>
+          </button>
         </div>
+
+        {showTemplates ? (
+          <div id="mock-templates" className="kp-scroll min-h-[300px] flex-1 overflow-auto rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm max-lg:max-h-[70vh]">
+            <TemplateGallery
+              title="Dataset templates"
+              templates={MOCK_TEMPLATES}
+              selectedId={templateId}
+              onSelect={applyTemplate}
+              columns="grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-3"
+              previewClassName="h-[84px]"
+              renderPreview={(t) => <TemplateThumb template={t} faker={faker} />}
+            />
+          </div>
+        ) : (
 
         <Panel
           title={`Fields · ${fields.length}`}
@@ -130,7 +175,7 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
                 actions={[
                   {
                     ...describeDatasetAction((plan) => {
-                      setFields(plan.fields);
+                      editFields(plan.fields);
                       setTable(plan.table);
                     }, () => newKey()),
                     render: (plan: MockPlan) => (
@@ -148,7 +193,11 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
                   },
                 ]}
               />
-              <button type="button" onClick={() => setFields(DEFAULT_FIELDS)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
+              <button
+                type="button"
+                onClick={() => {
+                  applyTemplate(MOCK_TEMPLATES[0]);
+                }} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
                 <RotateCcw size={13} /> Reset
               </button>
             </>
@@ -184,7 +233,7 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
                       <button type="button" onClick={() => move(i, 1)} disabled={i === fields.length - 1} aria-label={`Move ${f.name || "field"} down`} className="rounded p-1 text-ink hover:bg-butter-soft disabled:opacity-25">
                         <ArrowDown size={14} />
                       </button>
-                      <button type="button" onClick={() => setFields((fs) => fs.filter((x) => x.key !== f.key))} aria-label={`Remove ${f.name || "field"}`} className="rounded p-1 text-ink hover:bg-coral-soft">
+                      <button type="button" onClick={() => editFields((fs) => fs.filter((x) => x.key !== f.key))} aria-label={`Remove ${f.name || "field"}`} className="rounded p-1 text-ink hover:bg-coral-soft">
                         <X size={14} />
                       </button>
                     </div>
@@ -200,10 +249,16 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
                       </label>
                     )}
                     {def.params?.includes("start") && <SmallNum label="Start" value={f.start} onChange={(v) => update(f.key, { start: v })} />}
+                    {def.params?.includes("pattern") && (
+                      <label className="flex min-w-0 flex-1 items-center gap-1" title={f.type === "formula" ? "Two earlier field names or numbers with + - * /" : "# digit, ? letter, * letter or digit"}>
+                        {f.type === "formula" ? "Formula" : "Pattern"}
+                        <input value={f.pattern ?? ""} onChange={(e) => update(f.key, { pattern: e.target.value })} placeholder={f.type === "formula" ? "qty * price" : "INV-####"} spellCheck={false} className={`${inputSm} min-w-[120px] flex-1`} />
+                      </label>
+                    )}
                     {def.params?.includes("options") && (
                       <label className="flex min-w-0 flex-1 items-center gap-1">
                         Values
-                        <input value={f.options ?? ""} onChange={(e) => update(f.key, { options: e.target.value })} placeholder="a, b, c" className={`${inputSm} min-w-[120px] flex-1`} />
+                        <input value={f.options ?? ""} onChange={(e) => update(f.key, { options: e.target.value })} placeholder="a, b, c (or paid=70, due=30)" className={`${inputSm} min-w-[120px] flex-1`} />
                       </label>
                     )}
                     <label className="ml-auto flex items-center gap-1">
@@ -226,13 +281,14 @@ export default function MockDataGenerator({ format: initialFormat = "json" }: { 
           <div className="border-t-2 border-ink bg-cream px-3 py-2">
             <button
               type="button"
-              onClick={() => setFields((fs) => [...fs, { key: newKey(), name: uniqueName(fs), type: "word", blankPct: 0 }])}
+              onClick={() => editFields((fs) => [...fs, { key: newKey(), name: uniqueName(fs), type: "word", blankPct: 0 }])}
               className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
             >
               <Plus size={13} /> Add field
             </button>
           </div>
         </Panel>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-col gap-3 lg:h-[clamp(480px,calc(100dvh-200px),900px)]">
@@ -355,4 +411,44 @@ function typeNameFor(table: string): string {
   const base = table.replace(/[^A-Za-z0-9]+(.)?/g, (_, c: string | undefined) => (c ? c.toUpperCase() : "")).replace(/^\d+/, "");
   const singular = base.replace(/ies$/, "y").replace(/s$/, "");
   return singular ? singular.charAt(0).toUpperCase() + singular.slice(1) : "Row";
+}
+
+/** A tiny live sample of the template: its first columns and three rows from a fixed seed. */
+function TemplateThumb({ template, faker }: { template: MockTemplate; faker: Faker | null }) {
+  const cols = template.fields.slice(0, 3);
+  const rows = useMemo(() => (faker ? generateRows(faker, fromTemplateStatic(template), 3, 7) : null), [faker, template]);
+  return (
+    <div className="absolute inset-0 flex flex-col bg-white p-1.5">
+      <div className="mb-1 flex items-center justify-between gap-1 font-mono text-[9px] font-bold text-ink-muted">
+        <span className="truncate">{template.table}</span>
+        <span className="shrink-0">{template.fields.length} cols</span>
+      </div>
+      <table className="w-full table-fixed border-collapse font-mono text-[9px] leading-tight text-ink">
+        <thead>
+          <tr className="bg-butter-soft">
+            {cols.map((c) => (
+              <th key={c.name} scope="col" className="truncate border border-ink/20 px-1 py-0.5 text-left font-bold">
+                {c.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[0, 1, 2].map((i) => (
+            <tr key={i}>
+              {cols.map((c) => (
+                <td key={c.name} className="truncate border border-ink/10 px-1 py-0.5">
+                  {rows ? String(rows[i]?.[c.name] ?? "") : <span className="inline-block h-1.5 w-8 rounded bg-ink/10" />}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function fromTemplateStatic(t: MockTemplate): MockField[] {
+  return t.fields.map((f, i) => ({ ...f, key: String(i) }));
 }

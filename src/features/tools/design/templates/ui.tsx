@@ -46,14 +46,11 @@ export function TemplatePicker<T extends TemplateMeta>({
 /** True once the element has been near the viewport (thumbnails draw lazily). */
 export function useNearViewport<E extends Element>(): [React.RefObject<E | null>, boolean] {
   const ref = useRef<E>(null);
-  const [seen, setSeen] = useState(false);
+  // Without IntersectionObserver (very old browsers, tests), draw straight away.
+  const [seen, setSeen] = useState(() => typeof window !== "undefined" && typeof IntersectionObserver === "undefined");
   useEffect(() => {
     const el = ref.current;
     if (!el || seen) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setSeen(true);
-      return;
-    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {

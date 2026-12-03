@@ -119,9 +119,32 @@ const ACCENTS = ["bg-violet", "bg-coral", "bg-mint", "bg-sky", "bg-butter", "bg-
 
 /** Stable accent colour for a group name. */
 export function accentFor(group = ""): string {
-  let h = 0;
-  for (const c of group) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  let h = 7;
+  for (const c of group) h = (h * 131 + c.charCodeAt(0) * 17) >>> 0;
   return ACCENTS[h % ACCENTS.length];
+}
+
+/** A mini profile thumbnail: avatar, stats and the bio as it would sit under a name. */
+export function ProfileCardPreview({ text, group, name = "yourname" }: { text: string; group?: string; name?: string }) {
+  return (
+    <div className="absolute inset-0 flex flex-col gap-1.5 bg-white p-2.5" aria-hidden="true">
+      <div className="flex shrink-0 items-center gap-2">
+        <span className={cn("h-8 w-8 shrink-0 rounded-full border-2 border-white ring-2 ring-ink/80", accentFor(group))} />
+        <div className="grid flex-1 grid-cols-3 gap-1 text-center">
+          {["Posts", "Followers", "Following"].map((l) => (
+            <span key={l} className="leading-tight">
+              <span className="block h-1.5 rounded-full bg-ink/70" />
+              <span className="mt-0.5 block text-[6.5px] text-ink-muted">{l}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <p className="shrink-0 text-[10px] font-bold leading-none text-ink">{name}</p>
+      <div className="min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words text-[10px] leading-[1.4] text-ink">
+        <MarkPlaceholders text={text} />
+      </div>
+    </div>
+  );
 }
 
 /** A mini "post card" thumbnail of a text template. */
@@ -130,7 +153,7 @@ export function TextCardPreview({ text, group, label, mono = false }: { text: st
     <div className="absolute inset-0 flex flex-col bg-white" aria-hidden="true">
       <div className={cn("h-1.5 shrink-0", accentFor(group))} />
       {label && <p className="shrink-0 truncate px-2 pt-1.5 font-mono text-[8.5px] font-bold uppercase tracking-wide text-ink-muted">{label}</p>}
-      <div className={cn("min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words px-2 pb-1 pt-1 text-[9px] leading-[1.35] text-ink", mono && "font-mono text-[8.5px]")}>
+      <div className={cn("min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words px-2 pb-1 pt-1 text-[10px] leading-[1.4] text-ink", mono && "font-mono text-[9px]")}>
         <MarkPlaceholders text={text} />
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white to-transparent" />

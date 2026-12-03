@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildRequest } from "../ai-kit/core";
 import { runWithReply } from "../ai-kit/test-utils";
-import { altTextAction, memeCaptionsAction, postTextAction } from "./images-ai";
+import { altTextAction, memeCaptionsAction, postTextAction, templateFillAction } from "./images-ai";
 
 const img = async () => [{ mediaType: "image/jpeg" as const, data: "AAAA" }];
 
@@ -76,5 +76,28 @@ describe("meme captions AI", () => {
     const action = memeCaptionsAction({ mode: "meme", hasImage: false, sendImage: false, image: img, apply: () => {} });
     await expect(runWithReply(action, '{"captions":[]}', "a dog")).rejects.toMatchObject({ kind: "format" });
     await expect(runWithReply(action, '{"ideas":["x"]}', "a dog")).rejects.toMatchObject({ kind: "format" });
+  });
+});
+
+describe("template fill AI", () => {
+  const fields = { eyebrow: true, cta: true, badge: "Offer on the badge", subLabel: "Supporting text", headLabel: "Headline", multiline: false } as const;
+  const sample = { headline: "Every notebook and planner", subtext: "Ends Sunday", eyebrow: "48 hours only", cta: "Shop the sale", badge: "40%\nOFF" };
+  it("sends the template, its sample text and the request, and returns every slot", async () => {
+    const apply = vi.fn();
+    const action = templateFillAction({ template: "Flash sale", useCase: "short sale", layout: "badge", format: "Instagram 1080x1350", fields, sample }, apply);
+    const reply = { headline: "All yoga mats.", subtext: "This weekend only", eyebrow: "Weekend deal", cta: "Shop now", badge: "25%\nOFF" };
+    const { value, body } = await runWithReply(action, JSON.stringify(reply), "a yoga shop");
+    const all = JSON.stringify(body);
+    expect(all).toContain("Flash sale");
+    expect(all).toContain("Every notebook and planner");
+    expect(all).toContain("a yoga shop");
+    expect(value).toEqual({ ...reply, headline: "All yoga mats" });
+    action.apply?.(value);
+    expect(apply).toHaveBeenCalledWith(value);
+  });
+
+  it("rejects an empty headline", async () => {
+    const action = templateFillAction({ template: "Flash sale", useCase: "", layout: "badge", format: "X", fields, sample }, () => undefined);
+    await expect(runWithReply(action, JSON.stringify({ headline: "", subtext: "", eyebrow: "", cta: "", badge: "" }), "shop")).rejects.toMatchObject({ kind: "format" });
   });
 });

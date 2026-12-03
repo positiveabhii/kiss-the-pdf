@@ -284,7 +284,7 @@ export const developerDataPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "We explain how in-browser processing works in [how browser-based tools work](/blog/how-browser-based-pdf-tools-work); the same approach applies to JSON. Our [privacy page](/docs/privacy) lists exactly what the site does and does not collect.",
+            text: "We explain how in-browser processing works in [how browser-based tools work](/blog/how-browser-based-pdf-tools-work); the same approach applies to JSON. Our [privacy page](/privacy) lists exactly what the site does and does not collect.",
           },
         ],
       },
@@ -1640,7 +1640,7 @@ export const developerDataPosts: BlogPost[] = [
           },
           {
             type: "p",
-            text: "A tool that runs entirely in the browser removes the question. The page loads its code once, then the work happens on your device with JavaScript and APIs such as Web Crypto. Your input is never part of a network request. Every tool below works this way. We describe the approach in [how browser-based tools work](/blog/how-browser-based-pdf-tools-work), and what the site does collect (page-visit analytics, never your input) is on the [privacy page](/docs/privacy).",
+            text: "A tool that runs entirely in the browser removes the question. The page loads its code once, then the work happens on your device with JavaScript and APIs such as Web Crypto. Your input is never part of a network request. Every tool below works this way. We describe the approach in [how browser-based tools work](/blog/how-browser-based-pdf-tools-work), and what the site does collect (page-visit analytics, never your input) is on the [privacy page](/privacy).",
           },
         ],
       },
