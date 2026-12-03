@@ -84,7 +84,7 @@ export const profilesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Link in Bio Page Builder (Free HTML Export)",
     seoDescription:
-      "Make a link in bio page with your photo, short intro and link buttons, preview it live and download one HTML file to host anywhere. Free, no account, no tracking.",
+      "Make a link in bio page with your photo, intro and link buttons, preview it live and download one HTML file to host anywhere. Free, no account or tracking.",
     keywords: ["link in bio", "link in bio page builder", "free link in bio", "linktree alternative", "bio link page", "link in bio html template", "instagram link in bio", "self hosted link in bio"],
     seoH1: "Link in Bio Page Builder",
     seoH2s: ["How to Make a Link in Bio Page", "Frequently Asked Questions", "Related Tools"],
@@ -248,7 +248,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Generate LinkedIn headline ideas from your role, skills and results, checked against the 220-character limit.",
       seoTitle: "LinkedIn Headline Generator (220 Characters)",
       seoDescription:
-        "Write a LinkedIn headline from your role, focus, audience and results. Compare several ideas against the 220-character limit and copy the best. Free and private.",
+        "Write a LinkedIn headline from your role, focus, audience and results. Compare ideas against the 220-character limit and copy the best. Free and private.",
       seoH1: "LinkedIn Headline Generator",
       keywords: ["linkedin headline generator", "linkedin headline examples", "linkedin headline ideas", "linkedin headline character limit", "best linkedin headline", "linkedin headline for job seekers"],
       introParagraph:
@@ -279,7 +279,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Generate short TikTok bio ideas that fit the 80-character limit.",
       seoTitle: "TikTok Bio Generator (80 Characters)",
       seoDescription:
-        "Make a TikTok bio that fits 80 characters: enter what you post and who it's for, compare short ideas with a live length check and copy the best. Free, no sign-up.",
+        "Make a TikTok bio that fits 80 characters: enter what you post and who it's for, compare short ideas with a live length check and copy one. Free, no sign-up.",
       seoH1: "TikTok Bio Generator",
       keywords: ["tiktok bio generator", "tiktok bio ideas", "tiktok bio character limit", "short bio ideas", "bio for tiktok", "tiktok bio for business"],
       introParagraph:
