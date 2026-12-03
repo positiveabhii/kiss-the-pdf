@@ -8,6 +8,36 @@ import { cn } from "@/lib/utils";
 import { buildMessage, COMMIT_TYPES, gitCommand, header, impliedBump, lint, type CommitInput } from "./commit-core";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { commitAction, type CommitSuggestion } from "./git-ai";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { COMMIT_TEMPLATES, type CommitTemplate } from "./commit-templates";
+import { TemplateDrawer } from "./TemplateDrawer";
+
+const TYPE_TONE: Record<string, string> = { feat: "bg-mint", fix: "bg-coral-soft", perf: "bg-sky-soft", build: "bg-butter", ci: "bg-butter", refactor: "bg-lilac-soft", docs: "bg-sky-soft", test: "bg-sky-soft", style: "bg-stone-soft", chore: "bg-stone-soft", revert: "bg-peach-soft" };
+
+/** Thumbnail: the header line, body as bars and the footer kind. */
+function CommitThumb({ t }: { t: CommitTemplate }) {
+  const k = t.commit;
+  const foot = k.breaking ? "BREAKING CHANGE" : k.issues ? `${k.issueKeyword} ${k.issues.split(/[\s,]+/)[0].replace(/^(\d)/, "#$1")}` : "";
+  return (
+    <div className="flex h-full flex-col gap-1 bg-white p-2 text-left">
+      <div className="flex min-w-0 items-center gap-1">
+        <span className={cn("shrink-0 rounded border border-ink px-1 font-mono text-[9px] font-bold text-ink", TYPE_TONE[k.type] ?? "bg-cream")}>
+          {k.type}
+          {k.breaking ? "!" : ""}
+        </span>
+        {k.scope && <span className="truncate font-mono text-[9px] text-ink-muted">({k.scope})</span>}
+      </div>
+      <p className="line-clamp-2 font-mono text-[10px] font-bold leading-tight text-ink">{k.subject}</p>
+      {k.body && (
+        <div className="space-y-0.5" aria-hidden="true">
+          <span className="block h-1 w-full rounded bg-ink/10" />
+          <span className="block h-1 w-3/4 rounded bg-ink/10" />
+        </div>
+      )}
+      {foot && <span className={cn("mt-auto self-start truncate rounded px-1 font-mono text-[8.5px] font-bold", k.breaking ? "bg-coral text-white" : "bg-cream text-ink-soft")}>{foot}</span>}
+    </div>
+  );
+}
 
 const areaClass =
   "kp-scroll w-full resize-y rounded-lg border-2 border-ink bg-white p-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
@@ -27,6 +57,8 @@ export default function ConventionalCommitGenerator() {
     wrap: 72,
   });
   const set = <K extends keyof CommitInput>(k: K, v: CommitInput[K]) => setC((s) => ({ ...s, [k]: v }));
+  const [templateId, setTemplateId] = useState<string>();
+  const template = COMMIT_TEMPLATES.find((t) => t.id === templateId);
 
   const msg = useMemo(() => buildMessage(c), [c]);
   const issues = useMemo(() => lint(c), [c]);
@@ -49,6 +81,21 @@ export default function ConventionalCommitGenerator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-190px)]">
+        <TemplateDrawer label="Commit templates" count={COMMIT_TEMPLATES.length} current={template?.name}>
+          <TemplateGallery
+            templates={COMMIT_TEMPLATES}
+            selectedId={templateId}
+            onSelect={(t) => {
+              setTemplateId(t.id);
+              // Keep the person's co-authors and wrap width; the rest is the worked example.
+              setC((cur) => ({ ...cur, ...t.commit }));
+            }}
+            renderPreview={(t) => <CommitThumb t={t} />}
+            title="Scenarios"
+            columns="grid-cols-2 sm:grid-cols-3"
+            previewClassName="h-[84px]"
+          />
+        </TemplateDrawer>
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Type</span>

@@ -9,6 +9,43 @@ import { generate, TARGETS, type Target } from "./request-codegen";
 import { buildRequest, type AuthMode, type BodyMode, type RequestForm } from "./request-form";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { buildRequestAction, toForm, type RequestSuggestion } from "./http-ai";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { cn } from "@/lib/utils";
+import { TemplateDrawer } from "../git/TemplateDrawer";
+import { applyRequestTemplate, REQUEST_TEMPLATES, type RequestTemplate } from "./request-templates";
+
+const METHOD_TONE: Record<string, string> = { GET: "bg-mint", POST: "bg-sky", PUT: "bg-butter", PATCH: "bg-peach", DELETE: "bg-coral text-white", HEAD: "bg-lilac" };
+
+/** Thumbnail: method badge, path, and the headers or body that make the template. */
+function RequestThumb({ t }: { t: RequestTemplate }) {
+  let path = t.url;
+  try {
+    path = new URL(t.url).pathname;
+  } catch {
+    // show the URL as written
+  }
+  const chips = [
+    ...(t.auth?.mode === "bearer" ? ["Bearer"] : t.auth?.mode === "basic" ? ["Basic"] : []),
+    ...(t.headers ?? []).filter(([k]) => k !== "Accept" || t.headers!.length === 1).map(([k]) => k),
+    ...(t.body && t.body.mode !== "none" ? [{ json: "JSON", form: "Form", multipart: "Multipart", raw: "Raw", none: "" }[t.body.mode]] : []),
+    ...(t.query?.length ? [`?${t.query.length} params`] : []),
+  ].slice(0, 3);
+  return (
+    <div className="flex h-full flex-col gap-1 bg-white p-2">
+      <div className="flex min-w-0 items-center gap-1">
+        <span className={cn("shrink-0 rounded border border-ink px-1 font-mono text-[9px] font-bold text-ink", METHOD_TONE[t.method] ?? "bg-cream")}>{t.method}</span>
+        <span className="truncate font-mono text-[9.5px] text-ink-soft">{path}</span>
+      </div>
+      <div className="mt-auto flex flex-wrap gap-0.5">
+        {chips.map((c) => (
+          <span key={c} className="max-w-full truncate rounded bg-cream px-1 font-mono text-[8.5px] font-bold text-ink-soft">
+            {c}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"].map((m) => ({ value: m, label: m }));
 const RAW_TYPES = ["text/plain", "application/xml", "text/csv", "text/html", "application/javascript", "application/octet-stream"].map((t) => ({ value: t, label: t }));
@@ -41,6 +78,8 @@ export default function HttpRequestCodeGenerator({ target = "curl" }: { target?:
     insecure: false,
   }));
   const set = <K extends keyof RequestForm>(k: K, v: RequestForm[K]) => setF((s) => ({ ...s, [k]: v }));
+  const [templateId, setTemplateId] = useState<string>();
+  const template = REQUEST_TEMPLATES.find((t) => t.id === templateId);
 
   const { request, problems } = useMemo(() => buildRequest(f), [f]);
   const code = useMemo(() => generate(request, tab), [request, tab]);
@@ -71,6 +110,21 @@ export default function HttpRequestCodeGenerator({ target = "curl" }: { target?:
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Panel title="Request" actions={<AiAssist actions={aiActions} title="Build a request with AI" />} bodyClassName="kp-scroll space-y-4 overflow-auto lg:max-h-[calc(100dvh-230px)]">
+        <TemplateDrawer label="Request templates" count={REQUEST_TEMPLATES.length} current={template?.name}>
+          <TemplateGallery
+            templates={REQUEST_TEMPLATES}
+            selectedId={templateId}
+            onSelect={(t) => {
+              setTemplateId(t.id);
+              setF((cur) => applyRequestTemplate(t, cur, newRow));
+            }}
+            renderPreview={(t) => <RequestThumb t={t} />}
+            title="API shapes"
+            columns="grid-cols-2 sm:grid-cols-3"
+            previewClassName="h-[58px]"
+          />
+          <p className="mt-2 text-[11px] text-ink-muted">Your own API host and a real token you typed are kept when you switch templates.</p>
+        </TemplateDrawer>
         <div className="flex flex-wrap items-end gap-2">
           <div className="w-[120px] shrink-0">
             <Field label="Method" htmlFor="req-method">

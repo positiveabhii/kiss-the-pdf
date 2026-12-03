@@ -112,6 +112,7 @@ function handlesFor(o: EditObject): HandleId[] {
     case "rect":
     case "ellipse":
     case "whiteout":
+    case "stamp":
     case "polygon":
     case "ink":
       return ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
@@ -644,6 +645,7 @@ export function EditorCanvas(props: Props) {
       case "rect":
       case "ellipse":
       case "whiteout":
+      case "stamp":
         return { ...o, at: toPdf({ x, y }), w: w / s, h: hh / s };
       case "polygon":
       case "ink": {

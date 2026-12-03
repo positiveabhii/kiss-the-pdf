@@ -10,6 +10,11 @@ import { canvasToBlob, loadSvg, makeCanvas } from "./canvas";
 import { ColorField, SmallButton } from "./design-ui";
 import { blobBorderRadius, blobSvg, type BlobFill } from "./gen-blob";
 import { svgImgSrc } from "./svg-input";
+import { BLOB_TEMPLATES, type BlobTemplate } from "./templates/blobs";
+import { TemplatePicker } from "./templates/ui";
+
+const templateSvg = (t: BlobTemplate) =>
+  blobSvg({ seed: t.seed, points: t.points, contrast: t.contrast, size: 200 }, t.fill === "solid" ? { kind: "solid", color: t.from } : { kind: "gradient", from: t.from, to: t.to, angle: t.angle }, { stroke: t.stroke, strokeWidth: t.strokeW / 2 });
 
 const newSeed = () => Math.floor(Math.random() * 100000);
 
@@ -21,15 +26,29 @@ async function toPng(svg: string, size: number): Promise<Blob> {
 }
 
 export default function BlobGenerator() {
-  const [seed, setSeed] = useState(4127);
-  const [points, setPoints] = useState(6);
-  const [contrast, setContrast] = useState(0.45);
-  const [kind, setKind] = useState<BlobFill["kind"]>("gradient");
-  const [from, setFrom] = useState("#5b3df5");
-  const [to, setTo] = useState("#ff9ccf");
-  const [angle, setAngle] = useState(135);
-  const [strokeW, setStrokeW] = useState(0);
-  const [stroke, setStroke] = useState("#1a1a1a");
+  const t0 = BLOB_TEMPLATES[0];
+  const [seed, setSeed] = useState(t0.seed);
+  const [points, setPoints] = useState(t0.points);
+  const [contrast, setContrast] = useState(t0.contrast);
+  const [kind, setKind] = useState<BlobFill["kind"]>(t0.fill);
+  const [from, setFrom] = useState(t0.from);
+  const [to, setTo] = useState(t0.to);
+  const [angle, setAngle] = useState(t0.angle);
+  const [strokeW, setStrokeW] = useState(t0.strokeW);
+  const [stroke, setStroke] = useState(t0.stroke);
+  const [templateId, setTemplateId] = useState<string | undefined>(t0.id);
+  const applyTemplate = (t: BlobTemplate) => {
+    setTemplateId(t.id);
+    setSeed(t.seed);
+    setPoints(t.points);
+    setContrast(t.contrast);
+    setKind(t.fill);
+    setFrom(t.from);
+    setTo(t.to);
+    setAngle(t.angle);
+    setStrokeW(t.strokeW);
+    setStroke(t.stroke);
+  };
   const [pngSize, setPngSize] = useState(1024);
 
   const fill: BlobFill = kind === "solid" ? { kind, color: from } : { kind, from, to, angle };
@@ -42,6 +61,19 @@ export default function BlobGenerator() {
       background="checker"
       controls={
         <>
+          <TemplatePicker
+            title="Blob templates"
+            templates={BLOB_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-square"
+            renderPreview={(t) => (
+              <div className="kp-checker flex h-full w-full items-center justify-center p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG */}
+                <img src={svgImgSrc(templateSvg(t))} alt="" loading="lazy" className="h-full w-full object-contain" />
+              </div>
+            )}
+          />
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Seed" htmlFor="blob-seed">
               <NumberInput id="blob-seed" value={seed} min={0} max={999999} onChange={(v) => setSeed(Math.round(v))} />

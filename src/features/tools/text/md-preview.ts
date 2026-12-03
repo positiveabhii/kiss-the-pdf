@@ -1,13 +1,11 @@
 /** Standalone HTML documents for Markdown previews, HTML export and printing to PDF. */
 
-export type MdTheme = "clean" | "serif" | "github" | "compact";
+import { MD_STYLES, mdStyleCss } from "./md-styles";
 
-export const MD_THEMES: { value: MdTheme; label: string }[] = [
-  { value: "clean", label: "Clean (sans)" },
-  { value: "serif", label: "Book (serif)" },
-  { value: "github", label: "GitHub-like" },
-  { value: "compact", label: "Compact" },
-];
+/** A print style id from md-styles.ts. */
+export type MdTheme = string;
+
+export const MD_THEMES: { value: MdTheme; label: string }[] = MD_STYLES.map((st) => ({ value: st.id, label: st.name }));
 
 const BASE = `
 *{box-sizing:border-box}
@@ -38,13 +36,6 @@ del{color:#59636e}
 @media print{body{padding:0}pre,blockquote,table,img{break-inside:avoid}h1,h2,h3{break-after:avoid}a{color:inherit}}
 `;
 
-const THEME_CSS: Record<MdTheme, string> = {
-  clean: `body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;font-size:16px;max-width:820px;margin:0 auto}`,
-  serif: `body{font-family:Georgia,"Times New Roman","Noto Serif",serif;font-size:17px;line-height:1.7;max-width:720px;margin:0 auto}h1,h2{border:0}h1,h2,h3{font-family:Georgia,serif}`,
-  github: `body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-size:16px;max-width:900px;margin:0 auto}`,
-  compact: `body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:13px;line-height:1.45}h1{font-size:1.6em}h2{font-size:1.3em}p,ul,ol,blockquote,pre,table{margin-bottom:.7em}`,
-};
-
 export type PrintSetup = { size: "A4" | "letter" | "legal" | "A5"; margin: number; landscape: boolean };
 
 /** A complete HTML document. `title` is escaped; `body` must already be safe HTML (from markdownToHtml). */
@@ -59,7 +50,7 @@ export function mdDocument(body: string, opts: { title?: string; theme?: MdTheme
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<style>${BASE}${THEME_CSS[theme]}${font}${page}</style>
+<style>${BASE}${mdStyleCss(theme)}${font}${page}</style>
 </head>
 <body>
 ${body}</body>

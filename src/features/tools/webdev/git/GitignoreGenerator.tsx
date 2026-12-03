@@ -1,16 +1,37 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { Checkbox, Field } from "@/features/tools/core/ui";
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { mergeGitignore } from "./gitignore-core";
-import { GITIGNORE_TEMPLATES, type GitignoreGroup } from "./gitignore-templates";
+import { GITIGNORE_TEMPLATES, type GitignoreGroup, type GitignoreTemplate } from "./gitignore-templates";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { gitignoreAction, type GitignoreSuggestion } from "./git-ai";
 
-const GROUPS: GitignoreGroup[] = ["Language", "Framework", "Platform", "Editor", "Tooling"];
+const GROUP_TONE: Record<GitignoreGroup, string> = { Language: "bg-mint", Framework: "bg-sky", Platform: "bg-butter", Editor: "bg-lilac", Tooling: "bg-peach" };
+
+const templates = GITIGNORE_TEMPLATES.map((t) => ({ ...t, tags: [t.id, ...(t.aliases ?? [])] }));
+
+/** Thumbnail: the template's first patterns, and a tick when it's in the file. */
+function GitignoreThumb({ t, on }: { t: GitignoreTemplate; on: boolean }) {
+  const lines = t.body.split("\n").filter((l) => l.trim() && !l.startsWith("#")).slice(0, 3);
+  return (
+    <div className={cn("relative h-full px-2 py-1.5", on ? "bg-violet-soft" : "bg-white")}>
+      <span className={cn("absolute left-0 top-0 h-full w-1", GROUP_TONE[t.group])} aria-hidden="true" />
+      <pre className="overflow-hidden whitespace-pre pl-1 font-mono text-[9.5px] leading-[1.35] text-ink-soft">{lines.join("\n")}</pre>
+      {on ? (
+        <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-violet px-1.5 py-0.5 text-[9.5px] font-bold text-white">
+          <Check size={10} aria-hidden="true" /> Added
+        </span>
+      ) : (
+        <span className="sr-only">Not added</span>
+      )}
+    </div>
+  );
+}
 
 const STACKS: { label: string; ids: string[] }[] = [
   { label: "Node + macOS + VS Code", ids: ["node", "macos", "vscode"] },
@@ -23,16 +44,9 @@ const STACKS: { label: string; ids: string[] }[] = [
 /** Builds a combined, de-duplicated .gitignore from bundled templates. */
 export default function GitignoreGenerator() {
   const [selected, setSelected] = useState<string[]>(["node", "macos", "vscode"]);
-  const [query, setQuery] = useState("");
   const [headers, setHeaders] = useState(true);
   const [comments, setComments] = useState(true);
   const [custom, setCustom] = useState("");
-
-  const q = query.trim().toLowerCase();
-  const visible = useMemo(
-    () => GITIGNORE_TEMPLATES.filter((t) => !q || t.name.toLowerCase().includes(q) || t.id.includes(q) || t.aliases?.some((a) => a.includes(q))),
-    [q]
-  );
 
   const aiActions = [
     {
@@ -68,18 +82,6 @@ export default function GitignoreGenerator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <div className="flex min-w-0 flex-col gap-3 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-190px)]">
-        <div className="relative">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search: python, unity, intellij, terraform…"
-            aria-label="Search templates"
-            className="w-full rounded-lg border-2 border-ink bg-white py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-          />
-        </div>
-
         <div className="flex flex-wrap gap-1.5">
           <AiAssist actions={aiActions} title="Pick templates for my stack" className="!py-0.5 !text-[11.5px]" />
           <span className="self-center font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Stacks:</span>
@@ -90,33 +92,15 @@ export default function GitignoreGenerator() {
           ))}
         </div>
 
-        <div className="kp-scroll min-h-[160px] flex-1 space-y-3 overflow-auto pr-1">
-          {GROUPS.map((g) => {
-            const items = visible.filter((t) => t.group === g);
-            if (!items.length) return null;
-            return (
-              <div key={g}>
-                <h3 className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{g}</h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {items.map((t) => {
-                    const on = selected.includes(t.id);
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => toggle(t.id)}
-                        className={cn("rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-bold transition-colors", on ? "bg-violet text-white" : "bg-white text-ink hover:bg-butter-soft")}
-                      >
-                        {t.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-          {!visible.length && <p className="text-sm text-ink-muted">No template matches “{query}”. Add your own lines under Custom patterns.</p>}
+        <div className="kp-scroll min-h-[160px] flex-1 overflow-auto pr-1">
+          <TemplateGallery
+            templates={templates}
+            onSelect={(t) => toggle(t.id)}
+            renderPreview={(t) => <GitignoreThumb t={t} on={selected.includes(t.id)} />}
+            title="Templates · tap to add or remove"
+            columns="grid-cols-2 sm:grid-cols-3"
+            previewClassName="h-[62px]"
+          />
         </div>
 
         <Field label="Custom patterns" htmlFor="gi-custom" hint="One per line, added last. # for comments, ! to re-include.">

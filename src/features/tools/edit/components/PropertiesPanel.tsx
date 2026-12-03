@@ -261,6 +261,36 @@ export function PropertiesPanel({
         </>
       );
       break;
+    case "stamp": {
+      const filled = str("style") === "solid" || str("style") === "tab";
+      const textField = (key: "label" | "sub", label: string, hint?: string) => (
+        <Field label={label} htmlFor={`ed-stamp-${key}`} hint={hint}>
+          <input
+            id={`ed-stamp-${key}`}
+            type="text"
+            value={str(key) ?? ""}
+            maxLength={40}
+            onChange={(e) => onChange({ [key]: e.target.value })}
+            className="w-full px-2 py-1.5 text-sm text-ink bg-white border-2 border-ink rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+          />
+        </Field>
+      );
+      body = selected ? (
+        <>
+          {textField("label", "Stamp text")}
+          {textField("sub", "Second line", "A date, a name or a reference. Leave empty for one line.")}
+          <ColorRow id="ed-color" label={filled ? "Fill" : "Ink"} value={str("color")} onChange={(v) => onChange({ color: v ?? "#c81e1e" })} />
+          {filled && <ColorRow id="ed-text-color" label="Text" value={str("textColor")} onChange={(v) => onChange({ textColor: v ?? "#ffffff" })} />}
+          {opacity}
+          {unsupportedChars && unsupportedChars.length > 0 && (
+            <Notice tone="warning">These characters can&apos;t be drawn with the stamp font and will save as “?”: {unsupportedChars.join(" ")}</Notice>
+          )}
+        </>
+      ) : (
+        <p className="text-[11px] text-ink-muted">Pick a stamp below; it lands in the middle of the page, ready to move and resize.</p>
+      );
+      break;
+    }
     case "image":
       body = selected ? (
         <>

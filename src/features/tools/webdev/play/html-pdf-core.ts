@@ -135,14 +135,18 @@ export function pageCss(o: PageOptions): string {
     .join("\n");
 }
 
-/** Content-Security-Policy for the preview: no scripts ever; remote assets only if allowed. */
+/**
+ * Content-Security-Policy for the preview: no scripts ever; remote assets only
+ * if allowed. Fonts may also come from this site ('self'), so the built-in
+ * templates can use the bundled font library (/fonts/library).
+ */
 export function previewCsp(allowRemote: boolean): string {
   const remote = allowRemote ? " https: http:" : "";
   return [
     "default-src 'none'",
     `img-src data: blob:${remote}`,
     `style-src 'unsafe-inline'${remote}`,
-    `font-src data:${remote}`,
+    `font-src 'self' data:${remote}`,
     `media-src data: blob:${remote}`,
     "script-src 'none'",
     "form-action 'none'",

@@ -9,6 +9,8 @@ import { assertCanvasSize, canvasToBlob, loadSvg, makeCanvas } from "./canvas";
 import { ColorField, GroupLabel } from "./design-ui";
 import { svgDataUri } from "./gen-noise";
 import { PATTERN_KINDS, patternCss, patternSvg, tileSvg, type PatternKind, type PatternOptions } from "./gen-pattern";
+import { PATTERN_TEMPLATES, type PatternTemplate } from "./templates/patterns";
+import { TemplatePicker } from "./templates/ui";
 
 async function patternPng(o: PatternOptions, w: number, h: number): Promise<Blob> {
   assertCanvasSize(w, h);
@@ -20,8 +22,15 @@ async function patternPng(o: PatternOptions, w: number, h: number): Promise<Blob
 
 /** Seamless SVG/CSS patterns. `output="css"` opens on the CSS code (the CSS pattern variant). */
 export default function PatternGenerator({ output = "svg" }: { output?: string }) {
-  const [o, setO] = useState<PatternOptions>({ kind: "dots", size: 24, stroke: 3, fg: "#5b3df5", bg: "#fff8e7", rotation: 0, opacity: 1 });
+  const [o, setO] = useState<PatternOptions>(PATTERN_TEMPLATES[4].o);
   const [transparent, setTransparent] = useState(false);
+  const [templateId, setTemplateId] = useState<string | undefined>(PATTERN_TEMPLATES[4].id);
+  const applyTemplate = (t: PatternTemplate) => {
+    setTemplateId(t.id);
+    const clear = t.o.bg === "transparent";
+    setTransparent(clear);
+    setO({ ...t.o, bg: clear ? "#ffffff" : t.o.bg });
+  };
   const [w, setW] = useState(1920);
   const [h, setH] = useState(1080);
   const set = <K extends keyof PatternOptions>(k: K, v: PatternOptions[K]) => setO((p) => ({ ...p, [k]: v }));
@@ -42,6 +51,22 @@ export default function PatternGenerator({ output = "svg" }: { output?: string }
       background="checker"
       controls={
         <>
+          <TemplatePicker
+            title="Pattern templates"
+            templates={PATTERN_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/10]"
+            renderPreview={(t) => (
+              <div
+                className="h-full w-full"
+                style={{
+                  backgroundColor: t.o.bg === "transparent" ? undefined : t.o.bg,
+                  backgroundImage: `url("${svgDataUri(patternSvg(t.o))}")${t.o.bg === "transparent" ? ", linear-gradient(135deg, #6d28d9, #db2777)" : ""}`,
+                }}
+              />
+            )}
+          />
           <div className="space-y-2">
             <GroupLabel>Pattern</GroupLabel>
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-4">

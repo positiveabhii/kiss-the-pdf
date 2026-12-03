@@ -29,7 +29,10 @@ import {
   type ImageAsset,
   type NoteObj,
   type Pt,
+  type StampObj,
 } from "../model";
+import { lookFromTemplate, type StampTemplate } from "../stamps";
+import { StampGallery } from "./StampGallery";
 import { EDITOR_MODES, type EditorModeId, type ToolId } from "../modes";
 import { itemsToBoxes, type TextBox } from "../text-snap";
 import { CommentsPanel, type ExistingAnnot } from "./CommentsPanel";
@@ -48,7 +51,12 @@ const MARKUP_TOOLS: ToolId[] = ["highlight", "underline", "strikeout"];
 interface PageInfo {
   width: number;
   rotation: number;
+  /** PDF point at the visual centre of the page (for placing stamps). */
+  center: Pt;
 }
+
+/** Editor pages that offer the stamp gallery. */
+const STAMP_MODES: EditorModeId[] = ["edit-pdf", "add-text"];
 
 /** Shown by the "Keyboard shortcuts" button. Bindings live in core/keyboard.ts. */
 const SHORTCUTS: [string, string][] = [
@@ -184,7 +192,8 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     void doc.getPage(pageIndex + 1).then((p) => {
       if (cancelled) return;
       const vp = p.getViewport({ scale: 1 });
-      setPageInfo((m) => ({ ...m, [pageIndex]: { width: vp.width, rotation: p.rotate } }));
+      const [cx, cy] = vp.convertToPdfPoint(vp.width / 2, vp.height / 2) as [number, number];
+      setPageInfo((m) => ({ ...m, [pageIndex]: { width: vp.width, rotation: p.rotate, center: { x: cx, y: cy } } }));
     });
     return () => {
       cancelled = true;
@@ -373,6 +382,35 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     }
   };
 
+  // ------------------------------------------------------------ stamps
+
+  const placeStamp = (t: StampTemplate) => {
+    const info = pageInfo[pageIndex];
+    if (!info) return;
+    // Scale the template's natural size to the page (it is designed for A4/Letter widths).
+    const k = Math.max(0.6, Math.min(2, info.width / 595));
+    const w = t.w * k;
+    const h = t.h * k;
+    // Step each further stamp on this page down-right so they don't stack exactly.
+    const n = objects.filter((o) => o.page === pageIndex && o.type === "stamp").length % 6;
+    const at = offset(info.center, -w / 2 + n * 14, -h / 2 + n * 14, info.rotation);
+    const obj: StampObj = {
+      ...lookFromTemplate(t, new Date()),
+      id: newId(),
+      type: "stamp",
+      page: pageIndex,
+      templateId: t.id,
+      opacity: typeof protos.stamp.opacity === "number" ? protos.stamp.opacity : 0.9,
+      at,
+      w,
+      h,
+    };
+    commit([...objects, obj]);
+    if (cfg.tools.includes("select")) setTool("select");
+    setSelectedId(obj.id);
+    announce(msgAdded(`${t.name} stamp`, pageIndex + 1));
+  };
+
   // ------------------------------------------------------------ keyboard
 
   // Move / resize / Tab / Enter on the page are handled in EditorCanvas (which
@@ -482,7 +520,12 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
       setProtos((p) => ({ ...p, [kind]: { ...p[kind], ...patch } }));
     }
   };
-  const unsupported = selected?.type === "text" && kit ? kit.unsupported(selected.text) : [];
+  const unsupported =
+    selected?.type === "text" && kit
+      ? kit.unsupported(selected.text)
+      : selected?.type === "stamp" && kit
+        ? kit.unsupported(`${selected.label}${selected.sub}`)
+        : [];
 
   // ------------------------------------------------------------ render
 
@@ -719,6 +762,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
             </p>
             {saveError && <Notice tone="error">{saveError}</Notice>}
           </div>
+          {STAMP_MODES.includes(mode) && <StampGallery measure={measure} onPick={placeStamp} />}
         </aside>
       </div>
 

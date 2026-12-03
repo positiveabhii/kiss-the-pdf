@@ -11,6 +11,8 @@ import { meshCss, randomMesh, type MeshPoint } from "./gen-mesh";
 import { drawGrain, drawMesh } from "./gen-render";
 import { AiPreviewBox, DesignAiRow } from "./ai-preview";
 import { meshAction } from "./design-ai";
+import { MESH_TEMPLATES, type MeshTemplate } from "./templates/meshes";
+import { LazyCanvas, TemplatePicker } from "./templates/ui";
 
 const SIZES = [
   { label: "1920 × 1080", w: 1920, h: 1080 },
@@ -31,15 +33,16 @@ async function meshPng(points: MeshPoint[], w: number, h: number, softness: numb
 }
 
 export default function MeshGradientGenerator() {
-  const [points, setPoints] = useState<MeshPoint[]>([
-    { x: 0.12, y: 0.18, color: "#c8bcff" },
-    { x: 0.85, y: 0.12, color: "#ff9ccf" },
-    { x: 0.55, y: 0.55, color: "#ffd45c" },
-    { x: 0.15, y: 0.9, color: "#7fdbe0" },
-    { x: 0.9, y: 0.88, color: "#5b3df5" },
-  ]);
-  const [softness, setSoftness] = useState(0.55);
-  const [grain, setGrain] = useState(0.12);
+  const [points, setPoints] = useState<MeshPoint[]>(MESH_TEMPLATES[0].points);
+  const [softness, setSoftness] = useState(MESH_TEMPLATES[0].softness);
+  const [grain, setGrain] = useState(MESH_TEMPLATES[0].grain);
+  const [templateId, setTemplateId] = useState<string | undefined>(MESH_TEMPLATES[0].id);
+  const applyTemplate = (t: MeshTemplate) => {
+    setTemplateId(t.id);
+    setPoints(t.points.map((p) => ({ ...p })));
+    setSoftness(t.softness);
+    setGrain(t.grain);
+  };
   const [w, setW] = useState(1920);
   const [h, setH] = useState(1080);
   const [drag, setDrag] = useState<number | null>(null);
@@ -75,6 +78,24 @@ export default function MeshGradientGenerator() {
       previewHeight={PREVIEW_H}
       controls={
         <>
+          <TemplatePicker
+            title="Mesh templates"
+            templates={MESH_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/10]"
+            renderPreview={(t) => (
+              <LazyCanvas
+                width={128}
+                height={80}
+                drawKey={t.id}
+                draw={(ctx, cw, ch) => {
+                  drawMesh(ctx, t.points, cw, ch, t.softness);
+                  drawGrain(ctx, cw, ch, t.grain);
+                }}
+              />
+            )}
+          />
           <DesignAiRow
             title="AI mesh gradient"
             hint="Describe a mood to place the colour points."

@@ -14,5 +14,6 @@ export function typeName(o: EditObject): string {
 export function describeObject(o: EditObject): string {
   if (o.type === "text") return objectName(typeName(o), o.text);
   if (o.type === "note") return objectName(typeName(o), o.contents);
+  if (o.type === "stamp") return objectName(typeName(o), [o.label, o.sub].filter(Boolean).join(" "));
   return typeName(o);
 }

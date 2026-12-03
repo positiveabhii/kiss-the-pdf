@@ -10,6 +10,28 @@ import { dedupe, extractHashtags, extractMentions, formatList, hashtagsFromList,
 import { HASHTAG_RULES, HASHTAG_RULE_BY_PLATFORM, PLATFORM_NAMES, type PlatformId } from "./platforms";
 import { suggestHashtagsAction } from "./posts-ai";
 import { HeaderButton, OptionsBar, PANEL_H, textareaClass } from "./posts-ui";
+import { HASHTAG_SETS, addSet, type HashtagSet } from "./hashtag-templates";
+import { AppliedNote, TemplatePicker, accentFor, useApplied } from "./template-ui";
+import { cn } from "@/lib/utils";
+
+/** Gallery thumbnail: the set's hashtags as chips, in the chosen style. */
+function SetThumb({ set, style }: { set: HashtagSet; style: TagStyle }) {
+  const tags = hashtagsFromList(set.phrases.join("\n"), style, false);
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-white p-2" aria-hidden="true">
+      <div className={cn("mb-1.5 h-1 w-8 rounded-full", accentFor(set.group))} />
+      <div className="flex flex-wrap gap-1">
+        {tags.map((t) => (
+          <span key={t} className="rounded-full border border-ink/60 bg-cream px-1.5 text-[8.5px] font-semibold leading-[1.5] text-ink">
+            #{t}
+          </span>
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white to-transparent" />
+    </div>
+  );
+}
+
 
 type Mode = "generate" | "extract" | "mentions";
 type Source = "list" | "text";
@@ -45,6 +67,7 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
   const rule = HASHTAG_RULE_BY_PLATFORM.get(platform);
   const over = mode !== "mentions" && rule?.max !== undefined && tags.length > rule.max;
 
+  const { applied, setApplied, clear } = useApplied<{ input: string; source: Source; mode: Mode }>();
   const switchMode = (m: Mode) => {
     setMode(m);
     setRemoved([]);
@@ -114,7 +137,24 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
           </div>
         )}
         {mode !== "mentions" && (
-          <div className="ml-auto pb-0.5">
+          <div className="ml-auto flex items-end gap-2 pb-0.5">
+            <TemplatePicker
+              title="Starter hashtag sets"
+              buttonLabel="Niche sets"
+              templates={HASHTAG_SETS}
+              selectedId={applied?.id}
+              previewClassName="aspect-[4/3]"
+              renderPreview={(t) => <SetThumb set={t} style={style} />}
+              onSelect={(t) => {
+                setApplied({ id: t.id, name: t.name, prev: { input, source, mode } });
+                if (mode !== "generate" || source !== "list") {
+                  setMode("generate");
+                  setSource("list");
+                  setRemoved([]);
+                  setInput(t.phrases.join("\n"));
+                } else setInput(addSet(input, t.phrases));
+              }}
+            />
             <AiAssist
               title="AI hashtag ideas"
               actions={[
@@ -134,6 +174,14 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
         )}
       </OptionsBar>
 
+      {applied && (
+        <AppliedNote
+          name={`the ${applied.name} set`}
+          left={0}
+          onUndo={() => (setInput(applied.prev.input), setSource(applied.prev.source), setMode(applied.prev.mode), clear())}
+          onDismiss={clear}
+        />
+      )}
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel
           title={mode === "generate" ? (source === "list" ? "Words or phrases" : "Your text") : "Posts to scan"}

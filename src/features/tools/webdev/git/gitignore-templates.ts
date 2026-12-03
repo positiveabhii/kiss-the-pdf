@@ -6,12 +6,13 @@
 
 export type GitignoreGroup = "Language" | "Framework" | "Platform" | "Editor" | "Tooling";
 
-export type GitignoreTemplate = { id: string; name: string; group: GitignoreGroup; aliases?: string[]; body: string };
+export type GitignoreTemplate = { id: string; name: string; group: GitignoreGroup; description: string; aliases?: string[]; body: string };
 
 export const GITIGNORE_TEMPLATES: GitignoreTemplate[] = [
   {
     id: "node",
     name: "Node",
+    description: "npm, Yarn and pnpm installs, logs, coverage and build output.",
     group: "Language",
     aliases: ["javascript", "npm", "yarn", "pnpm", "typescript"],
     body: `# Dependencies
@@ -66,6 +67,7 @@ build/
   {
     id: "python",
     name: "Python",
+    description: "Virtualenvs, bytecode, packaging and test caches.",
     group: "Language",
     aliases: ["pip", "poetry", "jupyter", "conda"],
     body: `# Byte-compiled files
@@ -121,6 +123,7 @@ coverage.xml
   {
     id: "java",
     name: "Java",
+    description: "Compiled classes, Maven target and Gradle build folders.",
     group: "Language",
     aliases: ["maven", "gradle", "jvm"],
     body: `# Compiled classes
@@ -154,6 +157,7 @@ build/
   {
     id: "kotlin",
     name: "Kotlin",
+    description: "Kotlin and Gradle build output for JVM projects.",
     group: "Language",
     body: `# Compiled classes
 *.class
@@ -178,6 +182,7 @@ hs_err_pid*`,
   {
     id: "go",
     name: "Go",
+    description: "Binaries, test output and the vendor folder for Go modules.",
     group: "Language",
     aliases: ["golang"],
     body: `# Binaries
@@ -206,6 +211,7 @@ go.work.sum
   {
     id: "rust",
     name: "Rust",
+    description: "Cargo target directory and backup files.",
     group: "Language",
     aliases: ["cargo"],
     body: `# Build output
@@ -224,6 +230,7 @@ debug/
   {
     id: "c-cpp",
     name: "C / C++",
+    description: "Object files, libraries and CMake build trees.",
     group: "Language",
     aliases: ["c", "cpp", "c++", "cmake"],
     body: `# Object files
@@ -271,6 +278,7 @@ cmake-build-*/
   {
     id: "dotnet",
     name: ".NET / C#",
+    description: "bin, obj, NuGet packages and Visual Studio user files.",
     group: "Language",
     aliases: ["csharp", "c#", "visual studio", "asp.net", "dotnet"],
     body: `# Build output
@@ -322,6 +330,7 @@ appsettings.*.local.json`,
   {
     id: "ruby",
     name: "Ruby",
+    description: "Bundler, gems, logs and Rails tmp folders.",
     group: "Language",
     aliases: ["rails", "bundler"],
     body: `# Gems and bundler
@@ -362,6 +371,7 @@ rdoc/
   {
     id: "php",
     name: "PHP / Laravel",
+    description: "Composer vendor, Laravel storage and cache files.",
     group: "Language",
     aliases: ["laravel", "composer", "symfony"],
     body: `# Composer
@@ -395,6 +405,7 @@ auth.json
   {
     id: "swift",
     name: "Swift",
+    description: "Swift Package Manager builds plus Xcode user data.",
     group: "Language",
     aliases: ["spm", "swift package manager"],
     body: `# Swift Package Manager
@@ -411,6 +422,7 @@ DerivedData/`,
   {
     id: "dart",
     name: "Flutter / Dart",
+    description: "Flutter and Dart tool caches and platform build output.",
     group: "Framework",
     aliases: ["flutter", "dart"],
     body: `# Dart and Flutter tooling
@@ -448,6 +460,7 @@ coverage/`,
   {
     id: "nextjs",
     name: "Next.js",
+    description: "Next.js .next, out and Vercel folders.",
     group: "Framework",
     aliases: ["next", "react", "vercel"],
     body: `# Dependencies
@@ -482,6 +495,7 @@ yarn-error.log*
   {
     id: "vite",
     name: "React / Vite",
+    description: "Vite and React build output and local env files.",
     group: "Framework",
     aliases: ["react", "vue", "svelte", "vite"],
     body: `# Dependencies
@@ -510,6 +524,7 @@ pnpm-debug.log*
   {
     id: "angular",
     name: "Angular",
+    description: "Angular CLI dist, cache and test output.",
     group: "Framework",
     body: `# Dependencies
 node_modules/
@@ -537,6 +552,7 @@ yarn-error.log`,
   {
     id: "django",
     name: "Django",
+    description: "Django media, collected static files, SQLite and local settings.",
     group: "Framework",
     body: `# Django
 *.log
@@ -561,6 +577,7 @@ venv/
   {
     id: "android",
     name: "Android",
+    description: "Gradle, local.properties, APKs and keystores.",
     group: "Platform",
     body: `# Gradle
 .gradle/
@@ -594,6 +611,7 @@ output.json
   {
     id: "ios",
     name: "iOS / Xcode",
+    description: "Xcode DerivedData, user data and CocoaPods.",
     group: "Platform",
     aliases: ["xcode", "cocoapods", "macos app"],
     body: `# Xcode user data
@@ -626,6 +644,7 @@ fastlane/test_output/`,
   {
     id: "unity",
     name: "Unity",
+    description: "Unity Library, Temp and generated project files.",
     group: "Platform",
     aliases: ["game"],
     body: `# Unity generated folders
@@ -659,6 +678,7 @@ crashlytics-build.properties`,
   {
     id: "terraform",
     name: "Terraform",
+    description: "Terraform state, plans and provider caches.",
     group: "Tooling",
     aliases: ["hcl", "opentofu"],
     body: `# Local provider and module cache
@@ -690,6 +710,7 @@ terraform.rc`,
   {
     id: "docker",
     name: "Docker",
+    description: "Compose override files, local .docker data and env files.",
     group: "Tooling",
     body: `# Local compose overrides and data
 docker-compose.override.yml
@@ -704,6 +725,7 @@ compose.override.yaml
   {
     id: "env",
     name: "Env files & secrets",
+    description: "Keep .env files and private keys out of git.",
     group: "Tooling",
     aliases: ["dotenv", "secrets", "keys"],
     body: `# Environment files
@@ -728,6 +750,7 @@ gcloud-service-key.json
   {
     id: "macos",
     name: "macOS",
+    description: "Finder .DS_Store, resource forks and Spotlight files.",
     group: "Platform",
     aliases: ["mac", "osx", "apple"],
     body: `# macOS system files
@@ -754,6 +777,7 @@ Temporary Items
   {
     id: "windows",
     name: "Windows",
+    description: "Thumbs.db, desktop.ini and shortcut files.",
     group: "Platform",
     body: `# Windows thumbnail caches
 Thumbs.db
@@ -780,6 +804,7 @@ $RECYCLE.BIN/
   {
     id: "linux",
     name: "Linux",
+    description: "Backup files, KDE .directory, trash and NFS temp files.",
     group: "Platform",
     body: `# Editor backup files
 *~
@@ -799,6 +824,7 @@ $RECYCLE.BIN/
   {
     id: "jetbrains",
     name: "JetBrains IDEs",
+    description: "IntelliJ, PyCharm and WebStorm .idea user files.",
     group: "Editor",
     aliases: ["intellij", "webstorm", "pycharm", "android studio", "rider", "goland", "idea"],
     body: `# JetBrains project settings (commit shared run configs if you want them)
@@ -819,6 +845,7 @@ fabric.properties
   {
     id: "vscode",
     name: "VS Code",
+    description: "Ignores personal VS Code files, keeps shared settings and tasks.",
     group: "Editor",
     aliases: ["visual studio code", "code", "cursor"],
     body: `# VS Code: ignore personal settings, keep shared ones
@@ -838,6 +865,7 @@ fabric.properties
   {
     id: "vim",
     name: "Vim",
+    description: "Swap, undo and session files from Vim.",
     group: "Editor",
     aliases: ["neovim", "nvim"],
     body: `# Swap files
@@ -859,6 +887,7 @@ tags`,
   {
     id: "emacs",
     name: "Emacs",
+    description: "Emacs backups, autosaves and lock files.",
     group: "Editor",
     body: `# Backup and auto-save files
 *~
@@ -880,6 +909,7 @@ tramp
   {
     id: "eclipse",
     name: "Eclipse",
+    description: "Eclipse metadata, launch configs and settings.",
     group: "Editor",
     body: `# Eclipse workspace and project metadata
 .metadata/
@@ -902,6 +932,7 @@ local.properties
   {
     id: "sublime",
     name: "Sublime Text",
+    description: "Sublime Text workspaces and SFTP config.",
     group: "Editor",
     body: `# Sublime Text workspace and cache
 *.tmlanguage.cache

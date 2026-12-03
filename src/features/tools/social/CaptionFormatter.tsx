@@ -10,6 +10,10 @@ import { countHashtags } from "./hashtag-core";
 import { DATA_CHECKED, HASHTAG_RULE_BY_PLATFORM, LIMIT_BY_ID, type TextLimitId } from "./platforms";
 import { captionToneAction, hookCtaAction, shortenCaptionAction } from "./posts-ai";
 import { HeaderButton, LimitMeter, OptionsBar, PANEL_H, ShowSpacers, textareaClass } from "./posts-ui";
+import { CAPTION_TEMPLATES } from "./caption-templates";
+import { fillTemplateAction } from "./template-ai";
+import { placeholdersIn } from "./template-core";
+import { AppliedNote, TemplatePicker, TextCardPreview, useApplied } from "./template-ui";
 
 const TARGETS: TextLimitId[] = ["instagram-caption", "linkedin-post", "tiktok-caption", "facebook-post", "threads-post", "x-post"];
 
@@ -41,6 +45,7 @@ export default function CaptionFormatter({ platform, spacer }: { platform?: stri
   const preview = limit.visible ? visiblePart(result.text, limit.visible) : { shown: result.text, hidden: "" };
   const target4ai = { label: limit.label, limit: limit.limit, visible: limit.visible, weighted: limit.weighted };
   const set = <K extends keyof typeof o>(k: K, v: (typeof o)[K]) => setO((p) => ({ ...p, [k]: v }));
+  const { applied, setApplied, clear } = useApplied<string>();
 
   return (
     <div className="w-full space-y-3 text-left">
@@ -59,17 +64,30 @@ export default function CaptionFormatter({ platform, spacer }: { platform?: stri
           {o.hashtagsToEnd && <Checkbox id="cf-gap" label="Dotted gap before hashtags" checked={o.hashtagGap} onChange={(v) => set("hashtagGap", v)} />}
           {o.hashtagsToEnd && cap !== undefined && <Checkbox id="cf-cap" label={`Keep only ${cap}`} checked={capTags} onChange={setCapTags} />}
         </div>
-        <div className="ml-auto pb-0.5">
+        <div className="ml-auto flex items-end gap-2 pb-0.5">
+          <TemplatePicker
+            title="Caption templates"
+            templates={CAPTION_TEMPLATES}
+            selectedId={applied?.id}
+            previewClassName="aspect-[4/5]"
+            renderPreview={(t) => <TextCardPreview text={t.body} group={t.group} label={t.group} />}
+            onSelect={(t) => {
+              setApplied({ id: t.id, name: t.name, prev: input });
+              setInput(t.body);
+            }}
+          />
           <AiAssist
             title="AI caption help"
             actions={[
               captionToneAction({ text: input, target: target4ai, apply: setInput }),
               shortenCaptionAction({ text: input, target: target4ai, length, apply: setInput }),
               hookCtaAction({ text: input, target: target4ai, apply: setInput }),
+              fillTemplateAction({ text: input, target: { label: limit.label, limit: limit.limit }, apply: setInput }),
             ]}
           />
         </div>
       </OptionsBar>
+      {applied && <AppliedNote name={applied.name} left={placeholdersIn(input).length} onUndo={() => (setInput(applied.prev), clear())} onDismiss={clear} />}
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel

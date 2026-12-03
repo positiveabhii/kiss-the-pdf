@@ -64,10 +64,62 @@ export interface PageNumberOptions extends TextStyle {
   pages: number[];
   /** Distance from the visible edge, points. */
   margin: number;
+  /** Swap left/right on even pages (outer edge of a book spread). */
+  mirror?: boolean;
+}
+
+/** 1 → "i", 4 → "iv"… Falls back to decimal outside 1–3999. */
+export function toRoman(n: number): string {
+  if (!Number.isInteger(n) || n < 1 || n > 3999) return String(n);
+  const table: [number, string][] = [
+    [1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"],
+    [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"],
+  ];
+  let out = "";
+  let rest = n;
+  for (const [v, s] of table) while (rest >= v) {
+    out += s;
+    rest -= v;
+  }
+  return out;
+}
+
+/** 1 → "a", 26 → "z", 27 → "aa". Falls back to decimal below 1. */
+export function toAlpha(n: number): string {
+  if (!Number.isInteger(n) || n < 1) return String(n);
+  let out = "";
+  for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) out = String.fromCharCode(97 + ((k - 1) % 26)) + out;
+  return out;
+}
+
+/**
+ * Number styles for a token: `{page:roman}` → iv, `{page:ROMAN}` → IV,
+ * `{page:alpha}` / `{page:ALPHA}` → d / D, `{page:000}` → 004 (zero-padded to
+ * the number of zeros). Unknown styles leave the token as typed.
+ */
+function styleNumber(value: string | number, style: string): string | null {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return null;
+  if (/^0+$/.test(style)) return n < 0 ? `-${String(-n).padStart(style.length, "0")}` : String(n).padStart(style.length, "0");
+  if (style === "roman") return toRoman(n);
+  if (style === "ROMAN") return toRoman(n).toUpperCase();
+  if (style === "alpha") return toAlpha(n);
+  if (style === "ALPHA") return toAlpha(n).toUpperCase();
+  return null;
 }
 
 export function formatTemplate(template: string, tokens: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in tokens ? String(tokens[k]) : m));
+  return template.replace(/\{(\w+)(?::([^{}]+))?\}/g, (m, k: string, style?: string) => {
+    if (!(k in tokens)) return m;
+    if (!style) return String(tokens[k]);
+    return styleNumber(tokens[k], style) ?? m;
+  });
+}
+
+/** Book layout: with `mirror`, left/right swap on even (left-hand) pages so numbers sit on the outer edge. */
+export function sideFor(halign: HAlign, pageNo: number, mirror: boolean | undefined): HAlign {
+  if (!mirror || halign === "center" || pageNo % 2 === 1) return halign;
+  return halign === "left" ? "right" : "left";
 }
 
 /** Which 1-based pages get a number, and the number each gets. */
@@ -113,8 +165,9 @@ export async function addPageNumbers(
     const { text, replaced } = encodableText(font, raw);
     replacedChars ||= replaced;
     const width = font.widthOfTextAtSize(text, opts.size);
-    const a = slotAnchor(box.width, box.height, opts.valign, opts.halign, opts.size, opts.margin, opts.margin);
-    const u = opts.halign === "left" ? a.u : opts.halign === "right" ? a.u - width : a.u - width / 2;
+    const halign = sideFor(opts.halign, pageNo, opts.mirror);
+    const a = slotAnchor(box.width, box.height, opts.valign, halign, opts.size, opts.margin, opts.margin);
+    const u = halign === "left" ? a.u : halign === "right" ? a.u - width : a.u - width / 2;
     const ops = textOps(box, { text, u, v: a.v, font, fontName: fontKey(page, font), size: opts.size, color });
     addPageContent(page, asArtifact(doc, opts.valign === "top" ? "Header" : "Footer", ops));
     onProgress?.(i + 1, plan.length);

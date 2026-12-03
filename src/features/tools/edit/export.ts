@@ -17,6 +17,7 @@ import {
 } from "pdf-lib";
 
 import { sanitizeForFont, standardFontName } from "./fonts";
+import { stampLayout } from "./stamps";
 import {
   arrowHead,
   hexToRgb,
@@ -249,6 +250,39 @@ export async function exportEdits(
       case "strikeout": {
         for (const s of o.segments) {
           page.drawLine({ start: s.a, end: s.b, thickness: o.thickness, color: color(o.color), opacity });
+        }
+        drawn++;
+        break;
+      }
+      case "stamp": {
+        const fonts = {
+          Helvetica: await getFont(["Helvetica", true, false]),
+          Times: await getFont(["Times", true, false]),
+        };
+        const charset = new Set(fonts.Helvetica.getCharacterSet());
+        const clean = (t: string) => {
+          const r = sanitizeForFont(t, charset);
+          r.replaced.forEach((c) => replacedChars.add(c));
+          return r.text;
+        };
+        const look = { ...o, label: clean(o.label), sub: clean(o.sub) };
+        const prims = stampLayout(look, (t, f, size) => fonts[f].widthOfTextAtSize(t, size));
+        for (const p of prims) {
+          if (p.kind === "path") {
+            // SVG origin at the stamp's visual top-left; pdf-lib flips y and turns with the page.
+            page.drawSvgPath(p.d, {
+              x: o.at.x,
+              y: o.at.y,
+              rotate,
+              ...(p.fill ? { color: color(p.fill) } : {}),
+              ...(p.stroke && p.width > 0 ? { borderColor: color(p.stroke), borderWidth: p.width } : {}),
+              opacity,
+              borderOpacity: opacity,
+            });
+          } else {
+            const at = offset(o.at, p.x, p.baseline, rot);
+            page.drawText(p.text, { x: at.x, y: at.y, size: p.size, font: fonts[p.font], color: color(p.color), opacity, rotate });
+          }
         }
         drawn++;
         break;

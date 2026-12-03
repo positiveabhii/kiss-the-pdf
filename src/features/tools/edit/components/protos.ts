@@ -19,7 +19,8 @@ export type ProtoKind =
   | "underline"
   | "strikeout"
   | "sticky"
-  | "comment";
+  | "comment"
+  | "stamp";
 
 export type Protos = Record<ProtoKind, Record<string, unknown>>;
 
@@ -38,6 +39,7 @@ export const DEFAULT_PROTOS: Protos = {
   strikeout: { color: "#dc2626", opacity: 1 },
   sticky: { color: "#fde047", author: "", opacity: 1 },
   comment: { color: "#93c5fd", author: "", opacity: 1 },
+  stamp: { opacity: 0.9 },
 };
 
 /** Style props for a new object of `kind` (tool ids map onto kinds). */

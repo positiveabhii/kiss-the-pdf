@@ -1,4 +1,6 @@
-import { StandardFonts, rgb } from "pdf-lib";
+import { StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+
+import { PLAIN_STYLE, autoTextColor, luminance, captionColorFor, captionsInMat, framedPlacement, type AlbumStyle, type CaptionFont } from "./album-style";
 
 import {
   createImageDoc,
@@ -14,7 +16,6 @@ import {
 import {
   PAGE_TEMPLATES,
   albumLayout,
-  albumPlacement,
   contactSheetLayout,
   orient,
   type AlbumLayout,
@@ -51,30 +52,74 @@ export interface AlbumOptions {
   /** One caption per photo, or null for no captions. */
   captions: string[] | null;
   captionSize?: number;
+  /** Mat, border, caption type and cover page (see album-style.ts). */
+  style?: AlbumStyle;
+  /** Cover page text, used when `style.cover` is on. */
+  coverTitle?: string;
+  coverSubtitle?: string;
 }
 
 export const CAPTION_SIZE = 9;
 
-export function albumPageLayout(o: Pick<AlbumOptions, "pageSize" | "orientation" | "perPage" | "marginPt" | "gapPt"> & { captions: boolean; captionSize?: number }): AlbumLayout {
+export function albumPageLayout(
+  o: Pick<AlbumOptions, "pageSize" | "orientation" | "perPage" | "marginPt" | "gapPt"> & { captions: boolean; captionSize?: number; style?: AlbumStyle }
+): AlbumLayout {
   const [pageWidth, pageHeight] = orient(PAGE_TEMPLATES[o.pageSize], o.orientation);
-  const size = o.captionSize ?? CAPTION_SIZE;
+  const size = o.style?.captionSize ?? o.captionSize ?? CAPTION_SIZE;
+  const strip = o.captions && !(o.style && captionsInMat(o.style));
   return albumLayout({
     pageWidth,
     pageHeight,
     perPage: o.perPage,
     marginPt: o.marginPt,
     gapPt: o.gapPt,
-    captionHeightPt: o.captions ? size * 2.2 : 0,
+    captionHeightPt: strip ? size * 2.2 : 0,
   });
 }
 
+const STANDARD_FONT: Record<CaptionFont, StandardFonts> = {
+  sans: StandardFonts.Helvetica,
+  "sans-bold": StandardFonts.HelveticaBold,
+  serif: StandardFonts.TimesRoman,
+  "serif-italic": StandardFonts.TimesRomanItalic,
+  mono: StandardFonts.Courier,
+};
+
+function drawCover(page: PDFPage, title: PDFFont, sub: PDFFont, o: AlbumOptions, style: AlbumStyle) {
+  const { width: W, height: H } = page.getSize();
+  const ink = hexColor(autoTextColor(o.background));
+  const maxW = W - 2 * Math.max(48, o.marginPt);
+  const t = (o.coverTitle ?? "").trim() || "Photo album";
+  const titleSize = Math.min(34, Math.max(18, W / 18));
+  const cy = H * 0.56;
+  drawCenteredText(page, title, t, { x: (W - maxW) / 2, y: cy, width: maxW, height: titleSize * 1.4 }, titleSize, ink);
+  page.drawLine({
+    start: { x: W / 2 - 36, y: cy - 10 },
+    end: { x: W / 2 + 36, y: cy - 10 },
+    thickness: 1.2,
+    color: hexColor(style.coverAccent),
+  });
+  const s = (o.coverSubtitle ?? "").trim();
+  if (s) drawCenteredText(page, sub, s, { x: (W - maxW) / 2, y: cy - 44, width: maxW, height: 20 }, 11, ink);
+}
+
 export async function buildAlbumPdf(opts: AlbumOptions & Common): Promise<{ bytes: Uint8Array; pageCount: number }> {
-  const layout = albumPageLayout({ ...opts, captions: !!opts.captions });
-  const doc = await createImageDoc(opts.title);
-  const font = opts.captions ? await embedHelvetica(doc) : null;
-  const size = opts.captionSize ?? CAPTION_SIZE;
+  const style = opts.style ?? { ...PLAIN_STYLE, captionSize: opts.captionSize ?? CAPTION_SIZE };
+  const layout = albumPageLayout({ ...opts, captions: !!opts.captions, style });
+  const doc = await createImageDoc(opts.coverTitle?.trim() || opts.title);
+  const font = opts.captions ? await doc.embedFont(STANDARD_FONT[style.captionFont]) : null;
+  const size = style.captionSize;
+  const textColor = hexColor(captionColorFor(style, opts.background));
   const perPage = layout.cells.length;
-  let page = null as ReturnType<typeof doc.addPage> | null;
+  const shadow = rgb(0, 0, 0);
+  if (style.cover) {
+    const page = doc.addPage([layout.pageWidth, layout.pageHeight]);
+    page.drawRectangle({ x: 0, y: 0, width: layout.pageWidth, height: layout.pageHeight, color: hexColor(opts.background) });
+    const titleFont = await doc.embedFont(STANDARD_FONT[style.coverFont]);
+    const subFont = await doc.embedFont(style.coverFont === "mono" ? StandardFonts.Courier : StandardFonts.Helvetica);
+    drawCover(page, titleFont, subFont, opts, style);
+  }
+  let page = null as PDFPage | null;
   for (let i = 0; i < opts.count; i++) {
     checkAbort(opts.signal);
     opts.onProgress?.(i + 1, opts.count);
@@ -85,21 +130,32 @@ export async function buildAlbumPdf(opts: AlbumOptions & Common): Promise<{ byte
     }
     const cell = layout.cells[slot];
     const image = await embedPrepared(doc, await opts.getImage(i));
-    const place = albumPlacement(cell, image.width, image.height, opts.fit);
-    drawImageInBox(page!, image, place.clip, opts.fit);
-    const caption = opts.captions?.[i]?.trim();
+    const place = framedPlacement(cell, image.width, image.height, opts.fit, style);
+    const framed = style.matPt > 0 || style.matBottomPt > 0;
+    if (style.shadow) {
+      const off = Math.max(1.2, Math.min(3, place.frame.width / 120));
+      page!.drawRectangle({ ...place.frame, x: place.frame.x + off, y: place.frame.y - off, color: shadow, opacity: 0.16 });
+    }
+    if (framed) page!.drawRectangle({ ...place.frame, color: hexColor(style.matColor) });
+    drawImageInBox(page!, image, place.photo, opts.fit);
+    if (style.borderPt > 0) {
+      const b = style.borderPt;
+      page!.drawRectangle({
+        x: place.frame.x + b / 2,
+        y: place.frame.y + b / 2,
+        width: Math.max(0, place.frame.width - b),
+        height: Math.max(0, place.frame.height - b),
+        borderColor: hexColor(style.borderColor),
+        borderWidth: b,
+      });
+    }
+    const raw = opts.captions?.[i]?.trim();
+    const caption = raw && style.captionUpper ? raw.toUpperCase() : raw;
     if (font && place.caption && caption) {
-      drawCenteredText(page!, font, caption, place.caption, size, captionColor(opts.background));
+      drawCenteredText(page!, font, caption, place.caption, size, textColor);
     }
   }
   return { bytes: await saveImageDoc(doc), pageCount: doc.getPageCount() };
-}
-
-/** Dark text on light backgrounds, light text on dark ones. */
-function captionColor(bg: string) {
-  const c = hexColor(bg);
-  const lum = 0.2126 * c.red + 0.7152 * c.green + 0.0722 * c.blue;
-  return lum > 0.5 ? rgb(0.2, 0.25, 0.33) : rgb(0.92, 0.93, 0.95);
 }
 
 // ---------------------------------------------------------------------------
@@ -112,6 +168,16 @@ export interface ContactSheetOptions {
   labels: string[] | null;
   title: string;
   pageNumbers: boolean;
+  /** Thumbnail box height ÷ width (0.75 = 4:3 landscape box). */
+  aspect?: number;
+  /** "fit" shows the whole image, "fill" crops it to the box. */
+  fit?: FitMode;
+  /** Page colour; cells, borders and text follow it (light or dark). */
+  background?: string;
+  marginPt?: number;
+  gapPt?: number;
+  /** Blank ruled lines under each thumbnail for handwritten notes. */
+  noteLines?: number;
 }
 
 export const CONTACT = {
@@ -120,21 +186,40 @@ export const CONTACT = {
   labelSize: 6.5,
   titleSize: 13,
   footerSize: 8,
+  noteLinePt: 11,
 };
 
-export function contactPageLayout(o: Pick<ContactSheetOptions, "pageSize" | "orientation" | "cols" | "title" | "pageNumbers"> & { labels: boolean; count: number }) {
+function contactLabelBlock(labels: boolean, noteLines: number): number {
+  return (labels ? CONTACT.labelSize * 2.2 : 0) + Math.max(0, noteLines) * CONTACT.noteLinePt;
+}
+
+export function contactPageLayout(
+  o: Pick<ContactSheetOptions, "pageSize" | "orientation" | "cols" | "title" | "pageNumbers" | "aspect" | "marginPt" | "gapPt" | "noteLines"> & {
+    labels: boolean;
+    count: number;
+  }
+) {
   const [pageWidth, pageHeight] = orient(PAGE_TEMPLATES[o.pageSize], o.orientation);
   return contactSheetLayout({
     count: o.count,
     pageWidth,
     pageHeight,
     cols: o.cols,
-    marginPt: CONTACT.marginPt,
-    gapPt: CONTACT.gapPt,
-    labelHeightPt: o.labels ? CONTACT.labelSize * 2.2 : 0,
+    marginPt: o.marginPt ?? CONTACT.marginPt,
+    gapPt: o.gapPt ?? CONTACT.gapPt,
+    labelHeightPt: contactLabelBlock(o.labels, o.noteLines ?? 0),
     headerHeightPt: o.title.trim() ? CONTACT.titleSize * 2.2 : 0,
     footerHeightPt: o.pageNumbers ? CONTACT.footerSize * 2.4 : 0,
+    boxAspect: o.aspect,
   });
+}
+
+/** Cell, border and text colours that suit a light or a dark page. */
+export function contactPalette(background: string) {
+  const dark = luminance(background) < 0.45;
+  return dark
+    ? { cell: "#1c1c1f", border: "#3f3f46", label: "#e4e4e7", title: "#fafafa", muted: "#a1a1aa", rule: "#52525b" }
+    : { cell: "#f8fafc", border: "#e2e8f0", label: "#334155", title: "#0f172a", muted: "#64748b", rule: "#cbd5e1" };
 }
 
 export async function buildContactSheetPdf(opts: ContactSheetOptions & Common): Promise<{ bytes: Uint8Array; pageCount: number }> {
@@ -142,8 +227,13 @@ export async function buildContactSheetPdf(opts: ContactSheetOptions & Common): 
   const doc = await createImageDoc(opts.title.trim() || opts.title);
   const font = await embedHelvetica(doc);
   const bold = layout.header ? await doc.embedFont(StandardFonts.HelveticaBold) : font;
-  const border = rgb(0.886, 0.91, 0.941); // slate-200
-  const pages: ReturnType<typeof doc.addPage>[] = [];
+  const background = opts.background ?? "#ffffff";
+  const pal = contactPalette(background);
+  const paintPage = luminance(background) < 0.995;
+  const fit = opts.fit ?? "fit";
+  const noteLines = Math.max(0, opts.noteLines ?? 0);
+  const labelH = opts.labels ? CONTACT.labelSize * 2.2 : 0;
+  const pages: PDFPage[] = [];
   for (let i = 0; i < opts.count; i++) {
     checkAbort(opts.signal);
     opts.onProgress?.(i + 1, opts.count);
@@ -151,6 +241,7 @@ export async function buildContactSheetPdf(opts: ContactSheetOptions & Common): 
     if (slot === 0) {
       const page = doc.addPage([layout.pageWidth, layout.pageHeight]);
       pages.push(page);
+      if (paintPage) page.drawRectangle({ x: 0, y: 0, width: layout.pageWidth, height: layout.pageHeight, color: hexColor(background) });
       if (layout.header) {
         const t = opts.title.trim();
         page.drawText(fitText(bold, t, CONTACT.titleSize, layout.header.width), {
@@ -158,29 +249,42 @@ export async function buildContactSheetPdf(opts: ContactSheetOptions & Common): 
           y: layout.header.y + (layout.header.height - CONTACT.titleSize) / 2,
           size: CONTACT.titleSize,
           font: bold,
-          color: rgb(0.06, 0.09, 0.16),
+          color: hexColor(pal.title),
         });
       }
     }
     const page = pages[pages.length - 1];
     const cell = layout.cells[slot];
-    page.drawRectangle({ ...cell.image, color: rgb(0.973, 0.98, 0.988), borderColor: border, borderWidth: 0.5 });
+    page.drawRectangle({ ...cell.image, color: hexColor(pal.cell), borderColor: hexColor(pal.border), borderWidth: 0.5 });
     const image = await embedPrepared(doc, await opts.getImage(i));
-    const pad = 2;
+    const pad = fit === "fill" ? 0.5 : 2;
     drawImageInBox(
       page,
       image,
       { x: cell.image.x + pad, y: cell.image.y + pad, width: cell.image.width - 2 * pad, height: cell.image.height - 2 * pad },
-      "fit"
+      fit
     );
-    const label = opts.labels?.[i];
-    if (cell.caption && label) drawCenteredText(page, font, label, cell.caption, CONTACT.labelSize);
+    if (cell.caption) {
+      const label = opts.labels?.[i];
+      const top = cell.caption.y + cell.caption.height;
+      if (label && labelH > 0) {
+        drawCenteredText(page, font, label, { ...cell.caption, y: top - labelH, height: labelH }, CONTACT.labelSize, hexColor(pal.label));
+      }
+      for (let n = 1; n <= noteLines; n++) {
+        const y = top - labelH - n * CONTACT.noteLinePt + 2;
+        page.drawLine({
+          start: { x: cell.caption.x + 2, y },
+          end: { x: cell.caption.x + cell.caption.width - 2, y },
+          thickness: 0.4,
+          color: hexColor(pal.rule),
+        });
+      }
+    }
   }
   if (layout.footer) {
     pages.forEach((page, i) => {
-      drawCenteredText(page, font, `Page ${i + 1} of ${pages.length}`, layout.footer!, CONTACT.footerSize, rgb(0.39, 0.45, 0.55));
+      drawCenteredText(page, font, `Page ${i + 1} of ${pages.length}`, layout.footer!, CONTACT.footerSize, hexColor(pal.muted));
     });
   }
   return { bytes: await saveImageDoc(doc), pageCount: pages.length };
 }
-

@@ -14,7 +14,6 @@ import {
   formatInZone,
   nextRuns,
   parseField,
-  PRESETS,
   relative,
   splitExpression,
   timeZones,
@@ -25,6 +24,9 @@ import {
   type FieldState,
 } from "./cron-core";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
+import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { CRON_TEMPLATES, scheduleShape } from "./cron-templates";
+import { TemplateDrawer } from "./TemplateDrawer";
 import { cronAction, type CronSuggestion } from "./git-ai";
 
 const SYNTAX: [string, string][] = [
@@ -166,6 +168,35 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
   );
 }
 
+function Strip({ n, on, label, offset = 0 }: { n: number; on: number[] | null; label: string; offset?: number }) {
+  return (
+    <div className="flex items-center gap-1">
+      <span className="w-6 shrink-0 font-mono text-[8px] font-bold uppercase text-ink-muted">{label}</span>
+      <div className="flex flex-1 gap-px">
+        {Array.from({ length: n }, (_, i) => (
+          <span
+            key={i}
+            className={cn("h-2 flex-1 rounded-[1px]", on === null ? "bg-butter" : on.includes(i + offset) ? "bg-violet" : "bg-ink/10")}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Thumbnail: the expression plus which hours, weekdays and months it touches. */
+function CronThumb({ expr }: { expr: string }) {
+  const s = scheduleShape(expr);
+  return (
+    <div className="flex h-full flex-col justify-center gap-1 bg-white px-2">
+      <code className="truncate text-center font-mono text-[12px] font-bold text-ink">{expr}</code>
+      <Strip n={24} on={s.hours} label="hr" />
+      <Strip n={7} on={s.days} label="day" />
+      <Strip n={12} on={s.months} label="mon" offset={1} />
+    </div>
+  );
+}
+
 /** Cron expression builder, explainer and next-run calculator. */
 export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   const explain = mode === "explain";
@@ -219,6 +250,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   };
 
   const description = error ? null : describe(expr, use24);
+  const current = CRON_TEMPLATES.find((t) => t.expr === expr.trim());
   const aiActions = [
     {
       ...cronAction({ current: expr.trim(), timeZone: tz }, setExpr),
@@ -248,18 +280,17 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
           <AiAssist actions={aiActions} title="Cron from plain English" />
         </div>
       </Field>
-      <div className="flex flex-wrap gap-1.5" aria-label="Presets">
-        {PRESETS.map((p) => (
-          <button
-            key={p.expr}
-            type="button"
-            onClick={() => setExpr(p.expr)}
-            className={cn("rounded-full border-2 border-ink px-2.5 py-0.5 text-[11.5px] font-bold", expr.trim() === p.expr ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <TemplateDrawer label="Schedule templates" count={CRON_TEMPLATES.length} current={current?.name} maxHeight="max-h-[min(300px,40dvh)]">
+        <TemplateGallery
+          templates={CRON_TEMPLATES}
+          selectedId={current?.id}
+          onSelect={(t) => setExpr(t.expr)}
+          renderPreview={(t) => <CronThumb expr={t.expr} />}
+          title="Schedules"
+          columns="grid-cols-2 sm:grid-cols-3"
+          previewClassName="h-[74px]"
+        />
+      </TemplateDrawer>
       {error ? (
         <Notice tone="error">{error}</Notice>
       ) : (

@@ -12,6 +12,36 @@ import {
   type MeasureFn,
   type Pt,
 } from "../model";
+import { stampLayout, type StampFont, type StampLook } from "../stamps";
+
+/** A stamp's primitives in its own visual points (origin top-left). Shared with the gallery thumbnails. */
+export function StampShapes({ look, measure }: { look: StampLook; measure: MeasureFn }) {
+  const m = (text: string, font: StampFont, size: number) => measure(text, font, true, false, size);
+  return (
+    <>
+      {stampLayout(look, m).map((p, i) =>
+        p.kind === "path" ? (
+          <path key={i} d={p.d} fill={p.fill ?? "none"} stroke={p.stroke ?? "none"} strokeWidth={p.width} />
+        ) : (
+          <text
+            key={i}
+            x={p.x}
+            y={p.baseline}
+            fontFamily={FONT_CSS[p.font]}
+            fontWeight={700}
+            fontSize={p.size}
+            fill={p.color}
+            xmlSpace="preserve"
+            style={{ whiteSpace: "pre" }}
+            {...(p.width > 0 ? { textLength: p.width, lengthAdjust: "spacingAndGlyphs" } : {})}
+          >
+            {p.text}
+          </text>
+        )
+      )}
+    </>
+  );
+}
 
 /** Screen size of a note icon (CSS px, constant at every zoom like real note icons). */
 export const NOTE_PX = 24;
@@ -43,7 +73,8 @@ export function screenBounds(o: EditObject, g: PageGeometry, measure: MeasureFn)
     case "image":
     case "rect":
     case "ellipse":
-    case "whiteout": {
+    case "whiteout":
+    case "stamp": {
       const p = g.toScreen(o.at.x, o.at.y);
       return { x: p.x, y: p.y, w: o.w * s, h: o.h * s };
     }
@@ -244,6 +275,17 @@ export function ObjectView({ o, g, measure, imageUrl, interactive, hidden }: Vie
           })}
         </g>
       );
+    case "stamp": {
+      const p = g.toScreen(o.at.x, o.at.y);
+      return (
+        <g {...common} opacity={o.opacity}>
+          <rect x={p.x} y={p.y} width={o.w * s} height={o.h * s} fill="transparent" />
+          <g transform={`translate(${p.x} ${p.y}) scale(${s})`} pointerEvents="none">
+            <StampShapes look={o} measure={measure} />
+          </g>
+        </g>
+      );
+    }
     case "note": {
       const p = g.toScreen(o.at.x, o.at.y);
       const Icon = o.kind === "sticky" ? StickyNote : MessageSquare;

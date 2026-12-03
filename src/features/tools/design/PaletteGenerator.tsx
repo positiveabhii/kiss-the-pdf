@@ -26,6 +26,8 @@ import { canvasToBlob, makeCanvas, slugName } from "./canvas";
 import { ColorField, SplitTool } from "./design-ui";
 import { AiSwatches, DesignAiRow } from "./ai-preview";
 import { paletteAction } from "./design-ai";
+import { PALETTE_ROLES, PALETTE_TEMPLATES, type PaletteTemplate } from "./templates/palettes";
+import { TemplatePicker } from "./templates/ui";
 
 type Exported = "css" | "tailwind4" | "tailwind3" | "scss" | "json";
 
@@ -88,6 +90,18 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
   const [anchorStep, setAnchorStep] = useState("auto");
   const [fmt, setFmt] = useState<Exported>("css");
   const [scope, setScope] = useState<"scale" | "harmony" | "all">("all");
+  const [template, setTemplate] = useState<PaletteTemplate | null>(null);
+  /** A manual base change leaves the template's fixed roles behind. */
+  const changeBase = (hex: string) => {
+    setBase(hex);
+    setTemplate(null);
+  };
+  const applyTemplate = (t: PaletteTemplate) => {
+    setTemplate(t);
+    setBase(t.roles.primary);
+    setKind(t.harmony);
+    setName(slugName(t.name, "brand"));
+  };
 
   const baseRgb = useMemo(() => parseColor(base)!, [base]);
   const harmonyColors = useMemo(() => harmony(baseRgb, kind), [baseRgb, kind]);
@@ -98,7 +112,8 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
 
   const harmonySw: NamedSwatch[] = harmonyColors.map((c, i) => ({ name: `${stem}-${kind}-${i + 1}`, hex: rgbToHex(c, false) }));
   const scaleSw = scaleSwatches(stem, scale);
-  const chosen = scope === "scale" ? scaleSw : scope === "harmony" ? harmonySw : [...scaleSw, ...harmonySw];
+  const roleSw: NamedSwatch[] = template ? PALETTE_ROLES.map((role) => ({ name: `${stem}-${role}`, hex: template.roles[role] })) : [];
+  const chosen = scope === "scale" ? [...roleSw, ...scaleSw] : scope === "harmony" ? [...roleSw, ...harmonySw] : [...roleSw, ...scaleSw, ...harmonySw];
 
   const code =
     fmt === "css"
@@ -120,13 +135,33 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
       title="Base colour"
       controls={
         <>
+          <TemplatePicker
+            title="Brand palettes"
+            templates={PALETTE_TEMPLATES}
+            selectedId={template?.id}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/9]"
+            renderPreview={(t) => (
+              <div className="flex h-full w-full" style={{ background: t.roles.surface }}>
+                <div className="flex w-[58%] flex-col justify-between p-1.5">
+                  <span className="text-[13px] font-extrabold leading-none" style={{ color: t.roles.ink }}>Aa</span>
+                  <span className="h-2.5 w-[70%] rounded-full" style={{ background: t.roles.primary }} />
+                </div>
+                <div className="grid flex-1 grid-rows-3">
+                  <span style={{ background: t.roles.primary }} />
+                  <span style={{ background: t.roles.secondary }} />
+                  <span style={{ background: t.roles.accent }} />
+                </div>
+              </div>
+            )}
+          />
           <DesignAiRow
             title="AI palette"
             hint="Describe a brand or mood to pick the base colour and harmony."
             actions={[
               {
                 ...paletteAction({ base, harmony: kind, name }, (r) => {
-                  setBase(r.base);
+                  changeBase(r.base);
                   setKind(r.harmony);
                   setName(r.name);
                 }),
@@ -143,10 +178,10 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
               },
             ]}
           />
-          <ColorField id="pal-base" label="Base colour" value={base} onChange={setBase} />
+          <ColorField id="pal-base" label="Base colour" value={base} onChange={changeBase} />
           <button
             type="button"
-            onClick={() => setBase(rgbToHex(randomColor("vibrant"), false))}
+            onClick={() => changeBase(rgbToHex(randomColor("vibrant"), false))}
             className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold hover:bg-butter-soft"
           >
             <Shuffle size={13} /> Random base
@@ -172,10 +207,21 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
         </>
       }
     >
+      {template && (
+        <Panel title={`${template.name} · brand roles`} bodyClassName="p-2">
+          <div className="flex gap-1.5">
+            {PALETTE_ROLES.map((role) => (
+              <Swatch key={role} color={parseColor(template.roles[role])!} label={role} big />
+            ))}
+          </div>
+          <p className="mt-1.5 text-[11px] text-ink-muted">{template.description} Ink on surface passes WCAG AA. The roles are included in every export below.</p>
+        </Panel>
+      )}
+
       <Panel title={`${HARMONIES.find((h) => h.value === kind)!.label} harmony`} bodyClassName="p-2">
         <div className="flex gap-1.5">
           {harmonyColors.map((c, i) => (
-            <Swatch key={i} color={c} big onPick={() => setBase(rgbToHex(c, false))} />
+            <Swatch key={i} color={c} big onPick={() => changeBase(rgbToHex(c, false))} />
           ))}
         </div>
       </Panel>
@@ -183,7 +229,7 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
       <Panel title="50–950 scale" bodyClassName="p-2">
         <div className="grid grid-cols-6 gap-1 sm:grid-cols-11">
           {scale.map((s) => (
-            <Swatch key={s.step} color={s.color} label={`${s.step}${s.isBase ? " •" : ""}`} onPick={() => setBase(s.hex)} />
+            <Swatch key={s.step} color={s.color} label={`${s.step}${s.isBase ? " •" : ""}`} onPick={() => changeBase(s.hex)} />
           ))}
         </div>
       </Panel>
@@ -191,7 +237,7 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
       <Panel title="Tints and shades" bodyClassName="p-2">
         <div className="grid grid-cols-6 gap-1 sm:grid-cols-11">
           {[...tints, baseRgb, ...shades].map((c, i) => (
-            <Swatch key={i} color={c} label={i === 5 ? "base" : undefined} onPick={() => setBase(rgbToHex(c, false))} />
+            <Swatch key={i} color={c} label={i === 5 ? "base" : undefined} onPick={() => changeBase(rgbToHex(c, false))} />
           ))}
         </div>
       </Panel>
@@ -238,6 +284,7 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
             fileName={`${stem}-palette.png`}
             data={() =>
               swatchPng([
+                ...(template ? [{ title: `${template.name} roles`, colors: PALETTE_ROLES.map((role) => ({ hex: template.roles[role], label: role })) }] : []),
                 { title: `${HARMONIES.find((h) => h.value === kind)!.label} harmony`, colors: harmonySw.map((s) => ({ hex: s.hex, label: "" })) },
                 { title: `${stem} 50–950`, colors: scale.slice(0, 6).map((s) => ({ hex: s.hex, label: String(s.step) })) },
                 { title: "", colors: scale.slice(6).map((s) => ({ hex: s.hex, label: String(s.step) })) },

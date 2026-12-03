@@ -11,22 +11,12 @@ import { ColorField, GroupLabel, SmallButton, SplitTool } from "./design-ui";
 import { PATTERN_KINDS, type PatternKind } from "./gen-pattern";
 import { drawGrain, drawLinear, drawMesh, drawPattern, drawRadial } from "./gen-render";
 import type { MeshPoint } from "./gen-mesh";
+import { BACKGROUND_TEMPLATES, type BackgroundState, type BackgroundTemplate } from "./templates/backgrounds";
+import { LazyCanvas, TemplatePicker } from "./templates/ui";
 
 type Base = "solid" | "linear" | "radial" | "mesh";
 
-type State = {
-  base: Base;
-  colors: [string, string, string];
-  angle: number;
-  seed: number;
-  softness: number;
-  pattern: PatternKind | "none";
-  patternColor: string;
-  patternOpacity: number;
-  patternSize: number;
-  grain: number;
-  vignette: boolean;
-};
+type State = BackgroundState;
 
 const PRESETS: { group: string; items: { label: string; w: number; h: number }[] }[] = [
   { group: "Phone", items: [{ label: "iPhone", w: 1179, h: 2556 }, { label: "Android", w: 1080, h: 2400 }] },
@@ -89,22 +79,19 @@ async function exportImage(s: State, w: number, h: number, type: "image/png" | "
 }
 
 export default function BackgroundGenerator() {
-  const [s, setS] = useState<State>({
-    base: "mesh",
-    colors: THEMES[0],
-    angle: 135,
-    seed: 12,
-    softness: 0.6,
-    pattern: "none",
-    patternColor: "#ffffff",
-    patternOpacity: 0.15,
-    patternSize: 48,
-    grain: 0.1,
-    vignette: false,
-  });
-  const [w, setW] = useState(1920);
-  const [h, setH] = useState(1080);
-  const [preset, setPreset] = useState("Full HD");
+  const first = BACKGROUND_TEMPLATES[0];
+  const [s, setS] = useState<State>(first.state);
+  const [w, setW] = useState(first.size.w);
+  const [h, setH] = useState(first.size.h);
+  const [preset, setPreset] = useState(first.size.label);
+  const [templateId, setTemplateId] = useState<string | undefined>(first.id);
+  const applyTemplate = (t: BackgroundTemplate) => {
+    setTemplateId(t.id);
+    setS({ ...t.state, colors: [...t.state.colors] });
+    setW(t.size.w);
+    setH(t.size.h);
+    setPreset(t.size.label);
+  };
   const [fmt, setFmt] = useState<"png" | "jpg">("png");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const set = <K extends keyof State>(k: K, v: State[K]) => setS((p) => ({ ...p, [k]: v }));
@@ -136,6 +123,25 @@ export default function BackgroundGenerator() {
       title="Background"
       controls={
         <>
+          <TemplatePicker
+            title="Wallpaper templates"
+            templates={BACKGROUND_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/10]"
+            renderPreview={(t) => (
+              <div className="flex h-full w-full items-center justify-center bg-ink/5">
+                <div className={t.size.w / t.size.h > 1.6 ? "w-full overflow-hidden" : "h-full overflow-hidden"} style={{ aspectRatio: `${t.size.w} / ${t.size.h}` }}>
+                  <LazyCanvas
+                    width={Math.max(24, Math.round((128 * t.size.w) / Math.max(t.size.w, t.size.h)))}
+                    height={Math.max(24, Math.round((128 * t.size.h) / Math.max(t.size.w, t.size.h)))}
+                    drawKey={t.id}
+                    draw={(ctx, cw, ch) => render(ctx, cw, ch, t.state, cw / t.size.w)}
+                  />
+                </div>
+              </div>
+            )}
+          />
           <div className="space-y-2">
             <GroupLabel>Size</GroupLabel>
             {PRESETS.map((g) => (

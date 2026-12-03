@@ -132,12 +132,67 @@ export type RenderOptions = {
   grid?: boolean;
   horizontal?: boolean;
   colors?: string[];
+  /** Visual style (colours, type, shapes). Missing keys use DEFAULT_THEME. */
+  theme?: Partial<ChartTheme>;
 };
 
-const FONT = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-const INK = "#15112e";
-const MUTED = "#6b6680";
-const GRID = "#e9e6f0";
+/**
+ * The look of a chart, kept apart from the data so a template can restyle a
+ * chart without touching the person's columns. Fonts are system stacks: the
+ * SVG is downloaded and must look the same without web fonts.
+ */
+export type ChartTheme = {
+  background: string;
+  /** Titles, category labels and value labels. */
+  ink: string;
+  /** Axis numbers and secondary text. */
+  muted: string;
+  grid: string;
+  /** Text drawn on top of coloured slices. */
+  onColor: string;
+  font: string;
+  titleSize: number;
+  titleWeight: number;
+  titleAlign: "center" | "left";
+  /** SVG dash pattern for gridlines, e.g. "4 4"; empty for solid. */
+  gridDash: string;
+  /** Corner radius of bars, in px. */
+  radius: number;
+  lineWidth: number;
+  /** Dots on line and area points. */
+  dots: boolean;
+  areaOpacity: number;
+  /** Hole of a pie as a share of its radius: 0 = full pie, 0.55 = donut. */
+  donut: number;
+  /** A solid baseline under the plot. */
+  axisLine: boolean;
+};
+
+export const FONT_STACKS = {
+  sans: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  serif: "Georgia, 'Times New Roman', Times, serif",
+  mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+  condensed: "'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif",
+} as const;
+
+export const DEFAULT_THEME: ChartTheme = {
+  background: "#ffffff",
+  ink: "#15112e",
+  muted: "#6b6680",
+  grid: "#e9e6f0",
+  onColor: "#ffffff",
+  font: FONT_STACKS.sans,
+  titleSize: 18,
+  titleWeight: 700,
+  titleAlign: "center",
+  gridDash: "",
+  radius: 4,
+  lineWidth: 2,
+  dots: true,
+  areaOpacity: 0.25,
+  donut: 0.55,
+  axisLine: false,
+};
 
 export function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -177,18 +232,24 @@ function truncate(s: string, n: number) {
 
 export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions): string {
   const colors = o.colors ?? PALETTE;
+  const th: ChartTheme = { ...DEFAULT_THEME, ...o.theme };
+  const { ink: INK, muted: MUTED, grid: GRID } = th;
+  const dash = th.gridDash ? ` stroke-dasharray="${th.gridDash}"` : "";
   const W = o.width;
   const H = o.height;
   const parts: string[] = [];
   const titleH = o.title ? 34 : 8;
   const multi = model.kind === "series" && model.series.length > 1;
   const legendH = multi && type !== "pie" ? 24 : 0;
-  parts.push(`<rect width="${W}" height="${H}" fill="#ffffff"/>`);
-  if (o.title) parts.push(`<text x="${W / 2}" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="${INK}">${esc(o.title)}</text>`);
+  parts.push(`<rect width="${W}" height="${H}" fill="${th.background}"/>`);
+  if (o.title) {
+    const left = th.titleAlign === "left";
+    parts.push(`<text x="${left ? 16 : W / 2}" y="24" text-anchor="${left ? "start" : "middle"}" font-size="${th.titleSize}" font-weight="${th.titleWeight}" fill="${INK}">${esc(o.title)}</text>`);
+  }
 
   if (model.kind === "series" && type === "pie") {
-    parts.push(...pie(model, W, H, titleH, colors, o.values !== false));
-    return wrap(W, H, parts, o.title);
+    parts.push(...pie(model, W, H, titleH, colors, o.values !== false, th));
+    return wrap(W, H, parts, o.title, th.font);
   }
 
   // Cartesian frame
@@ -228,12 +289,19 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
   for (const t of ticks) {
     const p = valPos(t);
     if (horiz) {
-      if (o.grid !== false || t === 0) parts.push(`<line x1="${p}" x2="${p}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${t === 0 ? MUTED : GRID}" stroke-width="1"/>`);
+      if (o.grid !== false || t === 0) parts.push(`<line x1="${p}" x2="${p}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${t === 0 ? MUTED : GRID}" stroke-width="1"${t === 0 ? "" : dash}/>`);
       parts.push(`<text x="${p}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="12" fill="${MUTED}">${short(t)}</text>`);
     } else {
-      if (o.grid !== false || t === 0) parts.push(`<line x1="${pad.l}" x2="${pad.l + iw}" y1="${p}" y2="${p}" stroke="${t === 0 ? MUTED : GRID}" stroke-width="1"/>`);
+      if (o.grid !== false || t === 0) parts.push(`<line x1="${pad.l}" x2="${pad.l + iw}" y1="${p}" y2="${p}" stroke="${t === 0 ? MUTED : GRID}" stroke-width="1"${t === 0 ? "" : dash}/>`);
       parts.push(`<text x="${pad.l - 6}" y="${p + 4}" text-anchor="end" font-size="12" fill="${MUTED}">${short(t)}</text>`);
     }
+  }
+  if (th.axisLine) {
+    parts.push(
+      horiz
+        ? `<line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${INK}" stroke-width="1.5"/>`
+        : `<line x1="${pad.l}" x2="${pad.l + iw}" y1="${pad.t + ih}" y2="${pad.t + ih}" stroke="${INK}" stroke-width="1.5"/>`
+    );
   }
   if (o.xLabel) parts.push(`<text x="${pad.l + iw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="${INK}">${esc(o.xLabel)}</text>`);
   if (o.yLabel) parts.push(`<text transform="translate(14 ${pad.t + ih / 2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="600" fill="${INK}">${esc(o.yLabel)}</text>`);
@@ -269,8 +337,8 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
           const thick = Math.max(1, bw - 2);
           const tip = `${xs[i]}: ${short(v)}${multi ? ` (${s.name})` : ""}`;
           const rect = horiz
-            ? `<rect x="${Math.min(valPos(0), valPos(v))}" y="${off}" width="${Math.abs(valPos(v) - valPos(0))}" height="${thick}" rx="${Math.min(4, thick / 2)}" fill="${colors[k % colors.length]}"><title>${esc(tip)}</title></rect>`
-            : `<rect x="${off}" y="${Math.min(a, b)}" width="${thick}" height="${Math.abs(b - a)}" rx="${Math.min(4, thick / 2)}" fill="${colors[k % colors.length]}"><title>${esc(tip)}</title></rect>`;
+            ? `<rect x="${Math.min(valPos(0), valPos(v))}" y="${off}" width="${Math.abs(valPos(v) - valPos(0))}" height="${thick}" rx="${Math.min(th.radius, thick / 2)}" fill="${colors[k % colors.length]}"><title>${esc(tip)}</title></rect>`
+            : `<rect x="${off}" y="${Math.min(a, b)}" width="${thick}" height="${Math.abs(b - a)}" rx="${Math.min(th.radius, thick / 2)}" fill="${colors[k % colors.length]}"><title>${esc(tip)}</title></rect>`;
           parts.push(rect);
           if (o.values && n <= 40) {
             parts.push(
@@ -288,14 +356,14 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
         const d = pts.reduce((acc, p, i) => (p ? `${acc}${acc && pts[i - 1] ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}` : acc), "");
         if (type === "area") {
           const valid = pts.filter(Boolean) as number[][];
-          if (valid.length) parts.push(`<path d="M${valid[0][0]},${valPos(Math.max(yMin, 0))}${valid.map((p) => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}L${valid[valid.length - 1][0]},${valPos(Math.max(yMin, 0))}Z" fill="${col}" fill-opacity="${multi ? 0.18 : 0.25}"/>`);
+          if (valid.length) parts.push(`<path d="M${valid[0][0]},${valPos(Math.max(yMin, 0))}${valid.map((p) => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}L${valid[valid.length - 1][0]},${valPos(Math.max(yMin, 0))}Z" fill="${col}" fill-opacity="${multi ? th.areaOpacity * 0.72 : th.areaOpacity}"/>`);
         }
-        parts.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
-        const dots = n <= 60;
+        parts.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${th.lineWidth}" stroke-linejoin="round" stroke-linecap="round"/>`);
+        const dots = th.dots && n <= 60;
         pts.forEach((p, i) => {
           if (!p) return;
           const tip = esc(`${xs[i]}: ${short(s.values[i])}${multi ? ` (${s.name})` : ""}`);
-          parts.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${dots ? 4 : 6}" fill="${dots ? col : "transparent"}" stroke="${dots ? "#ffffff" : "none"}" stroke-width="2"><title>${tip}</title></circle>`);
+          parts.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${dots ? 4 : 6}" fill="${dots ? col : "transparent"}" stroke="${dots ? th.background : "none"}" stroke-width="2"><title>${tip}</title></circle>`);
           if (o.values && n <= 24) parts.push(`<text x="${p[0]}" y="${p[1] - 8}" text-anchor="middle" font-size="10.5" fill="${INK}">${short(s.values[i])}</text>`);
         });
       });
@@ -305,7 +373,7 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
     const bw = iw / n;
     model.bins.forEach((b, i) => {
       const y = valPos(b.count);
-      parts.push(`<rect x="${pad.l + bw * i + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${pad.t + ih - y}" rx="${Math.min(3, bw / 4)}" fill="${colors[0]}"><title>${esc(`${short(b.x0)} to ${short(b.x1)}: ${b.count}`)}</title></rect>`);
+      parts.push(`<rect x="${pad.l + bw * i + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${pad.t + ih - y}" rx="${Math.min(th.radius, 3, bw / 4)}" fill="${colors[0]}"><title>${esc(`${short(b.x0)} to ${short(b.x1)}: ${b.count}`)}</title></rect>`);
       if (o.values && n <= 30 && b.count) parts.push(`<text x="${pad.l + bw * (i + 0.5)}" y="${y - 4}" text-anchor="middle" font-size="10.5" fill="${INK}">${b.count}</text>`);
     });
     const every = Math.ceil(n / Math.max(2, Math.floor(iw / 60)));
@@ -321,20 +389,21 @@ export function renderSvg(model: ChartModel, type: ChartType, o: RenderOptions):
     const x1 = xt[xt.length - 1];
     const xPos = (v: number) => pad.l + ((v - x0) / (x1 - x0)) * iw;
     for (const t of xt) {
-      if (o.grid !== false) parts.push(`<line x1="${xPos(t)}" x2="${xPos(t)}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${GRID}"/>`);
+      if (o.grid !== false) parts.push(`<line x1="${xPos(t)}" x2="${xPos(t)}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${GRID}"${dash}/>`);
       parts.push(`<text x="${xPos(t)}" y="${pad.t + ih + 16}" text-anchor="middle" font-size="12" fill="${MUTED}">${short(t)}</text>`);
     }
     const r = model.points.length > 2000 ? 2 : 4;
     const pts = model.points.length > 20000 ? model.points.filter((_, i) => i % Math.ceil(model.points.length / 20000) === 0) : model.points;
     for (const p of pts) {
       const tip = model.points.length <= 2000 ? `<title>${esc(`${p.label}: ${short(p.x)}, ${short(p.y)}`)}</title>` : "";
-      parts.push(`<circle cx="${xPos(p.x).toFixed(1)}" cy="${valPos(p.y).toFixed(1)}" r="${r}" fill="${colors[0]}" fill-opacity="0.65" stroke="#ffffff" stroke-width="${r > 2 ? 1 : 0}">${tip}</circle>`);
+      parts.push(`<circle cx="${xPos(p.x).toFixed(1)}" cy="${valPos(p.y).toFixed(1)}" r="${r}" fill="${colors[0]}" fill-opacity="0.65" stroke="${th.background}" stroke-width="${r > 2 ? 1 : 0}">${tip}</circle>`);
     }
   }
-  return wrap(W, H, parts, o.title);
+  return wrap(W, H, parts, o.title, th.font);
 }
 
-function pie(model: SeriesModel, W: number, H: number, top: number, colors: string[], labels: boolean): string[] {
+function pie(model: SeriesModel, W: number, H: number, top: number, colors: string[], labels: boolean, th: ChartTheme): string[] {
+  const { ink: INK, muted: MUTED } = th;
   const s = model.series[0];
   const vals = s.values.map((v) => (Number.isFinite(v) && v > 0 ? v : 0));
   const total = vals.reduce((a, b) => a + b, 0) || 1;
@@ -342,7 +411,7 @@ function pie(model: SeriesModel, W: number, H: number, top: number, colors: stri
   const cx = (W - legendW) / 2;
   const cy = top + (H - top) / 2;
   const R = Math.max(30, Math.min((W - legendW) / 2 - 20, (H - top) / 2 - 16));
-  const inner = R * 0.55;
+  const inner = R * Math.max(0, Math.min(0.9, th.donut));
   const out: string[] = [];
   let a = -Math.PI / 2;
   const slotColor = (i: number) => (i < colors.length ? colors[i] : "#9a95a8");
@@ -354,16 +423,20 @@ function pie(model: SeriesModel, W: number, H: number, top: number, colors: stri
     const p = (ang: number, r: number) => `${(cx + r * Math.cos(ang)).toFixed(2)},${(cy + r * Math.sin(ang)).toFixed(2)}`;
     const tip = esc(`${model.categories[i]}: ${short(v)} (${((v / total) * 100).toFixed(1)}%)`);
     if (da >= Math.PI * 2 - 1e-9) out.push(`<circle cx="${cx}" cy="${cy}" r="${(R + inner) / 2}" fill="none" stroke="${slotColor(i)}" stroke-width="${R - inner}"><title>${tip}</title></circle>`);
-    else out.push(`<path d="M${p(a, R)}A${R},${R} 0 ${large} 1 ${p(a2, R)}L${p(a2, inner)}A${inner},${inner} 0 ${large} 0 ${p(a, inner)}Z" fill="${slotColor(i)}" stroke="#ffffff" stroke-width="2"><title>${tip}</title></path>`);
+    else if (inner > 0) out.push(`<path d="M${p(a, R)}A${R},${R} 0 ${large} 1 ${p(a2, R)}L${p(a2, inner)}A${inner},${inner} 0 ${large} 0 ${p(a, inner)}Z" fill="${slotColor(i)}" stroke="${th.background}" stroke-width="2"><title>${tip}</title></path>`);
+    else out.push(`<path d="M${cx},${cy}L${p(a, R)}A${R},${R} 0 ${large} 1 ${p(a2, R)}Z" fill="${slotColor(i)}" stroke="${th.background}" stroke-width="2"><title>${tip}</title></path>`);
     if (labels && da > 0.25) {
       const m = (a + a2) / 2;
-      const [lx, ly] = [cx + ((R + inner) / 2) * Math.cos(m), cy + ((R + inner) / 2) * Math.sin(m)];
-      out.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${Math.round((v / total) * 100)}%</text>`);
+      const mid = inner > 0 ? (R + inner) / 2 : R * 0.62;
+      const [lx, ly] = [cx + mid * Math.cos(m), cy + mid * Math.sin(m)];
+      out.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${th.onColor}">${Math.round((v / total) * 100)}%</text>`);
     }
     a = a2;
   });
-  out.push(`<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">${short(total)}</text>`);
-  out.push(`<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" fill="${MUTED}">total</text>`);
+  if (inner >= 34) {
+    out.push(`<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">${short(total)}</text>`);
+    out.push(`<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" fill="${MUTED}">total</text>`);
+  }
   const lx = W - legendW + 8;
   const rows = Math.min(model.categories.length, Math.floor((H - top - 10) / 20));
   const ly0 = cy - (rows * 20) / 2;
@@ -376,6 +449,6 @@ function pie(model: SeriesModel, W: number, H: number, top: number, colors: stri
   return out;
 }
 
-function wrap(W: number, H: number, parts: string[], title?: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${FONT}" role="img"${title ? ` aria-label="${esc(title)}"` : ""}>${parts.join("")}</svg>`;
+function wrap(W: number, H: number, parts: string[], title: string | undefined, font: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${esc(font)}" role="img"${title ? ` aria-label="${esc(title)}"` : ""}>${parts.join("")}</svg>`;
 }

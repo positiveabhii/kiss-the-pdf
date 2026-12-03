@@ -14,6 +14,8 @@
  * comes out upright to the viewer, just as it was on screen.
  */
 
+import type { StampFont, StampStyle } from "./stamps";
+
 export type Pt = { x: number; y: number };
 export type Rotation = 0 | 90 | 180 | 270;
 
@@ -104,6 +106,18 @@ export interface MarkupLineObj extends Base {
   thickness: number;
 }
 
+/** A business stamp (stamps.ts): vector frame + standard-font words. */
+export interface StampObj extends Base, Box {
+  type: "stamp";
+  templateId: string;
+  style: StampStyle;
+  label: string;
+  sub: string;
+  color: string;
+  textColor: string;
+  font: StampFont;
+}
+
 /** A real PDF /Text annotation (sticky note or comment). */
 export interface NoteObj extends Base {
   type: "note";
@@ -127,12 +141,13 @@ export type EditObject =
   | InkObj
   | HighlightObj
   | MarkupLineObj
-  | NoteObj;
+  | NoteObj
+  | StampObj;
 
-export type BoxObject = ImageObj | ShapeObj | WhiteoutObj;
+export type BoxObject = ImageObj | ShapeObj | WhiteoutObj | StampObj;
 
 export function isBoxObject(o: EditObject): o is BoxObject {
-  return o.type === "image" || o.type === "rect" || o.type === "ellipse" || o.type === "whiteout";
+  return o.type === "image" || o.type === "rect" || o.type === "ellipse" || o.type === "whiteout" || o.type === "stamp";
 }
 
 /** Raster images referenced by ImageObj.imageId. */
@@ -337,6 +352,7 @@ export function translateObject<T extends EditObject>(o: T, dx: number, dy: numb
     case "ellipse":
     case "whiteout":
     case "note":
+    case "stamp":
       return { ...o, at: mv(o.at) };
     case "line":
     case "arrow":
@@ -381,6 +397,8 @@ export function objectLabel(o: EditObject): string {
       return "Strikethrough";
     case "note":
       return o.kind === "sticky" ? "Sticky note" : "Comment";
+    case "stamp":
+      return "Stamp";
   }
 }
 

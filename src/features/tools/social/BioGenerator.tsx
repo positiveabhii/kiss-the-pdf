@@ -11,6 +11,10 @@ import { BIO_TARGETS, bioLength, generateBios, limitFor, type BioFields, type Bi
 import { LIMIT_BY_ID, type TextLimitId } from "./platforms";
 import { bioAction } from "./profiles-ai";
 import { HeaderButton, LimitMeter, OptionsBar, textareaClass } from "./posts-ui";
+import { BIO_TEMPLATES, applyBioTemplate, previewBioTemplate } from "./bio-templates";
+import { fillTemplateAction } from "./template-ai";
+import { placeholdersIn } from "./template-core";
+import { AppliedNote, TemplatePicker, TextCardPreview, useApplied } from "./template-ui";
 
 const EMPTY: BioFields = { role: "", topics: "", audience: "", location: "", proof: "", cta: "" };
 
@@ -44,6 +48,7 @@ export default function BioGenerator({ platform }: { platform?: string }) {
   const ideas = useMemo(() => generateBios(fields, layout === "lines" && target === "linkedin-headline" ? "pipes" : layout), [fields, layout, target]);
   const set = (k: keyof BioFields, v: string) => setFields((p) => ({ ...p, [k]: v }));
   const filled = Object.values(fields).some((v) => v.trim());
+  const { applied, setApplied, clear } = useApplied<string>();
 
   return (
     <div className="w-full space-y-3 text-left">
@@ -63,10 +68,28 @@ export default function BioGenerator({ platform }: { platform?: string }) {
             { value: "sentence", label: "Sentences" },
           ]}
         />
-        <div className="ml-auto pb-0.5">
-          <AiAssist title="AI bio writer" actions={[bioAction({ fields, current: bio, target: { label, limit }, apply: setBio })]} />
+        <div className="ml-auto flex items-end gap-2 pb-0.5">
+          <TemplatePicker
+            title="Bio templates"
+            templates={BIO_TEMPLATES}
+            selectedId={applied?.id}
+            previewClassName="aspect-[5/4]"
+            renderPreview={(t) => <TextCardPreview text={previewBioTemplate(t, fields)} group={t.group} label={t.group} />}
+            onSelect={(t) => {
+              setApplied({ id: t.id, name: t.name, prev: bio });
+              setBio(applyBioTemplate(t, fields));
+            }}
+          />
+          <AiAssist
+            title="AI bio writer"
+            actions={[
+              bioAction({ fields, current: bio, target: { label, limit }, apply: setBio }),
+              fillTemplateAction({ text: bio, target: { label, limit, rule: "Keep it as short as the template; line breaks stay where they are." }, apply: setBio }),
+            ]}
+          />
         </div>
       </OptionsBar>
+      {applied && <AppliedNote name={applied.name} left={placeholdersIn(bio).length} onUndo={() => (setBio(applied.prev), clear())} onDismiss={clear} />}
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Panel

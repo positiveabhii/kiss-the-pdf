@@ -7,17 +7,12 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { PreviewTool } from "@/features/tools/kit/PreviewTool";
 import { AiPreviewBox, DesignAiRow } from "./ai-preview";
 import { gradientAction } from "./design-ai";
+import { GRADIENT_TEMPLATES, type GradientTemplate } from "./templates/gradients";
+import { TemplatePicker } from "./templates/ui";
 
 type Stop = { color: string; at: number };
 type Kind = "linear" | "radial" | "conic";
 
-const PRESETS: Stop[][] = [
-  [{ color: "#5b3df5", at: 0 }, { color: "#ff9ccf", at: 100 }],
-  [{ color: "#ffd45c", at: 0 }, { color: "#ff8a6b", at: 100 }],
-  [{ color: "#7fdbe0", at: 0 }, { color: "#a9c8ff", at: 50 }, { color: "#c8bcff", at: 100 }],
-  [{ color: "#0f2027", at: 0 }, { color: "#2c5364", at: 100 }],
-  [{ color: "#9bebc2", at: 0 }, { color: "#ffd45c", at: 100 }],
-];
 
 export function gradientCss(kind: Kind, angle: number, stops: Stop[]): string {
   const list = [...stops].sort((a, b) => a.at - b.at).map((s) => `${s.color} ${s.at}%`).join(", ");
@@ -29,9 +24,17 @@ export function gradientCss(kind: Kind, angle: number, stops: Stop[]): string {
 const rand = () => `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0")}`;
 
 export default function GradientGenerator() {
-  const [kind, setKind] = useState<Kind>("linear");
-  const [angle, setAngle] = useState(135);
-  const [stops, setStops] = useState<Stop[]>(PRESETS[0]);
+  const first = GRADIENT_TEMPLATES[0];
+  const [kind, setKind] = useState<Kind>(first.kind);
+  const [angle, setAngle] = useState(first.angle);
+  const [stops, setStops] = useState<Stop[]>(first.stops);
+  const [templateId, setTemplateId] = useState<string | undefined>(first.id);
+  const applyTemplate = (t: GradientTemplate) => {
+    setTemplateId(t.id);
+    setKind(t.kind);
+    setAngle(t.angle);
+    setStops(t.stops.map((x) => ({ ...x })));
+  };
 
   const css = gradientCss(kind, angle, stops);
   const update = (i: number, patch: Partial<Stop>) => setStops((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -41,6 +44,14 @@ export default function GradientGenerator() {
       background="white"
       controls={
         <>
+          <TemplatePicker
+            title="Gradient templates"
+            templates={GRADIENT_TEMPLATES}
+            selectedId={templateId}
+            onSelect={applyTemplate}
+            previewClassName="aspect-[16/10]"
+            renderPreview={(t) => <div className="h-full w-full" style={{ background: gradientCss(t.kind, t.angle, t.stops) }} />}
+          />
           <DesignAiRow
             title="AI gradient"
             hint="Describe a mood or brand to get a starting gradient."
@@ -106,21 +117,6 @@ export default function GradientGenerator() {
               >
                 <Shuffle size={13} /> Random colours
               </button>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Presets</span>
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Preset ${i + 1}`}
-                  onClick={() => setStops(p)}
-                  className="h-9 w-14 rounded-lg border-2 border-ink shadow-chunky-sm"
-                  style={{ background: gradientCss("linear", 135, p) }}
-                />
-              ))}
             </div>
           </div>
         </>

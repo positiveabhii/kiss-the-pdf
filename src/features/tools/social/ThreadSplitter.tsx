@@ -10,6 +10,30 @@ import { AiAssist } from "../ai-kit/AiAssist";
 import { threadFromNotesAction, threadHookAction } from "./posts-ai";
 import { HeaderButton, OptionsBar, PANEL_H, textareaClass } from "./posts-ui";
 import { THREAD_PLATFORMS, counter, label, splitThread, type Numbering, type ThreadPlatform } from "./thread-core";
+import { THREAD_TEMPLATES, type ThreadTemplate } from "./thread-templates";
+import { fillTemplateAction } from "./template-ai";
+import { placeholdersIn } from "./template-core";
+import { AppliedNote, MarkPlaceholders, TemplatePicker, accentFor, useApplied } from "./template-ui";
+
+/** Gallery thumbnail: the first posts of the thread as stacked cards. */
+function ThreadThumb({ t }: { t: ThreadTemplate }) {
+  const posts = t.body.split(/\n---\n/);
+  return (
+    <div className="absolute inset-0 flex flex-col gap-1 overflow-hidden bg-cream p-1.5" aria-hidden="true">
+      {posts.slice(0, 3).map((p, i) => (
+        <div key={i} className="relative shrink-0 overflow-hidden rounded-md border border-ink/70 bg-white py-1 pl-2.5 pr-1.5">
+          <span className={cn("absolute inset-y-0 left-0 w-1", accentFor(t.group))} />
+          <p className="line-clamp-3 whitespace-pre-wrap break-words text-[8.5px] leading-[1.3] text-ink">
+            <MarkPlaceholders text={p} />
+          </p>
+          <span className="absolute bottom-0 right-1 font-mono text-[7px] font-bold text-ink-muted">
+            {i + 1}/{posts.length}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const SAMPLE = `Most people think a budget is about cutting back. It isn't. A budget is a plan for where your money goes before it goes there.
 
@@ -39,6 +63,7 @@ export default function ThreadSplitter({ platform: initialPlatform }: { platform
   const all = posts.map((x) => x.text).join("\n\n");
   const reserve = numbering === "none" ? 0 : counter(p.weighted)(label(numbering, 99, 99)) + 1;
   const aiOpts = { text: input, platform: p.label, limit, weighted: p.weighted, reserve };
+  const { applied, setApplied, clear } = useApplied<string>();
 
   return (
     <div className="w-full space-y-3 text-left">
@@ -85,16 +110,33 @@ export default function ThreadSplitter({ platform: initialPlatform }: { platform
             />
           </Field>
         )}
-        <div className="ml-auto pb-0.5">
+        <div className="ml-auto flex items-end gap-2 pb-0.5">
+          <TemplatePicker
+            title="Thread templates"
+            templates={THREAD_TEMPLATES}
+            selectedId={applied?.id}
+            previewClassName="aspect-[4/5]"
+            renderPreview={(t) => <ThreadThumb t={t} />}
+            onSelect={(t) => {
+              setApplied({ id: t.id, name: t.name, prev: input });
+              setInput(t.body);
+            }}
+          />
           <AiAssist
             title="AI thread help"
             actions={[
               threadFromNotesAction({ ...aiOpts, apply: (list) => setInput(list.join("\n---\n")) }),
               threadHookAction({ ...aiOpts, apply: (hook) => setInput((cur) => `${hook}\n---\n${cur}`) }),
+              fillTemplateAction({
+                text: input,
+                target: { label: `${p.label} thread`, rule: `Keep every line that has only --- (each marks a new post), and keep each post under ${limit} characters.` },
+                apply: setInput,
+              }),
             ]}
           />
         </div>
       </OptionsBar>
+      {applied && <AppliedNote name={applied.name} left={placeholdersIn(input).length} onUndo={() => (setInput(applied.prev), clear())} onDismiss={clear} />}
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel
