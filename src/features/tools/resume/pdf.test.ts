@@ -51,7 +51,7 @@ describe("PDF export", () => {
     expect(text).toContain("₹14 lakh");
     // Headings come before their content.
     expect(text.indexOf("EXPERIENCE")).toBeLessThan(text.indexOf("Kestrel Commerce"));
-    expect(text.indexOf("SKILLS")).toBeLessThan(text.indexOf("Kafka"));
+    expect(text.indexOf("SKILLS")).toBeLessThan(text.indexOf("Elasticsearch"));
   });
 
   it("sets metadata and clickable links", async () => {
