@@ -2,7 +2,6 @@ import type { ToolLoaders } from "../types";
 
 /** Tool id → lazy component import. One chunk per tool. */
 export const socialTools: ToolLoaders = {
-  // Entries are added as each component lands.
   // Images
   "social-media-image-resizer": () => import("./ImageResizer"),
   "social-media-post-maker": () => import("./PostImageMaker"),
@@ -14,4 +13,8 @@ export const socialTools: ToolLoaders = {
   "hashtag-generator": () => import("./HashtagGenerator"),
   "thread-splitter": () => import("./ThreadSplitter"),
   "social-post-preview": () => import("./PostPreview"),
+  // Profiles and YouTube
+  "youtube-tag-generator": () => import("./YoutubeHelper"),
+  "bio-generator": () => import("./BioGenerator"),
+  "link-in-bio-builder": () => import("./LinkInBioBuilder"),
 };

@@ -137,7 +137,7 @@ export default function FontLibrary({ family }: { family?: string }) {
         )}
       </section>
 
-      <div className="kp-scroll min-h-0 flex-1 overflow-y-auto rounded-xl border-2 border-ink bg-cream p-2 max-lg:max-h-[75vh]">
+      <div className="kp-scroll min-h-0 flex-1 overflow-y-auto pb-1.5 pr-1.5 max-lg:max-h-[75vh]">
         {list.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 py-12 text-center text-sm text-ink-soft">
             <p>No family matches these filters.</p>
@@ -146,7 +146,7 @@ export default function FontLibrary({ family }: { family?: string }) {
             </button>
           </div>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((f) => (
               <FontCard key={f.slug} f={f} text={dtext} size={size} weight={weight} onOpen={() => setSelected(f.slug)} note={reasons.get(f.slug)} />
             ))}

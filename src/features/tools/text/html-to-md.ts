@@ -145,7 +145,11 @@ function cellText(c: HElement, o: HtmlToMdOptions) {
 function tableRows(n: HElement): HElement[] {
   const rows: HElement[] = [];
   const walk = (e: HElement) => {
-    for (const c of e.children) if (c.type === "element") c.tag === "tr" ? rows.push(c) : ["thead", "tbody", "tfoot"].includes(c.tag) && walk(c);
+    for (const c of e.children) {
+      if (c.type !== "element") continue;
+      if (c.tag === "tr") rows.push(c);
+      else if (["thead", "tbody", "tfoot"].includes(c.tag)) walk(c);
+    }
   };
   walk(n);
   return rows;

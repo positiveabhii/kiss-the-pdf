@@ -240,7 +240,7 @@ export function writeFindPatternAction(sampleText: string, apply: (s: PatternSug
       parse: (v): PatternSuggestion => {
         const o = asObject(v);
         let find = asString(o.find, "a pattern");
-        const lit = /^\/(.+)\/[a-z]*$/s.exec(find);
+        const lit = /^\/([\s\S]+)\/[a-z]*$/.exec(find);
         if (lit) find = lit[1];
         if (!find) throw new AiError("The model returned an empty pattern. Try again.", "format");
         try {
