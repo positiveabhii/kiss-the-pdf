@@ -873,10 +873,10 @@ export async function renderDocument(d: DocData, t: Totals, load: FontLoader = f
   // "PAID" stamp under the totals of settled receipts and invoices.
   if (cfg.paidLabel && t.total > 0 && t.paid >= t.total && mode !== "expense") {
     const sx = tx + totW - 96;
-    const sy = ty - 36;
+    const sy = ty - 46;
     page.drawRectangle({ x: sx, y: sy, width: 84, height: 30, borderColor: accent, borderWidth: 2, rotate: degrees(8), borderOpacity: 0.85 });
     text(page, "PAID", sx + 15, sy + 10, { f: NB, size: 17, color: accent, rotate: 8 });
-    ty -= 48;
+    ty -= 56;
   }
   let ly2 = top - 2;
   for (const bl of left) {

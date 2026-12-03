@@ -240,7 +240,7 @@ export function blankResume(settings: Partial<Settings> = {}): Resume {
       newSection("summary"),
       newSection("experience", { items: [newEntry()] }),
       newSection("education", { items: [newEntry()] }),
-      newSection("skills", { items: [newEntry({ title: "Skills" })] }),
+      newSection("skills", { items: [newEntry()] }),
     ],
     settings: { ...DEFAULT_SETTINGS, ...settings },
   };

@@ -132,7 +132,7 @@ export const TemplateThumb = memo(function TemplateThumb({ tpl, kind, title, nam
     y += 18;
   } else if (s.header === "framed") {
     parts.push(<rect key="fr" x={X - 2} y={5} width={W + 4} height={160} fill="none" stroke="#1c1c21" strokeWidth={0.6} />);
-    parts.push(<rect key="tb" x={X} y={y} width={W} height={6} fill="none" stroke="#1c1c21" strokeWidth={0.5} />);
+    parts.push(<rect key="ttl" x={X} y={y} width={W} height={6} fill="none" stroke="#1c1c21" strokeWidth={0.5} />);
     parts.push(<text key="t" x={60} y={y + 4.4} textAnchor="middle" fontSize={3.6} fontWeight={700} fontFamily={FAMILY[s.font]} fill="#1c1c21">{titleText.slice(0, 22)}</text>);
     y += 6;
     parts.push(<rect key="b1" x={X} y={y} width={W / 2} height={18} fill="none" stroke="#1c1c21" strokeWidth={0.4} />);
@@ -193,14 +193,14 @@ export const TemplateThumb = memo(function TemplateThumb({ tpl, kind, title, nam
   y += 5.5;
   for (let i = 0; i < rows; i++) {
     const ry = y + i * rowH;
-    if (s.table === "zebra" && i % 2 === 1) parts.push(<rect key={`z${i}`} x={X} y={ry} width={W} height={rowH} fill="#f1f1f4" />);
-    parts.push(<rect key={`d${i}`} x={X + W * 0.07} y={ry + 2.4} width={W * [0.36, 0.28, 0.4, 0.24][i]} height={1.2} fill={BAR} />);
-    parts.push(<rect key={`a${i}`} x={X + W - 14} y={ry + 2.4} width={11} height={1.2} fill={BAR} />);
-    if (packing) parts.push(<rect key={`c${i}`} x={X + W * 0.72} y={ry + 1.5} width={3} height={3} fill="none" stroke="#1c1c21" strokeWidth={0.35} />);
-    if (s.table === "ruled" || s.table === "grid") parts.push(<line key={`r${i}`} x1={X} x2={X + W} y1={ry + rowH} y2={ry + rowH} stroke={HAIR} strokeWidth={0.4} />);
+    if (s.table === "zebra" && i % 2 === 1) parts.push(<rect key={`row-z${i}`} x={X} y={ry} width={W} height={rowH} fill="#f1f1f4" />);
+    parts.push(<rect key={`row-d${i}`} x={X + W * 0.07} y={ry + 2.4} width={W * [0.36, 0.28, 0.4, 0.24][i]} height={1.2} fill={BAR} />);
+    parts.push(<rect key={`row-a${i}`} x={X + W - 14} y={ry + 2.4} width={11} height={1.2} fill={BAR} />);
+    if (packing) parts.push(<rect key={`row-c${i}`} x={X + W * 0.72} y={ry + 1.5} width={3} height={3} fill="none" stroke="#1c1c21" strokeWidth={0.35} />);
+    if (s.table === "ruled" || s.table === "grid") parts.push(<line key={`row-r${i}`} x1={X} x2={X + W} y1={ry + rowH} y2={ry + rowH} stroke={HAIR} strokeWidth={0.4} />);
   }
   if (s.table === "grid") {
-    for (const c of colXs) parts.push(<line key={`v${c}`} x1={X + W * c} x2={X + W * c} y1={y - 5.5} y2={y + rows * rowH} stroke={HAIR} strokeWidth={0.4} />);
+    for (const c of colXs) parts.push(<line key={`col-v${c}`} x1={X + W * c} x2={X + W * c} y1={y - 5.5} y2={y + rows * rowH} stroke={HAIR} strokeWidth={0.4} />);
     parts.push(<rect key="tb" x={X} y={y - 5.5} width={W} height={5.5 + rows * rowH} fill="none" stroke={s.header === "framed" ? "#1c1c21" : HAIR} strokeWidth={0.4} />);
   }
   y += rows * rowH + 5;

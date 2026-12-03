@@ -16,7 +16,7 @@ async function pdfFor(r: Resume) {
 /** Text of every page as pdf.js (and so most ATS parsers and browsers) extracts it. */
 async function extract(bytes: Uint8Array): Promise<string[]> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const task = pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false, isEvalSupported: false });
+  const task = pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false });
   const doc = await task.promise;
   const pages: string[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
