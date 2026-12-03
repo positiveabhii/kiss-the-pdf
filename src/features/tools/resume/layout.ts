@@ -784,7 +784,14 @@ function sectionChunks(ctx: Ctx, col0: Col, s: Section, first: boolean): Chunk[]
     const lines = wrap(ctx, toWords([{ t: headingText(ctx, s.title || info.title), f: "h", c: col0.pal.heading, ls: ctx.t.tracking * size }]), size, labelW - 12);
     const y0 = base(ctx, info.text ? ctx.body : ctx.body * 1.04);
     lines.forEach((ln, i) => emitLine(ctx, first0.ops, ln, col0.x, y0 + i * size * 1.25, size));
-    first0.h = Math.max(first0.h, y0 + (lines.length - 1) * size * 1.25 + size * 0.45);
+    // The label may be taller than the first block: keep the blocks it spans together and pad the last one if needed.
+    let need = y0 + (lines.length - 1) * size * 1.25 + size * 0.45;
+    for (let i = 0; i < body.length && need > 0; i++) {
+      const used = (i ? body[i].gap : 0) + body[i].h;
+      if (need > used && i + 1 < body.length) body[i].keep = true;
+      else if (need > used) body[i].h += need - used;
+      need -= used;
+    }
     if (!first) first0.ops.push({ k: "line", x1: col0.x, y1: -sGap / 2, x2: col0.x + col0.w, y2: -sGap / 2, c: col0.pal.rule, w: 0.6 });
     return body;
   }

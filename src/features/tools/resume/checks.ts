@@ -165,7 +165,22 @@ export function keywordMatch(r: Resume, jd: string, limit = 30): { term: string;
     const techy = /[+#.]|[A-Z]{2,}|[a-z][A-Z]/.test(t);
     bump(t, techy ? 2 : 1);
     const next = clean[i + 1];
-    if (next && !STOP.has(next.toLowerCase()) && next.length > 2) bump(`${t} ${next}`, 0.75);
+    if (next && !STOP.has(next.toLowerCase()) && next.length >= 2 && !/^\d/.test(next)) bump(`${t} ${next}`, 0.75);
+  }
+  // A phrase whose words always appear together ("Power BI") outranks its parts.
+  const occ = new Map<string, number>();
+  for (let i = 0; i < clean.length; i++) {
+    const a = clean[i].toLowerCase();
+    occ.set(a, (occ.get(a) ?? 0) + 1);
+    if (clean[i + 1]) {
+      const b = `${a} ${clean[i + 1].toLowerCase()}`;
+      occ.set(b, (occ.get(b) ?? 0) + 1);
+    }
+  }
+  for (const [k, v] of counts) {
+    const parts = k.split(" ");
+    if (parts.length !== 2 || (occ.get(k) ?? 0) < 2) continue;
+    if (parts.every((p) => occ.get(p) === occ.get(k))) v.count = Math.max(...parts.map((p) => counts.get(p)?.count ?? 0)) + 0.5;
   }
   const resume = ` ${resumeWords(r).toLowerCase()} `;
   const has = (term: string) => new RegExp(`(^|[^a-z0-9+#])${term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9+#]|$)`).test(resume);

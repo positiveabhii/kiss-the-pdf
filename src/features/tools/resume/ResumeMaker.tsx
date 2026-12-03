@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Check, ChevronDown, CopyPlus, Download, FilePlus2, FileText, FolderOpen, Loader2, Printer, RotateCcw, Trash2, Undo2, Upload, X } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
 import { Chip, downloadFile } from "@/features/tools/kit/ui";
@@ -76,6 +76,15 @@ function ApplyOne({ onApply, label = "Apply" }: { onApply: () => void; label?: s
   );
 }
 
+function MenuItem({ label, hint, onClick, disabled }: { label: string; hint: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-butter-soft disabled:opacity-50">
+      <span className="text-[13px] font-bold text-ink">{label}</span>
+      <span className="text-[11px] text-ink-muted">{hint}</span>
+    </button>
+  );
+}
+
 function PageView({ svg, index, total, over, label }: { svg: string; index: number; total: number; over: boolean; label: string }) {
   return (
     <figure className="relative">
@@ -90,13 +99,32 @@ function PageView({ svg, index, total, over, label }: { svg: string; index: numb
   );
 }
 
+type State = { resume: Resume; history: { r: Resume; label: string }[] };
+type Action = { type: "update"; fn: (r: Resume) => Resume } | { type: "commit"; fn: (r: Resume) => Resume; label: string } | { type: "undo" } | { type: "load"; resume: Resume };
+
+function reducer(s: State, a: Action): State {
+  switch (a.type) {
+    case "update":
+      return { ...s, resume: a.fn(s.resume) };
+    case "commit": {
+      const next = a.fn(s.resume);
+      return next === s.resume ? s : { resume: next, history: [...s.history.slice(-29), { r: s.resume, label: a.label }] };
+    }
+    case "undo": {
+      const last = s.history[s.history.length - 1];
+      return last ? { resume: last.r, history: s.history.slice(0, -1) } : s;
+    }
+    case "load":
+      return { resume: a.resume, history: [] };
+  }
+}
+
 export default function ResumeMaker({ example, template, panel }: { example?: string; template?: string; panel?: string }) {
   const [init] = useState<Init>(() => initial(example, template));
-  const [resume, setResume] = useState<Resume>(init.resume);
+  const [{ resume, history }, dispatch] = useReducer(reducer, { resume: init.resume, history: [] });
   const [docId, setDocId] = useState(init.id);
   const [store, setStore] = useState<Store>(init.store);
   const [welcome, setWelcome] = useState(init.welcome);
-  const [history, setHistory] = useState<{ r: Resume; label: string }[]>([]);
   const [tab, setTab] = useState<Panel>(PANELS.some((p) => p.id === panel) ? (panel as Panel) : "content");
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [status, setStatus] = useState("");
@@ -107,12 +135,8 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
   const [fontError, setFontError] = useState("");
   const [focus, setFocus] = useState<{ sectionId?: string; entryId?: string; nonce: number } | undefined>();
   const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const resumeRef = useRef(resume);
   const storeRef = useRef(store);
   const importRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    resumeRef.current = resume;
-  }, [resume]);
 
   const say = useCallback((m: string) => {
     setStatus(m);
@@ -122,25 +146,16 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
   useEffect(() => () => clearTimeout(statusTimer.current), []);
 
   /** Typing: no undo step (the browser's own undo works inside fields). */
-  const update = useCallback((fn: (r: Resume) => Resume) => setResume((r) => fn(r)), []);
+  const update = useCallback((fn: (r: Resume) => Resume) => dispatch({ type: "update", fn }), []);
   /** Structural and AI changes: undoable. */
-  const commit = useCallback((fn: (r: Resume) => Resume, label: string) => {
-    const prev = resumeRef.current;
-    const next = fn(prev);
-    if (next === prev) return;
-    setHistory((h) => [...h.slice(-29), { r: prev, label }]);
-    resumeRef.current = next;
-    setResume(next);
-  }, []);
+  const commit = useCallback((fn: (r: Resume) => Resume, label: string) => dispatch({ type: "commit", fn, label }), []);
   const undo = () => {
     const last = history[history.length - 1];
     if (!last) return;
-    setHistory((h) => h.slice(0, -1));
-    resumeRef.current = last.r;
-    setResume(last.r);
+    dispatch({ type: "undo" });
     say(`Undid: ${last.label}.`);
   };
-  const setSettings = useCallback((p: Partial<Settings>) => setResume((r) => ({ ...r, settings: { ...r.settings, ...p } })), []);
+  const setSettings = useCallback((p: Partial<Settings>) => dispatch({ type: "update", fn: (r) => ({ ...r, settings: { ...r.settings, ...p } }) }), []);
 
   // Autosave (this browser only).
   useEffect(() => {
@@ -158,7 +173,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
   const pk = planKey(plan);
   useEffect(() => {
     let alive = true;
-    loadFonts(planFor(resumeRef.current)).then(
+    loadFonts(plan).then(
       (f) => {
         if (!alive) return;
         setFonts(f);
@@ -169,6 +184,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the set of font files changes (pk), not on every edit
   }, [pk]);
 
   const deferred = useDeferredValue(resume);
@@ -184,15 +200,13 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
   // --- Documents ------------------------------------------------------------
   function openDoc(id: string, r: Resume, msg?: string) {
     // Save the one we're leaving right away.
-    const saved = upsert(storeRef.current, docId, resumeRef.current);
+    const saved = upsert(storeRef.current, docId, resume);
     const next = { ...saved, current: id };
     storeRef.current = next;
     setSaveError(writeStore(next));
     setStore(next);
     setDocId(id);
-    resumeRef.current = r;
-    setResume(r);
-    setHistory([]);
+    dispatch({ type: "load", resume: r });
     setMenu("");
     if (msg) say(msg);
   }
@@ -215,16 +229,13 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
       const other = next.items[0];
       if (other) {
         setDocId(other.id);
-        setResume(other.data);
-        resumeRef.current = other.data;
+        dispatch({ type: "load", resume: other.data });
       } else {
         const fresh = blankResume();
         const nid = uid("r");
         setDocId(nid);
-        setResume(fresh);
-        resumeRef.current = fresh;
+        dispatch({ type: "load", resume: fresh });
       }
-      setHistory([]);
     }
     say("Deleted from this browser.");
   };
@@ -241,7 +252,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
   async function downloadPdf() {
     setBusy("pdf");
     try {
-      const r = resumeRef.current;
+      const r = resume;
       const { f, l } = await exactLayout(r);
       const bytes = await renderPdf(l, r, f.bytes);
       downloadFile(bytes, pdfFileName(r), "application/pdf");
@@ -256,7 +267,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     setBusy("docx");
     setMenu("");
     try {
-      const r = resumeRef.current;
+      const r = resume;
       downloadFile(await resumeToDocxBlob(r), pdfFileName(r, "docx"), "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
       say("Word file saved. It uses a single-column layout that every ATS reads.");
     } catch (e) {
@@ -265,10 +276,18 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
       setBusy("");
     }
   }
+  function downloadTxt() {
+    downloadFile(resumeToText(resume), pdfFileName(resume, "txt"));
+    setMenu("");
+  }
+  function downloadJson() {
+    downloadFile(resumeToJson(resume), pdfFileName(resume, "json"), "application/json");
+    setMenu("");
+  }
   async function copyText() {
     setMenu("");
     try {
-      await navigator.clipboard.writeText(resumeToText(resumeRef.current));
+      await navigator.clipboard.writeText(resumeToText(resume));
       say("Plain text copied. Paste it into job-portal forms.");
     } catch {
       say("Your browser blocked the clipboard. Use Download text instead.");
@@ -278,7 +297,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     setBusy("print");
     setMenu("");
     try {
-      const r = resumeRef.current;
+      const r = resume;
       const { l } = await exactLayout(r);
       const css = (Object.keys(l.plan) as FontKey[]).map((k) => `@font-face{font-family:'${faceFamily(l.plan[k].slug, l.plan[k].weight)}';src:url('${new URL(fontUrl(l.plan[k].slug, l.plan[k].weight), location.href).href}')}`).join("");
       const frame = document.createElement("iframe");
@@ -317,9 +336,9 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     if (!fonts) return;
     setBusy("fit");
     try {
-      const f = await loadFonts(planFor(resumeRef.current));
-      const target = resumeRef.current.settings.targetPages;
-      const patch = fitSettings(resumeRef.current, f.faces, target);
+      const f = await loadFonts(planFor(resume));
+      const target = resume.settings.targetPages;
+      const patch = fitSettings(resume, f.faces, target);
       if (patch) {
         commit((r) => ({ ...r, settings: { ...r.settings, ...patch } }), "Fit to page");
         say(`Fitted to ${target} ${target === 1 ? "page" : "pages"}: ${patch.density} spacing, ${Math.round((patch.fontScale ?? 1) * 100)}% text.`);
@@ -331,7 +350,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
 
   // --- AI ---------------------------------------------------------------------
   const aiActions = useMemo(() => {
-    const get = () => resumeRef.current;
+    const get = () => resume;
     const set = (next: Resume, label: string) => commit(() => next, label);
     const bulletList = (bs: string[]) => (
       <ul className="ml-4 list-disc space-y-0.5 text-[12.5px] text-ink">
@@ -436,7 +455,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
         ),
       },
     ];
-  }, [commit]);
+  }, [commit, resume]);
 
   // --- Render -----------------------------------------------------------------
   const t = templateFor(resume.settings.template);
@@ -527,7 +546,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
                   <Upload size={13} aria-hidden="true" /> Open JSON
                 </button>
               </div>
-              <p className="mt-2 px-1 text-[10.5px] leading-snug text-ink-muted">Resumes autosave to this browser's local storage and never leave your device. Clearing site data deletes them, so keep a JSON copy (Download, JSON) as a backup.</p>
+              <p className="mt-2 px-1 text-[10.5px] leading-snug text-ink-muted">Resumes autosave to this browser&apos;s local storage and never leave your device. Clearing site data deletes them, so keep a JSON copy (Download, JSON) as a backup.</p>
             </div>
           )}
           <input
@@ -559,18 +578,11 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
           </button>
           {menu === "export" && (
             <div className="absolute right-0 top-full z-30 mt-2 w-60 rounded-xl border-2 border-ink bg-white p-1.5 shadow-chunky">
-              {[
-                { label: busy === "docx" ? "Making Word file…" : "Word (.docx)", hint: "Editable, single column", on: downloadDocx },
-                { label: "Plain text (.txt)", hint: "For job-portal forms", on: () => { downloadFile(resumeToText(resume), pdfFileName(resume, "txt")); setMenu(""); } },
-                { label: "Copy as text", hint: "Paste into an application", on: copyText },
-                { label: "Resume data (.json)", hint: "Backup, open it here later", on: () => { downloadFile(resumeToJson(resume), pdfFileName(resume, "json"), "application/json"); setMenu(""); } },
-                { label: busy === "print" ? "Preparing…" : "Print", hint: "Uses the same pages as the PDF", on: print },
-              ].map((o) => (
-                <button key={o.label} type="button" onClick={o.on} disabled={busy !== ""} className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-butter-soft disabled:opacity-50">
-                  <span className="text-[13px] font-bold text-ink">{o.label}</span>
-                  <span className="text-[11px] text-ink-muted">{o.hint}</span>
-                </button>
-              ))}
+              <MenuItem label={busy === "docx" ? "Making Word file…" : "Word (.docx)"} hint="Editable, single column" disabled={busy !== ""} onClick={downloadDocx} />
+              <MenuItem label="Plain text (.txt)" hint="For job-portal forms" disabled={busy !== ""} onClick={downloadTxt} />
+              <MenuItem label="Copy as text" hint="Paste into an application" disabled={busy !== ""} onClick={copyText} />
+              <MenuItem label="Resume data (.json)" hint="Backup, open it here later" disabled={busy !== ""} onClick={downloadJson} />
+              <MenuItem label={busy === "print" ? "Preparing…" : "Print"} hint="Uses the same pages as the PDF" disabled={busy !== ""} onClick={print} />
             </div>
           )}
         </div>
