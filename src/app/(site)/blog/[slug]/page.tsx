@@ -21,6 +21,8 @@ import {
   anchor,
 } from "@/components/blog/article-parts";
 import { guidePlainText } from "@/components/guides/guide-text";
+import { ShareBar } from "@/components/blog/share-bar";
+import { postToMarkdown } from "@/content/blog/markdown";
 import type { ToolDefinition } from "@/types";
 
 interface Props {
@@ -68,8 +70,13 @@ export default async function BlogPostPage({ params }: Props) {
     .filter((p, i, all) => p !== undefined && p.slug !== post.slug && all.findIndex((q) => q?.slug === p.slug) === i)
     .slice(0, 3) as typeof posts;
 
-  const shareText = encodeURIComponent(post.title);
-  const shareTags = post.tags.map((t) => t.replace(/-/g, "")).join(",");
+  const hashtags = post.tags.map((t) => t.replace(/-/g, ""));
+  // The whole post as Markdown with absolute links, for cross-posting (dev.to, Hashnode, Medium import).
+  const markdown = postToMarkdown(post, {
+    siteUrl: siteConfig.url,
+    siteName: siteConfig.name,
+    tools: relatedTools.map((t) => ({ name: t.name, href: t.href })),
+  });
 
   const jsonLd = [
     {
@@ -132,6 +139,7 @@ export default async function BlogPostPage({ params }: Props) {
             <Clock size={13} aria-hidden="true" /> {minutes} min read
           </span>
         </p>
+        <ShareBar url={url} title={post.title} hashtags={hashtags} markdown={markdown} slug={post.slug} />
         {/* eslint-disable-next-line @next/next/no-img-element -- generated static cover */}
         <img
           src={cover}
@@ -170,24 +178,7 @@ export default async function BlogPostPage({ params }: Props) {
             <TagChip key={t} label={`#${tagLabel(t).replace(/\s+/g, "")}`} href={isIndexableTag(t) ? `/blog/tag/${t}` : undefined} />
           ))}
         </div>
-        <p className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-ink-muted">
-          Share:
-          {[
-            { label: "X", href: `https://x.com/intent/post?text=${shareText}&url=${encodeURIComponent(url)}&hashtags=${shareTags}` },
-            { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
-            { label: "Reddit", href: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${shareText}` },
-          ].map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border-2 border-ink bg-white px-3 py-0.5 text-ink shadow-chunky-sm transition-transform hover:-translate-y-0.5 hover:bg-butter"
-            >
-              {s.label}
-            </a>
-          ))}
-        </p>
+        <ShareBar url={url} title={post.title} hashtags={hashtags} slug={post.slug} label="Share this article" />
       </footer>
 
       {relatedTools.length > 0 && (

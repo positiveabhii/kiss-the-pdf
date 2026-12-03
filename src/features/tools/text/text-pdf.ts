@@ -28,11 +28,18 @@ export type TextPdfOptions = {
 export const DEFAULT_TEXT_PDF: TextPdfOptions = { size: "a4", landscape: false, margin: 20, fontSize: 11, lineHeight: 1.4, font: "noto", title: "", pageNumbers: true, lineNumbers: false };
 
 const MM = 72 / 25.4;
+/**
+ * Scripts that need complex shaping (Indic, Arabic, Thai, Myanmar, Khmer,
+ * Tibetan…). pdf-lib can't shape them correctly, so they are reported as
+ * unsupported rather than drawn as broken letters.
+ */
+const COMPLEX = /[\u0590-\u08FF\u0900-\u0DFF\u0E00-\u0FFF\u1000-\u109F\u1780-\u17FF\u1800-\u18AF\uA8E0-\uA8FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 let notoCache: Promise<ArrayBuffer> | null = null;
 
 export type TextPdfResult = { bytes: Uint8Array; pages: number; replaced: number; missing: string[] };
 
-export async function buildTextPdf(text: string, o: TextPdfOptions): Promise<TextPdfResult> {
+/** `noto` lets tests pass the font bytes instead of fetching them. */
+export async function buildTextPdf(text: string, o: TextPdfOptions, noto?: ArrayBuffer | Uint8Array): Promise<TextPdfResult> {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   doc.setTitle(o.title || "Text document");
@@ -43,11 +50,13 @@ export async function buildTextPdf(text: string, o: TextPdfOptions): Promise<Tex
   if (o.font === "noto") {
     const fontkit = (await import("@pdf-lib/fontkit")).default;
     doc.registerFontkit(fontkit);
-    notoCache ??= fetch("/fonts/NotoSans-Regular.ttf").then((r) => {
-      if (!r.ok) throw new Error("The font file couldn't be loaded. Check your connection and try again.");
-      return r.arrayBuffer();
-    });
-    font = await doc.embedFont(await notoCache, { subset: true });
+    if (!noto)
+      notoCache ??= fetch("/fonts/NotoSans-Regular.ttf").then((r) => {
+        if (!r.ok) throw new Error("The font file couldn't be loaded. Check your connection and try again.");
+        return r.arrayBuffer();
+      });
+    // Full font, not a subset: pdf-lib subsetting needs regeneratorRuntime and drops glyphs in Apple Preview.
+    font = await doc.embedFont(noto ?? (await notoCache!), { subset: false });
   } else {
     font = await doc.embedFont(o.font === "courier" ? StandardFonts.Courier : o.font === "times" ? StandardFonts.TimesRoman : StandardFonts.Helvetica);
   }
@@ -59,7 +68,7 @@ export async function buildTextPdf(text: string, o: TextPdfOptions): Promise<Tex
   const clean = Array.from(text.replace(/\r\n?/g, "\n"), (ch) => {
     if (ch === "\n" || ch === "\t") return ch;
     const cp = ch.codePointAt(0)!;
-    if (supported.has(cp)) return ch;
+    if (supported.has(cp) && !COMPLEX.test(ch)) return ch;
     if (/[​-‍﻿­]/.test(ch)) return "";
     if (/\s/.test(ch)) return " ";
     missing.add(ch);

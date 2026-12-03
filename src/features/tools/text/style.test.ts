@@ -135,3 +135,19 @@ describe("pdf layout", () => {
     expect(paginate([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
   });
 });
+
+describe("text to pdf", () => {
+  it("builds a paginated PDF and reports characters the font lacks", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { buildTextPdf, DEFAULT_TEXT_PDF } = await import("./text-pdf");
+    const noto = readFileSync(join(process.cwd(), "public/fonts/NotoSans-Regular.ttf"));
+    const text = "Zoë Łukasz €45 Ωμέγα\nहिन्दी\n" + "word ".repeat(3000);
+    const r = await buildTextPdf(text, { ...DEFAULT_TEXT_PDF, lineNumbers: true, title: "Test" }, noto);
+    expect(r.pages).toBeGreaterThan(1);
+    expect(new TextDecoder().decode(r.bytes.slice(0, 5))).toBe("%PDF-");
+    expect(r.missing.length).toBeGreaterThan(0);
+    const courier = await buildTextPdf("café Ω", { ...DEFAULT_TEXT_PDF, font: "courier" });
+    expect(courier.missing).toEqual(["Ω"]);
+  });
+});

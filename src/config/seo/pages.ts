@@ -132,6 +132,14 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     title: "Free Design Tools Online \u2013 Colours, CSS & Icons",
     description: "Free design tools in your browser: colour converters and palettes, contrast checks, CSS gradients and effects, SVG tools and favicon sets. Copy-ready code.",
   },
+  "text": {
+    title: "Free Text Tools Online \u2013 Clean, Sort & Convert",
+    description: "Free text tools in your browser: remove duplicate lines and extra spaces, sort lists, find and replace, convert and compare text. Nothing you paste is uploaded.",
+  },
+  "social": {
+    title: "Free Social Media Tools \u2013 Sizes, Captions, Bios",
+    description: "Resize images for every platform, format captions, split threads, preview posts, and write bios and hashtags with free browser tools. Nothing is uploaded.",
+  },
   "developer": {
     title: "Free Developer Tools Online – No Sign-Up",
     description: "Free developer tools that run in your browser: formatters, validators, encoders, decoders and converters for everyday work. No sign-up, nothing is uploaded.",

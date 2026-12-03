@@ -147,3 +147,10 @@ describe("line numbers", () => {
     expect(removeLineNumbers("1  alpha\n2  beta\n3  gamma").output).toBe("alpha\nbeta\ngamma");
   });
 });
+
+describe("number extraction edge cases", () => {
+  it("skips IP addresses and version numbers", () => {
+    const o = { unique: false, sort: false, ignoreCase: true };
+    expect(extract("server 10.0.0.12 v1.2.3 costs 4.50.", "numbers", o).items.map((i) => i.value)).toEqual(["4.50"]);
+  });
+});
