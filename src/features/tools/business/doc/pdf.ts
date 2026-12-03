@@ -155,7 +155,6 @@ export async function renderDocument(d: DocData, t: Totals, load: FontLoader = f
   const money = (v: number) => docMoney(v, cur);
   const plain = (v: number) => docMoney(v, cur, false);
   const fs = S.size ?? 9;
-  const lh = fs * 1.38;
 
   /** Normalises whitespace and swaps characters no font can draw for "?" (and remembers them). */
   const clean = (s: string) => {
@@ -496,22 +495,22 @@ export async function renderDocument(d: DocData, t: Totals, load: FontLoader = f
         y -= metaGrid(X, y, W, 4, { border: true }) + 12;
         y -= partyRow(partiesAfter, X, W, 12) + 16;
       } else {
-      // Buyer on the left, numbers in a ruled grid on the right.
-      const half = W / 2;
-      const top = y;
-      const mh = metaGrid(X + half, top, half, 2, { border: true });
-      let py = top;
-      partiesAfter.forEach((c, i) => {
-        if (i > 0) line(X, py, X + half, py, 0.6, hair);
-        const h = 22 + partyTextH(partyLines(c.p, isGst), half - 18);
-        smallLabel(c.label, X + 9, py - 11);
-        partyText(partyLines(c.p, isGst), X + 9, py - 17, half - 18);
-        py -= h;
-      });
-      const rowH = Math.max(mh, top - py);
-      box(X, top, half, rowH, { border: hair, bw: 0.6 });
-      if (mh < rowH) box(X + half, top - mh, half, rowH - mh, { border: hair, bw: 0.6 });
-      y = top - rowH - 16;
+        // Buyer on the left, numbers in a ruled grid on the right.
+        const half = W / 2;
+        const top = y;
+        const mh = metaGrid(X + half, top, half, 2, { border: true });
+        let py = top;
+        partiesAfter.forEach((c, i) => {
+          if (i > 0) line(X, py, X + half, py, 0.6, hair);
+          const h = 22 + partyTextH(partyLines(c.p, isGst), half - 18);
+          smallLabel(c.label, X + 9, py - 11);
+          partyText(partyLines(c.p, isGst), X + 9, py - 17, half - 18);
+          py -= h;
+        });
+        const rowH = Math.max(mh, top - py);
+        box(X, top, half, rowH, { border: hair, bw: 0.6 });
+        if (mh < rowH) box(X + half, top - mh, half, rowH - mh, { border: hair, bw: 0.6 });
+        y = top - rowH - 16;
       }
     } else {
       divider(S.divider ?? "double");

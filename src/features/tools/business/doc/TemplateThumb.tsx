@@ -61,7 +61,7 @@ export const TemplateThumb = memo(function TemplateThumb({ tpl, kind, title, nam
     return (
       <svg viewBox="0 0 120 170" className="h-full w-full" aria-hidden="true">
         <rect x={x} y={6} width={w} height={158} fill="#fff" stroke={HAIR} strokeWidth={0.5} />
-        <path d={`M${x} 164 ${Array.from({ length: Math.round(w / 4) }, (_, i) => `l2 2 l2 -2`).join(" ")}`} fill="#fff" stroke={HAIR} strokeWidth={0.5} />
+        <path d={`M${x} 164 ${"l2 2 l2 -2 ".repeat(Math.round(w / 4))}`} fill="#fff" stroke={HAIR} strokeWidth={0.5} />
         <text x={60} y={17} textAnchor="middle" fontSize={4.6} fontWeight={700} fontFamily={FAMILY.mono} fill="#1c1c21">{name.slice(0, s.roll === 80 ? 18 : 13)}</text>
         <Lines x={x + 6} y={21} w={w - 12} n={3} align="center" gap={3} h={1.1} />
         <line x1={x + 3} x2={x + w - 3} y1={33} y2={33} stroke="#555" strokeWidth={0.4} strokeDasharray="1.2 1" />
