@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const smallBtn = "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30";
 export const textAreaClass = "kp-scroll h-full w-full resize-none bg-white p-3 text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none";
 /** Panel height that fits the editor screen on desktop and stays usable on phones. */
-export const paneHeight = "h-[clamp(220px,calc(100dvh-380px),600px)]";
+export const paneHeight = "h-[clamp(220px,calc(100dvh-420px),600px)]";
 
 /**
  * Input state with one level of undo, so an AI "Apply" (or any bulk replace)

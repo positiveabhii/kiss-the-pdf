@@ -44,7 +44,7 @@ export const DEFAULT_CLEAN: CleanOptions = {
 
 /** Presets used by the variant pages (/remove-duplicate-lines …). */
 export const CLEAN_PRESETS: Record<string, Partial<CleanOptions>> = {
-  default: {},
+  default: { collapseSpaces: true, trim: "both", empty: "collapse" },
   "remove-duplicates": { dedupe: true, trim: "both" },
   "remove-empty": { empty: "remove" },
   "remove-spaces": { collapseSpaces: true, trim: "both", empty: "collapse" },

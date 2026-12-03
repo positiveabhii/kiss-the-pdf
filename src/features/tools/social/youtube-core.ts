@@ -95,16 +95,24 @@ export function suggestTags(title: string, description: string, max = 20): strin
     const c = cleanTag(t);
     if (c && graphemeCount(c) <= 60 && !out.some((o) => o.toLocaleLowerCase() === c.toLocaleLowerCase())) out.push(c);
   };
-  const titleText = title.replace(/[|:–—-]+/g, " ").replace(/\s+/g, " ").trim();
-  const tw = wordsOf(titleText);
+  // Phrases never cross a separator such as ":" or "|" in the title.
+  const segments = title
+    .split(/\s[|:–—-]+\s|[|:–—]+/)
+    .map(wordsOf)
+    .filter((w) => w.length);
+  const tw = segments.flat();
   if (tw.length >= 2 && tw.length <= 8) push(tw.join(" "));
   for (const n of [3, 2]) {
-    for (let i = 0; i + n <= tw.length; i++) {
-      const gram = tw.slice(i, i + n);
-      if (useful(gram[0]) && useful(gram[n - 1])) push(gram.join(" "));
+    for (const seg of segments) {
+      for (let i = 0; i + n <= seg.length; i++) {
+        const gram = seg.slice(i, i + n);
+        if (useful(gram[0]) && useful(gram[n - 1])) push(gram.join(" "));
+      }
     }
   }
-  for (const w of tw) if (useful(w) && w.length > 2) push(w);
+  // Single words only when the title is short; otherwise the phrases cover them.
+  const singles = tw.filter((w) => useful(w) && w.length > 2);
+  if (singles.length <= 4) singles.forEach(push);
 
   const dw = wordsOf(description);
   const counts = new Map<string, number>();

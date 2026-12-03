@@ -81,7 +81,7 @@ export default function BioGenerator({ platform }: { platform?: string }) {
               </HeaderButton>
             </>
           }
-          bodyClassName="grid gap-3 sm:grid-cols-2"
+          bodyClassName="grid content-start gap-3 sm:grid-cols-2"
         >
           {FIELDS.map((f) => (
             <Field key={f.key} label={f.label} htmlFor={`bio-${f.key}`}>
@@ -96,7 +96,7 @@ export default function BioGenerator({ platform }: { platform?: string }) {
             <label htmlFor="bio-text" className="sr-only">
               Your bio
             </label>
-            <textarea id="bio-text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Pick an idea below or write your own…" className={cn(textareaClass, "h-[112px]")} />
+            <textarea id="bio-text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Pick an idea below or write your own…" className={cn(textareaClass, "h-[132px]")} />
             <div className="border-t-2 border-ink/10 px-3 pb-3 pt-2">
               <LimitMeter count={bioLength(bio)} limit={limit} label={label} note={LIMIT_BY_ID.get(target)?.note ?? "Emoji and accented letters count as one character."} />
             </div>

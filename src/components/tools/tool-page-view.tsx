@@ -262,8 +262,8 @@ export function ToolPageView({
       </div>
 
       {/* Canvas: the tool, centred in the available space */}
-      <div className="flex flex-1 items-center justify-center px-3 py-6 sm:px-8 sm:py-8">
-        <div className="w-full max-w-5xl">
+      <div className="flex flex-1 items-center justify-center px-3 py-4 sm:px-5 sm:py-5">
+        <div className="w-full max-w-6xl">
           {pdfToolIds.has(baseId) ? (
             <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
               <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />

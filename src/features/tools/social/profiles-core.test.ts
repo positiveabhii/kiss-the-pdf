@@ -48,6 +48,13 @@ describe("YouTube tags", () => {
     expect(tags).toContain("street food");
     expect(tags.every((t) => !t.includes(","))).toBe(true);
   });
+
+  it("doesn't build phrases across a separator in the title", () => {
+    const tags = suggestTags("Mumbai Vada Pav at Home: Easy Street Food Recipe", "");
+    expect(tags).toContain("mumbai vada pav");
+    expect(tags).toContain("easy street food");
+    expect(tags.some((t) => t.includes("home easy"))).toBe(false);
+  });
 });
 
 describe("YouTube title and description", () => {

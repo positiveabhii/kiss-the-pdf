@@ -64,7 +64,7 @@ export default function FontLibrary({ family }: { family?: string }) {
   };
 
   return (
-    <Workbench className="flex flex-col gap-2.5 space-y-0 lg:h-[calc(100dvh-164px)] lg:min-h-[560px]">
+    <Workbench className="flex flex-col gap-2.5 space-y-0 lg:h-[calc(100dvh-140px)] lg:min-h-[560px]">
       <section className="shrink-0 space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm" aria-label="Preview and filter">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.6fr_1fr_0.8fr]">
           <Field label="Search" htmlFor="fl-q">
