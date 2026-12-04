@@ -24,7 +24,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       steps: [
         { name: "Choose the type", text: "Pick URL, Text, Wi-Fi, Contact, UPI payment, Email, SMS, Phone, WhatsApp, Location or Event." },
         { name: "Fill in the details", text: "Type the link or the fields. The preview updates as you type and tells you if something is missing." },
-        { name: "Pick a design", text: "Choose a design under Designs, then adjust module shape, eyes, colours, frame and caption in Style, or upload a centre logo." },
+        { name: "Pick a design", text: "Choose a design under Designs, then adjust module shape, eyes, colours, frame and caption in Style, or add a centre logo with Add logo." },
         { name: "Download", text: "Click PNG for print and documents, or SVG for a file that scales to any size. Scan it with your phone to test." },
       ],
     },
@@ -72,7 +72,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "Is my text saved or uploaded?", answer: "It is never uploaded. A draft is stored only in this browser's local storage so you don't lose it on refresh; clear the text to remove it. The only exception is the optional AI rewrite or summary: if you use it, the text goes from your browser to the AI provider you connected." },
       { question: "Can AI help me shorten or rewrite my text?", answer: "Yes, optionally. Click AI to rewrite the text (shorter, clearer, more formal, friendlier, or grammar fixes only) or summarize it. You see the result before anything changes, Replace my text swaps it in, and Undo AI puts your original back. The text in the box and your instruction are sent. It runs on your own API key for Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint, connected once in AI settings, and the request goes straight from your browser to that provider." },
     ],
-    relatedTools: ["lorem-ipsum-generator", "pdf-to-txt", "summarize-pdf", "ocr-pdf"],
+    relatedTools: ["readability-checker", "repeated-phrase-finder", "text-cleaner", "lorem-ipsum-generator"],
   },
   {
     id: "date-difference-calculator",
@@ -158,7 +158,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Random Name Picker",
     seoH2s: ["How to Pick a Random Name", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste a list of names, one per line or separated by commas, and pick a winner by spinning a colourful wheel or with an instant draw. Teachers use it to call on students, streamers and shops use it for giveaways, and teams use it to choose who presents next or where to eat. Turn on “Remove winner” to take each winner off the list so nobody is picked twice, or draw several winners at once in a numbered order for first, second and third place. The list can be shuffled, sorted and cleaned of duplicates in one click, and every pick is kept in a history you can copy. The winner is chosen by your browser's cryptographic random generator before the wheel starts turning, and every entry has an equal slice, so the result is fair and can't be nudged by when you click. Dress the wheel in one of 23 themes, from classroom primaries and pastel party to casino lights, neon arcade and wedding blush; themes only change the look, never the odds. It works with hundreds of entries, respects reduced-motion settings, and nothing you paste leaves your device.",
+      "Paste a list of names, one per line or separated by commas, and pick a winner by spinning a colourful wheel or with an instant draw. Teachers use it to call on students, streamers and shops use it for giveaways, and teams use it to choose who presents next or where to eat. Turn on “Remove winner” to take each winner off the list so nobody is picked twice, or draw several winners at once in a numbered order for first, second and third place. The list can be shuffled, sorted and cleaned of duplicates in one click, and every pick is kept in a history. The winner is chosen by your browser's cryptographic random generator before the wheel starts turning, and every entry has an equal slice, so the result is fair and can't be nudged by when you click. Dress the wheel in one of 23 themes, from classroom primaries and pastel party to casino lights, neon arcade and wedding blush; themes only change the look, never the odds. It works with hundreds of entries, respects reduced-motion settings, and nothing you paste leaves your device.",
     howTo: {
       name: "How to Pick a Random Name",
       description: "Pick a fair winner from any list in three steps.",
@@ -243,7 +243,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "What if a holiday falls on a weekend?", answer: "It is counted once, as a weekend day. If your organisation gives a substitute day off, add that date to the holiday list." },
       { question: "Can I add business days to a date instead?", answer: "Yes: use [Add or Subtract Days](/add-subtract-days) with business days on." },
     ],
-    relatedTools: ["date-difference-calculator", "add-subtract-days", "time-calculator", "emi-calculator"],
+    relatedTools: ["date-difference-calculator", "add-subtract-days", "time-calculator", "day-of-week-calculator"],
   },
   {
     id: "time-calculator",
@@ -408,7 +408,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "What does RFC 2822 look like?", answer: "Wed, 02 Dec 2026 14:30:00 +0530: the format used in email Date headers. HTTP headers use a similar format, always in GMT." },
       { question: "Which time zone is used?", answer: "Your device's zone by default. Inputs without an offset are read in the selected zone, and all outputs are shown in it." },
     ],
-    relatedTools: ["relative-time-calculator", "time-zone-converter", "json-formatter", "week-number-calculator"],
+    relatedTools: ["relative-time-calculator", "time-zone-converter", "timestamp-converter", "week-number-calculator"],
   },
   {
     id: "relative-time-calculator",
@@ -519,8 +519,8 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Online Stopwatch with Laps & Splits",
     seoDescription:
-      "Free online stopwatch with lap and split times, fastest and slowest lap highlighted, keyboard shortcuts and CSV export. Millisecond accurate, works offline.",
-    keywords: ["stopwatch", "online stopwatch", "stopwatch with laps", "lap timer", "split timer", "stop watch online", "stopwatch with milliseconds", "full screen stopwatch"],
+      "Free online stopwatch with lap and split times, fastest and slowest lap highlighted, keyboard shortcuts and CSV export. Hundredths display, no drift.",
+    keywords: ["stopwatch", "online stopwatch", "stopwatch with laps", "lap timer", "split timer", "stop watch online", "stopwatch with milliseconds", "stopwatch with keyboard shortcuts"],
     seoH1: "Online Stopwatch",
     seoH2s: ["How to Use the Stopwatch", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
@@ -536,7 +536,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     },
     faqs: [
       { question: "What is the difference between a lap and a split?", answer: "A lap time is how long that one lap took. A split is the total elapsed time when the lap ended. Both are shown for every lap." },
-      { question: "How accurate is it?", answer: "It reads performance.now(), a high-resolution clock, so the time is accurate to well under a millisecond and doesn't drift when the tab is busy. The display updates every screen refresh." },
+      { question: "How accurate is it?", answer: "It reads performance.now(), the browser's high-resolution clock (browsers round it to between a few microseconds and about a millisecond), so it doesn't drift when the tab is busy. The display shows hundredths of a second and updates every screen refresh." },
       { question: "Does it keep running in a background tab?", answer: "Yes. The time is calculated from the start moment, so it is correct when you come back, and it can show in the tab title." },
       { question: "Are there keyboard shortcuts?", answer: "Space starts and stops, L records a lap and R resets, as long as you're not typing in a text field." },
     ],
@@ -607,7 +607,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "Will I get notified during a break?", answer: "A sound plays at the end of each phase. Turn on desktop notifications to also get a system notification when you're in another app." },
       { question: "Is my session history saved?", answer: "Only on this page while it's open. Nothing is uploaded, and the log clears when you leave." },
     ],
-    relatedTools: ["countdown-timer", "stopwatch", "white-noise-generator", "word-counter"],
+    relatedTools: ["countdown-timer", "stopwatch", "white-noise-generator", "time-calculator"],
   },
   {
     id: "metronome",
@@ -624,7 +624,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Online Metronome",
     seoH2s: ["How to Use the Metronome", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Practise with a metronome that keeps perfect time. Set the tempo anywhere from 20 to 300 beats per minute with the slider, the plus and minus buttons, the arrow keys, or by tapping the tempo of a song with Tap tempo. Choose a time signature (2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8) and click any beat to make it accented, normal or silent, so you can practise odd groupings or play with only beats 2 and 4. Subdivisions add quieter clicks between beats, two or four per beat or triplets, and three sounds (click, wood block and beep) cut through different instruments. Clicks are scheduled on the Web Audio clock a fraction of a second ahead, the technique professional web audio apps use, so the beat doesn't wobble when your computer is busy, and the beat lights follow the sound exactly. The tempo marking (Adagio, Allegro, Presto…) is shown as you go. It all runs in your browser with nothing to install.",
+      "Practise with a metronome that keeps steady time. Set the tempo anywhere from 20 to 300 beats per minute with the slider, the plus and minus buttons, the arrow keys, or by tapping the tempo of a song with Tap tempo. Choose a time signature (2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8) and click any beat to make it accented, normal or silent, so you can practise odd groupings or play with only beats 2 and 4. Subdivisions add quieter clicks between beats, two or four per beat or triplets, and three sounds (click, wood block and beep) cut through different instruments. Clicks are scheduled on the Web Audio clock a fraction of a second ahead, the technique professional web audio apps use, so the beat doesn't wobble when your computer is busy, and the beat lights are timed to the sound. The tempo marking (Adagio, Allegro, Presto…) is shown as you go. It all runs in your browser with nothing to install.",
     howTo: {
       name: "How to Use the Metronome",
       description: "Set up and start the metronome in three steps.",
@@ -691,7 +691,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "White Noise Generator",
     seoH2s: ["How to Use the Noise Generator", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Mask distracting sounds with steady noise for sleep, study, focus, a crying baby or a noisy office. Choose white noise, a bright hiss with equal energy at all frequencies; pink noise, which falls 3 dB per octave and sounds like steady rain; or brown noise, which falls 6 dB per octave and rumbles like a waterfall. The noise is generated mathematically in your browser rather than played from a recording: pink noise uses Paul Kellet's well-known filter and brown noise a leaky integrator, each stereo channel is independent for a wider sound, and the loop is cross-faded so there is no click or repeating pattern. Press Play and it fades in gently. Set the volume, and choose a sleep timer from 15 minutes to 2 hours; the sound fades out over the last 30 seconds instead of stopping abruptly. The tab title shows what's playing and the time left. Nothing to download, no account and no ads.",
+      "Mask distracting sounds with steady noise for sleep, study, focus, a crying baby or a noisy office. Choose white noise, a bright hiss with equal energy at all frequencies; pink noise, which falls 3 dB per octave and sounds like steady rain; or brown noise, which falls 6 dB per octave and rumbles like a waterfall. The noise is generated mathematically in your browser rather than played from a recording: pink noise uses Paul Kellet's well-known filter and brown noise a leaky integrator, each stereo channel is independent for a wider sound, and the 12-second loop is cross-faded so there is no click and no pattern short enough to notice. Press Play and it fades in gently. Set the volume, and choose a sleep timer from 15 minutes to 2 hours; the sound fades out over the last 30 seconds instead of stopping abruptly. The tab title shows what's playing and the time left. Nothing to download, no account and no ads.",
     howTo: {
       name: "How to Play White Noise",
       description: "Start soothing noise in three steps.",
@@ -757,7 +757,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Random Name Generator",
     seoH2s: ["How to Generate Random Names", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Generate realistic-sounding random names for story characters, game players, role-play, user personas, classroom exercises and test data that shouldn't contain real customers. Choose a region, from the United States, United Kingdom, India, Australia and Nigeria to Germany, France, Spain, Mexico, Brazil, Italy, the Netherlands, Poland, Sweden, Türkiye, Indonesia and Vietnam, or names in Russian, Japanese, Korean, Chinese and Arabic script. Pick female, male or any, and a format: full name, first name only, last name only, “Last, First” for sorted lists, or an initial and surname. Generate up to 200 at once with duplicates removed, copy one name or the whole list, or download it as a text file. Names are random combinations drawn from name lists that ship with the page, loaded only for the region you choose, so they are fictional people and nothing is fetched from an external service. In Japanese, Korean and Chinese the family name comes first, as is customary.",
+      "Generate realistic-sounding random names for story characters, game players, role-play, user personas, classroom exercises and test data that shouldn't contain real customers. Choose a region, from the United States, United Kingdom, India, Australia and Nigeria to Germany, France, Spain, Mexico, Brazil, Italy, the Netherlands, Poland, Sweden, Türkiye, Indonesia and Vietnam, or names in Russian, Japanese, Korean, Chinese and Arabic script. Pick female, male or any, and a format: full name, first name only, last name only, “Last, First” for sorted lists, or an initial and surname. Generate up to 200 at once, with duplicates removed if you tick No duplicate names, copy one name or the whole list, or download it as a text file. Names are random combinations drawn from name lists that ship with the page, loaded only for the region you choose, so they are fictional people and nothing is fetched from an external service. In Japanese, Korean and Chinese the family name comes first, as is customary.",
     howTo: {
       name: "How to Generate Random Names",
       description: "Get a list of names in three steps.",
@@ -822,7 +822,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     seoH1: "Random Team Generator",
     seoH2s: ["How to Make Random Teams", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Make fair teams in seconds for sports, classroom group work, workshops, quiz nights, hackathons or office events. Paste the names, one per line or comma-separated, then choose how to split them: into a set number of teams, or into teams of a given size. People are shuffled with a secure random generator and dealt out so that team sizes never differ by more than one, even when the numbers don't divide evenly. Name captains to put exactly one at the head of each team before the rest are shuffled in, and give the teams your own names (Red, Blue, Green…) or keep Team 1, Team 2. Duplicate names are removed and reported. Not happy with the draw? Press Reshuffle for a fresh split. Copy the teams as text for a chat or a slide, or download a CSV with one row per person for a spreadsheet. The list stays in your browser and is never uploaded.",
+      "Make fair teams in seconds for sports, classroom group work, workshops, quiz nights, hackathons or office events. Paste the names, one per line or comma-separated, then choose how to split them: into a set number of teams, or into teams of a given size. People are shuffled with a secure random generator and dealt out so that team sizes never differ by more than one, even when the numbers don't divide evenly. Name captains and each one heads a different team (at most one per team) before the rest are shuffled in, and give the teams your own names (Red, Blue, Green…) or keep Team 1, Team 2. Duplicate names are removed and reported. Not happy with the draw? Press Reshuffle for a fresh split. Copy the teams as text for a chat or a slide, or download a CSV with one row per person for a spreadsheet. The list stays in your browser and is never uploaded.",
     howTo: {
       name: "How to Split People into Teams",
       description: "Make balanced random teams in three steps.",
@@ -940,6 +940,6 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       { question: "How many words are in a paragraph?", answer: "Each generated paragraph has 4–7 sentences of 6–16 words, roughly 40–100 words. The live count shows the exact total." },
       { question: "Can AI write realistic placeholder text instead of Lorem Ipsum?", answer: "Yes, optionally. Click Write with AI, describe the page (for example a pottery studio's about page) and it writes the number of paragraphs, sentences, words or list items you set, plain or as HTML. It avoids real names, prices and contact details. Only your topic and settings are sent. It runs on your own API key for Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint, connected once in AI settings, and the request goes straight from your browser to that provider." },
     ],
-    relatedTools: ["word-counter", "random-name-generator", "json-formatter", "gradient-generator"],
+    relatedTools: ["word-counter", "random-name-generator", "placeholder-image-generator", "mock-data-generator"],
   },
 ];

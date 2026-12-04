@@ -279,7 +279,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
         name: "How to Flip a Coin Online",
         description: "Get heads or tails in one step.",
         steps: [
-          { name: "Choose the coins", text: "Pick how many coins to toss, from 1 to 10." },
+          { name: "Choose the coins", text: "Pick how many coins to toss: 1, 2, 3, 5 or 10." },
           { name: "Flip", text: "Press Flip. The result and the running tally appear immediately." },
         ],
       },

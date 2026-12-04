@@ -105,7 +105,7 @@ export const dataTools: ToolDefinition[] = [
       { question: "Which standard deviation is shown?", answer: "The sample standard deviation, which divides by n − 1. It matches Excel's STDEV.S and is the usual choice when the file is a sample of a larger population." },
       { question: "How is the column type decided?", answer: "A column is a number column if every filled cell is a number. Mixed columns count as text. Values with leading zeros such as 00123 are treated as text IDs, and blanks and placeholders like N/A are ignored." },
       { question: "How is the median calculated?", answer: "The values are sorted and the middle one is taken, or the average of the two middle values when the count is even. Quartiles use linear interpolation, like Excel's QUARTILE.INC." },
-      { question: "Can it handle large CSV files?", answer: "Yes. Files are parsed in a background thread and each column is summarised in one pass, so files with hundreds of thousands of rows are analysed in a few seconds." },
+      { question: "Can it handle large CSV files?", answer: "Yes. Files are parsed in a background thread and each column is summarised in one pass, so files with hundreds of thousands of rows are usually analysed in seconds. Very large files depend on your device's memory." },
       { question: "Can AI explain the analysis?", answer: "Yes. Click AI to get a plain-English summary and a prioritised list of data-quality issues. It sends the computed profile (types, blanks, ranges and the most common values), not your rows. It's optional and uses your own AI key (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), sent straight from your browser to that provider; KissThePDF never sees it. Without a key the tool works exactly the same." },
     ],
     relatedTools: ["csv-cleaner", "csv-chart-maker", "statistics-calculator", "csv-viewer", "csv-validator"],
@@ -238,7 +238,7 @@ export const dataTools: ToolDefinition[] = [
       steps: [
         { name: "Paste or open the file", text: "Paste the data or open a .csv, .tsv or .txt file. Input delimiter is set to Detect." },
         { name: "Choose the output delimiter", text: "Pick Comma, Semicolon, Tab, Pipe or Custom under Output delimiter, then set Quotes and Line endings." },
-        { name: "Copy or download", text: "Copy the converted text or download it. The file extension follows the delimiter (.csv or .tsv)." },
+        { name: "Copy or download", text: "Copy the converted text or download it. The file is saved as .csv for commas, .tsv for tabs and .txt for other delimiters." },
       ],
     },
     faqs: [
@@ -264,7 +264,7 @@ export const dataTools: ToolDefinition[] = [
     seoH1: "CSV Validator",
     seoH2s: ["How to Validate a CSV File", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "When a database import fails at row 48,213 or a spreadsheet shifts half a row into the wrong columns, the cause is almost always a structural problem in the CSV. This validator reads the file the way a strict importer would and lists every problem with the physical line number, so you can jump straight to it in an editor. It catches rows with too many or too few cells, quotes that are never closed, stray quotes inside unquoted cells, text after a closing quote, duplicate or blank column names, a trailing delimiter on every line, blank lines, rows with no values, mixed Windows and Unix line endings, a byte order mark, cells padded with spaces, and numeric columns that contain text such as n/a or ten. Each problem type comes with a plain explanation of how to fix it, and the full report can be copied or downloaded. Files are checked in your browser and never uploaded.",
+      "When a database import fails at row 48,213 or a spreadsheet shifts half a row into the wrong columns, the cause is almost always a structural problem in the CSV. This validator reads the file the way a strict importer would and groups the problems by type, each with physical line numbers (up to 50 examples per type), so you can jump straight to them in an editor. It catches rows with too many or too few cells, quotes that are never closed, stray quotes inside unquoted cells, text after a closing quote, duplicate or blank column names, a trailing delimiter on every line, blank lines, rows with no values, mixed Windows and Unix line endings, a byte order mark, cells padded with spaces, and numeric columns that contain text such as n/a or ten. Each problem type comes with a plain explanation of how to fix it, and the full report can be copied or downloaded. Files are checked in your browser and never uploaded.",
     howTo: {
       name: "How to Validate a CSV File",
       description: "Check a CSV for errors in three steps.",
@@ -279,7 +279,7 @@ export const dataTools: ToolDefinition[] = [
       { question: "Why do the line numbers differ from the row numbers in Excel?", answer: "The validator reports the physical line in the file. A quoted cell containing line breaks spans several lines, so later rows sit on higher line numbers than their row number." },
       { question: "How do I fix a row with too many columns?", answer: "Usually a value contains the delimiter without quotes, such as an address with a comma. Wrap that value in double quotes. Too few columns usually means a missing delimiter or a line break inside an unquoted value." },
       { question: "Are warnings errors?", answer: "No. Warnings, such as blank lines, mixed line endings or text in a numeric column, still parse but often cause trouble later. Errors break the table structure." },
-      { question: "Is there a file size limit?", answer: "There is no fixed limit. Files of a few megabytes check instantly; very large files depend on your device's memory because everything runs locally." },
+      { question: "Is there a file size limit?", answer: "There is no fixed limit. Files of a few megabytes usually check in a moment; very large files depend on your device's memory because everything runs locally." },
     ],
     relatedTools: ["csv-formatter", "csv-viewer", "json-validator", "csv-delimiter-converter"],
   },
@@ -378,7 +378,7 @@ export const dataTools: ToolDefinition[] = [
       ],
     },
     faqs: [
-      { question: "How do I open a large JSON file?", answer: "Click Open and pick the file. Files over 1 MB are parsed straight into the tree without filling the text box, and long arrays show 200 items at a time with a Show more button, so tens of megabytes stay usable on a normal laptop." },
+      { question: "How do I open a large JSON file?", answer: "Click Open and pick the file. Files over 1 MB are parsed straight into the tree without filling the text box, and long arrays show 200 items at a time with a Show more button, so large files stay usable. The practical limit depends on your device's memory." },
       { question: "How do I get the path to a value in JSON?", answer: "Click the value in the tree. Its JSONPath appears at the bottom of the panel, for example $.store.books[1].title, ready to copy. You can also copy the JSON Pointer form, /store/books/1/title." },
       { question: "What is the difference between JSONPath and JSON Pointer?", answer: "JSONPath ($.a[0].b) is a query language that can also select many values with wildcards and filters. JSON Pointer (/a/0/b, RFC 6901) addresses exactly one value and is used by JSON Patch and JSON Schema references." },
       { question: "Can I search inside the JSON?", answer: "Yes. Search looks through every key and every text, number and boolean value, case-insensitively. It shows the number of matches and opens the branches that contain them." },
@@ -616,7 +616,7 @@ export const dataTools: ToolDefinition[] = [
       steps: [
         { name: "Paste JSON", text: "Paste a JSON object, an array of objects, or one JSON document per line into the JSON pane." },
         { name: "Set the options", text: "Choose TypeScript or Zod output, set the Root name, and pick interface or type, Export, Readonly and Optional." },
-        { name: "Copy the types", text: "Copy the generated code or download it as types.ts." },
+        { name: "Copy the types", text: "Copy the generated code or download it as types.ts (schema.ts for Zod output)." },
       ],
     },
     faqs: [
@@ -801,7 +801,7 @@ export const dataTools: ToolDefinition[] = [
       { question: "What does skewness tell me?", answer: "Skewness measures asymmetry. Around 0 is symmetric, positive means a longer tail of high values, negative a longer tail of low values. Values beyond ±1 indicate strong skew. This tool uses the adjusted Fisher–Pearson formula, the same as Excel SKEW." },
       { question: "Can AI explain these statistics?", answer: "Yes. Click AI and say what the numbers are (for example exam scores). The computed statistics are sent, plus the numbers themselves only if there are 60 or fewer. It's optional and uses your own AI key (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), sent straight from your browser to that provider; KissThePDF never sees it. Without a key the tool works exactly the same." },
     ],
-    relatedTools: ["standard-deviation-calculator", "percentile-calculator", "csv-analyzer", "emi-calculator"],
+    relatedTools: ["standard-deviation-calculator", "percentile-calculator", "csv-analyzer", "csv-chart-maker"],
   },
   {
     id: "standard-deviation-calculator",
@@ -813,7 +813,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Standard Deviation Calculator with Steps",
     seoDescription:
-      "Calculate sample or population standard deviation and variance with every step shown: mean, deviations, squares, sum and formula. Free, instant, works offline.",
+      "Calculate sample or population standard deviation and variance with every step shown: mean, deviations, squares, sum and formula. Free, runs in your browser.",
     keywords: ["standard deviation calculator", "standard deviation calculator with steps", "sample standard deviation calculator", "population standard deviation calculator", "how to calculate standard deviation", "sd calculator", "variance and standard deviation calculator"],
     seoH1: "Standard Deviation Calculator",
     seoH2s: ["How to Calculate Standard Deviation", "Frequently Asked Questions", "Related Tools"],
@@ -905,6 +905,6 @@ export const dataTools: ToolDefinition[] = [
       { question: "Can I include missing values?", answer: "Yes. Set Blank % on a field and that share of rows gets null in JSON and TypeScript, an empty cell in CSV and NULL in SQL." },
       { question: "Can AI set up the fields for me?", answer: "Yes. Click AI and describe the data, such as \"online orders with status and price in INR\". Only your description is sent; AI picks fields from this generator's own types, and the rows are still generated in your browser. It's optional and uses your own AI key (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), sent straight from your browser to that provider; KissThePDF never sees it. Without a key the tool works exactly the same." },
     ],
-    relatedTools: ["csv-to-sql", "json-formatter", "password-generator", "sql-insert-generator", "csv-viewer"],
+    relatedTools: ["csv-to-sql", "json-formatter", "json-schema-generator", "sql-insert-generator", "csv-viewer"],
   },
 ];

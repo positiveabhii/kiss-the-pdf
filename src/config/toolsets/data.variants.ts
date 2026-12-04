@@ -26,7 +26,7 @@ export const dataVariants: ToolVariant[] = [
         description: "Extract the rows you need in four steps.",
         steps: [
           { name: "Open the CSV", text: "Drop the file on the page or paste the data. The filter bar opens automatically." },
-          { name: "Add filters", text: "Click Add filter, pick a column and a condition such as greater than, and type the value. Add more and choose Match all or Match any." },
+          { name: "Add filters", text: "Click Add filter, pick a column and a condition such as > (greater than), and type the value. Add more and choose Match all or Match any." },
           { name: "Sort", text: "Click a column header to sort ascending, again for descending. Shift-click a second header for a tie-breaker." },
           { name: "Export the result", text: "Open Export, keep What you see selected, and download CSV, TSV or JSON." },
         ],

@@ -9,6 +9,7 @@ import { THEME_COLOR, themeInitScript } from "@/lib/theme";
 import { buildToolIndex } from "@/config/tool-index";
 import { ToolIndexProvider } from "@/components/tool-index-provider";
 import { jsonLd } from "@/lib/json-ld";
+import { organizationJsonLd, webSiteJsonLd } from "@/lib/schema";
 
 // Display: chunky grotesque for headings. Body: friendly geometric sans.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
@@ -80,29 +81,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jsonLdWebSite = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteConfig.name,
-    alternateName: [siteConfig.shortName, "Kiss PDF", "Kiss The PDF"],
-    url: siteConfig.url,
-    description: siteConfig.description,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${siteConfig.url}/tools?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
-
-  const jsonLdOrganization = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: siteConfig.name,
-    alternateName: [siteConfig.shortName, "Kiss PDF", "Kiss The PDF"],
-    url: siteConfig.url,
-    logo: `${siteConfig.url}${siteConfig.logo}`,
-    sameAs: [siteConfig.contact.linkedin, siteConfig.contact.instagram, siteConfig.contact.github],
-  };
+  // The site, its publisher and the person behind it, once per page; other blocks reference them by @id.
+  const jsonLdSite = { "@context": "https://schema.org", "@graph": [webSiteJsonLd(), organizationJsonLd()] };
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -110,16 +90,7 @@ export default function RootLayout({
         {/* Applies a stored Light/Dark choice before first paint (no theme flash). */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <meta name="msvalidate.01" content="0A3C6705B3F00C42AC17B790B5C5E6E8" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdWebSite) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLd(jsonLdOrganization),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdSite) }} />
       </head>
       <body className={`${body.className} ${body.variable} ${display.variable} antialiased`}>
         <ToolIndexProvider value={buildToolIndex()}>

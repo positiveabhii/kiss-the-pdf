@@ -264,6 +264,7 @@ export type HtmlMinifyOptions = {
 
 /** Minifies HTML: comments, whitespace runs, optional inline CSS/JS. <pre>, <textarea> are untouched. */
 export function minifyHtml(input: string, o: HtmlMinifyOptions): string {
+  // Even indexes are markup text, odd indexes are raw blocks (<pre>, <textarea>, <script>, <style>).
   const parts: string[] = [];
   const raw = /<(pre|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
   let last = 0;
@@ -274,9 +275,17 @@ export function minifyHtml(input: string, o: HtmlMinifyOptions): string {
     last = m.index + m[0].length;
   }
   parts.push(minifyHtmlText(input.slice(last), o));
-  let out = parts.join("");
-  if (o.removeInterTagSpace) out = out.replace(/>\s+</g, "><");
-  return out.trim();
+  if (o.removeInterTagSpace) {
+    // Only between tags in markup text: the inside of raw blocks is never changed.
+    for (let k = 0; k < parts.length; k += 2) {
+      let t = parts[k].replace(/>\s+</g, "><");
+      if (k > 0) t = t.replace(/^\s+</, "<");
+      if (k < parts.length - 1) t = t.replace(/>\s+$/, ">");
+      if (k > 0 && k < parts.length - 1 && !t.trim()) t = "";
+      parts[k] = t;
+    }
+  }
+  return parts.join("").trim();
 }
 
 function minifyHtmlText(s: string, o: HtmlMinifyOptions): string {

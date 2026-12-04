@@ -104,7 +104,7 @@ export const developerTools: ToolDefinition[] = [
       { question: "Can I convert SVG to Base64?", answer: "Yes. SVG becomes data:image/svg+xml;base64,... and works in CSS and <img>. For SVG you can also URL-encode the markup instead, which is often shorter; the [URL Encoder](/url-encoder) can do that." },
       { question: "Are my images uploaded?", answer: "No. The file is read and encoded by your browser, and nothing is sent to a server." },
     ],
-    relatedTools: ["base64-encoder", "url-encoder", "gradient-generator", "jpg-to-pdf", "html-entity-encoder"],
+    relatedTools: ["base64-encoder", "url-encoder", "gradient-generator", "svg-optimizer", "html-entity-encoder"],
   },
   {
     id: "url-encoder",
@@ -138,7 +138,7 @@ export const developerTools: ToolDefinition[] = [
       { question: "Which characters never need encoding?", answer: "RFC 3986 unreserved characters: A–Z, a–z, 0–9, hyphen, period, underscore and tilde. Everything else is either reserved for URL syntax or must be percent-encoded as UTF-8 bytes." },
       { question: "What does 'malformed escape' mean?", answer: "A % sign must be followed by two hex digits. A bare % (as in 50%) or %G1 can't be decoded; a literal percent sign is written %25." },
     ],
-    relatedTools: ["base64-encoder", "html-entity-encoder", "slug-generator", "json-formatter", "extract-links"],
+    relatedTools: ["base64-encoder", "html-entity-encoder", "slug-generator", "json-formatter", "url-parser"],
   },
   {
     id: "html-entity-encoder",
@@ -255,7 +255,7 @@ export const developerTools: ToolDefinition[] = [
     seoH1: "Text to ASCII Code Converter",
     seoH2s: ["How to Convert Text to ASCII Codes", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Get the decimal code of every character in a string, the same number JavaScript's charCodeAt, Python's ord() or C's (int) cast gives you. H is 72, e is 101, a space is 32. Beyond plain ASCII the tool keeps working: by default it shows Unicode code points, so é is 233, ₹ is 8377 and an emoji is a single number like 128512 rather than two surrogate halves. Switch Values are to UTF-8 bytes to see the decimal bytes a file or network packet actually contains, where é becomes 195 169. Separate codes with spaces, commas or new lines, which makes the output easy to paste into an array literal, and turn on padding for fixed-width three-digit codes. The reverse direction reads decimal codes separated by almost anything, including HTML-style &#72; references, and tells you which value is out of range. It is useful for programming exercises, debugging odd characters and puzzles, and it runs in your browser.",
+      "Get the decimal code of every character in a string, the same number JavaScript's charCodeAt, Python's ord() or C's (int) cast gives you. H is 72, e is 101, a space is 32. Beyond plain ASCII the tool keeps working: by default it shows Unicode code points, so é is 233, ₹ is 8377 and an emoji is a single number like 128512 rather than two surrogate halves. Switch Values are to UTF-8 bytes to see the decimal bytes a file or network packet actually contains, where é becomes 195 169. Separate codes with spaces, commas or new lines, which makes the output easy to paste into an array literal, and in UTF-8 bytes mode turn on padding for fixed-width three-digit codes. The reverse direction reads decimal codes separated by almost anything, including HTML-style &#72; references, and tells you which value is out of range. It is useful for programming exercises, debugging odd characters and puzzles, and it runs in your browser.",
     howTo: {
       name: "How to Convert Text to ASCII Codes",
       description: "List the code of each character in three steps.",
@@ -471,7 +471,7 @@ export const developerTools: ToolDefinition[] = [
       {
         question: "What characters does Base32 use?",
         answer:
-          "Standard RFC 4648 Base32 uses A–Z and 2–7, plus = for padding. Digits 0, 1, 8 and 9 are left out because they look like O, I, B and g. Base32hex uses 0–9 and A–V instead.",
+          "Standard RFC 4648 Base32 uses A–Z and 2–7, plus = for padding. The digits 0 and 1 are left out so they cannot be confused with the letters O and I, and 8 and 9 are not needed to reach 32 symbols. Base32hex uses 0–9 and A–V instead.",
       },
       {
         question: "How much bigger is Base32 than the original?",
@@ -530,7 +530,7 @@ export const developerTools: ToolDefinition[] = [
       {
         question: "Is ROT13 secure?",
         answer:
-          "No. ROT13 has no key and anyone can reverse it instantly. It is meant to hide spoilers or puzzle answers from a casual glance, not to protect information. Use real encryption for secrets.",
+          "No. ROT13 has no key and anyone can reverse it instantly. It is meant to hide spoilers or puzzle answers from a casual glance, not to protect information. Use real encryption, such as [Encrypt Text](/encrypt-text), for secrets.",
       },
       {
         question: "What is the difference between ROT13 and ROT47?",
@@ -548,7 +548,7 @@ export const developerTools: ToolDefinition[] = [
           "ROT13 is a Caesar cipher with a shift of 13. Other shifts need a separate decode step, which is why the [Caesar Cipher](/caesar-cipher) mode has an Encode and Decode direction.",
       },
     ],
-    relatedTools: ["base32-encoder", "morse-code-translator", "base64-encoder", "password-generator"],
+    relatedTools: ["base32-encoder", "morse-code-translator", "base64-encoder", "encrypt-text"],
   },
   {
     id: "morse-code-translator",
@@ -768,7 +768,7 @@ export const developerTools: ToolDefinition[] = [
     seoH1: "Regex Tester",
     seoH2s: ["How to Test a Regular Expression", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Write a regular expression and see what it matches while you type. Every match is highlighted in the test string in alternating colours, with each capture group underlined in its own colour, and the match table lists the position, the full match and every numbered and named group, ready to download as CSV. Toggle the flags g, i, m, s, u, v, y and d with one click, or paste a whole literal like /^\\d+$/gm and the pattern and flags are split for you. Switch to Replace to preview a substitution using $1, $<name>, $& and $$ before you put it in code. When a pattern is invalid you get a plain explanation of what is wrong, such as an unclosed group or a quantifier with nothing to repeat, next to the engine's own message. Matching runs in a background worker with a time limit, so a catastrophically backtracking pattern is stopped and explained instead of freezing the page. The tester uses your browser's JavaScript engine, so results are exactly what Node.js and the browser will do, and nothing is uploaded. An optional AI button, on your own key, writes or explains a pattern.",
+      "Write a regular expression and see what it matches while you type. Every match is highlighted in the test string in alternating colours, with each capture group underlined in its own colour, and the match table lists the position, the full match and every numbered and named group, ready to download as CSV. Toggle the flags g, i, m, s, u, v, y and d with one click, or paste a whole literal like /^\\d+$/gm and the pattern and flags are split for you. Switch to Replace to preview a substitution using $1, $<name>, $& and $$ before you put it in code. When a pattern is invalid you get a plain explanation of what is wrong, such as an unclosed group or a quantifier with nothing to repeat, next to the engine's own message. Matching runs in a background worker with a time limit, so a catastrophically backtracking pattern is stopped and explained instead of freezing the page. The tester uses your browser's JavaScript engine, so results match what JavaScript in this browser does, and nothing is uploaded. An optional AI button, on your own key, writes or explains a pattern.",
     howTo: {
       name: "How to Test a Regular Expression",
       description: "Check what a JavaScript regex matches in four steps.",
@@ -780,7 +780,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
-      { question: "Which regex flavour does this tester use?", answer: "JavaScript (ECMAScript), using the regex engine built into your browser. Patterns behave exactly as they will in browser code and Node.js. Most syntax is shared with PCRE, Python and Java, but some features differ: JavaScript has no possessive quantifiers, atomic groups or inline flags such as (?i)." },
+      { question: "Which regex flavour does this tester use?", answer: "JavaScript (ECMAScript), using the regex engine built into your browser. Patterns behave as they will in browser code and in current Node.js versions; very new syntax such as the v flag may be missing from older engines. Most syntax is shared with PCRE, Python and Java, but some features differ: JavaScript has no possessive quantifiers, atomic groups or inline flags such as (?i)." },
       { question: "Why does my regex only find the first match?", answer: "Without the g (global) flag, JavaScript stops after the first match. Turn on g to find every match. The status line under the panels tells you when only the first match is shown." },
       { question: "How do named capture groups work in JavaScript?", answer: "Write (?<name>…) to name a group, for example (?<year>\\d{4}). In a replacement, use $<year> to insert it, and refer back to it inside the pattern with \\k<year>. The match table shows each group under its name." },
       { question: "What is catastrophic backtracking?", answer: "Patterns with nested quantifiers like (a+)+ or (.*)*$ can try an exponential number of ways to match before failing. On a long string that can take minutes. This tester runs matching in a worker and stops it after two seconds, then explains the likely cause so you can rewrite it, for example (a+)+ as a+." },
@@ -943,7 +943,7 @@ export const developerTools: ToolDefinition[] = [
     seoH1: "Diff Checker: Compare Text",
     seoH2s: ["How to Compare Two Texts", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste two versions of anything (code, a contract clause, a config file, an API response, a translated paragraph) and see exactly what changed. In Lines mode the side-by-side view lines up both versions with their original line numbers, colours removed lines red and added lines green, and highlights the words that changed inside each modified line, so a single edited number stands out. The Unified view shows the same changes in the familiar plus-and-minus format from git. Switch to Words for prose or Characters for typos and IDs. Ignore whitespace, case or blank lines when formatting noise hides the real edits, and long unchanged stretches fold away with a click to expand. The header counts additions, deletions, changed and unchanged lines with a similarity percentage. Open files directly on either side, swap them, and download a standard .diff patch that git apply and patch understand. Everything is compared in your browser, so private documents and source code stay on your device. With your own AI key connected, an optional AI button summarizes what changed in plain English.",
+      "Paste two versions of anything (code, a contract clause, a config file, an API response, a translated paragraph) and see exactly what changed. In Lines mode the side-by-side view lines up both versions with their original line numbers, colours removed lines red and added lines green, and highlights the words that changed inside each modified line, so a single edited number stands out. The Unified view shows the same changes in the familiar plus-and-minus format from git. Switch to Words for prose or Characters for typos and IDs. Ignore whitespace, case or blank lines when formatting noise hides the real edits, and long unchanged stretches fold away with a click to expand. The header counts additions, deletions, changed and unchanged lines with a similarity percentage. Open files directly on either side, swap them, and download a standard unified .diff patch. Everything is compared in your browser, so private documents and source code stay on your device. With your own AI key connected, an optional AI button summarizes what changed in plain English.",
     howTo: {
       name: "How to Compare Two Texts",
       description: "Find every difference between two versions.",
@@ -958,7 +958,7 @@ export const developerTools: ToolDefinition[] = [
       { question: "How do I compare two text files?", answer: "Click Open above each panel and choose the two files, or drag a file onto each side. The comparison updates instantly and the files never leave your computer." },
       { question: "What is the difference between side-by-side and unified diff?", answer: "Side by side shows the old and new versions in two columns, aligned line by line, which is easiest to read. Unified shows one column where removed lines start with − and added lines with +, the format used by git diff and code review tools." },
       { question: "What does Ignore whitespace do?", answer: "Lines that differ only in spaces, tabs or indentation are treated as the same, like git diff -w. It's useful when code was re-indented or reformatted and you only care about real changes." },
-      { question: "Can I apply the downloaded .diff file?", answer: "Yes. It is a standard unified diff of the exact texts with three lines of context, so git apply changes.diff or patch -p0 < changes.diff can apply it. Ignore options only change what you see, never the patch." },
+      { question: "Can I apply the downloaded .diff file?", answer: "Yes. It is a standard unified diff of the exact texts with three lines of context. The header uses the names of the files you opened (or original.txt and changed.txt for pasted text), so check they match your file paths before running patch or git apply. Ignore options only change what you see, never the patch." },
       { question: "How does the diff work?", answer: "It uses the Myers difference algorithm (via the open-source diff library), which finds the smallest set of insertions and deletions that turns one text into the other, then pairs removed and added lines to show word-level changes." },
       { question: "Can AI summarize the differences?", answer: "Yes, optionally. Click AI to get a plain-English summary of what changed, grouped by theme, with old and new values. It uses your own AI key, and only the differences (a unified diff, not the unchanged text) are sent, straight from your browser to your provider. The comparison itself never needs a key." },
     ],
@@ -1186,7 +1186,7 @@ export const developerTools: ToolDefinition[] = [
     seoH1: "Hash Generator",
     seoH2s: ["How to Generate a Hash", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Type or paste text and get its MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests side by side, updated as you type. Text is hashed as UTF-8, the same bytes that most programming languages and command-line tools hash, so the results match echo -n, Python's hashlib and Node's crypto. You can also hash raw bytes by switching Input is to Hex bytes or Base64. Show the output as lowercase hex, uppercase HEX, Base64 or Base64URL. Turn on HMAC to compute keyed hashes for webhook signatures and API request signing, with the key as text, hex or Base64. Paste a published checksum into Compare with expected hash and the matching algorithm lights up, ignoring case and spaces. SHA hashes use your browser's Web Crypto and MD5 a bundled library, so the text never leaves your device. For large files, use the File Checksum Calculator, which streams them.",
+      "Type or paste text and get its MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests side by side, updated as you type. Text is hashed as UTF-8, the same bytes that most programming languages and command-line tools hash, so the results match echo -n, Python's hashlib and Node's crypto. You can also hash raw bytes by switching Input is to Hex bytes or Base64. Show the output as lowercase hex, uppercase HEX, Base64 or Base64URL. Turn on HMAC to compute keyed hashes for webhook signatures and API request signing, with the key as text, hex or Base64. Paste a published checksum into Compare with expected hash and the matching algorithm lights up, ignoring case and spaces. SHA hashes use your browser's Web Crypto and MD5 a bundled library, so the text never leaves your device. For large files, use the [File Checksum Calculator](/file-checksum-calculator), which reads them in chunks.",
     howTo: {
       name: "How to Generate a Hash of Text",
       description: "Hash text and check it in three steps.",

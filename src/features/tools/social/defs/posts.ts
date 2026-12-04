@@ -33,7 +33,7 @@ export const postsToolDefs: ToolDefinition[] = [
     faqs: [
       { question: "Why does Instagram remove my line breaks?", answer: "Usually because a line ends with a space, or because there are several empty lines in a row. The app trims them and joins the paragraphs. Removing trailing spaces and putting an invisible character on each empty line keeps the layout." },
       { question: "What is the invisible character used as a spacer?", answer: "By default it is U+2800, the Braille blank. It looks like an empty space but counts as a real character, so apps keep the line. You can switch to a zero-width space or a visible dot instead." },
-      { question: "How many hashtags can I use on Instagram?", answer: "At the time of writing, Instagram allows at most 5 hashtags per post or Reel; it cut the limit from 30 in December 2025. Tick Keep only 5 and the extra tags are listed so you can choose. The [Hashtag Generator](/hashtag-generator) helps you pick them." },
+      { question: "How many hashtags can I use on Instagram?", answer: "At the time of writing, Instagram allows at most 5 hashtags per post or Reel; it cut the limit from 30 in December 2025. Tick Move hashtags to the end and Keep only 5, and any extra tags are listed so you can see what was left out. The [Hashtag Generator](/hashtag-generator) helps you pick them." },
       { question: "Do spacer characters count towards the caption limit?", answer: "Yes. Each spacer is one character, so a caption with many blank lines uses a few more of Instagram's 2,200 characters. The meter counts them." },
       { question: "Can AI help me write the caption?", answer: "Yes, optionally. Click AI to rewrite the caption in a tone, shorten it to fit the platform, or add a hook and a call to action, then apply it and format as usual. It uses your own key (Claude, OpenAI, Gemini and others); only the caption text and the platform limit are sent, straight from your browser to that provider." },
       { question: "Are there caption templates I can start from?", answer: "Yes. Press Templates to browse 23 caption structures grouped by purpose, including hook-story-CTA, numbered tips, before and after, product launch, sale, giveaway rules, event invite and recap, hiring and recipe. Picking one puts it in the editor with [placeholders] highlighted; Undo brings back what you had. With your own AI key, Fill this template writes the placeholders for your brief." },
@@ -73,7 +73,7 @@ export const postsToolDefs: ToolDefinition[] = [
       { question: "Can AI suggest hashtags for my post?", answer: "Yes, optionally. Click AI, describe the post or use the text in the box, and you get specific hashtags with a short reason for each, ranked for the platform's limit. It uses your own AI key; only the description, the text in the box and the tags you already have are sent, directly to your provider." },
       { question: "What are the niche hashtag sets?", answer: "They are 24 starter lists for common niches such as street food, baking, running, small business, photography, books, parenting and tech. Each mixes broad and specific phrases; picking one adds it below your own words without duplicates. Treat them as a starting point: keep the tags that describe the post and add your location or product." },
     ],
-    relatedTools: ["caption-formatter", "thread-splitter", "word-counter", "fancy-text-generator", "utm-builder"],
+    relatedTools: ["caption-formatter", "thread-splitter", "youtube-tag-generator", "word-counter", "fancy-text-generator"],
   },
   {
     id: "thread-splitter",
@@ -85,12 +85,12 @@ export const postsToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Thread Splitter for X, Threads & Bluesky",
     seoDescription:
-      "Split long text into numbered posts for X, Threads, Bluesky or Mastodon. Breaks at sentences, never cuts links, and every post fits the limit. Free and private.",
+      "Split long text into numbered posts for X, Threads, Bluesky or Mastodon. Breaks at paragraphs and sentences, and every post fits the limit. Free and private.",
     keywords: ["thread splitter", "tweet splitter", "thread maker", "split text into tweets", "long text to thread", "threads post splitter", "bluesky thread maker", "tweetstorm generator"],
     seoH1: "Thread Splitter",
     seoH2s: ["How to Split Text into a Thread", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste a long post, a draft or notes and the thread splitter turns it into posts that each fit the platform. It breaks at paragraph ends first, then at line breaks, then at the end of a sentence, and only splits between words when a sentence is longer than a whole post, so each part reads naturally. Links are never cut in half. Choose X, Threads, Bluesky, Mastodon or your own limit; for X the count follows its own rules, where every link counts as 23 characters and emoji and Chinese, Japanese or Korean characters count as two. Add numbering in the style you like, such as 1/7, (1/7) or 1/, at the start or end, and the room it needs is reserved so no post goes over. A line containing only three dashes forces a new post exactly where you want it. Or start from one of 21 thread templates, such as a step-by-step how-to, lessons learned, case study or launch thread. Copy each post on its own, copy everything, or download a text file. Optional AI assist can turn rough notes into a thread or write an opening hook, using your own AI key.",
+      "Paste a long post, a draft or notes and the thread splitter turns it into posts that each fit the platform. It breaks at paragraph ends first, then at line breaks, then at the end of a sentence, and only splits between words when a sentence is longer than a whole post, so each part reads naturally. Links stay whole unless one is longer than a post. Choose X, Threads, Bluesky, Mastodon or your own limit; for X the count follows its own rules, where every link counts as 23 characters and emoji and Chinese, Japanese or Korean characters count as two. Add numbering in the style you like, such as 1/7, (1/7) or 1/, at the start or end, and the room it needs is reserved so no post goes over. A line containing only three dashes forces a new post exactly where you want it. Or start from one of 21 thread templates, such as a step-by-step how-to, lessons learned, case study or launch thread. Copy each post on its own, copy everything, or download a text file. Optional AI assist can turn rough notes into a thread or write an opening hook, using your own AI key.",
     howTo: {
       name: "How to Split Text into a Thread",
       description: "Turn long text into numbered posts in three steps.",
@@ -104,7 +104,7 @@ export const postsToolDefs: ToolDefinition[] = [
       { question: "How long can a post be on X, Threads and Bluesky?", answer: "At the time of writing: 280 on X for standard accounts (links count 23, emoji and CJK characters 2), 500 on Threads, 300 on Bluesky and 500 on most Mastodon servers. Premium X accounts can post longer texts, but threads are still easier to read." },
       { question: "Does the numbering count towards the limit?", answer: "Yes, so the tool reserves space for it. With 1/12 at the end of each post, every post's text is kept short enough that the counter and the space before it still fit." },
       { question: "How do I control where a post breaks?", answer: "Put a line with only --- where you want a new post. Otherwise the splitter breaks at paragraphs, then lines, then sentences, and only cuts between words if a sentence is too long for one post." },
-      { question: "Will it split a link?", answer: "No. Links stay whole; on X they always count as 23 characters however long they are. Shorten tracking-heavy links first with the [URL Cleaner](/url-cleaner)." },
+      { question: "Will it split a link?", answer: "Not in normal use. On X a link always counts as 23 characters, so it never needs splitting. On other platforms a link stays whole unless it is longer than an entire post, in which case it is cut like any over-long word. Shorten tracking-heavy links first with the [URL Cleaner](/url-cleaner)." },
       { question: "Can AI write the thread for me?", answer: "Optionally. Click AI to turn your notes into a thread, where every post is checked against the limit and re-split if needed, or to get a few opening hooks to choose from. It uses your own AI key; only the text in the box and your guidance are sent, straight from your browser to that provider." },
       { question: "Do you have thread templates?", answer: "Yes, 21 of them: step-by-step how-to, lessons learned, case study, myth-busting, resource roundup, personal story, contrarian take, checklist, launch thread, build-in-public update, weekly recap and more. Each is already broken into posts with --- lines and has [placeholders] to replace; Undo restores your previous text." },
     ],
@@ -139,10 +139,10 @@ export const postsToolDefs: ToolDefinition[] = [
       { question: "How many characters show before “see more” on LinkedIn?", answer: "About 210 characters, or three lines on a phone, at the time of writing. Put the point of the post in that first stretch. The preview marks the cut." },
       { question: "How much of an Instagram caption is visible?", answer: "Roughly the first 125 characters, and fewer if the caption starts with line breaks. The rest hides behind “more”. The [Caption Formatter](/caption-formatter) helps you keep the layout." },
       { question: "Is the preview exactly what people will see?", answer: "It is close but approximate. Fonts, screen widths and app versions change how lines wrap, so treat the cut-off points as a guide and leave a little room." },
-      { question: "Does the link card fetch my page?", answer: "No. You type the title, description and domain, and upload the image, so it works for pages that aren't live yet. To make the image itself, use the [OG Image Generator](/og-image-generator)." },
+      { question: "Does the link card fetch my page?", answer: "No. You type the title, description and domain, and choose the image from your device, so it works for pages that aren't live yet. To make the image itself, use the [OG Image Generator](/og-image-generator)." },
       { question: "Can AI adapt my post for each platform?", answer: "Yes, optionally. Click AI and it rewrites the text for the platform you selected, within its limit and style, and you choose whether to use it. It uses your own AI key; only the post text and platform name are sent, directly to that provider." },
     ],
-    relatedTools: ["og-image-generator", "caption-formatter", "thread-splitter", "word-counter", "code-to-image"],
+    relatedTools: ["og-image-generator", "caption-formatter", "thread-splitter", "social-media-post-maker", "word-counter"],
   },
 ];
 
@@ -379,7 +379,7 @@ export const postsVariants: ToolVariant[] = [
       keywords: ["link preview generator", "link preview mockup", "og preview", "open graph preview", "social share preview", "link card preview", "whatsapp link preview"],
       seoH1: "Link Preview Generator",
       introParagraph:
-        "When someone shares your page, most apps show a card built from its Open Graph title, description and image. This tool lets you design that card before the page exists. Type the title and description you plan to put in your og:title and og:description tags, enter the domain, and upload the share image, and two common layouts appear: the large card with a wide image above the text used by most social networks, and the compact card with a small thumbnail that chat apps use. Titles and descriptions are clipped the way feeds clip them, and a counter tells you when you pass about 60 and 160 characters. Because nothing is fetched, you can test drafts, staging pages and pages behind a login. When you're happy, create the image with the OG Image Generator and add the tags to your page.",
+        "When someone shares your page, most apps show a card built from its Open Graph title, description and image. This tool lets you design that card before the page exists. Type the title and description you plan to put in your og:title and og:description tags, enter the domain, and choose the share image, and two common layouts appear: the large card with a wide image above the text used by most social networks, and the compact card with a small thumbnail that chat apps use. Titles and descriptions are clipped the way feeds clip them, and a counter tells you when you pass about 60 and 160 characters. Because nothing is fetched, you can test drafts, staging pages and pages behind a login. When you're happy, create the image with the OG Image Generator and add the tags to your page.",
       howTo: {
         name: "How to Preview a Link Card",
         description: "Mock up a shared link in three steps.",
@@ -392,7 +392,7 @@ export const postsVariants: ToolVariant[] = [
       faqs: [
         { question: "What size should a link preview image be?", answer: "1200×630 pixels (1.91:1) works across most apps at the time of writing. Make one with the [OG Image Generator](/og-image-generator)." },
         { question: "Why does my live link show the wrong preview?", answer: "Apps cache link cards. After changing your tags, use the platform's own debugging tool to refresh, or add a query string to the link." },
-        { question: "Does this tool read my website?", answer: "No. It only shows what you type and upload, so it works for pages that aren't published yet and never contacts your server." },
+        { question: "Does this tool read my website?", answer: "No. It only shows what you type and the image you choose, so it works for pages that aren't published yet and never contacts your server." },
       ],
     },
   },

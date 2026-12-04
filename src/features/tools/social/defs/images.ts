@@ -69,7 +69,7 @@ export const imagesToolDefs: ToolDefinition[] = [
         answer: `Yes, optionally. Click AI and choose Write alt text: a small, downscaled copy of the photo and any context you type are sent to your AI provider, which needs a model that can see images. ${AI_KEY_NOTE}`,
       },
     ],
-    relatedTools: ["social-media-post-maker", "profile-picture-maker", "social-media-image-sizes", "exif-viewer", "images-to-pdf"],
+    relatedTools: ["social-media-post-maker", "profile-picture-maker", "social-media-image-sizes", "exif-viewer", "meme-generator"],
   },
   {
     id: "social-media-post-maker",
@@ -177,7 +177,7 @@ export const imagesToolDefs: ToolDefinition[] = [
       {
         question: "What size should a profile picture be?",
         answer:
-          "Upload a square at least 400×400 px. At the time of writing, larger is safer: about 1080 px for Instagram, 800 px for YouTube and 720 px for Facebook and TikTok, because the image is shown on high-density screens.",
+          "Use a square at least 400×400 px. At the time of writing, larger is safer: about 1080 px for Instagram, 800 px for YouTube and 720 px for Facebook and TikTok, because the image is shown on high-density screens.",
       },
       {
         question: "Why is my profile picture cut off?",
@@ -200,7 +200,7 @@ export const imagesToolDefs: ToolDefinition[] = [
           "A normal photo covers the whole circle, so backgrounds and patterns only show behind a cut-out portrait: a PNG with a transparent background. Rings, banners, the status dot and photo looks work with any photo.",
       },
     ],
-    relatedTools: ["social-media-image-resizer", "favicon-generator", "app-icon-generator", "color-extractor", "fancy-text-generator"],
+    relatedTools: ["social-media-image-resizer", "bio-generator", "link-in-bio-builder", "favicon-generator", "fancy-text-generator"],
   },
   {
     id: "meme-generator",
@@ -283,7 +283,7 @@ export const imagesToolDefs: ToolDefinition[] = [
     seoH1: "Social Media Image Sizes",
     seoH2s: ["How to Use the Size Guide", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "A searchable guide to social media image sizes for posts, Stories, banners, thumbnails and profile photos across Instagram, Facebook, X, LinkedIn, YouTube, TikTok, Pinterest, Threads, WhatsApp and Twitch. Each row gives the recommended pixel size, the aspect ratio, a small diagram of the shape, and plain notes on what gets cropped: the 3:4 Instagram grid, the reply box on Stories, the centre strip of a YouTube banner that phones show, and the circle profile photos are cut to. Filter by platform or search for words such as story, banner or 1080, copy a size with one click, then open it straight in the resizer or the post designer to make the image. A second tab lists character limits for posts, captions, bios, titles and descriptions, including how much shows before the More link. Platforms change these numbers, so the guide states when they were last checked and keeps them in one place we review regularly. It is a reference only: nothing is sent anywhere.",
+      "A searchable guide to social media image sizes for posts, Stories, banners, thumbnails and profile photos across Instagram, Facebook, X, LinkedIn, YouTube, TikTok, Pinterest, Threads, WhatsApp and Twitch. Each row gives the recommended pixel size, the aspect ratio, a small diagram of the shape, and plain notes on what gets cropped: the 3:4 Instagram grid, the reply box on Stories, the centre strip of a YouTube banner that phones show, and the circle profile photos are cut to. Filter by platform or search for words such as story, banner or 1080, copy a size with one click, then open it straight in the resizer or the post designer to make the image. A second tab lists character limits for posts, captions, bios, titles and descriptions, including how much shows before the More link. Platforms change these numbers, so the guide states when they were last checked; for anything critical, confirm in the platform's own help pages. It is a reference only: nothing is sent anywhere.",
     howTo: {
       name: "How to Use the Social Media Size Guide",
       description: "Find the right size and make the image in three steps.",
@@ -401,7 +401,7 @@ export const imagesVariants: ToolVariant[] = [
       howTo: howResize("a YouTube Thumbnail", "1280×720", "Drag the preview so faces and text stay clear of the lower right corner. Keep each file under stays at 2 MB."),
       faqs: [
         { question: "What size is a YouTube thumbnail?", answer: "1280×720 px (16:9), at least 640 px wide. JPG, PNG and GIF are accepted, and files have long been capped at 2 MB; check YouTube Studio if the limit changes." },
-        { question: "How do I get my thumbnail under 2 MB?", answer: "Leave Format on JPG and Keep each file under at 2 MB. The tool searches for the highest quality that fits, usually well above 80 for a 1280×720 image." },
+        { question: "How do I get my thumbnail under 2 MB?", answer: "Leave Format on JPG and Keep each file under at 2 MB. The tool finds the highest quality, up to your Quality setting, that fits under the cap, and shows the final size and quality after you download." },
         { question: "Can I add text to my thumbnail?", answer: "Yes, with the [YouTube Thumbnail Maker](/youtube-thumbnail-maker), which places bold outlined text on your photo at 1280×720." },
       ],
     },
@@ -490,7 +490,7 @@ export const imagesVariants: ToolVariant[] = [
       faqs: [
         { question: "What size is a Facebook cover photo?", answer: "Facebook displays it at 820×312 on desktop and about 640×360 on phones at the time of writing. Uploading 1640×624 keeps it sharp on high-density screens." },
         { question: "Why is my Facebook cover cut off on mobile?", answer: "The app shows a taller, narrower crop from the middle. Keep important content in the centre two thirds of the width." },
-        { question: "Does Facebook compress cover photos?", answer: "Yes. A PNG of flat graphics or text often survives compression better; for photos, a high-quality JPG under 100 KB loads fastest." },
+        { question: "Does Facebook compress cover photos?", answer: "Yes. A PNG of flat graphics or text often survives compression better; for photos, a high-quality JPG keeps the file small." },
       ],
     },
   }),
@@ -552,7 +552,7 @@ export const imagesVariants: ToolVariant[] = [
       keywords: ["youtube thumbnail maker", "thumbnail maker", "youtube thumbnail creator", "make youtube thumbnail", "thumbnail with text", "free thumbnail maker no watermark", "1280x720 thumbnail"],
       seoH1: "YouTube Thumbnail Maker",
       introParagraph:
-        "A YouTube thumbnail has to be readable at the size of a postage stamp, so it needs few words, big letters and strong contrast. This YouTube thumbnail maker opens at 1280×720 with the Bold left layout: a heavy headline with an accent bar and a black outline that stays legible on any background. Add a frame grab or photo as the background, darken it until the words pop, and slide the focus so your face stays in view. The text fits itself to the space and keeps away from the lower right corner, where YouTube puts the video length. For other looks, the Video covers templates add a tilted corner sticker for a day count, a duration or a score, and 30 more templates cover posts and covers of every kind. Download PNG for the crispest text or JPG for a smaller file. Optional AI assist can suggest short, specific headline text.",
+        "A YouTube thumbnail has to be readable at the size of a postage stamp, so it needs few words, big letters and strong contrast. This YouTube thumbnail maker opens at 1280×720 with the Bold left layout: a heavy headline with an accent bar and a black outline that stays legible on any background. Add a frame grab or photo as the background, darken it until the words pop, and slide the focus so your face stays in view. The text fits itself to the space and keeps away from the lower right corner, where YouTube puts the video length. For other looks, the Video covers templates add a tilted corner sticker for a day count, a duration or a score, and 31 more templates cover sales, events, tips, quotes and other posts. Download PNG for the crispest text or JPG for a smaller file. Optional AI assist can suggest short, specific headline text.",
       howTo: {
         name: "How to Make a YouTube Thumbnail",
         description: "Make a 1280×720 thumbnail in three steps.",
@@ -591,7 +591,7 @@ export const imagesVariants: ToolVariant[] = [
         description: "Make a quote post in three steps.",
         steps: [
           { name: "Type the quote", text: "Write it in Quote and the speaker or source in Attribution. Add your Handle or website." },
-          { name: "Style it", text: "Pick a Size, a theme under Background, a Font, and adjust Text size." },
+          { name: "Style it", text: "Pick a Size, a theme under Background, a Headline font, and adjust Text size." },
           { name: "Download", text: "Press Download PNG and post it, with the quote in your caption for screen readers." },
         ],
       },

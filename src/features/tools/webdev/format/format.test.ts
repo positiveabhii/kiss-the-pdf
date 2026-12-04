@@ -205,6 +205,11 @@ describe("HTML minify", () => {
     expect(minifyHtml("<ul>\n  <li>a</li>\n  <li>b</li>\n</ul>", { ...opts, removeInterTagSpace: true })).toBe("<ul><li>a</li><li>b</li></ul>");
   });
 
+  it("never removes space between tags inside <pre> or template scripts", () => {
+    const html = `<div>\n  <pre><b>a</b>\n<i>b</i></pre>\n  <script type="text/template"><p>x</p>\n<p>y</p></script>\n</div>`;
+    expect(minifyHtml(html, { ...opts, removeInterTagSpace: true })).toBe(`<div><pre><b>a</b>\n<i>b</i></pre><script type="text/template"><p>x</p>\n<p>y</p></script></div>`);
+  });
+
   it("keeps conditional comments", () => {
     expect(minifyHtml("<!--[if IE]><p>x</p><![endif]--><!-- y -->", opts)).toBe("<!--[if IE]><p>x</p><![endif]-->");
   });

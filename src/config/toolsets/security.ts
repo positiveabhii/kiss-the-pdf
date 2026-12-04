@@ -33,12 +33,12 @@ export const securityKitTools: ToolDefinition[] = [
     },
     faqs: [
       { question: "How long should a password be?", answer: "At least 12 characters, and 16 or more for important accounts. Length adds more strength than complexity: each extra character multiplies the number of possible passwords." },
-      { question: "Are these passwords truly random?", answer: "Yes. They come from crypto.getRandomValues, the browser's cryptographically secure random number generator, with unbiased sampling so no character is more likely than another." },
+      { question: "Are these passwords truly random?", answer: "Yes. They come from crypto.getRandomValues, the browser's cryptographically secure random number generator, with unbiased sampling. Within each character type you picked, every character is equally likely." },
       { question: "Do you see or store the passwords?", answer: "No. Passwords are generated on your device and are never sent anywhere. Close the tab and they are gone." },
       { question: "What does entropy mean?", answer: "Entropy, in bits, measures how unpredictable a password is. Each bit doubles the guesses needed. Around 60 bits is strong for online accounts; 80 bits or more resists even large offline attacks." },
       { question: "Should I use a passphrase instead?", answer: "A long passphrase of random words is easier to remember and type and can be just as strong. Use random passwords for anything stored in a password manager." },
     ],
-    relatedTools: ["protect-pdf", "encrypt-pdf", "json-formatter"],
+    relatedTools: ["passphrase-generator", "password-strength-checker", "random-string-generator", "protect-pdf"],
   },
   // <generators>
   {
@@ -62,7 +62,7 @@ export const securityKitTools: ToolDefinition[] = [
       description: "Make a strong, memorable passphrase in three steps.",
       steps: [
         { name: "Choose the number of words", text: "Drag the Words slider. Six words is a good default; use at least five for important accounts." },
-        { name: "Pick the style", text: "Set the Separator and Capitalisation, and tick Add a number or Add a symbol if a site demands them." },
+        { name: "Pick the style", text: "Set the Separator and Capitalisation, and tick Add a number to one word or Add a symbol to one word if a site demands them." },
         { name: "Copy one", text: "Copy the passphrase you like best, or click Regenerate for a new batch. Save it in your password manager." },
       ],
     },
@@ -86,7 +86,7 @@ export const securityKitTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Random String Generator (Secure, Custom Charset)",
     seoDescription:
-      "Generate secure random strings of any length from letters, digits, hex, Base58, Base32, URL-safe or your own characters. Add a prefix, copy or download. Free.",
+      "Secure random strings up to 4,096 characters from letters, digits, hex, Base58, Base32, URL-safe or your own set. Add a prefix, copy or download. Free.",
     keywords: ["random string generator", "random character generator", "random alphanumeric generator", "random text string generator", "generate random string", "random id generator", "random code generator", "random letters and numbers generator"],
     seoH1: "Random String Generator",
     seoH2s: ["How to Generate Random Strings", "Frequently Asked Questions", "Related Tools"],
@@ -159,7 +159,7 @@ export const securityKitTools: ToolDefinition[] = [
     seoH1: "Random PIN Generator",
     seoH2s: ["How to Generate a Random PIN", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Most people choose PINs that thieves guess first: 1234, 0000, 1111, a birth year or a date like 0412. This generator picks PINs at random with your browser's cryptographically secure random generator and, if you leave Avoid easy-to-guess PINs on, throws away any PIN that is all one digit, an ascending or descending run (including wrap-arounds like 8901), evenly spaced digits, a repeating pair such as 1212, a year from 1900 to 2099, something that reads as a day and month, a mirrored PIN like 1221 or one of the most common PINs. The rest are kept uniformly random. Choose 3 to 12 digits and generate up to 100 at once. The panel shows how many PINs remain possible with your settings and the odds of a stranger guessing yours within three tries. Use a new PIN for each card, phone and lock. PINs are created on your device and are never sent or saved.",
+      "Most people choose PINs that thieves guess first: 1234, 0000, 1111, a birth year or a date like 0412. This generator picks PINs at random with your browser's cryptographically secure random generator and, if you leave Avoid easy-to-guess PINs on, throws away any PIN that is all one digit, an ascending or descending run (including wrap-arounds like 8901), evenly spaced digits, a repeating pair such as 1212, a year from 1900 to 2099 or a day and month (for 4-digit PINs; 6-digit PINs are also checked for dates), a mirrored PIN like 1221 or one of the most common PINs. The rest are kept uniformly random. Choose 3 to 12 digits and generate up to 100 at once. The panel shows how many PINs remain possible with your settings and the odds of a stranger guessing yours within three tries. Use a new PIN for each card, phone and lock. PINs are created on your device and are never sent or saved.",
     howTo: {
       name: "How to Generate a Random PIN",
       description: "Create a PIN in three steps.",
@@ -312,7 +312,7 @@ export const securityKitTools: ToolDefinition[] = [
     },
     faqs: [
       { question: "Why does it say wrong password or the file was changed?", answer: "AES-GCM verifies every chunk with an authentication tag. A wrong password and a modified file both make that check fail, and the cipher can't tell which happened. Check Caps Lock and the keyboard layout first, then make sure the file downloaded completely." },
-      { question: "Can it open files encrypted by other programs?", answer: "No. It reads the KTPV format made by [Encrypt File](/encrypt-file) and [Encrypt Text](/encrypt-text) on this site. Files from 7-Zip, WinRAR, GPG, VeraCrypt or Office use their own formats and need those programs. For password-protected PDFs, use [Remove PDF Password](/remove-pdf-password)." },
+      { question: "Can it open files encrypted by other programs?", answer: "No. It reads the .ktpv files made by [Encrypt File](/encrypt-file) on this site; text from [Encrypt Text](/encrypt-text) opens in [Decrypt Text](/decrypt-text). Files from 7-Zip, WinRAR, GPG, VeraCrypt or Office use their own formats and need those programs. For password-protected PDFs, use [Remove PDF Password](/remove-pdf-password)." },
       { question: "Can a forgotten password be recovered?", answer: "No. There is no master key or reset. The only way in is the original password; for a long random password that is practically impossible to guess." },
       { question: "Is the decrypted file exactly the same as the original?", answer: "Yes, byte for byte. The tool also checks that the decrypted size matches the size recorded inside the encrypted file before it offers the download." },
       { question: "Is my file or password sent anywhere?", answer: "No. Decryption runs entirely in your browser. Nothing is uploaded, logged or saved." },
@@ -404,10 +404,10 @@ export const securityKitTools: ToolDefinition[] = [
     seoH1: "TOTP Generator (2FA Codes)",
     seoH2s: ["How to Generate TOTP Codes", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "See the six-digit code an authenticator app would show, without the app. Paste a Base32 secret key or a complete otpauth://totp/ link and the generator shows the current time-based one-time password with a countdown ring, plus the previous and next codes so you can tell whether a rejected code is a clock problem. It follows RFC 6238 exactly: HMAC-SHA-1, SHA-256 or SHA-512, 6 or 8 digits and any period, and settings inside an otpauth link are picked up automatically. Developers adding two-factor login can switch to Create a new secret to get a 160-bit random key, an otpauth link with issuer and account, and a QR code to scan with Google Authenticator, Microsoft Authenticator, Authy or a password manager. Codes are computed with your browser's Web Crypto API and the QR code is drawn locally. The secret never leaves this tab and is not stored, but treat it like a password: anyone who has it can produce your codes.",
+      "See the six-digit code an authenticator app would show, without the app. Paste a Base32 secret key or a complete otpauth://totp/ link and the generator shows the current time-based one-time password with a countdown ring, plus the previous and next codes so you can tell whether a rejected code is a clock problem. It follows RFC 6238 exactly: HMAC-SHA-1, SHA-256 or SHA-512, 6 or 8 digits and a period from 1 to 3,600 seconds, and settings inside an otpauth link are picked up automatically. Developers adding two-factor login can switch to Create a new secret to get a 160-bit random key, an otpauth link with issuer and account, and a QR code to scan with Google Authenticator, Microsoft Authenticator, Authy or a password manager. Codes are computed with your browser's Web Crypto API and the QR code is drawn locally. The secret never leaves this tab and is not stored, but treat it like a password: anyone who has it can produce your codes.",
     howTo: {
       name: "How to Generate TOTP Codes",
-      description: "Get live two-factor codes from a secret key in three steps.",
+      description: "Get live two-factor codes from a secret key, or create a new secret, in four steps.",
       steps: [
         { name: "Enter the secret", text: "Under Use my secret, paste the Base32 secret key or the full otpauth:// link. Spaces and lowercase are fine." },
         { name: "Check the settings", text: "Leave Algorithm on SHA-1, Digits on 6 and Period on 30 seconds unless the service says otherwise. Links set these for you." },
@@ -423,7 +423,7 @@ export const securityKitTools: ToolDefinition[] = [
       { question: "Can I use this instead of an authenticator app?", answer: "It is meant for testing, recovery checks and developers. For daily logins keep the secret in an authenticator app or password manager rather than a browser tab." },
       { question: "How long should a TOTP secret be?", answer: "RFC 4226 requires at least 128 bits and recommends 160 bits, which is what Create a new secret generates: 20 random bytes shown as 32 Base32 characters." },
     ],
-    relatedTools: ["password-generator", "key-pair-generator", "protect-pdf"],
+    relatedTools: ["secret-key-generator", "key-pair-generator", "password-generator"],
   },
   {
     id: "key-pair-generator",
@@ -440,7 +440,7 @@ export const securityKitTools: ToolDefinition[] = [
     seoH1: "Public/Private Key Pair Generator",
     seoH2s: ["How to Generate a Key Pair", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Create a fresh public and private key without installing OpenSSL. Pick Ed25519, ECDSA on the P-256 or P-384 curve, or RSA at 2048, 3072 or 4096 bits, and the key pair is generated by your browser's Web Crypto API. Export it the way your software expects: OpenSSH (an authorized_keys line and an id_ed25519-style private key file), PEM (SPKI public key and PKCS#8 private key, as used by OpenSSL, Node.js, Java and TLS tooling) or JSON Web Key for JWT and JOSE libraries. The SHA-256 fingerprint is shown in the same form as ssh-keygen and GitHub, so you can confirm the right key was added. Our OpenSSH encoder was checked against ssh-keygen, which reads and signs with the files it writes. Nothing is uploaded: the private key exists only in this tab until you copy or download it. Private keys are exported unencrypted, so add a passphrase or store them in a secrets manager before you rely on them.",
+      "Create a fresh public and private key without installing OpenSSL. Pick Ed25519, ECDSA on the P-256 or P-384 curve, or RSA at 2048, 3072 or 4096 bits, and the key pair is generated by your browser's Web Crypto API. Export it the way your software expects: OpenSSH (an authorized_keys line and an id_ed25519-style private key file), PEM (SPKI public key and PKCS#8 private key, as used by OpenSSL, Node.js, Java and TLS tooling) or JSON Web Key for JWT and JOSE libraries. The SHA-256 fingerprint is shown in the same form as ssh-keygen and GitHub, so you can confirm the right key was added. Our OpenSSH encoder is tested against ssh-keygen: for a known key, ssh-keygen reads the private key file and prints the same public key and fingerprint. Nothing is uploaded: the private key exists only in this tab until you copy or download it. Private keys are exported unencrypted, so add a passphrase or store them in a secrets manager before you rely on them.",
     howTo: {
       name: "How to Generate a Key Pair",
       description: "Create and save a public/private key pair in four steps.",
@@ -458,7 +458,7 @@ export const securityKitTools: ToolDefinition[] = [
       { question: "Is the private key encrypted?", answer: "No, it is exported in plain form so every tool can read it. Protect it afterwards, for example with ssh-keygen -p for OpenSSH keys or openssl pkcs8 -topk8 -v2 aes-256-cbc for PEM keys." },
       { question: "How is the fingerprint calculated?", answer: "SHA-256 of the OpenSSH public key blob, Base64-encoded without padding and prefixed with SHA256:, exactly as ssh-keygen -lf and GitHub's SSH keys page display it." },
     ],
-    relatedTools: ["password-generator", "totp-generator", "encrypt-pdf"],
+    relatedTools: ["secret-key-generator", "totp-generator", "password-generator"],
   },
   // </keys>
   // <images>
@@ -582,7 +582,7 @@ export const securityKitTools: ToolDefinition[] = [
     seoH1: "File Checksum Calculator",
     seoH2s: ["How to Calculate a File Checksum", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "A checksum is a file's fingerprint: change one byte and it changes completely. Use this calculator to confirm that a download, an ISO image, a firmware update or a backup arrived exactly as published. Drop one file or a whole batch and choose MD5, SHA-1, SHA-256, SHA-384 and SHA-512 in any combination. Files are read in 4 MB pieces in a background worker, so multi-gigabyte disk images work without freezing the page, with a progress bar and a cancel button for each run. Paste the expected value from the download page and every file gets a clear Match or No match verdict; you can paste a bare hash, a line from sha256sum, a BSD-style line or a whole SHA256SUMS file, and names are matched automatically. Results copy with one click or save as a checksum file that sha256sum -c can read. Hashing happens entirely in your browser. Your files are never uploaded.",
+      "A checksum is a file's fingerprint: change one byte and it changes completely. Use this calculator to confirm that a download, an ISO image, a firmware update or a backup arrived exactly as published. Drop one file or a whole batch and choose MD5, SHA-1, SHA-256, SHA-384 and SHA-512 in any combination. Files are read in 4 MB pieces in a background worker, so multi-gigabyte disk images work without freezing the page, with a progress bar and a cancel button for each run. Paste the expected value from the download page and every file gets a clear Match or No match verdict; you can paste a bare hash, a line from sha256sum, a BSD-style line or a whole SHA256SUMS file, and names are matched automatically. Results copy with one click or save as a checksum file: sha256sum style for one algorithm, BSD style when you pick several. Hashing happens entirely in your browser. Your files are never uploaded.",
     howTo: {
       name: "How to Calculate a File Checksum",
       description: "Hash a file and verify it in three steps.",
@@ -595,12 +595,12 @@ export const securityKitTools: ToolDefinition[] = [
     faqs: [
       { question: "What is a file checksum used for?", answer: "To check that a file is exactly the one the publisher released. If your result equals the checksum on the download page, the file is complete and unchanged; any corruption or modification gives a completely different value." },
       { question: "Which algorithm should I use?", answer: "SHA-256, unless the publisher lists something else. MD5 and SHA-1 still detect accidental corruption, but attackers can craft two different files with the same MD5 or SHA-1, so they shouldn't be trusted against tampering." },
-      { question: "Can it handle very large files?", answer: "Yes. The file is read in 4 MB chunks by a background worker and hashed incrementally, so memory use stays small and the page stays responsive, even for files of tens of gigabytes." },
+      { question: "Can it handle very large files?", answer: "Yes. The file is read in 4 MB chunks by a background worker, so the page stays responsive. Files up to 512 MB are hashed in memory with Web Crypto; larger ones are hashed incrementally so memory use stays small. Very large files take longer, depending on your device." },
       { question: "How do I compare against a SHA256SUMS file?", answer: "Paste the whole file into Expected hash. Each line names a file, and every file you add is matched to its own line by name. Lines in BSD format, such as SHA256 (file.iso) = …, work too." },
       { question: "Is the checksum the same as on Windows, macOS and Linux?", answer: "Yes. It equals Get-FileHash and certutil on Windows, shasum -a 256 on macOS and sha256sum on Linux for the same file. Hex case doesn't matter when comparing." },
       { question: "Are my files uploaded?", answer: "No. Hashing runs in your browser, using the built-in Web Crypto API and tested local code for files too large to hold in memory. Nothing is sent anywhere. To identify what a file really is, try the [File Type Checker](/file-type-checker)." },
     ],
-    relatedTools: ["file-type-checker", "password-generator", "protect-pdf", "remove-pdf-metadata"],
+    relatedTools: ["file-type-checker", "encrypt-file", "decrypt-file", "exif-viewer"],
   },
   {
     id: "file-type-checker",
@@ -634,7 +634,7 @@ export const securityKitTools: ToolDefinition[] = [
       { question: "Why does it say Unconfirmed for my file?", answer: "Some formats have no signature at all, such as CSV, plain text or many code files, and a few rare formats aren't in the list. The file may well be fine; the checker just can't prove what it is." },
       { question: "Is my file uploaded?", answer: "No. Only the first and last few kilobytes are read to identify it (plus the whole file for the hashes), all inside your browser. For full checksum verification use the [File Checksum Calculator](/file-checksum-calculator)." },
     ],
-    relatedTools: ["file-checksum-calculator", "text-redactor", "remove-pdf-metadata", "protect-pdf"],
+    relatedTools: ["file-checksum-calculator", "exif-viewer", "encrypt-file", "remove-pdf-metadata"],
   },
   {
     id: "change-pdf-password",
@@ -651,7 +651,7 @@ export const securityKitTools: ToolDefinition[] = [
     seoH1: "Change a PDF Password",
     seoH2s: ["How to Change a PDF Password", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Shared a protected PDF's password with too many people, or need to hand a file over with a password of its own? Change PDF Password replaces the password in one step. Open the file with its current password (either the one used to open it or the owner password), type a new one twice, and download a copy that only the new password opens. The tool first reads how the PDF is protected and shows its current restrictions; they carry over unless you change them, and you can turn printing, copying, editing, comments and page assembly on or off at the same time. Files that only carry restrictions, with no open password, can be updated without any password. The new file is always encrypted with AES-256, even if the original used weaker RC4 or AES-128, and the result is verified by reopening it before you download. Everything runs in your browser with qpdf compiled to WebAssembly, so your document and passwords stay on your device.",
+      "Shared a protected PDF's password with too many people, or need to hand a file over with a password of its own? Change PDF Password replaces the password in one step. Open the file with its current password (either the one used to open it or the owner password), type a new one twice, and download a copy that only the new password opens. The tool first reads how the PDF is protected and shows its current restrictions; they carry over unless you change them, and you can turn printing, copying, editing, comments and page assembly on or off at the same time. Files that only carry restrictions, with no open password, can be updated without entering a current password. The new file is always encrypted with AES-256, even if the original used weaker RC4 or AES-128, and the result is verified by reopening it before you download. Everything runs in your browser with qpdf compiled to WebAssembly, so your document and passwords stay on your device.",
     howTo: {
       name: "How to Change a PDF Password",
       description: "Replace a PDF password in four steps.",
@@ -665,7 +665,7 @@ export const securityKitTools: ToolDefinition[] = [
     faqs: [
       { question: "Can I change a PDF password without knowing the current one?", answer: "No. The PDF's contents are encrypted with a key derived from its password, so the current password is needed to decrypt it before it can be re-encrypted. Files that open without a password and only have restrictions are the exception." },
       { question: "Will the old password still work?", answer: "No. The file is fully decrypted and encrypted again with a new key, so the downloaded copy opens only with the new password (or the owner password). Copies of the old file you already sent are not affected." },
-      { question: "What is the difference between the open password and the owner password?", answer: "The open (user) password is needed to view the PDF. The owner password lifts restrictions such as printing or copying. If you don't set one, a strong random owner password is generated and shown so you can keep it." },
+      { question: "What is the difference between the open password and the owner password?", answer: "The open (user) password is needed to view the PDF. The owner password lifts restrictions such as printing or copying. If you don't set one, a strong random owner password is generated; when you restrict permissions it is shown once so you can keep it." },
       { question: "Does it change the encryption strength?", answer: "Yes, for the better: the new file always uses AES-256 (PDF 2.0, revision 6), even when the original used 40-bit RC4 or AES-128." },
       { question: "How do I remove the password completely?", answer: "Use [Remove PDF Password](/remove-pdf-password). To add a password to an unprotected file, use [Protect PDF](/protect-pdf)." },
     ],
@@ -705,7 +705,7 @@ export const securityKitTools: ToolDefinition[] = [
       { question: "What is the numbered mask style for?", answer: "It replaces each distinct value with a stable placeholder such as [EMAIL_1] or [EMAIL_2]. The text stays readable, so you can still see that two messages came from the same person, without revealing who." },
       { question: "Is my text sent anywhere?", answer: "No. Detection and masking run in your browser. Nothing is uploaded, logged or stored, unless you choose the optional AI pass. To black out parts of a PDF instead, use [Redact PDF](/redact-pdf)." },
     ],
-    relatedTools: ["redact-pdf", "file-type-checker", "remove-pdf-metadata", "password-generator"],
+    relatedTools: ["redact-pdf", "image-redact", "exif-remover", "remove-pdf-metadata"],
   },
   // </files>
 ];

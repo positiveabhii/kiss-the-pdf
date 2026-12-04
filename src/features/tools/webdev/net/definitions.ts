@@ -47,7 +47,7 @@ export const netDefinitions: ToolDefinition[] = [
       { question: "Which IPv4 ranges are private?", answer: "RFC 1918 reserves 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 for private networks. 100.64.0.0/10 is used for carrier-grade NAT, 127.0.0.0/8 is loopback and 169.254.0.0/16 is link-local. The calculator labels each of these." },
       { question: "What is VLSM?", answer: "Variable Length Subnet Masking gives each subnet only the size it needs. Choose Split a network, then Hosts (VLSM), list your subnets with host counts, and the tool allocates the largest first so the blocks stay aligned and nothing overlaps." },
     ],
-    relatedTools: ["ipv6-calculator", "ip-address-converter", "chmod-calculator", "url-parser", "http-status-codes"],
+    relatedTools: ["ipv6-calculator", "ip-address-converter", "chmod-calculator", "url-parser"],
   },
   {
     id: "ipv6-calculator",
@@ -92,7 +92,7 @@ export const netDefinitions: ToolDefinition[] = [
       { question: "What is the difference between ULA and link-local addresses?", answer: "Unique local addresses (fd00::/8 in practice, from fc00::/7) are routable inside your organisation but not on the internet, like private IPv4. Link-local addresses (fe80::/10) only work on one network segment and are configured automatically on every interface." },
       { question: "What is the ip6.arpa name used for?", answer: "Reverse DNS. It is the address's 32 hex nibbles in reverse order, separated by dots, followed by ip6.arpa. You create a PTR record at that name to map the address back to a hostname." },
     ],
-    relatedTools: ["subnet-calculator", "ip-address-converter", "url-parser", "browser-info"],
+    relatedTools: ["subnet-calculator", "ip-address-converter", "url-parser", "number-base-converter"],
   },
   {
     id: "ip-address-converter",
@@ -135,7 +135,7 @@ export const netDefinitions: ToolDefinition[] = [
       { question: "Why is 010.0.0.1 flagged?", answer: "Some parsers, including inet_aton used by ping on many systems, treat a leading 0 as octal, so 010 means 8 and the address becomes 8.0.0.1. Others read it as decimal 10. Avoid leading zeros to stay unambiguous." },
       { question: "What is an IPv4-mapped IPv6 address?", answer: "It is how a dual-stack system represents an IPv4 address inside IPv6: ::ffff: followed by the IPv4 address, for example ::ffff:192.168.0.1 (or ::ffff:c0a8:1 in hex)." },
     ],
-    relatedTools: ["subnet-calculator", "ipv6-calculator", "ascii-table", "hex-viewer"],
+    relatedTools: ["subnet-calculator", "ipv6-calculator", "number-base-converter", "hex-viewer"],
   },
   {
     id: "chmod-calculator",
@@ -179,9 +179,9 @@ export const netDefinitions: ToolDefinition[] = [
       { question: "How are octal permissions calculated?", answer: "Each digit is the sum of read = 4, write = 2 and execute = 1 for one class: owner, group, others. An optional leading digit adds setuid = 4, setgid = 2 and sticky = 1, so 2775 is setgid plus 775." },
       { question: "Is chmod 777 safe?", answer: "Rarely. 777 lets every user on the system modify or replace the file, and on a web server that often leads to compromise. Give write access only to the owner or a specific group instead, for example 775 with the right group." },
       { question: "What does umask 022 do?", answer: "The umask removes permission bits from new files and directories. Files start from 666 and directories from 777, so umask 022 gives 644 for files and 755 for directories. Umask 077 gives 600 and 700, keeping new files private." },
-      { question: "Can AI help me choose permissions?", answer: "Yes, optionally. Click AI on the Permissions panel and describe who needs to read, write or run the file or directory; the suggested mode is checked by the calculator, world-writable modes are flagged, and you apply it with one click. Only your description is sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
+      { question: "Can AI help me choose permissions?", answer: "Yes, optionally. Click AI on the Permissions panel and describe who needs to read, write or run the file or directory; the suggested mode is checked by the calculator, world-writable modes are flagged, and you apply it with one click. Only your description, and whether it is for a file or a directory, is sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
-    relatedTools: ["git-cheat-sheet", "gitignore-generator", "subnet-calculator", "ascii-table"],
+    relatedTools: ["git-cheat-sheet", "gitignore-generator", "cron-expression-generator", "number-base-converter"],
   },
 ];
 

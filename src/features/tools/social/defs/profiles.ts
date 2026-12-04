@@ -39,7 +39,7 @@ export const profilesToolDefs: ToolDefinition[] = [
       { question: "Can AI write my YouTube title, description or tags?", answer: "Yes, optionally. Click AI to get title options, a full description or extra tags based on what you've entered. It uses your own key (Claude, OpenAI, Gemini and others); only the title, description, tags and your note are sent, straight from your browser to that provider. Everything else works without a key." },
       { question: "Are there YouTube description templates?", answer: "Yes. Press Description templates for 23 layouts by video type: tutorial, course lesson, explainer, recipe, vlog, travel, workout, product review, unboxing, comparison, podcast, interview, music release, gaming, live replay, product demo, sponsored video and more. Your title, chapters and first three tags are filled in automatically, and review and sponsored layouts include a disclosure line to complete." },
     ],
-    relatedTools: ["social-media-post-maker", "hashtag-generator", "word-counter", "url-cleaner", "social-media-image-resizer"],
+    relatedTools: ["social-media-post-maker", "hashtag-generator", "caption-formatter", "word-counter", "social-media-image-resizer"],
   },
   {
     id: "bio-generator",
@@ -91,15 +91,15 @@ export const profilesToolDefs: ToolDefinition[] = [
     seoH1: "Link in Bio Page Builder",
     seoH2s: ["How to Make a Link in Bio Page", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "This link in bio page builder makes the small landing page that sits behind the single link most apps allow in your profile. Add a profile photo, your name and a short intro, then list your buttons: videos, a shop, a booking page, an email address or a phone number. Reorder them with the arrows and pick one of 24 page themes, from minimal paper and terminal to neon, forest and riso print, or set your own colours, background pattern, button shape, shadow and font. The preview on the right is the real page, rendered from the same HTML you download. The export is a single index.html file with no scripts, trackers, fonts or images loaded from elsewhere; your photo is shrunk and embedded, so the page stays a few kilobytes and loads instantly. Host it free on GitHub Pages, Netlify or your own domain, with no account or monthly plan. Links are checked, and anything that isn't a web address, email or phone link is left out. Optional AI assist can write the intro or sharpen button labels with your own AI key.",
+      "This link in bio page builder makes the small landing page that sits behind the single link most apps allow in your profile. Add a profile photo, your name and a short intro, then list your buttons: videos, a shop, a booking page, an email address or a phone number. Reorder them with the arrows and pick one of 24 page themes, from minimal paper and terminal to neon, forest and riso print, or set your own colours, background pattern, button shape, shadow and font. The preview on the right is the real page, rendered from the same HTML you download. The export is a single index.html file with no scripts, trackers, fonts or images loaded from elsewhere; your photo is shrunk to 256 px and embedded, so the page is one small file that loads quickly. Host it on a free plan at GitHub Pages, Netlify or your own domain, with no account here and no monthly plan. Links are checked, and anything that isn't a web address, email or phone link is left out. Optional AI assist can write the intro or sharpen button labels with your own AI key.",
     howTo: {
       name: "How to Make a Link in Bio Page",
       description: "Build and publish your own page in four steps.",
       steps: [
         { name: "Add your profile", text: "Choose a profile photo, then type your Name and Short intro." },
         { name: "List your links", text: "Fill in a label and address for each link, press Add link for more, and reorder with the arrows." },
-        { name: "Pick a look", text: "Choose a preset under Look, or set the colours, Button shape and Font." },
-        { name: "Download and host", text: "Press Download index.html and upload it to a static host, then put its address in your profile." },
+        { name: "Pick a look", text: "Open Page themes under Look, or set the colours, Button shape and Font." },
+        { name: "Download and host", text: "Press Download index.html and put the file on a static host, then add its address to your profile." },
       ],
     },
     faqs: [
@@ -197,7 +197,7 @@ export const profilesVariants: ToolVariant[] = [
         name: "How to Write a YouTube Description",
         description: "Draft and check a description in three steps.",
         steps: [
-          { name: "Start a draft", text: "Press Template on the Description tab, or click AI and Write description." },
+          { name: "Start a draft", text: "Press Description templates on the Description tab, or click AI and Write description." },
           { name: "Edit and check", text: "Fill in your details and watch Above “…more”, Hashtags and the checks update." },
           { name: "Copy it", text: "Press Copy and paste the description into YouTube Studio." },
         ],

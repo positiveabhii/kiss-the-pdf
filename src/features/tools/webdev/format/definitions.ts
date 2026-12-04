@@ -192,7 +192,7 @@ export const formatDefinitions: ToolDefinition[] = [
     seoH1: "CSS Formatter",
     seoH2s: ["How to Format CSS", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Grab a minified stylesheet from a production site, a theme or a component library and make it readable again: one declaration per line, rules separated by a blank line, selectors in a group split onto their own lines, and media queries, @supports blocks and keyframes indented properly. Choose 2 spaces, 4 spaces or tabs, braces on the same line or their own, and an optional line width. It also works on SCSS and Less that stays close to plain CSS syntax. Switch to Minify to go the other way: comments and unnecessary whitespace are removed and the last semicolon in each block is dropped, while strings, url() paths, calc() expressions and descendant selectors like .menu :hover are kept exactly, so the stylesheet behaves the same. Licence comments starting with /*! can be kept. The tool runs entirely in your browser, so private design systems and unreleased styles never leave your device. Optional AI help can explain a stylesheet, including selectors and specificity, using your own AI key; only the CSS is sent to your provider.",
+      "Grab a minified stylesheet from a production site, a theme or a component library and make it readable again: one declaration per line, rules separated by a blank line, selectors in a group split onto their own lines, and media queries, @supports blocks and keyframes indented properly. Choose 2 spaces, 4 spaces or tabs, an optional line width, and whether to keep blank lines. It also works on SCSS and Less that stays close to plain CSS syntax. Switch to Minify to go the other way: comments and unnecessary whitespace are removed and the last semicolon in each block is dropped, while strings, url() paths, calc() expressions and descendant selectors like .menu :hover are kept exactly, so the stylesheet behaves the same. Licence comments starting with /*! can be kept. The tool runs entirely in your browser, so private design systems and unreleased styles never leave your device. Optional AI help can explain a stylesheet, including selectors and specificity, using your own AI key; only the CSS is sent to your provider.",
     howTo: {
       name: "How to Format CSS",
       description: "Beautify or minify CSS in three steps.",
@@ -205,7 +205,7 @@ export const formatDefinitions: ToolDefinition[] = [
     faqs: [
       { question: "How do I unminify CSS?", answer: "Paste the minified CSS and keep Mode on Beautify. Each rule and declaration is put on its own line with indentation. Comments that were removed during minification cannot be restored." },
       { question: "Is it safe to minify CSS this way?", answer: "Yes. Only comments and whitespace that CSS ignores are removed, plus the optional last semicolon in a block. Spaces that matter, such as those inside calc() and before a pseudo-class in a descendant selector, are kept." },
-      { question: "How much smaller does minified CSS get?", answer: "Typically 15–30% for hand-written, commented stylesheets. The tool shows the exact saving. Serving the file with gzip or Brotli compression shrinks it much further." },
+      { question: "How much smaller does minified CSS get?", answer: "It depends on how many comments, blank lines and how much indentation the stylesheet has; an already minified file barely changes. The tool shows the exact size and saving. Serving the file with gzip or Brotli compression shrinks it much further." },
       { question: "Does it work with SCSS or Less?", answer: "Beautifying works for most SCSS and Less because the syntax is close to CSS, including nesting. It does not compile them to CSS." },
       { question: "Is my CSS uploaded?", answer: "No. Everything happens in your browser." },
       { question: "Can AI explain my CSS?", answer: "Yes, if you connect your own AI key in AI settings. The AI button sends the CSS in the input straight from your browser to your provider and returns a walkthrough of what the rules do and anything likely to be a mistake. Formatting and minifying never use AI." },
@@ -227,7 +227,7 @@ export const formatDefinitions: ToolDefinition[] = [
     seoH1: "JavaScript Formatter",
     seoH2s: ["How to Format JavaScript", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste a minified bundle, a snippet from a bug report or code someone wrote without a formatter, and get readable JavaScript back: statements on their own lines, blocks indented, operators spaced, and long chains broken where you choose. Modern syntax is supported, including arrow functions, classes, async and await, optional chaining, template literals, spread and JSX. Pick 2 spaces, 4 spaces or tabs, keep braces on the same line or move them to their own line, wrap at 80 to 120 characters, and keep or remove blank lines. Switch to Minify for a safe, quick shrink: comments and indentation are removed and spaces next to punctuation are dropped, while strings, regular expressions and template literals are copied exactly and line breaks are kept, so automatic semicolon insertion behaves the same. It does not rename variables or remove dead code, so it never changes what the code does. Beautifying uses the js-beautify engine, and nothing leaves your browser. Optional AI help can explain code or point out likely bugs using your own AI key; only the code in the input is sent to your provider.",
+      "Paste a minified bundle, a snippet from a bug report or code someone wrote without a formatter, and get readable JavaScript back: statements on their own lines, blocks indented, operators spaced, and long chains broken where you choose. Modern syntax is supported, including arrow functions, classes, async and await, optional chaining, template literals, spread and JSX. Pick 2 spaces, 4 spaces or tabs, keep braces on the same line or move them to their own line, wrap at 80 to 120 characters, and keep or remove blank lines. Switch to Minify for a safe, quick shrink: comments and indentation are removed and spaces next to punctuation are dropped, while strings, regular expressions and template literals are copied exactly and line breaks are kept, so automatic semicolon insertion behaves the same. It does not rename variables or remove dead code, so the logic of the code stays as written. Beautifying uses the js-beautify engine, and nothing leaves your browser. Optional AI help can explain code or point out likely bugs using your own AI key; only the code in the input is sent to your provider.",
     howTo: {
       name: "How to Format JavaScript",
       description: "Beautify or minify JavaScript in three steps.",
@@ -240,7 +240,7 @@ export const formatDefinitions: ToolDefinition[] = [
     faqs: [
       { question: "Can this unminify JavaScript?", answer: "It restores line breaks and indentation so the code is readable. Short variable names chosen by the minifier, such as a, b and e, cannot be turned back into the original names; that information is gone unless you have a source map." },
       { question: "Is beautifying the same as deobfuscating?", answer: "No. Formatting only changes layout. Obfuscated code that hides strings in arrays or uses eval stays obfuscated, just easier to read." },
-      { question: "Why is the minified output bigger than what a bundler produces?", answer: "This minifier only removes comments and whitespace and keeps one statement per line so it can never break your code. Tools such as esbuild or Terser also rename variables, remove unused code and join lines, which saves more but requires parsing the whole program." },
+      { question: "Why is the minified output bigger than what a bundler produces?", answer: "This minifier only removes comments and whitespace and keeps one statement per line, which keeps the risk of breaking your code low. Tools such as esbuild or Terser also rename variables, remove unused code and join lines, which saves more but requires parsing the whole program." },
       { question: "Does it work with TypeScript or JSX?", answer: "Beautifying works well for JSX and most TypeScript, since the layout rules are the same. Type annotations are kept as written; nothing is compiled." },
       { question: "Is my code uploaded?", answer: "No. Formatting and minifying run in your browser." },
       { question: "Can AI explain my JavaScript or find bugs?", answer: "Yes, optionally. With your own AI key connected in AI settings, click AI to get an explanation of the code or a list of likely bugs, most serious first, each with a suggested fix. Only the code in the input is sent, from your browser directly to your provider." },
@@ -310,7 +310,7 @@ export const formatVariants: ToolVariant[] = [
       faqs: [
         { question: "Why are some values quoted in the YAML?", answer: "Older YAML 1.1 parsers read yes, no, on, off, y and n as booleans, and values like 012 or 1e3 as numbers. Quoting them keeps them as strings, exactly as they were in your JSON." },
         { question: "Is the YAML output valid for Kubernetes?", answer: "Yes. The output is standard block-style YAML with 2-space indentation by default, which kubectl, Helm and other Kubernetes tools accept." },
-        { question: "Can YAML represent everything JSON can?", answer: "Yes. YAML 1.2 is a superset of JSON, so every JSON value has an exact YAML equivalent and the conversion loses nothing." },
+        { question: "Can YAML represent everything JSON can?", answer: "Yes. YAML 1.2 is a superset of JSON, so every JSON value has a YAML equivalent. The JSON is read with the browser's JSON parser, though, so integers above 9007199254740991 lose precision, a repeated key keeps only its last value, and 1.50 is written as 1.5. Quote such values in the JSON if they must stay exact." },
         { question: "Is my JSON uploaded?", answer: "No. The conversion runs in your browser." },
       ],
     },
@@ -372,7 +372,7 @@ export const formatVariants: ToolVariant[] = [
         ],
       },
       faqs: [
-        { question: "Is minifying HTML worth it?", answer: "For most pages it saves 5–20% before compression. Gzip or Brotli on the server saves far more, but minifying first still helps, especially for pages with many comments or deeply indented markup." },
+        { question: "Is minifying HTML worth it?", answer: "The saving depends on how many comments and how much indentation the page has, and the tool shows it exactly. Gzip or Brotli on the server saves far more, but minifying first still helps, especially for pages with many comments or deeply indented markup." },
         { question: "Can minifying HTML break my page?", answer: "Collapsing whitespace is safe for normal text. Removing all whitespace between tags can join inline elements visually, which is why that option is off by default. Content in <pre> and <textarea> is never changed." },
         { question: "Does it minify CSS and JavaScript inside the page?", answer: "Yes, when Minify inline <style> and <script> is on. The JavaScript minifier is conservative: it removes comments and whitespace but does not rename variables." },
         { question: "Is my HTML uploaded?", answer: "No. Minification runs entirely in your browser." },
@@ -404,7 +404,7 @@ export const formatVariants: ToolVariant[] = [
         ],
       },
       faqs: [
-        { question: "How much does minifying CSS save?", answer: "Usually 15–30% for a commented, indented stylesheet. The exact saving is shown under the panes." },
+        { question: "How much does minifying CSS save?", answer: "It depends on how many comments, blank lines and how much indentation the stylesheet has. The exact size and saving are shown under the panes." },
         { question: "Will minified CSS work the same?", answer: "Yes. Only characters that CSS ignores are removed. Selectors, values and the order of rules are unchanged." },
         { question: "What is the difference between minifying and compressing CSS?", answer: "Minifying removes characters from the file itself. Compression such as gzip or Brotli is applied by the web server on the fly. Both together give the smallest download." },
         { question: "Can I get readable CSS back?", answer: "Yes. Switch Mode to Beautify to indent the minified CSS again. Removed comments cannot be recovered." },

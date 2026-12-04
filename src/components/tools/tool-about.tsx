@@ -1,0 +1,218 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, ServerOff } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { categoryStyle } from "@/config/category-style";
+import { GuideText } from "@/components/guides/guide-text";
+import { ToolIcon } from "@/components/layout/tool-icon";
+import { formatDate } from "@/lib/site-facts";
+import { cn } from "@/lib/utils";
+import type { ToolDefinition } from "@/types";
+
+export type AboutStep = { name: string; text: string };
+export type AboutFaq = { question: string; answer: string };
+export type PresetLink = { href: string; name: string };
+
+/**
+ * The indexable copy of a tool page, shown below the tool: summary, steps,
+ * FAQ, presets and related tools. The editor above keeps the first screen;
+ * this section is where the page scrolls to (and what "About & FAQ" in the
+ * top bar jumps to). Server component: the text is in the HTML, visible.
+ */
+export function ToolAbout({
+  tool,
+  intro,
+  steps,
+  stepsHeading,
+  faqs,
+  faqHeading,
+  presets,
+  presetsHeading,
+  backToBase,
+  related,
+  relatedHeading,
+  updated,
+}: {
+  tool: ToolDefinition;
+  intro: string;
+  steps: AboutStep[];
+  stepsHeading: string;
+  faqs: AboutFaq[];
+  faqHeading: string;
+  presets: PresetLink[];
+  presetsHeading: string;
+  /** On a preset page: the tool it is built on. */
+  backToBase?: PresetLink;
+  related: ToolDefinition[];
+  relatedHeading: string;
+  /** ISO date. */
+  updated: string;
+}) {
+  const style = categoryStyle(tool.category);
+  return (
+    <section id="about-tool" aria-labelledby="about-tool-heading" className="scroll-mt-[74px] border-t-2 border-ink bg-cream px-4 py-10 sm:px-8 sm:py-14">
+      <div className="mx-auto max-w-6xl space-y-10">
+        {/* Summary */}
+        <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">About this tool</p>
+            <h2 id="about-tool-heading" className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+              {`About ${tool.name}`}
+            </h2>
+            <p className="mt-4 max-w-3xl text-[16px] leading-[1.75] text-ink-soft">
+              <GuideText text={intro} />
+            </p>
+            {tool.features && tool.features.length > 0 && (
+              <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                {tool.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium text-ink">
+                    <span className={cn("kp-tile mt-0.5 h-5 w-5 shrink-0 !rounded-md !shadow-none", style.tile)}>
+                      <Check size={12} strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-ink-muted">
+              <span>
+                Built and maintained by{" "}
+                <Link href="/about" className="text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
+                  {siteConfig.author.name}
+                </Link>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time dateTime={updated}>{formatDate(updated)}</time>
+              </span>
+            </p>
+          </div>
+
+          {/* Proof of the no-upload claim, the same two checks on every tool. */}
+          <aside aria-label="Check that nothing is uploaded" className="kp-card bg-mint-soft p-5">
+            <p className="flex items-center gap-2 font-display text-[17px] font-extrabold text-ink">
+              <ServerOff size={18} aria-hidden="true" /> Your file stays on this device
+            </p>
+            <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+              {tool.name} runs in this browser tab. There is no upload step, so you can check it yourself:
+            </p>
+            <ol className="mt-3 space-y-2 text-[14px] leading-relaxed text-ink">
+              <li className="flex gap-2.5">
+                <span className="kp-tile h-6 w-6 shrink-0 rounded-full bg-white font-display text-[12px] font-extrabold">1</span>
+                <span>Open your browser&apos;s developer tools, go to the Network tab, then use the tool. No request carries your file.</span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="kp-tile h-6 w-6 shrink-0 rounded-full bg-white font-display text-[12px] font-extrabold">2</span>
+                <span>Or load this page, switch on airplane mode, and run it. It still works.</span>
+              </li>
+            </ol>
+            <Link href="/privacy" className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-violet-deep underline-offset-4 hover:underline">
+              How your data is handled <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </aside>
+        </div>
+
+        {/* How to */}
+        {steps.length > 0 && (
+          <div>
+            <SectionHeading>{stepsHeading}</SectionHeading>
+            <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {steps.map((step, i) => (
+                <li key={`${i}-${step.name}`} className="kp-card flex gap-3 p-4">
+                  <span className="kp-tile h-8 w-8 shrink-0 rounded-full bg-butter font-display text-sm font-extrabold">{i + 1}</span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[15.5px] font-extrabold leading-snug text-ink">{step.name}</h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
+                      <GuideText text={step.text} />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {/* FAQ: open by default so the answers are visible; each can be folded. */}
+        {faqs.length > 0 && (
+          <div>
+            <SectionHeading>{faqHeading}</SectionHeading>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {faqs.map((faq) => (
+                <details key={faq.question} open className="kp-card group self-start p-0 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 rounded-2xl px-4 py-3.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-lilac">
+                    <h3 className="font-display text-[15.5px] font-extrabold leading-snug text-ink">{faq.question}</h3>
+                    <span aria-hidden="true" className="mt-0.5 font-display text-lg font-extrabold leading-none text-ink transition-transform group-open:rotate-45">
+                      +
+                    </span>
+                  </summary>
+                  <p className="px-4 pb-4 text-[14.5px] leading-relaxed text-ink-soft">
+                    <GuideText text={faq.answer} />
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Preset pages built on this tool */}
+        {(presets.length > 0 || backToBase) && (
+          <div>
+            <SectionHeading>{presetsHeading}</SectionHeading>
+            <ul className="flex flex-wrap gap-2">
+              {backToBase && (
+                <li>
+                  <Link href={backToBase.href} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-bold text-white shadow-chunky-sm hover:-translate-y-px">
+                    <ArrowLeft size={14} aria-hidden="true" /> {backToBase.name}
+                  </Link>
+                </li>
+              )}
+              {presets.map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-semibold text-ink shadow-chunky-sm hover:-translate-y-px", style.soft)}>
+                    {p.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Related tools */}
+        {related.length > 0 && (
+          <div>
+            <SectionHeading>{relatedHeading}</SectionHeading>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((t) => {
+                const s = categoryStyle(t.category);
+                return (
+                  <li key={t.id}>
+                    <Link href={t.href} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
+                      <span className={cn("kp-tile h-10 w-10 shrink-0", s.tile)}>
+                        <ToolIcon name={t.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="font-display text-[15.5px] font-extrabold tracking-tight text-ink">{t.name}</span>
+                          <ArrowRight size={15} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                        </span>
+                        <span className="mt-1 block text-[13px] leading-relaxed text-ink-soft">{t.description}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex items-center gap-4">
+      <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-[28px]">{children}</h2>
+      <span className="h-0.5 flex-1 bg-ink" aria-hidden="true" />
+    </div>
+  );
+}

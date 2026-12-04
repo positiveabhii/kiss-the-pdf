@@ -114,7 +114,7 @@ export const gitDefinitions: ToolDefinition[] = [
       {
         question: "Which time zone does cron use?",
         answer:
-          "Classic cron uses the server's local time zone, which on cloud servers and containers is usually UTC. GitHub Actions schedules always use UTC. Kubernetes CronJobs use the controller's zone unless you set spec.timeZone. Choose that zone in the tool to see when the job will really run.",
+          "Classic cron uses the server's local time zone, which on cloud servers and containers is usually UTC. GitHub Actions schedules use UTC by default. Kubernetes CronJobs use the controller's zone unless you set spec.timeZone. Choose that zone in the tool to see when the job will really run.",
       },
       {
         question: "What happens if I set both day of month and day of week?",
@@ -128,7 +128,7 @@ export const gitDefinitions: ToolDefinition[] = [
       },
       { question: "Can AI help me write a cron expression?", answer: "Yes, optionally. Click AI next to the expression, describe the schedule in plain words (\"every weekday at 9:30 and 17:30\"), and the suggested expression is checked by the tool's own cron parser and described in English before you apply it. Only your description, the current expression and your time zone name are sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
-    relatedTools: ["git-cheat-sheet", "semver-calculator", "chmod-calculator", "json-formatter"],
+    relatedTools: ["timestamp-converter", "chmod-calculator", "git-cheat-sheet", "semver-calculator"],
   },
   {
     id: "gitignore-generator",
@@ -174,7 +174,7 @@ export const gitDefinitions: ToolDefinition[] = [
       {
         question: "Should I commit the .env file?",
         answer:
-          "No. .env files usually hold passwords and API keys. The templates ignore .env and .env.* but keep .env.example, so you can commit a sample with placeholder values that shows which variables are needed.",
+          "No. .env files usually hold passwords and API keys. The Env files & secrets template and most language and framework templates ignore .env and .env.* but keep .env.example, so you can commit a sample with placeholder values that shows which variables are needed.",
       },
       {
         question: "Should package-lock.json or Cargo.lock be ignored?",
@@ -244,14 +244,14 @@ export const gitDefinitions: ToolDefinition[] = [
       },
       {
         question: "How do I recover a branch I deleted?",
-        answer: "Run git reflog, find the last commit the branch pointed to, then git switch -c <branch> <hash>. Reflog entries are kept for about 90 days by default, so recover it soon.",
+        answer: "Run git reflog, find the last commit the branch pointed to, then git switch -c <branch> <hash>. By default git expires reflog entries for commits no longer on any branch after 30 days, so recover it soon.",
       },
       {
         question: "Is git push --force safe?",
         answer:
           "It overwrites the remote branch and can delete teammates' commits. Prefer git push --force-with-lease, which refuses if the remote changed since your last fetch, and never force-push to main or other shared branches.",
       },
-      { question: "Can AI help me find a git command?", answer: "Yes, optionally. Click Ask AI and describe what you want to do; you get the commands in order with a one-line explanation each, and any step that discards work or rewrites history gets a warning from the cheat sheet's own rules. Only your question is sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
+      { question: "Can AI help me find a git command?", answer: "Yes, optionally. Click Ask AI and describe what you want to do; you get the commands in order with a one-line explanation each, and steps that discard work or rewrite history are flagged using the cheat sheet's own warnings and checks, plus any warning the AI adds. Only your question is sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],
     relatedTools: ["gitignore-generator", "conventional-commit-generator", "git-branch-name-generator", "semver-calculator"],
   },
@@ -345,7 +345,7 @@ export const gitDefinitions: ToolDefinition[] = [
       name: "How to Generate a Git Branch Name",
       description: "Build and check a branch name in three steps.",
       steps: [
-        { name: "Enter the details", text: "Choose the Type, enter the Ticket / issue key and paste the Title or summary." },
+        { name: "Enter the details", text: "Choose the Type, enter the Ticket / issue and paste the Title or summary." },
         { name: "Pick a style", text: "Set the Word separator, After type, Max length and Lower case options, or copy one of the Other styles." },
         { name: "Copy and check", text: "Copy the name or the git switch -c command. Paste any existing name into Check a branch name to validate it." },
       ],
@@ -496,7 +496,7 @@ export const gitDefinitions: ToolDefinition[] = [
         answer: "UTF-8 encodes the first 128 Unicode code points with the same single bytes as ASCII, so any ASCII text is already valid UTF-8. Characters beyond 127 take two to four bytes in UTF-8.",
       },
     ],
-    relatedTools: ["hex-viewer", "ip-address-converter", "chmod-calculator", "keyboard-event-tester"],
+    relatedTools: ["text-to-ascii-codes", "hex-viewer", "number-base-converter", "keyboard-event-tester"],
   },
 ];
 

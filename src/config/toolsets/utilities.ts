@@ -34,7 +34,7 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "Can I use it for a 0% interest loan?", answer: "Yes. With a 0% rate the EMI is simply the loan amount divided by the number of months." },
       { question: "Is my information stored?", answer: "No. The calculation runs in your browser and nothing you type is sent or saved." },
     ],
-    relatedTools: ["percentage-calculator", "fuel-cost-calculator", "electricity-bill-calculator", "unit-converter"],
+    relatedTools: ["loan-calculator", "mortgage-calculator", "simple-interest-calculator", "compound-interest-calculator"],
   },
   {
     id: "unit-converter",
@@ -94,7 +94,7 @@ export const utilitiesTools: ToolDefinition[] = [
       steps: [
         { name: "Choose the direction", text: "Under Convert, pick Number → Roman or Roman → Number." },
         { name: "Type the value", text: "Enter a number such as 2026, or a numeral such as MCMXCIV. For numbers above 3,999, tick the overline option." },
-        { name: "Copy the result", text: "Copy the converted value and use the breakdown table to check how it is built." },
+        { name: "Read the result", text: "Read the converted value, copy the forms listed under it, and use the breakdown table to check how it is built." },
       ],
     },
     faqs: [
@@ -155,7 +155,7 @@ export const utilitiesTools: ToolDefinition[] = [
     seoH1: "Calorie Calculator",
     seoH2s: ["How to Work Out Your Daily Calories", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Find out roughly how much energy your body uses in a day and how much to eat for your goal. Enter your weight, height, age and sex, and choose how active you are. The calculator works out your basal metabolic rate (BMR), the calories you would burn at complete rest, with the Mifflin–St Jeor equation, which studies have found to be the most reliable of the common formulas. It multiplies that by an activity factor to estimate your total daily energy expenditure (TDEE), the calories that keep your weight steady. A table then gives daily targets to lose or gain about 0.25, 0.5 or 1 kg a week and flags any target below the usual safe minimum. If you know your body fat percentage, enter it and the Katch–McArdle formula, based on lean mass, is used instead. Metric and US units are both supported. Results are estimates that vary from person to person, not medical or dietary advice.",
+      "Find out roughly how much energy your body uses in a day and how much to eat for your goal. Enter your weight, height, age and sex, and choose how active you are. The calculator works out your basal metabolic rate (BMR), the calories you would burn at complete rest, with the Mifflin–St Jeor equation, which studies have found to be the most reliable of the common formulas. It multiplies that by an activity factor to estimate your total daily energy expenditure (TDEE), the calories that keep your weight steady. A table then gives daily targets to lose about 0.25, 0.5 or 1 kg a week or gain 0.25 or 0.5 kg a week, and flags any target below the usual safe minimum. If you know your body fat percentage, enter it and the Katch–McArdle formula, based on lean mass, is used instead. Metric and US units are both supported. Results are estimates that vary from person to person, not medical or dietary advice.",
     howTo: {
       name: "How to Calculate Your Calorie Needs",
       description: "Estimate BMR, TDEE and goal calories in four steps.",
@@ -307,9 +307,9 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "How do I find my age on a specific date?", answer: "Change Age on this date to the date you need, for example an exam's age cut-off. The age shown is what you were, or will be, on that day." },
       { question: "When does someone born on 29 February have a birthday?", answer: "In leap years on 29 February. In other years many countries, including the UK, treat it legally as 1 March, while others and most people use 28 February. Choose the rule you follow." },
       { question: "How many days old am I?", answer: "See Total days. It counts every calendar day from your date of birth to the age-on date." },
-      { question: "Can I count the days between any two dates?", answer: "Yes. Put the earlier date in Date of birth and the later one in Age on this date." },
+      { question: "Can I count the days between any two dates?", answer: "Yes. Put the earlier date in Date of birth and the later one in Age on this date. The [Date Difference Calculator](/date-difference-calculator) is built for that job." },
     ],
-    relatedTools: ["roman-numeral-converter", "percentage-calculator", "unit-converter"],
+    relatedTools: ["date-difference-calculator", "day-of-week-calculator", "countdown-to-date", "add-subtract-days"],
   },
   {
     id: "fuel-cost-calculator",
@@ -326,7 +326,7 @@ export const utilitiesTools: ToolDefinition[] = [
     seoH1: "Fuel Cost Calculator",
     seoH2s: ["How to Calculate Trip Fuel Cost", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Planning a road trip or a daily commute? Enter the distance in kilometres or miles, your vehicle's fuel efficiency and the price of petrol, diesel or CNG, and the calculator tells you how much fuel you will use and what it will cost. Efficiency can be entered the way your car or country quotes it: kilometres per litre as in India, litres per 100 km as in Europe and Australia, or miles per US or UK gallon. The price can be per litre or per gallon, in any currency. Tick Round trip to double the distance, and split the cost between passengers to see what each person owes. You also get the cost per kilometre or mile, the cost per 100, and your efficiency converted to both km/L and L/100 km, which makes it easy to compare cars. Real consumption rises in traffic, with the air conditioning on or with a full load, so add a margin for a cautious budget. Runs entirely in your browser.",
+      "Planning a road trip or a daily commute? Enter the distance in kilometres or miles, your vehicle's fuel efficiency and the price of petrol or diesel, and the calculator tells you how much fuel you will use and what it will cost. Efficiency can be entered the way your car or country quotes it: kilometres per litre as in India, litres per 100 km as in Europe and Australia, or miles per US or UK gallon. The price can be per litre or per gallon, in any currency. Tick Round trip to double the distance, and split the cost between passengers to see what each person owes. You also get the cost per kilometre or mile, the cost per 100, and your efficiency converted to both km/L and L/100 km, which makes it easy to compare cars. Real consumption rises in traffic, with the air conditioning on or with a full load, so add a margin for a cautious budget. Runs entirely in your browser.",
     howTo: {
       name: "How to Calculate Fuel Cost for a Trip",
       description: "Estimate fuel and cost in four steps.",
@@ -344,7 +344,7 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "Why is my real fuel use higher than the claimed mileage?", answer: "Official figures come from standard test cycles. City traffic, idling, high speed, air conditioning, tyre pressure and load all increase consumption, often by 10–25%." },
       { question: "Can I convert fuel economy units separately?", answer: "Yes. The [Unit Converter](/unit-converter) has a Fuel economy section for km/L, L/100 km and mpg." },
     ],
-    relatedTools: ["unit-converter", "electricity-bill-calculator", "emi-calculator", "percentage-calculator"],
+    relatedTools: ["unit-converter", "electricity-bill-calculator", "split-bill-calculator", "percentage-calculator"],
   },
   {
     id: "electricity-bill-calculator",
@@ -361,7 +361,7 @@ export const utilitiesTools: ToolDefinition[] = [
     seoH1: "Electricity Bill Calculator",
     seoH2s: ["How to Estimate Your Electricity Bill", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "See which appliances drive your power bill and roughly what the next bill will be. List your appliances with their wattage, how many you have and how many hours a day each one runs, or add common ones such as ceiling fans, LED bulbs, a refrigerator, a 1.5 ton air conditioner or a geyser from the list with typical wattages filled in. The calculator converts that into units (kWh) for the billing period and prices them either at a flat rate per unit or with telescopic slabs, the way most Indian distribution companies and many utilities elsewhere charge: the first block of units at one rate, the next block at a higher rate, and so on. Add a fixed monthly charge and a tax or electricity duty percentage to get closer to the real total. A bar shows each appliance's share of consumption, and a slab table shows exactly how the energy charge was built. Copy the slab rates from your own bill for the best estimate. Everything stays in your browser.",
+      "See which appliances drive your power bill and roughly what the next bill will be. List your appliances with their wattage, how many you have and how many hours a day each one runs, or add common ones such as ceiling fans, LED bulbs, a refrigerator, a 1.5 ton air conditioner or a geyser from the list with typical wattages filled in. The calculator converts that into units (kWh) for the billing period and prices them either at a flat rate per unit or with telescopic slabs, the way most Indian distribution companies and many utilities elsewhere charge: the first block of units at one rate, the next block at a higher rate, and so on. Add a fixed charge for the billing period and a tax or electricity duty percentage to get closer to the real total. A bar shows each appliance's share of consumption, and a slab table shows exactly how the energy charge was built. Copy the slab rates from your own bill for the best estimate. Everything stays in your browser.",
     howTo: {
       name: "How to Calculate an Electricity Bill",
       description: "Estimate units and cost in four steps.",
@@ -379,7 +379,7 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "Why does my real bill differ from the estimate?", answer: "Bills can add meter rent, fuel and power purchase adjustments, electricity duty and other charges, while subsidies can reduce them. Appliances like fridges and ACs also cycle on and off, so their actual running hours vary." },
       { question: "What is one unit of electricity?", answer: "One unit is one kilowatt-hour (kWh): 1,000 watts used for one hour, or 3.6 megajoules of energy. See the [Unit Converter](/unit-converter) for other energy units." },
     ],
-    relatedTools: ["unit-converter", "fuel-cost-calculator", "percentage-calculator", "emi-calculator"],
+    relatedTools: ["unit-converter", "fuel-cost-calculator", "percentage-calculator", "split-bill-calculator"],
   },
   {
     id: "pace-calculator",
@@ -396,7 +396,7 @@ export const utilitiesTools: ToolDefinition[] = [
     seoH1: "Running Pace Calculator",
     seoH2s: ["How to Calculate Your Running Pace", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Whether you are chasing a 5K personal best or planning a marathon, this calculator works out any one of pace, time and distance from the other two. Choose Find pace, Find finish time or Find distance, pick kilometres or miles, and select a race distance (5K, 10K, half marathon, marathon or one mile) or type your own. Times can be typed naturally, such as 52:30, 1:45:00 or 1h 5m. You get your pace per kilometre and per mile, your average speed in km/h and mph, the time for a 400 m track lap, and a table of even split times for every kilometre or mile that you can download as CSV and print for race day. That makes it easy to turn a goal like a sub-two-hour half marathon into the pace to hold on each split. Everything is calculated in your browser.",
+      "Whether you are chasing a 5K personal best or planning a marathon, this calculator works out any one of pace, time and distance from the other two. Choose Find pace, Find finish time or Find distance, pick kilometres or miles, and select a race distance (5K, 10K, half marathon, marathon or one mile) or type your own. Times can be typed naturally, such as 52:30, 1:45:00 or 1h 5m. You get your pace per kilometre and per mile, your average speed in km/h and mph, the time for a 400 m track lap, and a table of even split times for every kilometre or mile that you can download as CSV for race day. That makes it easy to turn a goal like a sub-two-hour half marathon into the pace to hold on each split. Everything is calculated in your browser.",
     howTo: {
       name: "How to Use the Pace Calculator",
       description: "Find pace, time or distance in four steps.",
@@ -585,7 +585,7 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "Why doesn't removing 20% undo adding 20%?", answer: "Because the second percentage is taken from a different base. 100 + 20% = 120, but 120 − 20% = 96. To undo an increase, divide by the multiplier: 120 ÷ 1.2 = 100." },
       { question: "How do I find the original price before a discount?", answer: "Use X is P% of what. If you paid 800 after a 20% discount, you paid 80% of the original, so the original = 800 ÷ 0.80 = 1,000." },
     ],
-    relatedTools: ["ratio-calculator", "fraction-calculator", "average-calculator", "cgpa-to-percentage-calculator", "emi-calculator"],
+    relatedTools: ["ratio-calculator", "fraction-calculator", "average-calculator", "cgpa-to-percentage-calculator", "discount-calculator"],
   },
   {
     id: "ratio-calculator",
@@ -822,7 +822,7 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "What is 52 factorial?", answer: "52! ≈ 8.0658 × 10^67, the number of different orders a standard deck of cards can be in." },
       { question: "Can I find the factorial of a decimal?", answer: "Not here, since factorials are defined for whole numbers. The gamma function extends them to decimals; the [Scientific Calculator](/scientific-calculator) accepts inputs like 0.5!." },
     ],
-    relatedTools: ["scientific-calculator", "exponent-calculator", "prime-number-checker", "percentage-calculator"],
+    relatedTools: ["scientific-calculator", "exponent-calculator", "prime-number-checker", "gcd-lcm-calculator"],
   },
   {
     id: "exponent-calculator",
@@ -839,14 +839,14 @@ export const utilitiesTools: ToolDefinition[] = [
     seoH1: "Exponent and Root Calculator",
     seoH2s: ["How to Calculate Powers and Roots", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "This calculator has two tabs. Power (xʸ) raises a base to any exponent: whole, negative or fractional. When both numbers are whole, it switches to exact big-integer arithmetic, so 2 to the power of 64 comes out as all 20 digits (18,446,744,073,709,551,616) rather than a rounded 1.8e19, and results up to 5,000 digits are shown in full with their scientific form. It also rewrites negative exponents as reciprocals and splits fractional ones so you can see what they mean. Root (ⁿ√x) finds square, cube or any nth root, returns an exact integer when the number is a perfect power, handles odd roots of negative numbers correctly (the cube root of −27 is −3) and explains when an even root has no real answer. Each result includes a check and is computed locally on your device.",
+      "This calculator has two tabs. Power (xʸ) raises a base to any exponent: whole, negative or fractional. When the base is a whole number and the exponent a non-negative whole number, it switches to exact big-integer arithmetic, so 2 to the power of 64 comes out as all 20 digits (18,446,744,073,709,551,616) rather than a rounded 1.8e19, and results up to 5,000 digits are shown in full with their scientific form. It also rewrites negative exponents as reciprocals and splits fractional ones so you can see what they mean. Root (ⁿ√x) finds square, cube or any nth root, returns an exact integer when the number is a perfect power, handles odd roots of negative numbers correctly (the cube root of −27 is −3) and explains when an even root has no real answer, with a check that raises the root back to the power. Everything is computed locally on your device.",
     howTo: {
       name: "How to Calculate Powers and Roots",
       description: "Pick power or root and enter two numbers.",
       steps: [
         { name: "Choose a tab", text: "Pick Power (xʸ) or Root (ⁿ√x)." },
         { name: "Enter the numbers", text: "For a power, fill in Base (x) and Exponent (y). For a root, fill in Number (x) and Root (n), where 2 is a square root and 3 a cube root." },
-        { name: "Read and copy", text: "See the result, its scientific notation and a check, and copy any value." },
+        { name: "Read and copy", text: "See the result with its scientific notation (powers) or a check (roots), and copy the values listed under it." },
       ],
     },
     faqs: [
@@ -908,7 +908,7 @@ export const utilitiesTools: ToolDefinition[] = [
     seoH1: "Modulo Calculator",
     seoH2s: ["How to Calculate a Modulo", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "The modulo operation gives the remainder after division: 17 mod 5 = 2 because 17 = 5 × 3 + 2. With positive numbers that is the whole story, but with a negative dividend or divisor, programming languages and textbooks disagree, which is a common source of bugs. This calculator shows all three conventions at once. Floored modulo, used by Python, Ruby and Excel's MOD function, takes the sign of the divisor, so −17 mod 5 = 3. Truncated remainder, used by the % operator in C, C++, Java and JavaScript, takes the sign of the dividend, so −17 % 5 = −2. Euclidean modulo is always zero or positive. Each result comes with its quotient and a check line. Whole numbers of any length use exact big-integer arithmetic, so a 30-digit dividend is no problem, and decimals work too. It runs in your browser.",
+      "The modulo operation gives the remainder after division: 17 mod 5 = 2 because 17 = 5 × 3 + 2. With positive numbers that is the whole story, but with a negative dividend or divisor, programming languages and textbooks disagree, which is a common source of bugs. This calculator shows all three conventions at once. Floored modulo, used by Python, Ruby and Excel's MOD function, takes the sign of the divisor, so −17 mod 5 = 3. Truncated remainder, used by the % operator in C, C++, Java and JavaScript, takes the sign of the dividend, so −17 % 5 = −2. Euclidean modulo is always zero or positive. The floored and truncated results show their quotients, and a check line confirms the floored answer. Whole numbers of any length use exact big-integer arithmetic, so a 30-digit dividend is no problem, and decimals work too. It runs in your browser.",
     howTo: {
       name: "How to Calculate a Modulo",
       description: "Enter the dividend and divisor.",
@@ -925,7 +925,7 @@ export const utilitiesTools: ToolDefinition[] = [
       { question: "Is modulo the same as remainder?", answer: "For positive numbers, yes. For negative numbers the remainder (truncated) and the modulo (floored or Euclidean) can differ by the divisor." },
       { question: "Where is modulo used?", answer: "Clock arithmetic (14:00 is 2 o'clock because 14 mod 12 = 2), checking even or odd numbers, cycling through lists, check digits and cryptography. The [GCD and LCM Calculator](/gcd-lcm-calculator) uses repeated remainders in Euclid's algorithm." },
     ],
-    relatedTools: ["gcd-lcm-calculator", "prime-number-checker", "scientific-calculator", "json-formatter"],
+    relatedTools: ["gcd-lcm-calculator", "prime-number-checker", "scientific-calculator", "exponent-calculator"],
   },
   {
     id: "quadratic-equation-solver",

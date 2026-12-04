@@ -1,6 +1,10 @@
 export const siteConfig = {
   name: "KissThePDF",
-  shortName: "KissPDF",
+  /**
+   * Other spellings of the brand for structured data. Never "KissPDF": that is
+   * an unrelated product at kisspdf.net.
+   */
+  alternateNames: ["Kiss The PDF"],
 
   tagline: "Free, Privacy-First PDF Toolkit",
 
@@ -19,10 +23,20 @@ export const siteConfig = {
     buyMeACoffee: "https://buymeacoffee.com/abhijain30g",
   },
 
+  /** The person who builds and runs KissThePDF (named on /about, /contact and in structured data). */
   author: {
-    name: "Abhi",
-    url: "https://github.com/positiveabhii",
+    name: "Abhi Jain",
+    /** Short form used in friendly copy ("Hi, I'm Abhi"). */
+    firstName: "Abhi",
+    /** Profile page on this site; structured data points here rather than at a social profile. */
+    url: "https://www.kissthepdf.space/about",
+    locality: "Jaipur",
+    region: "Rajasthan",
+    country: "India",
   },
+
+  /** Date of the first commit (git history), used as the Organization's foundingDate. */
+  foundingDate: "2026-09-02",
 
   logo: "/PDF.png",
   ogImage: "/og.png",

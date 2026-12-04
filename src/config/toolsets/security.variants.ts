@@ -65,7 +65,7 @@ export const securityVariants: ToolVariant[] = [
       faqs: [
         { question: "Is this the same as openssl rand -base64 32?", answer: "Yes: 32 cryptographically random bytes encoded as 44 Base64 characters, ending in =. The bytes come from crypto.getRandomValues." },
         { question: "What is the difference between Base64 and Base64url?", answer: "Base64url replaces + with - and / with _ and drops the = padding, so the value can go in URLs, file names and JWTs without escaping. The random bytes are the same." },
-        { question: "How long should a Base64 secret be?", answer: "At least 32 random bytes (256 bits), which is 44 characters of Base64. Shorter values may be rejected by frameworks such as Auth.js." },
+        { question: "How long should a Base64 secret be?", answer: "At least 32 random bytes (256 bits), which is 44 characters of Base64. That is what openssl rand -base64 32, the command many framework docs suggest, produces." },
         { question: "Is the generated secret stored anywhere?", answer: "No. It exists only in this page until you close it." },
       ],
     },
@@ -88,7 +88,7 @@ export const securityVariants: ToolVariant[] = [
       keywords: ["ssh key generator", "ssh key generator online", "generate ssh key", "ed25519 ssh key generator", "ssh-keygen online", "github ssh key generator", "create ssh key pair", "rsa ssh key generator"],
       seoH1: "SSH Key Generator",
       introParagraph:
-        "Need an SSH key on a machine where you can't run ssh-keygen, or want to see exactly what it produces? This generator creates an Ed25519 key by default, the type GitHub and current OpenSSH recommend, and can switch to ECDSA P-256, P-384 or RSA 2048 to 4096 for older servers. You get two files in OpenSSH's own format: the public key as a single authorized_keys line with your comment, and the private key as an id_ed25519, id_ecdsa or id_rsa file that begins with BEGIN OPENSSH PRIVATE KEY. The output was verified against ssh-keygen, which loads these files and signs with them. The SHA-256 fingerprint matches what ssh-keygen -lf and GitHub display. Keys come from your browser's Web Crypto and never leave the tab. The private key has no passphrase, so add one with ssh-keygen -p after saving it, and keep it out of chats, email and repositories.",
+        "Need an SSH key on a machine where you can't run ssh-keygen, or want to see exactly what it produces? This generator creates an Ed25519 key by default, the type GitHub and current OpenSSH recommend, and can switch to ECDSA P-256, P-384 or RSA 2048 to 4096 for older servers. You get two files in OpenSSH's own format: the public key as a single authorized_keys line with your comment, and the private key as an id_ed25519, id_ecdsa or id_rsa file that begins with BEGIN OPENSSH PRIVATE KEY. The encoder is tested against ssh-keygen: for a known key, ssh-keygen reads the private key file and prints the same public key and fingerprint. The SHA-256 fingerprint matches what ssh-keygen -lf and GitHub display. Keys come from your browser's Web Crypto and never leave the tab. The private key has no passphrase, so add one with ssh-keygen -p after saving it, and keep it out of chats, email and repositories.",
       howTo: {
         name: "How to Generate an SSH Key",
         description: "Create an SSH key pair and add it to a server or Git host.",
@@ -152,7 +152,7 @@ export const securityVariants: ToolVariant[] = [
       description: "List every metadata tag in an image: EXIF, GPS, XMP, IPTC, ICC and more.",
       seoTitle: "Image Metadata Viewer: Read All Tags Online",
       seoDescription:
-        "See all the metadata inside an image: EXIF, GPS, XMP, IPTC, ICC profile and PNG text, in one searchable table with CSV export. Free and private, no upload.",
+        "See all the metadata inside an image: EXIF, GPS, XMP, IPTC, ICC profile and PNG text, in one table with CSV export. Free and private, no upload.",
       keywords: ["image metadata viewer", "view image metadata", "photo metadata online", "check image metadata", "xmp viewer", "iptc viewer", "png metadata viewer", "image info viewer"],
       seoH1: "Image Metadata Viewer",
       introParagraph:
@@ -188,7 +188,7 @@ export const securityVariants: ToolVariant[] = [
       keywords: ["remove location from photo", "remove gps from photo", "delete photo location", "remove geotag from photo", "strip gps data", "remove location data from picture", "how to remove location from photo"],
       seoH1: "Remove Location from a Photo",
       introParagraph:
-        "A photo taken with location services on stores the exact spot where it was taken, often accurate to a few metres. Share it from home and you may be sharing your address. This tool removes only the location: it deletes the GPS block from the photo's EXIF data and drops the XMP and IPTC blocks, which can also hold coordinates and place names such as city or street. Everything else stays, including camera model, lens, exposure settings, capture date and rotation, so photographers keep the details they rely on. No re-compression happens: the picture data is copied unchanged, so quality and file size stay the same. Clean a single photo or a batch of JPEG, PNG and WebP files, see a checked result for each one, and download them individually or as a ZIP. Want to remove everything instead? Switch to All metadata. Your photos are processed on your device and never uploaded.",
+        "A photo taken with location services on stores the exact spot where it was taken, often accurate to a few metres. Share it from home and you may be sharing your address. This tool removes only the location: it deletes the GPS block from the photo's EXIF data and drops the XMP and IPTC blocks, which can also hold coordinates and place names such as city or street. Everything else stays, including camera model, lens, exposure settings, capture date and rotation, so photographers keep the details they rely on. No re-compression happens: the picture data is copied unchanged, so quality is unchanged and the file only shrinks by the metadata removed. Clean a single photo or a batch of JPEG, PNG and WebP files, see a checked result for each one, and download them individually or as a ZIP. Want to remove everything instead? Switch to All metadata. Your photos are processed on your device and never uploaded.",
       howTo: {
         name: "How to Remove Location from a Photo",
         description: "Delete GPS data from photos in three steps.",

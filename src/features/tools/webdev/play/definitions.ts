@@ -39,7 +39,7 @@ export const playDefinitions: ToolDefinition[] = [
       ],
     },
     faqs: [
-      { question: "Is it safe to run JavaScript here?", answer: "Yes. The preview is an iframe with sandbox=\"allow-scripts\" and without allow-same-origin, so your code runs in an isolated origin. It cannot read this site's cookies, local storage or page, and nothing is sent to a server." },
+      { question: "Is it safe to run JavaScript here?", answer: "Yes. The preview is a sandboxed iframe that allows scripts, forms and alert dialogs but not allow-same-origin, so your code runs in an isolated origin. It cannot read this site's cookies, local storage or page, and nothing is sent to a server." },
       { question: "Can I use npm packages or external libraries?", answer: "You can add a <script src> or <link> tag pointing to a CDN in the HTML tab and the preview will load it like any web page would. There is no npm install or bundler; for build steps use a local project." },
       { question: "Why doesn't my console.log show up?", answer: "Make sure the Console panel is shown and that the code actually runs: with Auto-run off, press Run. Syntax errors stop the whole script, and they appear in the console as an uncaught error with a line number." },
       { question: "Is my code saved?", answer: "Your latest code is saved in this browser's local storage so it is still there when you come back. It never leaves your device. Use the .html download to keep a copy or share it." },
@@ -117,7 +117,7 @@ export const playDefinitions: ToolDefinition[] = [
     seoH1: "Online Hex Viewer",
     seoH2s: ["How to View a File in Hex", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "See exactly what is inside a file, byte by byte. Open or drop any file, from a PNG or PDF to a firmware image or an unknown download, and the viewer lays it out in the classic three columns: the offset in hex, sixteen bytes per row in hexadecimal, and their printable ASCII characters. Only the rows on screen are drawn, so files of hundreds of megabytes scroll smoothly. Type an offset such as 0x1F40 or 8000 to jump straight to it, or search for text in UTF-8 or a hex byte pattern with ?? wildcards and step through every match. Click a byte to read it as a signed or unsigned 8, 16 or 32-bit integer in little and big endian, or as a float, and Shift-click to select a range you can copy as hex, as text or as a hex dump. The viewer also identifies the file type from its magic number. Files are read into your browser's memory only and never uploaded.",
+      "See exactly what is inside a file, byte by byte. Open or drop any file, from a PNG or PDF to a firmware image or an unknown download, and the viewer lays it out in the classic three columns: the offset in hex, sixteen bytes per row in hexadecimal, and their printable ASCII characters. Only the rows on screen are drawn, so files of hundreds of megabytes scroll smoothly. Type an offset such as 0x1F40 or 8000 to jump straight to it, or search for text in UTF-8 or a hex byte pattern with ?? wildcards and step through every match. Click a byte to read it as a signed or unsigned 8, 16 or 32-bit integer in little and big endian, or as a float, and Shift-click to select a range you can copy as hex or text, or download as a hex dump. The viewer also identifies the file type from its magic number. Files are read into your browser's memory only and never uploaded.",
     howTo: {
       name: "How to View a File in Hex",
       description: "Inspect the bytes of any file in four steps.",
