@@ -30,7 +30,6 @@ const NAV: { label: MessageKey; href: string; icon: typeof Home }[] = [
 
 const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
   { label: "common.contact", href: "/contact", icon: Mail },
-  { label: "common.guides", href: "/guides", icon: GraduationCap },
   { label: "sidebar.aiTools", href: "/ai-tools", icon: Sparkles },
 ];
 
@@ -76,30 +75,30 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
 
         {/* Expanded: Home / Recent / Favorites share one row so the tool list below gets the height. */}
         <div className={cn(!isCollapsed && "mt-2 grid grid-cols-3 gap-1")}>
-        {NAV.map(({ label: labelKey, href: path, icon: Icon }) => {
-          const active = path === "/" && pathname === "/";
-          const label = t(labelKey);
-          const href = localize(path);
-          return isCollapsed ? (
-            <Link key={href} href={href} onClick={onNavigate} title={label} aria-label={label} className={cn("kp-tile mx-auto my-1 flex h-10 w-10", active ? "bg-ink text-white" : "bg-white")}>
-              <Icon size={17} />
-            </Link>
-          ) : (
-            <Link
-              key={href}
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-w-0 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[11.5px] font-bold leading-tight transition-colors",
-                active ? "bg-ink text-white" : "text-ink hover:bg-white"
-              )}
-            >
-              <Icon size={16} aria-hidden="true" />
-              <span className="max-w-full truncate">{label}</span>
-            </Link>
-          );
-        })}
+          {NAV.map(({ label: labelKey, href: path, icon: Icon }) => {
+            const active = path === "/" && pathname === "/";
+            const label = t(labelKey);
+            const href = localize(path);
+            return isCollapsed ? (
+              <Link key={href} href={href} onClick={onNavigate} title={label} aria-label={label} className={cn("kp-tile mx-auto my-1 flex h-10 w-10", active ? "bg-ink text-white" : "bg-white")}>
+                <Icon size={17} />
+              </Link>
+            ) : (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-w-0 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[11.5px] font-bold leading-tight transition-colors",
+                  active ? "bg-ink text-white" : "text-ink hover:bg-white"
+                )}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span className="max-w-full truncate">{label}</span>
+              </Link>
+            );
+          })}
         </div>
       </div>
 
