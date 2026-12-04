@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { pdfToolIds, tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
-import { posts } from "@/content/blog";
 import { guides } from "@/content/guides";
 import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/config/site";
@@ -43,20 +42,14 @@ function presetsIn(category: ToolCategory) {
   return toolVariants.filter((v) => ids.has(v.baseToolId));
 }
 
-/** Hub → articles: blog posts and guides that feature this category's tools, most relevant first. */
+/** Hub → articles: guides that feature this category's tools, most relevant first. */
 function readingFor(category: ToolCategory) {
   const ids = new Set(toolsIn(category).map((tool) => tool.id));
-  const scored = posts
-    .map((post) => ({ post, score: post.relatedTools.filter((id) => ids.has(id)).length }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 6)
-    .map(({ post }) => ({ href: `/blog/${post.slug}`, title: post.title, kind: "Blog" as const }));
   const guideLinks = guides
     .filter((g) => ids.has(g.toolId))
-    .slice(0, 6 - Math.min(scored.length, 3))
+    .slice(0, 6)
     .map((g) => ({ href: `/guides/${g.slug}`, title: g.title, kind: "Guide" as const }));
-  return [...scored.slice(0, 6 - guideLinks.length), ...guideLinks];
+  return guideLinks;
 }
 const heading = (category: ToolCategory) => EN.t(`home.catHeading.${category}` as MessageKey);
 

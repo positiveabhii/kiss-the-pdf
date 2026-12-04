@@ -113,7 +113,7 @@ export const convertGuides: Guide[] = [
       },
       {
         question: "Are my photos uploaded?",
-        answer: "No. Files are processed in your browser. See [how it works](/blog/how-browser-based-pdf-tools-work).",
+        answer: "No. Files are processed in your browser and never uploaded to a server.",
       },
       {
         question: "Do CMYK or grayscale JPEGs work?",

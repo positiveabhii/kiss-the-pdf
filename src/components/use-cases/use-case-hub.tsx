@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck, Languages } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
-import { Breadcrumbs, SectionHeading } from "@/components/blog/article-parts";
+import { Breadcrumbs, SectionHeading } from "@/components/article/article-parts";
 import { format } from "@/i18n/core";
 import {
   formatVerified,

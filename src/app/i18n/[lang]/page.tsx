@@ -15,8 +15,8 @@ import { jsonLd } from "@/lib/json-ld";
 
 /**
  * The home page in a locale, e.g. /hi (served here through the rewrite in
- * next.config.ts). Same sections as the English home, minus the blog blocks:
- * the blog and guides are English only, and are linked from the sidebar and footer.
+ * next.config.ts). Same sections as the English home; guides are English only
+ * and are linked from the sidebar and footer.
  */
 export async function generateMetadata({ params }: PageProps<"/i18n/[lang]">): Promise<Metadata> {
   const bundle = await loadLocale((await params).lang);

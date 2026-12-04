@@ -61,7 +61,7 @@ export function PrivacySection() {
               {t("privacy.network")}
             </p>
             <Link
-              href={href("/blog/how-browser-based-pdf-tools-work")}
+              href={href("/ai-tools")}
               className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm"
             >
               {t("privacy.cta")} <ArrowRight size={15} />

@@ -34,7 +34,10 @@ const nextConfig: NextConfig = {
       // /security; category and tool reference pages fall back to the live pages.
       { source: "/docs/privacy", destination: "/privacy", permanent: true },
       { source: "/docs/security", destination: "/security", permanent: true },
-      { source: "/docs/how-it-works", destination: "/blog/how-browser-based-pdf-tools-work", permanent: true },
+      { source: "/docs/how-it-works", destination: "/#how-it-works", permanent: true },
+      // The blog was removed (Dec 2026): old post URLs go to the home page.
+      { source: "/blog", destination: "/", permanent: true },
+      { source: "/blog/:path*", destination: "/", permanent: true },
       { source: "/docs/tools", destination: "/tools", permanent: true },
       {
         source: "/docs/tools/:category(organization|pages|convert|edit|security|forms|enhancement|reading|design|developer|data|business|text|social|fonts|utilities)",

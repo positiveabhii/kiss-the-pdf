@@ -3,7 +3,6 @@ import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
 import { AI_TOOL_IDS } from "@/features/tools/ai-kit/coverage";
-import { posts } from "@/content/blog";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { CATEGORIES, categoryHref, categorySlug } from "@/config/categories";
 
@@ -100,10 +99,6 @@ ${["ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"].ma
 ## How-To Guides
 - **Guide Index**: ${siteConfig.url}/guides
 ${guides.map((g) => `- ${g.title}: ${siteConfig.url}/guides/${g.slug}`).join("\n")}
-
-## Blog
-- **Blog Index**: ${siteConfig.url}/blog
-${posts.map((p) => `- ${p.title}: ${siteConfig.url}/blog/${p.slug}`).join("\n")}
 
 ## Contact
 - **Contact Page**: ${siteConfig.url}/contact

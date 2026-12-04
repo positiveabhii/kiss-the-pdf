@@ -41,7 +41,7 @@ export const USE_CASES: UseCase[] = [
     icon: GraduationCap,
     band: "bg-sky",
     soft: "bg-sky-soft",
-    more: "/blog/free-tools-for-students",
+    more: "/tools/utilities",
     outcomes: [
       o("home.uc.students.o1", "cgpa-to-percentage-calculator", "CGPA to Percentage"),
       o("home.uc.students.o2", "word-counter", "Word Counter"),
@@ -55,7 +55,7 @@ export const USE_CASES: UseCase[] = [
     icon: Briefcase,
     band: "bg-cobalt",
     soft: "bg-cobalt-soft",
-    more: "/blog/free-tools-for-freelancers-in-india",
+    more: "/tools/business",
     outcomes: [
       o("home.uc.business.o1", "gst-invoice-generator", "GST Invoice Generator"),
       o("home.uc.business.o2", "quotation-generator", "Quotation Generator"),

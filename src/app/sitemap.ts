@@ -4,7 +4,6 @@ import { siteConfig } from "@/config/site";
 import { CATEGORIES, categoryHref } from "@/config/categories";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
-import { allTags, MIN_TAG_POSTS, posts } from "@/content/blog";
 import { isTranslatedToolId, languageAlternates, LOCALES, localizePath } from "@/i18n/locales";
 import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
 
@@ -72,21 +71,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  const blogRoutes = [
-    { url: `${siteConfig.url}/blog`, changeFrequency: "weekly" as const, priority: 0.85 },
-    ...posts.map((p) => ({
-      url: `${siteConfig.url}/blog/${p.slug}`,
-      lastModified: new Date(p.updated ?? p.published),
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-      images: [`${siteConfig.url}/blog/${p.slug}/cover.png`],
-    })),
-    // Only tag pages with enough posts to be indexable (see blog/tag/[tag]/page.tsx).
-    ...allTags()
-      .filter((t) => t.count >= MIN_TAG_POSTS)
-      .map(({ tag }) => ({ url: `${siteConfig.url}/blog/tag/${tag}`, changeFrequency: "weekly" as const, priority: 0.5 })),
-  ];
-
   const staticRoutes = [
     {
       url: siteConfig.url,
@@ -127,5 +111,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes, ...blogRoutes, ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes,  ...competitorRoutes];
 }

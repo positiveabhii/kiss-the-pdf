@@ -39,7 +39,7 @@ export function FaqSection() {
               {t("faq.lead")}
             </p>
             <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
-              <Link href={href("/blog")} className="kp-btn-secondary !px-4 !py-2 text-sm">{t("faq.blog")}</Link>
+              <Link href={href("/guides")} className="kp-btn-secondary !px-4 !py-2 text-sm">{t("footer.guides")}</Link>
             </div>
           </div>
         </Reveal>

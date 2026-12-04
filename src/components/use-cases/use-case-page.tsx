@@ -8,8 +8,8 @@ import { ToolRenderer } from "@/features/tools/ToolRenderer";
 import { ToolPreviewProvider } from "@/components/tools/tool-preview-context";
 import { valueKindFor } from "@/components/brand/value-art";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
-import { Breadcrumbs, SectionHeading, TagChip } from "@/components/blog/article-parts";
-import { Steps } from "@/components/blog/blog-block";
+import { Breadcrumbs, SectionHeading, TagChip } from "@/components/article/article-parts";
+import { Steps } from "@/components/article/prose";
 import { format } from "@/i18n/core";
 import { localizePath } from "@/i18n/locales";
 import {

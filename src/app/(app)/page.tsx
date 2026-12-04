@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
-import { FromTheBlog } from "@/components/landing/from-the-blog";
 import { PrivacySection } from "@/components/landing/privacy-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
@@ -62,7 +61,6 @@ export default function Home() {
       <PdfSpotlight />
       <CategoryGrid />
       <PrivacySection />
-      <FromTheBlog />
       <FaqSection />
       <LandingFooter />
     </>

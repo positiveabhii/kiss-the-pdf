@@ -44,9 +44,8 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
   {
     title: "footer.colLearn",
     links: [
-      { key: "common.blog", href: "/blog" },
       { key: "footer.guides", href: "/guides" },
-      { key: "footer.howItWorks", href: "/blog/how-browser-based-pdf-tools-work" },
+      { key: "footer.howItWorks", href: "/#how-it-works" },
     ],
   },
   {

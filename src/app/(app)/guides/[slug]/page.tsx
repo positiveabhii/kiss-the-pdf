@@ -9,7 +9,7 @@ import { tools } from "@/config/tools";
 import { getGuide, guides, readingMinutes, type GuideBlock } from "@/content/guides";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import { CategoryTile } from "@/components/guides/category-icon";
-import { Steps, Tip, proseList, proseP } from "@/components/blog/blog-block";
+import { Steps, Tip, proseList, proseP } from "@/components/article/prose";
 import {
   ArticleTitle,
   Breadcrumbs,
@@ -20,7 +20,7 @@ import {
   TagChip,
   ToolCta,
   anchor,
-} from "@/components/blog/article-parts";
+} from "@/components/article/article-parts";
 import { ValueArt, valueKindFor } from "@/components/brand/value-art";
 import { categoryStyle } from "@/config/category-style";
 import { pageMetadata } from "@/lib/seo";
