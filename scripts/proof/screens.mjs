@@ -132,8 +132,8 @@ export async function captureScreens(only = []) {
         tools[r.id] = {
           captured: today,
           viewport: `${VIEW.width}×${VIEW.height}`,
-          empty: { src: `/proof/screens/${r.id}-empty.webp`, width: CLIP.width, height: CLIP.height, bytes: empty.bytes, alt: `${name}: the tool before a file is opened (desktop screenshot)` },
-          result: { src: `/proof/screens/${r.id}.webp`, width: CLIP.width, height: CLIP.height, bytes: result.bytes, alt: `${name}: ${r.result} (desktop screenshot, ${today})` },
+          empty: { src: `/proof/screens/${r.id}-empty.webp`, width: CLIP.width, height: CLIP.height, bytes: empty.bytes, caption: r.files.length ? "the tool before a file is opened" : "the tool as it first opens", alt: `${name}: ${r.files.length ? "the tool before a file is opened" : "the tool as it first opens"} (desktop screenshot)` },
+          result: { src: `/proof/screens/${r.id}.webp`, width: CLIP.width, height: CLIP.height, bytes: result.bytes, caption: r.result, alt: `${name}: ${r.result} (desktop screenshot, ${today})` },
           pageErrors: errors.length,
         };
         console.log(`[screens] ${r.id}: ${(empty.bytes / 1024).toFixed(0)} KB + ${(result.bytes / 1024).toFixed(0)} KB${errors.length ? ` (${errors.length} page errors)` : ""}`);

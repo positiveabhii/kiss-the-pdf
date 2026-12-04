@@ -10,14 +10,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 34404,
-        "alt": "Compress PDF – Reduce File Size Without Uploading: the tool before a file is opened (desktop screenshot)"
+        "alt": "Compress PDF – Reduce File Size Without Uploading: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/compress-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 29462,
-        "alt": "Compress PDF – Reduce File Size Without Uploading: the 4.6 MB sample brochure compressed with the Smaller setting, showing the size saved (desktop screenshot, 2026-12-04)"
+        "alt": "Compress PDF – Reduce File Size Without Uploading: the 4.6 MB sample brochure compressed with the Smaller setting, showing the size saved (desktop screenshot, 2026-12-04)",
+        "caption": "the 4.6 MB sample brochure compressed with the Smaller setting, showing the size saved"
       },
       "pageErrors": 0
     },
@@ -29,14 +31,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 32532,
-        "alt": "Merge PDF Files – Pick Pages, No Upload: the tool before a file is opened (desktop screenshot)"
+        "alt": "Merge PDF Files – Pick Pages, No Upload: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/merge-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 27268,
-        "alt": "Merge PDF Files – Pick Pages, No Upload: three sample PDFs merged into one 23-page file (desktop screenshot, 2026-12-04)"
+        "alt": "Merge PDF Files – Pick Pages, No Upload: three sample PDFs merged into one 23-page file (desktop screenshot, 2026-12-04)",
+        "caption": "three sample PDFs merged into one 23-page file"
       },
       "pageErrors": 0
     },
@@ -48,14 +52,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 31464,
-        "alt": "Split PDF into Separate Files Online: the tool before a file is opened (desktop screenshot)"
+        "alt": "Split PDF into Separate Files Online: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/split-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 27888,
-        "alt": "Split PDF into Separate Files Online: the 11-page sample report split into three files by page range (desktop screenshot, 2026-12-04)"
+        "alt": "Split PDF into Separate Files Online: the 11-page sample report split into three files by page range (desktop screenshot, 2026-12-04)",
+        "caption": "the 11-page sample report split into three files by page range"
       },
       "pageErrors": 0
     },
@@ -67,14 +73,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 42884,
-        "alt": "PDF to Word Converter: Editable .docx, Nothing Uploaded: the tool before a file is opened (desktop screenshot)"
+        "alt": "PDF to Word Converter: Editable .docx, Nothing Uploaded: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/pdf-to-word.webp",
         "width": 1160,
         "height": 900,
         "bytes": 33236,
-        "alt": "PDF to Word Converter: Editable .docx, Nothing Uploaded: the sample report converted to an editable .docx, with counts of headings and paragraphs (desktop screenshot, 2026-12-04)"
+        "alt": "PDF to Word Converter: Editable .docx, Nothing Uploaded: the sample report converted to an editable .docx, with counts of headings and paragraphs (desktop screenshot, 2026-12-04)",
+        "caption": "the sample report converted to an editable .docx, with counts of headings and paragraphs"
       },
       "pageErrors": 0
     },
@@ -86,14 +94,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 34422,
-        "alt": "Protect PDF Files with a Password: the tool before a file is opened (desktop screenshot)"
+        "alt": "Protect PDF Files with a Password: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/protect-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 21320,
-        "alt": "Protect PDF Files with a Password: the sample form protected with AES-256 and verified (desktop screenshot, 2026-12-04)"
+        "alt": "Protect PDF Files with a Password: the sample form protected with AES-256 and verified (desktop screenshot, 2026-12-04)",
+        "caption": "the sample form protected with AES-256 and verified"
       },
       "pageErrors": 0
     },
@@ -105,14 +115,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 31884,
-        "alt": "Organize PDF Pages in One Visual Editor: the tool before a file is opened (desktop screenshot)"
+        "alt": "Organize PDF Pages in One Visual Editor: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/organize-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 28406,
-        "alt": "Organize PDF Pages in One Visual Editor: the 10 slides of the sample deck as thumbnails, ready to reorder (desktop screenshot, 2026-12-04)"
+        "alt": "Organize PDF Pages in One Visual Editor: the 10 slides of the sample deck as thumbnails, ready to reorder (desktop screenshot, 2026-12-04)",
+        "caption": "the 10 slides of the sample deck as thumbnails, ready to reorder"
       },
       "pageErrors": 0
     },
@@ -124,14 +136,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 29910,
-        "alt": "Delete PDF Pages Online for Free: the tool before a file is opened (desktop screenshot)"
+        "alt": "Delete PDF Pages Online for Free: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/delete-pdf-pages.webp",
         "width": 1160,
         "height": 900,
         "bytes": 27538,
-        "alt": "Delete PDF Pages Online for Free: page thumbnails of the sample deck, ready to pick pages to delete (desktop screenshot, 2026-12-04)"
+        "alt": "Delete PDF Pages Online for Free: page thumbnails of the sample deck, ready to pick pages to delete (desktop screenshot, 2026-12-04)",
+        "caption": "page thumbnails of the sample deck, ready to pick pages to delete"
       },
       "pageErrors": 0
     },
@@ -143,14 +157,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 31284,
-        "alt": "Extract Pages from PDF into a New File: the tool before a file is opened (desktop screenshot)"
+        "alt": "Extract Pages from PDF into a New File: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/extract-pdf-pages.webp",
         "width": 1160,
         "height": 900,
         "bytes": 43482,
-        "alt": "Extract Pages from PDF into a New File: page thumbnails of the sample report, ready to pick pages to extract (desktop screenshot, 2026-12-04)"
+        "alt": "Extract Pages from PDF into a New File: page thumbnails of the sample report, ready to pick pages to extract (desktop screenshot, 2026-12-04)",
+        "caption": "page thumbnails of the sample report, ready to pick pages to extract"
       },
       "pageErrors": 0
     },
@@ -162,14 +178,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 30560,
-        "alt": "Add Page Numbers to PDF Documents: the tool before a file is opened (desktop screenshot)"
+        "alt": "Add Page Numbers to PDF Documents: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/page-numbers.webp",
         "width": 1160,
         "height": 900,
         "bytes": 25942,
-        "alt": "Add Page Numbers to PDF Documents: page numbers added to the 11-page sample report (desktop screenshot, 2026-12-04)"
+        "alt": "Add Page Numbers to PDF Documents: page numbers added to the 11-page sample report (desktop screenshot, 2026-12-04)",
+        "caption": "page numbers added to the 11-page sample report"
       },
       "pageErrors": 0
     },
@@ -181,14 +199,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 30988,
-        "alt": "Add Watermark to PDF: Text or Image: the tool before a file is opened (desktop screenshot)"
+        "alt": "Add Watermark to PDF: Text or Image: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/watermark-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 26316,
-        "alt": "Add Watermark to PDF: Text or Image: a text watermark added to all 11 pages of the sample report (desktop screenshot, 2026-12-04)"
+        "alt": "Add Watermark to PDF: Text or Image: a text watermark added to all 11 pages of the sample report (desktop screenshot, 2026-12-04)",
+        "caption": "a text watermark added to all 11 pages of the sample report"
       },
       "pageErrors": 0
     },
@@ -200,14 +220,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 34504,
-        "alt": "Convert PDF to TXT: Extract Plain Text: the tool before a file is opened (desktop screenshot)"
+        "alt": "Convert PDF to TXT: Extract Plain Text: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/pdf-to-txt.webp",
         "width": 1160,
         "height": 900,
         "bytes": 43986,
-        "alt": "Convert PDF to TXT: Extract Plain Text: the 341-page sample book converted to plain text (desktop screenshot, 2026-12-04)"
+        "alt": "Convert PDF to TXT: Extract Plain Text: the 341-page sample book converted to plain text (desktop screenshot, 2026-12-04)",
+        "caption": "the 341-page sample book converted to plain text"
       },
       "pageErrors": 0
     },
@@ -219,14 +241,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 32194,
-        "alt": "Extract Images from PDF at Original Size: the tool before a file is opened (desktop screenshot)"
+        "alt": "Extract Images from PDF at Original Size: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/extract-images-from-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 67372,
-        "alt": "Extract Images from PDF at Original Size: the six photographs extracted from the sample brochure (desktop screenshot, 2026-12-04)"
+        "alt": "Extract Images from PDF at Original Size: the six photographs extracted from the sample brochure (desktop screenshot, 2026-12-04)",
+        "caption": "the six photographs extracted from the sample brochure"
       },
       "pageErrors": 0
     },
@@ -238,14 +262,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 31120,
-        "alt": "Edit PDF Metadata: Title, Author, Keywords: the tool before a file is opened (desktop screenshot)"
+        "alt": "Edit PDF Metadata: Title, Author, Keywords: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/edit-pdf-metadata.webp",
         "width": 1160,
         "height": 900,
         "bytes": 25996,
-        "alt": "Edit PDF Metadata: Title, Author, Keywords: the sample report's document properties saved (desktop screenshot, 2026-12-04)"
+        "alt": "Edit PDF Metadata: Title, Author, Keywords: the sample report's document properties saved (desktop screenshot, 2026-12-04)",
+        "caption": "the sample report's document properties saved"
       },
       "pageErrors": 0
     },
@@ -257,14 +283,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 29320,
-        "alt": "Fill PDF Forms in Your Browser: the tool before a file is opened (desktop screenshot)"
+        "alt": "Fill PDF Forms in Your Browser: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/fill-pdf-forms.webp",
         "width": 1160,
         "height": 900,
         "bytes": 23956,
-        "alt": "Fill PDF Forms in Your Browser: a field of the sample library form filled in and saved (desktop screenshot, 2026-12-04)"
+        "alt": "Fill PDF Forms in Your Browser: a field of the sample library form filled in and saved (desktop screenshot, 2026-12-04)",
+        "caption": "a field of the sample library form filled in and saved"
       },
       "pageErrors": 0
     },
@@ -276,14 +304,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 31460,
-        "alt": "Flatten PDF Form Fields Permanently: the tool before a file is opened (desktop screenshot)"
+        "alt": "Flatten PDF Form Fields Permanently: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/flatten-pdf-form.webp",
         "width": 1160,
         "height": 900,
         "bytes": 26292,
-        "alt": "Flatten PDF Form Fields Permanently: the 19 fields of the sample form flattened into the page (desktop screenshot, 2026-12-04)"
+        "alt": "Flatten PDF Form Fields Permanently: the 19 fields of the sample form flattened into the page (desktop screenshot, 2026-12-04)",
+        "caption": "the 19 fields of the sample form flattened into the page"
       },
       "pageErrors": 0
     },
@@ -295,14 +325,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 28744,
-        "alt": "Add QR Code to PDF Pages: the tool before a file is opened (desktop screenshot)"
+        "alt": "Add QR Code to PDF Pages: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/add-qr-code.webp",
         "width": 1160,
         "height": 900,
         "bytes": 25996,
-        "alt": "Add QR Code to PDF Pages: a QR code added to the sample report (desktop screenshot, 2026-12-04)"
+        "alt": "Add QR Code to PDF Pages: a QR code added to the sample report (desktop screenshot, 2026-12-04)",
+        "caption": "a QR code added to the sample report"
       },
       "pageErrors": 0
     },
@@ -314,14 +346,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 41218,
-        "alt": "Free Invoice Generator: the tool before a file is opened (desktop screenshot)"
+        "alt": "Free Invoice Generator: the tool as it first opens (desktop screenshot)",
+        "caption": "the tool as it first opens"
       },
       "result": {
         "src": "/proof/screens/invoice-generator.webp",
         "width": 1160,
         "height": 900,
         "bytes": 52118,
-        "alt": "Free Invoice Generator: the invoice editor filled with its built-in sample data, with the live PDF preview (desktop screenshot, 2026-12-04)"
+        "alt": "Free Invoice Generator: the invoice editor filled with its built-in sample data, with the live PDF preview (desktop screenshot, 2026-12-04)",
+        "caption": "the invoice editor filled with its built-in sample data, with the live PDF preview"
       },
       "pageErrors": 0
     },
@@ -333,14 +367,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 81440,
-        "alt": "Free Resume Maker: the tool before a file is opened (desktop screenshot)"
+        "alt": "Free Resume Maker: the tool as it first opens (desktop screenshot)",
+        "caption": "the tool as it first opens"
       },
       "result": {
         "src": "/proof/screens/resume-maker.webp",
         "width": 1160,
         "height": 900,
         "bytes": 74636,
-        "alt": "Free Resume Maker: the resume check panel for the built-in example resume, next to the page preview (desktop screenshot, 2026-12-04)"
+        "alt": "Free Resume Maker: the resume check panel for the built-in example resume, next to the page preview (desktop screenshot, 2026-12-04)",
+        "caption": "the resume check panel for the built-in example resume, next to the page preview"
       },
       "pageErrors": 0
     },
@@ -352,14 +388,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 62986,
-        "alt": "Social Media Post Maker: the tool before a file is opened (desktop screenshot)"
+        "alt": "Social Media Post Maker: the tool as it first opens (desktop screenshot)",
+        "caption": "the tool as it first opens"
       },
       "result": {
         "src": "/proof/screens/social-media-post-maker.webp",
         "width": 1160,
         "height": 900,
         "bytes": 68622,
-        "alt": "Social Media Post Maker: the Flash sale template picked from the gallery, in the live preview (desktop screenshot, 2026-12-04)"
+        "alt": "Social Media Post Maker: the Flash sale template picked from the gallery, in the live preview (desktop screenshot, 2026-12-04)",
+        "caption": "the Flash sale template picked from the gallery, in the live preview"
       },
       "pageErrors": 0
     },
@@ -371,14 +409,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 74102,
-        "alt": "Free Fonts for Commercial Use: the tool before a file is opened (desktop screenshot)"
+        "alt": "Free Fonts for Commercial Use: the tool as it first opens (desktop screenshot)",
+        "caption": "the tool as it first opens"
       },
       "result": {
         "src": "/proof/screens/free-fonts.webp",
         "width": 1160,
         "height": 900,
         "bytes": 45224,
-        "alt": "Free Fonts for Commercial Use: the font library filtered to Garamond families (desktop screenshot, 2026-12-04)"
+        "alt": "Free Fonts for Commercial Use: the font library filtered to Garamond families (desktop screenshot, 2026-12-04)",
+        "caption": "the font library filtered to Garamond families"
       },
       "pageErrors": 0
     },
@@ -390,14 +430,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 70930,
-        "alt": "QR Code Generator: the tool before a file is opened (desktop screenshot)"
+        "alt": "QR Code Generator: the tool as it first opens (desktop screenshot)",
+        "caption": "the tool as it first opens"
       },
       "result": {
         "src": "/proof/screens/qr-code-generator.webp",
         "width": 1160,
         "height": 900,
         "bytes": 75110,
-        "alt": "QR Code Generator: a QR code generated for a web address (desktop screenshot, 2026-12-04)"
+        "alt": "QR Code Generator: a QR code generated for a web address (desktop screenshot, 2026-12-04)",
+        "caption": "a QR code generated for a web address"
       },
       "pageErrors": 0
     },
@@ -409,14 +451,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 25756,
-        "alt": "Convert PDF to JPG Images Online: the tool before a file is opened (desktop screenshot)"
+        "alt": "Convert PDF to JPG Images Online: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/pdf-to-jpg.webp",
         "width": 1160,
         "height": 900,
         "bytes": 20454,
-        "alt": "Convert PDF to JPG Images Online: a 10-slide sample deck converted to JPG images (desktop screenshot, 2026-12-04)"
+        "alt": "Convert PDF to JPG Images Online: a 10-slide sample deck converted to JPG images (desktop screenshot, 2026-12-04)",
+        "caption": "a 10-slide sample deck converted to JPG images"
       },
       "pageErrors": 0
     },
@@ -428,14 +472,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 25738,
-        "alt": "Convert PDF to PNG Images Online: the tool before a file is opened (desktop screenshot)"
+        "alt": "Convert PDF to PNG Images Online: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/pdf-to-png.webp",
         "width": 1160,
         "height": 900,
         "bytes": 20450,
-        "alt": "Convert PDF to PNG Images Online: a 10-slide sample deck converted to PNG images (desktop screenshot, 2026-12-04)"
+        "alt": "Convert PDF to PNG Images Online: a 10-slide sample deck converted to PNG images (desktop screenshot, 2026-12-04)",
+        "caption": "a 10-slide sample deck converted to PNG images"
       },
       "pageErrors": 0
     },
@@ -447,14 +493,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 31460,
-        "alt": "Convert JPG to PDF Online for Free: the tool before a file is opened (desktop screenshot)"
+        "alt": "Convert JPG to PDF Online for Free: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/jpg-to-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 26062,
-        "alt": "Convert JPG to PDF Online for Free: a public-domain NASA photo turned into a PDF (desktop screenshot, 2026-12-04)"
+        "alt": "Convert JPG to PDF Online for Free: a public-domain NASA photo turned into a PDF (desktop screenshot, 2026-12-04)",
+        "caption": "a public-domain NASA photo turned into a PDF"
       },
       "pageErrors": 0
     },
@@ -466,14 +514,16 @@
         "width": 1160,
         "height": 900,
         "bytes": 30018,
-        "alt": "Rotate PDF Pages Online for Free: the tool before a file is opened (desktop screenshot)"
+        "alt": "Rotate PDF Pages Online for Free: the tool before a file is opened (desktop screenshot)",
+        "caption": "the tool before a file is opened"
       },
       "result": {
         "src": "/proof/screens/rotate-pdf.webp",
         "width": 1160,
         "height": 900,
         "bytes": 24146,
-        "alt": "Rotate PDF Pages Online for Free: the scanned-style sample with its pages rotated (desktop screenshot, 2026-12-04)"
+        "alt": "Rotate PDF Pages Online for Free: the scanned-style sample with its pages rotated (desktop screenshot, 2026-12-04)",
+        "caption": "the scanned-style sample with its pages rotated"
       },
       "pageErrors": 0
     }

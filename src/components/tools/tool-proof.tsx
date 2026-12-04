@@ -51,7 +51,7 @@ type Benchmarks = {
 type AtsCheck = { id: string; label: string; pass: boolean; detail: string };
 type AtsRow = { id: string; name: string; group: string; columns: string; markedAts: boolean; pages: number; pass: boolean; checks: AtsCheck[]; positionalPass: boolean };
 type AtsData = { generated: string; sample: string; method: string[]; templates: AtsRow[] };
-type Shot = { src: string; width: number; height: number; alt: string };
+type Shot = { src: string; width: number; height: number; alt: string; caption: string };
 type ScreensData = { tools: Record<string, { captured: string; empty: Shot; result: Shot }> };
 type GalleryItem = { id: string; name: string; group: string; alt: string; src: string; width: number; height: number };
 type GalleriesData = { generated: string; tools: Record<string, { title: string; note: string; items: GalleryItem[] }> };
@@ -68,7 +68,8 @@ export function size(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
-const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+// Non-breaking spaces keep "120 ms" on one line in narrow table cells.
+const time = (ms: number) => (ms < 1000 ? `${ms}\u00a0ms` : `${(ms / 1000).toFixed(1)}\u00a0s`);
 const kindOf = (id: string) => bench.corpus.find((c) => c.id === id)?.kind ?? id;
 
 type Table = { caption: string; columns: string[]; rows: string[][]; notes?: string[] };
@@ -282,10 +283,11 @@ function Screens({ shot, name }: { shot: { captured: string; empty: Shot; result
       <figcaption className="px-4 py-2.5 text-[13px] leading-snug text-ink-muted">{caption}</figcaption>
     </figure>
   );
+  const cap = (s: Shot) => s.caption.charAt(0).toUpperCase() + s.caption.slice(1);
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      {fig(shot.result, `${name} after running it on a sample file. Screenshot of this page, ${formatDate(shot.captured)}.`)}
-      {fig(shot.empty, `${name} before a file is opened.`)}
+      {fig(shot.result, `${cap(shot.result)}. Screenshot of ${name}, ${formatDate(shot.captured)}.`)}
+      {fig(shot.empty, `${cap(shot.empty)}.`)}
     </div>
   );
 }

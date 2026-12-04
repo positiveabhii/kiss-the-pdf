@@ -80,7 +80,7 @@ async function runHarness(corpus) {
           "PDF to Word is measured by opening the .docx and counting what is in word/document.xml (heading styles, tables, images) and how many of the PDF's words (from pdf.js) are in it.",
           "PDF to JPG renders up to the first 20 pages at quality 'high', as the tool does.",
           "Protect PDF uses AES-256 with an open password, including the tool's own verification pass (it re-opens the file with qpdf), then checks independently that qpdf refuses the file without the password.",
-          "Results depend on the device and browser: a phone will be slower.",
+          "Results depend on the device and browser: a phone will be slower. Repeated full runs on the same laptop differed by up to about 2× in time (other programs were running), never in sizes.",
         ],
         corpus,
         compress: r.compress,

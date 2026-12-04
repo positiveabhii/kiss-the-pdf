@@ -54,7 +54,15 @@ for (const size of SIZES) {
     const ok = present && !r.docOverflow && r.unsized === 0 && r.notLazy === 0 && r.noAlt === 0 && r.broken === 0 && errors.length === 0;
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"} ${size.name.padEnd(7)} ${id.padEnd(24)} proof=${present} imgs=${r.images} unsized=${r.unsized} notLazy=${r.notLazy} noAlt=${r.noAlt} broken=${r.broken} docOverflow=${r.docOverflow} overflowingEls=${r.overflowing} itemListLd=${r.jsonLd} consoleErrors=${errors.length}${errors.length ? ` ${errors[0].slice(0, 120)}` : ""}`);
-    if (OUT && present) await section.screenshot({ path: join(OUT, `${size.name}-${id}.png`) }).catch(() => {});
+    if (OUT && present) {
+      // Viewport shots from the section's heading down (element shots break inside the page's scroll container).
+      await page.locator("#tool-proof-heading").evaluate((h) => h.scrollIntoView({ block: "start" }));
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(OUT, `${size.name}-${id}.png`) });
+      await page.mouse.wheel(0, size.height * 0.8);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(OUT, `${size.name}-${id}-2.png`) });
+    }
     await page.close();
   }
 }
