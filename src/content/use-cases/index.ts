@@ -21,7 +21,7 @@ export type UseCaseToolId = "compress-pdf" | "jpg-to-pdf" | "redact-pdf" | "merg
 export interface UseCaseCopy {
   /** The full <title>, at most 60 characters (no brand suffix is added). */
   title: string;
-  /** Meta description, 140–158 characters. */
+  /** Meta description, 110–140 characters. */
   description: string;
   h1: string;
   /** One or two sentences shown under the H1, above the tool. */
@@ -92,7 +92,7 @@ export const UC_TEXT = {
   groups: { document: "ID & certificate documents", exam: "Exam & job application forms", format: "Sizes & formats" } as Record<UseCaseKind, string>,
   hubTitle: "Government Exam & ID PDF Tools – Free, No Upload",
   hubDescription:
-    "Free tools set to official Indian exam and ID upload rules: compress certificates to the exact KB limit, mask Aadhaar, convert JPG to PDF. Nothing uploaded.",
+    "Tools set to official Indian exam and ID upload rules: compress certificates to the KB limit, mask Aadhaar, JPG to PDF. Nothing uploaded.",
   hubH1: "Government exam & ID PDF tools",
   hubIntro:
     "Each page below opens an existing KissThePDF tool already set for one official upload rule, quotes that rule word for word from the portal or notice, and says when it was last checked. Files are processed in your browser and never uploaded.",

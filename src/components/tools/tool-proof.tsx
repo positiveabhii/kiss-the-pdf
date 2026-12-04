@@ -70,7 +70,6 @@ export function size(bytes: number): string {
 }
 const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 const kindOf = (id: string) => bench.corpus.find((c) => c.id === id)?.kind ?? id;
-const pagesOf = (id: string) => bench.corpus.find((c) => c.id === id)?.pages ?? 0;
 
 type Table = { caption: string; columns: string[]; rows: string[][]; notes?: string[] };
 

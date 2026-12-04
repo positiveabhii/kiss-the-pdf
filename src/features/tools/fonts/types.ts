@@ -4,7 +4,7 @@ export type FamilyCopy = {
   summary: string;
   /** ≤ 47 characters; the site appends " | KissThePDF". */
   seoTitle: string;
-  /** 140–158 characters. */
+  /** 110–140 characters. */
   seoDescription: string;
   /** 6–8 real search phrases. */
   keywords: string[];

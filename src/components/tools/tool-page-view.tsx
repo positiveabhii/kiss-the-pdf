@@ -10,7 +10,7 @@ import { getGuideForTool } from "@/content/guides";
 import { ToolRenderer } from "@/features/tools/ToolRenderer";
 import { AI_COVERAGE } from "@/features/tools/ai-kit/coverage";
 import { valueKindFor } from "@/components/brand/value-art";
-import { guidePlainText } from "@/components/guides/guide-text";
+import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import type { ToolDefinition } from "@/types";
 import { FavoriteStar, MobileNavButton, RelatedMenu } from "./tool-topbar";
 import { ToolAbout, type AboutStep } from "./tool-about";
@@ -74,6 +74,8 @@ export function ToolPageView({
   const canonicalUrl = `${siteConfig.url}${toolConfig.href}`;
   // The page's real last change (git history, see scripts/gen-tool-dates.mjs); no date at all when unknown.
   const dates = toolDates(toolConfig.id);
+  // A short, server-rendered notice under the H1 (e.g. "Not tax advice. Rates as of …"); presets inherit the base tool's.
+  const notice = toolConfig.notice ?? (isVariant ? baseTool?.notice : undefined);
   const updated = toolConfig.updated ?? dates.updated;
 
   // featureList: the tool's own capability lines when it has them, otherwise what we can state from data.
@@ -227,6 +229,14 @@ export function ToolPageView({
         <h1 className="mx-auto max-w-6xl text-balance font-display text-[20px] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[24px]">
           {toolConfig.seoH1 || toolConfig.name}
         </h1>
+        {notice && (
+          <p className="mx-auto mt-2 flex max-w-6xl items-start gap-1.5 text-[13px] font-medium leading-snug text-ink-soft">
+            <LucideIcons.Info size={14} className="mt-0.5 shrink-0 text-ink" aria-hidden="true" />
+            <span>
+              <GuideText text={notice} />
+            </span>
+          </p>
+        )}
       </div>
       {/* Canvas: the tool, centred in the available space */}
       <div className="flex flex-1 items-center justify-center px-3 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4">

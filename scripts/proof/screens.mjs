@@ -98,6 +98,10 @@ export async function captureScreens(only = []) {
       try {
         await p.goto(`${BASE}/${r.id}`, { waitUntil: "load" });
         await settle(p);
+        // The tool is a lazy client chunk: wait until it has rendered before the "empty" shot.
+        if (r.files.length) await p.locator("input[type=file]").first().waitFor({ state: "attached", timeout: 20_000 });
+        else await p.waitForTimeout(2500);
+        await settle(p);
         const name = (await p.locator("h1").first().innerText()).trim();
         const empty = await shoot(p, `${r.id}-empty.webp`);
         if (r.files.length) {
@@ -105,7 +109,10 @@ export async function captureScreens(only = []) {
           await settle(p);
           await p.waitForTimeout(1500);
         }
-        for (const step of r.before ?? []) await step(p), await p.waitForTimeout(300);
+        for (const step of r.before ?? []) {
+          await step(p);
+          await p.waitForTimeout(300);
+        }
         if (r.action) {
           await r.action(p);
           await p.getByText(RESULT).first().waitFor({ timeout: 60_000 }).catch(async () => {

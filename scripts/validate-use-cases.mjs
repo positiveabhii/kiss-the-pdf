@@ -4,7 +4,7 @@
 //   - has a missing, malformed, future or stale (> 1 year) last_verified date
 //   - duplicates another page's slug, title, description or H1 (English and Hindi,
 //     and against existing tool/preset titles and routes)
-//   - breaks the SEO limits: title > 60 chars, description outside 140–158 chars
+//   - breaks the SEO limits: title > 60 chars, description outside 110–140 chars
 //   - does not have exactly 3 steps and 5 FAQs (unique questions) in each language
 //   - embeds a tool that does not exist, or presets a target above the official max
 //   - links to a related page that does not exist
@@ -30,8 +30,8 @@ const TOOLS = ["compress-pdf", "jpg-to-pdf", "redact-pdf", "merge-pdf"];
 const KINDS = ["document", "exam", "format"];
 const HUB_SLUG = "government-exam-pdf-tools";
 const TITLE_MAX = 60;
-const DESC_MIN = 140;
-const DESC_MAX = 158;
+const DESC_MIN = 110;
+const DESC_MAX = 140;
 
 const errors = [];
 const warnings = [];
