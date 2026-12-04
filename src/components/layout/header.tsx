@@ -12,15 +12,15 @@ interface HeaderProps {
 }
 
 const SECTION: [prefix: string, label: MessageKey][] = [
-  ["/tools", "common.allTools"],
-  ["/ai-tools", "sidebar.aiTools"],
-  ["/guides", "common.guides"],
-  ["/contact", "common.contact"],
+  ["/tools", "All tools"],
+  ["/ai-tools", "AI tools"],
+  ["/guides", "Guides"],
+  ["/contact", "Contact"],
 ];
 
 function sectionLabel(pathname: string): MessageKey | undefined {
-  if (pathname === "/") return "header.dashboard";
-  if (pathname.endsWith("-alternative")) return "header.compare";
+  if (pathname === "/") return "Dashboard";
+  if (pathname.endsWith("-alternative")) return "Compare";
   return SECTION.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1];
 }
 
@@ -47,22 +47,22 @@ export function Header({ onOpenMobile }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-[62px] shrink-0 items-center gap-4 border-b-2 border-ink bg-white px-4 sm:px-6">
-      <button onClick={onOpenMobile} className="kp-tile h-9 w-9 bg-white md:hidden" aria-label={t("shell.openSidebar")}>
+      <button onClick={onOpenMobile} className="kp-tile h-9 w-9 bg-white md:hidden" aria-label={"Open sidebar"}>
         <Menu size={17} />
       </button>
 
-      <span className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-ink">{section ? t(section) : "KissThePDF"}</span>
+      <span className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-ink">{section ? section : "KissThePDF"}</span>
       <span className="hidden h-5 w-0.5 bg-ink lg:block" aria-hidden="true" />
       <div className="hidden items-center gap-5 lg:flex">
-        <Hint keys={["⌘", "K"]} label={t("header.hintSearch")} />
-        <Hint keys={["⌘", "O"]} label={t("header.hintOpen")} />
-        <Hint keys={["⌘", "V"]} label={t("header.hintPaste")} />
+        <Hint keys={["⌘", "K"]} label={"search"} />
+        <Hint keys={["⌘", "O"]} label={"open a file"} />
+        <Hint keys={["⌘", "V"]} label={"paste"} />
       </div>
 
       <div className="ml-auto flex items-center gap-2">
         <AiButton />
         <ThemeToggle className="hidden sm:inline-flex" />
-        <Link href={href("/contact")} className="kp-tile h-9 w-9 bg-white" aria-label={t("common.contact")} title={t("common.contact")}>
+        <Link href={href("/contact")} className="kp-tile h-9 w-9 bg-white" aria-label={"Contact"} title={"Contact"}>
           <Mail size={16} />
         </Link>
       </div>

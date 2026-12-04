@@ -14,7 +14,7 @@ export function MobileNavButton() {
       type="button"
       onClick={() => window.dispatchEvent(new Event("kp:open-mobile-nav"))}
       className="kp-tile h-9 w-9 shrink-0 bg-white md:hidden"
-      aria-label={t("shell.openSidebar")}
+      aria-label={"Open sidebar"}
     >
       <Menu size={17} />
     </button>
@@ -32,8 +32,8 @@ export function FavoriteStar({ toolId, name }: { toolId: string; name: string })
       type="button"
       onClick={() => toggleFavoriteTool(toolId)}
       aria-pressed={on}
-      aria-label={on ? t("tool.favRemove", { name }) : t("tool.favAdd", { name })}
-      title={on ? t("tool.favRemoveTitle") : t("tool.favAddTitle")}
+      aria-label={on ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
+      title={on ? "Remove from favorites" : "Add to favorites"}
       className="rounded-lg p-1.5 text-ink transition-colors hover:bg-cream"
     >
       <Star size={20} strokeWidth={2.2} className={cn(on && "fill-butter")} />
@@ -67,7 +67,7 @@ export function RelatedMenu({ related, guide }: { related: { name: string; href:
         aria-expanded={open}
         className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-ink hover:bg-cream"
       >
-        <Shuffle size={15} aria-hidden="true" /> {t("tool.relatedMenu")} <ChevronDown size={13} aria-hidden="true" />
+        <Shuffle size={15} aria-hidden="true" /> {"Related"} <ChevronDown size={13} aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute left-0 top-full z-30 mt-2 w-72 overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky">
@@ -75,7 +75,7 @@ export function RelatedMenu({ related, guide }: { related: { name: string; href:
             <Link href={guide.href} onClick={() => setOpen(false)} className="flex items-start gap-2.5 border-b-2 border-ink bg-butter-soft px-3 py-2.5 text-sm font-semibold text-ink hover:bg-butter">
               <BookOpen size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t("tool.guide")}</span>
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">{"Step-by-step guide"}</span>
                 {guide.title}
               </span>
             </Link>

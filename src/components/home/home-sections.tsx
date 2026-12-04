@@ -51,7 +51,7 @@ export function FeaturedCard({ tool: source, big, i18n }: { tool: ToolDefinition
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">{tool.description}</p>
         <p className="mt-3 flex items-center justify-end gap-1.5 font-mono text-[12px] font-bold uppercase tracking-wider text-ink">
-          {i18n.t("home.open")} <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+          {"Open"} <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
         </p>
       </div>
     </Link>
@@ -76,15 +76,15 @@ export function PdfSpotlight({ i18n = EN }: { i18n?: I18n }) {
         <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">{t("home.pdfEyebrow")}</p>
+            <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">{"Where we started"}</p>
             <h2 id="pdf-toolkit" className="mt-2 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-5xl">
-              {t("home.pdfHeading")}
+              {"The PDF toolkit"}
             </h2>
-            <p className="mt-2 text-[15px] font-medium text-ink">{t("home.pdfLead")}</p>
+            <p className="mt-2 text-[15px] font-medium text-ink">{"Merge, compress, edit, sign, convert, protect and read PDFs without uploading them. Still the heart of KissThePDF."}</p>
           </div>
           <span className="text-right text-ink">
             <span className="block font-display text-5xl font-extrabold leading-none tracking-tight">{pdfToolIds.size}</span>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{t("home.pdfTools")}</span>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{"PDF tools"}</span>
           </span>
         </div>
       </div>
@@ -116,7 +116,7 @@ export function PdfSpotlight({ i18n = EN }: { i18n?: I18n }) {
       </ul>
 
       <p className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("home.pdfByCategory")}</span>
+        <span className="mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"PDF tools by task"}</span>
         {PDF_CATEGORIES.map((cat) => (
           <Link
             key={cat}
@@ -143,14 +143,14 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
     <section id="categories" aria-labelledby="categories-heading" className="scroll-mt-20 px-4 py-12 sm:px-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("home.catGridEyebrow")}</p>
+          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"Browse by category"}</p>
           <h2 id="categories-heading" className="mt-1 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-5xl">
-            {t("home.catGridHeading", { count: categories.length })}
+            {`${categories.length} categories`}
           </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-ink">{t("home.catGridLead", { count: tools.length })}</p>
+          <p className="mt-3 text-[16px] leading-relaxed text-ink">{`${tools.length} free tools in one toolbox. Open a category to see every tool in it.`}</p>
         </div>
         <Link href={href("/tools")} className="kp-btn-secondary !rounded-xl">
-          {t("home.browse")} <ArrowRight size={16} />
+          {"Browse all tools"} <ArrowRight size={16} />
         </Link>
       </div>
 
@@ -167,7 +167,7 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
             <li key={cat} className="kp-card flex flex-col overflow-hidden">
               <Link
                 href={href(categoryHref(cat))}
-                aria-label={t("home.catAll", { count, label })}
+                aria-label={`All ${count} ${label} tools`}
                 className={cn("group relative flex items-center gap-3 border-b-2 border-ink p-4", style.band)}
               >
                 <span className={cn("kp-tile h-11 w-11 shrink-0", "bg-white")}>
@@ -175,7 +175,7 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-lg font-extrabold uppercase leading-none tracking-tight">{t(`home.catHeading.${cat}` as MessageKey)}</span>
-                  <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{t("home.catCount", { count })}</span>
+                  <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{`${count} tools`}</span>
                 </span>
                 <ArrowRight size={18} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>

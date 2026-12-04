@@ -31,15 +31,15 @@ export function FaqSection() {
       <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <div className="lg:sticky lg:top-28">
-            <span className="kp-eyebrow mb-5">{t("faq.eyebrow")}</span>
+            <span className="kp-eyebrow mb-5">{"Questions"}</span>
             <h2 className="kp-heading text-ink">
-              {t("faq.heading")} <span className="kp-highlight">{t("faq.headingAccent")}</span>
+              {"Straight"} <span className="kp-highlight">{"answers."}</span>
             </h2>
             <p className="mt-4 max-w-sm leading-relaxed text-ink-soft">
-              {t("faq.lead")}
+              {"Still curious? The docs explain how every tool works, and the blog covers invoices, fonts, privacy and honest comparisons."}
             </p>
             <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
-              <Link href={href("/guides")} className="kp-btn-secondary !px-4 !py-2 text-sm">{t("footer.guides")}</Link>
+              <Link href={href("/guides")} className="kp-btn-secondary !px-4 !py-2 text-sm">{"How-to guides"}</Link>
             </div>
           </div>
         </Reveal>

@@ -26,7 +26,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="rounded-lg border-2 border-transparent p-1.5 text-ink transition-colors hover:border-ink hover:bg-white"
-          aria-label={isCollapsed ? t("shell.expandSidebar") : t("shell.collapseSidebar")}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </button>

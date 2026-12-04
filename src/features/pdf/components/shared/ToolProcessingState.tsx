@@ -21,19 +21,19 @@ export function ToolProcessingState({ message, progress, onCancel }: ToolProcess
       {progress ? (
         <>
           <p className="mt-1.5 font-mono text-xs font-semibold text-ink-soft">
-            {t("processing.page", { current: progress.current, total: progress.total })}
+            {`Processing page ${progress.current} of ${progress.total}`}
           </p>
           <div className="mt-3 h-3 w-64 max-w-full overflow-hidden rounded-full border-2 border-ink bg-white">
             <div className="h-full bg-violet transition-[width] duration-300" style={{ width: `${pct}%` }} />
           </div>
         </>
       ) : (
-        <p className="mt-1.5 font-mono text-xs text-ink-muted">{t("processing.working")}</p>
+        <p className="mt-1.5 font-mono text-xs text-ink-muted">{"Working on your device…"}</p>
       )}
       {onCancel && (
         <button type="button" onClick={onCancel} className="kp-btn-secondary mt-6 !px-4 !py-2 text-xs">
           <X size={13} aria-hidden="true" />
-          {t("common.cancel")}
+          {"Cancel"}
         </button>
       )}
     </div>

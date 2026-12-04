@@ -15,7 +15,7 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
   const s = useAiSettings();
   const { t } = useI18n();
   const on = isAiConfigured(s);
-  const status = on ? t("ai.connectedTo", { provider: PROVIDERS[s.provider].label }) : t("ai.notConnected");
+  const status = on ? `Connected to ${PROVIDERS[s.provider].label}` : "Not connected: add your own AI key";
   const dot = on && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />;
 
   if (variant === "row") {
@@ -30,8 +30,8 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
           <Sparkles size={14} aria-hidden="true" />
           {dot}
         </span>
-        <span className="flex-1 truncate">{t("ai.settings")}</span>
-        <span className={cn("font-mono text-[10px] font-bold uppercase tracking-wider", on ? "text-emerald-700" : "text-ink-muted")}>{on ? PROVIDERS[s.provider].label : t("ai.connect")}</span>
+        <span className="flex-1 truncate">{"AI settings"}</span>
+        <span className={cn("font-mono text-[10px] font-bold uppercase tracking-wider", on ? "text-emerald-700" : "text-ink-muted")}>{on ? PROVIDERS[s.provider].label : "Connect"}</span>
       </button>
     );
   }
@@ -40,7 +40,7 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
     <button
       type="button"
       onClick={openAiSettings}
-      aria-label={`${t("ai.settings")}: ${status}`}
+      aria-label={`${"AI settings"}: ${status}`}
       title={status}
       className={cn(
         "relative kp-tile shrink-0 bg-white",
@@ -49,7 +49,7 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
       )}
     >
       <Sparkles size={variant === "rail" ? 17 : 15} aria-hidden="true" />
-      {variant === "tile" && <span className="hidden sm:inline">{t("ai.button")}</span>}
+      {variant === "tile" && <span className="hidden sm:inline">{"AI"}</span>}
       {dot}
     </button>
   );

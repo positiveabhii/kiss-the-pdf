@@ -91,7 +91,7 @@ export function ToolPageView({
       {
         "@type": "ListItem",
         "position": 1,
-        "name": t("tool.breadcrumbHome"),
+        "name": "Home",
         "item": `${siteConfig.url}${homePath === "/" ? "" : homePath}`
       },
       {
@@ -176,10 +176,10 @@ export function ToolPageView({
           <RelatedMenu related={relatedTools.map((t) => ({ name: t.name, href: t.href }))} guide={guide ? { title: guide.title, href: `/guides/${guide.slug}` } : undefined} />
         </div>
         <div className="ml-auto flex items-center gap-2">
-        <ToolInfoDrawer title={t("tool.about", { name: toolConfig.name })}>
+        <ToolInfoDrawer title={`About ${toolConfig.name}`}>
           <article className="space-y-8 text-ink">
             <section className="space-y-2">
-              <h2 className="font-display text-lg font-extrabold tracking-tight">{t("tool.about", { name: toolConfig.name })}</h2>
+              <h2 className="font-display text-lg font-extrabold tracking-tight">{`About ${toolConfig.name}`}</h2>
               <p className="text-sm leading-relaxed text-ink-soft"><GuideText text={aboutText} /></p>
             </section>
 
@@ -202,7 +202,7 @@ export function ToolPageView({
 
             {faqs.length > 0 && (
               <section className="space-y-3">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[1] || t("tool.faqHeading")}</h2>
+                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[1] || "Frequently asked questions"}</h2>
                 <div className="divide-y-2 divide-ink/10">
                   {faqs.map((faq) => (
                     <div key={faq.question} className="py-3">
@@ -230,7 +230,7 @@ export function ToolPageView({
 
             {relatedTools.length > 0 && (
               <section className="space-y-3">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[2] || t("tool.related")}</h2>
+                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[2] || "Related tools"}</h2>
                 <div className="flex flex-wrap gap-2">
                   {relatedTools.map((t) => (
                     <Link key={t.id} href={t.href} title={t.description} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
@@ -244,10 +244,10 @@ export function ToolPageView({
         </ToolInfoDrawer>
           <span
             className="hidden h-9 items-center gap-2 rounded-lg border-2 border-ink bg-mint px-3 font-mono text-[12px] font-bold uppercase tracking-wider text-ink shadow-chunky-sm lg:flex"
-            title={t("tool.localTitle")}
+            title={"This tool runs in your browser. Nothing is uploaded."}
           >
             <span className="h-2.5 w-2.5 rounded-full border-2 border-ink" aria-hidden="true" />
-            {t("common.local")}
+            {"Local"}
           </span>
           <AiButton />
           <LanguageSwitcher compact />
@@ -273,7 +273,7 @@ export function ToolPageView({
           <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ink bg-mint" aria-hidden="true" />
           <span className="truncate">{toolConfig.description}</span>
         </span>
-        <span className="hidden shrink-0 text-ink-muted sm:block">{t("tool.status")}</span>
+        <span className="hidden shrink-0 text-ink-muted sm:block">{"Runs in this browser · nothing uploaded"}</span>
       </div>
     </>
   );

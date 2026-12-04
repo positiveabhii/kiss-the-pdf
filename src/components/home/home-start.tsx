@@ -36,10 +36,10 @@ const START_TILES = [
 const POPULAR = ["merge-pdf", "compress-pdf", "invoice-generator", "free-fonts", "json-formatter", "qr-code-generator"];
 
 const TABS = [
-  { key: "home.start.tabTools", href: "/tools" },
-  { key: "home.start.tabFonts", href: "/free-fonts" },
-  { key: "home.start.tabAi", href: "/ai-tools" },
-  { key: "home.start.tabGuides", href: "/guides" },
+  { key: "All tools", href: "/tools" },
+  { key: "Free fonts", href: "/free-fonts" },
+  { key: "AI tools", href: "/ai-tools" },
+  { key: "Guides", href: "/guides" },
 ] as const;
 
 function matches(tool: ToolIndexEntry, q: string): number {
@@ -93,16 +93,16 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
         <div className="relative mx-auto max-w-3xl text-center">
           <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-chunky-sm">
             <span className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-mint" aria-hidden="true" />
-            {t("home.start.badge", { count: toolCount })}
+            {`${toolCount} free tools · runs in your browser`}
           </p>
           <h1 className="mt-5 font-display text-[clamp(2.3rem,5.6vw,4.4rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-ink">
-            {t("home.start.titleBefore")}{" "}
-            <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{t("home.start.titleWord")}</span>{" "}
-            {t("home.start.titleAfter")}
+            {"What will you"}{" "}
+            <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"make"}</span>{" "}
+            {"today?"}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">{t("home.start.sub")}</p>
+          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">{"PDFs, invoices, fonts, code, data and more. Free, private and right in your browser."}</p>
 
-          <nav className="mt-6 flex flex-wrap justify-center gap-2" aria-label={t("home.start.searchLabel")}>
+          <nav className="mt-6 flex flex-wrap justify-center gap-2" aria-label={"Search all tools"}>
             {TABS.map((tab, i) => (
               <Link
                 key={tab.href}
@@ -113,14 +113,14 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
                 )}
               >
                 {i === 0 && <LayoutGrid size={14} aria-hidden="true" />}
-                {t(tab.key)}
+                {tab.key}
               </Link>
             ))}
           </nav>
 
           <div className="relative mx-auto mt-6 max-w-2xl text-left">
             <label htmlFor="home-search" className="sr-only">
-              {t("home.start.searchLabel")}
+              {"Search all tools"}
             </label>
             <div className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-white px-4 shadow-chunky focus-within:ring-4 focus-within:ring-lilac">
               <Search size={20} className="shrink-0 text-ink" aria-hidden="true" />
@@ -151,10 +151,10 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
                     setQuery("");
                   }
                 }}
-                placeholder={t("home.start.searchPlaceholder", { count: toolCount })}
+                placeholder={`Search ${toolCount} tools: merge PDF, GST invoice, JSON…`}
                 className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-muted focus:outline-none sm:h-16 sm:text-[17px]"
               />
-              <button type="button" onClick={openSearch} className="hidden shrink-0 items-center gap-1 sm:flex" aria-label={t("home.start.searchLabel")}>
+              <button type="button" onClick={openSearch} className="hidden shrink-0 items-center gap-1 sm:flex" aria-label={"Search all tools"}>
                 <kbd className="kp-kbd">⌘</kbd>
                 <kbd className="kp-kbd">K</kbd>
               </button>
@@ -166,7 +166,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
                 className="absolute inset-x-0 top-full z-30 mt-2 max-h-[min(60vh,420px)] overflow-auto rounded-2xl border-2 border-ink bg-white p-1.5 shadow-chunky"
               >
                 {results.length === 0 ? (
-                  <li className="px-3 py-3 text-sm text-ink-soft">{t("home.start.searchEmpty", { q: query.trim() })}</li>
+                  <li className="px-3 py-3 text-sm text-ink-soft">{`No tool matches “${query.trim()}”. Try a shorter word.`}</li>
                 ) : (
                   results.map((tool, i) => (
                     <li key={tool.id} role="option" aria-selected={i === active}>
@@ -197,13 +197,13 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
       <section aria-labelledby="home-start-here" className="relative">
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 id="home-start-here" className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-            {t("home.start.startHere")}
+            {"Start here"}
           </h2>
           <div className="hidden gap-2 lg:flex">
-            <button type="button" onClick={() => scrollRow(-1)} aria-label={t("home.start.scrollLeft")} className="kp-tile h-9 w-9 rounded-full bg-white">
+            <button type="button" onClick={() => scrollRow(-1)} aria-label={"Scroll left"} className="kp-tile h-9 w-9 rounded-full bg-white">
               <ChevronLeft size={18} />
             </button>
-            <button type="button" onClick={() => scrollRow(1)} aria-label={t("home.start.scrollRight")} className="kp-tile h-9 w-9 rounded-full bg-white">
+            <button type="button" onClick={() => scrollRow(1)} aria-label={"Scroll right"} className="kp-tile h-9 w-9 rounded-full bg-white">
               <ChevronRight size={18} />
             </button>
           </div>
@@ -226,7 +226,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
             <span className="kp-tile h-16 w-16 rounded-2xl bg-white shadow-chunky-sm transition-transform group-hover:-translate-y-1 sm:h-[76px] sm:w-[76px]">
               <LayoutGrid size={28} strokeWidth={2} aria-hidden="true" />
             </span>
-            <span className="text-[13px] font-bold leading-tight text-ink">{t("home.start.more")}</span>
+            <span className="text-[13px] font-bold leading-tight text-ink">{"More"}</span>
           </Link>
         </div>
       </section>
@@ -234,15 +234,15 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
       {/* Continue / popular, then favorites */}
       <ToolRow
         id="recent"
-        title={recentTools.length ? t("home.start.continueTitle") : t("home.start.popularTitle")}
-        meta={recentTools.length ? t("home.start.recentMeta") : t("home.start.popularMeta")}
+        title={recentTools.length ? "Pick up where you left off" : "Popular right now"}
+        meta={recentTools.length ? "Opened recently" : "Popular"}
         tools={continueTools}
         seeAllHref={i18n.href("/tools")}
-        seeAllLabel={t("home.start.seeAll")}
+        seeAllLabel={"See all"}
         href={i18n.href}
       />
       {favoriteTools.length > 0 && (
-        <ToolRow id="favorites" title={t("home.start.favoritesTitle")} tools={favoriteTools.slice(0, 6)} href={i18n.href} />
+        <ToolRow id="favorites" title={"Your favorites"} tools={favoriteTools.slice(0, 6)} href={i18n.href} />
       )}
     </div>
   );

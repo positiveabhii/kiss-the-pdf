@@ -86,7 +86,7 @@ export function SearchModal() {
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/40 px-4 pt-[12vh]">
       <div className="fixed inset-0" onClick={close} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label={t("sidebar.searchTools")} className="relative z-10 flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
+      <div role="dialog" aria-modal="true" aria-label={"Search tools"} className="relative z-10 flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
         <div className="flex items-center gap-2.5 border-b-2 border-ink bg-white px-4 py-3.5">
           <Search size={18} className="shrink-0 text-ink" aria-hidden="true" />
           <input
@@ -107,11 +107,11 @@ export function SearchModal() {
                 go(results[active].href);
               }
             }}
-            placeholder={t("search.placeholder", { count: tools.length })}
-            aria-label={t("sidebar.searchTools")}
+            placeholder={`Search ${tools.length} tools…`}
+            aria-label={"Search tools"}
             className="w-full bg-transparent text-base font-medium text-ink outline-none placeholder:text-ink-muted"
           />
-          <button onClick={close} className="kp-kbd" aria-label={t("search.close")}>
+          <button onClick={close} className="kp-kbd" aria-label={"Close search"}>
             esc
           </button>
         </div>
@@ -143,12 +143,12 @@ export function SearchModal() {
               );
             })
           ) : (
-            <li className="p-8 text-center text-sm text-ink-muted">{t("search.empty", { query })}</li>
+            <li className="p-8 text-center text-sm text-ink-muted">{`No tools match “${query}”.`}</li>
           )}
         </ul>
         <div className="flex items-center justify-between border-t-2 border-ink bg-white px-4 py-2 font-mono text-[11px] text-ink-muted">
-          <span>{t("search.hint")}</span>
-          <span>{t("search.count", { count: results.length })}</span>
+          <span>{"↑↓ to move · ↵ to open"}</span>
+          <span>{`${results.length} tools`}</span>
         </div>
       </div>
     </div>

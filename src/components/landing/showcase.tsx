@@ -40,10 +40,10 @@ export function QuickActions({ i18n = EN }: { i18n?: I18n }) {
     <section className="px-4 py-10 sm:px-8">
       <div>
         <div className="mb-5 flex items-center gap-4">
-          <h2 className="font-display text-[28px] font-extrabold uppercase leading-none tracking-[-0.03em] text-ink">{t("home.quickActions")}</h2>
+          <h2 className="font-display text-[28px] font-extrabold uppercase leading-none tracking-[-0.03em] text-ink">{"Quick actions"}</h2>
           <span className="h-0.5 flex-1 bg-ink" aria-hidden="true" />
           <a href="#categories" className="shrink-0 font-mono text-[12px] font-bold uppercase tracking-wider text-ink hover:text-violet">
-            {t("home.allToolsArrow")}
+            {"All tools →"}
           </a>
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

@@ -83,7 +83,7 @@ function PreviewLink({ data, fileName }: { data: Uint8Array; fileName: string })
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet underline-offset-2 hover:underline"
     >
-      <ExternalLink size={13} /> {t("result.preview", { fileName })}
+      <ExternalLink size={13} /> {`Preview ${fileName} in a new tab`}
     </a>
   );
 }
@@ -100,18 +100,18 @@ export function ToolResultView({
 }) {
   const [zipping, setZipping] = useState(false);
   const { t } = useI18n();
-  const startOverLabel = startOverLabelProp ?? t("result.startOver");
+  const startOverLabel = startOverLabelProp ?? "Process another file";
 
   if (output.kind === "file") {
     const extension = output.fileName.split(".").pop()?.toUpperCase();
     return (
       <ToolSuccessState
-        title={output.title ?? t("result.done")}
+        title={output.title ?? "Done!"}
         description={
           output.summary ?? `${output.fileName} · ${formatFileSize(output.data.byteLength)}`
         }
         primaryAction={{
-          label: extension ? t("result.download", { type: extension }) : t("result.downloadGeneric"),
+          label: extension ? `Download ${extension}` : "Download file",
           onClick: () =>
             downloadBlob(output.data, output.fileName, mimeFor(output.fileName, output.mimeType)),
         }}
@@ -137,13 +137,13 @@ export function ToolResultView({
     };
     return (
       <ToolSuccessState
-        title={output.title ?? t("result.done")}
+        title={output.title ?? "Done!"}
         description={
           output.summary ??
-          t(output.files.length === 1 ? "result.filesOne" : "result.filesMany", { count: output.files.length, size: formatFileSize(total) })
+          (output.files.length === 1 ? `${output.files.length} file · ${formatFileSize(total)}` : `${output.files.length} files · ${formatFileSize(total)}`)
         }
         primaryAction={{
-          label: zipping ? t("result.preparingZip") : t("result.downloadAll"),
+          label: zipping ? "Preparing ZIP…" : "Download all (ZIP)",
           onClick: () => void downloadZip(),
         }}
         secondaryAction={{ label: startOverLabel, onClick: onStartOver }}
@@ -161,7 +161,7 @@ export function ToolResultView({
               <button
                 type="button"
                 onClick={() => downloadBlob(f.data, f.fileName, mimeFor(f.fileName, f.mimeType))}
-                aria-label={t("result.downloadNamed", { fileName: f.fileName })}
+                aria-label={`Download ${f.fileName}`}
                 className="rounded-md border-2 border-transparent p-1 text-ink hover:border-ink hover:bg-butter"
               >
                 <Download size={14} />
@@ -194,7 +194,7 @@ export function ToolResultView({
               }
               className="kp-btn-primary !px-4 !py-2 text-xs"
             >
-              <Download size={13} /> {output.download.label ?? t("result.downloadShort")}
+              <Download size={13} /> {output.download.label ?? "Download"}
             </button>
           )}
           <button

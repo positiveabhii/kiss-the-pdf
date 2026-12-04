@@ -11,17 +11,17 @@ import type { MessageKey } from "@/i18n/messages/en";
  */
 type FooterLink = { href: string; label?: string; key?: MessageKey; vars?: Record<string, string>; locales?: string[] };
 
-const alternative = (name: string, slug: string): FooterLink => ({ key: "footer.alternative", vars: { name }, href: `/${slug}-alternative` });
+const alternative = (name: string, slug: string): FooterLink => ({ key: "{name} alternative", vars: { name }, href: `/${slug}-alternative` });
 
 const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
   {
-    title: "footer.colPopular",
+    title: "Popular tools",
     links: [
       { label: "Merge PDF", href: "/merge-pdf" },
       { label: "Compress PDF", href: "/compress-pdf" },
       { label: "Compress to 100 KB", href: "/compress-pdf-to-100kb" },
       // Use-case hub; it also has a Hindi version (see src/content/use-cases).
-      { key: "footer.govtExamTools", href: "/government-exam-pdf-tools", locales: ["hi"] },
+      { key: "Govt exam & ID PDF tools", href: "/government-exam-pdf-tools", locales: ["hi"] },
       { label: "Split PDF", href: "/split-pdf" },
       { label: "Edit PDF", href: "/edit-pdf" },
       { label: "Sign PDF", href: "/draw-signature" },
@@ -30,7 +30,7 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "footer.colMore",
+    title: "Beyond PDF",
     links: [
       { label: "GST Invoice Generator", href: "/gst-invoice-generator" },
       { label: "Free Fonts", href: "/free-fonts" },
@@ -38,18 +38,18 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
       { label: "QR Code Generator", href: "/qr-code-generator" },
       { label: "EMI Calculator", href: "/emi-calculator" },
       { label: "Encrypt File", href: "/encrypt-file" },
-      { key: "common.allTools", href: "/tools" },
+      { key: "All tools", href: "/tools" },
     ],
   },
   {
-    title: "footer.colLearn",
+    title: "Learn",
     links: [
-      { key: "footer.guides", href: "/guides" },
-      { key: "footer.howItWorks", href: "/#how-it-works" },
+      { key: "How-to guides", href: "/guides" },
+      { key: "How it works", href: "/#how-it-works" },
     ],
   },
   {
-    title: "footer.colCompare",
+    title: "Compare",
     links: [
       alternative("Adobe Acrobat", "adobe-acrobat"),
       alternative("Smallpdf", "smallpdf"),
@@ -60,16 +60,16 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "footer.colProject",
+    title: "Project",
     links: [
-      { key: "common.contact", href: "/contact" },
-      { key: "footer.email", href: `mailto:${siteConfig.contact.email}` },
+      { key: "Contact", href: "/contact" },
+      { key: "Email", href: `mailto:${siteConfig.contact.email}` },
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
       { label: "Instagram", href: siteConfig.contact.instagram },
       { label: "GitHub", href: siteConfig.contact.github },
-      { key: "common.coffee", href: siteConfig.contact.buyMeACoffee },
-      { key: "footer.privacy", href: "/privacy" },
-      { key: "footer.security", href: "/security" },
+      { key: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
+      { key: "Privacy", href: "/privacy" },
+      { key: "Security", href: "/security" },
     ],
   },
 ];
@@ -84,10 +84,10 @@ export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
       <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <div className="max-w-xs">
-            <Link href={href("/")} aria-label={t("footer.home")}>
+            <Link href={href("/")} aria-label={"KissThePDF home"}>
               <Wordmark dark />
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-white/65">{t("footer.tagline")}</p>
+            <p className="mt-4 text-sm leading-relaxed text-white/65">{"Free PDF, business, design, developer and everyday tools that run entirely in your browser. No uploads, no accounts, no watermarks."}</p>
             <a href={`mailto:${siteConfig.contact.email}`} className="kp-btn-butter mt-6 !px-4 !py-2 text-sm">
               <Mail size={15} /> {siteConfig.contact.email}
             </a>
@@ -97,14 +97,14 @@ export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
               rel="noopener noreferrer"
               className="mt-4 flex w-fit items-center gap-2 text-sm font-semibold text-white/75 underline decoration-butter decoration-2 underline-offset-4 transition-colors hover:text-white"
             >
-              <Coffee size={15} aria-hidden="true" /> {t("common.coffee")}
+              <Coffee size={15} aria-hidden="true" /> {"Buy me a coffee"}
             </a>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{t(col.title)}</h3>
+                <h3 className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{col.title}</h3>
                 <ul className="space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.href}>
@@ -126,8 +126,8 @@ export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t-2 border-white/15 pt-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>{t("footer.rights")}</p>
-          <p>{t("footer.made")}</p>
+          <p>{"© 2026 KissThePDF · All rights reserved"}</p>
+          <p>{"Made for people who would rather not upload their documents."}</p>
         </div>
       </div>
     </footer>

@@ -110,8 +110,8 @@ export function SimplePdfTool({
   batch = false,
 }: SimplePdfToolProps) {
   const { t } = useI18n();
-  const processingMessage = processingMessageProp ?? t("processing.default");
-  const uploadTitle = uploadTitleProp ?? t("simple.uploadTitle");
+  const processingMessage = processingMessageProp ?? "Processing…";
+  const uploadTitle = uploadTitleProp ?? "Select a PDF file";
   const batchConfig: BatchConfig | null = batch === true ? {} : batch || null;
   /** Non-null while in batch mode: the files (and any note about the drop) it started with. */
   const [batchStart, setBatchStart] = useState<{ files: File[]; notice: string | null } | null>(null);
@@ -150,7 +150,7 @@ export function SimplePdfTool({
         setLoaded({ file, bytes, pageCount, encrypted });
       } catch (err) {
         setLoaded(null);
-        setLoadError(err instanceof Error ? err.message : t("simple.openFailed"));
+        setLoadError(err instanceof Error ? err.message : "Could not open this file.");
       } finally {
         setLoading(false);
       }
@@ -222,7 +222,7 @@ export function SimplePdfTool({
       setRunError(
         err instanceof UserFacingError
           ? err.message
-          : t("simple.runFailed", { message: err instanceof Error ? err.message : String(err) })
+          : `Something went wrong: ${err instanceof Error ? err.message : String(err)}`
       );
       setPhase("error");
     }
@@ -259,9 +259,9 @@ export function SimplePdfTool({
               accept="application/pdf,.pdf"
               multiple
               directories
-              title={loading ? t("simple.opening") : uploadTitle}
-              subtitle={t("simple.batchSubtitle")}
-              formatsLabel={t("simple.formats")}
+              title={loading ? "Opening…" : uploadTitle}
+              subtitle={"Drop one PDF — or several, or a folder, to give them all the same settings"}
+              formatsLabel={"PDF · Processed locally in your browser"}
               disabled={loading}
               onFiles={(files, info) => {
                 const note = describeSkipped(
@@ -293,11 +293,11 @@ export function SimplePdfTool({
           ) : (
             <FileDropZone
               accept="application/pdf,.pdf"
-              title={loading ? t("simple.opening") : uploadTitle}
-              formatsLabel={t("simple.formats")}
+              title={loading ? "Opening…" : uploadTitle}
+              formatsLabel={"PDF · Processed locally in your browser"}
               disabled={loading}
               onFiles={([f]) => void loadFile(f)}
-              onRejected={([f]) => setLoadError(t("simple.notPdf", { name: f.name }))}
+              onRejected={([f]) => setLoadError(`"${f.name}" isn't a PDF.`)}
             />
           )}
           {loadError && <Notice tone="error">{loadError}</Notice>}
@@ -318,7 +318,7 @@ export function SimplePdfTool({
           />
           {doc.encrypted && (
             <div className="flex items-center gap-2 text-xs text-ink-soft">
-              <Lock size={13} /> {t("simple.encrypted")}
+              <Lock size={13} /> {"This PDF is password-protected."}
             </div>
           )}
           {loadError && <Notice tone="error">{loadError}</Notice>}

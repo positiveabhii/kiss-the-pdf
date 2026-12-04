@@ -29,11 +29,11 @@ export function ToolInfoDrawer({ title, children }: { title: string; children: R
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="tool-info"
-        aria-label={t("tool.infoLabel")}
+        aria-label={"About this tool and FAQ"}
         className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg p-1.5 text-sm font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline sm:p-0"
       >
         <Info size={17} className="sm:h-[15px] sm:w-[15px]" />
-        <span className="hidden sm:inline">{t("tool.infoButton")}</span>
+        <span className="hidden sm:inline">{"About this tool & FAQ"}</span>
       </button>
 
       <div
@@ -58,7 +58,7 @@ export function ToolInfoDrawer({ title, children }: { title: string; children: R
             type="button"
             onClick={() => setOpen(false)}
             className="rounded-lg border-2 border-ink bg-white p-1.5 text-ink shadow-chunky-sm hover:bg-cream"
-            aria-label={t("common.close")}
+            aria-label={"Close"}
           >
             <X size={18} />
           </button>

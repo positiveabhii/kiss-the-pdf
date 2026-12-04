@@ -43,11 +43,11 @@ export const USE_CASES: UseCase[] = [
     soft: "bg-sky-soft",
     more: "/tools/utilities",
     outcomes: [
-      o("home.uc.students.o1", "cgpa-to-percentage-calculator", "CGPA to Percentage"),
-      o("home.uc.students.o2", "word-counter", "Word Counter"),
-      o("home.uc.students.o3", "merge-pdf", "Merge PDF"),
-      o("home.uc.students.o4", "compress-pdf-to-100kb", "Compress PDF to 100 KB"),
-      o("home.uc.students.o5", "pomodoro-timer", "Pomodoro Timer"),
+      o("Convert your CGPA to a percentage", "cgpa-to-percentage-calculator", "CGPA to Percentage"),
+      o("Check your essay against the word limit", "word-counter", "Word Counter"),
+      o("Merge assignment scans into one PDF", "merge-pdf", "Merge PDF"),
+      o("Shrink a form upload to under 100 KB", "compress-pdf-to-100kb", "Compress PDF to 100 KB"),
+      o("Study in 25-minute focus blocks", "pomodoro-timer", "Pomodoro Timer"),
     ],
   },
   {
@@ -57,11 +57,11 @@ export const USE_CASES: UseCase[] = [
     soft: "bg-cobalt-soft",
     more: "/tools/business",
     outcomes: [
-      o("home.uc.business.o1", "gst-invoice-generator", "GST Invoice Generator"),
-      o("home.uc.business.o2", "quotation-generator", "Quotation Generator"),
-      o("home.uc.business.o3", "upi-qr-code-generator", "UPI QR Code Generator"),
-      o("home.uc.business.o4", "profit-margin-calculator", "Profit Margin Calculator"),
-      o("home.uc.business.o5", "freelance-rate-calculator", "Freelance Rate Calculator"),
+      o("Download a GST invoice PDF", "gst-invoice-generator", "GST Invoice Generator"),
+      o("Send a client a professional quotation", "quotation-generator", "Quotation Generator"),
+      o("Get paid with your own UPI QR code", "upi-qr-code-generator", "UPI QR Code Generator"),
+      o("Check your profit margin before you quote", "profit-margin-calculator", "Profit Margin Calculator"),
+      o("Work out the hourly rate you need", "freelance-rate-calculator", "Freelance Rate Calculator"),
     ],
   },
   {
@@ -71,11 +71,11 @@ export const USE_CASES: UseCase[] = [
     soft: "bg-stone-soft",
     more: "/tools/developer",
     outcomes: [
-      o("home.uc.developers.o1", "json-formatter", "JSON Formatter"),
-      o("home.uc.developers.o2", "regex-tester", "Regex Tester"),
-      o("home.uc.developers.o3", "jwt-decoder", "JWT Decoder"),
-      o("home.uc.developers.o4", "curl-converter", "cURL Converter"),
-      o("home.uc.developers.o5", "csv-to-json", "CSV to JSON"),
+      o("Format and validate messy JSON", "json-formatter", "JSON Formatter"),
+      o("Test a regex against real input", "regex-tester", "Regex Tester"),
+      o("Decode a JWT locally", "jwt-decoder", "JWT Decoder"),
+      o("Turn a cURL command into fetch or Python", "curl-converter", "cURL Converter"),
+      o("Convert a CSV export to JSON", "csv-to-json", "CSV to JSON"),
     ],
   },
   {
@@ -85,11 +85,11 @@ export const USE_CASES: UseCase[] = [
     soft: "bg-plum-soft",
     more: "/tools/fonts",
     outcomes: [
-      o("home.uc.creators.o1", "gotham-font-alternative", "Gotham Font Alternatives"),
-      o("home.uc.creators.o2", "free-fonts", "Free Fonts"),
-      o("home.uc.creators.o3", "gradient-generator", "Gradient Generator"),
-      o("home.uc.creators.o4", "favicon-generator", "Favicon Generator"),
-      o("home.uc.creators.o5", "instagram-font-generator", "Instagram Font Generator"),
+      o("Get free fonts that look like Gotham", "gotham-font-alternative", "Gotham Font Alternatives"),
+      o("Download free fonts for commercial use", "free-fonts", "Free Fonts"),
+      o("Build a gradient and copy the CSS", "gradient-generator", "Gradient Generator"),
+      o("Make a favicon set from your logo", "favicon-generator", "Favicon Generator"),
+      o("Write fancy text for your Instagram bio", "instagram-font-generator", "Instagram Font Generator"),
     ],
   },
   {
@@ -99,11 +99,11 @@ export const USE_CASES: UseCase[] = [
     soft: "bg-lilac-soft",
     more: "/tools/security",
     outcomes: [
-      o("home.uc.privacy.o1", "encrypt-file", "Encrypt File"),
-      o("home.uc.privacy.o2", "remove-photo-location", "Remove Photo Location"),
-      o("home.uc.privacy.o3", "redact-pdf", "Redact PDF"),
-      o("home.uc.privacy.o4", "password-generator", "Password Generator"),
-      o("home.uc.privacy.o5", "file-checksum-calculator", "File Checksum Calculator"),
+      o("Encrypt a file before you send it", "encrypt-file", "Encrypt File"),
+      o("Remove location data from photos", "remove-photo-location", "Remove Photo Location"),
+      o("Redact names and numbers from a PDF", "redact-pdf", "Redact PDF"),
+      o("Create a strong password or passphrase", "password-generator", "Password Generator"),
+      o("Check a download's SHA-256 checksum", "file-checksum-calculator", "File Checksum Calculator"),
     ],
   },
   {
@@ -113,11 +113,11 @@ export const USE_CASES: UseCase[] = [
     soft: "bg-sand-soft",
     more: "/tools/utilities",
     outcomes: [
-      o("home.uc.everyday.o1", "emi-calculator", "EMI Calculator"),
-      o("home.uc.everyday.o2", "unit-converter", "Unit Converter"),
-      o("home.uc.everyday.o3", "time-zone-converter", "Time Zone Converter"),
-      o("home.uc.everyday.o4", "working-days-calculator", "Working Days Calculator"),
-      o("home.uc.everyday.o5", "wifi-qr-code-generator", "Wi-Fi QR Code Generator"),
+      o("Calculate your loan EMI", "emi-calculator", "EMI Calculator"),
+      o("Convert kilometres, kilos and °F", "unit-converter", "Unit Converter"),
+      o("Find a meeting time across time zones", "time-zone-converter", "Time Zone Converter"),
+      o("Count working days to a deadline", "working-days-calculator", "Working Days Calculator"),
+      o("Make a Wi-Fi QR code for guests", "wifi-qr-code-generator", "Wi-Fi QR Code Generator"),
     ],
   },
 ];
@@ -127,12 +127,12 @@ export function UseCases({ i18n = EN }: { i18n?: I18n }) {
   return (
     <section id="use-cases" aria-labelledby="use-cases-heading" className="scroll-mt-20 px-4 py-12 sm:px-8">
       <div className="mb-6 max-w-3xl">
-        <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("home.ucEyebrow")}</p>
+        <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"Use cases"}</p>
         <h2 id="use-cases-heading" className="mt-1 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-6xl">
-          {t("home.ucHeading")}{" "}
-          <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{t("home.ucHeadingAccent")}</span>
+          {"Made for"}{" "}
+          <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"your job."}</span>
         </h2>
-        <p className="mt-4 text-[16px] leading-relaxed text-ink">{t("home.ucLead")}</p>
+        <p className="mt-4 text-[16px] leading-relaxed text-ink">{"Skip the feature lists. Pick what you're doing and go straight to the result, made on your own device."}</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
@@ -162,7 +162,7 @@ export function UseCases({ i18n = EN }: { i18n?: I18n }) {
                         <ArrowRight size={12} strokeWidth={3} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display text-[15px] font-extrabold leading-snug text-ink">{t(out.key)}</span>
+                        <span className="block font-display text-[15px] font-extrabold leading-snug text-ink">{out.key}</span>
                         <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{i18n.toolName(out.id, out.tool)}</span>
                       </span>
                     </Link>

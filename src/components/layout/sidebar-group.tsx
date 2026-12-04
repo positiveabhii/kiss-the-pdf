@@ -55,8 +55,8 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
     return (
       <Link
         href={allHref}
-        title={t("sidebar.groupTitle", { category: name, count: tools.length })}
-        aria-label={t("sidebar.groupLabel", { category: name })}
+        title={`${name} · ${tools.length} tools`}
+        aria-label={`${name} tools`}
         className={cn("kp-tile mx-auto my-1 flex h-10 w-10", style.tile, isCurrent && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
       >
         <CategoryIcon size={17} strokeWidth={2.2} />
@@ -99,7 +99,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           disabled={forceOpen}
           aria-expanded={expanded}
           aria-controls={panelId}
-          aria-label={t("sidebar.groupLabel", { category: name })}
+          aria-label={`${name} tools`}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
           {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
@@ -130,7 +130,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           {!forceOpen && tools.length > visible.length && (
             <li>
               <Link href={allHref} onClick={onNavigate} className="block px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:text-violet">
-                {t("sidebar.allCount", { count: tools.length })}
+                {`All ${tools.length} →`}
               </Link>
             </li>
           )}

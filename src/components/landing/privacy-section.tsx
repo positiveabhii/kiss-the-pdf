@@ -7,9 +7,9 @@ import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 
 const STEPS: { icon: typeof FileText; title: MessageKey; text: MessageKey }[] = [
-  { icon: FileText, title: "privacy.step1Title", text: "privacy.step1Text" },
-  { icon: Cpu, title: "privacy.step2Title", text: "privacy.step2Text" },
-  { icon: Download, title: "privacy.step3Title", text: "privacy.step3Text" },
+  { icon: FileText, title: "Choose a tool, drop your file", text: "Pick from the toolbox or search. Your PDF, photo, CSV or text is opened by the browser, the same way it opens a web page." },
+  { icon: Cpu, title: "Your device does the work", text: "pdf.js, pdf-lib, qpdf in WebAssembly and the browser's own Web Crypto run on your processor. No server ever sees the file." },
+  { icon: Download, title: "Download the result", text: "The PDF, image, font or code is created in memory and saved straight to your downloads. Close the tab and it is gone." },
 ];
 
 /** "How it works" and the privacy model, told as one story. */
@@ -25,13 +25,13 @@ export function PrivacySection() {
         <Reveal>
           <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr] lg:items-end">
             <div>
-              <span className="kp-eyebrow mb-5">{t("privacy.eyebrow")}</span>
+              <span className="kp-eyebrow mb-5">{"How it works"}</span>
               <h2 className="kp-heading">
-                {t("privacy.heading")} <span className="text-butter">{t("privacy.headingAccent")}</span>
+                {"Your files. Your device."} <span className="text-butter">{"Nowhere else."}</span>
               </h2>
             </div>
             <p className="max-w-md leading-relaxed text-white/80 lg:justify-self-end">
-              {t("privacy.lead")}
+              {"Most online tools upload your file or text, process it on their servers and promise to delete it later. KissThePDF skips the upload entirely, so there is nothing to delete."}
             </p>
           </div>
         </Reveal>
@@ -47,8 +47,8 @@ export function PrivacySection() {
                   </span>
                   <span className="font-display text-4xl font-extrabold text-white/25">0{i + 1}</span>
                 </div>
-                <h3 className="mt-8 font-display text-xl font-extrabold tracking-tight">{t(step.title)}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/75">{t(step.text)}</p>
+                <h3 className="mt-8 font-display text-xl font-extrabold tracking-tight">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/75">{step.text}</p>
               </div>
             );
           })}
@@ -58,13 +58,13 @@ export function PrivacySection() {
           <div className="mt-8 flex flex-col gap-4 rounded-2xl border-2 border-ink bg-butter px-6 py-5 text-ink shadow-chunky sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-3 text-sm font-semibold text-ink">
               <ServerOff size={18} className="shrink-0" aria-hidden="true" />
-              {t("privacy.network")}
+              {"Don't take our word for it: open your browser's Network tab while a tool runs. Your file never appears."}
             </p>
             <Link
               href={href("/ai-tools")}
               className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm"
             >
-              {t("privacy.cta")} <ArrowRight size={15} />
+              {"How it works under the hood"} <ArrowRight size={15} />
             </Link>
           </div>
         </Reveal>
