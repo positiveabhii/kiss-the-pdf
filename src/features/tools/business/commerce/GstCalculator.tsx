@@ -2,7 +2,9 @@
 
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
-import { addTax, GST_SLABS, gstSplit, removeTax, VAT_RATES } from "./formulas";
+import { addTax, gstSplit, removeTax, VAT_RATES } from "./formulas";
+import { GST_DEFAULT_RATE, GST_LEGACY_SLABS, GST_SLAB_USE, GST_SLABS, isLegacyGstRate } from "./gst-rates";
+import { GstRatesSource } from "./GstRatesSource";
 
 type Mode = "gst" | "vat" | "sales";
 
@@ -25,10 +27,14 @@ const GST_FIELDS: CalcField[] = [
     key: "slab",
     label: "GST rate",
     kind: "select",
-    default: "18",
-    options: [...GST_SLABS.map((r) => ({ value: String(r), label: `${r}%` })), { value: "custom", label: "Custom rate" }],
+    default: String(GST_DEFAULT_RATE),
+    options: [
+      ...GST_SLABS.map((r) => ({ value: String(r), label: `${r}% (${GST_SLAB_USE[r]})` })),
+      ...GST_LEGACY_SLABS.map((r) => ({ value: String(r), label: `${r}% (old rate, before 22 Sep 2025)` })),
+      { value: "custom", label: "Custom rate" },
+    ],
   },
-  { key: "custom", label: "Custom GST rate", kind: "number", default: 40, min: 0, max: 100, step: 0.25, suffix: "%", hint: "Used only when GST rate is set to Custom rate." },
+  { key: "custom", label: "Custom GST rate", kind: "number", default: 18, min: 0, max: 100, step: 0.25, suffix: "%", hint: "Used only when GST rate is set to Custom rate." },
   {
     key: "supply",
     label: "Supply type",
@@ -128,6 +134,7 @@ function computeGst(v: CalcValues): CalcResult {
       csvName: "gst-slabs.csv",
     },
     notes: [
+      ...(isLegacyGstRate(rate) ? [`${rate}% is no longer a GST rate: since 22 Sep 2025 most goods and services that were at 12% or 28% are taxed at 5%, 18% or 40%. Use it only to recheck an older invoice.`] : []),
       supply === "intra"
         ? "Within one state or union territory, GST is split equally: half as CGST (central) and half as SGST, or UTGST in a union territory."
         : "Between two states, or on imports and exports, the whole GST is charged as IGST.",
@@ -193,5 +200,5 @@ export default function GstCalculator({ mode = "gst" }: { mode?: string }) {
   const m: Mode = mode === "vat" || mode === "sales" ? mode : "gst";
   if (m === "vat") return <CalculatorTool fields={VAT_FIELDS} compute={computeVat} />;
   if (m === "sales") return <CalculatorTool fields={SALES_FIELDS} compute={computeSales} />;
-  return <CalculatorTool fields={GST_FIELDS} compute={computeGst} />;
+  return <CalculatorTool fields={GST_FIELDS} compute={computeGst} footer={<GstRatesSource />} />;
 }

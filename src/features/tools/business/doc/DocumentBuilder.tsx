@@ -37,6 +37,8 @@ import { currencySymbol, docMoney, renderDocument } from "./pdf";
 import { sampleDoc, sampleName } from "./samples";
 import { EXTRA_FIELDS, getTemplate, templateFields, templatesFor, type DocTemplate } from "./templates";
 import { TemplateThumb } from "./TemplateThumb";
+import { GST_SLABS } from "../commerce/gst-rates";
+import { GstRatesSource } from "../commerce/GstRatesSource";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { appendItems, docAiActions, type DraftItems, type DraftWording, type TemplatePick } from "./doc-ai";
 import {
@@ -53,7 +55,6 @@ import {
   type Draft,
 } from "./storage";
 
-const GST_SLABS = [0, 0.25, 3, 5, 12, 18, 28];
 const VAT_PRESETS = [0, 5, 7, 10, 15, 20, 21, 25];
 const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Bank transfer", "Cheque", "PayPal", "Wallet"];
 
@@ -566,7 +567,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
     );
   }
 
-  const slabs = doc.taxMode === "gst" ? GST_SLABS : doc.taxMode === "vat" ? VAT_PRESETS : [];
+  const slabs: readonly number[] = doc.taxMode === "gst" ? GST_SLABS : doc.taxMode === "vat" ? VAT_PRESETS : [];
 
   const editor = (
     <div className="px-3">
@@ -772,6 +773,11 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
                       </Chip>
                     ))}
                   </div>
+                  {doc.taxMode === "gst" && (
+                    <div className="mt-1.5">
+                      <GstRatesSource />
+                    </div>
+                  )}
                 </div>
               )}
               {taxOn && <Checkbox id="d-incl" label="Rates already include tax (tax-inclusive prices)" checked={doc.pricesIncludeTax} onChange={(v) => set({ pricesIncludeTax: v })} />}

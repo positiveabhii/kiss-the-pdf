@@ -67,6 +67,14 @@ const ALTERNATIVE_PAGES: Record<string, string> = {
 };
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: {
+      // Use JSZip's prebuilt browser bundle. Its source build pulls in Node's
+      // stream/util polyfills, whose util probes for generator support with
+      // Function("…") at load time, a CSP violation on every PDF tool page.
+      jszip: { browser: "jszip/dist/jszip.min.js" },
+    },
+  },
   async headers() {
     return [
       // Security headers on every page and file. Built JS under /_next/static and the

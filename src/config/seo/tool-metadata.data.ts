@@ -719,7 +719,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "remove-watermark": {
     title: "Remove Watermark from PDF Free – No Upload",
-    description: "Delete watermarks that are tagged as such in the file, like those added by Acrobat or Word; the rest is untouched. In your browser: no upload, no sign-up.",
+    description: "Delete watermarks that are tagged as such in the file, like those Acrobat adds; the rest of the page is untouched. In your browser: no upload, no sign-up.",
     h1: "Remove Watermark from PDF Files",
     primaryKeyword: "remove watermark from pdf",
     secondaryKeywords: ["pdf watermark remover", "delete watermark from pdf", "remove watermark pdf"],
@@ -839,7 +839,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "diff-pdf": {
     title: "Compare Two PDF Files Online Free – No Upload",
-    description: "See every added and removed word between two PDF versions, with page numbers. It compares text, not layout. In your browser: no upload, no sign-up.",
+    description: "See every added and removed word between two PDF versions with page numbers, or compare the pages visually. In your browser: no upload, no sign-up.",
     h1: "Compare Two PDF Files Word by Word",
     primaryKeyword: "compare two pdf files",
     secondaryKeywords: ["pdf diff", "compare pdf text", "find differences in pdf"],

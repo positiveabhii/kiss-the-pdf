@@ -56,7 +56,7 @@ const SIZES: SizeSpec[] = [
       {
         question: "Will a 20 KB PDF still be readable?",
         answer:
-          "Text-based PDFs stay perfectly sharp because text is not an image. Scanned pages at this size will look soft, so check the result before you submit it.",
+          "Text-based PDFs stay sharp because text is not an image. Scanned pages at this size will look soft, so check the result before you submit it.",
       },
     ],
   },
@@ -71,7 +71,7 @@ const SIZES: SizeSpec[] = [
       {
         question: "Can I get a two-page scan under 50 KB?",
         answer:
-          "Sometimes, if the pages are simple black text on white. Detailed or coloured scans usually need about 30–80 KB per page at the lowest quality, so two pages often go over 50 KB.",
+          "Sometimes, if the pages are simple black text on white. Detailed or coloured scans are larger, so two of them often stay over 50 KB even at the lowest quality this tool uses.",
       },
       {
         question: "My certificate is a photo, not a PDF. What should I do?",
@@ -220,12 +220,12 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
         `pdf to ${short.toLowerCase()}`,
         `compress pdf under ${short.toLowerCase()}`,
       ],
-      introParagraph: `${s.useCase} ${s.realistic} The tool above is already set to a ${s.label} target: it re-encodes the photos and scanned pages inside your PDF at lower quality, one step at a time, and stops as soon as the file is under ${s.label}. Text, fonts and vector graphics are never touched, so typed text stays sharp. If ${s.label} can't be reached without making the pages unreadable, you get the smallest readable version and a clear message, not a broken file.`,
+      introParagraph: `${s.useCase} ${s.realistic} The tool above is already set to a ${s.label} target: it re-encodes the photos and scanned pages inside your PDF at lower quality, one step at a time, and stops as soon as the file is under ${s.label}. Text, fonts and vector graphics are not re-encoded, so typed text stays sharp. If ${s.label} can't be reached without making the pages unreadable, you get the smallest version it could make and a message saying so. PDFs up to 40 MB can be opened, and a file already under ${s.label} is not compressed.`,
       howTo: {
         name: `How to compress a PDF to ${s.label}`,
         description: `Reduce a PDF to under ${s.label} in three steps.`,
         steps: [
-          { name: "Add your PDF", text: "Drop the file onto the tool above or click Choose file. It is read in your browser and not uploaded." },
+          { name: "Add your PDF", text: "Drop the file onto the tool above or click Select a PDF file. It is read in your browser and not uploaded." },
           { name: `Check the ${s.label} target`, text: `Target size is already selected and set to ${s.kb} KB. Change the number if your form allows a different size.` },
           { name: "Compress and download", text: `Click Compress PDF. The result shows the new size and whether it is under ${s.label}. Download it.` },
         ],

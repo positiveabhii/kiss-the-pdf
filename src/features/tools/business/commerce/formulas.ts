@@ -29,7 +29,8 @@ export function gstSplit(tax: number, ratePct: number, supply: "intra" | "inter"
   return { cgst: tax / 2, sgst: tax / 2, igst: 0, halfRate: ratePct / 2 };
 }
 
-export const GST_SLABS = [0, 0.25, 3, 5, 12, 18, 28];
+/** Current Indian GST rates; see gst-rates.ts for the source and the date they were checked. */
+export { GST_SLABS } from "./gst-rates";
 
 /** Standard VAT rates (2026) for the quick picker; users can always enter their own. */
 export const VAT_RATES: { code: string; label: string; rate: number }[] = [

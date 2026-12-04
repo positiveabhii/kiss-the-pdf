@@ -111,7 +111,7 @@ const PROFILES: Record<SampleId, Profile> = {
     items: [
       ["Interior design consultation, living and dining", "998391", 1, "lot", 150000, 1800, 18],
       ["Custom walnut sideboard", "9403", 1, "pc", 145000, 1750, 18],
-      ["Linen drapes, made to measure", "6303", 6, "panels", 9500, 115, 12],
+      ["Linen drapes, made to measure", "6303", 6, "panels", 9500, 115, 18],
     ],
     signatory: "Saanvi Mehra",
   },
@@ -141,7 +141,7 @@ const PROFILES: Record<SampleId, Profile> = {
     items: [
       ["Basmati rice, 25 kg bag", "1006", 20, "bags", 2150, 26, 5],
       ["Refined sunflower oil, 15 L tin", "1512", 10, "tins", 1980, 24, 5],
-      ["Steel storage containers, set of 3", "7323", 24, "sets", 640, 8, 12],
+      ["Steel storage containers, set of 3", "7323", 24, "sets", 640, 8, 5],
       ["Detergent powder, 5 kg", "3402", 30, "bags", 520, 6.5, 18],
     ],
     extras: { transportMode: "Road", vehicleNo: "RJ14 GB 4421" },
@@ -219,7 +219,7 @@ const PROFILES: Record<SampleId, Profile> = {
       ["General consultation", "999312", 1, "visit", 800, 120, 0],
       ["Complete blood count (CBC)", "999316", 1, "test", 450, 45, 0],
       ["Physiotherapy session", "999319", 3, "sessions", 900, 85, 0],
-      ["Knee support brace", "9021", 1, "pc", 1250, 35, 12],
+      ["Knee support brace", "9021", 1, "pc", 1250, 35, 5],
     ],
     time: { inr: 700, usd: 45, lines: [[0, "Home nursing visit, wound dressing", 1.5], [2, "Home nursing visit, injection and vitals", 1], [4, "Physiotherapy at home", 1]] },
     packing: [["Paracetamol 650 mg, strip of 15", "PCM-650", 20, "strips"], ["Disposable syringes 5 ml", "SYR-5", 200, "pcs"]],
@@ -326,9 +326,9 @@ const PROFILES: Record<SampleId, Profile> = {
     from: { name: "Shiv Shakti Roadlines", in: "Transport Nagar, Gate 3\nIndore, Madhya Pradesh 452014", us: "3100 Freight Road\nMemphis, TN 38118", gstin: "24AADFR1357Q1ZV", state: "24", email: "booking@shivshakti.example", phone: "+91 731 255 6677", phoneUs: "+1 901 555 0114" },
     to: { name: "Narmada Textiles Ltd", in: "Pithampur Industrial Area\nDhar, Madhya Pradesh 454775", us: "700 Mill Street\nCharlotte, NC 28202", gstin: "24AAICD7878F1ZB", state: "24", email: "logistics@narmadatex.example", phone: "" },
     items: [
-      ["Freight: Indore to Ahmedabad, 9 MT, full truck", "996511", 1, "trip", 38000, 1450, 12],
+      ["Freight: Indore to Ahmedabad, 9 MT, full truck", "996511", 1, "trip", 38000, 1450, 5],
       ["Loading and unloading", "996719", 1, "trip", 2500, 120, 18],
-      ["Detention at consignee, 1 day", "996511", 1, "day", 1500, 90, 12],
+      ["Detention at consignee, 1 day", "996511", 1, "day", 1500, 90, 5],
     ],
     expense: [[0, "Fuel / Mileage", "Diesel, 310 L", 28800, 410], [0, "Transport", "Toll charges", 3650, 95], [1, "Meals", "Driver bhatta, 2 days", 1200, 40], [1, "Other", "Loading labour", 1500, 60]],
     packing: [["Cotton yarn 40s, 50 kg bags", "YRN-40", 180, "bags"], ["Grey fabric rolls", "GRF-60", 24, "rolls"]],
@@ -342,7 +342,7 @@ const PROFILES: Record<SampleId, Profile> = {
     items: [
       ["Wedding photography, 2 days, 2 photographers", "998383", 1, "package", 185000, 4200, 18],
       ["Cinematic film and highlights reel", "999613", 1, "film", 95000, 2100, 18],
-      ["Premium photo album, 40 sheets", "4911", 2, "albums", 18000, 380, 12],
+      ["Album design and layout, 40 sheets", "998391", 2, "albums", 18000, 380, 18],
     ],
     time: { inr: 3500, usd: 120, lines: [[0, "Pre-wedding shoot", 5], [1, "Haldi and mehendi coverage", 6], [2, "Album design", 4]] },
     expense: [[0, "Travel", "Flights for crew, Delhi to Udaipur", 32000, 480], [0, "Lodging", "Crew stay, 2 nights", 14000, 260], [1, "Other", "Drone permit", 2500, 40]],
