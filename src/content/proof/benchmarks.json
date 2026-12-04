@@ -19,7 +19,7 @@
     "PDF to Word is measured by opening the .docx and counting what is in word/document.xml (heading styles, tables, images) and how many of the PDF's words (from pdf.js) are in it.",
     "PDF to JPG renders up to the first 20 pages at quality 'high', as the tool does.",
     "Protect PDF uses AES-256 with an open password, including the tool's own verification pass (it re-opens the file with qpdf), then checks independently that qpdf refuses the file without the password.",
-    "Results depend on the device and browser: a phone will be slower."
+    "Results depend on the device and browser: a phone will be slower. Repeated full runs on the same laptop differed by up to about 2× in time (other programs were running), never in sizes."
   ],
   "corpus": [
     {
@@ -215,7 +215,7 @@
       "mode": "maximum-quality",
       "targetBytes": null,
       "inputBytes": 44485,
-      "outputBytes": 44463,
+      "outputBytes": 44464,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
@@ -233,7 +233,7 @@
       "mode": "balanced",
       "targetBytes": null,
       "inputBytes": 44485,
-      "outputBytes": 44463,
+      "outputBytes": 44464,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
@@ -251,7 +251,7 @@
       "mode": "smaller",
       "targetBytes": null,
       "inputBytes": 44485,
-      "outputBytes": 44463,
+      "outputBytes": 44464,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
@@ -269,7 +269,7 @@
       "mode": "target-size",
       "targetBytes": 20480,
       "inputBytes": 44485,
-      "outputBytes": 44463,
+      "outputBytes": 44464,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
@@ -311,11 +311,11 @@
       "imagesOptimized": 1,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 105,
+      "ms": 103,
       "runsMs": [
-        105,
-        110,
-        100
+        111,
+        103,
+        101
       ]
     },
     {
@@ -329,11 +329,11 @@
       "imagesOptimized": 6,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 112,
+      "ms": 111,
       "runsMs": [
-        129,
-        110,
-        112
+        132,
+        109,
+        111
       ]
     },
     {
@@ -347,11 +347,11 @@
       "imagesOptimized": 27,
       "targetAchieved": false,
       "pagesIntact": true,
-      "ms": 360,
+      "ms": 365,
       "runsMs": [
-        360,
-        363,
-        358
+        365,
+        365,
+        363
       ]
     },
     {
@@ -359,7 +359,7 @@
       "mode": "maximum-quality",
       "targetBytes": null,
       "inputBytes": 1475717,
-      "outputBytes": 1475701,
+      "outputBytes": 1475700,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
@@ -377,17 +377,17 @@
       "mode": "balanced",
       "targetBytes": null,
       "inputBytes": 1475717,
-      "outputBytes": 1475701,
+      "outputBytes": 1475700,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 70,
+      "ms": 68,
       "runsMs": [
-        70,
-        70,
-        66
+        68,
+        74,
+        67
       ]
     },
     {
@@ -395,17 +395,17 @@
       "mode": "smaller",
       "targetBytes": null,
       "inputBytes": 1475717,
-      "outputBytes": 492339,
+      "outputBytes": 492338,
       "savedPercent": 66.6,
       "keptOriginal": false,
       "imagesOptimized": 3,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 48,
+      "ms": 49,
       "runsMs": [
+        50,
         47,
-        48,
-        48
+        49
       ]
     },
     {
@@ -413,16 +413,16 @@
       "mode": "target-size",
       "targetBytes": 368640,
       "inputBytes": 1475717,
-      "outputBytes": 241249,
+      "outputBytes": 241248,
       "savedPercent": 83.7,
       "keptOriginal": false,
       "imagesOptimized": 9,
       "targetAchieved": true,
       "pagesIntact": true,
-      "ms": 116,
+      "ms": 119,
       "runsMs": [
-        116,
-        114,
+        119,
+        121,
         118
       ]
     },
@@ -431,7 +431,7 @@
       "mode": "maximum-quality",
       "targetBytes": null,
       "inputBytes": 1043938,
-      "outputBytes": 1043917,
+      "outputBytes": 1043916,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
@@ -449,17 +449,17 @@
       "mode": "balanced",
       "targetBytes": null,
       "inputBytes": 1043938,
-      "outputBytes": 1043917,
+      "outputBytes": 1043916,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 45,
+      "ms": 46,
       "runsMs": [
-        45,
-        47,
-        45
+        46,
+        46,
+        49
       ]
     },
     {
@@ -467,17 +467,17 @@
       "mode": "smaller",
       "targetBytes": null,
       "inputBytes": 1043938,
-      "outputBytes": 462971,
+      "outputBytes": 462970,
       "savedPercent": 55.7,
       "keptOriginal": false,
       "imagesOptimized": 3,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 41,
+      "ms": 40,
       "runsMs": [
         42,
         40,
-        41
+        40
       ]
     },
     {
@@ -485,17 +485,17 @@
       "mode": "target-size",
       "targetBytes": 261120,
       "inputBytes": 1043938,
-      "outputBytes": 239070,
+      "outputBytes": 239069,
       "savedPercent": 77.1,
       "keptOriginal": false,
       "imagesOptimized": 9,
       "targetAchieved": true,
       "pagesIntact": true,
-      "ms": 109,
+      "ms": 114,
       "runsMs": [
-        109,
-        107,
-        110
+        113,
+        114,
+        115
       ]
     },
     {
@@ -509,11 +509,11 @@
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 23,
+      "ms": 21,
       "runsMs": [
-        2,
-        23,
-        28
+        3,
+        21,
+        25
       ]
     },
     {
@@ -527,11 +527,11 @@
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 22,
+      "ms": 21,
       "runsMs": [
         2,
-        22,
-        28
+        21,
+        25
       ]
     },
     {
@@ -545,11 +545,11 @@
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 22,
+      "ms": 21,
       "runsMs": [
-        3,
-        22,
-        28
+        2,
+        21,
+        25
       ]
     },
     {
@@ -563,11 +563,11 @@
       "imagesOptimized": 0,
       "targetAchieved": false,
       "pagesIntact": true,
-      "ms": 22,
+      "ms": 21,
       "runsMs": [
         3,
-        22,
-        28
+        21,
+        25
       ]
     },
     {
@@ -581,11 +581,11 @@
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 214,
+      "ms": 202,
       "runsMs": [
-        185,
-        221,
-        214
+        179,
+        202,
+        202
       ]
     },
     {
@@ -599,11 +599,11 @@
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 235,
+      "ms": 209,
       "runsMs": [
-        181,
-        235,
-        245
+        167,
+        213,
+        209
       ]
     },
     {
@@ -611,17 +611,17 @@
       "mode": "smaller",
       "targetBytes": null,
       "inputBytes": 859639,
-      "outputBytes": 859620,
+      "outputBytes": 859621,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
       "targetAchieved": null,
       "pagesIntact": true,
-      "ms": 240,
+      "ms": 205,
       "runsMs": [
-        180,
-        240,
-        263
+        167,
+        211,
+        205
       ]
     },
     {
@@ -629,17 +629,17 @@
       "mode": "target-size",
       "targetBytes": 215040,
       "inputBytes": 859639,
-      "outputBytes": 859620,
+      "outputBytes": 859621,
       "savedPercent": 0,
       "keptOriginal": false,
       "imagesOptimized": 0,
       "targetAchieved": false,
       "pagesIntact": true,
-      "ms": 231,
+      "ms": 203,
       "runsMs": [
-        184,
-        231,
-        255
+        168,
+        210,
+        203
       ]
     }
   ],
@@ -657,11 +657,11 @@
       "bookmarksIn": 19,
       "bookmarksOut": 19,
       "outputBytes": 1113762,
-      "ms": 6,
+      "ms": 5,
       "runsMs": [
-        6,
+        5,
         4,
-        20
+        17
       ]
     },
     {
@@ -680,11 +680,11 @@
       "bookmarksIn": 80,
       "bookmarksOut": 80,
       "outputBytes": 8309762,
-      "ms": 178,
+      "ms": 158,
       "runsMs": [
-        136,
-        178,
-        183
+        123,
+        158,
+        164
       ]
     }
   ],
@@ -713,17 +713,17 @@
         "images": 0,
         "bookmarks": 9
       },
-      "ms": 56,
+      "ms": 61,
       "runsMs": [
-        75,
-        56,
-        55
+        76,
+        57,
+        61
       ]
     },
     {
       "file": "brochure",
       "produced": true,
-      "docxBytes": 2388893,
+      "docxBytes": 2388894,
       "textCoveragePercent": 99.6,
       "headings": {
         "1": 0,
@@ -744,22 +744,22 @@
         "images": 6,
         "bookmarks": 0
       },
-      "ms": 420,
+      "ms": 433,
       "runsMs": [
-        446,
-        420,
-        414
+        458,
+        433,
+        424
       ]
     },
     {
       "file": "scanned",
       "produced": false,
       "reason": "No text layer: the tool refuses and points to OCR PDF instead of writing an empty .docx.",
-      "ms": 27,
+      "ms": 28,
       "runsMs": [
-        26,
+        27,
         28,
-        27
+        28
       ],
       "source": {
         "headings": 0,
@@ -772,7 +772,7 @@
     {
       "file": "slides",
       "produced": true,
-      "docxBytes": 1176696,
+      "docxBytes": 1176697,
       "textCoveragePercent": 100,
       "headings": {
         "1": 10,
@@ -793,11 +793,11 @@
         "images": 3,
         "bookmarks": 10
       },
-      "ms": 130,
+      "ms": 135,
       "runsMs": [
-        130,
-        130,
-        132
+        135,
+        134,
+        135
       ]
     },
     {
@@ -825,17 +825,17 @@
         "bookmarks": 0,
         "formFields": 19
       },
-      "ms": 43,
+      "ms": 45,
       "runsMs": [
-        43,
-        44,
-        43
+        45,
+        46,
+        44
       ]
     },
     {
       "file": "book",
       "produced": true,
-      "docxBytes": 270947,
+      "docxBytes": 270948,
       "textCoveragePercent": 100,
       "headings": {
         "1": 1,
@@ -856,9 +856,9 @@
         "images": 0,
         "bookmarks": 61
       },
-      "ms": 389,
+      "ms": 396,
       "runsMs": [
-        389
+        396
       ]
     }
   ],
@@ -872,7 +872,7 @@
       "msPerPage": 21,
       "ms": 233,
       "runsMs": [
-        249,
+        259,
         233,
         233
       ],
@@ -884,12 +884,12 @@
       "quality": "high",
       "pages": 11,
       "pagesInFile": 11,
-      "msPerPage": 54,
-      "ms": 596,
+      "msPerPage": 55,
+      "ms": 600,
       "runsMs": [
         577,
-        602,
-        596
+        600,
+        600
       ],
       "avgJpgBytes": 1839673
     },
@@ -899,10 +899,10 @@
       "quality": "high",
       "pages": 4,
       "pagesInFile": 4,
-      "msPerPage": 60,
-      "ms": 240,
+      "msPerPage": 59,
+      "ms": 237,
       "runsMs": [
-        240
+        237
       ],
       "avgJpgBytes": 1079137
     },
@@ -913,9 +913,9 @@
       "pages": 4,
       "pagesInFile": 4,
       "msPerPage": 100,
-      "ms": 401,
+      "ms": 398,
       "runsMs": [
-        401
+        398
       ],
       "avgJpgBytes": 3375365
     },
@@ -928,9 +928,9 @@
       "msPerPage": 44,
       "ms": 133,
       "runsMs": [
-        124,
+        127,
         133,
-        134
+        133
       ],
       "avgJpgBytes": 1271964
     },
@@ -941,11 +941,11 @@
       "pages": 3,
       "pagesInFile": 3,
       "msPerPage": 94,
-      "ms": 282,
+      "ms": 283,
       "runsMs": [
         278,
-        282,
-        285
+        283,
+        284
       ],
       "avgJpgBytes": 4091765
     },
@@ -971,11 +971,11 @@
       "pages": 10,
       "pagesInFile": 10,
       "msPerPage": 57,
-      "ms": 566,
+      "ms": 565,
       "runsMs": [
         560,
-        566,
-        566
+        567,
+        565
       ],
       "avgJpgBytes": 706281
     },
@@ -985,11 +985,11 @@
       "quality": "high",
       "pages": 2,
       "pagesInFile": 2,
-      "msPerPage": 41,
-      "ms": 81,
+      "msPerPage": 34,
+      "ms": 67,
       "runsMs": [
-        84,
         81,
+        66,
         67
       ],
       "avgJpgBytes": 58858
@@ -1000,12 +1000,12 @@
       "quality": "high",
       "pages": 2,
       "pagesInFile": 2,
-      "msPerPage": 67,
-      "ms": 134,
+      "msPerPage": 68,
+      "ms": 135,
       "runsMs": [
-        140,
-        133,
-        134
+        142,
+        135,
+        132
       ],
       "avgJpgBytes": 177241
     },
@@ -1016,9 +1016,9 @@
       "pages": 20,
       "pagesInFile": 341,
       "msPerPage": 19,
-      "ms": 372,
+      "ms": 370,
       "runsMs": [
-        372
+        370
       ],
       "avgJpgBytes": 82541
     },
@@ -1029,9 +1029,9 @@
       "pages": 20,
       "pagesInFile": 341,
       "msPerPage": 32,
-      "ms": 644,
+      "ms": 645,
       "runsMs": [
-        644
+        645
       ],
       "avgJpgBytes": 205213
     }
@@ -1047,7 +1047,7 @@
       "qpdfCheckWithoutPassword": "refused",
       "ms": 43,
       "runsMs": [
-        49,
+        46,
         43,
         43
       ]
@@ -1062,9 +1062,9 @@
       "qpdfCheckWithoutPassword": "refused",
       "ms": 76,
       "runsMs": [
+        77,
         76,
-        78,
-        76
+        73
       ]
     },
     {
@@ -1075,11 +1075,11 @@
       "opensWithoutPassword": false,
       "passwordOpens": true,
       "qpdfCheckWithoutPassword": "refused",
-      "ms": 51,
+      "ms": 50,
       "runsMs": [
-        49,
-        51,
-        51
+        50,
+        52,
+        48
       ]
     },
     {
@@ -1090,11 +1090,11 @@
       "opensWithoutPassword": false,
       "passwordOpens": true,
       "qpdfCheckWithoutPassword": "refused",
-      "ms": 46,
+      "ms": 47,
       "runsMs": [
-        48,
-        46,
-        46
+        47,
+        49,
+        47
       ]
     },
     {
@@ -1105,10 +1105,10 @@
       "opensWithoutPassword": false,
       "passwordOpens": true,
       "qpdfCheckWithoutPassword": "refused",
-      "ms": 41,
+      "ms": 43,
       "runsMs": [
-        41,
-        41,
+        42,
+        45,
         43
       ]
     },
@@ -1120,11 +1120,11 @@
       "opensWithoutPassword": false,
       "passwordOpens": true,
       "qpdfCheckWithoutPassword": "refused",
-      "ms": 65,
+      "ms": 67,
       "runsMs": [
+        67,
         65,
-        64,
-        84
+        77
       ]
     }
   ]
