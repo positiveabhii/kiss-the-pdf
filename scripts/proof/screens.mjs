@@ -21,7 +21,7 @@ const MAX_BYTES = 120 * 1024;
 const corpus = (...f) => f.map((x) => join(CORPUS_DIR, x));
 const click = (name) => async (p) => p.getByRole("button", { name, exact: false }).first().click();
 const run = (name) => async (p) => p.getByRole("button", { name }).last().click();
-const RESULT = /Process another file|Start over/i;
+const RESULT = /Process another file|Start over|Convert another file|another file/i;
 
 /**
  * Each recipe: the files to open, optional steps before running, the button
@@ -37,21 +37,21 @@ export const RECIPES = [
   { id: "pdf-to-png", files: corpus("slides.pdf"), action: run(/^Convert|to PNG/i), result: "a 10-slide sample deck converted to PNG images" },
   { id: "jpg-to-pdf", files: corpus("photo.jpg"), action: run(/^(Create|Convert|Make)/i), result: "a public-domain NASA photo turned into a PDF" },
   { id: "protect-pdf", files: corpus("form.pdf"), before: [async (p) => { const pw = p.locator("input[type=password]"); await pw.nth(0).fill("Proof-demo-2026!"); if ((await pw.count()) > 1) await pw.nth(1).fill("Proof-demo-2026!"); }], action: run(/^Protect/), result: "the sample form protected with AES-256 and verified" },
-  { id: "rotate-pdf", files: corpus("scanned.pdf"), action: run(/^(Rotate PDF|Apply rotation)$/), result: "the scanned-style sample with its pages rotated" },
+  { id: "rotate-pdf", files: corpus("scanned.pdf"), before: [click(/^Rotate all right$/)], action: run(/^(Rotate PDF|Apply rotation)$/), result: "the scanned-style sample with its pages rotated" },
   { id: "organize-pdf", files: corpus("slides.pdf"), result: "the 10 slides of the sample deck as thumbnails, ready to reorder" },
   { id: "delete-pdf-pages", files: corpus("slides.pdf"), result: "page thumbnails of the sample deck, ready to pick pages to delete" },
   { id: "extract-pdf-pages", files: corpus("report.pdf"), result: "page thumbnails of the sample report, ready to pick pages to extract" },
   { id: "page-numbers", files: corpus("report.pdf"), action: run(/^Add page numbers$/), result: "page numbers added to the 11-page sample report" },
-  { id: "watermark-pdf", files: corpus("report.pdf"), before: [async (p) => { const t = p.getByRole("textbox").first(); if (await t.count()) await t.fill("DRAFT"); }], action: run(/^Add watermark$/), result: "a DRAFT watermark added to the sample report" },
+  { id: "watermark-pdf", files: corpus("report.pdf"), before: [async (p) => { const t = p.getByRole("textbox").first(); if (await t.count()) await t.fill("DRAFT"); }], action: run(/^Add watermark$/), result: "a text watermark added to all 11 pages of the sample report" },
   { id: "pdf-to-txt", files: corpus("book.pdf"), action: run(/^Convert to TXT$/), result: "the 341-page sample book converted to plain text" },
   { id: "extract-images-from-pdf", files: corpus("brochure.pdf"), action: run(/^Extract images$/), result: "the six photographs extracted from the sample brochure" },
-  { id: "edit-pdf-metadata", files: corpus("report.pdf"), action: run(/^Save metadata$/), result: "the sample report's title and author fields, saved" },
-  { id: "fill-pdf-forms", files: corpus("form.pdf"), before: [async (p) => { const t = p.getByRole("textbox").first(); await t.fill("Asha Rao"); }], action: run(/^Save filled PDF$/), result: "the sample library form filled in and saved" },
+  { id: "edit-pdf-metadata", files: corpus("report.pdf"), action: run(/^Save metadata$/), result: "the sample report's document properties saved" },
+  { id: "fill-pdf-forms", files: corpus("form.pdf"), before: [async (p) => { const t = p.getByRole("textbox").first(); await t.fill("Asha Rao"); }], action: run(/^Save filled PDF$/), result: "a field of the sample library form filled in and saved" },
   { id: "flatten-pdf-form", files: corpus("form.pdf"), action: run(/^Flatten form$/), result: "the 19 fields of the sample form flattened into the page" },
   { id: "add-qr-code", files: corpus("report.pdf"), before: [async (p) => { const t = p.getByRole("textbox").first(); await t.fill("https://www.kissthepdf.space"); }], action: run(/^Add QR code$/), result: "a QR code added to the sample report" },
-  { id: "invoice-generator", files: [], result: "the invoice editor with its live PDF preview" },
-  { id: "resume-maker", files: [], result: "the resume editor with its live page preview" },
-  { id: "social-media-post-maker", files: [], result: "the post editor with its template gallery and preview" },
+  { id: "invoice-generator", files: [], after: [click(/^Fill sample$/)], result: "the invoice editor filled with its built-in sample data, with the live PDF preview" },
+  { id: "resume-maker", files: [], after: [async (p) => p.getByRole("tab", { name: /^Check$/ }).first().click()], result: "the resume check panel for the built-in example resume, next to the page preview" },
+  { id: "social-media-post-maker", files: [], after: [async (p) => p.getByText(/^Flash sale$/).first().click()], result: "the Flash sale template picked from the gallery, in the live preview" },
   { id: "free-fonts", files: [], after: [async (p) => { const s = p.getByRole("searchbox").first(); if (await s.count()) await s.fill("garamond"); else await p.getByRole("textbox").first().fill("garamond"); }], result: "the font library filtered to Garamond families" },
   { id: "qr-code-generator", files: [], after: [async (p) => { await p.getByRole("textbox").first().fill("https://www.kissthepdf.space"); }], result: "a QR code generated for a web address" },
 ];
@@ -121,6 +121,12 @@ export async function captureScreens(only = []) {
         }
         for (const step of r.after ?? []) await step(p);
         await settle(p);
+        // Running a tool can scroll the page's scroll container; the result view is at the top.
+        await p.evaluate(() => {
+          window.scrollTo(0, 0);
+          for (const el of document.querySelectorAll("*")) if (el.scrollTop > 0) el.scrollTop = 0;
+        });
+        await p.waitForTimeout(400);
         await p.waitForTimeout(800);
         const result = await shoot(p, `${r.id}.webp`);
         tools[r.id] = {
