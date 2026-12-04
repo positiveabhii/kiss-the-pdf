@@ -8,7 +8,6 @@ import { matchesAccept } from "@/lib/accept";
 import { takePendingFiles } from "@/lib/file-handoff";
 import { ValueArt } from "@/components/brand/value-art";
 import { useToolPreview } from "@/components/tools/tool-preview-context";
-import { useI18n } from "@/i18n/client";
 
 /** What else came with the files handed to `onFiles`. */
 export interface DropInfo {
@@ -62,7 +61,6 @@ export function FileDropZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const preview = useToolPreview();
-  const { t } = useI18n();
 
   // A file dropped on the home page's "Drop a file" card arrives here, once, when the tool opens.
   useEffect(() => {

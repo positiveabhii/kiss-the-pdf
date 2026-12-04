@@ -1,7 +1,6 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { PROVIDERS } from "./provider-meta";
 import { isAiConfigured, openAiSettings, useAiSettings } from "./settings";
@@ -13,7 +12,6 @@ import { isAiConfigured, openAiSettings, useAiSettings } from "./settings";
  */
 export function AiButton({ variant = "tile", className }: { variant?: "tile" | "rail" | "row"; className?: string }) {
   const s = useAiSettings();
-  const { t } = useI18n();
   const on = isAiConfigured(s);
   const status = on ? `Connected to ${PROVIDERS[s.provider].label}` : "Not connected: add your own AI key";
   const dot = on && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />;

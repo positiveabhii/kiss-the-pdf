@@ -10,21 +10,17 @@ import { getGuideForTool } from "@/content/guides";
 import { ToolRenderer } from "@/features/tools/ToolRenderer";
 import { valueKindFor } from "@/components/brand/value-art";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
-import { EN, type I18n } from "@/i18n/core";
-import type { MessageKey } from "@/i18n/messages/en";
 import type { ToolDefinition } from "@/types";
 import { FavoriteStar, MobileNavButton, RelatedMenu } from "./tool-topbar";
 import { ToolInfoDrawer } from "./tool-info-drawer";
 import { ToolPreviewProvider } from "./tool-preview-context";
 import { jsonLd } from "@/lib/json-ld";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";
+import { categoryLabel, categoryName } from "@/config/category-copy";
 
 /**
  * A tool page: structured data, the top bar (the page's H1), the tool itself
- * and the status bar. Shared by the English route (app/(app)/[tool]) and the
- * localized one (app/i18n/[lang]/[tool]), which passes a `toolConfig` whose
- * copy and `href` are already in its language, plus that language's `i18n`.
+ * and the status bar.
  */
 /** schema.org applicationCategory per tool category (Google's documented values). */
 const APP_CATEGORY: Partial<Record<string, string>> = {
@@ -42,17 +38,13 @@ export function ToolPageView({
   toolConfig,
   baseId,
   variant,
-  i18n = EN,
 }: {
   toolConfig: ToolDefinition;
   /** The id of the tool to mount (differs from `toolConfig.id` on a preset variant page). */
   baseId: string;
   variant?: ToolVariant;
-  i18n?: I18n;
 }) {
-  const { t } = i18n;
-  const localized = i18n.locale !== EN.locale;
-  const homePath = i18n.href("/");
+  const homePath = "/";
   const guide = getGuideForTool(baseId);
 
   // Indexable copy. The editor is client-only, so without this the HTML is just
@@ -60,10 +52,10 @@ export function ToolPageView({
   const aboutText = toolConfig.introParagraph ?? guide?.summary ?? toolConfig.seoDescription;
   const faqs = toolConfig.faqs?.length ? toolConfig.faqs : (guide?.faqs ?? []);
   // Every tool page links to 4–6 related tools: its own picks first, topped up from its category.
-  const relatedTools = relatedToolsFor(toolConfig, baseId).map((tool) => i18n.tool(tool));
+  const relatedTools = relatedToolsFor(toolConfig, baseId);
 
   // Preset pages of this tool (e.g. /compress-pdf-to-100kb), cross-linked from the base tool and from each other.
-  const sizeVariants = localized ? [] : toolVariants.filter((v) => v.baseToolId === baseId && v.slug !== toolConfig.id);
+  const sizeVariants = toolVariants.filter((v) => v.baseToolId === baseId && v.slug !== toolConfig.id);
 
   const canonicalUrl = `${siteConfig.url}${toolConfig.href}`;
 
@@ -76,7 +68,6 @@ export function ToolPageView({
     "applicationCategory": APP_CATEGORY[toolConfig.category] ?? "UtilitiesApplication",
     "operatingSystem": "All (Modern Web Browsers)",
     "browserRequirements": "Requires JavaScript and WebAssembly enabled.",
-    ...(localized ? { "inLanguage": i18n.locale } : {}),
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -97,7 +88,7 @@ export function ToolPageView({
       {
         "@type": "ListItem",
         "position": 2,
-        "name": t(`category.${toolConfig.category}` as MessageKey),
+        "name": categoryName(toolConfig.category),
         "item": `${siteConfig.url}${categoryHref(toolConfig.category)}`
       },
       {
@@ -120,7 +111,7 @@ export function ToolPageView({
   } : null;
 
   // The steps as structured data, so search and AI assistants can quote them. English copy only.
-  const jsonLdHowTo = toolConfig.howTo && !localized ? {
+  const jsonLdHowTo = toolConfig.howTo ? {
     "@context": "https://schema.org",
     "@type": "HowTo",
     "name": toolConfig.howTo.name,
@@ -166,7 +157,7 @@ export function ToolPageView({
           <ToolIcon size={20} strokeWidth={2.2} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{t(`categoryLabel.${toolConfig.category}` as MessageKey)}</p>
+          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{categoryLabel(toolConfig.category)}</p>
           <h1 className="mt-1 truncate font-display text-[17px] font-extrabold uppercase leading-none tracking-tight text-ink sm:text-[19px]">
             {toolConfig.seoH1 || toolConfig.name}
           </h1>
@@ -250,7 +241,6 @@ export function ToolPageView({
             {"Local"}
           </span>
           <AiButton />
-          <LanguageSwitcher compact />
         </div>
       </div>
 

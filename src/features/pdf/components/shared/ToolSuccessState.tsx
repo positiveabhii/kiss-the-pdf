@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, Download, RotateCcw, ShieldCheck } from "lucide-react";
-import { useI18n } from "@/i18n/client";
 
 interface ToolSuccessStateProps {
   title: string;
@@ -19,7 +18,6 @@ export function ToolSuccessState({
   secondaryAction,
   children,
 }: ToolSuccessStateProps) {
-  const { t } = useI18n();
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center justify-center px-4 py-10 text-center">
       <div className="relative mb-5">

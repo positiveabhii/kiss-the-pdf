@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { BadgeCheck, CalendarCheck, ExternalLink, FileCheck2, Languages, ShieldCheck } from "lucide-react";
+import { BadgeCheck, CalendarCheck, ExternalLink, FileCheck2, ShieldCheck } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
@@ -10,26 +9,12 @@ import { valueKindFor } from "@/components/brand/value-art";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import { Breadcrumbs, SectionHeading, TagChip } from "@/components/article/article-parts";
 import { Steps } from "@/components/article/prose";
-import { format } from "@/i18n/core";
-import { localizePath } from "@/i18n/locales";
-import {
-  formatVerified,
-  getUseCase,
-  HUB_SLUG,
-  UC_TEXT,
-  caseCopy,
-  casePath,
-  type UseCase,
-  type UseCaseCopy,
-  type UseCaseLocale,
-} from "@/content/use-cases";
+import { formatVerified, getUseCase, HUB_SLUG, UC_TEXT as text, casePath, type UseCase } from "@/content/use-cases";
 
 /** JSON-LD for a use-case page: the app, the page (with its verification date), breadcrumbs, steps and FAQs. */
-function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
-  const text = UC_TEXT[locale];
-  const url = `${siteConfig.url}${casePath(locale, u.slug)}`;
-  const homeUrl = locale === "en" ? siteConfig.url : `${siteConfig.url}/${locale}`;
-  const lang = locale === "en" ? "en" : "hi";
+function jsonLd(u: UseCase) {
+  const copy = u.copy;
+  const url = `${siteConfig.url}${casePath(u.slug)}`;
   return [
     {
       "@context": "https://schema.org",
@@ -40,7 +25,7 @@ function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "All (Modern Web Browsers)",
       browserRequirements: "Requires JavaScript and WebAssembly enabled.",
-      inLanguage: lang,
+      inLanguage: "en",
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     },
     {
@@ -49,7 +34,7 @@ function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
       name: copy.title,
       description: copy.description,
       url,
-      inLanguage: lang,
+      inLanguage: "en",
       dateModified: u.last_verified,
       lastReviewed: u.last_verified,
       citation: { "@type": "CreativeWork", name: u.source_title, url: u.source_url },
@@ -58,8 +43,8 @@ function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: text.home, item: homeUrl },
-        { "@type": "ListItem", position: 2, name: text.hub, item: `${siteConfig.url}${casePath(locale)}` },
+        { "@type": "ListItem", position: 1, name: text.home, item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: text.hub, item: `${siteConfig.url}${casePath()}` },
         { "@type": "ListItem", position: 3, name: copy.h1, item: url },
       ],
     },
@@ -82,43 +67,25 @@ function jsonLd(u: UseCase, copy: UseCaseCopy, locale: UseCaseLocale) {
   ];
 }
 
-export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: UseCaseLocale }) {
-  const copy = caseCopy(u, locale)!;
-  const text = UC_TEXT[locale];
+export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
+  const copy = u.copy;
   const tool = tools.find((t) => t.id === u.tool)!;
   const style = categoryStyle(tool.category);
-  const otherLocale: UseCaseLocale = locale === "en" ? "hi" : "en";
-  const hasOther = Boolean(caseCopy(u, otherLocale));
-  const related = u.related
-    .map(getUseCase)
-    .filter((r): r is UseCase => r !== undefined)
-    .map((r) => ({ slug: r.slug, copy: caseCopy(r, locale) }))
-    .filter((r): r is { slug: string; copy: UseCaseCopy } => r.copy !== undefined);
+  const related = u.related.map(getUseCase).filter((r): r is UseCase => r !== undefined);
   const privacy = copy.privacy ?? (u.kind === "document" ? text.privacyId : text.privacyExam);
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-10 pb-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(u, copy, locale)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(u)) }} />
 
       {/* Above the fold: a short header, then the tool already set to the target. */}
       <header className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Breadcrumbs
-            items={[
-              { label: text.home, href: locale === "en" ? "/" : `/${locale}` },
-              { label: text.hub, href: casePath(locale) },
-            ]}
-          />
-          {hasOther && (
-            <Link
-              href={casePath(otherLocale, u.slug)}
-              hrefLang={otherLocale}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-0.5 font-display text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
-            >
-              <Languages size={13} aria-hidden="true" /> {text.otherLanguage}
-            </Link>
-          )}
-        </div>
+        <Breadcrumbs
+          items={[
+            { label: text.home, href: "/" },
+            { label: text.hub, href: casePath() },
+          ]}
+        />
         <h1 className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-4xl">{copy.h1}</h1>
         <p className="max-w-3xl text-[16px] leading-relaxed text-ink-soft">
           <GuideText text={copy.intro} />
@@ -128,10 +95,10 @@ export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: 
             <FileCheck2 size={13} aria-hidden="true" /> {text.target}: {u.target.label}
           </li>
           <li className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-mint px-3 py-1">
-            <CalendarCheck size={13} aria-hidden="true" /> {text.lastVerified}: <time dateTime={u.last_verified}>{formatVerified(u.last_verified, locale)}</time>
+            <CalendarCheck size={13} aria-hidden="true" /> {text.lastVerified}: <time dateTime={u.last_verified}>{formatVerified(u.last_verified)}</time>
           </li>
           <li className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1">
-            <ShieldCheck size={13} aria-hidden="true" /> {locale === "en" ? "No upload" : "बिना अपलोड"}
+            <ShieldCheck size={13} aria-hidden="true" /> No upload
           </li>
         </ul>
       </header>
@@ -148,7 +115,7 @@ export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: 
           <p className="font-display text-xs font-bold uppercase tracking-wide text-ink-muted">
             {text.officialFor}: <span className="text-ink">{u.requirement_item}</span>
           </p>
-          <blockquote cite={u.source_url} lang="en" className="border-l-4 border-violet pl-4 text-[16px] leading-relaxed text-ink">
+          <blockquote cite={u.source_url}className="border-l-4 border-violet pl-4 text-[16px] leading-relaxed text-ink">
             “{u.requirement_text}”
           </blockquote>
           <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
@@ -156,7 +123,7 @@ export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: 
               <BadgeCheck size={14} aria-hidden="true" /> {text.source}: {u.source_title} <ExternalLink size={12} aria-hidden="true" />
             </a>
             <span>
-              {text.lastVerified}: <time dateTime={u.last_verified}>{formatVerified(u.last_verified, locale)}</time>
+              {text.lastVerified}: <time dateTime={u.last_verified}>{formatVerified(u.last_verified)}</time>
             </span>
           </figcaption>
           <p className="text-xs leading-relaxed text-ink-muted">{text.officialNote}</p>
@@ -195,10 +162,10 @@ export function UseCasePage({ useCase: u, locale }: { useCase: UseCase; locale: 
         <SectionHeading>{text.relatedHeading}</SectionHeading>
         <div className="flex flex-wrap gap-2.5">
           {related.map((r) => (
-            <TagChip key={r.slug} label={r.copy.h1} href={casePath(locale, r.slug)} />
+            <TagChip key={r.slug} label={r.copy.h1} href={casePath(r.slug)} />
           ))}
-          <TagChip label={text.hub} href={casePath(locale, HUB_SLUG)} />
-          <TagChip label={format(text.openTool, { name: tool.name })} href={localizePath(locale, tool.href)} />
+          <TagChip label={text.hub} href={casePath(HUB_SLUG)} />
+          <TagChip label={`Open the full ${tool.name} tool`} href={tool.href} />
         </div>
       </section>
     </div>

@@ -96,8 +96,7 @@ for (const file of walk(appDir)) {
   internal = internal.replace(/\/index$/, "") || "/";
   if (internal === "/index") internal = "/";
   if (internal.startsWith("/_")) continue;
-  // Localized pages are built under /i18n/<lang> and served at /<lang>.
-  const path = internal.startsWith("/i18n/") ? internal.slice(5) : internal;
+  const path = internal;
   const html = readFileSync(file, "utf8");
   const robots = meta(html, "name", "robots");
   const { types, invalid } = schemaTypes(html);
@@ -119,9 +118,7 @@ for (const file of walk(appDir)) {
     hreflang: [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)"/g)].map((m) => m[1]),
     schema: types,
     schemaInvalid: invalid,
-    kind: /^\/(hi|pt)(\/|$)/.test(path)
-      ? "localized"
-      : toolPaths.has(path)
+    kind: toolPaths.has(path)
         ? "tool"
         : /^\/blog\/tag\//.test(path)
           ? "tag"
@@ -174,14 +171,11 @@ for (const r of indexable) {
   if (r.schemaInvalid) add(r, "invalid JSON-LD");
   if (r.schema.length === 0) add(r, "no JSON-LD");
   if (!isHome && !r.schema.includes("BreadcrumbList")) add(r, "no BreadcrumbList schema");
-  // A localized page is a tool page when its English counterpart is one (/hi/merge-pdf → /merge-pdf).
-  const isTool = r.kind === "tool" || (r.kind === "localized" && toolPaths.has(r.path.replace(/^\/(hi|pt)/, "")));
+  const isTool = r.kind === "tool";
   if (isTool && !r.schema.includes("SoftwareApplication")) add(r, "tool page without SoftwareApplication schema");
   if ((r.kind === "blog" || r.kind === "guide") && !r.schema.some((t) => /Article|BlogPosting/.test(t))) add(r, "no Article schema");
-  // Pages in every locale list all of them; the use-case pages exist in en + hi only.
-  const HREFLANGS = ["en", "hi", "pt-BR", "x-default"];
-  if (r.hreflang.length > 0 && (!["en", "x-default"].every((l) => r.hreflang.includes(l)) || r.hreflang.some((l) => !HREFLANGS.includes(l)) || r.hreflang.length < 3))
-    add(r, `hreflang set is incomplete: ${r.hreflang.join(",")}`);
+  // The site is English-only, so no page should declare language alternates.
+  if (r.hreflang.length > 0) add(r, `unexpected hreflang: ${r.hreflang.join(",")}`);
 }
 dup("title");
 dup("description");

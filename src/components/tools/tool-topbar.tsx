@@ -5,10 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, Menu, Shuffle, Star } from "lucide-react";
 import { recordRecentTool, toggleFavoriteTool, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n/client";
 
 export function MobileNavButton() {
-  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -24,7 +22,6 @@ export function MobileNavButton() {
 /** Star to pin the tool to "Your tools" on the dashboard; also records the visit under "Recent". */
 export function FavoriteStar({ toolId, name }: { toolId: string; name: string }) {
   const { favorites } = useToolPrefs();
-  const { t } = useI18n();
   const on = favorites.includes(toolId);
   useEffect(() => recordRecentTool(toolId), [toolId]);
   return (
@@ -44,7 +41,6 @@ export function FavoriteStar({ toolId, name }: { toolId: string; name: string })
 /** "Related" menu: related tools plus the step-by-step guide. */
 export function RelatedMenu({ related, guide }: { related: { name: string; href: string }[]; guide?: { title: string; href: string } }) {
   const [open, setOpen] = useState(false);
-  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;

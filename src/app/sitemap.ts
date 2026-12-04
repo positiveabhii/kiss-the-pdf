@@ -4,32 +4,14 @@ import { siteConfig } from "@/config/site";
 import { CATEGORIES, categoryHref } from "@/config/categories";
 import { toolVariants } from "@/config/tool-variants";
 import { guides } from "@/content/guides";
-import { isTranslatedToolId, languageAlternates, LOCALES, localizePath } from "@/i18n/locales";
 import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // hreflang alternates for a page that exists in every locale (the same set on each language's entry).
-  const alternates = (path: string) => ({ alternates: { languages: languageAlternates(siteConfig.url, path) } });
-
   const toolRoutes = tools.map((tool) => ({
     url: `${siteConfig.url}${tool.href}`,
     changeFrequency: "weekly" as const,
     priority: 0.8,
-    ...(isTranslatedToolId(tool.id) ? alternates(tool.href) : {}),
   }));
-
-  // Localized pages: each locale's home and its translated tools.
-  const localizedRoutes = LOCALES.flatMap((locale) => [
-    { url: `${siteConfig.url}${localizePath(locale.code, "/")}`, changeFrequency: "daily" as const, priority: 0.9, ...alternates("/") },
-    ...tools
-      .filter((tool) => isTranslatedToolId(tool.id))
-      .map((tool) => ({
-        url: `${siteConfig.url}${localizePath(locale.code, tool.href)}`,
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-        ...alternates(tool.href),
-      })),
-  ]);
 
   const variantRoutes = toolVariants.map((v) => ({
     url: `${siteConfig.url}/${v.slug}`,
@@ -37,25 +19,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // Use-case landing pages and their hub, in English and (when translated) Hindi.
-  // lastModified is the date the official requirement was last verified.
-  const casePair = (slug: string, hasHindi: boolean, lastModified?: string) => {
-    const languages = hasHindi
-      ? { en: `${siteConfig.url}${casePath("en", slug)}`, hi: `${siteConfig.url}${casePath("hi", slug)}`, "x-default": `${siteConfig.url}${casePath("en", slug)}` }
-      : undefined;
-    const entry = (locale: "en" | "hi") => ({
-      url: `${siteConfig.url}${casePath(locale, slug)}`,
-      ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
-      changeFrequency: "monthly" as const,
-      priority: slug === HUB_SLUG ? 0.85 : 0.75,
-      ...(languages ? { alternates: { languages } } : {}),
-    });
-    return hasHindi ? [entry("en"), entry("hi")] : [entry("en")];
-  };
-  const caseRoutes = [
-    ...casePair(HUB_SLUG, true),
-    ...useCases.flatMap((u) => casePair(u.slug, Boolean(u.hi), u.last_verified)),
-  ];
+  // Use-case landing pages and their hub. lastModified is the date the
+  // official requirement was last verified.
+  const caseRoute = (slug: string, lastModified?: string) => ({
+    url: `${siteConfig.url}${casePath(slug)}`,
+    ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
+    changeFrequency: "monthly" as const,
+    priority: slug === HUB_SLUG ? 0.85 : 0.75,
+  });
+  const caseRoutes = [caseRoute(HUB_SLUG), ...useCases.map((u) => caseRoute(u.slug, u.last_verified))];
 
   const guideRoutes = [
     {
@@ -76,7 +48,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: siteConfig.url,
       changeFrequency: "daily" as const,
       priority: 1.0,
-      ...alternates("/"),
     },
     {
       url: `${siteConfig.url}/tools`,
@@ -111,5 +82,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...localizedRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes,  ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes,  ...competitorRoutes];
 }

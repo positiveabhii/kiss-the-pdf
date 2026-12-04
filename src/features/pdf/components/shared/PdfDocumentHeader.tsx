@@ -2,7 +2,6 @@
 
 import { formatFileSize } from "../../utils/format-file-size";
 import { FileText, RefreshCw, Trash2 } from "lucide-react";
-import { useI18n } from "@/i18n/client";
 
 interface PdfDocumentHeaderProps {
   filename: string;
@@ -19,7 +18,6 @@ export function PdfDocumentHeader({
   onReplace,
   onRemove,
 }: PdfDocumentHeaderProps) {
-  const { t } = useI18n();
   const handleReplace = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) onReplace(file);

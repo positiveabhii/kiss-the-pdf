@@ -6,7 +6,6 @@ import { ArrowRight, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useScrolled } from "@/hooks/use-scroll-progress";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 const NAV_ITEMS = [
   { label: "Tools", href: "/#tools" },
@@ -69,7 +68,6 @@ export function LandingHeader({ onSearchFocus }: LandingHeaderProps) {
             </Link>
           )}
           <ThemeToggle className="!rounded-full !shadow-none [&_button]:rounded-full" />
-          <LanguageSwitcher compact className="[&>button]:!rounded-full [&>button]:!shadow-none" />
           <Link href="/#tools" className="kp-btn-primary hidden !px-4 !py-2 text-sm sm:inline-flex">
             Open a tool <ArrowRight size={15} />
           </Link>

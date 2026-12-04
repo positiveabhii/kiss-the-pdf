@@ -13,11 +13,10 @@ import { CATEGORIES, categoryFromSlug, categoryHref, categorySlug } from "@/conf
 import { FEATURED, FeaturedCard } from "@/components/home/home-sections";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
-import { EN } from "@/i18n/core";
-import type { MessageKey } from "@/i18n/messages/en";
 import type { ToolCategory } from "@/types";
 import { pageMetadata, pickDescription } from "@/lib/seo";
 import { CATEGORY_SEO } from "@/config/seo/pages";
+import { categoryHeading } from "@/config/category-copy";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -51,7 +50,7 @@ function readingFor(category: ToolCategory) {
     .map((g) => ({ href: `/guides/${g.slug}`, title: g.title, kind: "Guide" as const }));
   return guideLinks;
 }
-const heading = (category: ToolCategory) => EN.t(`home.catHeading.${category}` as MessageKey);
+const heading = (category: ToolCategory) => categoryHeading(category);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = categoryFromSlug((await params).category);
@@ -159,7 +158,7 @@ export default async function CategoryPage({ params }: Props) {
           <SectionTitle id="featured">Featured</SectionTitle>
           <div className="grid gap-4 md:grid-cols-3">
             {featured.map((tool) => (
-              <FeaturedCard key={tool.id} tool={tool} i18n={EN} />
+              <FeaturedCard key={tool.id} tool={tool} />
             ))}
           </div>
         </section>

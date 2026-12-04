@@ -1,37 +1,23 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { baseOpenGraph } from "@/lib/og";
-import { getUseCase, HUB_SLUG, UC_TEXT, caseCopy, casePath, type UseCaseLocale } from "@/content/use-cases";
+import { getUseCase, HUB_SLUG, UC_TEXT, casePath } from "@/content/use-cases";
 
-/**
- * hreflang for a use-case page or the hub. These pages exist in English and
- * Hindi only, so Portuguese is not listed.
- */
-function alternates(slug: string, hasHindi: boolean) {
-  const en = `${siteConfig.url}${casePath("en", slug)}`;
-  return hasHindi ? { en, hi: `${siteConfig.url}${casePath("hi", slug)}`, "x-default": en } : undefined;
-}
-
-function build(locale: UseCaseLocale, slug: string, title: string, description: string, hasHindi: boolean): Metadata {
-  const url = `${siteConfig.url}${casePath(locale, slug)}`;
+function build(slug: string, title: string, description: string): Metadata {
+  const url = `${siteConfig.url}${casePath(slug)}`;
   return {
     // Absolute: the titles are written to match the search and already fit in 60 characters.
     title: { absolute: title },
     description,
-    alternates: { canonical: url, languages: alternates(slug, hasHindi) },
-    openGraph: { ...baseOpenGraph, locale: locale === "hi" ? "hi_IN" : "en_US", title, description, url },
+    alternates: { canonical: url },
+    openGraph: { ...baseOpenGraph, title, description, url },
     twitter: { card: "summary_large_image", title, description, images: [siteConfig.ogImage] },
   };
 }
 
-/** Metadata for /<slug> or /hi/<slug>; undefined when that page does not exist. */
-export function caseMetadata(slug: string, locale: UseCaseLocale): Metadata | undefined {
-  if (slug === HUB_SLUG) {
-    const text = UC_TEXT[locale];
-    return build(locale, slug, text.hubTitle, text.hubDescription, true);
-  }
+/** Metadata for a use-case page or the hub; undefined when that page does not exist. */
+export function caseMetadata(slug: string): Metadata | undefined {
+  if (slug === HUB_SLUG) return build(slug, UC_TEXT.hubTitle, UC_TEXT.hubDescription);
   const u = getUseCase(slug);
-  const copy = u && caseCopy(u, locale);
-  if (!u || !copy) return undefined;
-  return build(locale, slug, copy.title, copy.description, Boolean(u.hi));
+  return u && build(slug, u.copy.title, u.copy.description);
 }

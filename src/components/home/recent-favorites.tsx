@@ -8,8 +8,7 @@ import { ToolIcon } from "@/components/layout/tool-icon";
 import { clearRecentTools, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 import type { ToolIndexEntry } from "@/config/tool-index";
-import { useI18n } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/messages/en";
+import { categoryLabel } from "@/config/category-copy";
 
 
 function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
@@ -23,8 +22,7 @@ function SectionTitle({ children, action }: { children: React.ReactNode; action?
 }
 
 function ToolChip({ tool: source }: { tool: ToolIndexEntry }) {
-  const i18n = useI18n();
-  const tool = i18n.tool(source);
+  const tool = source;
   return (
     <Link href={tool.href} className="kp-card kp-card-hover flex items-center gap-3 p-3">
       <span className={cn("kp-tile h-10 w-10 shrink-0", categoryStyle(tool.category).tile)}>
@@ -32,7 +30,7 @@ function ToolChip({ tool: source }: { tool: ToolIndexEntry }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-[15px] font-extrabold text-ink">{tool.name}</span>
-        <span className="block truncate text-xs font-semibold text-ink-muted">{i18n.t(`categoryLabel.${tool.category}` as MessageKey)}</span>
+        <span className="block truncate text-xs font-semibold text-ink-muted">{categoryLabel(tool.category)}</span>
       </span>
       <ArrowRight size={15} className="shrink-0 text-ink" aria-hidden="true" />
     </Link>
@@ -44,7 +42,6 @@ export function RecentAndFavorites() {
   const { tools } = useToolIndex();
   const byId = new Map(tools.map((t) => [t.id, t]));
     const { recent, favorites } = useToolPrefs();
-  const { t } = useI18n();
   const recentTools = recent.map((id) => byId.get(id)).filter((t): t is ToolIndexEntry => !!t);
   const favoriteTools = favorites.map((id) => byId.get(id)).filter((t): t is ToolIndexEntry => !!t);
 

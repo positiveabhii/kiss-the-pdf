@@ -6,7 +6,6 @@ import { pageMetadata } from "@/lib/seo";
 import { getToolVariant, toolVariants, type ToolVariant } from "@/config/tool-variants";
 import type { ToolDefinition } from "@/types";
 import { ToolPageView } from "@/components/tools/tool-page-view";
-import { isTranslatedToolId, languageAlternates } from "@/i18n/locales";
 import { getUseCase, useCases } from "@/content/use-cases";
 import { UseCasePage } from "@/components/use-cases/use-case-page";
 import { caseMetadata } from "@/components/use-cases/metadata";
@@ -39,7 +38,7 @@ function resolve(slug: string):
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
   // Use-case landing pages (/compress-neet-…-pdf) share this single-segment route.
-  const useCaseMeta = caseMetadata(resolvedParams.tool, "en");
+  const useCaseMeta = caseMetadata(resolvedParams.tool);
   if (useCaseMeta) return useCaseMeta;
   const toolConfig = resolve(resolvedParams.tool)?.toolConfig;
   if (!toolConfig) {
@@ -54,8 +53,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: toolConfig.href,
     // The tool's own search phrases only (see the note on siteConfig.keywords).
     keywords: toolConfig.keywords,
-    // hreflang, for the tools that have localized pages (see src/i18n/locales.ts).
-    languages: isTranslatedToolId(toolConfig.id) ? languageAlternates(siteConfig.url, toolConfig.href) : undefined,
   });
 }
 
@@ -70,7 +67,7 @@ export function generateStaticParams() {
 export default async function ToolPage({ params }: Props) {
   const resolvedParams = await params;
   const useCase = getUseCase(resolvedParams.tool);
-  if (useCase) return <UseCasePage useCase={useCase} locale="en" />;
+  if (useCase) return <UseCasePage useCase={useCase} />;
   const resolved = resolve(resolvedParams.tool);
 
   if (!resolved) {

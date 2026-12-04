@@ -1,7 +1,6 @@
 "use client";
 
 import { Loader2, X } from "lucide-react";
-import { useI18n } from "@/i18n/client";
 
 interface ToolProcessingStateProps {
   message: string;
@@ -10,7 +9,6 @@ interface ToolProcessingStateProps {
 }
 
 export function ToolProcessingState({ message, progress, onCancel }: ToolProcessingStateProps) {
-  const { t } = useI18n();
   const pct = progress && progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : null;
   return (
     <div className="flex flex-col items-center justify-center px-4 py-14 text-center" aria-live="polite">

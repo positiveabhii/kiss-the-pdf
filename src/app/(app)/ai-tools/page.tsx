@@ -10,11 +10,10 @@ import { ToolIcon } from "@/components/layout/tool-icon";
 import { AI_COVERAGE } from "@/features/tools/ai-kit/coverage";
 import { PROVIDER_IDS, PROVIDERS } from "@/features/tools/ai-kit/provider-meta";
 import { ConnectAiButton } from "@/features/tools/ai-kit/ConnectAiButton";
-import { EN } from "@/i18n/core";
-import type { MessageKey } from "@/i18n/messages/en";
 import { jsonLd } from "@/lib/json-ld";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { categoryName } from "@/config/category-copy";
 
 const PATH = "/ai-tools";
 
@@ -211,7 +210,7 @@ export default function AiToolsPage() {
                 <span className={cn("kp-tile h-7 w-7 !rounded-md", style.tile)}>
                   <ToolIcon name={style.icon} size={14} strokeWidth={2.2} aria-hidden="true" />
                 </span>
-                {EN.t(`category.${category}` as MessageKey)}
+                {categoryName(category)}
                 <span className="font-mono text-[12px] font-bold text-ink-muted">{list.length}</span>
               </h3>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

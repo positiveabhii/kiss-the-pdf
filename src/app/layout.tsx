@@ -5,7 +5,6 @@ import "./globals.css";
 import Script from "next/script";
 import { baseOpenGraph } from "@/lib/og";
 import { PwaClient } from "@/components/pwa/pwa-client";
-import { HtmlRoot } from "@/i18n/html-root";
 import { THEME_COLOR, themeInitScript } from "@/lib/theme";
 import { buildToolIndex } from "@/config/tool-index";
 import { ToolIndexProvider } from "@/components/tool-index-provider";
@@ -106,7 +105,7 @@ export default function RootLayout({
   };
 
   return (
-    <HtmlRoot suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Applies a stored Light/Dark choice before first paint (no theme flash). */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -141,6 +140,6 @@ export default function RootLayout({
   `}
         </Script>
       </body>
-    </HtmlRoot>
+    </html>
   );
 }

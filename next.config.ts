@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { INTERNAL_PREFIX, LOCALES } from "./src/i18n/locales";
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -47,24 +46,11 @@ const nextConfig: NextConfig = {
       { source: "/docs/tools/:tool", destination: "/:tool", permanent: true },
       { source: "/docs", destination: "/", permanent: true },
       { source: "/docs/:path*", destination: "/", permanent: true },
-      // The internal home of the localized pages is never a public URL.
-      { source: `${INTERNAL_PREFIX}/:path*`, destination: "/:path*", permanent: true },
+      // The site is English-only: the former Hindi and Portuguese pages (Dec 2026)
+      // go to their English equivalents.
+      { source: "/:lang(hi|pt)", destination: "/", permanent: true },
+      { source: "/:lang(hi|pt)/:path*", destination: "/:path*", permanent: true },
     ];
-  },
-  /**
-   * Localized pages (/hi, /pt/merge-pdf…) are served from src/app/i18n/[lang].
-   * A root-level [lang] folder would collide with (app)/[tool], so the public
-   * URLs are mapped onto the internal ones here. English is not rewritten.
-   */
-  async rewrites() {
-    return {
-      beforeFiles: LOCALES.flatMap(({ code }) => [
-        { source: `/${code}`, destination: `${INTERNAL_PREFIX}/${code}` },
-        { source: `/${code}/:path*`, destination: `${INTERNAL_PREFIX}/${code}/:path*` },
-      ]),
-      afterFiles: [],
-      fallback: [],
-    };
   },
 };
 

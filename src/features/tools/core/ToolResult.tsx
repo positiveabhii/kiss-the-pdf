@@ -7,7 +7,6 @@ import { downloadBlob } from "@/features/pdf/utils/download-utils";
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 import { createZipFromFiles } from "@/features/pdf/utils/zip-utils";
 import { ToolSuccessState } from "@/features/pdf/components/shared/ToolSuccessState";
-import { useI18n } from "@/i18n/client";
 
 /**
  * What a tool produces. Every tool — simple or custom — ends in one of these
@@ -75,7 +74,6 @@ function PreviewLink({ data, fileName }: { data: Uint8Array; fileName: string })
     [data]
   );
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
-  const { t } = useI18n();
   return (
     <a
       href={url}
@@ -99,7 +97,6 @@ export function ToolResultView({
   startOverLabel?: string;
 }) {
   const [zipping, setZipping] = useState(false);
-  const { t } = useI18n();
   const startOverLabel = startOverLabelProp ?? "Process another file";
 
   if (output.kind === "file") {

@@ -1,14 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useToolIndex } from "@/components/tool-index-provider";
 import { Sidebar } from "./sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
 import { Header } from "./header";
 import { SearchModal } from "./search-modal";
-import { LanguageSuggestion } from "@/components/i18n/language-switcher";
 import { AiSettingsDialog } from "@/features/tools/ai-kit/AiSettingsDialog";
-import { useAppPathname } from "@/i18n/client";
 
 
 /** The visible file input in the main area (the current tool's or the home drop card's). */
@@ -50,8 +49,7 @@ function useFileShortcuts() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  // The English-equivalent path, so /hi/merge-pdf is laid out like /merge-pdf.
-  const pathname = useAppPathname();
+  const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   useFileShortcuts();
@@ -66,7 +64,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
       <MobileSidebar isOpen={isMobileOpen} setIsOpen={setIsMobileOpen} />
       <SearchModal />
-      <LanguageSuggestion />
       <AiSettingsDialog />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

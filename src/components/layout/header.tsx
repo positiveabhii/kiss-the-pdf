@@ -1,24 +1,23 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Mail, Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { useAppPathname, useI18n } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/messages/en";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";
 
 interface HeaderProps {
   onOpenMobile: () => void;
 }
 
-const SECTION: [prefix: string, label: MessageKey][] = [
+const SECTION: [prefix: string, label: string][] = [
   ["/tools", "All tools"],
   ["/ai-tools", "AI tools"],
   ["/guides", "Guides"],
   ["/contact", "Contact"],
 ];
 
-function sectionLabel(pathname: string): MessageKey | undefined {
+function sectionLabel(pathname: string): string | undefined {
   if (pathname === "/") return "Dashboard";
   if (pathname.endsWith("-alternative")) return "Compare";
   return SECTION.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1];
@@ -41,8 +40,7 @@ function Hint({ keys, label }: { keys: string[]; label: string }) {
 
 /** Top bar for the dashboard and other non-tool pages (tool pages render their own). */
 export function Header({ onOpenMobile }: HeaderProps) {
-  const pathname = useAppPathname();
-  const { t, href } = useI18n();
+  const pathname = usePathname();
   const section = sectionLabel(pathname);
 
   return (
@@ -62,7 +60,7 @@ export function Header({ onOpenMobile }: HeaderProps) {
       <div className="ml-auto flex items-center gap-2">
         <AiButton />
         <ThemeToggle className="hidden sm:inline-flex" />
-        <Link href={href("/contact")} className="kp-tile h-9 w-9 bg-white" aria-label={"Contact"} title={"Contact"}>
+        <Link href={"/contact"} className="kp-tile h-9 w-9 bg-white" aria-label={"Contact"} title={"Contact"}>
           <Mail size={16} />
         </Link>
       </div>

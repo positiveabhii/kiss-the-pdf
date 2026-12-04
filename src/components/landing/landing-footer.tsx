@@ -2,26 +2,20 @@ import Link from "next/link";
 import { Coffee, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "./landing-header";
-import { EN, type I18n } from "@/i18n/core";
-import type { MessageKey } from "@/i18n/messages/en";
 
-/**
- * `label` is literal text (tool and brand names); `key` is a translated
- * message. A tool link with a translation shows the tool's localized name.
- */
-type FooterLink = { href: string; label?: string; key?: MessageKey; vars?: Record<string, string>; locales?: string[] };
+type FooterLink = { href: string; label: string };
 
-const alternative = (name: string, slug: string): FooterLink => ({ key: "{name} alternative", vars: { name }, href: `/${slug}-alternative` });
+const alternative = (name: string, slug: string): FooterLink => ({ label: `${name} alternative`, href: `/${slug}-alternative` });
 
-const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
+const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Popular tools",
     links: [
       { label: "Merge PDF", href: "/merge-pdf" },
       { label: "Compress PDF", href: "/compress-pdf" },
       { label: "Compress to 100 KB", href: "/compress-pdf-to-100kb" },
-      // Use-case hub; it also has a Hindi version (see src/content/use-cases).
-      { key: "Govt exam & ID PDF tools", href: "/government-exam-pdf-tools", locales: ["hi"] },
+      // Use-case hub (see src/content/use-cases).
+      { label: "Govt exam & ID PDF tools", href: "/government-exam-pdf-tools" },
       { label: "Split PDF", href: "/split-pdf" },
       { label: "Edit PDF", href: "/edit-pdf" },
       { label: "Sign PDF", href: "/draw-signature" },
@@ -38,14 +32,14 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
       { label: "QR Code Generator", href: "/qr-code-generator" },
       { label: "EMI Calculator", href: "/emi-calculator" },
       { label: "Encrypt File", href: "/encrypt-file" },
-      { key: "All tools", href: "/tools" },
+      { label: "All tools", href: "/tools" },
     ],
   },
   {
     title: "Learn",
     links: [
-      { key: "How-to guides", href: "/guides" },
-      { key: "How it works", href: "/#how-it-works" },
+      { label: "How-to guides", href: "/guides" },
+      { label: "How it works", href: "/#how-it-works" },
     ],
   },
   {
@@ -62,29 +56,26 @@ const COLUMNS: { title: MessageKey; links: FooterLink[] }[] = [
   {
     title: "Project",
     links: [
-      { key: "Contact", href: "/contact" },
-      { key: "Email", href: `mailto:${siteConfig.contact.email}` },
+      { label: "Contact", href: "/contact" },
+      { label: "Email", href: `mailto:${siteConfig.contact.email}` },
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
       { label: "Instagram", href: siteConfig.contact.instagram },
       { label: "GitHub", href: siteConfig.contact.github },
-      { key: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
-      { key: "Privacy", href: "/privacy" },
-      { key: "Security", href: "/security" },
+      { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Security", href: "/security" },
     ],
   },
 ];
 
-export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
-  const { t, href } = i18n;
-  const linkHref = (link: FooterLink) => (link.locales?.includes(i18n.locale) ? `/${i18n.locale}${link.href}` : href(link.href));
-  const text = (link: FooterLink) => (link.key ? t(link.key, link.vars) : i18n.toolName(link.href.slice(1), link.label ?? ""));
+export function LandingFooter() {
   return (
     <footer className="relative overflow-hidden border-t-2 border-ink bg-ink text-white">
       <div className="kp-dot-grid-light pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <div className="max-w-xs">
-            <Link href={href("/")} aria-label={"KissThePDF home"}>
+            <Link href={"/"} aria-label={"KissThePDF home"}>
               <Wordmark dark />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-white/65">{"Free PDF, business, design, developer and everyday tools that run entirely in your browser. No uploads, no accounts, no watermarks."}</p>
@@ -110,11 +101,11 @@ export function LandingFooter({ i18n = EN }: { i18n?: I18n }) {
                     <li key={link.href}>
                       {link.href.startsWith("http") || link.href.startsWith("mailto:") ? (
                         <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 transition-colors hover:text-white">
-                          {text(link)}
+                          {link.label}
                         </a>
                       ) : (
-                        <Link href={linkHref(link)} className="text-sm text-white/75 transition-colors hover:text-white">
-                          {text(link)}
+                        <Link href={link.href} className="text-sm text-white/75 transition-colors hover:text-white">
+                          {link.label}
                         </Link>
                       )}
                     </li>

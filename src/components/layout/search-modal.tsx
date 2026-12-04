@@ -7,8 +7,7 @@ import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
-import { useI18n } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/messages/en";
+import { categoryLabel } from "@/config/category-copy";
 
 const OPEN_EVENT = "kp:open-search";
 
@@ -21,8 +20,6 @@ export function openSearch() {
 export function SearchModal() {
   const { tools } = useToolIndex();
   const router = useRouter();
-  const i18n = useI18n();
-  const { t } = i18n;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -61,22 +58,16 @@ export function SearchModal() {
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
-  // Each tool in the page's language; the English name stays searchable too.
-  const localized = tools.map((source) => ({ source, tool: i18n.tool(source) }));
   const results = (q
-    ? localized.filter(
-        ({ source, tool }) =>
+    ? tools.filter(
+        (tool) =>
           tool.name.toLowerCase().includes(q) ||
           tool.description.toLowerCase().includes(q) ||
-          source.name.toLowerCase().includes(q) ||
-          source.description.toLowerCase().includes(q) ||
-          source.category.toLowerCase().includes(q) ||
-          source.keywords?.some((k) => k.toLowerCase().includes(q))
+          tool.category.toLowerCase().includes(q) ||
+          tool.keywords?.some((k) => k.toLowerCase().includes(q))
       )
-    : localized
-  )
-    .slice(0, 60)
-    .map(({ tool }) => tool);
+    : tools
+  ).slice(0, 60);
 
   const go = (href: string) => {
     close();
@@ -137,7 +128,7 @@ export function SearchModal() {
                       <span className="block font-display text-sm font-extrabold text-ink">{tool.name}</span>
                       <span className="block truncate text-xs text-ink-muted">{tool.description}</span>
                     </span>
-                    <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{t(`categoryLabel.${tool.category}` as MessageKey)}</span>
+                    <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{categoryLabel(tool.category)}</span>
                   </button>
                 </li>
               );

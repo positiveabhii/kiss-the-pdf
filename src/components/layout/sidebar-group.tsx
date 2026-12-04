@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -7,8 +8,7 @@ import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
 import { categoryHref, categorySlug } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
-import { useAppPathname, useI18n } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/messages/en";
+import { categoryName } from "@/config/category-copy";
 
 interface SidebarGroupProps {
   title: string;
@@ -32,11 +32,9 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = Object.fromEntries(
 const PREVIEW = 3;
 
 export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, forceOpen, onNavigate }: SidebarGroupProps) {
-  const pathname = useAppPathname();
-  const i18n = useI18n();
-  const { t } = i18n;
+  const pathname = usePathname();
   /** The category's name in the page's language ("Organization" in English). */
-  const name = t(`category.${title}` as MessageKey);
+  const name = categoryName(title);
   const activeIndex = tools.findIndex((t) => t.href === pathname);
   const hasActiveTool = activeIndex >= 0;
   const style = categoryStyle(title);
@@ -110,7 +108,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
         <ul id={panelId} className="mb-1.5 ml-[18px] mt-1 border-l-2 border-ink pl-2">
           {visible.map((source) => {
             const active = source.href === pathname;
-            const tool = i18n.tool(source);
+            const tool = source;
             return (
               <li key={tool.id}>
                 <Link

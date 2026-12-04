@@ -7,8 +7,7 @@ import { ValueArt, valueKindFor } from "@/components/brand/value-art";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
 import type { ToolCategory, ToolDefinition } from "@/types";
-import { EN, type I18n } from "@/i18n/core";
-import type { MessageKey } from "@/i18n/messages/en";
+import { categoryBlurb, categoryHeading, categoryLabel } from "@/config/category-copy";
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -34,8 +33,8 @@ export const FEATURED: Partial<Record<ToolCategory, string[]>> = {
 
 // Each category's heading and blurb are the messages `home.catHeading.<Category>` and `home.catBlurb.<Category>`.
 
-export function FeaturedCard({ tool: source, big, i18n }: { tool: ToolDefinition; big?: boolean; i18n: I18n }) {
-  const tool = i18n.tool(source);
+export function FeaturedCard({ tool: source, big}: { tool: ToolDefinition; big?: boolean}) {
+  const tool = source;
   const style = categoryStyle(tool.category);
   return (
     <Link href={tool.href} className={cn("kp-card kp-card-hover group flex flex-col overflow-hidden", big && "md:row-span-2")}>
@@ -66,8 +65,7 @@ const PDF_BIG = ["merge-pdf", "compress-pdf", "draw-signature"];
 const PDF_MORE = ["split-pdf", "edit-pdf", "redact-pdf", "protect-pdf", "pdf-to-word", "pdf-to-jpg", "jpg-to-pdf", "ocr-pdf", "chat-with-pdf"];
 
 /** Keeps the PDF strength front and centre: three illustrated tools, nine quick links and the PDF category hubs. */
-export function PdfSpotlight({ i18n = EN }: { i18n?: I18n }) {
-  const { t, href } = i18n;
+export function PdfSpotlight() {
   const big = PDF_BIG.map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
   const more = PDF_MORE.map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
   return (
@@ -90,15 +88,15 @@ export function PdfSpotlight({ i18n = EN }: { i18n?: I18n }) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {big[0] && <FeaturedCard tool={big[0]} big i18n={i18n} />}
+        {big[0] && <FeaturedCard tool={big[0]} big />}
         {big.slice(1).map((tool) => (
-          <FeaturedCard key={tool.id} tool={tool} i18n={i18n} />
+          <FeaturedCard key={tool.id} tool={tool} />
         ))}
       </div>
 
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {more.map((source) => {
-          const tool = i18n.tool(source);
+          const tool = source;
           return (
             <li key={tool.id}>
               <Link href={tool.href} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3">
@@ -120,10 +118,10 @@ export function PdfSpotlight({ i18n = EN }: { i18n?: I18n }) {
         {PDF_CATEGORIES.map((cat) => (
           <Link
             key={cat}
-            href={href(categoryHref(cat))}
+            href={categoryHref(cat)}
             className={cn("rounded-full border-2 border-ink px-3 py-1 font-display text-[13px] font-extrabold text-ink transition-transform hover:-translate-y-px", categoryStyle(cat).soft)}
           >
-            {t(`home.catHeading.${cat}` as MessageKey)}
+            {categoryHeading(cat)}
           </Link>
         ))}
       </p>
@@ -134,8 +132,7 @@ export function PdfSpotlight({ i18n = EN }: { i18n?: I18n }) {
 /* ------------------------------------------------------------ category grid */
 
 /** Every category as one compact tile: colour, icon, tool count, a line of copy and three example tools. */
-export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
-  const { t, href } = i18n;
+export function CategoryGrid() {
   const counts = new Map<string, number>();
   for (const tool of tools) counts.set(tool.category, (counts.get(tool.category) ?? 0) + 1);
   const categories = CATEGORIES.filter((cat) => counts.get(cat));
@@ -149,7 +146,7 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
           </h2>
           <p className="mt-3 text-[16px] leading-relaxed text-ink">{`${tools.length} free tools in one toolbox. Open a category to see every tool in it.`}</p>
         </div>
-        <Link href={href("/tools")} className="kp-btn-secondary !rounded-xl">
+        <Link href={"/tools"} className="kp-btn-secondary !rounded-xl">
           {"Browse all tools"} <ArrowRight size={16} />
         </Link>
       </div>
@@ -157,16 +154,16 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {categories.map((cat) => {
           const style = categoryStyle(cat);
-          const label = t(`categoryLabel.${cat}` as MessageKey);
+          const label = categoryLabel(cat);
           const count = counts.get(cat) ?? 0;
           const examples = (FEATURED[cat] ?? [])
             .map((id) => byId.get(id))
             .filter((tool): tool is ToolDefinition => !!tool)
-            .map((tool) => i18n.tool(tool));
+            ;
           return (
             <li key={cat} className="kp-card flex flex-col overflow-hidden">
               <Link
-                href={href(categoryHref(cat))}
+                href={categoryHref(cat)}
                 aria-label={`All ${count} ${label} tools`}
                 className={cn("group relative flex items-center gap-3 border-b-2 border-ink p-4", style.band)}
               >
@@ -174,13 +171,13 @@ export function CategoryGrid({ i18n = EN }: { i18n?: I18n }) {
                   <ToolIcon name={style.icon} size={19} strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-extrabold uppercase leading-none tracking-tight">{t(`home.catHeading.${cat}` as MessageKey)}</span>
+                  <span className="block font-display text-lg font-extrabold uppercase leading-none tracking-tight">{categoryHeading(cat)}</span>
                   <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{`${count} tools`}</span>
                 </span>
                 <ArrowRight size={18} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
               <div className="flex flex-1 flex-col gap-3 p-4">
-                <p className="text-sm leading-relaxed text-ink-soft">{t(`home.catBlurb.${cat}` as MessageKey)}</p>
+                <p className="text-sm leading-relaxed text-ink-soft">{categoryBlurb(cat)}</p>
                 {examples.length > 0 && (
                   <ul className="mt-auto flex flex-wrap gap-1.5">
                     {examples.map((tool) => (

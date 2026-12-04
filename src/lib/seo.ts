@@ -41,10 +41,6 @@ export type PageSeo = {
   absoluteTitle?: boolean;
   /** Social image; defaults to the site card. */
   image?: { url: string; alt?: string };
-  /** hreflang map (see languageAlternates in src/i18n/locales.ts). */
-  languages?: Record<string, string>;
-  /** Open Graph locale, e.g. "pt_BR". */
-  locale?: string;
   keywords?: string[];
   /** Article fields for blog posts and guides. */
   article?: { publishedTime: string; modifiedTime?: string; section?: string; tags?: string[] };
@@ -60,14 +56,14 @@ export function pageMetadata(page: PageSeo): Metadata {
     title: { absolute: title },
     description: page.description,
     ...(page.keywords?.length ? { keywords: page.keywords } : {}),
-    alternates: { canonical: url, ...(page.languages ? { languages: page.languages } : {}) },
+    alternates: { canonical: url },
     ...(page.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description: page.description,
       url,
       siteName: siteConfig.name,
-      locale: page.locale ?? "en_US",
+      locale: "en_US",
       images: [{ url: image, width: 1200, height: 630, alt: page.image?.alt ?? title }],
       ...(page.article ? { type: "article", ...page.article } : { type: "website" }),
     },

@@ -14,7 +14,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EN, type I18n } from "@/i18n/core";
 
 /* ------------------------------------------------------------ quick actions */
 
@@ -34,8 +33,7 @@ const QUICK: { id: string; name: string; href: string; icon: LucideIcon; tile: s
   { id: "password-generator", name: "Password Generator", href: "/password-generator", icon: KeyRound, tile: "bg-lilac" },
 ];
 
-export function QuickActions({ i18n = EN }: { i18n?: I18n }) {
-  const { t, href } = i18n;
+export function QuickActions() {
   return (
     <section className="px-4 py-10 sm:px-8">
       <div>
@@ -51,11 +49,11 @@ export function QuickActions({ i18n = EN }: { i18n?: I18n }) {
             const Icon = q.icon;
             return (
               <li key={q.id}>
-                <Link href={href(q.href)} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3">
+                <Link href={q.href} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3">
                   <span className={cn("kp-tile h-10 w-10 shrink-0", q.tile)}>
                     <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
                   </span>
-                  <span className="font-display text-sm font-extrabold leading-tight text-ink">{i18n.toolName(q.id, q.name)}</span>
+                  <span className="font-display text-sm font-extrabold leading-tight text-ink">{q.name}</span>
                 </Link>
               </li>
             );

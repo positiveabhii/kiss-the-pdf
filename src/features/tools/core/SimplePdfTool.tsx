@@ -15,7 +15,6 @@ import { UserFacingError } from "./pdf-io";
 import { usePdfJsDocument } from "./pdfjs";
 import { ToolResultView, type ToolOutput } from "./ToolResult";
 import { Notice, PrimaryButton } from "./ui";
-import { useI18n } from "@/i18n/client";
 
 /**
  * The standard single-PDF tool: pick a file → set options → run → download.
@@ -109,7 +108,6 @@ export function SimplePdfTool({
   onReset,
   batch = false,
 }: SimplePdfToolProps) {
-  const { t } = useI18n();
   const processingMessage = processingMessageProp ?? "Processing…";
   const uploadTitle = uploadTitleProp ?? "Select a PDF file";
   const batchConfig: BatchConfig | null = batch === true ? {} : batch || null;
@@ -155,7 +153,7 @@ export function SimplePdfTool({
         setLoading(false);
       }
     },
-    [acceptEncrypted, onReset, t]
+    [acceptEncrypted, onReset]
   );
 
   const startOver = () => {

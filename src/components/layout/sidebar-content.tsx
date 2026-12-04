@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Clock, Coffee, GraduationCap, Home, Mail, Search, Sparkles, Star } from "lucide-react";
@@ -10,8 +11,6 @@ import { useToolIndex } from "@/components/tool-index-provider";
 import { cn } from "@/lib/utils";
 import { SidebarGroup } from "./sidebar-group";
 import { openSearch } from "./search-modal";
-import { useAppPathname, useI18n } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/messages/en";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";
 
@@ -22,13 +21,13 @@ function groupByCategory(tools: ToolIndexEntry[]): [string, ToolIndexEntry[]][] 
   return [...map];
 }
 
-const NAV: { label: MessageKey; href: string; icon: typeof Home }[] = [
+const NAV: { label: string; href: string; icon: typeof Home }[] = [
   { label: "Home", href: "/", icon: Home },
   { label: "Recent", href: "/#recent", icon: Clock },
   { label: "Favorites", href: "/#favorites", icon: Star },
 ];
 
-const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
+const FOOTER: { label: string; href: string; icon: typeof Home }[] = [
   { label: "Contact", href: "/contact", icon: Mail },
   { label: "AI tools", href: "/ai-tools", icon: Sparkles },
 ];
@@ -37,7 +36,7 @@ const FOOTER: { label: MessageKey; href: string; icon: typeof Home }[] = [
 export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapsed?: boolean; onNavigate?: () => void }) {
   const { tools } = useToolIndex();
   const GROUPS = useMemo(() => groupByCategory(tools), [tools]);
-  const pathname = useAppPathname();
+  const pathname = usePathname();
 
   // Accordion: one category open at a time. It follows the page you are on
   // (a tool or its category page) until you open or fold one yourself.
@@ -49,7 +48,6 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
     setLastPathname(pathname);
     if (currentCategory) setOpenCategory(currentCategory);
   }
-  const { t, href: localize } = useI18n();
 
   return (
     <>
@@ -78,7 +76,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
           {NAV.map(({ label: labelKey, href: path, icon: Icon }) => {
             const active = path === "/" && pathname === "/";
             const label = labelKey;
-            const href = localize(path);
+            const href = path;
             return isCollapsed ? (
               <Link key={href} href={href} onClick={onNavigate} title={label} aria-label={label} className={cn("kp-tile mx-auto my-1 flex h-10 w-10", active ? "bg-ink text-white" : "bg-white")}>
                 <Icon size={17} />

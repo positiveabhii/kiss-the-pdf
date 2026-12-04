@@ -8,7 +8,6 @@ import { categoryStyle } from "@/config/category-style";
 import { toolIcon } from "@/components/layout/tool-icon";
 import { setPendingFiles } from "@/lib/file-handoff";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n/client";
 
 const PDF_TOOLS = ["compress-pdf", "edit-pdf", "draw-signature", "split-pdf", "redact-pdf", "protect-pdf", "pdf-to-jpg", "rotate-pdf", "page-numbers", "pdf-to-txt", "chat-with-pdf", "organize-pdf"];
 const MULTI_PDF_TOOLS = ["merge-pdf", ...PDF_TOOLS];
@@ -26,8 +25,6 @@ const isImage = (f: File) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|g
 export function UniversalDrop() {
   const { tools } = useToolIndex();
   const router = useRouter();
-  const i18n = useI18n();
-  const { t } = i18n;
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -43,7 +40,7 @@ export function UniversalDrop() {
   const suggestions = (pdfs.length > 1 ? MULTI_PDF_TOOLS : pdfs.length ? PDF_TOOLS : files.length ? IMAGE_TOOLS : [])
     .map((id) => tools.find((tool) => tool.id === id))
     .filter((tool) => tool !== undefined)
-    .map((tool) => i18n.tool(tool));
+    ;
 
   const open = (href: string) => {
     setPendingFiles(files);

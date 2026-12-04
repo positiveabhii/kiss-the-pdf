@@ -52,7 +52,7 @@ for (const m of read("src/config/tool-variants.ts").matchAll(/kb: (\d+),/g)) {
   variantSlugs.add(`compress-pdf-to-${kb >= 1024 ? `${kb / 1024}mb` : `${kb}kb`}`);
 }
 const existingTitles = new Set([...configSrc.matchAll(/seoTitle: "([^"]+)"/g)].map((m) => m[1]));
-const takenRoutes = new Set([...toolIds, ...variantSlugs, HUB_SLUG, "tools", "guides", "blog", "docs", "contact", "hi", "pt"]);
+const takenRoutes = new Set([...toolIds, ...variantSlugs, HUB_SLUG, "tools", "guides", "blog", "docs", "contact", "privacy", "security"]);
 
 const today = new Date().toISOString().slice(0, 10);
 const slugs = new Set(records.map((r) => r.slug));
@@ -65,9 +65,9 @@ const claim = (kind, value, owner) => {
 };
 const nonEmpty = (v) => typeof v === "string" && v.trim().length > 0;
 
-function checkCopy(slug, lang, c) {
-  const where = `${slug} [${lang}]`;
-  if (!c) return err(slug, `missing ${lang} copy`);
+function checkCopy(slug, c) {
+  const where = slug;
+  if (!c) return err(slug, "missing copy");
   for (const f of ["title", "description", "h1", "intro"]) if (!nonEmpty(c[f])) err(where, `missing ${f}`);
   if (c.title?.length > TITLE_MAX) err(where, `title is ${c.title.length} chars (max ${TITLE_MAX}): "${c.title}"`);
   if (c.description && (c.description.length < DESC_MIN || c.description.length > DESC_MAX))
@@ -90,7 +90,7 @@ function checkCopy(slug, lang, c) {
   // Internal links in copy must point at pages that exist.
   const text = JSON.stringify(c);
   for (const [, href] of text.matchAll(/\]\((\/[^)\s]*)\)/g)) {
-    const path = href.replace(/[?#].*$/, "").replace(/^\/hi(?=\/)/, "");
+    const path = href.replace(/[?#].*$/, "");
     const seg = path.slice(1);
     if (!(toolIds.has(seg) || slugs.has(seg) || seg === HUB_SLUG || variantSlugs.has(seg)))
       err(where, `link to unknown page ${href}`);
@@ -142,8 +142,7 @@ for (const r of records) {
     else if (!slugs.has(rel)) err(slug, `related page "${rel}" does not exist`);
   }
 
-  checkCopy(slug, "en", r.en);
-  checkCopy(slug, "hi", r.hi);
+  checkCopy(slug, r.copy);
 }
 
 for (const w of warnings) console.warn(`warn  ${w}`);
@@ -152,4 +151,4 @@ if (errors.length) {
   console.error(`\nvalidate-use-cases: ${errors.length} problem(s) in ${records.length} record(s).`);
   process.exit(1);
 }
-console.log(`validate-use-cases: ${records.length} record(s) OK (${records.length * 2} pages + hub in en/hi).`);
+console.log(`validate-use-cases: ${records.length} record(s) OK (${records.length} pages + hub).`);

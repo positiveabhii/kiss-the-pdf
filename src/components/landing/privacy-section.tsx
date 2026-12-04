@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, Cpu, Download, FileText, ServerOff } from "lucide-react";
 import { Reveal, StaggerGrid } from "./reveal";
-import { useI18n } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/messages/en";
 
-const STEPS: { icon: typeof FileText; title: MessageKey; text: MessageKey }[] = [
+const STEPS: { icon: typeof FileText; title: string; text: string }[] = [
   { icon: FileText, title: "Choose a tool, drop your file", text: "Pick from the toolbox or search. Your PDF, photo, CSV or text is opened by the browser, the same way it opens a web page." },
   { icon: Cpu, title: "Your device does the work", text: "pdf.js, pdf-lib, qpdf in WebAssembly and the browser's own Web Crypto run on your processor. No server ever sees the file." },
   { icon: Download, title: "Download the result", text: "The PDF, image, font or code is created in memory and saved straight to your downloads. Close the tab and it is gone." },
@@ -14,7 +12,6 @@ const STEPS: { icon: typeof FileText; title: MessageKey; text: MessageKey }[] = 
 
 /** "How it works" and the privacy model, told as one story. */
 export function PrivacySection() {
-  const { t, href } = useI18n();
   return (
     <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden border-b-2 border-ink bg-ink py-24 text-white">
       <div
@@ -61,7 +58,7 @@ export function PrivacySection() {
               {"Don't take our word for it: open your browser's Network tab while a tool runs. Your file never appears."}
             </p>
             <Link
-              href={href("/ai-tools")}
+              href={"/ai-tools"}
               className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm"
             >
               {"How it works under the hood"} <ArrowRight size={15} />

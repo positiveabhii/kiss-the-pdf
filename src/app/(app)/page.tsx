@@ -10,7 +10,6 @@ import { UniversalDrop } from "@/components/home/universal-drop";
 import { CategoryGrid, PdfSpotlight } from "@/components/home/home-sections";
 import { UseCases } from "@/components/home/use-cases";
 import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
-import { languageAlternates } from "@/i18n/locales";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd } from "@/lib/json-ld";
@@ -22,8 +21,6 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
   // A short list of head terms; each tool page carries its own (see the note on siteConfig.keywords).
   keywords: ["free pdf tools", "online pdf editor", "merge pdf", "compress pdf", "pdf to word", "sign pdf", "free online tools", "gst invoice generator", "free fonts", "json formatter", "emi calculator", "tools without upload"],
-  // hreflang: the home page exists in every locale (see src/i18n/locales.ts).
-  languages: languageAlternates(siteConfig.url, "/"),
 });
 
 /**
@@ -57,7 +54,7 @@ export default function Home() {
         <UniversalDrop />
       </div>
       <UseCases />
-      <GovtExamCallout locale="en" />
+      <GovtExamCallout />
       <PdfSpotlight />
       <CategoryGrid />
       <PrivacySection />

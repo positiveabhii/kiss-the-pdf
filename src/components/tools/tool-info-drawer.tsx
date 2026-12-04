@@ -3,7 +3,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n/client";
 
 /**
  * A one-line trigger that opens a side drawer with the tool's description,
@@ -13,7 +12,6 @@ import { useI18n } from "@/i18n/client";
  */
 export function ToolInfoDrawer({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return;

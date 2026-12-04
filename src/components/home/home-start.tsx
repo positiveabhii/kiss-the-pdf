@@ -10,7 +10,6 @@ import { useToolIndex } from "@/components/tool-index-provider";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { openSearch } from "@/components/layout/search-modal";
 import { useToolPrefs } from "@/lib/tool-prefs";
-import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 /** The jobs people start with most, as round shortcuts under the search. */
@@ -55,8 +54,6 @@ function matches(tool: ToolIndexEntry, q: string): number {
  * round shortcuts to the most common jobs, and the visitor's recent tools.
  */
 export function HomeStart({ toolCount }: { toolCount: number }) {
-  const i18n = useI18n();
-  const { t } = i18n;
   const router = useRouter();
   const { tools } = useToolIndex();
   const { recent, favorites } = useToolPrefs();
@@ -69,19 +66,19 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
   const results = useMemo(() => {
     if (!q) return [];
     return tools
-      .map((tool) => ({ tool, score: matches(i18n.tool(tool), q) || matches(tool, q) }))
+      .map((tool) => ({ tool, score: matches(tool, q) }))
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 7)
-      .map((r) => i18n.tool(r.tool));
-  }, [q, tools, i18n]);
+      .map((r) => r.tool);
+  }, [q, tools]);
 
-  const tiles = START_TILES.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool).map((tool) => i18n.tool(tool));
-  const recentTools = recent.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool).map((tool) => i18n.tool(tool));
-  const favoriteTools = favorites.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool).map((tool) => i18n.tool(tool));
+  const tiles = START_TILES.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
+  const recentTools = recent.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
+  const favoriteTools = favorites.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
   const continueTools = recentTools.length
     ? recentTools.slice(0, 6)
-    : POPULAR.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool).map((tool) => i18n.tool(tool));
+    : POPULAR.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
 
   const scrollRow = (dir: 1 | -1) => rowRef.current?.scrollBy({ left: dir * 480, behavior: "smooth" });
 
@@ -106,7 +103,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
             {TABS.map((tab, i) => (
               <Link
                 key={tab.href}
-                href={i18n.href(tab.href)}
+                href={tab.href}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-4 py-1.5 text-sm font-bold text-ink transition-transform hover:-translate-y-px",
                   i === 0 ? "bg-ink text-white" : "bg-white"
@@ -146,7 +143,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
                     setActive((a) => Math.max(a - 1, 0));
                   } else if (e.key === "Enter" && results[active]) {
                     e.preventDefault();
-                    router.push(i18n.href(results[active].href));
+                    router.push(results[active].href);
                   } else if (e.key === "Escape") {
                     setQuery("");
                   }
@@ -171,7 +168,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
                   results.map((tool, i) => (
                     <li key={tool.id} role="option" aria-selected={i === active}>
                       <Link
-                        href={i18n.href(tool.href)}
+                        href={tool.href}
                         onMouseEnter={() => setActive(i)}
                         className={cn("flex items-center gap-3 rounded-xl px-2.5 py-2", i === active && "bg-butter-soft")}
                       >
@@ -210,7 +207,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
         </div>
         <div ref={rowRef} className="kp-scroll flex snap-x gap-3 overflow-x-auto px-1 pb-3 pt-1 sm:gap-5">
           {tiles.map((tool) => (
-            <Link key={tool.id} href={i18n.href(tool.href)} className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-[104px]">
+            <Link key={tool.id} href={tool.href} className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-[104px]">
               <span
                 className={cn(
                   "kp-tile h-16 w-16 rounded-2xl shadow-chunky-sm transition-transform group-hover:-translate-y-1 sm:h-[76px] sm:w-[76px]",
@@ -222,7 +219,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
               <span className="line-clamp-2 text-[13px] font-bold leading-tight text-ink">{tool.name}</span>
             </Link>
           ))}
-          <Link href={i18n.href("/tools")} className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-[104px]">
+          <Link href={"/tools"} className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-[104px]">
             <span className="kp-tile h-16 w-16 rounded-2xl bg-white shadow-chunky-sm transition-transform group-hover:-translate-y-1 sm:h-[76px] sm:w-[76px]">
               <LayoutGrid size={28} strokeWidth={2} aria-hidden="true" />
             </span>
@@ -237,12 +234,11 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
         title={recentTools.length ? "Pick up where you left off" : "Popular right now"}
         meta={recentTools.length ? "Opened recently" : "Popular"}
         tools={continueTools}
-        seeAllHref={i18n.href("/tools")}
+        seeAllHref={"/tools"}
         seeAllLabel={"See all"}
-        href={i18n.href}
       />
       {favoriteTools.length > 0 && (
-        <ToolRow id="favorites" title={"Your favorites"} tools={favoriteTools.slice(0, 6)} href={i18n.href} />
+        <ToolRow id="favorites" title={"Your favorites"} tools={favoriteTools.slice(0, 6)} />
       )}
     </div>
   );
@@ -255,7 +251,6 @@ function ToolRow({
   tools,
   seeAllHref,
   seeAllLabel,
-  href,
 }: {
   id: string;
   title: string;
@@ -263,7 +258,6 @@ function ToolRow({
   tools: ToolIndexEntry[];
   seeAllHref?: string;
   seeAllLabel?: string;
-  href: (path: string) => string;
 }) {
   return (
     <section id={id} className="scroll-mt-20">
@@ -279,7 +273,7 @@ function ToolRow({
         {tools.map((tool) => {
           const style = categoryStyle(tool.category);
           return (
-            <Link key={tool.id} href={href(tool.href)} className="kp-card kp-card-hover group w-[220px] shrink-0 snap-start overflow-hidden lg:w-auto">
+            <Link key={tool.id} href={tool.href} className="kp-card kp-card-hover group w-[220px] shrink-0 snap-start overflow-hidden lg:w-auto">
               <div className={cn("relative flex h-32 items-center justify-center border-b-2 border-ink", style.soft)}>
                 <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
                 <span className={cn("kp-tile relative h-16 w-16 rounded-2xl shadow-chunky transition-transform group-hover:-rotate-3", style.tile)}>
