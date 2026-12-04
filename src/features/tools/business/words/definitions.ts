@@ -69,7 +69,7 @@ export const wordsDefinitions: ToolDefinition[] = [
       { question: "Do you say \"and\" in numbers?", answer: "British and Indian English usually do (one hundred and five); American English usually doesn't (one hundred five). Choose either style." },
       { question: "How do I write money amounts?", answer: "Use [Amount in Words](/amount-in-words), which adds the currency (rupees and paise, dollars and cents) and the word Only for cheques." },
     ],
-    relatedTools: ["amount-in-words", "roman-numeral-converter", "word-counter", "percentage-calculator"],
+    relatedTools: ["amount-in-words", "roman-numeral-converter", "number-base-converter", "percentage-calculator"],
   },
 ];
 

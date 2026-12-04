@@ -35,7 +35,7 @@ export const designTools: ToolDefinition[] = [
       { question: "Can AI help me design a gradient?", answer: "Yes, optionally. Click AI, describe a mood, brand or scene, and apply the suggested stops, type and angle, then keep editing. It uses your own AI key (Claude, OpenAI, Gemini and others); only your description and the current stops are sent, straight from your browser to that provider. Without a key the generator works exactly the same." },
       { question: "Are there ready-made gradient templates?", answer: "Yes. The gallery has 26 named gradients grouped by mood: product and SaaS, warm sunsets, cool ocean tones, nature, pastels, vivid and dark premium. Each thumbnail is the real gradient; click one to load its type, angle and stops, then edit anything." },
     ],
-    relatedTools: ["password-generator", "json-formatter", "emi-calculator"],
+    relatedTools: ["mesh-gradient-generator", "background-generator", "color-palette-generator", "box-shadow-generator"],
   },
 
   /* ---------------------------------------------------- Colour */
@@ -174,7 +174,7 @@ export const designTools: ToolDefinition[] = [
       { question: "How many colours can a hex code represent?", answer: "16,777,216: each of red, green and blue has 256 levels, and 256 × 256 × 256 = 16,777,216." },
       { question: "Can I get a palette instead of unrelated colours?", answer: "For colours that work together, use the [Color Palette Generator](/color-palette-generator), which builds harmonies and scales from one colour." },
     ],
-    relatedTools: ["color-palette-generator", "color-converter", "gradient-generator", "password-generator"],
+    relatedTools: ["color-palette-generator", "color-converter", "gradient-generator", "color-contrast-checker"],
   },
   {
     id: "color-blindness-simulator",
@@ -633,7 +633,7 @@ export const designTools: ToolDefinition[] = [
       { question: "How do I check which languages a font supports?", answer: "Open the Glyphs tab. The summary line counts characters per Unicode block, such as Latin, Greek, Cyrillic or Devanagari, so you can see which scripts are covered." },
       { question: "Is my font uploaded anywhere?", answer: "No. The file is read in your browser and never sent to a server." },
     ],
-    relatedTools: ["type-scale-generator", "spacing-scale-generator", "px-to-rem-converter", "svg-to-png"],
+    relatedTools: ["type-scale-generator", "spacing-scale-generator", "px-to-rem-converter", "css-clamp-generator"],
   },
   {
     id: "px-to-rem-converter",
@@ -924,7 +924,7 @@ export const designTools: ToolDefinition[] = [
     seoH1: "SVG Optimizer",
     seoH2s: ["How to Optimize an SVG", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "SVG exported from Illustrator, Figma, Inkscape or Sketch carries a lot of weight a browser never needs: editor metadata, comments, hidden layers, default attributes, over-precise coordinates and long colour values. This optimizer runs SVGO, the standard open-source SVG optimizer, directly in your browser to strip all of that and usually cuts icons and illustrations by 30–70%. You stay in control of what changes. Set the number precision, keep ids when your CSS or JavaScript targets them, keep the description for accessibility, remove width and height so the graphic scales with CSS, or pretty-print the result for reading. Scripts and event handlers are removed by default, which makes untrusted uploads safer to inline. Before and after previews sit side by side so you can confirm nothing shifted, and the saving is shown in bytes and percent. Drop many files at once and download them all as a ZIP. Nothing is uploaded.",
+      "SVG exported from Illustrator, Figma, Inkscape or Sketch carries a lot of weight a browser never needs: editor metadata, comments, hidden layers, default attributes, over-precise coordinates and long colour values. This optimizer runs SVGO, the standard open-source SVG optimizer, directly in your browser to strip all of that, which often makes exported icons and illustrations much smaller. You stay in control of what changes. Set the number precision, keep ids when your CSS or JavaScript targets them, keep the description for accessibility, remove width and height so the graphic scales with CSS, or pretty-print the result for reading. Scripts and event handlers are removed by default, which makes untrusted uploads safer to inline. Before and after previews sit side by side so you can confirm nothing shifted, and the saving is shown in bytes and percent. Drop many files at once and download them all as a ZIP. Nothing is uploaded.",
     howTo: {
       name: "How to Optimize SVG Files",
       description: "Make SVGs smaller in three steps.",
@@ -941,7 +941,7 @@ export const designTools: ToolDefinition[] = [
       { question: "Why keep ids?", answer: "Optimization shortens or removes ids that the file doesn't reference itself. If your stylesheet, JavaScript or a <use> element in another file targets an id, keep ids on." },
       { question: "Does it remove malicious code?", answer: "Remove scripts and event handlers is on by default and strips <script> elements, on… attributes and javascript: links. Check the result in the [SVG Viewer](/svg-viewer) for a full safety report." },
     ],
-    relatedTools: ["svg-viewer", "svg-to-png", "json-formatter", "favicon-generator"],
+    relatedTools: ["svg-viewer", "svg-to-png", "svg-to-pdf", "favicon-generator"],
   },
   {
     id: "svg-to-png",
@@ -1175,7 +1175,7 @@ export const designTools: ToolDefinition[] = [
     seoH1: "Favicon Generator",
     seoH2s: ["How to Make a Favicon", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "A favicon is the small icon browsers show in tabs, bookmarks and history, and phones use larger versions of it when someone saves your site to their home screen. This generator builds the whole set from one source. Upload a logo as PNG, JPG, WebP or SVG, or type one to three letters or an emoji. Choose a transparent or coloured background, a square, rounded or circular shape, and padding, and the preview shows every size, including how the icon looks in a browser tab at 16 pixels. One click downloads a ZIP with a real multi-size favicon.ico (16, 32 and 48 px), favicon-16x16 and 32x32 PNGs, a 180 px apple-touch-icon on a solid background, 192 and 512 px Android icons, an optional maskable icon with a safe-zone margin, favicon.svg when you start from an SVG, and a ready site.webmanifest. The HTML tags to paste into your page's head are generated for the folder you choose. Everything is drawn and packed in your browser, so your logo is never uploaded. Or pick one of 24 icon templates: letter marks, monograms, gradient badges, emoji and ring outlines, which keep your own letters.",
+      "A favicon is the small icon browsers show in tabs, bookmarks and history, and phones use larger versions of it when someone saves your site to their home screen. This generator builds the whole set from one source. Choose a logo as PNG, JPG, WebP or SVG, or type one to three letters or an emoji. Choose a transparent or coloured background, a square, rounded or circular shape, and padding, and the preview shows every size, including how the icon looks in a browser tab at 16 pixels. One click downloads a ZIP with a real multi-size favicon.ico (16, 32 and 48 px), favicon-16x16 and 32x32 PNGs, a 180 px apple-touch-icon on a solid background, 192 and 512 px Android icons, an optional maskable icon with a safe-zone margin, favicon.svg when you start from an SVG, and a ready site.webmanifest. The HTML tags to paste into your page's head are generated for the folder you choose. Everything is drawn and packed in your browser, so your logo is never uploaded. Or pick one of 24 icon templates: letter marks, monograms, gradient badges, emoji and ring outlines, which keep your own letters.",
     howTo: {
       name: "How to Create a Favicon for Your Website",
       description: "Build every favicon file and the HTML tags in four steps.",
@@ -1212,7 +1212,7 @@ export const designTools: ToolDefinition[] = [
         answer:
           "iOS fills transparent areas of a home-screen icon with black, so the 180 px apple-touch-icon is always drawn on a solid colour. iOS also rounds the corners itself, so the file stays square.",
       },
-      { question: "Are there favicon templates?", answer: "Yes. 24 icon styles: letter marks, two-letter monograms, gradient badges, emoji, ring outlines and a transparent letter. Picking one sets the font, colours, gradient, shape and padding; if you have typed your own letters they are kept (emoji templates use their emoji). Everything, including an uploaded logo, stays on your device." },
+      { question: "Are there favicon templates?", answer: "Yes. 24 icon styles: letter marks, two-letter monograms, gradient badges, emoji, ring outlines and a transparent letter. Picking one sets the font, colours, gradient, shape and padding; if you have typed your own letters they are kept (emoji templates use their emoji). Everything, including a logo you add, stays on your device." },
     ],
     relatedTools: ["app-icon-generator", "og-image-generator", "placeholder-image-generator", "svg-to-png", "color-palette-generator"],
   },
@@ -1342,7 +1342,7 @@ export const designTools: ToolDefinition[] = [
           "When a sprite is scaled or drawn at a fractional position, the browser or GPU can sample pixels from its neighbour. One or two pixels of transparent padding prevents those coloured edges.",
       },
     ],
-    relatedTools: ["svg-optimizer", "svg-to-png", "favicon-generator", "images-to-pdf"],
+    relatedTools: ["svg-optimizer", "svg-to-png", "favicon-generator", "app-icon-generator"],
   },
   {
     id: "placeholder-image-generator",
@@ -1430,13 +1430,13 @@ export const designTools: ToolDefinition[] = [
     seoH1: "OG Image Generator",
     seoH2s: ["How to Make an Open Graph Image", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "When someone shares your link on LinkedIn, X, Facebook, Slack, WhatsApp or Discord, the preview card shows the page's og:image. A clear, branded card gets noticeably more clicks than a blank grey box or a random crop of your page. This designer makes that image at the recommended 1200×630 px. Type a title and subtitle, add a tag such as the post category and your site name, and optionally upload a logo. Start from 25 templates for blog posts, launches, events, podcasts, quotes, job posts, courses and sales, or pick one of seven layouts and set your own colours, gradient, pattern and font. Long titles wrap and shrink automatically so they never run off the card. Download a PNG or a smaller JPG, then copy the Open Graph and Twitter meta tags generated for your page URL. The card is drawn in your browser with system fonts or open-licence fonts served from this site, so nothing is uploaded and the download matches the preview. Optional AI assist can write the title, subtitle and tag from a page description.",
+      "When someone shares your link on LinkedIn, X, Facebook, Slack, WhatsApp or Discord, the preview card shows the page's og:image. A clear, branded card stands out far better than a blank grey box or a random crop of your page. This designer makes that image at the recommended 1200×630 px. Type a title and subtitle, add a tag such as the post category and your site name, and optionally add a logo. Start from 25 templates for blog posts, launches, events, podcasts, quotes, job posts, courses and sales, or pick one of seven layouts and set your own colours, gradient, pattern and font. Long titles wrap and shrink automatically so they never run off the card. Download a PNG or a smaller JPG, then copy the Open Graph and Twitter meta tags generated for your page URL. The card is drawn in your browser with system fonts or open-licence fonts served from this site, so nothing is uploaded and the download matches the preview. Optional AI assist can write the title, subtitle and tag from a page description.",
     howTo: {
       name: "How to Create an Open Graph Image",
       description: "Design a social card and add it to your page in four steps.",
       steps: [
         { name: "Write the text", text: "Enter the title, subtitle, tag and site name, and choose a logo if you have one." },
-        { name: "Pick a layout and colours", text: "Choose Classic, Centred, Split or Bold card, then a colour theme or your own colours and pattern." },
+        { name: "Pick a layout and colours", text: "Choose a Layout such as Classic, Centred, Split with panel or Bold card, then a colour theme or your own colours and pattern." },
         { name: "Download", text: "Click Download PNG (or JPG) and upload the image to your site." },
         { name: "Add the meta tags", text: "Enter the page URL, copy the meta tags and paste them into the page's <head>, updating the image URL if needed." },
       ],
@@ -1588,6 +1588,6 @@ export const designTools: ToolDefinition[] = [
         answer: "No. The photo is read and processed on your device, and nothing is sent anywhere or saved after you close the page.",
       },
     ],
-    relatedTools: ["upload-signature", "draw-signature", "png-to-pdf", "favicon-generator"],
+    relatedTools: ["upload-signature", "draw-signature", "add-signature-field", "png-to-pdf"],
   },
 ];

@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
  * results that link straight to the tool or preset page that produces them.
  * Server component.
  *
- * Every href must be a tool page, a variant page, a category hub or a blog
- * post that exists (the home page test in the SEO checks follows these links).
+ * Every href must be a tool page, a variant page or a category hub that
+ * exists (the internal-link crawl follows these links).
  */
 type Outcome = {
   /** The result, phrased as what you walk away with. */
@@ -59,7 +59,7 @@ export const USE_CASES: UseCase[] = [
     id: "business",
     title: "Freelancers & small business",
     blurb: "Quote, bill and get paid without a subscription.",
-    moreLabel: "15 tools for freelancers",
+    moreLabel: "All business tools",
     icon: Briefcase,
     band: "bg-cobalt",
     soft: "bg-cobalt-soft",

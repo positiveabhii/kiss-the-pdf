@@ -71,6 +71,11 @@ export function pageMetadata(page: PageSeo): Metadata {
   };
 }
 
+/** The tool's or preset page's own share card, rendered by src/app/og/[slug]/route.tsx. */
+export function toolOgImage(slug: string, name: string): { url: string; alt: string } {
+  return { url: `/og/${slug}.png`, alt: `${name}: free, runs in your browser, no upload` };
+}
+
 export type Crumb = { name: string; path: string };
 
 /** schema.org BreadcrumbList; "Home" is added in front. Pass the trail down to the current page. */

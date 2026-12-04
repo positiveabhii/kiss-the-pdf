@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ChevronDown, Menu, Shuffle, Star } from "lucide-react";
+import { ChevronDown, Menu, Shuffle, Star } from "lucide-react";
 import { recordRecentTool, toggleFavoriteTool, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 
@@ -38,8 +38,8 @@ export function FavoriteStar({ toolId, name }: { toolId: string; name: string })
   );
 }
 
-/** "Related" menu: related tools plus the step-by-step guide. */
-export function RelatedMenu({ related, guide }: { related: { name: string; href: string }[]; guide?: { title: string; href: string } }) {
+/** "Related" menu: the tool's related tools. */
+export function RelatedMenu({ related }: { related: { name: string; href: string }[] }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -53,7 +53,7 @@ export function RelatedMenu({ related, guide }: { related: { name: string; href:
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-  if (!related.length && !guide) return null;
+  if (!related.length) return null;
 
   return (
     <div ref={root} className="relative">
@@ -67,15 +67,6 @@ export function RelatedMenu({ related, guide }: { related: { name: string; href:
       </button>
       {open && (
         <div className="absolute left-0 top-full z-30 mt-2 w-72 overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky">
-          {guide && (
-            <Link href={guide.href} onClick={() => setOpen(false)} className="flex items-start gap-2.5 border-b-2 border-ink bg-butter-soft px-3 py-2.5 text-sm font-semibold text-ink hover:bg-butter">
-              <BookOpen size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">{"Step-by-step guide"}</span>
-                {guide.title}
-              </span>
-            </Link>
-          )}
           <ul className="max-h-72 overflow-y-auto p-1.5">
             {related.map((r) => (
               <li key={r.href}>

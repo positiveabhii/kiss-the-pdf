@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Clock, Coffee, GraduationCap, Home, Mail, Search, Sparkles, Star } from "lucide-react";
+import { Clock, Coffee, Home, Info, Mail, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -28,8 +28,16 @@ const NAV: { label: string; href: string; icon: typeof Home }[] = [
 ];
 
 const FOOTER: { label: string; href: string; icon: typeof Home }[] = [
-  { label: "Contact", href: "/contact", icon: Mail },
   { label: "AI tools", href: "/ai-tools", icon: Sparkles },
+  { label: "About", href: "/about", icon: Info },
+  { label: "Privacy", href: "/privacy", icon: ShieldCheck },
+  { label: "Contact", href: "/contact", icon: Mail },
+];
+
+/** Small text links under the footer buttons. */
+const LEGAL: { label: string; href: string }[] = [
+  { label: "Security", href: "/security" },
+  { label: "Terms", href: "/terms" },
 ];
 
 /** Body of the sidebar, shared by the desktop rail and the mobile drawer. */
@@ -145,6 +153,16 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
                 </Link>
               ))}
             </div>
+            <p className="flex items-center gap-1.5 px-2 pt-0.5 text-[11.5px] font-semibold text-ink-muted">
+              {LEGAL.map(({ label, href }, i) => (
+                <span key={href} className="flex items-center gap-1.5">
+                  {i > 0 && <span aria-hidden="true">·</span>}
+                  <Link href={href} onClick={onNavigate} className="hover:text-ink hover:underline">
+                    {label}
+                  </Link>
+                </span>
+              ))}
+            </p>
             {/* The header carries the theme toggle from sm up; keep one here for phones only. */}
             <div className="flex items-center justify-between px-2 pt-1.5 sm:hidden">
               <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Theme</span>

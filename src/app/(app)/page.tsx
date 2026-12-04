@@ -1,7 +1,6 @@
 /** Home: the dashboard, inside the app shell (sidebar + top bar). */
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { tools } from "@/config/tools";
 import { PrivacySection } from "@/components/landing/privacy-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
@@ -13,9 +12,10 @@ import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd } from "@/lib/json-ld";
+import { authorRef, publisherRef } from "@/lib/schema";
+import { CONTENT_REVIEWED, FILE_SIZE_STATEMENT, PDF_TOOL_COUNT, TOOL_COUNT } from "@/lib/site-facts";
 
 export const metadata: Metadata = pageMetadata({
-  // The title includes the short brand name: people search "kisspdf" (GSC, Oct 2026).
   ...PAGE_SEO.home,
   path: "/",
   absoluteTitle: true,
@@ -26,7 +26,7 @@ export const metadata: Metadata = pageMetadata({
 /**
  * Section order: "what will you make" prompt with search → round shortcuts →
  * continue/popular and favorites rows → universal drop → use cases by audience → exam-form callout → PDF spotlight →
- * all categories → how it works → blog → FAQ → footer.
+ * all categories → how it works and "verify it yourself" → FAQ → footer.
  */
 export default function Home() {
   // Organization and WebSite are emitted once for every page by the root layout.
@@ -34,12 +34,24 @@ export default function Home() {
     "@context": "https://schema.org",
     "@type": ["SoftwareApplication", "WebApplication"],
     "name": siteConfig.name,
-    "alternateName": [siteConfig.shortName, "Kiss PDF", "Kiss The PDF"],
+    "alternateName": siteConfig.alternateNames,
     "url": siteConfig.url,
     "description": siteConfig.description,
-    "applicationCategory": "UtilityApplication",
+    "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "All (Modern Web Browsers)",
-    "browserRequirements": "Requires JavaScript and WebAssembly enabled.",
+    // A few tools (password and permission tools, OCR) also need WebAssembly; that is stated on their own pages.
+    "browserRequirements": "Requires JavaScript.",
+    "isAccessibleForFree": true,
+    "featureList": [
+      `${PDF_TOOL_COUNT} PDF tools: merge, split, compress, edit, sign, convert, protect and redact`,
+      "Invoices, quotations and receipts as PDF, with GST support",
+      "Free fonts, design, developer, data, text and everyday tools",
+      "Files and text are processed in the browser and never uploaded",
+      "Optional AI features with your own API key",
+    ],
+    "dateModified": CONTENT_REVIEWED,
+    "author": authorRef(),
+    "publisher": publisherRef(),
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   };
 
@@ -49,7 +61,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdApp) }}
       />
-      <HomeStart toolCount={tools.filter((t) => t.status === "implemented").length} />
+      <HomeStart toolCount={TOOL_COUNT} pdfToolCount={PDF_TOOL_COUNT} />
       <div className="px-4 sm:px-8">
         <UniversalDrop />
       </div>
@@ -58,7 +70,7 @@ export default function Home() {
       <PdfSpotlight />
       <CategoryGrid />
       <PrivacySection />
-      <FaqSection />
+      <FaqSection fileSizeAnswer={FILE_SIZE_STATEMENT} />
       <LandingFooter />
     </>
   );

@@ -11,6 +11,7 @@ import { ToolIcon } from "@/components/layout/tool-icon";
 import { openSearch } from "@/components/layout/search-modal";
 import { useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
+import { categoryLabel } from "@/config/category-copy";
 
 /** The jobs people start with most, as round shortcuts under the search. */
 const START_TILES = [
@@ -38,7 +39,7 @@ const TABS = [
   { key: "All tools", href: "/tools" },
   { key: "Free fonts", href: "/free-fonts" },
   { key: "AI tools", href: "/ai-tools" },
-  { key: "Guides", href: "/guides" },
+  { key: "Exam & ID PDFs", href: "/government-exam-pdf-tools" },
 ] as const;
 
 function matches(tool: ToolIndexEntry, q: string): number {
@@ -53,7 +54,7 @@ function matches(tool: ToolIndexEntry, q: string): number {
  * The top of the home page: a big "what will you make" prompt with search,
  * round shortcuts to the most common jobs, and the visitor's recent tools.
  */
-export function HomeStart({ toolCount }: { toolCount: number }) {
+export function HomeStart({ toolCount, pdfToolCount }: { toolCount: number; pdfToolCount: number }) {
   const router = useRouter();
   const { tools } = useToolIndex();
   const { recent, favorites } = useToolPrefs();
@@ -92,12 +93,15 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
             <span className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-mint" aria-hidden="true" />
             {`${toolCount} free tools · runs in your browser`}
           </p>
-          <h1 className="mt-5 font-display text-[clamp(2.3rem,5.6vw,4.4rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-ink">
-            {"What will you"}{" "}
-            <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"make"}</span>{" "}
-            {"today?"}
+          <h1 className="mt-5 font-display text-[clamp(2.1rem,5vw,4rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
+            {"Free PDF tools that"}{" "}
+            <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"never upload"}</span>{" "}
+            {"your files"}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">{"PDFs, invoices, fonts, code, data and more. Free, private and right in your browser."}</p>
+          <p className="mt-5 font-display text-[clamp(1.25rem,2.4vw,1.6rem)] font-extrabold tracking-[-0.02em] text-ink">{"What will you make today?"}</p>
+          <p className="mx-auto mt-2 max-w-xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">
+            {`${pdfToolCount} PDF tools, plus ${toolCount - pdfToolCount} more for invoices, fonts, code and data. Free, private and right in your browser.`}
+          </p>
 
           <nav className="mt-6 flex flex-wrap justify-center gap-2" aria-label={"Search all tools"}>
             {TABS.map((tab, i) => (
@@ -235,7 +239,7 @@ export function HomeStart({ toolCount }: { toolCount: number }) {
         meta={recentTools.length ? "Opened recently" : "Popular"}
         tools={continueTools}
         seeAllHref={"/tools"}
-        seeAllLabel={"See all"}
+        seeAllLabel={"See all tools"}
       />
       {favoriteTools.length > 0 && (
         <ToolRow id="favorites" title={"Your favorites"} tools={favoriteTools.slice(0, 6)} />
@@ -284,7 +288,7 @@ function ToolRow({
                 <p className="truncate font-display text-[15px] font-extrabold text-ink">{tool.name}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs font-semibold text-ink-muted">
                   <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ink", style.tile)} aria-hidden="true" />
-                  {style.label}
+                  {categoryLabel(tool.category)}
                   {meta && <span aria-hidden="true">·</span>}
                   {meta}
                 </p>

@@ -82,7 +82,7 @@ export const designVariants: ToolVariant[] = [
       keywords: ["color picker", "online color picker", "color picker from screen", "hex color picker", "html color picker", "colour picker", "eyedropper tool online"],
       seoH1: "Online Color Picker",
       introParagraph:
-        "Choose a colour visually and get its code in every format you're likely to need. Click the picker swatch to open your system's colour chooser, or press Pick from screen to grab any pixel on your display, even outside the browser, using the eyedropper built into Chrome, Edge and Opera. Then fine-tune with sliders for hue, saturation, lightness and opacity, or click a lighter or darker step in the tints and shades row. The colour is shown large with its nearest CSS name and its contrast against white and black, so you can tell at a glance if it will work for text. Copy it as HEX, RGB, HSL, HSV, OKLCH or CMYK, or as an Android, Flutter or SwiftUI value. The picker works offline in your browser and remembers nothing.",
+        "Choose a colour visually and get its code in every format you're likely to need. Click the picker swatch to open your system's colour chooser, or press Pick from screen to grab any pixel on your display, even outside the browser, using the eyedropper built into Chrome, Edge and Opera. Then fine-tune with sliders for hue, saturation, lightness and opacity, or click a lighter or darker step in the tints and shades row. The colour is shown large with its nearest CSS name and its contrast against white and black, so you can tell at a glance if it will work for text. Copy it as HEX, RGB, HSL, HSV, OKLCH or CMYK, or as an Android, Flutter or SwiftUI value. The picker runs in your browser and remembers nothing.",
       howTo: {
         name: "How to Pick a Colour Online",
         description: "Pick a colour and copy its code in three steps.",
@@ -290,9 +290,9 @@ export const designVariants: ToolVariant[] = [
       },
       faqs: [
         { question: "Why does my JPG have a white background?", answer: "JPG can't store transparency, so transparent areas of the SVG are filled with the background colour. Choose any colour, or use PNG to keep transparency." },
-        { question: "What JPG quality should I use?", answer: "85–92% looks identical to the original for most graphics at a much smaller size. Flat logos with sharp edges can show artefacts in JPG; PNG is better for those." },
+        { question: "What JPG quality should I use?", answer: "A setting around 85–92% usually looks very close to the original for most graphics at a much smaller size. Flat logos with sharp edges can show artefacts in JPG; PNG is better for those." },
         { question: "Can I convert many SVGs at once?", answer: "Yes. Drop several files; each is converted with the same settings and Download all (ZIP) saves them together." },
-        { question: "Is SVG to JPG lossless?", answer: "No. JPG compression is lossy. For pixel-perfect output use [SVG to PNG](/svg-to-png)." },
+        { question: "Is SVG to JPG lossless?", answer: "No. JPG compression is lossy. For output without compression artefacts use [SVG to PNG](/svg-to-png)." },
       ],
     },
   },
@@ -310,7 +310,7 @@ export const designVariants: ToolVariant[] = [
       keywords: ["svg to webp", "convert svg to webp", "svg to webp converter", "svg to webp online", "svg to webp transparent", "svg to webp high quality"],
       seoH1: "SVG to WebP Converter",
       introParagraph:
-        "WebP gives you smaller files than PNG and JPG while keeping transparency, which makes it a good fit for website images where an SVG isn't practical, for example in some CMSs, ad platforms or email builders. This converter renders the SVG in your browser and saves it as WebP at the scale or exact pixel size you choose, with a quality slider and either a transparent background or a solid colour. Use 2× or 3× for sharp images on high-density screens, or fit the graphic into a fixed box for thumbnails and product tiles. Several SVGs can be converted together and downloaded as one ZIP with matching file names. The preview reports the final dimensions and file size, so you can compare quality settings before you save. If your browser can't encode WebP, the page tells you instead of producing a wrong file. Conversion is fully local and nothing is uploaded.",
+        "WebP gives you smaller files than PNG and JPG while keeping transparency, which makes it a good fit for website images where an SVG isn't practical, for example in some CMSs, ad platforms or email builders. This converter renders the SVG in your browser and saves it as WebP at the scale or exact pixel size you choose, with a quality slider and either a transparent background or a solid colour. Use 2× or 3× for sharp images on high-density screens, or fit the graphic into a fixed box for thumbnails and product tiles. Several SVGs can be converted together and downloaded as one ZIP with matching file names. The preview reports the final dimensions and file size, so you can compare quality settings before you save. If your browser can't encode WebP, the page warns you that it would save PNG data instead. Conversion is fully local and nothing is uploaded.",
       howTo: {
         name: "How to Convert SVG to WebP",
         description: "Make a WebP image from an SVG in three steps.",
@@ -322,9 +322,9 @@ export const designVariants: ToolVariant[] = [
       },
       faqs: [
         { question: "Does WebP support transparency?", answer: "Yes. WebP keeps an alpha channel, so transparent areas of the SVG stay transparent, just like PNG but usually smaller." },
-        { question: "Which browsers can create WebP?", answer: "Chrome, Edge, Firefox and Safari 17 or newer can encode WebP. Older Safari versions can display WebP but not create it; the tool warns you if that's the case." },
+        { question: "Which browsers can create WebP?", answer: "Chrome, Edge, Firefox and Safari 17 or newer can encode WebP. Older Safari versions can display WebP but not create it; the tool warns you if your browser can't, because it would save PNG data instead." },
         { question: "Is WebP better than SVG for the web?", answer: "Not for simple logos and icons, where SVG is usually smaller and always sharp. WebP is better for complex illustrations with many paths, filters or gradients that are heavy as SVG." },
-        { question: "How much smaller is WebP than PNG?", answer: "Typically 25–35% smaller at the same visual quality, though it depends on the image. The preview shows the exact size." },
+        { question: "How much smaller is WebP than PNG?", answer: "It is often noticeably smaller at the same visual quality, but the saving depends on the image and the quality setting. The preview shows the exact file size, so you can compare." },
       ],
     },
   },
@@ -374,7 +374,7 @@ export const designVariants: ToolVariant[] = [
       keywords: ["css pattern generator", "css background pattern", "css dot pattern", "css grid background", "css stripes background", "css background patterns"],
       seoH1: "CSS Background Pattern Generator",
       introParagraph:
-        "Give a section, card or full page a patterned background using nothing but CSS. Choose one of twelve seamless patterns, from polka dots, a graph-paper grid and pinstripes to waves, zigzags, triangles, crosses, hexagons, diamonds and rings, then set the scale, line width, angle, opacity and colours. The generator writes a background-color and a background-image that embeds the pattern as a compact, URL-encoded SVG, with background-size set to one tile so the browser repeats it. There's no image to upload or host, the CSS works in every modern browser, and because it's vector, it stays crisp on high-density screens. Rotated patterns are handled with a full-size SVG pattern so they still tile without seams. Make the background transparent to layer the pattern over a gradient or photo. The SVG and a PNG export are there too if you need them. Generated in your browser.",
+        "Give a section, card or full page a patterned background using nothing but CSS. Choose one of twelve seamless patterns, from polka dots, a graph-paper grid and pinstripes to waves, zigzags, triangles, crosses, hexagons, diamonds and rings, then set the scale, line width, angle, opacity and colours. The generator writes a background-color and a background-image that embeds the pattern as a compact, URL-encoded SVG, with background-size set to one tile so the browser repeats it. There's no image file to host, the CSS works in every modern browser, and because it's vector, it stays crisp on high-density screens. Rotated patterns are handled with a full-size SVG pattern so they still tile without seams. Make the background transparent to layer the pattern over a gradient or photo. The SVG and a PNG export are there too if you need them. Generated in your browser.",
       howTo: {
         name: "How to Create a CSS Background Pattern",
         description: "Make a pure CSS pattern in three steps.",
@@ -414,13 +414,13 @@ export const designVariants: ToolVariant[] = [
         "monogram favicon generator",
       ],
       introParagraph:
-        "No logo yet? A letter or two on a coloured shape makes a crisp, recognisable favicon that reads well even at 16 pixels. Type your initials, a monogram or a short abbreviation, pick a font style (sans, serif, mono, rounded, condensed or slab, all from fonts already on your device) and a weight, then set the text and background colours. Choose a square, rounded square or circle, adjust the corner radius and padding, and the letters are sized automatically to fill the shape evenly, using the real measured glyph bounds rather than a rough guess. The preview shows every size side by side and a browser tab mock-up, so you can check that the letters stay legible. The download is a complete favicon kit: a multi-size favicon.ico, 16 and 32 px PNGs, an Apple touch icon, Android 192 and 512 px icons, an optional maskable icon, a site.webmanifest and the HTML tags for your page's head. Switch to Image or SVG at any time to use a logo instead. Everything is generated in your browser.",
+        "No logo yet? A letter or two on a coloured shape makes a crisp, recognisable favicon that reads well even at 16 pixels. Type your initials, a monogram or a short abbreviation, pick a font (a system style such as sans, serif, mono, rounded, condensed or slab, or one of 16 open-licence fonts served from this site) and a weight, then set the text and background colours. Choose a square, rounded square or circle, adjust the corner radius and padding, and the letters are sized automatically to fill the shape evenly, using the real measured glyph bounds rather than a rough guess. The preview shows every size side by side and a browser tab mock-up, so you can check that the letters stay legible. The download is a complete favicon kit: a multi-size favicon.ico, 16 and 32 px PNGs, an Apple touch icon, Android 192 and 512 px icons, an optional maskable icon, a site.webmanifest and the HTML tags for your page's head. Switch to Image or SVG at any time to use a logo instead. Everything is generated in your browser.",
       howTo: {
         name: "How to Make a Favicon from Text",
         description: "Turn letters into a full favicon set in four steps.",
         steps: [
           { name: "Type the letters", text: "Enter one to three letters in the Text box." },
-          { name: "Choose font and colours", text: "Pick the font style and weight, then the text and background colours." },
+          { name: "Choose font and colours", text: "Pick the Font and Weight, then the text and background colours." },
           { name: "Pick a shape", text: "Choose Square, Rounded or Circle and set the corner radius and padding." },
           { name: "Download", text: "Fill in the manifest fields and click Download ZIP, then paste the HTML tags into your site." },
         ],
@@ -433,7 +433,7 @@ export const designVariants: ToolVariant[] = [
         {
           question: "Which fonts can I use?",
           answer:
-            "The tool uses font styles installed on your device, so nothing is downloaded. The letters are drawn into the PNG and ICO files, so visitors see exactly what you designed even without those fonts.",
+            "Six system styles (sans, serif, mono, rounded, condensed and slab) that use fonts already on your device, or one of 16 open-licence fonts such as Inter or Fraunces, loaded from this site rather than a font service. The letters are drawn into the PNG and ICO files, so visitors see exactly what you designed even without those fonts.",
         },
         {
           question: "Which colours make a favicon stand out?",

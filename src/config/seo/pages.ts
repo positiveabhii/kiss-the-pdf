@@ -6,52 +6,29 @@ export type PageCopy = { title: string; description: string };
 
 export const PAGE_SEO = {
   "home": {
-    title: "KissThePDF (KissPDF) – Free PDF & Online Tools, No Upload",
-    description: "Free PDF tools plus invoices, fonts, JSON, QR codes and calculators, all in your browser. Merge, compress and sign PDFs with no upload and no sign-up.",
+    title: "Free PDF Tools That Never Upload Your Files | KissThePDF",
+    description: "Merge, compress, sign and convert PDFs free, plus invoices, fonts and JSON tools. Everything runs in your browser: no upload, no sign-up, no watermark.",
   },
   "tools": {
     title: "All Free Online Tools \u2013 PDF, Fonts, Invoices & More",
     description: "Browse every free KissThePDF tool by category: PDF, business, fonts, design, developer, data, security and utilities. All run in your browser with no upload.",
   },
-  "blog": {
-    title: "Blog: Free Tool Guides, Comparisons & Explainers",
-    description: "How-tos, honest comparisons and plain-English explainers on PDFs, invoices, fonts, privacy, developer tools and calculators, written by the KissThePDF team.",
-  },
-  "guides": {
-    title: "PDF How-To Guides: Step-by-Step Tutorials",
-    description: "Free step-by-step guides to merge, split, compress, convert, edit, sign and protect PDF files, all done in your browser with no upload and no sign-up needed.",
-  },
   "ai-tools": {
     title: "Free AI Tools with Your Own API Key",
-    description: "Use AI in 70+ free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go from your browser to that provider. No sign-up.",
+    // The page fills in the live count (see aiToolsDescription in src/app/(app)/ai-tools/page.tsx).
+    description: "Use AI in free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go from your browser to that provider. No sign-up.",
   },
   "contact": {
     title: "Contact the Maker of KissThePDF",
-    description: "Get in touch with Abhi, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn, Instagram and GitHub.",
+    description: "Get in touch with Abhi Jain, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn and GitHub.",
   },
-  "alt/adobe-acrobat": {
-    title: "Free Adobe Acrobat Alternative – No Install",
-    description: "A free Adobe Acrobat alternative that runs in your browser: edit, sign, merge, compress and convert PDFs with no install, no upload, no sign-up, no watermark.",
+  "about": {
+    title: "About KissThePDF and Its Maker",
+    description: "Who makes KissThePDF, where it is built, how the free browser tools work without uploading your files, and how each tool is tested before it ships.",
   },
-  "alt/ilovepdf": {
-    title: "Free iLovePDF Alternative – No Upload, No Limits",
-    description: "A free iLovePDF alternative that never uploads your files: merge, split, compress and convert PDFs in your browser with no sign-up and no daily task limit.",
-  },
-  "alt/sejda": {
-    title: "Free Sejda Alternative – No 3 Tasks per Hour",
-    description: "A free Sejda alternative with no three-tasks-per-hour cap: edit, merge, split and compress PDFs in your browser. No upload, no sign-up, and no watermark.",
-  },
-  "alt/smallpdf": {
-    title: "Free Smallpdf Alternative – No Daily Limits",
-    description: "A free Smallpdf alternative with no daily limit or paywall: compress, merge, convert and sign PDFs in your browser. No upload, no sign-up, no watermark.",
-  },
-  "alt/pdf24": {
-    title: "Free PDF24 Alternative – Works on Mac & Linux",
-    description: "A free PDF24 alternative that needs no Windows install: merge, compress, edit and convert PDFs in any browser on Mac, Windows or Linux. No upload, no sign-up.",
-  },
-  "alt/stirling-pdf": {
-    title: "Stirling-PDF Alternative – No Docker, No Server",
-    description: "A Stirling-PDF alternative with nothing to host: 100+ PDF tools run in your browser, so there is no Docker, no server, no upload and no sign-up to deal with.",
+  "terms": {
+    title: "Terms of Use",
+    description: "Terms of use for KissThePDF: free browser tools with no account, provided as is. You check the results; AI features use your own key and provider terms.",
   },
   "privacy": {
     title: "Privacy Model: Your Files Are Never Uploaded",
@@ -125,8 +102,9 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     title: "Free Online Utilities – Calculators & More",
     description: "Free everyday utilities that run in your browser: calculators, unit converters, date and time tools, QR codes, barcodes and timers. No sign-up, no install.",
   },
+  // "Free fonts for commercial use" belongs to /free-fonts; this hub is the index of font tools.
   "fonts": {
-    title: "Free Fonts for Commercial Use \u2013 Download & Pair",
-    description: "Preview and download 117 free open-licensed fonts, find free alternatives to Gotham, Helvetica and other paid fonts, pair fonts and make fancy text.",
+    title: "Font Tools: Pairing, Premium Alternatives & More",
+    description: "Font tools in your browser: pair fonts for a brand, find free alternatives to Gotham, Helvetica and other paid fonts, make fancy text and convert font files.",
   },
 };

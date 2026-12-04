@@ -11,6 +11,7 @@ import { AI_COVERAGE } from "@/features/tools/ai-kit/coverage";
 import { PROVIDER_IDS, PROVIDERS } from "@/features/tools/ai-kit/provider-meta";
 import { ConnectAiButton } from "@/features/tools/ai-kit/ConnectAiButton";
 import { jsonLd } from "@/lib/json-ld";
+import { publisherRef } from "@/lib/schema";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { categoryName } from "@/config/category-copy";
@@ -24,8 +25,12 @@ const withAi = tools.filter((t) => {
 const withoutAi = tools.length - withAi.length;
 const aiCount = withAi.length;
 
+/** The meta description with the live count, so it always matches the list on the page. */
+const description = PAGE_SEO["ai-tools"].description.replace("Use AI in free tools", `Use AI in ${aiCount} free tools`);
+
 export const metadata: Metadata = pageMetadata({
   ...PAGE_SEO["ai-tools"],
+  description,
   path: PATH,
   keywords: [
     "free ai tools",
@@ -101,8 +106,9 @@ export default function AiToolsPage() {
         "@id": url,
         url,
         name: "Free AI Tools with Your Own API Key",
-        description: PAGE_SEO["ai-tools"].description,
+        description,
         isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+        publisher: publisherRef(),
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: withAi.length,

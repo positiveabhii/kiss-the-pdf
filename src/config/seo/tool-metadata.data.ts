@@ -90,7 +90,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     description: "Fix sideways pages: turn single PDF pages or select several and rotate them together, with live previews. In your browser, no upload, no sign-up.",
     h1: "Rotate PDF Pages Online for Free",
     primaryKeyword: "rotate pdf",
-    secondaryKeywords: ["turn pdf", "rotate pdf pages", "change pdf orientation"],
+    secondaryKeywords: ["turn pdf", "rotate pdf pages", "rotate pdf page 90 degrees"],
     lead: "Rotate PDF pages one at a time or in groups while watching the previews turn, then save the corrected file.",
   },
   "rotate-entire-pdf": {
@@ -658,7 +658,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     description: "Collect dates in one consistent format: Adobe Acrobat and Reader check each entry as it is typed. Built in your browser with no upload and no sign-up.",
     h1: "Add Date Field to PDF Forms",
     primaryKeyword: "add date field to pdf",
-    secondaryKeywords: ["insert date field in pdf", "pdf date field format", "date picker in pdf form"],
+    secondaryKeywords: ["insert date field in pdf", "pdf date field format", "date input field in pdf form"],
     lead: "Add date field to PDF forms with a format of your choice, which Adobe Acrobat and Reader check as the date is typed.",
   },
   "add-initials": {
@@ -678,12 +678,12 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     lead: "Draw signature on PDF pages with an on-screen pad; it adds a visible image of your signature, not a cryptographic digital signature.",
   },
   "upload-signature": {
-    title: "Upload Signature to PDF Online Free – No Upload",
+    title: "Add Signature Image to PDF Online Free",
     description: "Use a PNG or JPG of your handwritten signature, remove its white background, and place it on a PDF. Runs in your browser with no upload and no sign-up.",
-    h1: "Upload Signature to PDF as an Image",
-    primaryKeyword: "upload signature to pdf",
-    secondaryKeywords: ["add signature image to pdf", "insert signature image in pdf", "sign pdf with image"],
-    lead: "Upload signature to PDF pages from a PNG or JPG photo, with an option to remove the white paper background first.",
+    h1: "Add Signature Image to PDF from a Photo or Scan",
+    primaryKeyword: "add signature image to pdf",
+    secondaryKeywords: ["upload signature to pdf", "insert signature image in pdf", "sign pdf with image"],
+    lead: "Add signature image to PDF pages from a PNG or JPG photo, with an option to remove the white paper background first.",
   },
   "flatten-pdf-form": {
     title: "Flatten PDF Form Online Free – No Upload",

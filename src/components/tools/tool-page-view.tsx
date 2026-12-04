@@ -6,21 +6,27 @@ import { toolVariants, type ToolVariant } from "@/config/tool-variants";
 import { relatedToolsFor } from "@/config/seo/related-tools";
 import { categoryStyle } from "@/config/category-style";
 import { categoryHref } from "@/config/categories";
+import { tools } from "@/config/tools";
 import { getGuideForTool } from "@/content/guides";
 import { ToolRenderer } from "@/features/tools/ToolRenderer";
+import { AI_COVERAGE } from "@/features/tools/ai-kit/coverage";
 import { valueKindFor } from "@/components/brand/value-art";
-import { GuideText, guidePlainText } from "@/components/guides/guide-text";
+import { guidePlainText } from "@/components/guides/guide-text";
 import type { ToolDefinition } from "@/types";
 import { FavoriteStar, MobileNavButton, RelatedMenu } from "./tool-topbar";
-import { ToolInfoDrawer } from "./tool-info-drawer";
+import { ToolAbout, type AboutStep } from "./tool-about";
 import { ToolPreviewProvider } from "./tool-preview-context";
 import { jsonLd } from "@/lib/json-ld";
+import { authorRef, publisherRef } from "@/lib/schema";
+import { browserRequirements } from "@/lib/tool-tech";
+import { CONTENT_REVIEWED } from "@/lib/site-facts";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";
 import { categoryLabel, categoryName } from "@/config/category-copy";
 
 /**
  * A tool page: structured data, the top bar (the page's H1), the tool itself
- * and the status bar.
+ * and the status bar on the first screen, then the visible about / how-to /
+ * FAQ / presets / related section below it.
  */
 /** schema.org applicationCategory per tool category (Google's documented values). */
 const APP_CATEGORY: Partial<Record<string, string>> = {
@@ -46,18 +52,35 @@ export function ToolPageView({
 }) {
   const homePath = "/";
   const guide = getGuideForTool(baseId);
+  const baseTool = tools.find((t) => t.id === baseId);
+  const isVariant = toolConfig.id !== baseId;
 
-  // Indexable copy. The editor is client-only, so without this the HTML is just
-  // the H1. It lives in a drawer so the editor page itself never scrolls.
+  // Indexable copy, shown below the tool. A tool without its own steps or FAQ
+  // falls back to the matching how-to guide's (the guide pages themselves are gone).
   const aboutText = toolConfig.introParagraph ?? guide?.summary ?? toolConfig.seoDescription;
   const faqs = toolConfig.faqs?.length ? toolConfig.faqs : (guide?.faqs ?? []);
+  const guideSteps: AboutStep[] =
+    guide?.sections.flatMap((section) => section.blocks).find((b) => b.type === "steps")?.items.map((i) => ({ name: i.title, text: i.text })) ?? [];
+  const steps: AboutStep[] = toolConfig.howTo?.steps ?? guideSteps;
   // Every tool page links to 4–6 related tools: its own picks first, topped up from its category.
   const relatedTools = relatedToolsFor(toolConfig, baseId);
 
   // Preset pages of this tool (e.g. /compress-pdf-to-100kb), cross-linked from the base tool and from each other.
   const sizeVariants = toolVariants.filter((v) => v.baseToolId === baseId && v.slug !== toolConfig.id);
+  const presetsHeading = presetHeading(baseTool ?? toolConfig, isVariant, sizeVariants.length);
 
   const canonicalUrl = `${siteConfig.url}${toolConfig.href}`;
+  const updated = toolConfig.updated ?? baseTool?.updated ?? CONTENT_REVIEWED;
+
+  // featureList: the tool's own capability lines when it has them, otherwise what we can state from data.
+  const coverage = AI_COVERAGE[baseId];
+  const aiActions = coverage && "ai" in coverage ? coverage.ai : [];
+  const featureList = [
+    "Runs in the browser: files and text are not uploaded",
+    "Free, no account or sign-up",
+    ...(toolConfig.features ?? baseTool?.features ?? []),
+    ...(aiActions.length ? [`Optional AI with your own API key: ${aiActions.join("; ")}`] : []),
+  ];
 
   const jsonLdApp = {
     "@context": "https://schema.org",
@@ -67,7 +90,13 @@ export function ToolPageView({
     "url": canonicalUrl,
     "applicationCategory": APP_CATEGORY[toolConfig.category] ?? "UtilitiesApplication",
     "operatingSystem": "All (Modern Web Browsers)",
-    "browserRequirements": "Requires JavaScript and WebAssembly enabled.",
+    "browserRequirements": browserRequirements(baseId),
+    "isAccessibleForFree": true,
+    "featureList": featureList,
+    "dateModified": updated,
+    "inLanguage": "en",
+    "author": authorRef(),
+    "publisher": publisherRef(),
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -91,9 +120,10 @@ export function ToolPageView({
         "name": categoryName(toolConfig.category),
         "item": `${siteConfig.url}${categoryHref(toolConfig.category)}`
       },
+      ...(isVariant && baseTool ? [{ "@type": "ListItem", "position": 3, "name": baseTool.name, "item": `${siteConfig.url}${baseTool.href}` }] : []),
       {
         "@type": "ListItem",
-        "position": 3,
+        "position": isVariant && baseTool ? 4 : 3,
         "name": toolConfig.name,
         "item": canonicalUrl
       }
@@ -164,75 +194,17 @@ export function ToolPageView({
         </div>
         <FavoriteStar toolId={baseId} name={toolConfig.name} />
         <div className="hidden sm:block">
-          <RelatedMenu related={relatedTools.map((t) => ({ name: t.name, href: t.href }))} guide={guide ? { title: guide.title, href: `/guides/${guide.slug}` } : undefined} />
+          <RelatedMenu related={relatedTools.map((t) => ({ name: t.name, href: t.href }))} />
         </div>
         <div className="ml-auto flex items-center gap-2">
-        <ToolInfoDrawer title={`About ${toolConfig.name}`}>
-          <article className="space-y-8 text-ink">
-            <section className="space-y-2">
-              <h2 className="font-display text-lg font-extrabold tracking-tight">{`About ${toolConfig.name}`}</h2>
-              <p className="text-sm leading-relaxed text-ink-soft"><GuideText text={aboutText} /></p>
-            </section>
-
-            {toolConfig.howTo && (
-              <section className="space-y-3">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[0] || toolConfig.howTo.name}</h2>
-                <ol className="space-y-3">
-                  {toolConfig.howTo.steps.map((step, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="kp-tile h-7 w-7 shrink-0 rounded-full bg-butter font-display text-xs font-extrabold">{i + 1}</span>
-                      <div>
-                        <h3 className="text-sm font-bold">{step.name}</h3>
-                        <p className="text-sm text-ink-soft">{step.text}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
-
-            {faqs.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[1] || "Frequently asked questions"}</h2>
-                <div className="divide-y-2 divide-ink/10">
-                  {faqs.map((faq) => (
-                    <div key={faq.question} className="py-3">
-                      <h3 className="text-sm font-bold">{faq.question}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-ink-soft"><GuideText text={faq.answer} /></p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {sizeVariants.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">Compress a PDF to a specific size</h2>
-                <div className="flex flex-wrap gap-2">
-                  {sizeVariants.map((v) => (
-                    <Link key={v.slug} href={`/${v.slug}`} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
-                      {v.definition.name}
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-
-
-            {relatedTools.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">{toolConfig.seoH2s?.[2] || "Related tools"}</h2>
-                <div className="flex flex-wrap gap-2">
-                  {relatedTools.map((t) => (
-                    <Link key={t.id} href={t.href} title={t.description} className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-semibold shadow-chunky-sm hover:bg-butter-soft">
-                      {t.name}
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-          </article>
-        </ToolInfoDrawer>
+          <a
+            href="#about-tool"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-sm font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+          >
+            <LucideIcons.Info size={16} aria-hidden="true" />
+            <span className="sm:hidden">About</span>
+            <span className="hidden sm:inline">About &amp; FAQ</span>
+          </a>
           <span
             className="hidden h-9 items-center gap-2 rounded-lg border-2 border-ink bg-mint px-3 font-mono text-[12px] font-bold uppercase tracking-wider text-ink shadow-chunky-sm lg:flex"
             title={"This tool runs in your browser. Nothing is uploaded."}
@@ -244,6 +216,8 @@ export function ToolPageView({
         </div>
       </div>
 
+      {/* First screen: the tool, centred in the space under the top bar, with the status bar pinned to its bottom. */}
+      <div className="flex min-h-[calc(100dvh-62px)] flex-col">
       {/* Canvas: the tool, centred in the available space */}
       <div className="flex flex-1 items-center justify-center px-3 py-4 sm:px-5 sm:py-5">
         <div className="w-full max-w-6xl">
@@ -265,6 +239,37 @@ export function ToolPageView({
         </span>
         <span className="hidden shrink-0 text-ink-muted sm:block">{"Runs in this browser · nothing uploaded"}</span>
       </div>
+      </div>
+
+      <ToolAbout
+        tool={toolConfig}
+        intro={aboutText}
+        steps={steps}
+        stepsHeading={toolConfig.seoH2s?.[0] || toolConfig.howTo?.name || `How to use ${toolConfig.name}`}
+        faqs={faqs}
+        faqHeading={toolConfig.seoH2s?.[1] && toolConfig.seoH2s[1] !== "Frequently Asked Questions" ? toolConfig.seoH2s[1] : `${toolConfig.name}: questions and answers`}
+        presets={sizeVariants.map((v) => ({ href: `/${v.slug}`, name: v.definition.name }))}
+        presetsHeading={presetsHeading}
+        backToBase={isVariant && baseTool ? { href: baseTool.href, name: `Back to ${baseTool.name}` } : undefined}
+        related={relatedTools}
+        relatedHeading={toolConfig.seoH2s?.[2] || "Related tools"}
+        updated={updated}
+      />
     </>
   );
+}
+
+/** Heading above a tool's preset links, phrased for what the presets are. */
+function presetHeading(base: ToolDefinition, isVariant: boolean, count: number): string {
+  if (base.presetsHeading) return base.presetsHeading;
+  switch (base.id) {
+    case "compress-pdf":
+      return "Compress a PDF to a specific size";
+    case "free-fonts":
+      return isVariant ? "More free font families" : `All ${count} free font families`;
+    case "premium-font-alternatives":
+      return isVariant ? "Free alternatives to other premium fonts" : `Free alternatives to ${count} premium fonts`;
+    default:
+      return isVariant ? `More ${base.name} presets` : `Ready-made ${base.name} presets`;
+  }
 }

@@ -54,7 +54,8 @@ export class PdfRenderer {
       canvasContext: ctx,
       viewport,
       canvas,
-      background: options.background === "white" ? "#ffffff" : undefined,
+      // pdf.js paints white when no background is given, so "transparent" must be explicit.
+      background: options.background === "transparent" ? "rgba(0,0,0,0)" : "#ffffff",
       intent: renderIntent(),
     }).promise;
 

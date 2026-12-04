@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { tools } from "@/config/tools";
 import { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, toolOgImage } from "@/lib/seo";
 import { getToolVariant, toolVariants, type ToolVariant } from "@/config/tool-variants";
 import type { ToolDefinition } from "@/types";
 import { ToolPageView } from "@/components/tools/tool-page-view";
@@ -53,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: toolConfig.href,
     // The tool's own search phrases only (see the note on siteConfig.keywords).
     keywords: toolConfig.keywords,
+    image: toolOgImage(toolConfig.id, toolConfig.name),
   });
 }
 

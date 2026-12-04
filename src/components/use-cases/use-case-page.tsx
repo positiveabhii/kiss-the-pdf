@@ -1,4 +1,6 @@
 import { BadgeCheck, CalendarCheck, ExternalLink, FileCheck2, ShieldCheck } from "lucide-react";
+import { browserRequirements } from "@/lib/tool-tech";
+import { authorRef, publisherRef } from "@/lib/schema";
 
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
@@ -24,7 +26,10 @@ function jsonLd(u: UseCase) {
       url,
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "All (Modern Web Browsers)",
-      browserRequirements: "Requires JavaScript and WebAssembly enabled.",
+      browserRequirements: browserRequirements(u.tool),
+      isAccessibleForFree: true,
+      author: authorRef(),
+      publisher: publisherRef(),
       inLanguage: "en",
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     },

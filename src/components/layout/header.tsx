@@ -13,13 +13,16 @@ interface HeaderProps {
 const SECTION: [prefix: string, label: string][] = [
   ["/tools", "All tools"],
   ["/ai-tools", "AI tools"],
-  ["/guides", "Guides"],
+  ["/government-exam-pdf-tools", "Exam & ID PDFs"],
+  ["/about", "About"],
   ["/contact", "Contact"],
+  ["/privacy", "Privacy"],
+  ["/security", "Security"],
+  ["/terms", "Terms"],
 ];
 
 function sectionLabel(pathname: string): string | undefined {
   if (pathname === "/") return "Dashboard";
-  if (pathname.endsWith("-alternative")) return "Compare";
   return SECTION.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1];
 }
 

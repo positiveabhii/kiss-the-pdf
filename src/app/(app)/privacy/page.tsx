@@ -5,7 +5,13 @@ import { PageToc } from "@/components/legal/page-toc";
 import { PageCta } from "@/components/legal/page-cta";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
-import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { BreadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { PolicyMeta } from "@/components/legal/legal-parts";
+import { siteConfig } from "@/config/site";
+import { authorRef, publisherRef } from "@/lib/schema";
+import { CONTENT_REVIEWED } from "@/lib/site-facts";
+
+const UPDATED = CONTENT_REVIEWED;
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO["privacy"], path: "/privacy" });
 
@@ -16,12 +22,26 @@ const headings = [
   { id: "ai-tools", text: "AI features and your API key", level: 2 },
   { id: "zero-uploads", text: "Verify it yourself", level: 2 },
   { id: "third-parties", text: "Hosting and third parties", level: 2 },
+  { id: "cookies-analytics", text: "Cookies and analytics", level: 2 },
   { id: "no-accounts", text: "No accounts, no file tracking", level: 2 },
+  { id: "who-runs-it", text: "Who runs KissThePDF", level: 2 },
 ];
 
 export default function PrivacyPage() {
   return (
     <div className="flex gap-10">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          url: `${siteConfig.url}/privacy`,
+          name: "Privacy model and policy",
+          dateModified: UPDATED,
+          inLanguage: "en",
+          author: authorRef(),
+          publisher: publisherRef(),
+        }}
+      />
       <BreadcrumbJsonLd trail={[{ name: "Privacy policy", path: "/privacy" }]} />
       <div className="flex-1 min-w-0 space-y-8">
         <div>
@@ -29,6 +49,7 @@ export default function PrivacyPage() {
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
             KissThePDF is built on one principle: <em>the safest way to handle someone&apos;s files is never to receive them.</em> That applies to every tool, from Merge PDF to the GST invoice generator, the JSON formatter and the file encryptor.
           </p>
+          <PolicyMeta updated={UPDATED} />
         </div>
 
         <section id="core-philosophy" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
@@ -112,7 +133,7 @@ export default function PrivacyPage() {
           <ul className="list-inside list-disc space-y-1 text-[15px] leading-relaxed text-ink-soft">
             <li>Watch the browser&apos;s Network tab while a tool processes a file: no request contains it.</li>
             <li>Load a tool, switch to airplane mode, and run it: it still works.</li>
-                      </ul>
+          </ul>
         </section>
 
         <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
@@ -122,10 +143,34 @@ export default function PrivacyPage() {
           </p>
         </section>
 
+        <section id="cookies-analytics" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Cookies and analytics</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            The site uses <strong className="text-ink">Google Analytics</strong> to count visits. It sets Google Analytics cookies (named <code>_ga</code> and{" "}
+            <code>_ga_…</code>) in your browser so that repeat visits can be counted, and Google receives the page address, an approximate location derived from your
+            IP address, and your device and browser type. It does not receive your files, the text you type or the results you make, because those never leave the
+            page. Google processes this data under its own privacy policy.
+          </p>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            KissThePDF sets no advertising cookies and has no ads. You can block or delete the analytics cookies in your browser settings, or use a content blocker;
+            every tool keeps working without them.
+          </p>
+        </section>
+
         <section id="no-accounts" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">No accounts, no file tracking</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            KissThePDF needs no registration, sign-up or password. No script reads the contents of your files. The site uses Google Analytics to count page visits (which pages are opened, from which country and device); it never receives your files, the text you type or the results you make.
+            KissThePDF needs no registration, sign-up or password. No script reads the contents of your files, and there is no user database.
+          </p>
+        </section>
+
+        <section id="who-runs-it" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Who runs KissThePDF</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            KissThePDF is run by {siteConfig.author.name}, {siteConfig.author.locality}, {siteConfig.author.country} (see{" "}
+            <Link href="/about" className="font-semibold text-violet underline">About</Link>). For any privacy question or request, email{" "}
+            <a href={`mailto:${siteConfig.contact.email}`} className="font-semibold text-violet underline">{siteConfig.contact.email}</a>. The{" "}
+            <Link href="/terms" className="font-semibold text-violet underline">terms of use</Link> cover the rest.
           </p>
         </section>
 

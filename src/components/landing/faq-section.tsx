@@ -6,8 +6,11 @@ import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
+import { siteConfig } from "@/config/site";
 
-const FAQ_ITEMS = [
+const { author } = siteConfig;
+
+const BASE_FAQ = [
   {
     question: "Is KissThePDF free?",
     answer: "Yes. Every tool is free: PDF tools, invoice and receipt makers, fonts, developer and data tools, calculators and converters. There is no subscription, no paywall, no watermark and no daily limit.",
@@ -41,17 +44,19 @@ const FAQ_ITEMS = [
     answer: "Once a tool's page has loaded, many tools keep working without a connection because the work happens on your device. Full offline support is not guaranteed for every tool.",
   },
   {
-    question: "Is there a file-size limit?",
-    answer: "There is no server-side limit because nothing is uploaded. The practical limit is your device's memory; most phones and computers handle everyday PDFs, photos and CSV files easily.",
+    question: "Do you track what I do?",
+    answer: "The site uses Google Analytics, which sets cookies to count page visits (which pages are opened, from which country and device). It never sees your files, the text you type or the results you download, because those never leave your browser.",
   },
   {
-    question: "Do you track what I do?",
-    answer: "The site uses Google Analytics to count page visits. It never sees your files, the text you type or the results you download, because those never leave your browser.",
+    question: "Who makes KissThePDF?",
+    answer: `${author.name}, a developer in ${author.locality}, ${author.country}, builds and maintains KissThePDF. The About page explains how the tools are built and tested, and the contact page reaches him directly.`,
   },
 ];
 
-export function FaqSection() {
+/** `fileSizeAnswer` comes from the server (src/lib/site-facts.ts) so the limit stated here matches the tools. */
+export function FaqSection({ fileSizeAnswer }: { fileSizeAnswer: string }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const FAQ_ITEMS = [...BASE_FAQ.slice(0, 8), { question: "Is there a file-size limit?", answer: fileSizeAnswer }, ...BASE_FAQ.slice(8)];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -66,14 +71,22 @@ export function FaqSection() {
           <div className="lg:sticky lg:top-28">
             <span className="kp-eyebrow mb-5">{"Questions"}</span>
             <h2 className="kp-heading text-ink">
-              {"Straight"} <span className="kp-highlight">{"answers."}</span>
+              {"Free PDF tools,"} <span className="kp-highlight">{"straight answers."}</span>
             </h2>
             <p className="mt-4 max-w-sm leading-relaxed text-ink-soft">
-              {"Still curious? Each tool page explains how it works, and the contact page reaches a real person."}
+              {"Privacy, limits, accounts and who is behind it. Each tool page also explains how that tool works, and the contact page reaches a real person."}
             </p>
-            <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
-              <Link href={"/guides"} className="kp-btn-secondary !px-4 !py-2 text-sm">{"How-to guides"}</Link>
+            <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
+              <Link href={"/about"} className="kp-btn-secondary !px-4 !py-2 text-sm">{"About the maker"}</Link>
+              <Link href={"/privacy"} className="kp-btn-secondary !px-4 !py-2 text-sm">{"Privacy model"}</Link>
             </div>
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-ink-soft">
+              {"Built and maintained by "}
+              <Link href="/about" className="font-bold text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
+                {author.name}
+              </Link>
+              {`, a developer in ${author.locality}, ${author.country}.`}
+            </p>
           </div>
         </Reveal>
 

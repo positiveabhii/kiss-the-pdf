@@ -1,47 +1,10 @@
 /** English display copy for each tool category, keyed by category id (e.g. "Organization"). */
-/** Category name, e.g. in the sidebar and breadcrumbs. */
-export const CATEGORY_NAME: Record<string, string> = {
-  "Organization": "Organization",
-  "Pages": "Pages",
-  "Convert": "Convert",
-  "Edit": "Edit",
-  "Security": "Security",
-  "Forms": "Forms",
-  "Enhancement": "Enhancement",
-  "Reading": "Reading",
-  "AI": "AI",
-  "Design": "Design",
-  "Developer": "Developer",
-  "Data": "Data",
-  "Business": "Business",
-  "Utilities": "Utilities",
-  "Fonts": "Fonts",
-  "Text": "Text",
-  "Social": "Social",
-};
-
-/** Short uppercase label shown above a tool name. */
-export const CATEGORY_LABEL: Record<string, string> = {
-  "Organization": "Organize",
-  "Pages": "Pages",
-  "Convert": "Convert",
-  "Edit": "Edit",
-  "Security": "Security",
-  "Forms": "Forms",
-  "Enhancement": "Enhance",
-  "Reading": "Read",
-  "AI": "AI",
-  "Design": "Design",
-  "Developer": "Developer",
-  "Data": "Data",
-  "Business": "Business",
-  "Utilities": "Utilities",
-  "Fonts": "Fonts",
-  "Text": "Text",
-  "Social": "Social",
-};
-
-/** Section heading on the home page and category pages. */
+/**
+ * The one name of each category, used everywhere: sidebar, breadcrumbs, the
+ * label above a tool name, home page and category page headings. (One
+ * vocabulary, so the sidebar never says "Reading" while the page says
+ * "Read & compress".)
+ */
 export const CATEGORY_HEADING: Record<string, string> = {
   "Organization": "Organize PDFs",
   "Pages": "Page tools",
@@ -57,7 +20,7 @@ export const CATEGORY_HEADING: Record<string, string> = {
   "Data": "Data & CSV",
   "Business": "Business",
   "Utilities": "Everyday utilities",
-  "Fonts": "Free fonts",
+  "Fonts": "Font tools",
   "Text": "Text tools",
   "Social": "Social media tools",
 };
@@ -84,7 +47,8 @@ export const CATEGORY_BLURB: Record<string, string> = {
 };
 
 const or = (map: Record<string, string>, id: string) => map[id] ?? id;
-export const categoryName = (id: string) => or(CATEGORY_NAME, id);
-export const categoryLabel = (id: string) => or(CATEGORY_LABEL, id);
 export const categoryHeading = (id: string) => or(CATEGORY_HEADING, id);
+/** Same as categoryHeading; kept as named entry points for the places that show it. */
+export const categoryName = categoryHeading;
+export const categoryLabel = categoryHeading;
 export const categoryBlurb = (id: string) => CATEGORY_BLURB[id] ?? "";

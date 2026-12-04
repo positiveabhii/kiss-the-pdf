@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Cpu, Download, FileText, ServerOff } from "lucide-react";
+import { ArrowRight, Cpu, Download, FileText, Plane, ServerOff } from "lucide-react";
 import { Reveal, StaggerGrid } from "./reveal";
 
 const STEPS: { icon: typeof FileText; title: string; text: string }[] = [
@@ -10,7 +10,29 @@ const STEPS: { icon: typeof FileText; title: string; text: string }[] = [
   { icon: Download, title: "Download the result", text: "The PDF, image, font or code is created in memory and saved straight to your downloads. Close the tab and it is gone." },
 ];
 
-/** "How it works" and the privacy model, told as one story. */
+/** Two ways to check the no-upload claim: one for people with developer tools open, one for everyone. */
+const VERIFY: { icon: typeof FileText; title: string; steps: string[] }[] = [
+  {
+    icon: ServerOff,
+    title: "With the Network tab",
+    steps: [
+      "Open a tool, then your browser's developer tools (F12, or Cmd+Option+I on a Mac) and the Network tab.",
+      "Add a file and run the tool.",
+      "Look through the requests: none of them carries your file. You only see the page's own scripts and analytics.",
+    ],
+  },
+  {
+    icon: Plane,
+    title: "With airplane mode",
+    steps: [
+      "Open the tool you need and let the page finish loading.",
+      "Turn on airplane mode or switch off Wi-Fi.",
+      "Add your file and run it. It still works, because nothing needs a server.",
+    ],
+  },
+];
+
+/** "How it works" and the privacy model, told as one story, ending with how to verify it. */
 export function PrivacySection() {
   return (
     <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden border-b-2 border-ink bg-ink py-24 text-white">
@@ -52,17 +74,36 @@ export function PrivacySection() {
         </StaggerGrid>
 
         <Reveal delay={150}>
-          <div className="mt-8 flex flex-col gap-4 rounded-2xl border-2 border-ink bg-butter px-6 py-5 text-ink shadow-chunky sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-center gap-3 text-sm font-semibold text-ink">
-              <ServerOff size={18} className="shrink-0" aria-hidden="true" />
-              {"Don't take our word for it: open your browser's Network tab while a tool runs. Your file never appears."}
+          <div id="verify" className="mt-8 scroll-mt-24 rounded-2xl border-2 border-ink bg-butter p-6 text-ink shadow-chunky sm:p-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h3 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{"Verify it yourself"}</h3>
+                <p className="mt-1 max-w-2xl text-[15px] font-medium text-ink">{"Don't take our word for it. Either check takes under a minute and works on any tool."}</p>
+              </div>
+              <Link href={"/privacy"} className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm">
+                {"Read the privacy model"} <ArrowRight size={15} />
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {VERIFY.map(({ icon: Icon, title, steps }) => (
+                <div key={title} className="rounded-xl border-2 border-ink bg-white p-5">
+                  <p className="flex items-center gap-2 font-display text-lg font-extrabold">
+                    <Icon size={18} aria-hidden="true" /> {title}
+                  </p>
+                  <ol className="mt-3 space-y-2">
+                    {steps.map((step, i) => (
+                      <li key={step} className="flex gap-2.5 text-[14.5px] leading-relaxed text-ink-soft">
+                        <span className="kp-tile h-6 w-6 shrink-0 rounded-full bg-butter font-display text-[12px] font-extrabold text-ink">{i + 1}</span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-[13.5px] font-medium text-ink">
+              {"The exception is optional AI: when you click an AI action, the content it needs goes from your browser straight to the AI provider you chose, with your own key."}
             </p>
-            <Link
-              href={"/ai-tools"}
-              className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm"
-            >
-              {"How it works under the hood"} <ArrowRight size={15} />
-            </Link>
           </div>
         </Reveal>
       </div>

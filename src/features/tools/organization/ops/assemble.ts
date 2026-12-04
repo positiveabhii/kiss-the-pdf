@@ -1,6 +1,7 @@
 import { degrees, PDFDocument, type PDFPage } from "pdf-lib";
 
 import { loadPdf, PAGE_SIZES, savePdf, UserFacingError } from "../../core/pdf-io";
+import { copyOutlines, type PageMap } from "./outline";
 
 /**
  * The one primitive every organization tool is built on: describe the output
@@ -8,7 +9,9 @@ import { loadPdf, PAGE_SIZES, savePdf, UserFacingError } from "../../core/pdf-io
  * an optional extra rotation, or a blank page) and build it with pdf-lib.
  *
  * copyPages keeps each page's content, annotations (links, form widgets),
- * resources and its own /Rotate. Pure: no DOM, runs in Node too.
+ * resources and its own /Rotate. Bookmarks (the outline) are rebuilt
+ * separately by copyOutlines, pointing at the copied pages; bookmarks to pages
+ * left out are dropped. Pure: no DOM, runs in Node too.
  */
 
 export type PagePlanItem =
@@ -26,6 +29,8 @@ export type PagePlanItem =
 export interface OpOptions {
   onProgress?: (current: number, total: number) => void;
   signal?: AbortSignal;
+  /** Carry the sources' bookmarks over (default true). */
+  keepBookmarks?: boolean;
 }
 
 export function throwIfAborted(signal?: AbortSignal) {
@@ -41,7 +46,7 @@ export function normalizeAngle(angle: number): number {
 export async function assemblePdf(
   sources: PDFDocument[],
   plan: PagePlanItem[],
-  { onProgress, signal }: OpOptions = {}
+  { onProgress, signal, keepBookmarks = true }: OpOptions = {}
 ): Promise<PDFDocument> {
   if (plan.length === 0) {
     throw new UserFacingError("The result would have no pages. Keep at least one page.");
@@ -70,6 +75,7 @@ export async function assemblePdf(
     copies.set(source, await out.copyPages(sources[source], indices));
   }
 
+  const pageMap: PageMap = sources.map(() => new Map());
   plan.forEach((item, i) => {
     throwIfAborted(signal);
     if (item.kind === "blank") {
@@ -80,9 +86,11 @@ export async function assemblePdf(
         page.setRotation(degrees(normalizeAngle(page.getRotation().angle + item.rotate)));
       }
       out.addPage(page);
+      if (!pageMap[item.source].has(item.index)) pageMap[item.source].set(item.index, page.ref);
     }
     onProgress?.(i + 1, plan.length);
   });
+  if (keepBookmarks) copyOutlines(out, sources, pageMap);
   return out;
 }
 

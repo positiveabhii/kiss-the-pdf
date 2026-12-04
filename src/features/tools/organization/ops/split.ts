@@ -1,7 +1,8 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, type PDFRef } from "pdf-lib";
 
 import { loadPdf, outputName, savePdf, UserFacingError } from "../../core/pdf-io";
 import { throwIfAborted, type OpOptions } from "./assemble";
+import { copyOutlines } from "./outline";
 import { parseRangeGroups, rangeLabel, type RangeGroup } from "./ranges";
 
 export type SplitMode =
@@ -44,7 +45,13 @@ async function buildRange(src: PDFDocument, groups: RangeGroup[]): Promise<PDFDo
     Array.from({ length: g.end - g.start + 1 }, (_, i) => g.start - 1 + i)
   );
   const pages = await out.copyPages(src, indices);
-  pages.forEach((p) => out.addPage(p));
+  const pageMap = new Map<number, PDFRef>();
+  pages.forEach((p, i) => {
+    out.addPage(p);
+    if (!pageMap.has(indices[i])) pageMap.set(indices[i], p.ref);
+  });
+  // Each part keeps the bookmarks that point at its own pages.
+  copyOutlines(out, [src], [pageMap]);
   return out;
 }
 

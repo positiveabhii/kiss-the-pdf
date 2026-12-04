@@ -5,8 +5,6 @@ import { Wordmark } from "./landing-header";
 
 type FooterLink = { href: string; label: string };
 
-const alternative = (name: string, slug: string): FooterLink => ({ label: `${name} alternative`, href: `/${slug}-alternative` });
-
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Popular tools",
@@ -36,34 +34,31 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "Learn",
+    title: "About",
     links: [
-      { label: "How-to guides", href: "/guides" },
+      { label: "About KissThePDF", href: "/about" },
       { label: "How it works", href: "/#how-it-works" },
-    ],
-  },
-  {
-    title: "Compare",
-    links: [
-      alternative("Adobe Acrobat", "adobe-acrobat"),
-      alternative("Smallpdf", "smallpdf"),
-      alternative("iLovePDF", "ilovepdf"),
-      alternative("Sejda", "sejda"),
-      alternative("PDF24", "pdf24"),
-      alternative("Stirling-PDF", "stirling-pdf"),
-    ],
-  },
-  {
-    title: "Project",
-    links: [
+      { label: "Verify it yourself", href: "/#verify" },
+      { label: "AI tools (your own key)", href: "/ai-tools" },
       { label: "Contact", href: "/contact" },
-      { label: "Email", href: `mailto:${siteConfig.contact.email}` },
-      { label: "LinkedIn", href: siteConfig.contact.linkedin },
-      { label: "Instagram", href: siteConfig.contact.instagram },
-      { label: "GitHub", href: siteConfig.contact.github },
-      { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
+    ],
+  },
+  {
+    title: "Policies",
+    links: [
       { label: "Privacy", href: "/privacy" },
       { label: "Security", href: "/security" },
+      { label: "Terms of use", href: "/terms" },
+    ],
+  },
+  {
+    title: "Elsewhere",
+    links: [
+      { label: "Email", href: `mailto:${siteConfig.contact.email}` },
+      { label: "LinkedIn", href: siteConfig.contact.linkedin },
+      { label: "GitHub", href: siteConfig.contact.github },
+      { label: "Instagram", href: siteConfig.contact.instagram },
+      { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
     ],
   },
 ];
@@ -95,7 +90,7 @@ export function LandingFooter() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{col.title}</h3>
+                <p className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-butter">{col.title}</p>
                 <ul className="space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.href}>
@@ -118,7 +113,13 @@ export function LandingFooter() {
 
         <div className="mt-14 flex flex-col gap-3 border-t-2 border-white/15 pt-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>{"© 2026 KissThePDF · All rights reserved"}</p>
-          <p>{"Made for people who would rather not upload their documents."}</p>
+          <p>
+            {"Made by "}
+            <Link href="/about" className="font-semibold text-white/80 underline decoration-butter decoration-2 underline-offset-4 hover:text-white">
+              {siteConfig.author.name}
+            </Link>
+            {` in ${siteConfig.author.locality}, ${siteConfig.author.country}, for people who would rather not upload their documents.`}
+          </p>
         </div>
       </div>
     </footer>

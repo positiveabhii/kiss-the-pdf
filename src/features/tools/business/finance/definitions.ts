@@ -70,7 +70,7 @@ export const financeDefinitions: ToolDefinition[] = [
       { question: "What is the compound interest formula?", answer: "A = P × (1 + r/n)^(n × t), where P is the principal, r the yearly rate as a decimal, n the number of compounding periods per year and t the number of years. Compound interest is A − P." },
       { question: "What is 10,000 at 10% compounded yearly for 2 years?", answer: "12,100. Year one earns 1,000, and year two earns 10% of 11,000, which is 1,100. Simple interest would give only 12,000." },
       { question: "Does monthly compounding make a big difference?", answer: "A little. 10% compounded monthly is an effective 10.47% a year, against 10% compounded yearly. The calculator shows the effective annual rate for whatever you choose." },
-      { question: "How are monthly contributions handled?", answer: "Each contribution is added at the end of the month and earns the monthly rate equivalent to your chosen compounding, so the result matches a savings account or recurring investment." },
+      { question: "How are monthly contributions handled?", answer: "Each contribution is added at the end of the month and earns the monthly rate equivalent to your chosen compounding, so the result closely models a savings account or recurring investment." },
       { question: "How is this different from simple interest?", answer: "Simple interest is paid only on the original principal. See the difference with the [Simple Interest Calculator](/simple-interest-calculator), which also shows the compound figure for comparison." },
     ],
     relatedTools: ["simple-interest-calculator", "sip-calculator", "fd-calculator", "rule-of-72-calculator", "inflation-calculator"],
@@ -125,7 +125,7 @@ export const financeDefinitions: ToolDefinition[] = [
     seoH1: "Discount Calculator",
     seoH2s: H2("How to Calculate a Discount"),
     introParagraph:
-      "Shop tags, festive sales and coupon codes rarely show the number you actually care about: what you will pay. This discount calculator has three modes. Percent off takes the original price and a discount percentage, lets you stack a second discount such as a coupon on a sale price, and can add sales tax or GST afterwards. Amount off takes a flat reduction, such as ₹500 off, and tells you what percentage that is. Find the discount % works backwards from the original price and the sale price, which is handy for checking whether a deal is as good as the banner claims. Each mode shows the final price, how much you save and the effective discount in one place, and a bar shows what share of the price you keep. Stacked discounts are calculated the way shops apply them, one after the other, so 20% plus 10% correctly comes out at 28% off. It works in any currency and runs entirely in your browser.",
+      "Shop tags, festive sales and coupon codes rarely show the number you actually care about: what you will pay. This discount calculator has three modes. Percent off takes the original price and a discount percentage, lets you stack a second discount such as a coupon on a sale price, and can add sales tax or GST afterwards. Amount off takes a flat reduction, such as ₹500 off, and tells you what percentage that is. Find the discount % works backwards from the original price and the sale price, which is handy for checking whether a deal is as good as the banner claims. Each mode shows the price, how much you save and the discount in one place, and in the percent and amount modes a bar shows what share of the price you pay. Stacked discounts are calculated the way shops apply them, one after the other, so 20% plus 10% correctly comes out at 28% off. It works in any currency and runs entirely in your browser.",
     howTo: {
       name: "How to Use the Discount Calculator",
       description: "Get the sale price, savings or discount percentage.",
@@ -345,7 +345,7 @@ export const financeDefinitions: ToolDefinition[] = [
     faqs: [
       { question: "How is PPF interest calculated?", answer: "Interest is worked out monthly on the lowest balance between the 5th and the end of each month and credited once a year. With a deposit before 5 April, that equals FV = D × ((1 + r)^n − 1) / r × (1 + r). ₹1,50,000 a year at 7.1% for 15 years gives about ₹40,68,209." },
       { question: "What is the minimum and maximum PPF deposit?", answer: "₹500 and ₹1,50,000 per financial year. Deposits above ₹1,50,000 earn no interest and don't qualify for the tax deduction." },
-      { question: "Can I extend PPF after 15 years?", answer: "Yes, in blocks of 5 years, with or without further deposits. Choose a longer term in the calculator to see the effect." },
+      { question: "Can I extend PPF after 15 years?", answer: "Yes, in blocks of 5 years, with or without further deposits. Choose a longer term in the calculator to see the effect; it assumes you keep depositing the same amount every year." },
       { question: "Is PPF interest taxable?", answer: "No. PPF has exempt-exempt-exempt status: deposits are deductible under 80C in the old regime, and interest and maturity are tax-free." },
       { question: "How does PPF compare with an FD?", answer: "PPF is tax-free but locked for 15 years; FD interest is taxable but terms are flexible. Compare with the [FD Calculator](/fd-calculator)." },
     ],
@@ -380,7 +380,7 @@ export const financeDefinitions: ToolDefinition[] = [
     faqs: [
       { question: "How is a mortgage payment calculated?", answer: "Principal and interest = L × r × (1 + r)^n / ((1 + r)^n − 1), where L is the loan, r the monthly rate and n the number of payments. A 200,000 loan at 6.5% for 30 years is 1,264.14 a month before taxes and insurance." },
       { question: "What is PITI?", answer: "Principal, interest, taxes and insurance: the four parts of a typical monthly mortgage payment when the lender collects taxes and insurance through escrow." },
-      { question: "When does PMI stop?", answer: "Lenders usually drop PMI once you owe 80% of the original price, and must cancel it automatically at 78%. The calculator uses the 80% point." },
+      { question: "When does PMI stop?", answer: "In the US you can ask the lender to cancel PMI once you owe 80% of the home's original value, and it must end automatically at 78%. The calculator uses the 80% point." },
       { question: "Is a 15-year or 30-year mortgage better?", answer: "A 15-year loan has higher payments but far less interest. Switch the term to compare both." },
       { question: "Can I use it for an Indian home loan?", answer: "Yes, set property tax, insurance and PMI to 0. For a simpler instalment view use the [EMI Calculator](/emi-calculator)." },
     ],
@@ -467,7 +467,7 @@ export const financeDefinitions: ToolDefinition[] = [
     seoH1: "Rule of 72 Calculator",
     seoH2s: H2("How to Use the Rule of 72"),
     introParagraph:
-      "The rule of 72 is a mental shortcut: divide 72 by a yearly growth rate and you get roughly how many years it takes money to double. At 8% that is about 9 years; at 12% about 6. This calculator works both ways. In Years to double mode, enter a rate and see the rule of 72 answer next to the exact doubling time with yearly compounding, the rule of 70 and the rule of 69.3 used for continuous compounding, plus how long it takes to quadruple. In Rate needed mode, enter the number of years you have and see the rate required to double in that time. A comparison table shows how close the shortcut is from 2% to 25%: it is most accurate around 8%, slightly optimistic at low rates and slightly pessimistic at high ones. It is equally handy for inflation (how fast prices double) and debt (how fast a balance doubles). Runs entirely in your browser.",
+      "The rule of 72 is a mental shortcut: divide 72 by a yearly growth rate and you get roughly how many years it takes money to double. At 8% that is about 9 years; at 12% about 6. This calculator works both ways. In Years to double mode, enter a rate and see the rule of 72 answer next to the exact doubling time with yearly compounding, the rule of 70 and the rule of 69.3 used for continuous compounding, plus how long it takes to quadruple. In Rate needed mode, enter the number of years you have and see the rate required to double in that time. A comparison table shows how close the shortcut is from 2% to 25%: it is most accurate around 8%, gives slightly too many years at low rates and slightly too few at high ones. It is equally handy for inflation (how fast prices double) and debt (how fast a balance doubles). Runs entirely in your browser.",
     howTo: {
       name: "How to Use the Rule of 72",
       description: "Estimate doubling time or the rate needed.",

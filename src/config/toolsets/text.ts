@@ -29,7 +29,7 @@ export const textTools: ToolDefinition[] = [
     },
     faqs: [
       { question: "How do I fix line breaks in text copied from a PDF?", answer: "Set Line breaks to Join lines in paragraphs. Lines inside a paragraph are joined with a space, while blank lines between paragraphs are kept, so the text flows normally again. Turn on Collapse extra spaces to tidy the gaps PDFs often leave." },
-      { question: "In what order are the clean-up steps applied?", answer: "HTML is stripped first, then invisible characters, odd spaces, quotes and dashes are fixed, then lines are de-spaced and trimmed, duplicates removed, empty lines handled and finally lines are joined. Trimming before comparing means \"apple\" and \" apple \" count as duplicates." },
+      { question: "In what order are the clean-up steps applied?", answer: "HTML is stripped first, then invisible characters, odd spaces, quotes and dashes are fixed, then lines are de-spaced and trimmed, duplicates removed, empty lines handled and finally lines are joined. Because trimming comes before comparing, with Trim set to Both ends \"apple\" and \" apple \" count as duplicates." },
       { question: "What are invisible characters and why remove them?", answer: "Zero-width spaces, joiners, soft hyphens, byte-order marks and direction marks take no visible space but are real characters. They make searches fail, break CSV columns and cause \"invalid characters\" errors. To see exactly where they are first, use the [Whitespace Visualizer](/whitespace-visualizer)." },
       { question: "Does removing duplicate lines keep the first one?", answer: "Yes. The first copy of each line stays where it was and later copies are removed, so the order of your list doesn't change. Blank lines are not treated as duplicates; use the Empty lines setting for those." },
       { question: "Can AI clean the text for me?", answer: "Optionally. With your own AI key connected in AI settings, Fix and tidy sends the text in the box to your chosen provider and returns a corrected version you review before it replaces yours (Undo puts the original back). All other cleaning happens on your device and needs no key." },
@@ -51,7 +51,7 @@ export const textTools: ToolDefinition[] = [
     seoH1: "Sort Lines of Text",
     seoH2s: ["How to Sort Lines", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Paste a list, one item per line, and get it back in the order you need. Alphabetical sorting uses your browser's language-aware collation, so accented names such as Émile and Zoë land where a reader expects rather than after Z. Natural order puts file2 before file10 and chapter 9 before chapter 12. Sort by the first number in each line (negative numbers, decimals and thousands separators are understood, and lines without a number go to the end), by character length or by word count, in ascending or descending order. Reverse flips a list without sorting it, Shuffle reorders it with your device's secure random generator, and Keep order lets you just trim and de-duplicate. Library-style sorting can ignore a leading The, A or An. The tool removes empty lines and duplicates as it goes, and tells you how many it dropped. With your own AI key, Order by meaning can arrange lines by priority, date words or topic while keeping every line exactly as written.",
+      "Paste a list, one item per line, and get it back in the order you need. Alphabetical sorting uses your browser's language-aware collation, so accented names such as Émile and Zoë land where a reader expects rather than after Z. Natural order puts file2 before file10 and chapter 9 before chapter 12. Sort by the first number in each line (negative numbers, decimals and thousands separators are understood, and lines without a number go to the end), by character length or by word count, in ascending or descending order. Reverse flips a list without sorting it, Shuffle reorders it with your device's secure random generator, and Keep order lets you just trim and de-duplicate. Library-style sorting can ignore a leading The, A or An. Empty lines are removed by default, duplicates when you tick Remove duplicates, and the status line tells you how many were dropped. With your own AI key, Order by meaning can arrange lines by priority, date words or topic while keeping every line exactly as written.",
     howTo: {
       name: "How to Sort Lines",
       description: "Sort any list in three steps.",
@@ -96,7 +96,7 @@ export const textTools: ToolDefinition[] = [
       ],
     },
     faqs: [
-      { question: "How do I extract all email addresses from text?", answer: "Paste the text and choose Emails. Every address is found, including ones with dots, plus signs and subdomains, and duplicates that differ only in capitals are merged. Choose Comma separated to paste them straight into an email's To or BCC field." },
+      { question: "How do I extract all email addresses from text?", answer: "Paste the text and choose Emails. Addresses are found, including ones with dots, plus signs and subdomains, and duplicates that differ only in capitals are merged. Choose Comma separated to paste them straight into an email's To or BCC field." },
       { question: "Which phone number formats are recognised?", answer: "Numbers with or without a country code (+91, +1, +44), with spaces, dots, dashes or brackets, between 7 and 15 digits, which is the international limit. Dates such as 2026-12-03 and long ID numbers are skipped." },
       { question: "Why is a full stop missing from the end of a link?", answer: "Punctuation that ends a sentence (. , ; : ! ?) and unbalanced closing brackets are trimmed from the end of a URL, because they almost never belong to it. Brackets that are part of the link, as on Wikipedia, are kept." },
       { question: "Can AI extract other things, like dates or names?", answer: "Yes, optionally. Connect your own AI key, open AI and describe what you want. Your text goes to your chosen provider, and every item it returns is checked against your text, so anything that isn't actually there is dropped. The built-in extractors need no key." },
@@ -135,7 +135,7 @@ export const textTools: ToolDefinition[] = [
       { question: "How do I swap or reorder parts of a match?", answer: "Use groups in Regex mode. Find (\\w+), (\\w+) and replace with $2 $1 to turn \"Smith, John\" into \"John Smith\". Named groups work too: (?<year>\\d{4}) is inserted with $<year>." },
       { question: "What does Whole words do?", answer: "It only matches when the text isn't part of a longer word: replacing cat leaves category and concatenate alone. It works for accented and non-Latin letters as well, unlike a plain \\b in many editors." },
       { question: "Can AI write the pattern for me?", answer: "Yes, if you connect your own AI key. Describe the change, for example \"change dates from 2026-12-03 to 03/12/2026\". A sample of your text is sent to your provider, the pattern that comes back is checked to compile, and you review the hit count before using it. Without a key, everything else works the same." },
-      { question: "Is there a limit on text size?", answer: "Only your device's memory. Replacing across a few megabytes of text is instant on a modern laptop; very complex regex patterns on huge files can take a moment." },
+      { question: "Is there a limit on text size?", answer: "There is no fixed limit; very large text depends on your device's memory. A few megabytes of text is usually replaced quickly, while very complex regex patterns on huge files can take a moment." },
     ],
     relatedTools: ["regex-tester", "text-cleaner", "sort-lines", "case-converter", "diff-checker"],
   },
@@ -221,7 +221,7 @@ export const textTools: ToolDefinition[] = [
     seoH1: "Readability Checker",
     seoH2s: ["How to Check Readability", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Find out how easy your writing is to read before your audience does. Paste English text and get the six standard readability formulas at once, each shown with its formula so you can see what drives the number: Flesch Reading Ease (0 to 100, higher is easier), the Flesch–Kincaid grade, Gunning Fog, SMOG, Coleman–Liau and the Automated Readability Index, plus their average as a US school grade with a plain-language label. Below the scores you get the measurements behind them: words per sentence, syllables per word, complex words, passive-voice sentences, adverbs and reading time. The Sentences view lists every sentence with its own grade, shading hard ones yellow and very hard ones red, and notes passive voice, -ly adverbs and long words, so you know exactly which lines to shorten. It suits web copy, help pages, school work, policies and anything that must meet a plain-language target. With your own AI key you can ask why the text is hard or get a simpler version. Scoring runs in your browser.",
+      "Find out how easy your writing is to read before your audience does. Paste English text and get the six standard readability formulas at once, each shown with its formula so you can see what drives the number: Flesch Reading Ease (0 to 100, higher is easier), the Flesch–Kincaid grade, Gunning Fog, SMOG, Coleman–Liau and the Automated Readability Index, plus the average of the five grade-level formulas as a US school grade with a plain-language label. Below the scores you get the measurements behind them: words per sentence, syllables per word, complex words, passive-voice sentences, adverbs and reading time. The Sentences view lists every sentence with its own grade, shading hard ones yellow and very hard ones red, and notes passive voice, -ly adverbs and long words, so you know exactly which lines to shorten. It suits web copy, help pages, school work, policies and anything that must meet a plain-language target. With your own AI key you can ask why the text is hard or get a simpler version. Scoring runs in your browser.",
     howTo: {
       name: "How to Check Readability",
       description: "Score your text in three steps.",
@@ -238,7 +238,7 @@ export const textTools: ToolDefinition[] = [
       { question: "Does it work for languages other than English?", answer: "The formulas were designed for English, so scores for other languages aren't meaningful even though sentences and words are counted correctly. Use the [Word Counter](/word-counter) for counts in any language." },
       { question: "Can AI make my text easier to read?", answer: "If you connect your own AI key, Simplify rewrites the text for a target level while keeping facts and meaning, and What makes it hard? explains the main problems with rewrites of your hardest sentences. Your text goes to the provider you chose; the scores never need a key." },
     ],
-    relatedTools: ["word-counter", "repeated-phrase-finder", "text-cleaner", "case-converter", "pdf-to-txt"],
+    relatedTools: ["word-counter", "repeated-phrase-finder", "text-cleaner", "case-converter", "find-and-replace"],
   },
   {
     id: "markdown-editor",
@@ -274,7 +274,7 @@ export const textTools: ToolDefinition[] = [
       { question: "How do I turn Markdown into a PDF?", answer: "Use [Markdown to PDF](/markdown-to-pdf): it styles the document for print and saves it through your browser's print dialog, with selectable text in any language." },
       { question: "Which document templates are included?", answer: "25 original Markdown templates in groups for developers (README, contributing guide, API docs), product (PRD, design doc, changelog, release notes), work (meeting notes, project brief, weekly report, OKRs, SOP, postmortem), careers (resume, cover letter, job description), writing, education, events and personal plans. Each uses bracketed placeholders, and the status line counts how many are left." },
     ],
-    relatedTools: ["markdown-to-pdf", "html-to-markdown", "markdown-toc-generator", "markdown-formatter", "json-formatter"],
+    relatedTools: ["markdown-to-pdf", "html-to-markdown", "markdown-toc-generator", "markdown-formatter", "markdown-link-extractor"],
   },
   {
     id: "html-to-markdown",
@@ -304,10 +304,10 @@ export const textTools: ToolDefinition[] = [
     faqs: [
       { question: "Can I convert a whole web page?", answer: "Yes: paste the page source (View Source, then copy). Only the <body> is converted, and navigation markup comes through as plain lists, so trim what you don't need." },
       { question: "What happens to HTML that Markdown can't express?", answer: "Layout elements such as div and section become plain paragraphs, inline styles and classes are dropped, and colours and fonts are lost, because Markdown has no syntax for them." },
-      { question: "Is it safe to paste HTML from an unknown source?", answer: "Yes. The HTML is parsed as text by the converter itself and never inserted into the page, so scripts and images in it don't run or load. javascript: and data: links are removed from the output." },
+      { question: "Is it safe to paste HTML from an unknown source?", answer: "Yes. The HTML is parsed as text by the converter itself and never inserted into the page, so scripts and images in it don't run or load. javascript:, vbscript: and data: links are removed from the output (data: images are kept)." },
       { question: "Why are some characters escaped with a backslash?", answer: "Characters like *, _, [ and # can start Markdown formatting. A backslash makes sure they appear literally, so \"file_name\" doesn't turn half the line italic." },
     ],
-    relatedTools: ["markdown-editor", "markdown-formatter", "text-cleaner", "html-entity-encoder", "json-formatter"],
+    relatedTools: ["markdown-editor", "markdown-formatter", "text-cleaner", "html-entity-encoder", "markdown-to-pdf"],
   },
   {
     id: "markdown-toc-generator",
@@ -357,7 +357,7 @@ export const textTools: ToolDefinition[] = [
     seoH1: "Markdown Link Extractor",
     seoH2s: ["How to Extract Links From Markdown", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Before you publish documentation or merge a README, it helps to see every link in one place. Paste Markdown and this extractor lists all inline links, images, reference-style links, reference definitions and autolinks with their text, URL, title and line number. Each entry is classified as a web link, an email, a phone link, an in-page #anchor or a relative path to another file, and filters let you show just one type. Problems are flagged without visiting any site: #anchor links that don't match a heading in the document (using GitHub's anchor rules), links that still use http instead of https, javascript: and other unsafe schemes, empty URLs, images without alt text, reference definitions that are never used and references defined twice. Copy the unique URLs, for example to run them through a link checker, or download the full report as CSV for a docs review. Headings and links are read by the same parser as the Markdown editor, so code blocks are skipped. Nothing is fetched or uploaded.",
+      "Before you publish documentation or merge a README, it helps to see every link in one place. Paste Markdown and this extractor lists all inline links, images, reference-style links, reference definitions and autolinks with their text, URL, title and line number. Each entry is classified as a web link, an email, a phone link, an in-page #anchor or a relative path to another file, and filters show only web links, images, anchors, relative paths or problems. Problems are flagged without visiting any site: #anchor links that don't match a heading in the document (using GitHub's anchor rules), links that still use http instead of https, javascript: and other unsafe schemes, empty URLs, images without alt text, reference definitions that are never used and references defined twice. Copy the unique URLs, for example to run them through a link checker, or download the full report as CSV for a docs review. Headings and links are read by the same parser as the Markdown editor, so code blocks are skipped. Nothing is fetched or uploaded.",
     howTo: {
       name: "How to Extract Links From Markdown",
       description: "List and check links in three steps.",
@@ -406,7 +406,7 @@ export const textTools: ToolDefinition[] = [
       { question: "Why number every item 1.?", answer: "Markdown renders 1. 1. 1. as 1, 2, 3. Writing every item as 1. means inserting or moving an item doesn't change the other lines, which keeps version-control diffs small." },
       { question: "Does it wrap long lines?", answer: "No. Rewrapping prose changes many lines at once and can break links and tables, so lines are left as written." },
     ],
-    relatedTools: ["markdown-editor", "markdown-toc-generator", "html-to-markdown", "json-formatter", "diff-checker"],
+    relatedTools: ["markdown-editor", "markdown-toc-generator", "html-to-markdown", "markdown-link-extractor", "diff-checker"],
   },
   {
     id: "markdown-to-pdf",
@@ -459,7 +459,7 @@ export const textTools: ToolDefinition[] = [
     seoH1: "Text to PDF Converter",
     seoH2s: ["How to Convert Text to PDF", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "Turn notes, a log file, a transcript, a code listing or any .txt file into a clean PDF that opens the same on every device. Pick one of 31 page styles, such as manuscript, academic paper, business report, ruled notebook, code listing or large print, to set fonts, spacing, title, page numbers and colours in one click. Paste text or open a file, choose A4, US Letter, Legal or A5 in portrait or landscape, set the margins in millimetres, the font size and the line spacing, and add an optional title at the top of each page, page numbers at the bottom and line numbers in the margin, which is handy for transcripts, contracts under review and code. Long lines wrap at word boundaries and tabs are expanded. Noto Sans covers accented Latin, Greek, Cyrillic and Vietnamese; Courier gives a monospaced look for code and logs; Characters a font can't draw are reported instead of silently vanishing. The PDF is built in your browser with pdf-lib, keeps real selectable text and is ready to download in a second. For Hindi, Chinese or emoji, Markdown to PDF uses your system fonts instead.",
+      "Turn notes, a log file, a transcript, a code listing or any .txt file into a clean PDF that opens the same on every device. Pick one of 31 page styles, such as manuscript, academic paper, business report, ruled notebook, code listing or large print, to set fonts, spacing, title, page numbers and colours in one click. Paste text or open a file, choose A4, US Letter, Legal or A5 in portrait or landscape, set the margins in millimetres, the font size and the line spacing, and add an optional title at the top of each page, page numbers at the bottom and line numbers in the margin, which is handy for transcripts, contracts under review and code. Long lines wrap at word boundaries and tabs are expanded. Noto Sans covers accented Latin, Greek, Cyrillic and Vietnamese; Courier gives a monospaced look for code and logs. Characters a font can't draw are reported instead of silently vanishing. The PDF is built in your browser with pdf-lib, keeps real selectable text and downloads as soon as it is built. For Hindi, Chinese or emoji, Markdown to PDF uses your system fonts instead.",
     howTo: {
       name: "How to Convert Text to PDF",
       description: "Create a PDF from text in four steps.",
@@ -475,7 +475,7 @@ export const textTools: ToolDefinition[] = [
       { question: "Why were some characters replaced with a question mark?", answer: "The chosen font has no shape for them. Courier, Times and Helvetica only cover Western European letters; Noto Sans adds Greek, Cyrillic and Vietnamese. For Indian scripts, Chinese, Arabic or emoji, use [Markdown to PDF](/markdown-to-pdf), which prints with your system fonts." },
       { question: "Can I keep my line breaks exactly?", answer: "Yes. Every line break in your text starts a new line in the PDF. Lines that are wider than the page wrap onto the next line, and with Line numbers on, the number is shown only on the first part of a wrapped line." },
       { question: "What do the page styles do?", answer: "A page style is a complete set of settings: font (built-in PDF fonts or open-licence fonts from the site's library), size, line spacing, margins, paper and text colours, a plain, ruled, banded or centred title, the page-number format, and extras such as notebook lines, a margin rule, a border or paragraph indents. Every style keeps text at WCAG AA contrast." },
-      { question: "How many pages can it make?", answer: "There is no fixed limit; a few hundred pages of text take a second or two. The page count and file size are shown after you create the PDF." },
+      { question: "How many pages can it make?", answer: "There is no fixed limit; very long documents depend on your device's memory and take longer to build. The page count and file size are shown after you create the PDF." },
     ],
     relatedTools: ["markdown-to-pdf", "merge-pdf", "add-line-numbers", "pdf-to-txt", "compress-pdf"],
   },

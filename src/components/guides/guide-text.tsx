@@ -1,5 +1,14 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { getGuide } from "@/content/guides";
+
+/** The guide pages were removed: a link to one now points at the tool it taught. */
+function liveHref(href: string): string {
+  const m = href.match(/^\/guides\/([a-z0-9-]+)/);
+  if (!m) return href;
+  const guide = getGuide(m[1]);
+  return guide ? `/${guide.toolId}` : "/tools";
+}
 
 /** Renders guide text with `[label](href)` links and `**bold**`. */
 export function GuideText({ text }: { text: string }) {
@@ -11,7 +20,7 @@ export function GuideText({ text }: { text: string }) {
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(<Fragment key={k++}>{text.slice(last, m.index)}</Fragment>);
     if (m[1] !== undefined) {
-      const href = m[2];
+      const href = liveHref(m[2]);
       out.push(
         /^https?:\/\//.test(href) ? (
           <a key={k++} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] transition-colors hover:bg-butter-soft hover:decoration-violet">

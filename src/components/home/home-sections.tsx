@@ -31,7 +31,6 @@ export const FEATURED: Partial<Record<ToolCategory, string[]>> = {
   Fonts: ["free-fonts", "premium-font-alternatives", "font-pairing"],
 };
 
-// Each category's heading and blurb are the messages `home.catHeading.<Category>` and `home.catBlurb.<Category>`.
 
 export function FeaturedCard({ tool: source, big}: { tool: ToolDefinition; big?: boolean}) {
   const tool = source;
@@ -142,9 +141,9 @@ export function CategoryGrid() {
         <div className="max-w-2xl">
           <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"Browse by category"}</p>
           <h2 id="categories-heading" className="mt-1 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-5xl">
-            {`${categories.length} categories`}
+            {`All ${tools.length} free tools by category`}
           </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-ink">{`${tools.length} free tools in one toolbox. Open a category to see every tool in it.`}</p>
+          <p className="mt-3 text-[16px] leading-relaxed text-ink">{`${categories.length} categories in one toolbox. Open a category to see every tool in it.`}</p>
         </div>
         <Link href={"/tools"} className="kp-btn-secondary !rounded-xl">
           {"Browse all tools"} <ArrowRight size={16} />
@@ -164,7 +163,7 @@ export function CategoryGrid() {
             <li key={cat} className="kp-card flex flex-col overflow-hidden">
               <Link
                 href={categoryHref(cat)}
-                aria-label={`All ${count} ${label} tools`}
+                aria-label={`${label}: all ${count} tools`}
                 className={cn("group relative flex items-center gap-3 border-b-2 border-ink p-4", style.band)}
               >
                 <span className={cn("kp-tile h-11 w-11 shrink-0", "bg-white")}>
