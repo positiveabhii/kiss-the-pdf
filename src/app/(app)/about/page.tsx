@@ -126,7 +126,7 @@ export default function AboutPage() {
           </Para>
           {BUILD_STORY && <Para>{BUILD_STORY}</Para>}
           <Para>
-            You can find me on <InlineLink href={siteConfig.contact.linkedin}>LinkedIn</InlineLink> and <InlineLink href={siteConfig.contact.github}>GitHub</InlineLink>.
+            You can also find me on <InlineLink href={siteConfig.contact.linkedin}>LinkedIn</InlineLink>.
           </Para>
         </LegalSection>
 

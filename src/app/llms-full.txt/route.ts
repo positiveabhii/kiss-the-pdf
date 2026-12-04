@@ -93,7 +93,6 @@ ${toolEntries}
 - **Report Bug / Request Feature**: ${siteConfig.contact.email}
 - **LinkedIn**: ${siteConfig.contact.linkedin}
 - **Instagram**: ${siteConfig.contact.instagram}
-- **GitHub**: ${siteConfig.contact.github}
 - **Sitemap**: ${siteConfig.url}/sitemap.xml
 - **Robots Directives**: ${siteConfig.url}/robots.txt
 - **LLM Summary (llms.txt)**: ${siteConfig.url}/llms.txt

@@ -20,7 +20,7 @@ export const PAGE_SEO = {
   },
   "contact": {
     title: "Contact the Maker of KissThePDF",
-    description: "Get in touch with Abhi Jain, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn and GitHub.",
+    description: "Get in touch with Abhi Jain, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn and Instagram.",
   },
   "about": {
     title: "About KissThePDF and Its Maker",

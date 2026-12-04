@@ -102,7 +102,6 @@ ${toolsByCategory}
 - **Email**: ${siteConfig.contact.email}
 - **LinkedIn**: ${siteConfig.contact.linkedin}
 - **Instagram**: ${siteConfig.contact.instagram}
-- **GitHub**: ${siteConfig.contact.github}
 
 ## Architecture
 - **Framework**: Next.js (App Router), TypeScript, Tailwind CSS v4

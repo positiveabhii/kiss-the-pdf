@@ -319,7 +319,7 @@ export const docDefinitions: ToolDefinition[] = [
         { name: "Fill in the report", text: "Enter the report number, date, period, department and purpose, and your details under Employee." },
         { name: "Add each expense", text: "For every receipt, add the date, category, description and amount." },
         { name: "Deduct any advance", text: "Enter the advance you received under Less advance and add the account for reimbursement." },
-        { name: "Sign and download", text: "Upload your signature, then Download PDF and attach your receipts." },
+        { name: "Sign and download", text: "Add your signature image, then Download PDF and attach your receipts." },
       ],
     },
     faqs: [

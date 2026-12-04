@@ -10,7 +10,7 @@ export const ORG_ID = `${siteConfig.url}/#organization`;
 export const PERSON_ID = `${siteConfig.url}/about#abhi-jain`;
 export const WEBSITE_ID = `${siteConfig.url}/#website`;
 
-const { linkedin, github, instagram, email } = siteConfig.contact;
+const { linkedin, instagram, email } = siteConfig.contact;
 
 export function personJsonLd() {
   const a = siteConfig.author;
@@ -26,7 +26,7 @@ export function personJsonLd() {
       address: { "@type": "PostalAddress", addressLocality: a.locality, addressRegion: a.region, addressCountry: "IN" },
     },
     // The maker's own profiles. (The Organization below does not use Instagram.)
-    sameAs: [linkedin, github, instagram],
+    sameAs: [linkedin, instagram],
   };
 }
 
@@ -41,8 +41,8 @@ export function organizationJsonLd() {
     email: `mailto:${email}`,
     foundingDate: siteConfig.foundingDate,
     founder: personJsonLd(),
-    // KissThePDF has no brand accounts yet: these are the founder's profiles.
-    sameAs: [linkedin, github],
+    // KissThePDF has no brand accounts yet: this is the founder's profile (Instagram stays on the Person only).
+    sameAs: [linkedin],
   };
 }
 

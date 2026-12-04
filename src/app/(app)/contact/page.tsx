@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaInstagram, FaLinkedin } from "react-icons/fa";
 import { ArrowRight, Coffee, Lock, Mail, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
@@ -13,12 +13,11 @@ const title = "Contact the Maker of KissThePDF";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.contact, path: "/contact", absoluteTitle: true });
 
-const { email, linkedin, instagram, github, buyMeACoffee } = siteConfig.contact;
+const { email, linkedin, instagram, buyMeACoffee } = siteConfig.contact;
 
 const socials = [
   { label: "LinkedIn", handle: "in/abhijain03", href: linkedin, Icon: FaLinkedin },
   { label: "Instagram", handle: "@abhii__jainn", href: instagram, Icon: FaInstagram },
-  { label: "GitHub", handle: "@positiveabhii", href: github, Icon: FaGithub },
 ];
 
 export default function ContactPage() {
@@ -71,7 +70,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {socials.map(({ label, handle, href, Icon }) => (
           <a
             key={label}
