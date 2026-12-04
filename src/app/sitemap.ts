@@ -3,8 +3,8 @@ import { tools } from "@/config/tools";
 import { siteConfig } from "@/config/site";
 import { CATEGORIES, categoryHref } from "@/config/categories";
 import { toolVariants } from "@/config/tool-variants";
-import { guides } from "@/content/guides";
 import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
+import { CONTENT_REVIEWED } from "@/lib/site-facts";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const toolRoutes = tools.map((tool) => ({
@@ -29,20 +29,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
   const caseRoutes = [caseRoute(HUB_SLUG), ...useCases.map((u) => caseRoute(u.slug, u.last_verified))];
 
-  const guideRoutes = [
-    {
-      url: `${siteConfig.url}/guides`,
-      changeFrequency: "weekly" as const,
-      priority: 0.85,
-    },
-    ...guides.map((g) => ({
-      url: `${siteConfig.url}/guides/${g.slug}`,
-      lastModified: new Date(g.updated ?? g.published),
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-    })),
-  ];
-
   const staticRoutes = [
     {
       url: siteConfig.url,
@@ -59,8 +45,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.85,
     },
-    { url: `${siteConfig.url}/privacy`, changeFrequency: "monthly" as const, priority: 0.5 },
-    { url: `${siteConfig.url}/security`, changeFrequency: "monthly" as const, priority: 0.4 },
+    // Trust pages carry a visible "Last updated" date; lastModified matches it.
+    { url: `${siteConfig.url}/about`, lastModified: new Date(CONTENT_REVIEWED), changeFrequency: "monthly" as const, priority: 0.6 },
+    { url: `${siteConfig.url}/privacy`, lastModified: new Date(CONTENT_REVIEWED), changeFrequency: "monthly" as const, priority: 0.5 },
+    { url: `${siteConfig.url}/security`, lastModified: new Date(CONTENT_REVIEWED), changeFrequency: "monthly" as const, priority: 0.4 },
+    { url: `${siteConfig.url}/terms`, lastModified: new Date(CONTENT_REVIEWED), changeFrequency: "yearly" as const, priority: 0.3 },
     {
       url: `${siteConfig.url}/contact`,
       changeFrequency: "monthly" as const,
@@ -74,13 +63,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  const competitorRoutes = [
-    "ilovepdf", "smallpdf", "pdf24", "sejda", "adobe-acrobat", "stirling-pdf"
-  ].map((comp) => ({
-    url: `${siteConfig.url}/${comp}-alternative`,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
-
-  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...variantRoutes, ...caseRoutes, ...guideRoutes,  ...competitorRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...toolRoutes, ...variantRoutes, ...caseRoutes];
 }

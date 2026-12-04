@@ -3,15 +3,13 @@ import Link from "next/link";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { ArrowRight, Coffee, Lock, Mail, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { baseOpenGraph } from "@/lib/og";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { jsonLd as toJsonLd } from "@/lib/json-ld";
+import { authorRef } from "@/lib/schema";
 
 const title = "Contact the Maker of KissThePDF";
-const description =
-  "Get in touch with Abhi, the maker of KissThePDF. Email for bug reports, feature requests and security issues, or connect on LinkedIn, Instagram and GitHub.";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.contact, path: "/contact", absoluteTitle: true });
 
@@ -29,12 +27,8 @@ export default function ContactPage() {
     "@type": "ContactPage",
     name: title,
     url: `${siteConfig.url}/contact`,
-    mainEntity: {
-      "@type": "Person",
-      name: siteConfig.author.name,
-      email,
-      sameAs: [linkedin, instagram, github],
-    },
+    // The full Person (location, profiles) is in the root layout's graph, under the Organization's founder.
+    mainEntity: { ...authorRef(), email: `mailto:${email}` },
   };
 
   return (
@@ -51,8 +45,12 @@ export default function ContactPage() {
           Get in <span className="kp-highlight">touch</span>
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-ink-soft">
-          KissThePDF is built and maintained by {siteConfig.author.name}. Found a bug, want a tool that is missing, or
-          spotted a security problem? Email is the fastest way to reach me.
+          KissThePDF is built and maintained by{" "}
+          <Link href="/about" className="font-semibold text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
+            {siteConfig.author.name}
+          </Link>{" "}
+          in {siteConfig.author.locality}, {siteConfig.author.country}. Found a bug, want a tool that is missing, or spotted a security problem? Email is the
+          fastest way to reach me.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2 sm:justify-start">

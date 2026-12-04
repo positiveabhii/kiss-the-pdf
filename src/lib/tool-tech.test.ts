@@ -67,7 +67,7 @@ function toolEntries(): Map<string, string> {
   for (const file of registries(join(SRC, "features/tools"))) {
     const src = readFileSync(file, "utf8");
     const helpers = new Map<string, string>();
-    for (const m of src.matchAll(/const\s+(\w+)\s*=[^;]*?import\(\s*["']([^"']+)["']\)/gs)) helpers.set(m[1], m[2]);
+    for (const m of src.matchAll(/const\s+(\w+)\s*=[^;]*?import\(\s*["']([^"']+)["']\)/g)) helpers.set(m[1], m[2]);
     for (const m of src.matchAll(/^\s*["']([a-z0-9-]+)["']\s*:\s*([^\n]*(?:\n\s+[^\n"']*import\([^)]*\)[^\n]*)?)/gm)) {
       const body = m[2];
       let spec = body.match(/import\(\s*["']([^"']+)["']/)?.[1];
