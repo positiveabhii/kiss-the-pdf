@@ -37,7 +37,7 @@ import { currencySymbol, docMoney, renderDocument } from "./pdf";
 import { sampleDoc, sampleName } from "./samples";
 import { EXTRA_FIELDS, getTemplate, templateFields, templatesFor, type DocTemplate } from "./templates";
 import { TemplateThumb } from "./TemplateThumb";
-import { GST_SLABS } from "../commerce/gst-rates";
+import { GST_ALL_RATES } from "../commerce/gst-rates";
 import { GstRatesSource } from "../commerce/GstRatesSource";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { appendItems, docAiActions, type DraftItems, type DraftWording, type TemplatePick } from "./doc-ai";
@@ -567,7 +567,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
     );
   }
 
-  const slabs: readonly number[] = doc.taxMode === "gst" ? GST_SLABS : doc.taxMode === "vat" ? VAT_PRESETS : [];
+  const slabs: readonly number[] = doc.taxMode === "gst" ? GST_ALL_RATES : doc.taxMode === "vat" ? VAT_PRESETS : [];
 
   const editor = (
     <div className="px-3">
@@ -992,7 +992,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       )}
 
       {/* Mobile tabs */}
-      <div className="flex gap-1.5 lg:hidden" role="tablist" aria-label="View">
+      <div className="flex gap-1.5 lg:hidden" role="group" aria-label="View">
         <Chip active={tab === "edit"} onClick={() => setTab("edit")}>Edit</Chip>
         <Chip active={tab === "preview"} onClick={() => setTab("preview")}>Preview · {money(totals.total)}</Chip>
       </div>

@@ -18,14 +18,15 @@ import { ToolPreviewProvider } from "./tool-preview-context";
 import { jsonLd } from "@/lib/json-ld";
 import { authorRef, publisherRef } from "@/lib/schema";
 import { browserRequirements } from "@/lib/tool-tech";
-import { CONTENT_REVIEWED } from "@/lib/site-facts";
+import { toolDates } from "@/lib/tool-dates";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";
 import { categoryLabel, categoryName } from "@/config/category-copy";
 
 /**
- * A tool page: structured data, the top bar (the page's H1), the tool itself
- * and the status bar on the first screen, then the visible about / how-to /
- * FAQ / presets / related section below it.
+ * A tool page: structured data, the top bar (category and short tool name),
+ * then the first screen: the page's H1 on its own row, the tool itself and
+ * the status bar; then the visible about / how-to / FAQ / presets / related
+ * section below it.
  */
 /** schema.org applicationCategory per tool category (Google's documented values). */
 const APP_CATEGORY: Partial<Record<string, string>> = {
@@ -36,6 +37,8 @@ const APP_CATEGORY: Partial<Record<string, string>> = {
   Developer: "DeveloperApplication",
   Data: "DeveloperApplication",
   Business: "BusinessApplication",
+  Security: "SecurityApplication",
+  Privacy: "SecurityApplication",
   Utilities: "UtilitiesApplication",
 };
 
@@ -69,7 +72,9 @@ export function ToolPageView({
   const presetsHeading = presetHeading(baseTool ?? toolConfig, isVariant, sizeVariants.length);
 
   const canonicalUrl = `${siteConfig.url}${toolConfig.href}`;
-  const updated = toolConfig.updated ?? baseTool?.updated ?? CONTENT_REVIEWED;
+  // The page's real last change (git history, see scripts/gen-tool-dates.mjs); no date at all when unknown.
+  const dates = toolDates(toolConfig.id);
+  const updated = toolConfig.updated ?? dates.updated;
 
   // featureList: the tool's own capability lines when it has them, otherwise what we can state from data.
   const coverage = AI_COVERAGE[baseId];
@@ -92,7 +97,7 @@ export function ToolPageView({
     "browserRequirements": browserRequirements(baseId),
     "isAccessibleForFree": true,
     "featureList": featureList,
-    "dateModified": updated,
+    ...(updated ? { "dateModified": updated } : {}),
     "inLanguage": "en",
     "author": authorRef(),
     "publisher": publisherRef(),
@@ -179,7 +184,7 @@ export function ToolPageView({
       {jsonLdFaq && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdFaq) }} />
       )}
-      {/* Editor top bar: category, tool name (the page's single H1), favorite, related, about */}
+      {/* Editor top bar: category, short tool name, favorite, related, about. The H1 is the first row of the first screen below. */}
       <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">
         <MobileNavButton />
         <span className={`kp-tile hidden h-11 w-11 shrink-0 rounded-xl sm:inline-flex ${style.tile}`}>
@@ -187,9 +192,9 @@ export function ToolPageView({
         </span>
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{categoryLabel(toolConfig.category)}</p>
-          <h1 className="mt-1 truncate font-display text-[17px] font-extrabold uppercase leading-none tracking-tight text-ink sm:text-[19px]">
-            {toolConfig.seoH1 || toolConfig.name}
-          </h1>
+          <p className="mt-1 truncate font-display text-[17px] font-extrabold uppercase leading-none tracking-tight text-ink sm:text-[19px]">
+            {toolConfig.name}
+          </p>
         </div>
         <FavoriteStar toolId={baseId} name={toolConfig.name} />
         <div className="hidden sm:block">
@@ -217,8 +222,14 @@ export function ToolPageView({
 
       {/* First screen: the tool, centred in the space under the top bar, with the status bar pinned to its bottom. */}
       <div className="flex min-h-[calc(100dvh-62px)] flex-col">
+      {/* The page's single H1, in full: wraps instead of truncating, and stays small so the tool keeps the screen. */}
+      <div className="px-3 pt-4 sm:px-5 sm:pt-5">
+        <h1 className="mx-auto max-w-6xl text-balance font-display text-[20px] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[24px]">
+          {toolConfig.seoH1 || toolConfig.name}
+        </h1>
+      </div>
       {/* Canvas: the tool, centred in the available space */}
-      <div className="flex flex-1 items-center justify-center px-3 py-4 sm:px-5 sm:py-5">
+      <div className="flex flex-1 items-center justify-center px-3 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4">
         <div className="w-full max-w-6xl">
           {pdfToolIds.has(baseId) ? (
             <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
@@ -253,6 +264,8 @@ export function ToolPageView({
         related={relatedTools}
         relatedHeading={toolConfig.seoH2s?.[2] || "Related tools"}
         updated={updated}
+        changes={dates.changes}
+        tables={toolConfig.tables ?? baseTool?.tables}
       />
     </>
   );

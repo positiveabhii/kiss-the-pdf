@@ -6,11 +6,13 @@ import { GuideText } from "@/components/guides/guide-text";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { formatDate } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
+import type { ToolChange } from "@/lib/tool-dates";
 import type { ToolDefinition } from "@/types";
 
 export type AboutStep = { name: string; text: string };
 export type AboutFaq = { question: string; answer: string };
 export type PresetLink = { href: string; name: string };
+export type AboutTable = NonNullable<ToolDefinition["tables"]>[number];
 
 /**
  * The indexable copy of a tool page, shown below the tool: summary, steps,
@@ -31,6 +33,8 @@ export function ToolAbout({
   related,
   relatedHeading,
   updated,
+  changes = [],
+  tables = [],
 }: {
   tool: ToolDefinition;
   intro: string;
@@ -44,8 +48,12 @@ export function ToolAbout({
   backToBase?: PresetLink;
   related: ToolDefinition[];
   relatedHeading: string;
-  /** ISO date. */
-  updated: string;
+  /** ISO date of the page's last real change; no date is shown without one. */
+  updated?: string;
+  /** The last few changes to this tool (from git history), newest first. */
+  changes?: ToolChange[];
+  /** Reference tables, rendered as HTML tables after the summary. */
+  tables?: AboutTable[];
 }) {
   const style = categoryStyle(tool.category);
   return (
@@ -80,11 +88,30 @@ export function ToolAbout({
                   {siteConfig.author.name}
                 </Link>
               </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                Updated <time dateTime={updated}>{formatDate(updated)}</time>
-              </span>
+              {updated && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Updated <time dateTime={updated}>{formatDate(updated)}</time>
+                  </span>
+                </>
+              )}
             </p>
+            {changes.length > 0 && (
+              <div className="mt-3 text-[13px] text-ink-muted">
+                <p className="font-semibold">Recent changes</p>
+                <ul className="mt-1 space-y-0.5">
+                  {changes.map((c) => (
+                    <li key={`${c.date}-${c.subject}`} className="flex gap-2">
+                      <time dateTime={c.date} className="shrink-0 tabular-nums">
+                        {formatDate(c.date)}
+                      </time>
+                      <span className="text-ink-soft">{c.subject}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {/* Proof of the no-upload claim, the same two checks on every tool. */}
@@ -110,6 +137,11 @@ export function ToolAbout({
             </Link>
           </aside>
         </div>
+
+        {/* Reference tables (tool data such as modes, limits or rates), as real tables. */}
+        {tables.map((table) => (
+          <ReferenceTable key={table.caption} table={table} />
+        ))}
 
         {/* How to */}
         {steps.length > 0 && (
@@ -205,6 +237,43 @@ export function ToolAbout({
         )}
       </div>
     </section>
+  );
+}
+
+/** An accessible data table: caption, column headers, and the first cell of each row as its row header. Scrolls sideways on narrow screens. */
+function ReferenceTable({ table }: { table: AboutTable }) {
+  return (
+    <div className="kp-card overflow-x-auto p-0" role="region" aria-label={table.caption} tabIndex={0}>
+      <table className="w-full min-w-[480px] border-collapse text-left text-[14px]">
+        <caption className="px-4 pb-2 pt-4 text-left font-display text-[17px] font-extrabold tracking-tight text-ink">{table.caption}</caption>
+        <thead>
+          <tr className="border-y-2 border-ink bg-paper">
+            {table.columns.map((col) => (
+              <th key={col} scope="col" className="px-4 py-2 font-display text-[13px] font-extrabold uppercase tracking-wide text-ink">
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, r) => (
+            <tr key={`${r}-${row[0]}`} className="border-b border-ink/15 last:border-b-0">
+              {row.map((cell, c) =>
+                c === 0 ? (
+                  <th key={c} scope="row" className="px-4 py-2 align-top font-semibold text-ink">
+                    <GuideText text={cell} />
+                  </th>
+                ) : (
+                  <td key={c} className="px-4 py-2 align-top text-ink-soft">
+                    <GuideText text={cell} />
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

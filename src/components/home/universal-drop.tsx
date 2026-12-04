@@ -141,6 +141,7 @@ export function UniversalDrop() {
         type="file"
         multiple
         accept="application/pdf,.pdf,image/*"
+        aria-label={"Choose a PDF or image"}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

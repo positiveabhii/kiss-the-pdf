@@ -35,6 +35,8 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
   const pathname = usePathname();
   /** The category's name in the page's language ("Organization" in English). */
   const name = categoryName(title);
+  /** "Design tools" stays as it is; "Convert" becomes "Convert tools" (never "Design tools tools"). */
+  const toolsLabel = /\btools$/i.test(name) ? name : `${name} tools`;
   const activeIndex = tools.findIndex((t) => t.href === pathname);
   const hasActiveTool = activeIndex >= 0;
   const style = categoryStyle(title);
@@ -54,7 +56,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
       <Link
         href={allHref}
         title={`${name} · ${tools.length} tools`}
-        aria-label={`${name} tools`}
+        aria-label={`${toolsLabel} (${tools.length})`}
         className={cn("kp-tile mx-auto my-1 flex h-10 w-10", style.tile, isCurrent && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
       >
         <CategoryIcon size={17} strokeWidth={2.2} />
@@ -89,7 +91,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
             <CategoryIcon size={13} strokeWidth={2.2} aria-hidden="true" />
           </span>
           <span className="flex-1 truncate font-display text-[14px] font-extrabold tracking-tight">{name}</span>
-          <span className="font-mono text-[11px] font-bold tabular-nums opacity-70">{tools.length}</span>
+          <span className="font-mono text-[11px] font-bold tabular-nums">{tools.length}</span>
         </Link>
         <button
           type="button"
@@ -97,7 +99,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           disabled={forceOpen}
           aria-expanded={expanded}
           aria-controls={panelId}
-          aria-label={`${name} tools`}
+          aria-label={`${toolsLabel} list`}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
           {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}

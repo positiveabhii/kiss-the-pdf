@@ -62,6 +62,11 @@ export type ToolDefinition = {
    * Every row should have one cell per column.
    */
   tables?: { caption: string; columns: string[]; rows: string[][] }[];
+  /**
+   * One short, factual line shown directly under the H1, server-rendered (e.g. a dated source line and
+   * "not tax advice" on YMYL pages). May contain `[Text](url)` links like FAQ answers.
+   */
+  notice?: string;
 };
 
 export type CategoryGroup = {

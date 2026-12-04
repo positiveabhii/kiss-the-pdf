@@ -6,12 +6,12 @@ import type { ToolSeo } from "./tool-metadata";
  */
 export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   "merge-pdf": {
-    title: "Merge PDF Free: Combine PDFs Without Uploading",
-    description: "Combine PDFs in any order and keep only the pages you need from each (1-3, 8-). Bookmarks are kept and files never leave your browser. No sign-up.",
-    h1: "Merge PDF Files in Your Browser – Nothing Gets Uploaded",
+    title: "Merge PDF Free, No Upload: Pick Pages, Keep Bookmarks",
+    description: "Merge PDFs free and pick the pages you need from each file. Bookmarks stay; files never leave your browser. No sign-up, no watermark.",
+    h1: "Merge PDF Files – Pick Pages, No Upload",
     primaryKeyword: "merge pdf",
     secondaryKeywords: ["combine pdf", "join pdf files", "merge specific pages from pdf"],
-    lead: "Merge PDF files into one document in the order you choose, keeping only the pages you need from each.",
+    lead: "Merge PDF files into one document in your order, with only the pages you choose from each.",
   },
   "split-pdf": {
     title: "Split PDF Pages Online Free – No Upload",
@@ -807,7 +807,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "compress-pdf": {
     title: "Compress PDF to Any Size – Free, No Upload",
-    description: "Compress a PDF to 100 KB, 200 KB or any size in your browser. Photos shrink, text stays sharp. Choose Best quality, Balanced or Smaller. Nothing is uploaded.",
+    description: "Compress a PDF to 200 KB or any target size in your browser. Text stays sharp, no sign-up or watermark, and the file is never uploaded.",
     h1: "Compress PDF – Reduce File Size Without Uploading",
     primaryKeyword: "compress pdf",
     secondaryKeywords: ["reduce pdf size", "shrink pdf", "compress pdf to 200kb"],
@@ -830,8 +830,8 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     lead: "OCR PDF scans to add an invisible text layer, so pages look the same but can be searched, selected and copied.",
   },
   "pdf-to-word": {
-    title: "PDF to Word Converter – Free, No Upload",
-    description: "Convert PDF to editable Word (.docx) free. Headings, bold, lists and images are rebuilt in your browser, never uploaded. No sign-up, no watermark.",
+    title: "PDF to Word Converter (DOCX) – Free, No Upload",
+    description: "Free PDF to Word converter that never uploads your file. Get an editable .docx with headings, lists and images. No sign-up, no watermark.",
     h1: "PDF to Word Converter: Editable .docx, Nothing Uploaded",
     primaryKeyword: "pdf to word",
     secondaryKeywords: ["pdf to docx", "convert pdf to word", "pdf to editable word"],
@@ -902,9 +902,9 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     lead: "This CSS gradient generator builds linear, radial, and conic gradients with a live preview and gives you CSS or a Tailwind class to copy.",
   },
   "json-formatter": {
-    title: "JSON Formatter & Validator – Nothing Uploaded",
-    description: "Paste JSON, get it indented or minified, and see the line and column of any error. Big numbers and key order stay exactly as written. Nothing is uploaded.",
-    h1: "JSON Formatter & Validator",
+    title: "JSON Formatter That Never Rounds Your Numbers",
+    description: "JSON formatter that beautifies or minifies and shows the exact line of any error. 64-bit IDs, 1.50 and key order stay as written. No upload.",
+    h1: "JSON Formatter & Beautifier",
     primaryKeyword: "json formatter",
     secondaryKeywords: ["json beautifier", "json validator", "minify json"],
     lead: "This JSON formatter indents, minifies, and validates JSON, and reports the exact line and column of the first error.",

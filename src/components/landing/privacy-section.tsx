@@ -46,8 +46,9 @@ export function PrivacySection() {
             <div>
               <span className="kp-eyebrow mb-5">{"How it works"}</span>
               <h2 className="kp-heading">
-                {"Your files. Your device."} <span className="text-butter">{"Nowhere else."}</span>
+                {"How"} <span className="text-butter">{"no-upload"}</span> {"PDF tools work"}
               </h2>
+              <p className="mt-3 font-display text-xl font-extrabold tracking-tight text-white/80">{"Your files. Your device. Nowhere else."}</p>
             </div>
             <p className="max-w-md leading-relaxed text-white/80 lg:justify-self-end">
               {"Most online tools upload your file or text, process it on their servers and promise to delete it later. KissThePDF skips the upload entirely, so there is nothing to delete."}

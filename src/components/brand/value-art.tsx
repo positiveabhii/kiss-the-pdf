@@ -52,6 +52,7 @@ const BY_CATEGORY: Record<string, ValueKind> = {
   Convert: "convert",
   Edit: "edit",
   Security: "protect",
+  Privacy: "protect",
   Forms: "forms",
   Enhancement: "enhance",
   Reading: "read",

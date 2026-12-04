@@ -153,6 +153,7 @@ export function FileDropZone({
         type="file"
         accept={accept}
         multiple={multiple}
+        aria-label={multiple ? "Choose files" : "Choose file"}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

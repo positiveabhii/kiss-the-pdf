@@ -23,8 +23,8 @@ describe("Social tool definitions", () => {
       expect(d.href).toBe(`/${d.id}`);
       expect(d.category).toBe("Social");
       expect(d.seoTitle.length).toBeLessThanOrEqual(48);
-      expect(d.seoDescription.length).toBeGreaterThanOrEqual(140);
-      expect(d.seoDescription.length).toBeLessThanOrEqual(160);
+      expect(d.seoDescription.length).toBeGreaterThanOrEqual(110);
+      expect(d.seoDescription.length).toBeLessThanOrEqual(140);
       expect(d.keywords!.length).toBeGreaterThanOrEqual(6);
       expect(d.keywords!.length).toBeLessThanOrEqual(10);
       expect(words(d.introParagraph)).toBeGreaterThanOrEqual(130);
@@ -44,8 +44,8 @@ describe("Social tool definitions", () => {
       expect(definitions.some((d) => d.id === v.baseToolId)).toBe(true);
       const d = v.definition;
       expect(d.seoTitle.length).toBeLessThanOrEqual(48);
-      expect(d.seoDescription.length).toBeGreaterThanOrEqual(140);
-      expect(d.seoDescription.length).toBeLessThanOrEqual(160);
+      expect(d.seoDescription.length).toBeGreaterThanOrEqual(110);
+      expect(d.seoDescription.length).toBeLessThanOrEqual(140);
       expect(words(d.introParagraph)).toBeGreaterThanOrEqual(100);
       expect(words(d.introParagraph)).toBeLessThanOrEqual(200);
       expect(d.faqs!.length).toBeGreaterThanOrEqual(3);

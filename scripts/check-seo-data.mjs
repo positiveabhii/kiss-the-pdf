@@ -4,7 +4,7 @@
 // static page, and applies the same rules scripts/validate-seo.mjs applies to
 // the built HTML, plus a few content rules from docs/SEO-PLAN.md:
 //   - <title> (with the site name appended when it fits) ≤ 60 characters
-//   - meta description 140–158 characters
+//   - meta description 110–140 characters (DESCRIPTION_MIN/MAX in src/lib/seo.ts)
 //   - titles, descriptions and H1s unique across all indexable pages
 //   - every tool/preset has an H1, an intro, a how-to and ≥ 3 FAQs
 //   - relatedTools ids exist; preset base tools exist

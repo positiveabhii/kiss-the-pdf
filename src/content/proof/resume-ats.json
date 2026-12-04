@@ -1,0 +1,1510 @@
+{
+  "generated": "2026-12-04",
+  "environment": {
+    "cpu": "Apple M5",
+    "cores": 10,
+    "memoryGb": 16,
+    "os": "darwin 27.0.0",
+    "node": "v22.13.0",
+    "browser": "Chromium 151.0.7922.34 (headless, Playwright)"
+  },
+  "sample": "The Software Engineer example resume (fictional person, from src/features/tools/resume/examples.ts), applied to every template exactly as the editor does when a template is picked.",
+  "method": [
+    "Each template's PDF was exported with the Resume Maker's own layout and PDF code and read back with pdf.js text extraction (the text layer, as most ATS parsers read it).",
+    "'Reading order' fails if any section's first entry is not found between its own heading and the next heading.",
+    "Headings must each be a line of their own; contact details and every date range must come back intact; a long wrapped bullet must read back as one sentence.",
+    "A second, position-based read (top to bottom, left to right, as layout-only parsers do) is reported separately: two-column layouts are expected to mix columns there.",
+    "This is our own test of extracted text, not a run through any commercial ATS product."
+  ],
+  "templates": [
+    {
+      "id": "ats-classic",
+      "name": "Classic",
+      "group": "ATS-friendly",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 1,
+      "pdfBytes": 221810,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "ats-clean",
+      "name": "Clean",
+      "group": "ATS-friendly",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 1,
+      "pdfBytes": 234327,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "ats-compact",
+      "name": "Compact",
+      "group": "ATS-friendly",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 1,
+      "pdfBytes": 211539,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "361 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "ats-standard",
+      "name": "Standard",
+      "group": "ATS-friendly",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 2,
+      "pdfBytes": 365031,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "372 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "ats-sharp",
+      "name": "Sharp",
+      "group": "ATS-friendly",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 1,
+      "pdfBytes": 354064,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "modern-accent",
+      "name": "Accent Bar",
+      "group": "Modern",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 354868,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "modern-band",
+      "name": "Header Band",
+      "group": "Modern",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 65199,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "modern-timeline",
+      "name": "Timeline",
+      "group": "Modern",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 2,
+      "pdfBytes": 55807,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "373 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": false,
+          "detail": "missing or split: Apr 2022 – Present; Jan 2020 – Mar 2022; Jul 2018 – Dec 2019; Aug 2014 – May 2018"
+        }
+      ]
+    },
+    {
+      "id": "modern-minimal",
+      "name": "Minimal",
+      "group": "Modern",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 128241,
+      "pass": false,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); SKILLS (shares a line with body text); CERTIFICATIONS (shares a line with body text)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: EXPERIENCE, PROJECTS, EDUCATION"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); EXPERIENCE (shares a line with body text); SKILLS (shares a line with body text); PROJECTS (shares a line with body text); EDUCATION (shares a line with body text); CERTIFICATIONS (shares a line with body text)"
+        }
+      ]
+    },
+    {
+      "id": "two-sidebar",
+      "name": "Sidebar",
+      "group": "Two-column",
+      "columns": "sidebar-left",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 234807,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "355 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": false,
+          "detail": "\"Ishaan Kulkarni\" not found"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SKILLS (shares a line with body text)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: CERTIFICATIONS"
+        }
+      ]
+    },
+    {
+      "id": "two-slate",
+      "name": "Slate",
+      "group": "Two-column",
+      "columns": "sidebar-left",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 364842,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "356 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "PROJECTS (shares a line with body text)"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": false,
+          "detail": "a wrapped bullet came back broken"
+        }
+      ]
+    },
+    {
+      "id": "two-rail",
+      "name": "Right Rail",
+      "group": "Two-column",
+      "columns": "rail-right",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 212408,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); SKILLS (shares a line with body text)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: CERTIFICATIONS"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": false,
+          "detail": "a wrapped bullet came back broken"
+        }
+      ]
+    },
+    {
+      "id": "two-split",
+      "name": "Split",
+      "group": "Two-column",
+      "columns": "sidebar-right",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 99773,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); SKILLS (shares a line with body text)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: CERTIFICATIONS"
+        }
+      ]
+    },
+    {
+      "id": "creative-monogram",
+      "name": "Monogram",
+      "group": "Creative",
+      "columns": "rail-right",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 153862,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "358 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); SKILLS (shares a line with body text)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: CERTIFICATIONS"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": false,
+          "detail": "a wrapped bullet came back broken"
+        }
+      ]
+    },
+    {
+      "id": "creative-bold",
+      "name": "Bold Type",
+      "group": "Creative",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 2,
+      "pdfBytes": 161449,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "371 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "creative-studio",
+      "name": "Studio",
+      "group": "Creative",
+      "columns": "sidebar-right",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 137563,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: CERTIFICATIONS"
+        }
+      ]
+    },
+    {
+      "id": "exec-serif",
+      "name": "Executive",
+      "group": "Executive",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 2,
+      "pdfBytes": 404507,
+      "pass": false,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "419 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (letter-spaced: reads as \"S U M M A R Y\"); EXPERIENCE (letter-spaced: reads as \"E X P E R I E N C E\"); SKILLS (letter-spaced: reads as \"S K I L L S\"); PROJECTS (letter-spaced: reads as \"P R O J E C T S\"); EDUCATION (letter-spaced: reads as \"E D U C A T I O N\"); CERTIFICATIONS (letter-spaced: reads as \"C E R T I F I C A T I O N S\")"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (letter-spaced: reads as \"S U M M A R Y\"); EXPERIENCE (letter-spaced: reads as \"E X P E R I E N C E\"); SKILLS (letter-spaced: reads as \"S K I L L S\"); PROJECTS (letter-spaced: reads as \"P R O J E C T S\"); EDUCATION (letter-spaced: reads as \"E D U C A T I O N\"); CERTIFICATIONS (letter-spaced: reads as \"C E R T I F I C A T I O N S\")"
+        }
+      ]
+    },
+    {
+      "id": "exec-boardroom",
+      "name": "Boardroom",
+      "group": "Executive",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 420953,
+      "pass": false,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "359 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); SKILLS (shares a line with body text); CERTIFICATIONS (split across lines)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: EXPERIENCE, PROJECTS, EDUCATION"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); EXPERIENCE (shares a line with body text); SKILLS (shares a line with body text); PROJECTS (shares a line with body text); EDUCATION (shares a line with body text); CERTIFICATIONS (not found)"
+        }
+      ]
+    },
+    {
+      "id": "academic-cv",
+      "name": "Academic CV",
+      "group": "Academic CV",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 2,
+      "pdfBytes": 175232,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "373 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": false,
+          "detail": "missing or split: Apr 2022 – Present; Jan 2020 – Mar 2022; Jul 2018 – Dec 2019; Aug 2014 – May 2018"
+        }
+      ]
+    },
+    {
+      "id": "academic-research",
+      "name": "Research",
+      "group": "Academic CV",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 169306,
+      "pass": false,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "361 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); SKILLS (shares a line with body text); CERTIFICATIONS (shares a line with body text)"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: EXPERIENCE, PROJECTS, EDUCATION"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": false,
+          "detail": "SUMMARY (shares a line with body text); EXPERIENCE (shares a line with body text); SKILLS (shares a line with body text); PROJECTS (shares a line with body text); EDUCATION (shares a line with body text); CERTIFICATIONS (shares a line with body text)"
+        }
+      ]
+    },
+    {
+      "id": "fresher-campus",
+      "name": "Campus",
+      "group": "Fresher",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 2,
+      "pdfBytes": 116144,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "371 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "fresher-launch",
+      "name": "First Job",
+      "group": "Fresher",
+      "columns": "sidebar-right",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 153580,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "357 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": false,
+      "positionalFailures": [
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": false,
+          "detail": "content not under its heading: CERTIFICATIONS"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": false,
+          "detail": "a wrapped bullet came back broken"
+        }
+      ]
+    },
+    {
+      "id": "india-corporate",
+      "name": "Corporate (India)",
+      "group": "Indian format",
+      "columns": "one",
+      "markedAts": true,
+      "pages": 2,
+      "pdfBytes": 451619,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "372 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    },
+    {
+      "id": "india-placement",
+      "name": "Placement",
+      "group": "Indian format",
+      "columns": "one",
+      "markedAts": false,
+      "pages": 1,
+      "pdfBytes": 168829,
+      "pass": true,
+      "checks": [
+        {
+          "id": "text",
+          "label": "Real text layer",
+          "pass": true,
+          "detail": "358 words extracted"
+        },
+        {
+          "id": "name",
+          "label": "Name",
+          "pass": true,
+          "detail": "Ishaan Kulkarni"
+        },
+        {
+          "id": "contact",
+          "label": "Contact details",
+          "pass": true,
+          "detail": "5 of 5 intact"
+        },
+        {
+          "id": "headings",
+          "label": "Section headings",
+          "pass": true,
+          "detail": "6 headings, each on its own line"
+        },
+        {
+          "id": "order",
+          "label": "Reading order",
+          "pass": true,
+          "detail": "every section's content follows its own heading"
+        },
+        {
+          "id": "dates",
+          "label": "Dates",
+          "pass": true,
+          "detail": "5 of 5 date ranges intact"
+        },
+        {
+          "id": "sentences",
+          "label": "Whole sentences",
+          "pass": true,
+          "detail": "a wrapped bullet reads back as one sentence"
+        }
+      ],
+      "positionalPass": true,
+      "positionalFailures": []
+    }
+  ]
+}

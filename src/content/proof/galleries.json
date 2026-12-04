@@ -1,0 +1,1010 @@
+{
+  "generated": "2026-12-04",
+  "tools": {
+    "invoice-generator": {
+      "title": "Invoice templates",
+      "note": "Each thumbnail is a sample GST invoice rendered to PDF by the Invoice Generator, generated on 2026-12-04.",
+      "items": [
+        {
+          "id": "classic",
+          "name": "Classic",
+          "group": "Essentials",
+          "alt": "Classic invoice template (Essentials): Logo and details on the left, title and numbers on the right, a solid colour table header. Safe for any business.",
+          "src": "/proof/gallery/invoice-generator/classic.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "modern",
+          "name": "Modern Band",
+          "group": "Essentials",
+          "alt": "Modern Band invoice template (Essentials): A full-width colour band with the title, a tinted strip of key numbers and three address columns.",
+          "src": "/proof/gallery/invoice-generator/modern.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "minimal",
+          "name": "Minimal",
+          "group": "Essentials",
+          "alt": "Minimal invoice template (Essentials): Black text, thin rules and lots of white space. Prints well in greyscale.",
+          "src": "/proof/gallery/invoice-generator/minimal.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "corporate",
+          "name": "Corporate",
+          "group": "Essentials",
+          "alt": "Corporate invoice template (Essentials): Centred letterhead, boxed address panels and a navy table: the formal look large clients expect.",
+          "src": "/proof/gallery/invoice-generator/corporate.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "minimal-mono",
+          "name": "Minimal Mono",
+          "group": "Essentials",
+          "alt": "Minimal Mono invoice template (Essentials): Monospaced type, no colour and accounting-style double rules under the total. For developers and studios.",
+          "src": "/proof/gallery/invoice-generator/minimal-mono.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "elegant-serif",
+          "name": "Elegant Serif",
+          "group": "Essentials",
+          "alt": "Elegant Serif invoice template (Essentials): Garamond type, a centred title and fine double rules. Suits boutiques, designers and premium services.",
+          "src": "/proof/gallery/invoice-generator/elegant-serif.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "bold-band",
+          "name": "Bold Colour Band",
+          "group": "Essentials",
+          "alt": "Bold Colour Band invoice template (Essentials): Big geometric type in a strong colour band, tinted address cards and a coloured footer.",
+          "src": "/proof/gallery/invoice-generator/bold-band.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "sidebar",
+          "name": "Sidebar",
+          "group": "Essentials",
+          "alt": "Sidebar invoice template (Essentials): A coloured rail down the left edge with the document title, and accent-ruled address blocks.",
+          "src": "/proof/gallery/invoice-generator/sidebar.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "boxed-ledger",
+          "name": "Boxed Ledger",
+          "group": "India GST",
+          "alt": "Boxed Ledger invoice template (India GST): Everything in a ruled grid, the way Indian accounting software prints: HSN-wise tax summary, amount in words, declaration and signatory box.",
+          "src": "/proof/gallery/invoice-generator/boxed-ledger.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "agency",
+          "name": "Agency",
+          "group": "Creative",
+          "alt": "Agency invoice template (Creative): Dark header band with a colour stripe, striped table and a strong total. For studios billing retainers and projects.",
+          "src": "/proof/gallery/invoice-generator/agency.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "gst-tax-invoice",
+          "name": "GST Tax Invoice",
+          "group": "India GST",
+          "alt": "GST Tax Invoice invoice template (India GST): Classic Indian tax invoice with every CGST Rule 46 field: GSTINs, place of supply, HSN/SAC, per-line CGST/SGST or IGST, reverse charge and copy marking.",
+          "src": "/proof/gallery/invoice-generator/gst-tax-invoice.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "consulting",
+          "name": "Consulting",
+          "group": "Professional",
+          "alt": "Consulting invoice template (Professional): Quiet serif type on a tinted header panel, with an engagement reference. For consultants, CAs and advisers.",
+          "src": "/proof/gallery/invoice-generator/consulting.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "legal",
+          "name": "Legal",
+          "group": "Professional",
+          "alt": "Legal invoice template (Professional): Formal serif fee note with matter and case numbers, double rules and a signature line. For advocates and law firms.",
+          "src": "/proof/gallery/invoice-generator/legal.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "medical",
+          "name": "Medical / Clinic",
+          "group": "Professional",
+          "alt": "Medical / Clinic invoice template (Professional): Clean clinic bill with patient, age/sex, consultant and registration number. Medical services usually carry no GST.",
+          "src": "/proof/gallery/invoice-generator/medical.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "education",
+          "name": "Education / Tuition",
+          "group": "Professional",
+          "alt": "Education / Tuition invoice template (Professional): Friendly rounded type with student, class and fee period. For coaching centres, tutors and schools.",
+          "src": "/proof/gallery/invoice-generator/education.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "freelancer",
+          "name": "Freelancer",
+          "group": "Creative",
+          "alt": "Freelancer invoice template (Creative): A display serif title, tinted address cards and a colour stripe. For designers, writers and other solo creatives.",
+          "src": "/proof/gallery/invoice-generator/freelancer.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "event",
+          "name": "Event / Photography",
+          "group": "Creative",
+          "alt": "Event / Photography invoice template (Creative): Elegant centred header with event date, venue and package. For photographers, decorators and planners.",
+          "src": "/proof/gallery/invoice-generator/event.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "construction",
+          "name": "Construction / Contractor",
+          "group": "Industry",
+          "alt": "Construction / Contractor invoice template (Industry): Heavy dark header, ruled grid and site, work order and running-bill numbers. For contractors, builders and site work.",
+          "src": "/proof/gallery/invoice-generator/construction.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "restaurant",
+          "name": "Restaurant",
+          "group": "Industry",
+          "alt": "Restaurant invoice template (Industry): Warm display type with table, guests and server, for dine-in bills, catering invoices and supplier orders.",
+          "src": "/proof/gallery/invoice-generator/restaurant.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "rental",
+          "name": "Rental",
+          "group": "Industry",
+          "alt": "Rental invoice template (Industry): Rent invoices and receipts with the property and rent period up front. For landlords and equipment hire.",
+          "src": "/proof/gallery/invoice-generator/rental.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "saas",
+          "name": "Subscription / SaaS",
+          "group": "Industry",
+          "alt": "Subscription / SaaS invoice template (Industry): Crisp product-style invoice with plan, billing period and account ID. For software, memberships and subscriptions.",
+          "src": "/proof/gallery/invoice-generator/saas.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "nonprofit",
+          "name": "Non-profit",
+          "group": "Industry",
+          "alt": "Non-profit invoice template (Industry): Donation receipt with the donor's PAN and an optional section 80G note, plus matching invoices and claims for trusts and NGOs.",
+          "src": "/proof/gallery/invoice-generator/nonprofit.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "retail",
+          "name": "Retail / Shop",
+          "group": "Retail & receipts",
+          "alt": "Retail / Shop invoice template (Retail & receipts): Compact shop bill on A4 or Letter: dark table header, boxed total, return policy at the bottom.",
+          "src": "/proof/gallery/invoice-generator/retail.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "ecommerce",
+          "name": "E-commerce",
+          "group": "Retail & receipts",
+          "alt": "E-commerce invoice template (Retail & receipts): Order ID, sales channel and tracking number on the invoice, return note and parcel slip. For online sellers.",
+          "src": "/proof/gallery/invoice-generator/ecommerce.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "export",
+          "name": "Export",
+          "group": "Trade & shipping",
+          "alt": "Export invoice template (Trade & shipping): Export invoice and packing list with IEC, LUT, ports, Incoterms, origin and destination in a ruled grid.",
+          "src": "/proof/gallery/invoice-generator/export.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "transport",
+          "name": "Transport / Logistics",
+          "group": "Trade & shipping",
+          "alt": "Transport / Logistics invoice template (Trade & shipping): Freight bill with LR number, vehicle, route, driver and e-way bill. For transporters, fleet owners and couriers.",
+          "src": "/proof/gallery/invoice-generator/transport.webp",
+          "width": 300,
+          "height": 424
+        }
+      ]
+    },
+    "resume-maker": {
+      "title": "Resume templates",
+      "note": "Each thumbnail is the same fictional sample resume exported to PDF by the Resume Maker, generated on 2026-12-04.",
+      "items": [
+        {
+          "id": "ats-classic",
+          "name": "Classic",
+          "group": "ATS-friendly",
+          "alt": "Classic resume template (ATS-friendly): Centred name, ruled section headings and a serif face. Safe for every applicant tracking system.",
+          "src": "/proof/gallery/resume-maker/ats-classic.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "ats-clean",
+          "name": "Clean",
+          "group": "ATS-friendly",
+          "alt": "Clean resume template (ATS-friendly): Left-aligned header and coloured headings with plenty of white space. A strong default for online applications.",
+          "src": "/proof/gallery/resume-maker/ats-clean.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "ats-compact",
+          "name": "Compact",
+          "group": "ATS-friendly",
+          "alt": "Compact resume template (ATS-friendly): Tight spacing and one-line job headers that fit ten years of experience on one page.",
+          "src": "/proof/gallery/resume-maker/ats-compact.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "ats-standard",
+          "name": "Standard",
+          "group": "ATS-friendly",
+          "alt": "Standard resume template (ATS-friendly): Company first, then role: the familiar order recruiters scan fastest. Title-case headings with a rule above.",
+          "src": "/proof/gallery/resume-maker/ats-standard.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "ats-sharp",
+          "name": "Sharp",
+          "group": "ATS-friendly",
+          "alt": "Sharp resume template (ATS-friendly): Name in your accent colour and crisp ruled headings in Inter. Modern look, still fully parseable.",
+          "src": "/proof/gallery/resume-maker/ats-sharp.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "modern-accent",
+          "name": "Accent Bar",
+          "group": "Modern",
+          "alt": "Accent Bar resume template (Modern): A colour stripe across the top and short accent bars beside each heading.",
+          "src": "/proof/gallery/resume-maker/modern-accent.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "modern-band",
+          "name": "Header Band",
+          "group": "Modern",
+          "alt": "Header Band resume template (Modern): Your name on a full-width colour band, with an optional round photo.",
+          "src": "/proof/gallery/resume-maker/modern-band.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "modern-timeline",
+          "name": "Timeline",
+          "group": "Modern",
+          "alt": "Timeline resume template (Modern): Dates in a left rail joined by a thin timeline, so career progression reads at a glance.",
+          "src": "/proof/gallery/resume-maker/modern-timeline.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "modern-minimal",
+          "name": "Minimal",
+          "group": "Modern",
+          "alt": "Minimal resume template (Modern): Section names in a quiet left column and generous margins. Calm and very readable.",
+          "src": "/proof/gallery/resume-maker/modern-minimal.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "two-sidebar",
+          "name": "Sidebar",
+          "group": "Two-column",
+          "alt": "Sidebar resume template (Two-column): A tinted left sidebar with photo, contact, skills and languages; experience gets the wide column.",
+          "src": "/proof/gallery/resume-maker/two-sidebar.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "two-slate",
+          "name": "Slate",
+          "group": "Two-column",
+          "alt": "Slate resume template (Two-column): A deep slate sidebar with white text beside a clean main column.",
+          "src": "/proof/gallery/resume-maker/two-slate.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "two-rail",
+          "name": "Right Rail",
+          "group": "Two-column",
+          "alt": "Right Rail resume template (Two-column): Experience on the left, skills and credentials in a ruled right rail. No coloured blocks, prints well.",
+          "src": "/proof/gallery/resume-maker/two-rail.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "two-split",
+          "name": "Split",
+          "group": "Two-column",
+          "alt": "Split resume template (Two-column): A dark header band over a main column and a tinted right column.",
+          "src": "/proof/gallery/resume-maker/two-split.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "creative-monogram",
+          "name": "Monogram",
+          "group": "Creative",
+          "alt": "Monogram resume template (Creative): Your initials in a colour disc, skill tags and a light right rail. Made for designers.",
+          "src": "/proof/gallery/resume-maker/creative-monogram.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "creative-bold",
+          "name": "Bold Type",
+          "group": "Creative",
+          "alt": "Bold Type resume template (Creative): A big display name, a colour edge down the left side and confident headings.",
+          "src": "/proof/gallery/resume-maker/creative-bold.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "creative-studio",
+          "name": "Studio",
+          "group": "Creative",
+          "alt": "Studio resume template (Creative): A solid colour column on the right for skills and tools, with Raleway headings.",
+          "src": "/proof/gallery/resume-maker/creative-studio.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "exec-serif",
+          "name": "Executive",
+          "group": "Executive",
+          "alt": "Executive resume template (Executive): Garamond, spaced capitals and centred headings between fine rules. For senior leadership roles.",
+          "src": "/proof/gallery/resume-maker/exec-serif.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "exec-boardroom",
+          "name": "Boardroom",
+          "group": "Executive",
+          "alt": "Boardroom resume template (Executive): Navy header band, Baskerville name and section labels in a left column.",
+          "src": "/proof/gallery/resume-maker/exec-boardroom.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "academic-cv",
+          "name": "Academic CV",
+          "group": "Academic CV",
+          "alt": "Academic CV resume template (Academic CV): Years in the left margin, ruled headings and a book face. Handles long publication lists.",
+          "src": "/proof/gallery/resume-maker/academic-cv.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "academic-research",
+          "name": "Research",
+          "group": "Academic CV",
+          "alt": "Research resume template (Academic CV): A label column for sections and compact one-line entries for research, grants and teaching.",
+          "src": "/proof/gallery/resume-maker/academic-research.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "fresher-campus",
+          "name": "Campus",
+          "group": "Fresher",
+          "alt": "Campus resume template (Fresher): Tinted heading bands that make education, projects and internships easy to find. ATS-safe.",
+          "src": "/proof/gallery/resume-maker/fresher-campus.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "fresher-launch",
+          "name": "First Job",
+          "group": "Fresher",
+          "alt": "First Job resume template (Fresher): A friendly two-column layout with skill tags on the right. Fills a page nicely with little experience.",
+          "src": "/proof/gallery/resume-maker/fresher-launch.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "india-corporate",
+          "name": "Corporate (India)",
+          "group": "Indian format",
+          "alt": "Corporate (India) resume template (Indian format): The format Indian HR teams expect: career objective, grey heading bands, personal details and a declaration.",
+          "src": "/proof/gallery/resume-maker/india-corporate.webp",
+          "width": 300,
+          "height": 424
+        },
+        {
+          "id": "india-placement",
+          "name": "Placement",
+          "group": "Indian format",
+          "alt": "Placement resume template (Indian format): Campus-placement style: name and contact split across the top, CGPA up front, compact entries.",
+          "src": "/proof/gallery/resume-maker/india-placement.webp",
+          "width": 300,
+          "height": 424
+        }
+      ]
+    },
+    "social-media-post-maker": {
+      "title": "Post templates",
+      "note": "Each thumbnail is a 1080 × 1350 post drawn by the Social Media Post Maker with its sample text, generated on 2026-12-04.",
+      "items": [
+        {
+          "id": "product-launch",
+          "name": "Product launch",
+          "group": "Promote",
+          "alt": "Product launch post template (Promote): Announce a new product with a bold label block and a pre-order button.",
+          "src": "/proof/gallery/social-media-post-maker/product-launch.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "flash-sale",
+          "name": "Flash sale",
+          "group": "Promote",
+          "alt": "Flash sale post template (Promote): A starburst offer badge and countdown line for a short sale.",
+          "src": "/proof/gallery/social-media-post-maker/flash-sale.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "weekend-sale",
+          "name": "Weekend sale band",
+          "group": "Promote",
+          "alt": "Weekend sale band post template (Promote): Bright gradient with confetti and the offer on a bottom band.",
+          "src": "/proof/gallery/social-media-post-maker/weekend-sale.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "discount-code",
+          "name": "Discount code card",
+          "group": "Promote",
+          "alt": "Discount code card post template (Promote): Member offer on a floating card, with the code as the button.",
+          "src": "/proof/gallery/social-media-post-maker/discount-code.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "new-arrival",
+          "name": "New arrival, editorial",
+          "group": "Promote",
+          "alt": "New arrival, editorial post template (Promote): Quiet framed layout with a serif title for a new collection.",
+          "src": "/proof/gallery/social-media-post-maker/new-arrival.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "giveaway",
+          "name": "Giveaway",
+          "group": "Promote",
+          "alt": "Giveaway post template (Promote): Contest post with a WIN badge and simple entry steps.",
+          "src": "/proof/gallery/social-media-post-maker/giveaway.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "hiring",
+          "name": "We're hiring",
+          "group": "Business",
+          "alt": "We're hiring post template (Business): Role, location and deadline beside a big hiring label.",
+          "src": "/proof/gallery/social-media-post-maker/hiring.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "hiring-perks",
+          "name": "Join the team",
+          "group": "Business",
+          "alt": "Join the team post template (Business): Hiring post that lists three reasons to apply.",
+          "src": "/proof/gallery/social-media-post-maker/hiring-perks.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "announcement",
+          "name": "Big announcement",
+          "group": "Business",
+          "alt": "Big announcement post template (Business): Centred news with a sunburst behind it.",
+          "src": "/proof/gallery/social-media-post-maker/announcement.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "testimonial",
+          "name": "Customer review",
+          "group": "Business",
+          "alt": "Customer review post template (Business): Five stars, a short review and the customer's name on a card.",
+          "src": "/proof/gallery/social-media-post-maker/testimonial.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "milestone",
+          "name": "Milestone thank you",
+          "group": "Business",
+          "alt": "Milestone thank you post template (Business): One big number to celebrate subscribers, customers or orders.",
+          "src": "/proof/gallery/social-media-post-maker/milestone.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "service-promo",
+          "name": "Service offer",
+          "group": "Business",
+          "alt": "Service offer post template (Business): Clean left-aligned pitch for a freelancer or agency service.",
+          "src": "/proof/gallery/social-media-post-maker/service-promo.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "event-meetup",
+          "name": "Community meetup",
+          "group": "Events",
+          "alt": "Community meetup post template (Events): Date tile, event name, place and time with an RSVP button.",
+          "src": "/proof/gallery/social-media-post-maker/event-meetup.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "webinar",
+          "name": "Live webinar",
+          "group": "Events",
+          "alt": "Live webinar post template (Events): Dark event card for an online talk or workshop.",
+          "src": "/proof/gallery/social-media-post-maker/webinar.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "invitation",
+          "name": "Celebration invite",
+          "group": "Events",
+          "alt": "Celebration invite post template (Events): Elegant framed invitation for a party, opening or anniversary.",
+          "src": "/proof/gallery/social-media-post-maker/invitation.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "open-house",
+          "name": "Open house",
+          "group": "Events",
+          "alt": "Open house post template (Events): Property viewing with the date tile and address.",
+          "src": "/proof/gallery/social-media-post-maker/open-house.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "quick-tip",
+          "name": "Quick tip",
+          "group": "Education",
+          "alt": "Quick tip post template (Education): A numbered tip on a card, made for a series.",
+          "src": "/proof/gallery/social-media-post-maker/quick-tip.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "carousel-cover",
+          "name": "Carousel cover",
+          "group": "Education",
+          "alt": "Carousel cover post template (Education): First slide of a swipe post: big promise and a swipe cue.",
+          "src": "/proof/gallery/social-media-post-maker/carousel-cover.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "checklist",
+          "name": "Checklist",
+          "group": "Education",
+          "alt": "Checklist post template (Education): Headline and up to six numbered points.",
+          "src": "/proof/gallery/social-media-post-maker/checklist.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "lesson-card",
+          "name": "Lesson explainer",
+          "group": "Education",
+          "alt": "Lesson explainer post template (Education): Classroom-style card for a concept, lesson or definition.",
+          "src": "/proof/gallery/social-media-post-maker/lesson-card.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "did-you-know",
+          "name": "Did you know",
+          "group": "Education",
+          "alt": "Did you know post template (Education): A striking fact led by one big figure.",
+          "src": "/proof/gallery/social-media-post-maker/did-you-know.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "podcast-episode",
+          "name": "Podcast episode",
+          "group": "Creators",
+          "alt": "Podcast episode post template (Creators): New episode artwork with guest name and a listen button.",
+          "src": "/proof/gallery/social-media-post-maker/podcast-episode.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "newsletter",
+          "name": "Newsletter issue",
+          "group": "Creators",
+          "alt": "Newsletter issue post template (Creators): Editorial frame for a new issue or blog post.",
+          "src": "/proof/gallery/social-media-post-maker/newsletter.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "yt-challenge",
+          "name": "Challenge video",
+          "group": "Video covers",
+          "alt": "Challenge video post template (Video covers): Huge outlined words with a day-count sticker, for challenge videos.",
+          "src": "/proof/gallery/social-media-post-maker/yt-challenge.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "yt-tutorial",
+          "name": "Tutorial video",
+          "group": "Video covers",
+          "alt": "Tutorial video post template (Video covers): Clear tutorial cover with a level label and time sticker.",
+          "src": "/proof/gallery/social-media-post-maker/yt-tutorial.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "yt-review",
+          "name": "Review video",
+          "group": "Video covers",
+          "alt": "Review video post template (Video covers): Verdict-style cover with a score sticker.",
+          "src": "/proof/gallery/social-media-post-maker/yt-review.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "yt-vlog",
+          "name": "Vlog cover",
+          "group": "Video covers",
+          "alt": "Vlog cover post template (Video covers): Bold left layout made for a photo or frame grab behind it.",
+          "src": "/proof/gallery/social-media-post-maker/yt-vlog.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "recipe",
+          "name": "Recipe card",
+          "group": "Lifestyle",
+          "alt": "Recipe card post template (Lifestyle): Dish name with time, servings and key facts as points.",
+          "src": "/proof/gallery/social-media-post-maker/recipe.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "travel",
+          "name": "Travel diary",
+          "group": "Lifestyle",
+          "alt": "Travel diary post template (Lifestyle): Sunset gradient and a bottom band; add your own trip photo.",
+          "src": "/proof/gallery/social-media-post-maker/travel.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "fitness",
+          "name": "Fitness challenge",
+          "group": "Lifestyle",
+          "alt": "Fitness challenge post template (Lifestyle): Big goal number on dark with a neon accent.",
+          "src": "/proof/gallery/social-media-post-maker/fitness.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "finance-tip",
+          "name": "Money tip",
+          "group": "Lifestyle",
+          "alt": "Money tip post template (Lifestyle): A budgeting rule led by its numbers.",
+          "src": "/proof/gallery/social-media-post-maker/finance-tip.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "wellness",
+          "name": "Gentle reminder",
+          "group": "Lifestyle",
+          "alt": "Gentle reminder post template (Lifestyle): Soft pastel reminder with rounded blobs.",
+          "src": "/proof/gallery/social-media-post-maker/wellness.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "quote-paper",
+          "name": "Quote on paper",
+          "group": "Quotes",
+          "alt": "Quote on paper post template (Quotes): Calm serif quote with a large quote mark.",
+          "src": "/proof/gallery/social-media-post-maker/quote-paper.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "quote-night",
+          "name": "Quote at night",
+          "group": "Quotes",
+          "alt": "Quote at night post template (Quotes): Italic quote on a deep blue sky with soft stars.",
+          "src": "/proof/gallery/social-media-post-maker/quote-night.webp",
+          "width": 300,
+          "height": 375
+        },
+        {
+          "id": "quote-bold",
+          "name": "Bold statement",
+          "group": "Quotes",
+          "alt": "Bold statement post template (Quotes): Loud all-caps statement on a bright block with offset frame.",
+          "src": "/proof/gallery/social-media-post-maker/quote-bold.webp",
+          "width": 300,
+          "height": 375
+        }
+      ]
+    },
+    "free-fonts": {
+      "title": "Font specimens",
+      "note": "Each thumbnail is a specimen drawn with the web font files the Free Fonts library serves, generated on 2026-12-04.",
+      "items": [
+        {
+          "id": "inter",
+          "name": "Inter",
+          "group": "Sans serif",
+          "alt": "Inter font (Sans serif): Inter by Rasmus Andersson",
+          "src": "/proof/gallery/free-fonts/inter.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "playfair-display",
+          "name": "Playfair Display",
+          "group": "Serif",
+          "alt": "Playfair Display font (Serif): Playfair Display by Claus Eggers Sørensen",
+          "src": "/proof/gallery/free-fonts/playfair-display.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "bebas-neue",
+          "name": "Bebas Neue",
+          "group": "Display",
+          "alt": "Bebas Neue font (Display): Bebas Neue by Ryoichi Tsunekawa",
+          "src": "/proof/gallery/free-fonts/bebas-neue.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "caveat",
+          "name": "Caveat",
+          "group": "Handwriting",
+          "alt": "Caveat font (Handwriting): Caveat by Impallari Type",
+          "src": "/proof/gallery/free-fonts/caveat.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "jetbrains-mono",
+          "name": "JetBrains Mono",
+          "group": "Monospace",
+          "alt": "JetBrains Mono font (Monospace): JetBrains Mono by JetBrains, Philipp Nurullin, Konstantin Bulenkov",
+          "src": "/proof/gallery/free-fonts/jetbrains-mono.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "montserrat",
+          "name": "Montserrat",
+          "group": "Sans serif",
+          "alt": "Montserrat font (Sans serif): Montserrat by Julieta Ulanovsky, Sol Matas, Juan Pablo del Peral, Jacques Le Bailly",
+          "src": "/proof/gallery/free-fonts/montserrat.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "fraunces",
+          "name": "Fraunces",
+          "group": "Serif",
+          "alt": "Fraunces font (Serif): Fraunces by Undercase Type, Phaedra Charles, Flavia Zimbardi",
+          "src": "/proof/gallery/free-fonts/fraunces.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "anton",
+          "name": "Anton",
+          "group": "Display",
+          "alt": "Anton font (Display): Anton by Vernon Adams",
+          "src": "/proof/gallery/free-fonts/anton.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "dancing-script",
+          "name": "Dancing Script",
+          "group": "Handwriting",
+          "alt": "Dancing Script font (Handwriting): Dancing Script by Impallari Type",
+          "src": "/proof/gallery/free-fonts/dancing-script.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "fira-code",
+          "name": "Fira Code",
+          "group": "Monospace",
+          "alt": "Fira Code font (Monospace): Fira Code by The Mozilla Foundation, Telefonica S.A., Nikita Prokopov",
+          "src": "/proof/gallery/free-fonts/fira-code.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "poppins",
+          "name": "Poppins",
+          "group": "Sans serif",
+          "alt": "Poppins font (Sans serif): Poppins by Indian Type Foundry, Jonny Pinhorn, Ninad Kale",
+          "src": "/proof/gallery/free-fonts/poppins.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "dm-serif-display",
+          "name": "DM Serif Display",
+          "group": "Serif",
+          "alt": "DM Serif Display font (Serif): DM Serif Display by Colophon Foundry",
+          "src": "/proof/gallery/free-fonts/dm-serif-display.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "oswald",
+          "name": "Oswald",
+          "group": "Display",
+          "alt": "Oswald font (Display): Oswald by Vernon Adams, Kalapi Gajjar, Cyreal",
+          "src": "/proof/gallery/free-fonts/oswald.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "pacifico",
+          "name": "Pacifico",
+          "group": "Handwriting",
+          "alt": "Pacifico font (Handwriting): Pacifico by Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova",
+          "src": "/proof/gallery/free-fonts/pacifico.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "ibm-plex-mono",
+          "name": "IBM Plex Mono",
+          "group": "Monospace",
+          "alt": "IBM Plex Mono font (Monospace): IBM Plex Mono by Mike Abbink, Bold Monday",
+          "src": "/proof/gallery/free-fonts/ibm-plex-mono.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "dm-sans",
+          "name": "DM Sans",
+          "group": "Sans serif",
+          "alt": "DM Sans font (Sans serif): DM Sans by Colophon Foundry",
+          "src": "/proof/gallery/free-fonts/dm-sans.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "cormorant-garamond",
+          "name": "Cormorant Garamond",
+          "group": "Serif",
+          "alt": "Cormorant Garamond font (Serif): Cormorant Garamond by Christian Thalmann",
+          "src": "/proof/gallery/free-fonts/cormorant-garamond.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "abril-fatface",
+          "name": "Abril Fatface",
+          "group": "Display",
+          "alt": "Abril Fatface font (Display): Abril Fatface by TypeTogether",
+          "src": "/proof/gallery/free-fonts/abril-fatface.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "great-vibes",
+          "name": "Great Vibes",
+          "group": "Handwriting",
+          "alt": "Great Vibes font (Handwriting): Great Vibes by Robert Leuschke",
+          "src": "/proof/gallery/free-fonts/great-vibes.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "space-mono",
+          "name": "Space Mono",
+          "group": "Monospace",
+          "alt": "Space Mono font (Monospace): Space Mono by Colophon Foundry",
+          "src": "/proof/gallery/free-fonts/space-mono.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "plus-jakarta-sans",
+          "name": "Plus Jakarta Sans",
+          "group": "Sans serif",
+          "alt": "Plus Jakarta Sans font (Sans serif): Plus Jakarta Sans by Tokotype",
+          "src": "/proof/gallery/free-fonts/plus-jakarta-sans.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "eb-garamond",
+          "name": "EB Garamond",
+          "group": "Serif",
+          "alt": "EB Garamond font (Serif): EB Garamond by Georg Duffner, Octavio Pardo",
+          "src": "/proof/gallery/free-fonts/eb-garamond.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "righteous",
+          "name": "Righteous",
+          "group": "Display",
+          "alt": "Righteous font (Display): Righteous by Astigmatic",
+          "src": "/proof/gallery/free-fonts/righteous.webp",
+          "width": 600,
+          "height": 300
+        },
+        {
+          "id": "sacramento",
+          "name": "Sacramento",
+          "group": "Handwriting",
+          "alt": "Sacramento font (Handwriting): Sacramento by Astigmatic",
+          "src": "/proof/gallery/free-fonts/sacramento.webp",
+          "width": 600,
+          "height": 300
+        }
+      ]
+    }
+  }
+}

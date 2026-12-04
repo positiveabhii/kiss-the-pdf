@@ -26,8 +26,8 @@ describe("Resume tool definitions", () => {
       expect(d.href).toBe(`/${d.id}`);
       expect(d.category).toBe("Business");
       expect(d.seoTitle.length, d.seoTitle).toBeLessThanOrEqual(48);
-      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(140);
-      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(158);
+      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(110);
+      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(140);
       expect(d.keywords!.length).toBeGreaterThanOrEqual(6);
       expect(d.keywords!.length).toBeLessThanOrEqual(10);
       expect(words(d.introParagraph), "intro words").toBeGreaterThanOrEqual(130);
@@ -35,7 +35,7 @@ describe("Resume tool definitions", () => {
       expect(d.howTo!.steps.length).toBeGreaterThanOrEqual(3);
       expect(d.howTo!.steps.length).toBeLessThanOrEqual(4);
       expect(d.faqs!.length).toBeGreaterThanOrEqual(4);
-      expect(d.faqs!.length).toBeLessThanOrEqual(6);
+      expect(d.faqs!.length).toBeLessThanOrEqual(10);
       expect((lucide as Record<string, unknown>)[d.icon], d.icon).toBeTruthy();
       expect(d.relatedTools!.length).toBeGreaterThanOrEqual(3);
       for (const r of d.relatedTools ?? []) expect(toolIds.has(r), r).toBe(true);
@@ -49,8 +49,8 @@ describe("Resume tool definitions", () => {
       expect(toolIds.has(v.baseToolId)).toBe(true);
       const d = v.definition;
       expect(d.seoTitle.length, d.seoTitle).toBeLessThanOrEqual(48);
-      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(140);
-      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(158);
+      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(110);
+      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(140);
       expect(d.keywords!.length).toBeGreaterThanOrEqual(6);
       expect(d.keywords!.length).toBeLessThanOrEqual(10);
       expect(words(d.introParagraph), "intro words").toBeGreaterThanOrEqual(130);
@@ -58,7 +58,7 @@ describe("Resume tool definitions", () => {
       expect(d.howTo!.steps.length).toBeGreaterThanOrEqual(3);
       expect(d.howTo!.steps.length).toBeLessThanOrEqual(4);
       expect(d.faqs!.length).toBeGreaterThanOrEqual(4);
-      expect(d.faqs!.length).toBeLessThanOrEqual(6);
+      expect(d.faqs!.length).toBeLessThanOrEqual(10);
       for (const f of d.faqs!) for (const m of f.answer.matchAll(/\]\(\/([a-z0-9-]+)\)/g)) expect(allIds.has(m[1]), m[1]).toBe(true);
     });
   }

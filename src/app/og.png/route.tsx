@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
-import { tools } from "@/config/tools";
+import { PDF_TOOL_COUNT, TOOL_COUNT } from "@/lib/site-facts";
 import { ogFonts } from "@/lib/og-fonts";
 
 const INK = "#15112E";
@@ -8,7 +8,7 @@ const CREAM = "#FFFBF2";
 const VIOLET = "#5B3DF5";
 const BUTTER = "#FFD45C";
 
-/** Site-wide 1200×630 share card, in the same chunky style as the app and blog covers. */
+/** Site-wide 1200×630 share card (the home page's), in the same chunky style as the app and blog covers. Counts come from site-facts. */
 const CHIPS: { label: string; bg: string }[] = [
   { label: "Merge", bg: "#A9C8FF" },
   { label: "Compress", bg: "#7DD9D0" },
@@ -76,14 +76,14 @@ export async function GET() {
                 letterSpacing: 2,
               }}
             >
-              {tools.length} FREE TOOLS
+              {TOOL_COUNT} FREE TOOLS
             </div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", fontFamily: "Display", fontWeight: 800, lineHeight: 0.95, letterSpacing: -2 }}>
-            <div style={{ display: "flex", fontSize: 84 }}>EVERY PDF TOOL.</div>
+            <div style={{ display: "flex", fontSize: 84 }}>{`${PDF_TOOL_COUNT} PDF TOOLS.`}</div>
             <div style={{ display: "flex", alignItems: "center", fontSize: 84, marginTop: 10 }}>
-              RIGHT IN YOUR
+              NOTHING
               <div
                 style={{
                   display: "flex",
@@ -96,7 +96,7 @@ export async function GET() {
                   transform: "rotate(-2deg)",
                 }}
               >
-                BROWSER
+                UPLOADED
               </div>
               <div style={{ display: "flex", flexShrink: 0, marginLeft: 2 }}>.</div>
             </div>

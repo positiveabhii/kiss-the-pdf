@@ -78,12 +78,21 @@ export function checkAts(text: string, expect: AtsExpect): AtsResult {
     const i = lines.indexOf(lc(s.heading));
     if (i >= 0) headingLine.set(s.heading, i);
   }
-  const missingHeadings = expect.sections.filter((s) => !headingLine.has(s.heading)).map((s) => s.heading);
+  const problems: string[] = [];
+  for (const s of expect.sections) {
+    if (headingLine.has(s.heading)) continue;
+    const h = lc(s.heading);
+    const spaced = [...h.replace(/\s+/g, "")].join(" ");
+    if (lines.some((l) => l.replace(/\s+/g, " ") === spaced)) problems.push(`${s.heading} (letter-spaced: reads as "${spaced.toUpperCase()}")`);
+    else if (lines.some((l) => ` ${l} `.includes(` ${h} `))) problems.push(`${s.heading} (shares a line with body text)`);
+    else if (lines.join("").replace(/\s+/g, "").includes(h.replace(/\s+/g, ""))) problems.push(`${s.heading} (split across lines)`);
+    else problems.push(`${s.heading} (not found)`);
+  }
   checks.push({
     id: "headings",
     label: "Section headings",
-    pass: missingHeadings.length === 0,
-    detail: missingHeadings.length ? `not on a line of their own: ${missingHeadings.join(", ")}` : `${expect.sections.length} headings, each on its own line`,
+    pass: problems.length === 0,
+    detail: problems.length ? problems.join("; ") : `${expect.sections.length} headings, each on its own line`,
   });
 
   // Reading order: each section's first entry appears after its own heading
@@ -93,15 +102,10 @@ export function checkAts(text: string, expect: AtsExpect): AtsResult {
   for (const s of expect.sections) {
     if (!s.firstItem) continue;
     const h = headingLine.get(s.heading);
-    if (h === undefined) {
-      outOfOrder.push(s.heading);
-      continue;
-    }
+    if (h === undefined) continue; // already reported under headings
     const next = sortedHeadingLines.find((l) => l > h) ?? lines.length;
-    const item = lc(s.firstItem);
-    let found = false;
-    for (let i = h + 1; i < next; i++) if (lines[i].includes(item)) found = true;
-    if (!found) outOfOrder.push(s.heading);
+    // Join the block so an entry title that wraps onto two lines still counts.
+    if (!lines.slice(h + 1, next).join(" ").includes(lc(s.firstItem))) outOfOrder.push(s.heading);
   }
   checks.push({
     id: "order",

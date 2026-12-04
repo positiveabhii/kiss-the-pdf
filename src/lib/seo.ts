@@ -9,9 +9,9 @@ import { siteConfig } from "@/config/site";
 
 /** Longest <title> that is shown in full in search results. */
 export const TITLE_MAX = 60;
-/** Meta description range that fills a snippet without being cut. */
-export const DESCRIPTION_MIN = 140;
-export const DESCRIPTION_MAX = 160;
+/** Meta description range: long enough to say something specific, short enough not to be cut on mobile. */
+export const DESCRIPTION_MIN = 110;
+export const DESCRIPTION_MAX = 140;
 
 /**
  * The full <title>: the page title plus the site name, unless that would run

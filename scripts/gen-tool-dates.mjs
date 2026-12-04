@@ -27,8 +27,10 @@
 //
 // "Recent changes": the subjects of the last 3 commits behind that date,
 // cleaned (conventional-commit prefix dropped, first letter capitalised), and
-// only from commits that touched at most SWEEP_LIMIT tools, so site-wide sweeps
-// ("rename X everywhere") don't show up as a change to one tool.
+// only when they are clearly about this tool: the commit touched at most
+// SWEEP_LIMIT tools (so site-wide sweeps don't show up as a change to one
+// tool) and its subject names the tool (a distinctive word of its id or name,
+// e.g. "merge" for merge-pdf). Presets built by code show no list.
 //
 // Usage: node scripts/gen-tool-dates.mjs            write the JSON
 //        node scripts/gen-tool-dates.mjs --check    compare with the committed JSON; warn (exit 0) when stale
@@ -272,13 +274,26 @@ const components = componentPaths();
 const dateOf = (hash) => (hash === UNCOMMITTED ? today : commits.get(hash)?.date);
 const newest = (hashes) => hashes.filter((h) => !ignored(h)).map(dateOf).filter(Boolean).sort().at(-1);
 
-/** key → { hashes, sources } */
+/** Words too generic to tie a commit subject to one tool. */
+const GENERIC = new Set(["pdf", "pdfs", "tool", "tools", "free", "online", "file", "files", "text", "image", "images", "generator", "converter", "calculator", "maker", "checker", "viewer", "editor", "page", "pages", "font", "fonts", "with", "from", "into", "and", "the", "add", "remove", "to", "of", "for", "your", "new", "data", "code"]);
+/** Distinctive words of a tool's id and name ("merge-pdf" → ["merge"]). */
+function wordsOf(id, name) {
+  const words = `${id.replace(/-/g, " ")} ${name}`.toLowerCase().split(/[^a-z0-9]+/);
+  return [...new Set(words.filter((w) => w.length >= 3 && !GENERIC.has(w)))];
+}
+/** Whether the subject names one of the words, allowing simple inflections ("merging", "redaction"). */
+const mentions = (subject, words) => {
+  const s = subject.toLowerCase();
+  return words.some((w) => new RegExp(`\\b${w.replace(/e$/, "")}(e|es|ed|er|ers|ing|ion|ions|s)?\\b`).test(s));
+};
+
+/** key → { hashes, found, words, inherited } */
 const raw = new Map();
 for (const tool of tools) {
   const entries = findEntries(tool.id, "id");
   const comp = components.get(tool.id) ?? [];
   const hashes = [...new Set([...entryCommits(entries), ...comp.flatMap(commitsFor)])];
-  raw.set(tool.id, { hashes, found: entries.length > 0 || comp.length > 0 });
+  raw.set(tool.id, { hashes, found: entries.length > 0 || comp.length > 0, words: wordsOf(tool.id, tool.name) });
 }
 for (const v of toolVariants) {
   const entries = findEntries(v.slug, "slug");
@@ -288,7 +303,11 @@ for (const v of toolVariants) {
     continue;
   }
   const comp = components.get(v.baseToolId) ?? [];
-  raw.set(v.slug, { hashes: [...new Set([...entryCommits(entries), ...comp.flatMap(commitsFor)])], found: true });
+  raw.set(v.slug, {
+    hashes: [...new Set([...entryCommits(entries), ...comp.flatMap(commitsFor)])],
+    found: true,
+    words: [...new Set([...(base?.words ?? []), ...wordsOf(v.slug, v.definition.name)])],
+  });
 }
 
 // How many tools each commit touched (own entries only, so inherited presets don't inflate it).
@@ -298,6 +317,7 @@ for (const [, r] of raw) if (!r.inherited) for (const h of r.hashes) reach.set(h
 function clean(subject) {
   let s = subject.replace(/^[a-z]+(\([^)]*\))?!?:\s*/i, "").trim().replace(/\.$/, "");
   if (s.length < 12 || /^(wip|merge |revert |update$)/i.test(s)) return null;
+  s = s.replace(/\btoola\b/g, "tool"); // known typos in old commit subjects
   return s[0].toUpperCase() + s.slice(1);
 }
 
@@ -306,8 +326,9 @@ for (const [key, r] of [...raw].sort(([a], [b]) => a.localeCompare(b))) {
   if (!r.found) continue;
   const updated = newest(r.hashes);
   if (!updated) continue;
-  const changes = r.hashes
+  const changes = (r.inherited ? [] : r.hashes)
     .filter((h) => h !== UNCOMMITTED && !ignored(h) && (reach.get(h) ?? 0) <= SWEEP_LIMIT)
+    .filter((h) => mentions(commits.get(h)?.subject ?? "", r.words))
     .map((h) => ({ date: dateOf(h), subject: clean(commits.get(h)?.subject ?? "") }))
     .filter((c) => c.date && c.subject)
     .sort((a, b) => b.date.localeCompare(a.date) || a.subject.localeCompare(b.subject))

@@ -135,9 +135,11 @@ describe("tool definitions and pages", () => {
 
   it("meets the SEO length rules", () => {
     for (const p of pages) {
-      expect(p.seoTitle.length, `${p.id} title`).toBeLessThanOrEqual(47);
-      expect(p.seoDescription.length, `${p.id} description`).toBeGreaterThanOrEqual(140);
-      expect(p.seoDescription.length, `${p.id} description`).toBeLessThanOrEqual(158);
+      // The /free-fonts hub drops the site name to fit "117 Licence-Checked Families"; every other page keeps it.
+      if (p.id === "free-fonts") expect(p.seoTitle.length, `${p.id} title`).toBeLessThanOrEqual(60);
+      else expect(p.seoTitle.length, `${p.id} title`).toBeLessThanOrEqual(47);
+      expect(p.seoDescription.length, `${p.id} description`).toBeGreaterThanOrEqual(110);
+      expect(p.seoDescription.length, `${p.id} description`).toBeLessThanOrEqual(140);
       expect(words(p.introParagraph!), `${p.id} intro`).toBeGreaterThanOrEqual(130);
       expect(words(p.introParagraph!), `${p.id} intro`).toBeLessThanOrEqual(200);
       expect(p.faqs!.length, `${p.id} faqs`).toBeGreaterThanOrEqual(3);

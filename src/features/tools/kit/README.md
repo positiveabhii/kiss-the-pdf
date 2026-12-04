@@ -98,8 +98,8 @@ FAQPage JSON-LD from them. Write them for people, matching real searches:
 - `seoTitle`: ≤ 48 characters (the site appends " | KissThePDF"). Lead with
   the main keyword; add a qualifier people search ("Online", "Free",
   "No Upload", a year only if it's evergreen-safe — don't).
-- `seoDescription`: 140–160 characters, includes the main keyword once, says
-  what you get and that it's free/private.
+- `seoDescription`: 110–140 characters, includes the main keyword once, leads
+  with the page's unique benefit, says what you get and that it's free/private.
 - `keywords`: 6–10 real search phrases (head term, "… online", "… free",
   long-tail questions, common misspellings only if genuinely common).
 - `seoH1`: the main keyword as people say it.

@@ -1,0 +1,1114 @@
+{
+  "generated": "2026-12-04",
+  "environment": {
+    "cpu": "Apple M5",
+    "cores": 10,
+    "memoryGb": 16,
+    "os": "darwin 27.0.0",
+    "node": "v22.13.0",
+    "browser": "Chromium 151.0.7922.34 (headless, Playwright)",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+    "hardwareConcurrency": 10,
+    "deviceMemoryGb": 16
+  },
+  "method": [
+    "Each tool's own code (the same modules the tool page loads) was run in one headless Chromium tab on this machine; nothing was uploaded anywhere.",
+    "Times are wall-clock milliseconds from performance.now(), the median of 3 runs (1 run for the long book and for the brochure in PDF to JPG), after one untimed warm-up that loads the libraries.",
+    "Sizes are bytes of the files produced. Compress never returns a bigger file: when compression does not help, the original is kept and the result shows 0%.",
+    "Target size asks for a quarter of the original size (minimum 20 KB).",
+    "PDF to Word is measured by opening the .docx and counting what is in word/document.xml (heading styles, tables, images) and how many of the PDF's words (from pdf.js) are in it.",
+    "PDF to JPG renders up to the first 20 pages at quality 'high', as the tool does.",
+    "Protect PDF uses AES-256 with an open password, including the tool's own verification pass (it re-opens the file with qpdf), then checks independently that qpdf refuses the file without the password.",
+    "Results depend on the device and browser: a phone will be slower."
+  ],
+  "corpus": [
+    {
+      "id": "report",
+      "kind": "Text report",
+      "file": "/proof/corpus/report.pdf",
+      "bytes": 44485,
+      "pages": 11,
+      "sha256": "4ce357e5068f18ee6b9bbcb3b9df97a79b7436c7c115d5c5f3f23bcae59adf21",
+      "built": "2026-12-04",
+      "notes": "7 articles as headings, 21 section headings, one ruled table (12 rows), one vector bar chart, embedded Source Serif 4 (OFL), 9 bookmarks.",
+      "structure": {
+        "headings": 31,
+        "tables": 1,
+        "images": 0,
+        "bookmarks": 9
+      },
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
+          "title": "The Constitution of the United States of America (1787)",
+          "licence": "Public domain (US government work, 1787). Text transcribed by Project Gutenberg (eBook #5); Project Gutenberg header, footer and trademark removed."
+        }
+      ]
+    },
+    {
+      "id": "brochure",
+      "kind": "Image-heavy brochure",
+      "file": "/proof/corpus/brochure.pdf",
+      "bytes": 4863177,
+      "pages": 4,
+      "sha256": "d4818d6b61f37b0dc6cd9379984d5e82b21e67d2bcf7e5cc894e06dde31495eb",
+      "built": "2026-12-04",
+      "notes": "4 Letter pages, 6 embedded JPEG photographs (3 at original camera resolution, up to 4579 px), captions in embedded Noto Sans (OFL).",
+      "structure": {
+        "headings": 1,
+        "tables": 0,
+        "images": 6,
+        "bookmarks": 0
+      },
+      "sources": [
+        {
+          "title": "NASA image as17-148-22727: View of the Earth seen by the Apollo 17 crew traveling toward the moon",
+          "url": "https://images.nasa.gov/details/as17-148-22727",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image iss040e081008: Earth Observation",
+          "url": "https://images.nasa.gov/details/iss040e081008",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image as08-14-2383: Apollo 8 Mission image, Earth over the horizon of the moon",
+          "url": "https://images.nasa.gov/details/as08-14-2383",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image as11-40-5903: Astronaut Edwin Aldrin walks on lunar surface near leg of Lunar Module",
+          "url": "https://images.nasa.gov/details/as11-40-5903",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image PIA12348: Great Observatories Unique Views of the Milky Way",
+          "url": "https://images.nasa.gov/details/PIA12348",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image GSFC_20171208_Archive_e000056: A Lot of Galaxies Need Guarding in this NASA Hubble View",
+          "url": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000056",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        }
+      ]
+    },
+    {
+      "id": "scanned",
+      "kind": "Scanned-style image PDF",
+      "file": "/proof/corpus/scanned.pdf",
+      "bytes": 1475987,
+      "pages": 3,
+      "sha256": "330ad20182c7d01719bf5dd1233dbac2cae97fc64ea8cff25d5ef5026f5ef180",
+      "built": "2026-12-04",
+      "notes": "3 A4 pages, each a single 200 dpi greyscale JPEG (q75) of typeset text with paper tint, noise and skew added by ImageMagick. No text layer, like an unprocessed scan.",
+      "structure": {
+        "headings": 0,
+        "tables": 0,
+        "images": 3,
+        "bookmarks": 0,
+        "textLayer": 0
+      },
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
+          "title": "The Constitution of the United States of America (1787)",
+          "licence": "Public domain (US government work, 1787). Text transcribed by Project Gutenberg (eBook #5); Project Gutenberg header, footer and trademark removed."
+        }
+      ]
+    },
+    {
+      "id": "slides",
+      "kind": "Slide deck",
+      "file": "/proof/corpus/slides.pdf",
+      "bytes": 1043938,
+      "pages": 10,
+      "sha256": "256ff891e89031fd07b2759b24baf1e65445934792f7595602184b8552128a3c",
+      "built": "2026-12-04",
+      "notes": "10 slides at 960 × 540 pt (16:9), embedded Noto Sans (OFL), vector shapes, 3 photographs at 1920 px, one bookmark per slide.",
+      "structure": {
+        "headings": 10,
+        "tables": 0,
+        "images": 3,
+        "bookmarks": 10
+      },
+      "sources": [
+        {
+          "title": "NASA image as11-40-5903: Astronaut Edwin Aldrin walks on lunar surface near leg of Lunar Module",
+          "url": "https://images.nasa.gov/details/as11-40-5903",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image iss040e081008: Earth Observation",
+          "url": "https://images.nasa.gov/details/iss040e081008",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image PIA12348: Great Observatories Unique Views of the Milky Way",
+          "url": "https://images.nasa.gov/details/PIA12348",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "kind": "Fillable form",
+      "file": "/proof/corpus/form.pdf",
+      "bytes": 27336,
+      "pages": 2,
+      "sha256": "34809a4c6e5f4637b17e53168368a2836493f27786bc9cb142e42d4ee969c6b5",
+      "built": "2026-12-04",
+      "notes": "2 A4 pages, 19 AcroForm fields (text, multiline text, radio group, checkboxes, dropdown), embedded Noto Sans (OFL). Content written for this corpus.",
+      "structure": {
+        "headings": 2,
+        "tables": 0,
+        "images": 0,
+        "bookmarks": 0,
+        "formFields": 19
+      },
+      "sources": []
+    },
+    {
+      "id": "book",
+      "kind": "Long book",
+      "file": "/proof/corpus/book.pdf",
+      "bytes": 859156,
+      "pages": 339,
+      "sha256": "5c36be95793fea02b76b532891e70eebcec3fe5dfe518d06cc87d7aa19771a4d",
+      "built": "2026-12-04",
+      "notes": "339 A5 pages, 58 chapters each with a bookmark, embedded EB Garamond (OFL). Text only.",
+      "structure": {
+        "headings": 59,
+        "tables": 0,
+        "images": 0,
+        "bookmarks": 58
+      },
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+          "title": "Jane Austen, Pride and Prejudice (1813)",
+          "licence": "Public domain (published 1813). Text transcribed by Project Gutenberg (eBook #1342); Project Gutenberg header, footer, preface and illustration captions removed."
+        }
+      ]
+    }
+  ],
+  "compress": [
+    {
+      "file": "report",
+      "mode": "maximum-quality",
+      "targetBytes": null,
+      "inputBytes": 44485,
+      "outputBytes": 44464,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 3,
+      "runsMs": [
+        5,
+        3,
+        3
+      ]
+    },
+    {
+      "file": "report",
+      "mode": "balanced",
+      "targetBytes": null,
+      "inputBytes": 44485,
+      "outputBytes": 44464,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 3,
+      "runsMs": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "file": "report",
+      "mode": "smaller",
+      "targetBytes": null,
+      "inputBytes": 44485,
+      "outputBytes": 44464,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 3,
+      "runsMs": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "file": "report",
+      "mode": "target-size",
+      "targetBytes": 20480,
+      "inputBytes": 44485,
+      "outputBytes": 44464,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": false,
+      "pagesIntact": true,
+      "ms": 3,
+      "runsMs": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "file": "brochure",
+      "mode": "maximum-quality",
+      "targetBytes": null,
+      "inputBytes": 4863177,
+      "outputBytes": 4863161,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 6,
+      "runsMs": [
+        8,
+        6,
+        6
+      ]
+    },
+    {
+      "file": "brochure",
+      "mode": "balanced",
+      "targetBytes": null,
+      "inputBytes": 4863177,
+      "outputBytes": 4776996,
+      "savedPercent": 1.8,
+      "keptOriginal": false,
+      "imagesOptimized": 1,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 152,
+      "runsMs": [
+        156,
+        152,
+        142
+      ]
+    },
+    {
+      "file": "brochure",
+      "mode": "smaller",
+      "targetBytes": null,
+      "inputBytes": 4863177,
+      "outputBytes": 3708141,
+      "savedPercent": 23.8,
+      "keptOriginal": false,
+      "imagesOptimized": 6,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 175,
+      "runsMs": [
+        207,
+        175,
+        160
+      ]
+    },
+    {
+      "file": "brochure",
+      "mode": "target-size",
+      "targetBytes": 1215488,
+      "inputBytes": 4863177,
+      "outputBytes": 3315043,
+      "savedPercent": 31.8,
+      "keptOriginal": false,
+      "imagesOptimized": 27,
+      "targetAchieved": false,
+      "pagesIntact": true,
+      "ms": 538,
+      "runsMs": [
+        538,
+        537,
+        579
+      ]
+    },
+    {
+      "file": "scanned",
+      "mode": "maximum-quality",
+      "targetBytes": null,
+      "inputBytes": 1475987,
+      "outputBytes": 1475970,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 3,
+      "runsMs": [
+        3,
+        2,
+        3
+      ]
+    },
+    {
+      "file": "scanned",
+      "mode": "balanced",
+      "targetBytes": null,
+      "inputBytes": 1475987,
+      "outputBytes": 1475970,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 105,
+      "runsMs": [
+        105,
+        108,
+        105
+      ]
+    },
+    {
+      "file": "scanned",
+      "mode": "smaller",
+      "targetBytes": null,
+      "inputBytes": 1475987,
+      "outputBytes": 492527,
+      "savedPercent": 66.6,
+      "keptOriginal": false,
+      "imagesOptimized": 3,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 94,
+      "runsMs": [
+        100,
+        94,
+        88
+      ]
+    },
+    {
+      "file": "scanned",
+      "mode": "target-size",
+      "targetBytes": 368640,
+      "inputBytes": 1475987,
+      "outputBytes": 241030,
+      "savedPercent": 83.7,
+      "keptOriginal": false,
+      "imagesOptimized": 9,
+      "targetAchieved": true,
+      "pagesIntact": true,
+      "ms": 195,
+      "runsMs": [
+        195,
+        187,
+        207
+      ]
+    },
+    {
+      "file": "slides",
+      "mode": "maximum-quality",
+      "targetBytes": null,
+      "inputBytes": 1043938,
+      "outputBytes": 1043917,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 3,
+      "runsMs": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "file": "slides",
+      "mode": "balanced",
+      "targetBytes": null,
+      "inputBytes": 1043938,
+      "outputBytes": 1043917,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 83,
+      "runsMs": [
+        83,
+        88,
+        81
+      ]
+    },
+    {
+      "file": "slides",
+      "mode": "smaller",
+      "targetBytes": null,
+      "inputBytes": 1043938,
+      "outputBytes": 462971,
+      "savedPercent": 55.7,
+      "keptOriginal": false,
+      "imagesOptimized": 3,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 75,
+      "runsMs": [
+        78,
+        72,
+        75
+      ]
+    },
+    {
+      "file": "slides",
+      "mode": "target-size",
+      "targetBytes": 261120,
+      "inputBytes": 1043938,
+      "outputBytes": 239070,
+      "savedPercent": 77.1,
+      "keptOriginal": false,
+      "imagesOptimized": 9,
+      "targetAchieved": true,
+      "pagesIntact": true,
+      "ms": 193,
+      "runsMs": [
+        197,
+        193,
+        189
+      ]
+    },
+    {
+      "file": "form",
+      "mode": "maximum-quality",
+      "targetBytes": null,
+      "inputBytes": 27336,
+      "outputBytes": 27314,
+      "savedPercent": 0.1,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 23,
+      "runsMs": [
+        4,
+        23,
+        27
+      ]
+    },
+    {
+      "file": "form",
+      "mode": "balanced",
+      "targetBytes": null,
+      "inputBytes": 27336,
+      "outputBytes": 27314,
+      "savedPercent": 0.1,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 27,
+      "runsMs": [
+        5,
+        27,
+        28
+      ]
+    },
+    {
+      "file": "form",
+      "mode": "smaller",
+      "targetBytes": null,
+      "inputBytes": 27336,
+      "outputBytes": 27314,
+      "savedPercent": 0.1,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 23,
+      "runsMs": [
+        4,
+        23,
+        27
+      ]
+    },
+    {
+      "file": "form",
+      "mode": "target-size",
+      "targetBytes": 20480,
+      "inputBytes": 27336,
+      "outputBytes": 27314,
+      "savedPercent": 0.1,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": false,
+      "pagesIntact": true,
+      "ms": 24,
+      "runsMs": [
+        4,
+        24,
+        28
+      ]
+    },
+    {
+      "file": "book",
+      "mode": "maximum-quality",
+      "targetBytes": null,
+      "inputBytes": 859156,
+      "outputBytes": 859142,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 214,
+      "runsMs": [
+        197,
+        217,
+        214
+      ]
+    },
+    {
+      "file": "book",
+      "mode": "balanced",
+      "targetBytes": null,
+      "inputBytes": 859156,
+      "outputBytes": 859142,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 219,
+      "runsMs": [
+        190,
+        219,
+        219
+      ]
+    },
+    {
+      "file": "book",
+      "mode": "smaller",
+      "targetBytes": null,
+      "inputBytes": 859156,
+      "outputBytes": 859140,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": null,
+      "pagesIntact": true,
+      "ms": 214,
+      "runsMs": [
+        187,
+        218,
+        214
+      ]
+    },
+    {
+      "file": "book",
+      "mode": "target-size",
+      "targetBytes": 215040,
+      "inputBytes": 859156,
+      "outputBytes": 859140,
+      "savedPercent": 0,
+      "keptOriginal": false,
+      "imagesOptimized": 0,
+      "targetAchieved": false,
+      "pagesIntact": true,
+      "ms": 221,
+      "runsMs": [
+        195,
+        224,
+        221
+      ]
+    }
+  ],
+  "merge": [
+    {
+      "set": "three-mixed",
+      "files": [
+        "report",
+        "slides",
+        "form"
+      ],
+      "inputBytes": 1115759,
+      "pagesIn": 23,
+      "pagesOut": 23,
+      "bookmarksIn": 19,
+      "bookmarksOut": 19,
+      "outputBytes": 1113762,
+      "ms": 8,
+      "runsMs": [
+        8,
+        7,
+        21
+      ]
+    },
+    {
+      "set": "all-six",
+      "files": [
+        "report",
+        "brochure",
+        "scanned",
+        "slides",
+        "form",
+        "book"
+      ],
+      "inputBytes": 8314079,
+      "pagesIn": 369,
+      "pagesOut": 369,
+      "bookmarksIn": 77,
+      "bookmarksOut": 77,
+      "outputBytes": 8309578,
+      "ms": 169,
+      "runsMs": [
+        142,
+        169,
+        170
+      ]
+    }
+  ],
+  "word": [
+    {
+      "file": "report",
+      "produced": true,
+      "docxBytes": 19469,
+      "textCoveragePercent": 100,
+      "headings": {
+        "1": 2,
+        "2": 8,
+        "3": 22,
+        "total": 32
+      },
+      "paragraphs": 146,
+      "listItems": 0,
+      "tables": 0,
+      "images": 0,
+      "mediaFiles": 0,
+      "imagesFailed": 0,
+      "backgroundsSkipped": 0,
+      "source": {
+        "headings": 31,
+        "tables": 1,
+        "images": 0,
+        "bookmarks": 9
+      },
+      "ms": 120,
+      "runsMs": [
+        150,
+        109,
+        120
+      ]
+    },
+    {
+      "file": "brochure",
+      "produced": true,
+      "docxBytes": 2388892,
+      "textCoveragePercent": 99.6,
+      "headings": {
+        "1": 0,
+        "2": 0,
+        "3": 6,
+        "total": 6
+      },
+      "paragraphs": 25,
+      "listItems": 0,
+      "tables": 0,
+      "images": 6,
+      "mediaFiles": 6,
+      "imagesFailed": 0,
+      "backgroundsSkipped": 0,
+      "source": {
+        "headings": 1,
+        "tables": 0,
+        "images": 6,
+        "bookmarks": 0
+      },
+      "ms": 892,
+      "runsMs": [
+        932,
+        892,
+        857
+      ]
+    },
+    {
+      "file": "scanned",
+      "produced": false,
+      "reason": "No text layer: the tool refuses and points to OCR PDF instead of writing an empty .docx.",
+      "ms": 60,
+      "runsMs": [
+        60,
+        53,
+        62
+      ],
+      "source": {
+        "headings": 0,
+        "tables": 0,
+        "images": 3,
+        "bookmarks": 0,
+        "textLayer": 0
+      }
+    },
+    {
+      "file": "slides",
+      "produced": true,
+      "docxBytes": 1176696,
+      "textCoveragePercent": 100,
+      "headings": {
+        "1": 10,
+        "2": 0,
+        "3": 0,
+        "total": 10
+      },
+      "paragraphs": 49,
+      "listItems": 0,
+      "tables": 0,
+      "images": 3,
+      "mediaFiles": 3,
+      "imagesFailed": 0,
+      "backgroundsSkipped": 0,
+      "source": {
+        "headings": 10,
+        "tables": 0,
+        "images": 3,
+        "bookmarks": 10
+      },
+      "ms": 271,
+      "runsMs": [
+        260,
+        271,
+        331
+      ]
+    },
+    {
+      "file": "form",
+      "produced": true,
+      "docxBytes": 9951,
+      "textCoveragePercent": 100,
+      "headings": {
+        "1": 1,
+        "2": 1,
+        "3": 2,
+        "total": 4
+      },
+      "paragraphs": 21,
+      "listItems": 0,
+      "tables": 0,
+      "images": 0,
+      "mediaFiles": 0,
+      "imagesFailed": 0,
+      "backgroundsSkipped": 0,
+      "source": {
+        "headings": 2,
+        "tables": 0,
+        "images": 0,
+        "bookmarks": 0,
+        "formFields": 19
+      },
+      "ms": 99,
+      "runsMs": [
+        94,
+        120,
+        99
+      ]
+    },
+    {
+      "file": "book",
+      "produced": true,
+      "docxBytes": 270913,
+      "textCoveragePercent": 100,
+      "headings": {
+        "1": 1,
+        "2": 59,
+        "3": 0,
+        "total": 60
+      },
+      "paragraphs": 2691,
+      "listItems": 0,
+      "tables": 0,
+      "images": 0,
+      "mediaFiles": 0,
+      "imagesFailed": 0,
+      "backgroundsSkipped": 0,
+      "source": {
+        "headings": 59,
+        "tables": 0,
+        "images": 0,
+        "bookmarks": 58
+      },
+      "ms": 817,
+      "runsMs": [
+        817
+      ]
+    }
+  ],
+  "jpg": [
+    {
+      "file": "report",
+      "dpi": 150,
+      "quality": "high",
+      "pages": 11,
+      "pagesInFile": 11,
+      "msPerPage": 42,
+      "ms": 461,
+      "runsMs": [
+        461,
+        452,
+        466
+      ],
+      "avgJpgBytes": 685587
+    },
+    {
+      "file": "report",
+      "dpi": 300,
+      "quality": "high",
+      "pages": 11,
+      "pagesInFile": 11,
+      "msPerPage": 98,
+      "ms": 1074,
+      "runsMs": [
+        1049,
+        1094,
+        1074
+      ],
+      "avgJpgBytes": 1839673
+    },
+    {
+      "file": "brochure",
+      "dpi": 150,
+      "quality": "high",
+      "pages": 4,
+      "pagesInFile": 4,
+      "msPerPage": 119,
+      "ms": 474,
+      "runsMs": [
+        474
+      ],
+      "avgJpgBytes": 1079137
+    },
+    {
+      "file": "brochure",
+      "dpi": 300,
+      "quality": "high",
+      "pages": 4,
+      "pagesInFile": 4,
+      "msPerPage": 189,
+      "ms": 757,
+      "runsMs": [
+        757
+      ],
+      "avgJpgBytes": 3375365
+    },
+    {
+      "file": "scanned",
+      "dpi": 150,
+      "quality": "high",
+      "pages": 3,
+      "pagesInFile": 3,
+      "msPerPage": 88,
+      "ms": 264,
+      "runsMs": [
+        255,
+        264,
+        264
+      ],
+      "avgJpgBytes": 1272702
+    },
+    {
+      "file": "scanned",
+      "dpi": 300,
+      "quality": "high",
+      "pages": 3,
+      "pagesInFile": 3,
+      "msPerPage": 175,
+      "ms": 525,
+      "runsMs": [
+        512,
+        525,
+        549
+      ],
+      "avgJpgBytes": 4093952
+    },
+    {
+      "file": "slides",
+      "dpi": 150,
+      "quality": "high",
+      "pages": 10,
+      "pagesInFile": 10,
+      "msPerPage": 45,
+      "ms": 451,
+      "runsMs": [
+        444,
+        452,
+        451
+      ],
+      "avgJpgBytes": 235388
+    },
+    {
+      "file": "slides",
+      "dpi": 300,
+      "quality": "high",
+      "pages": 10,
+      "pagesInFile": 10,
+      "msPerPage": 83,
+      "ms": 834,
+      "runsMs": [
+        991,
+        834,
+        751
+      ],
+      "avgJpgBytes": 706281
+    },
+    {
+      "file": "form",
+      "dpi": 150,
+      "quality": "high",
+      "pages": 2,
+      "pagesInFile": 2,
+      "msPerPage": 59,
+      "ms": 117,
+      "runsMs": [
+        125,
+        116,
+        117
+      ],
+      "avgJpgBytes": 58858
+    },
+    {
+      "file": "form",
+      "dpi": 300,
+      "quality": "high",
+      "pages": 2,
+      "pagesInFile": 2,
+      "msPerPage": 93,
+      "ms": 186,
+      "runsMs": [
+        186,
+        180,
+        204
+      ],
+      "avgJpgBytes": 177241
+    },
+    {
+      "file": "book",
+      "dpi": 150,
+      "quality": "high",
+      "pages": 20,
+      "pagesInFile": 339,
+      "msPerPage": 20,
+      "ms": 400,
+      "runsMs": [
+        400
+      ],
+      "avgJpgBytes": 82435
+    },
+    {
+      "file": "book",
+      "dpi": 300,
+      "quality": "high",
+      "pages": 20,
+      "pagesInFile": 339,
+      "msPerPage": 36,
+      "ms": 717,
+      "runsMs": [
+        717
+      ],
+      "avgJpgBytes": 204990
+    }
+  ],
+  "protect": [
+    {
+      "file": "report",
+      "cipher": "AESv3",
+      "inputBytes": 44485,
+      "outputBytes": 45444,
+      "opensWithoutPassword": false,
+      "passwordOpens": true,
+      "qpdfCheckWithoutPassword": "refused",
+      "ms": 62,
+      "runsMs": [
+        63,
+        62,
+        60
+      ]
+    },
+    {
+      "file": "brochure",
+      "cipher": "AESv3",
+      "inputBytes": 4863177,
+      "outputBytes": 4864250,
+      "opensWithoutPassword": false,
+      "passwordOpens": true,
+      "qpdfCheckWithoutPassword": "refused",
+      "ms": 107,
+      "runsMs": [
+        107,
+        104,
+        113
+      ]
+    },
+    {
+      "file": "scanned",
+      "cipher": "AESv3",
+      "inputBytes": 1475987,
+      "outputBytes": 1476881,
+      "opensWithoutPassword": false,
+      "passwordOpens": true,
+      "qpdfCheckWithoutPassword": "refused",
+      "ms": 69,
+      "runsMs": [
+        72,
+        68,
+        69
+      ]
+    },
+    {
+      "file": "slides",
+      "cipher": "AESv3",
+      "inputBytes": 1043938,
+      "outputBytes": 1045059,
+      "opensWithoutPassword": false,
+      "passwordOpens": true,
+      "qpdfCheckWithoutPassword": "refused",
+      "ms": 66,
+      "runsMs": [
+        66,
+        66,
+        67
+      ]
+    },
+    {
+      "file": "form",
+      "cipher": "AESv3",
+      "inputBytes": 27336,
+      "outputBytes": 28765,
+      "opensWithoutPassword": false,
+      "passwordOpens": true,
+      "qpdfCheckWithoutPassword": "refused",
+      "ms": 63,
+      "runsMs": [
+        61,
+        63,
+        63
+      ]
+    },
+    {
+      "file": "book",
+      "cipher": "AESv3",
+      "inputBytes": 859156,
+      "outputBytes": 866246,
+      "opensWithoutPassword": false,
+      "passwordOpens": true,
+      "qpdfCheckWithoutPassword": "refused",
+      "ms": 95,
+      "runsMs": [
+        95,
+        91,
+        103
+      ]
+    }
+  ]
+}

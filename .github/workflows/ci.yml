@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history: the tool-date check reads git log and blame.
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -38,6 +41,9 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Tool dates are current (warns, never fails)
+        run: npm run dates:check
 
       - name: Validate guides
         run: node --experimental-strip-types scripts/validate-guides.mjs

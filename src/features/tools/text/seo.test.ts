@@ -26,8 +26,8 @@ describe("Text tool definitions", () => {
       expect(d.href).toBe(`/${d.id}`);
       expect(d.category).toBe("Text");
       expect(d.seoTitle.length, d.seoTitle).toBeLessThanOrEqual(48);
-      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(140);
-      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(160);
+      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(110);
+      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(140);
       expect(d.keywords!.length).toBeGreaterThanOrEqual(6);
       expect(d.keywords!.length).toBeLessThanOrEqual(10);
       expect(words(d.introParagraph), "intro words").toBeGreaterThanOrEqual(130);
@@ -49,8 +49,8 @@ describe("Text tool definitions", () => {
       expect(toolIds.has(v.baseToolId)).toBe(true);
       const d = v.definition;
       expect(d.seoTitle.length, d.seoTitle).toBeLessThanOrEqual(48);
-      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(140);
-      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(160);
+      expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(110);
+      expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(140);
       expect(d.keywords!.length).toBeGreaterThanOrEqual(6);
       expect(d.keywords!.length).toBeLessThanOrEqual(10);
       expect(words(d.introParagraph), "intro words").toBeGreaterThanOrEqual(130);

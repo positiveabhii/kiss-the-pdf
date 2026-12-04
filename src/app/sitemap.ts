@@ -5,16 +5,22 @@ import { CATEGORIES, categoryHref } from "@/config/categories";
 import { toolVariants } from "@/config/tool-variants";
 import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
 import { CONTENT_REVIEWED } from "@/lib/site-facts";
+import { HOME_UPDATED, toolDates } from "@/lib/tool-dates";
+
+/** lastModified from the page's real last change (scripts/gen-tool-dates.mjs); omitted when unknown. */
+const modified = (iso?: string) => (iso ? { lastModified: new Date(iso) } : {});
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const toolRoutes = tools.map((tool) => ({
     url: `${siteConfig.url}${tool.href}`,
+    ...modified(tool.updated ?? toolDates(tool.id).updated),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
   const variantRoutes = toolVariants.map((v) => ({
     url: `${siteConfig.url}/${v.slug}`,
+    ...modified(toolDates(v.slug).updated),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
@@ -32,6 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     {
       url: siteConfig.url,
+      ...modified(HOME_UPDATED),
       changeFrequency: "daily" as const,
       priority: 1.0,
     },

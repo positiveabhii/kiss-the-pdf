@@ -14,7 +14,7 @@ describe("tool search metadata", () => {
     expect(entries.filter(([id]) => !ids.has(id)).map(([id]) => id)).toEqual([]);
   });
 
-  it("keeps titles within 60 characters and descriptions within 140–158", () => {
+  it("keeps titles within 60 characters and descriptions within 110–140", () => {
     const bad = entries.flatMap(([id, seo]) => [
       ...(fullTitle(seo.title).length > TITLE_MAX ? [`${id}: title ${fullTitle(seo.title).length}`] : []),
       ...(seo.description.length < DESCRIPTION_MIN || seo.description.length > DESCRIPTION_MAX ? [`${id}: description ${seo.description.length}`] : []),

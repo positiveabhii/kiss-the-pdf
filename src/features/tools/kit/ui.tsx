@@ -236,13 +236,16 @@ export function StatGrid({
   return (
     <dl className={cn("grid gap-2", cols)}>
       {items.map((it) => (
-        <div key={it.label} className="group flex min-w-0 items-start gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2">
-          <div className="min-w-0 flex-1">
-            <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{it.label}</dt>
-            <dd className="mt-0.5 break-words [overflow-wrap:anywhere] font-display text-[17px] font-extrabold text-ink">{it.value}</dd>
-            {it.hint && <p className="text-[11px] text-ink-muted">{it.hint}</p>}
-          </div>
-          {it.copy !== false && <CopyButton text={it.value} size="icon" label={`Copy ${it.label}`} className="opacity-60 group-hover:opacity-100" />}
+        // Only <dt>/<dd> inside each group (valid <dl>); the copy button sits in its own <dd>, pinned top-right.
+        <div key={it.label} className={cn("group relative min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2", it.copy !== false && "pr-11")}>
+          <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{it.label}</dt>
+          <dd className="mt-0.5 break-words [overflow-wrap:anywhere] font-display text-[17px] font-extrabold text-ink">{it.value}</dd>
+          {it.hint && <dd className="text-[11px] text-ink-muted">{it.hint}</dd>}
+          {it.copy !== false && (
+            <dd className="absolute right-2 top-2">
+              <CopyButton text={it.value} size="icon" label={`Copy ${it.label}`} className="opacity-60 group-hover:opacity-100" />
+            </dd>
+          )}
         </div>
       ))}
     </dl>

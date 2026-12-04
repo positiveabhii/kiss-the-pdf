@@ -10,8 +10,8 @@ export const resumeTools: ToolDefinition[] = [
     href: "/resume-maker",
     icon: "FileUser",
     status: "implemented",
-    seoTitle: "Free Resume Maker: ATS, PDF & Word, No Sign-Up",
-    seoDescription: "Make a resume free: 24 templates (5 strict ATS layouts), 15 examples, a resume check and PDF and Word download. No account, no paywall, nothing uploaded.",
+    seoTitle: "Free Resume Maker, No Watermark or Sign-Up",
+    seoDescription: "Free resume maker: 24 templates (5 ATS-safe), PDF and Word download. No account, no watermark, and your data never leaves the browser.",
     keywords: ["resume maker", "resume builder free", "cv maker", "ats resume", "resume format for freshers", "resume templates", "resume maker online free", "free resume builder no sign up", "resume pdf download"],
     seoH1: "Free Resume Maker",
     seoH2s: ["How to make a resume", "Frequently Asked Questions", "Related Tools"],
@@ -52,6 +52,21 @@ export const resumeTools: ToolDefinition[] = [
         question: "Should a resume be one page or two?",
         answer:
           "One page suits most people with under roughly 8 to 10 years of experience; two pages is normal after that. Set your target in Design and use Fit to page, which tightens spacing and type size. Academic CVs can run longer; see the [CV Maker](/cv-maker).",
+      },
+      {
+        question: "Chronological or functional: which resume format should I use?",
+        answer:
+          "Reverse-chronological, latest job first, is what most recruiters and applicant tracking systems expect, and the templates here are laid out for it. A functional resume groups experience by skill instead of by job; people use it to soften a career gap or a change of field, but many recruiters read it as hiding something. A combination puts a short skills section above a chronological history, which you can do here by moving Skills above Experience.",
+      },
+      {
+        question: "How far back should my resume go?",
+        answer:
+          "Usually the last 10 to 15 years. Older roles can shrink to a single line with the employer and title, or go entirely unless they matter for the job. Freshers should list everything relevant from college: internships, projects and positions of responsibility.",
+      },
+      {
+        question: "Does it work on my phone?",
+        answer:
+          "It runs in a modern mobile browser and saves to that phone's browser storage, though a long resume is easier to edit on a larger screen. To move a resume between devices, download the JSON backup and open it with My resumes, Open JSON on the other device.",
       },
       {
         question: "Can I edit it in Word, or import my old resume?",

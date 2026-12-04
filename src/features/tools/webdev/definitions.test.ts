@@ -14,8 +14,8 @@ describe("webdev definitions", () => {
 
   it.each(pages.map((p) => [p.id, p] as const))("%s has SEO copy within limits", (_id, p) => {
     expect(p.seoTitle.length).toBeLessThanOrEqual(48);
-    expect(p.seoDescription.length).toBeGreaterThanOrEqual(140);
-    expect(p.seoDescription.length).toBeLessThanOrEqual(160);
+    expect(p.seoDescription.length).toBeGreaterThanOrEqual(110);
+    expect(p.seoDescription.length).toBeLessThanOrEqual(140);
     expect(p.keywords!.length).toBeGreaterThanOrEqual(6);
     expect(p.keywords!.length).toBeLessThanOrEqual(10);
     expect(words(p.introParagraph!)).toBeGreaterThanOrEqual(130);

@@ -28,8 +28,8 @@ describe("business definitions", () => {
       });
       it("follows SEO limits", () => {
         expect(t.seoTitle.length, t.seoTitle).toBeLessThanOrEqual(48);
-        expect(t.seoDescription.length, t.seoDescription).toBeGreaterThanOrEqual(140);
-        expect(t.seoDescription.length, t.seoDescription).toBeLessThanOrEqual(160);
+        expect(t.seoDescription.length, t.seoDescription).toBeGreaterThanOrEqual(110);
+        expect(t.seoDescription.length, t.seoDescription).toBeLessThanOrEqual(140);
         expect(t.keywords?.length ?? 0).toBeGreaterThanOrEqual(6);
         expect(t.keywords?.length ?? 0).toBeLessThanOrEqual(10);
         const w = words(t.introParagraph ?? "");
@@ -38,7 +38,7 @@ describe("business definitions", () => {
         expect(t.howTo?.steps.length ?? 0).toBeGreaterThanOrEqual(3);
         expect(t.howTo?.steps.length ?? 0).toBeLessThanOrEqual(4);
         expect(t.faqs?.length ?? 0).toBeGreaterThanOrEqual(4);
-        expect(t.faqs?.length ?? 0).toBeLessThanOrEqual(6);
+        expect(t.faqs?.length ?? 0).toBeLessThanOrEqual(10);
         expect(t.seoH2s?.length).toBe(3);
         expect((icons as Record<string, unknown>)[t.icon], `icon ${t.icon}`).toBeTruthy();
       });
@@ -59,8 +59,8 @@ describe("business definitions", () => {
         expect(businessTools.some((t) => t.id === v.baseToolId)).toBe(true);
         const d = v.definition;
         expect(d.seoTitle.length, d.seoTitle).toBeLessThanOrEqual(48);
-        expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(140);
-        expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(160);
+        expect(d.seoDescription.length, d.seoDescription).toBeGreaterThanOrEqual(110);
+        expect(d.seoDescription.length, d.seoDescription).toBeLessThanOrEqual(140);
         const w = words(d.introParagraph ?? "");
         expect(w).toBeGreaterThanOrEqual(130);
         expect(w).toBeLessThanOrEqual(200);

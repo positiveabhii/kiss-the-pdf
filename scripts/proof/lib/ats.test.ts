@@ -40,10 +40,26 @@ describe("checkAts", () => {
     const r = checkAts(bad, expectSpec);
     const by = Object.fromEntries(r.checks.map((c) => [c.id, c.pass]));
     expect(by.headings).toBe(false);
+    expect(r.checks.find((c) => c.id === "headings")!.detail).toContain("SKILLS (shares a line with body text)");
     expect(by.dates).toBe(false);
     expect(by.contact).toBe(false);
     expect(by.text).toBe(false);
     expect(r.pass).toBe(false);
+  });
+});
+
+describe("checkAts letter-spaced headings", () => {
+  it("names the problem when tracking makes a heading read as single letters", () => {
+    const r = checkAts(good.replace("SKILLS", "S K I L L S"), expectSpec);
+    expect(r.checks.find((c) => c.id === "headings")!.detail).toContain('letter-spaced: reads as "S K I L L S"');
+  });
+});
+
+describe("checkAts wrapped entries", () => {
+  it("finds a first entry that wraps onto two lines under its heading", () => {
+    const spec: AtsExpect = { name: "A B", contact: [], sections: [{ heading: "CERTIFICATIONS", firstItem: "AWS Certified Solutions Architect – Associate", dates: [] }] };
+    const r = checkAts("A B\nCERTIFICATIONS\nAWS Certified Solutions Architect\n– Associate\n" + "w ".repeat(60), spec);
+    expect(r.checks.find((c) => c.id === "order")!.pass).toBe(true);
   });
 });
 

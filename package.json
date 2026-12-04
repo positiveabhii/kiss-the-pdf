@@ -14,6 +14,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "check:use-cases": "node scripts/validate-use-cases.mjs",
+    "dates": "node scripts/gen-tool-dates.mjs",
+    "dates:check": "node scripts/gen-tool-dates.mjs --check",
     "test:watch": "vitest"
   },
   "dependencies": {

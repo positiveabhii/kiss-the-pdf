@@ -76,7 +76,7 @@ export function PdfSpotlight() {
           <div className="max-w-2xl">
             <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">{"Where we started"}</p>
             <h2 id="pdf-toolkit" className="mt-2 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-5xl">
-              {"The PDF toolkit"}
+              {"The free PDF toolkit"}
             </h2>
             <p className="mt-2 text-[15px] font-medium text-ink">{"Merge, compress, edit, sign, convert, protect and read PDFs without uploading them. Still the heart of KissThePDF."}</p>
           </div>

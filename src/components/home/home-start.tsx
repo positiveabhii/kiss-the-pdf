@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, Search } from "lucide-react";
@@ -13,7 +13,7 @@ import { useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 import { categoryLabel } from "@/config/category-copy";
 
-/** The jobs people start with most, as round shortcuts under the search. */
+/** The PDF jobs people start with most, as round shortcuts under the drop box. */
 const START_TILES = [
   "compress-pdf",
   "merge-pdf",
@@ -21,22 +21,22 @@ const START_TILES = [
   "draw-signature",
   "pdf-to-word",
   "jpg-to-pdf",
-  "invoice-generator",
-  "free-fonts",
-  "qr-code-generator",
-  "json-formatter",
-  "color-palette-generator",
-  "exif-remover",
-  "emi-calculator",
-  "word-counter",
+  "split-pdf",
+  "redact-pdf",
+  "protect-pdf",
+  "ocr-pdf",
+  "page-numbers",
+  "pdf-to-jpg",
+  "rotate-pdf",
+  "fill-pdf-forms",
   "chat-with-pdf",
 ];
 
-/** Shown in the "continue" row until the visitor has opened tools of their own. */
-const POPULAR = ["merge-pdf", "compress-pdf", "invoice-generator", "free-fonts", "json-formatter", "qr-code-generator"];
+/** Shown in the second row until the visitor has opened tools of their own: the main tools beyond PDF. */
+const BEYOND_PDF = ["invoice-generator", "free-fonts", "json-formatter", "qr-code-generator", "resume-maker", "exif-remover"];
 
 const TABS = [
-  { key: "All tools", href: "/tools" },
+  { key: "Browse all tools", href: "/tools" },
   { key: "Free fonts", href: "/free-fonts" },
   { key: "AI tools", href: "/ai-tools" },
   { key: "Exam & ID PDFs", href: "/government-exam-pdf-tools" },
@@ -51,10 +51,11 @@ function matches(tool: ToolIndexEntry, q: string): number {
 }
 
 /**
- * The top of the home page: a big "what will you make" prompt with search,
- * round shortcuts to the most common jobs, and the visitor's recent tools.
+ * The top of the home page: the H1, the "Drop a PDF" box as the primary
+ * action (passed in as `drop`), search, round shortcuts to the most-used PDF
+ * tools, and the visitor's recent tools.
  */
-export function HomeStart({ toolCount, pdfToolCount }: { toolCount: number; pdfToolCount: number }) {
+export function HomeStart({ toolCount, pdfToolCount, drop }: { toolCount: number; pdfToolCount: number; drop?: ReactNode }) {
   const router = useRouter();
   const { tools } = useToolIndex();
   const { recent, favorites } = useToolPrefs();
@@ -79,45 +80,31 @@ export function HomeStart({ toolCount, pdfToolCount }: { toolCount: number; pdfT
   const favoriteTools = favorites.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
   const continueTools = recentTools.length
     ? recentTools.slice(0, 6)
-    : POPULAR.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
+    : BEYOND_PDF.map((id) => byId.get(id)).filter((tool): tool is ToolIndexEntry => !!tool);
 
   const scrollRow = (dir: 1 | -1) => rowRef.current?.scrollBy({ left: dir * 480, behavior: "smooth" });
 
   return (
     <div className="space-y-10 px-4 pb-6 pt-6 sm:px-8 sm:pt-8">
       {/* Prompt + search */}
-      <section className="relative rounded-3xl border-2 border-ink bg-[linear-gradient(120deg,var(--color-sky-soft),var(--color-lilac-soft)_45%,var(--color-butter-soft))] px-4 pb-10 pt-10 shadow-chunky sm:px-10 sm:pt-14">
+      <section aria-labelledby="home-title" className="relative rounded-3xl border-2 border-ink bg-[linear-gradient(120deg,var(--color-sky-soft),var(--color-lilac-soft)_45%,var(--color-butter-soft))] px-4 pb-10 pt-8 shadow-chunky sm:px-10 sm:pt-12">
         <div className="kp-dot-grid pointer-events-none absolute inset-0 rounded-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-3xl text-center">
           <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-chunky-sm">
             <span className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-mint" aria-hidden="true" />
             {`${toolCount} free tools · runs in your browser`}
           </p>
-          <h1 className="mt-5 font-display text-[clamp(2.1rem,5vw,4rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
+          <h1 id="home-title" className="mt-5 font-display text-[clamp(2.1rem,5vw,4rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
             {"Free PDF tools that"}{" "}
             <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"never upload"}</span>{" "}
             {"your files"}
           </h1>
-          <p className="mt-5 font-display text-[clamp(1.25rem,2.4vw,1.6rem)] font-extrabold tracking-[-0.02em] text-ink">{"What will you make today?"}</p>
-          <p className="mx-auto mt-2 max-w-xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">
-            {`${pdfToolCount} PDF tools, plus ${toolCount - pdfToolCount} more for invoices, fonts, code and data. Free, private and right in your browser.`}
+          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">
+            {`${pdfToolCount} PDF tools that run on your own device, so your file is never uploaded, plus ${toolCount - pdfToolCount} free tools for invoices, fonts, code and data.`}
           </p>
 
-          <nav className="mt-6 flex flex-wrap justify-center gap-2" aria-label={"Search all tools"}>
-            {TABS.map((tab, i) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-4 py-1.5 text-sm font-bold text-ink transition-transform hover:-translate-y-px",
-                  i === 0 ? "bg-ink text-white" : "bg-white"
-                )}
-              >
-                {i === 0 && <LayoutGrid size={14} aria-hidden="true" />}
-                {tab.key}
-              </Link>
-            ))}
-          </nav>
+          {/* The primary action: drop a PDF and pick a tool. */}
+          {drop && <div className="mx-auto mt-6 max-w-3xl text-left">{drop}</div>}
 
           <div className="relative mx-auto mt-6 max-w-2xl text-left">
             <label htmlFor="home-search" className="sr-only">
@@ -191,14 +178,23 @@ export function HomeStart({ toolCount, pdfToolCount }: { toolCount: number; pdfT
               </ul>
             )}
           </div>
+
+          <nav className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-bold" aria-label={"Browse tools"}>
+            {TABS.map((tab, i) => (
+              <Link key={tab.href} href={tab.href} className="inline-flex items-center gap-1.5 text-ink underline decoration-2 decoration-ink/30 underline-offset-4 hover:decoration-violet">
+                {i === 0 && <LayoutGrid size={14} aria-hidden="true" />}
+                {tab.key}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
       {/* Round shortcuts */}
       <section aria-labelledby="home-start-here" className="relative">
         <div className="mb-3 flex items-center justify-between gap-4">
-          <h2 id="home-start-here" className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-            {"Start here"}
+          <h2 id="home-start-here" className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink sm:text-[30px]">
+            {"Most-used free PDF tools"}
           </h2>
           <div className="hidden gap-2 lg:flex">
             <button type="button" onClick={() => scrollRow(-1)} aria-label={"Scroll left"} className="kp-tile h-9 w-9 rounded-full bg-white">
@@ -235,8 +231,8 @@ export function HomeStart({ toolCount, pdfToolCount }: { toolCount: number; pdfT
       {/* Continue / popular, then favorites */}
       <ToolRow
         id="recent"
-        title={recentTools.length ? "Pick up where you left off" : "Popular right now"}
-        meta={recentTools.length ? "Opened recently" : "Popular"}
+        title={recentTools.length ? "Pick up where you left off" : "Free tools beyond PDF"}
+        meta={recentTools.length ? "Opened recently" : undefined}
         tools={continueTools}
         seeAllHref={"/tools"}
         seeAllLabel={"See all tools"}

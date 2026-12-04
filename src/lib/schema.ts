@@ -20,7 +20,7 @@ export function personJsonLd() {
     name: a.name,
     givenName: a.firstName,
     url: a.url,
-    email: `mailto:${email}`,
+    email,
     homeLocation: {
       "@type": "Place",
       address: { "@type": "PostalAddress", addressLocality: a.locality, addressRegion: a.region, addressCountry: "IN" },
@@ -38,11 +38,11 @@ export function organizationJsonLd() {
     alternateName: siteConfig.alternateNames,
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.logo}`,
-    email: `mailto:${email}`,
+    // schema.org wants the bare address here, not a mailto: link.
+    email,
     foundingDate: siteConfig.foundingDate,
+    // KissThePDF has no brand accounts yet, so no sameAs: the LinkedIn and Instagram profiles belong to the founder (Person) only.
     founder: personJsonLd(),
-    // KissThePDF has no brand accounts yet: this is the founder's profile (Instagram stays on the Person only).
-    sameAs: [linkedin],
   };
 }
 

@@ -10,6 +10,12 @@
       "sha256": "4ce357e5068f18ee6b9bbcb3b9df97a79b7436c7c115d5c5f3f23bcae59adf21",
       "built": "2026-12-04",
       "notes": "7 articles as headings, 21 section headings, one ruled table (12 rows), one vector bar chart, embedded Source Serif 4 (OFL), 9 bookmarks.",
+      "structure": {
+        "headings": 31,
+        "tables": 1,
+        "images": 0,
+        "bookmarks": 9
+      },
       "sources": [
         {
           "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
@@ -27,6 +33,12 @@
       "sha256": "d4818d6b61f37b0dc6cd9379984d5e82b21e67d2bcf7e5cc894e06dde31495eb",
       "built": "2026-12-04",
       "notes": "4 Letter pages, 6 embedded JPEG photographs (3 at original camera resolution, up to 4579 px), captions in embedded Noto Sans (OFL).",
+      "structure": {
+        "headings": 1,
+        "tables": 0,
+        "images": 6,
+        "bookmarks": 0
+      },
       "sources": [
         {
           "title": "NASA image as17-148-22727: View of the Earth seen by the Apollo 17 crew traveling toward the moon",
@@ -64,11 +76,18 @@
       "id": "scanned",
       "kind": "Scanned-style image PDF",
       "file": "/proof/corpus/scanned.pdf",
-      "bytes": 1475454,
+      "bytes": 1475717,
       "pages": 3,
-      "sha256": "4e49c26c0f2a0aba18d46195fea45a456644cfc0606be27b98a365c11da08852",
+      "sha256": "bf68b1ec900077d19a6c1a15f53aa8391b26939cef126552b13b1a3a4c04580e",
       "built": "2026-12-04",
       "notes": "3 A4 pages, each a single 200 dpi greyscale JPEG (q75) of typeset text with paper tint, noise and skew added by ImageMagick. No text layer, like an unprocessed scan.",
+      "structure": {
+        "headings": 0,
+        "tables": 0,
+        "images": 3,
+        "bookmarks": 0,
+        "textLayer": 0
+      },
       "sources": [
         {
           "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
@@ -86,6 +105,12 @@
       "sha256": "256ff891e89031fd07b2759b24baf1e65445934792f7595602184b8552128a3c",
       "built": "2026-12-04",
       "notes": "10 slides at 960 × 540 pt (16:9), embedded Noto Sans (OFL), vector shapes, 3 photographs at 1920 px, one bookmark per slide.",
+      "structure": {
+        "headings": 10,
+        "tables": 0,
+        "images": 3,
+        "bookmarks": 10
+      },
       "sources": [
         {
           "title": "NASA image as11-40-5903: Astronaut Edwin Aldrin walks on lunar surface near leg of Lunar Module",
@@ -113,22 +138,52 @@
       "sha256": "34809a4c6e5f4637b17e53168368a2836493f27786bc9cb142e42d4ee969c6b5",
       "built": "2026-12-04",
       "notes": "2 A4 pages, 19 AcroForm fields (text, multiline text, radio group, checkboxes, dropdown), embedded Noto Sans (OFL). Content written for this corpus.",
+      "structure": {
+        "headings": 2,
+        "tables": 0,
+        "images": 0,
+        "bookmarks": 0,
+        "formFields": 19
+      },
       "sources": []
     },
     {
       "id": "book",
       "kind": "Long book",
       "file": "/proof/corpus/book.pdf",
-      "bytes": 859156,
-      "pages": 339,
-      "sha256": "5c36be95793fea02b76b532891e70eebcec3fe5dfe518d06cc87d7aa19771a4d",
+      "bytes": 859639,
+      "pages": 341,
+      "sha256": "f8370147ed42bb164ef48f25c462a1ccad6c5debea6b284c74708c7785a1c4fa",
       "built": "2026-12-04",
-      "notes": "339 A5 pages, 58 chapters each with a bookmark, embedded EB Garamond (OFL). Text only.",
+      "notes": "341 A5 pages, 61 chapters each with a bookmark, embedded EB Garamond (OFL). Text only.",
+      "structure": {
+        "headings": 62,
+        "tables": 0,
+        "images": 0,
+        "bookmarks": 61
+      },
       "sources": [
         {
           "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
           "title": "Jane Austen, Pride and Prejudice (1813)",
           "licence": "Public domain (published 1813). Text transcribed by Project Gutenberg (eBook #1342); Project Gutenberg header, footer, preface and illustration captions removed."
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "kind": "JPEG photo",
+      "file": "/proof/corpus/photo.jpg",
+      "bytes": 67035,
+      "pages": 0,
+      "sha256": "4326e44ea3266c7dd28a65f17117290ca16000f2a719af32b8c79b0e36e8c058",
+      "built": "2026-12-04",
+      "notes": "1280 × 1280 JPEG, used as input for JPG to PDF. Not part of the PDF benchmarks.",
+      "sources": [
+        {
+          "title": "NASA image as08-14-2383: Apollo 8 Mission image, Earth over the horizon of the moon",
+          "url": "https://images.nasa.gov/details/as08-14-2383",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
         }
       ]
     }

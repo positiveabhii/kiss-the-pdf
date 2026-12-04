@@ -26,12 +26,14 @@ export type ToolVariant = {
   /** Props passed to the base tool's component. Must be serialisable. */
   toolProps: Record<string, string | number | boolean>;
   /** Overrides applied on top of the base tool's definition. */
-  definition: Pick<ToolDefinition, "name" | "description" | "seoTitle" | "seoDescription" | "seoH1" | "introParagraph" | "howTo" | "faqs" | "keywords">;
+  definition: Pick<ToolDefinition, "name" | "description" | "seoTitle" | "seoDescription" | "seoH1" | "introParagraph" | "howTo" | "faqs" | "keywords"> & Partial<Pick<ToolDefinition, "notice">>;
 };
 
 type SizeSpec = {
   kb: number;
   label: string;
+  /** The page's meta description (110–140 characters), specific to this size. */
+  metaDescription: string;
   /** Who needs this size and why. */
   useCase: string;
   /** What is realistically achievable at this size with this engine. */
@@ -43,6 +45,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 20,
     label: "20 KB",
+    metaDescription: "Compress a PDF to under 20 KB for a one-page declaration or signature sheet. Text stays sharp, there is no watermark and no upload.",
     useCase:
       "A 20 KB limit usually shows up on older upload forms that were built for a single small attachment, such as a one-page declaration or a signature sheet.",
     realistic:
@@ -63,6 +66,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 50,
     label: "50 KB",
+    metaDescription: "Compress a PDF to under 50 KB for an ID proof, certificate or one-page letter on an application form. Free, no upload, no watermark.",
     useCase:
       "A 50 KB cap is common for single supporting documents on application forms: a photo ID, a caste or income certificate, a mark sheet, or a signed one-page letter.",
     realistic:
@@ -82,6 +86,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 100,
     label: "100 KB",
+    metaDescription: "Compress a PDF to under 100 KB, the usual limit on exam, job and scholarship portals. Free, with no sign-up and no upload.",
     useCase:
       "100 KB is the most common limit on government job, exam and scholarship portals for documents such as certificates, ID proofs and mark sheets, and on many university admission forms.",
     realistic:
@@ -102,6 +107,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 200,
     label: "200 KB",
+    metaDescription: "Compress a PDF to under 200 KB for multi-page certificates, receipts and signed forms. Free and private: it runs in your browser.",
     useCase:
       "200 KB is a frequent limit for application documents that run to a few pages, such as an experience certificate, a fee receipt with attachments, or a short signed form.",
     realistic:
@@ -122,6 +128,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 300,
     label: "300 KB",
+    metaDescription: "Compress a PDF to under 300 KB for a resume with a photo or a short portfolio. Text stays sharp; free, no sign-up, nothing uploaded.",
     useCase:
       "A 300 KB limit is common for resumes and CVs with a photo, short portfolios, and multi-page application forms.",
     realistic:
@@ -141,6 +148,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 500,
     label: "500 KB",
+    metaDescription: "Compress a PDF to under 500 KB for assignments with scanned pages and multi-page applications. Free, no watermark, never uploaded.",
     useCase:
       "500 KB suits multi-page applications, assignments with scanned handwritten pages, and documents you need to upload to forms with a half-megabyte cap.",
     realistic:
@@ -161,6 +169,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 1024,
     label: "1 MB",
+    metaDescription: "Compress a PDF to under 1 MB for email, messaging apps and visa or bank uploads. Free, no sign-up, and the file stays in your browser.",
     useCase:
       "1 MB is a comfortable size for emailing, for messaging apps, and for upload forms with a 1 MB cap, such as visa, insurance and bank document uploads.",
     realistic:
@@ -181,6 +190,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 2048,
     label: "2 MB",
+    metaDescription: "Compress a PDF to under 2 MB for long scans on application, e-filing and course portals. Free, no watermark, nothing is uploaded.",
     useCase:
       "2 MB is a common cap for online application portals, court and tax e-filing systems, and learning platforms that accept long scanned documents.",
     realistic:
@@ -212,7 +222,7 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
       name: `Compress PDF to ${s.label}`,
       description: `Reduce a PDF to under ${s.label} in your browser.`,
       seoTitle: `Compress PDF to ${short} Online Free – No Upload`,
-      seoDescription: `Compress a PDF to under ${s.label} for forms and portals. Free, no sign-up, no watermark. The file is compressed in your browser and never uploaded.`,
+      seoDescription: s.metaDescription,
       seoH1: `Compress PDF to ${s.label}`,
       keywords: [
         `compress pdf to ${short.toLowerCase()}`,

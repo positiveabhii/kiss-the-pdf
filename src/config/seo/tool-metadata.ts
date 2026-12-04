@@ -6,7 +6,7 @@ import { TOOL_SEO_DATA } from "./tool-metadata.data";
  *
  * - `title` is the <title> without the site name ("{Action} Online Free – No Upload");
  *   the site name is appended when the whole title fits in 60 characters.
- * - `description` is the meta description, 140–158 characters.
+ * - `description` is the meta description, 110–140 characters.
  * - `primaryKeyword` appears in the title, the H1 and the first paragraph of the
  *   page; `lead` is the sentence that opens that paragraph when the tool's own
  *   intro does not already contain the keyword.

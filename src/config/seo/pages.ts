@@ -1,6 +1,6 @@
 /** Search titles and meta descriptions for the static pages and the category pages.
  * Titles are given without the site name; pageMetadata() appends it when the result fits in 60 characters.
- * Descriptions are 140–158 characters here (the site-wide hard limit is 160, enforced by scripts/validate-seo.mjs).
+ * Descriptions are 110–140 characters (DESCRIPTION_MIN/MAX in src/lib/seo.ts, enforced by scripts/check-seo-data.mjs and scripts/validate-seo.mjs).
  */
 export type PageCopy = { title: string; description: string };
 
@@ -60,7 +60,7 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
   },
   "security": {
     title: "PDF Security Tools – Protect, Unlock, Redact Free",
-    description: "Password-protect, unlock and redact PDFs, set print and copy permissions, and repair broken files with free tools in your browser. Nothing is uploaded.",
+    description: "Password-protect, unlock and redact PDFs, set print and copy permissions, and repair broken PDFs free in your browser. Nothing is uploaded.",
   },
   "forms": {
     title: "PDF Form & Signature Tools – Free, No Upload",
@@ -76,7 +76,7 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
   },
   "privacy": {
     title: "File & Privacy Tools – Passwords, Encryption, EXIF",
-    description: "Generate passwords and 2FA codes, encrypt files and text, check checksums and remove photo location data with free tools that run in your browser. No upload.",
+    description: "Make passwords and 2FA codes, encrypt files and text, verify checksums and strip photo location data, free in your browser. No upload.",
   },
   "design": {
     title: "Free Design Tools Online \u2013 Colours, CSS & Icons",

@@ -117,7 +117,10 @@ export function ToolDirectory() {
         })}
       </div>
 
-      {/* Tools grid */}
+      {/* Tools grid (the sr-only heading keeps the heading order: H1 → H2 → each tool's H3) */}
+      <h2 className="sr-only">
+        {selectedCategory === "All" ? `All ${filteredTools.length} tools` : `${categoryName(selectedCategory)}: ${filteredTools.length} tools`}
+      </h2>
       <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2 lg:grid-cols-3">
         {filteredTools.map((tool) => {
           const Icon = iconFor(tool.icon);

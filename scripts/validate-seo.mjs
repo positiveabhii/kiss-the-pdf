@@ -1,7 +1,7 @@
 // SEO build check. Reads the prerendered HTML in .next/server/app and fails
 // (exit 1) when an indexable page breaks a rule:
 //   - <title> missing, duplicated, or longer than 60 characters
-//   - meta description missing, duplicated, or outside 140–160 characters (see docs/SEO-PLAN.md)
+//   - meta description missing, duplicated, or outside 110–140 characters (see docs/SEO-PLAN.md)
 //   - canonical missing, not absolute https://www, or not self-referencing
 //   - og:title / og:description / twitter tags missing or not matching
 //   - no JSON-LD, invalid JSON-LD, or no BreadcrumbList (home pages excepted)
@@ -19,8 +19,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const appDir = join(root, ".next", "server", "app");
 const ORIGIN = "https://www.kissthepdf.space";
 const TITLE_MAX = 60;
-const DESC_MIN = 140;
-const DESC_MAX = 160;
+const DESC_MIN = 110;
+const DESC_MAX = 140;
 
 const args = process.argv.slice(2);
 const csvPath = args.includes("--csv") ? args[args.indexOf("--csv") + 1] : null;

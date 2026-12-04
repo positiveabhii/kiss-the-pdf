@@ -11,13 +11,7 @@
       "updated": "2026-12-04"
     },
     "abril-fatface-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "add-arrow": {
       "updated": "2026-12-04"
@@ -38,22 +32,10 @@
       "updated": "2026-12-04"
     },
     "add-hyperlinks": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Implement pointer capture utility and integrate across tools"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "add-image": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-09-03",
-          "subject": "Implement core PDF processing engine, worker-based architecture, and interactive tools for merging, splitting, rotating, and editing pages"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "add-initials": {
       "updated": "2026-12-04"
@@ -71,13 +53,7 @@
       "updated": "2026-12-04"
     },
     "add-qr-code": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Implement pointer capture utility and integrate across tools"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "add-radio-button": {
       "updated": "2026-12-04"
@@ -95,17 +71,7 @@
       "updated": "2026-12-04"
     },
     "add-text": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-09-03",
-          "subject": "Implement core PDF processing engine, worker-based architecture, and interactive tools for merging, splitting, rotating, and editing pages"
-        },
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "add-text-field": {
       "updated": "2026-12-04"
@@ -120,51 +86,19 @@
       "updated": "2026-12-04"
     },
     "ai-pdf-search": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add ai-tools landing page and update seo metadata and navigation"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Remove AI category and reassign AI-related tools to Reading"
-        },
-        {
-          "date": "2026-11-24",
-          "subject": "Add AI-powered PDF tools with BYO API key support"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "akzidenz-grotesk-alternative": {
       "updated": "2026-12-04"
     },
     "albert-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "alfa-slab-one-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "allura-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "alphabetical-order": {
       "updated": "2026-12-04"
@@ -173,13 +107,7 @@
       "updated": "2026-12-04"
     },
     "anton-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "apercu-font-alternative": {
       "updated": "2026-12-04"
@@ -188,22 +116,10 @@
       "updated": "2026-12-04"
     },
     "archivo-black-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "archivo-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "area-converter": {
       "updated": "2026-12-04"
@@ -239,25 +155,13 @@
       "updated": "2026-12-04"
     },
     "baloo-2-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "barcode-generator": {
       "updated": "2026-12-04"
     },
     "barlow-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "base32-decoder": {
       "updated": "2026-12-04"
@@ -281,22 +185,10 @@
       "updated": "2026-12-04"
     },
     "bebas-neue-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "bill-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "binary-to-decimal": {
       "updated": "2026-12-04"
@@ -311,13 +203,7 @@
       "updated": "2026-12-04"
     },
     "bmi-calculator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add CSV operations, noise generator, font tools, password checker, and format utilities"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "bmp-to-pdf": {
       "updated": "2026-12-04"
@@ -326,13 +212,7 @@
       "updated": "2026-12-04"
     },
     "bodoni-moda-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "body-fat-calculator": {
       "updated": "2026-12-04"
@@ -356,13 +236,7 @@
       "updated": "2026-12-04"
     },
     "bricolage-grotesque-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "brown-noise-generator": {
       "updated": "2026-12-04",
@@ -380,22 +254,10 @@
       "updated": "2026-12-04"
     },
     "bungee-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "cabin-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "caesar-cipher": {
       "updated": "2026-12-04"
@@ -419,13 +281,7 @@
       "updated": "2026-12-04"
     },
     "caveat-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "center-page-content": {
       "updated": "2026-12-04"
@@ -446,30 +302,10 @@
       "updated": "2026-12-04"
     },
     "character-counter": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add AI features and tests for tools and update SEO copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "chat-with-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add ai-tools landing page and update seo metadata and navigation"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Remove AI category and reassign AI-related tools to Reading"
-        },
-        {
-          "date": "2026-11-24",
-          "subject": "Add AI-powered PDF tools with BYO API key support"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "chmod-calculator": {
       "updated": "2026-12-04"
@@ -478,13 +314,7 @@
       "updated": "2026-12-04"
     },
     "cinzel-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "circular-font-alternative": {
       "updated": "2026-12-04"
@@ -502,13 +332,7 @@
       "updated": "2026-12-04"
     },
     "color-contrast-checker": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add CSV operations, noise generator, font tools, password checker, and format utilities"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "color-converter": {
       "updated": "2026-12-04"
@@ -529,189 +353,43 @@
       "updated": "2026-12-04"
     },
     "compare-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add ai-tools landing page and update seo metadata and navigation"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Remove AI category and reassign AI-related tools to Reading"
-        },
-        {
-          "date": "2026-11-24",
-          "subject": "Add AI-powered PDF tools with BYO API key support"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compound-interest-calculator": {
       "updated": "2026-12-04"
     },
     "compress-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-100kb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-1mb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-200kb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-20kb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-2mb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-300kb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-500kb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "compress-pdf-to-50kb": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-11-03",
-          "subject": "Add support for tool variants and how-to guides in routes and sitemap"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "constant-case-converter": {
       "updated": "2026-12-04"
     },
     "contact-sheet-pdf": {
-      "updated": "2026-12-03",
-      "changes": [
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-03"
     },
     "conventional-commit-generator": {
       "updated": "2026-12-04"
@@ -729,13 +407,7 @@
       "updated": "2026-12-04"
     },
     "cormorant-garamond-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "countdown-timer": {
       "updated": "2026-12-04"
@@ -750,44 +422,16 @@
       "updated": "2026-12-04"
     },
     "credit-note-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add ai-tools landing page and update seo metadata and navigation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "crimson-pro-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "cron-expression-explainer": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add font family copy data, test dumper, and improve CSV validation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "cron-expression-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add font family copy data, test dumper, and improve CSV validation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "crop-pdf": {
       "updated": "2026-12-04"
@@ -826,17 +470,7 @@
       "updated": "2026-12-04"
     },
     "csv-cleaner": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Extract JSON-LD serialization into a helper function"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "csv-delimiter-converter": {
       "updated": "2026-12-04"
@@ -857,13 +491,7 @@
       "updated": "2026-12-04"
     },
     "csv-viewer": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "ctr-calculator": {
       "updated": "2026-12-04"
@@ -890,13 +518,7 @@
       ]
     },
     "dancing-script-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "data-analyst-resume": {
       "updated": "2026-12-04",
@@ -935,52 +557,26 @@
       "updated": "2026-12-04"
     },
     "delete-pdf-pages": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add organization and page manipulation tools"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "dice-roller": {
       "updated": "2026-12-04"
     },
     "didact-gothic-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "didot-font-alternative": {
       "updated": "2026-12-04"
     },
     "diff-checker": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add CSV/JSON converters, world clock, HTTP reference, and tools UI updates"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "diff-pdf": {
       "updated": "2026-12-04",
       "changes": [
         {
-          "date": "2026-12-02",
-          "subject": "Add multi-language internationalization (i18n) support for Hindi and Portuguese"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add offline PWA support, OCR tool, and migrate landing to app home page"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Adjust layout heights and simplify OCR options text and parameters"
+          "date": "2026-11-24",
+          "subject": "Add text export, diff, redaction, and repair tools"
         }
       ]
     },
@@ -991,22 +587,10 @@
       "updated": "2026-12-04"
     },
     "dm-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "dm-serif-display-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "dot-case-converter": {
       "updated": "2026-12-04"
@@ -1021,17 +605,7 @@
       "updated": "2026-12-04"
     },
     "duplicate-pages": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add organization and page manipulation tools"
-        },
-        {
-          "date": "2026-10-05",
-          "subject": "Add PDF analysis and manipulation features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "duplicate-word-finder": {
       "updated": "2026-12-04"
@@ -1043,33 +617,13 @@
       "updated": "2026-12-04"
     },
     "eb-garamond-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "edit-bookmarks": {
       "updated": "2026-12-04"
     },
     "edit-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Add robust security headers policy and vulnerability reporting page"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add AI features and tests for tools and update SEO copy"
-        },
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "edit-pdf-metadata": {
       "updated": "2026-12-04"
@@ -1099,13 +653,7 @@
       "updated": "2026-12-04"
     },
     "epoch-converter": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add csv chart generation and rendering features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "eraser": {
       "updated": "2026-12-04"
@@ -1120,17 +668,7 @@
       "updated": "2026-12-04"
     },
     "expense-report-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove GitHub references and CI validation step"
-        },
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "exponent-calculator": {
       "updated": "2026-12-04"
@@ -1148,13 +686,7 @@
       "updated": "2026-12-04"
     },
     "extract-links": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Update documentation and copy to reflect OCR capabilities"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "extract-mentions": {
       "updated": "2026-12-04"
@@ -1166,17 +698,7 @@
       "updated": "2026-12-04"
     },
     "extract-pdf-pages": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add organization and page manipulation tools"
-        },
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "extract-phone-numbers": {
       "updated": "2026-12-04"
@@ -1206,13 +728,7 @@
       "updated": "2026-12-04"
     },
     "figtree-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "file-checksum-calculator": {
       "updated": "2026-12-04"
@@ -1227,34 +743,16 @@
       "updated": "2026-12-04"
     },
     "fira-code-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "fira-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "fit-content-to-page": {
       "updated": "2026-12-04"
     },
     "flatten-pdf-form": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "flesch-kincaid-calculator": {
       "updated": "2026-12-04"
@@ -1275,22 +773,10 @@
       "updated": "2026-12-04"
     },
     "fraunces-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "free-fonts": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "freelance-rate-calculator": {
       "updated": "2026-12-04"
@@ -1320,22 +806,10 @@
       "updated": "2026-12-04"
     },
     "geist-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "geist-mono-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "gif-to-pdf": {
       "updated": "2026-12-04"
@@ -1362,13 +836,7 @@
       "updated": "2026-12-04"
     },
     "gloock-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "golden-ratio-calculator": {
       "updated": "2026-12-04"
@@ -1392,46 +860,22 @@
       "updated": "2026-12-04"
     },
     "great-vibes-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "grid-calculator": {
       "updated": "2026-12-04"
     },
     "gst-calculator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "gst-invoice-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "gt-walsheim-alternative": {
       "updated": "2026-12-04"
     },
     "hanken-grotesk-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "hash-generator": {
       "updated": "2026-12-04"
@@ -1464,25 +908,13 @@
       "updated": "2026-12-04"
     },
     "hind-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "hmac-generator": {
       "updated": "2026-12-04"
     },
     "homemade-apple-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "html-css-js-playground": {
       "updated": "2026-12-04"
@@ -1530,22 +962,10 @@
       "updated": "2026-12-04"
     },
     "ibm-plex-mono-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "ibm-plex-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "ideal-weight-calculator": {
       "updated": "2026-12-04"
@@ -1572,34 +992,16 @@
       "updated": "2026-12-04"
     },
     "inconsolata-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "indie-flower-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "inflation-calculator": {
       "updated": "2026-12-04"
     },
     "insert-blank-page": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add PDF analysis and manipulation features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "insert-pdf-pages": {
       "updated": "2026-12-04"
@@ -1620,39 +1022,17 @@
       "updated": "2026-12-04"
     },
     "instrument-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "instrument-serif-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "inter-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "invoice-generator": {
       "updated": "2026-12-04",
       "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
         {
           "date": "2026-12-03",
           "subject": "Add resume export docs and tests, update invoice templates and copy"
@@ -1681,39 +1061,17 @@
       "updated": "2026-12-04"
     },
     "jetbrains-mono-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "josefin-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "jost-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "jpg-to-pdf": {
       "updated": "2026-12-04",
       "changes": [
-        {
-          "date": "2026-09-25",
-          "subject": "Add competitor alternative landing pages for popular PDF tools"
-        },
         {
           "date": "2026-09-11",
           "subject": "Implement JPG to PDF tool"
@@ -1738,7 +1096,7 @@
       "changes": [
         {
           "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
+          "subject": "Remove guides and add lossless JSON formatter tool"
         },
         {
           "date": "2026-12-02",
@@ -1751,7 +1109,7 @@
       "changes": [
         {
           "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
+          "subject": "Remove guides and add lossless JSON formatter tool"
         },
         {
           "date": "2026-12-02",
@@ -1799,31 +1157,13 @@
       "updated": "2026-12-04"
     },
     "kalam-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "karla-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "kaushan-script-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "kebab-case-converter": {
       "updated": "2026-12-04"
@@ -1835,31 +1175,13 @@
       "updated": "2026-12-04"
     },
     "kumbh-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "lato-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "league-spartan-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "legal-pdf": {
       "updated": "2026-12-04"
@@ -1871,31 +1193,13 @@
       "updated": "2026-12-04"
     },
     "lexend-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "libre-baskerville-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "libre-caslon-text-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "link-in-bio-builder": {
       "updated": "2026-12-04"
@@ -1919,25 +1223,13 @@
       "updated": "2026-12-04"
     },
     "lobster-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "logarithm-calculator": {
       "updated": "2026-12-04"
     },
     "lora-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "lorem-ipsum-generator": {
       "updated": "2026-12-04"
@@ -1949,22 +1241,10 @@
       "updated": "2026-12-04"
     },
     "manrope-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "marcellus-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "markdown-editor": {
       "updated": "2026-12-04"
@@ -1991,13 +1271,7 @@
       "updated": "2026-12-04"
     },
     "martel-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "md5-generator": {
       "updated": "2026-12-04"
@@ -2006,43 +1280,13 @@
       "updated": "2026-12-04"
     },
     "merge-csv-columns": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Extract JSON-LD serialization into a helper function"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "merge-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
-          "date": "2026-09-25",
-          "subject": "Add competitor alternative landing pages for popular PDF tools"
-        },
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "merriweather-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "mesh-gradient-generator": {
       "updated": "2026-12-04"
@@ -2057,17 +1301,7 @@
       "updated": "2026-12-04"
     },
     "missing-value-finder": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Extract JSON-LD serialization into a helper function"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "mock-csv-generator": {
       "updated": "2026-12-04"
@@ -2082,22 +1316,10 @@
       "updated": "2026-12-04"
     },
     "monoton-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "montserrat-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "morse-code-to-text": {
       "updated": "2026-12-04"
@@ -2112,34 +1334,16 @@
       "updated": "2026-12-04"
     },
     "mukta-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "mulish-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "myriad-pro-alternative": {
       "updated": "2026-12-04"
     },
     "nanoid-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add csv chart generation and rendering features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "neo-brutalism-generator": {
       "updated": "2026-12-04"
@@ -2151,52 +1355,22 @@
       "updated": "2026-12-04"
     },
     "newsreader-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "noise-texture-generator": {
       "updated": "2026-12-04"
     },
     "noto-sans-bengali-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "noto-sans-devanagari-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "noto-sans-gujarati-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "noto-sans-tamil-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "number-base-converter": {
       "updated": "2026-12-04"
@@ -2205,30 +1379,14 @@
       "updated": "2026-12-04"
     },
     "nunito-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "nunito-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "ocr-pdf": {
       "updated": "2026-12-02",
       "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add AI features and tests for tools and update SEO copy"
-        },
         {
           "date": "2026-12-02",
           "subject": "Add OCR PDF tool and export pdfjs image extraction helpers"
@@ -2236,6 +1394,10 @@
         {
           "date": "2026-12-02",
           "subject": "Add OCR PDF tool config and document batch mode in SimplePdfTool"
+        },
+        {
+          "date": "2026-12-02",
+          "subject": "Adjust layout heights and simplify OCR options text and parameters"
         }
       ]
     },
@@ -2246,95 +1408,37 @@
       "updated": "2026-12-04"
     },
     "onest-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "open-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "optima-font-alternative": {
       "updated": "2026-12-04"
     },
     "organize-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add PDF analysis and manipulation features"
-        },
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "oswald-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "outfit-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pace-calculator": {
       "updated": "2026-12-04"
     },
     "pacifico-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "packing-slip-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "page-numbers": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "parisienne-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pascal-case-converter": {
       "updated": "2026-12-04"
@@ -2379,13 +1483,7 @@
       "updated": "2026-12-04"
     },
     "pdf-search": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Update documentation and copy to reflect OCR capabilities"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pdf-to-images-zip": {
       "updated": "2026-12-04"
@@ -2394,85 +1492,37 @@
       "updated": "2026-12-04",
       "changes": [
         {
-          "date": "2026-09-25",
-          "subject": "Add competitor alternative landing pages for popular PDF tools"
-        },
-        {
           "date": "2026-09-11",
           "subject": "Add cancel option and high-page warning"
         },
         {
           "date": "2026-09-11",
           "subject": "Enforce 40 MB PDF upload limit"
+        },
+        {
+          "date": "2026-09-11",
+          "subject": "Implement PDF to JPG tool"
         }
       ]
     },
     "pdf-to-png": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-09-11",
-          "subject": "Remove unused code and placeholders from PDF tools; update PdfEngineAdapter with new methods"
-        },
-        {
-          "date": "2026-09-06",
-          "subject": "Add new PDF tools and enhance landing page design with improved styles and layout"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pdf-to-tiff": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pdf-to-txt": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add AI features and tests for tools and update SEO copy"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add dedicated tool category pages and structured metadata for SEO"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add OCR PDF tool config and document batch mode in SimplePdfTool"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pdf-to-webp": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-09-11",
-          "subject": "Remove unused code and placeholders from PDF tools; update PdfEngineAdapter with new methods"
-        },
-        {
-          "date": "2026-09-06",
-          "subject": "Add new PDF tools and enhance landing page design with improved styles and layout"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "pdf-to-word": {
       "updated": "2026-12-04",
       "changes": [
         {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
           "date": "2026-12-02",
           "subject": "Add pdf-to-word conversion tool and update tesseract import"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add PdfToWord component and accessibility helpers for editor objects"
         }
       ]
     },
@@ -2492,13 +1542,7 @@
       "updated": "2026-12-04"
     },
     "permanent-marker-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "photo-album-pdf": {
       "updated": "2026-12-04"
@@ -2522,22 +1566,10 @@
       "updated": "2026-12-04"
     },
     "playfair-display-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "plus-jakarta-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "png-to-pdf": {
       "updated": "2026-12-04"
@@ -2546,25 +1578,13 @@
       "updated": "2026-12-04"
     },
     "poppins-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "ppf-calculator": {
       "updated": "2026-12-04"
     },
     "prata-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "premium-font-alternatives": {
       "updated": "2026-12-04"
@@ -2609,43 +1629,19 @@
       "updated": "2026-12-04"
     },
     "protect-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-09-25",
-          "subject": "Add competitor alternative landing pages for popular PDF tools"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "proxima-nova-alternative": {
       "updated": "2026-12-04"
     },
     "pt-serif-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "public-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "purchase-order-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "px-to-em-converter": {
       "updated": "2026-12-04"
@@ -2669,43 +1665,19 @@
       "updated": "2026-12-04"
     },
     "questrial-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "quicksand-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "quotation-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "quote-post-maker": {
       "updated": "2026-12-04"
     },
     "raleway-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "random-base64-generator": {
       "updated": "2026-12-04"
@@ -2741,37 +1713,17 @@
       "updated": "2026-12-04"
     },
     "receipt-generator": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-03",
-          "subject": "Add resume export docs and tests, update invoice templates and copy"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add ai-tools landing page and update seo metadata and navigation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "recoleta-font-alternative": {
       "updated": "2026-12-04"
     },
     "red-hat-display-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "redact-pdf": {
       "updated": "2026-12-04",
       "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Update documentation and copy to reflect OCR capabilities"
-        },
         {
           "date": "2026-11-24",
           "subject": "Add text export, diff, redaction, and repair tools"
@@ -2813,17 +1765,7 @@
       "updated": "2026-12-04"
     },
     "remove-duplicate-rows": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Extract JSON-LD serialization into a helper function"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "remove-empty-lines": {
       "updated": "2026-12-04"
@@ -2841,13 +1783,7 @@
       "updated": "2026-12-04"
     },
     "remove-pdf-metadata": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "remove-pdf-password": {
       "updated": "2026-12-04"
@@ -2859,13 +1795,7 @@
       "updated": "2026-12-04"
     },
     "reorder-pages": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add PDF analysis and manipulation features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "repair-pdf": {
       "updated": "2026-12-04",
@@ -2893,10 +1823,6 @@
       "updated": "2026-12-04",
       "changes": [
         {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
-        {
           "date": "2026-12-03",
           "subject": "Manage resume state with useReducer and add JSON export"
         }
@@ -2905,10 +1831,6 @@
     "resume-maker": {
       "updated": "2026-12-04",
       "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        },
         {
           "date": "2026-12-03",
           "subject": "Manage resume state with useReducer and add JSON export"
@@ -2931,13 +1853,7 @@
       "updated": "2026-12-04"
     },
     "reverse-pages": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add organization and page manipulation tools"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "reverse-text": {
       "updated": "2026-12-04"
@@ -2946,43 +1862,19 @@
       "updated": "2026-12-04"
     },
     "righteous-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "roas-calculator": {
       "updated": "2026-12-04"
     },
     "roboto-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "roboto-mono-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "roboto-slab-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "roi-calculator": {
       "updated": "2026-12-04"
@@ -2994,58 +1886,28 @@
       "updated": "2026-12-04"
     },
     "rotate-entire-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "rotate-pdf": {
       "updated": "2026-12-04"
     },
     "rozha-one-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "rsa-key-generator": {
       "updated": "2026-12-04"
     },
     "rubik-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "rubik-mono-one-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "rule-of-72-calculator": {
       "updated": "2026-12-04"
     },
     "sacramento-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "salary-calculator": {
       "updated": "2026-12-04"
@@ -3054,13 +1916,7 @@
       "updated": "2026-12-04"
     },
     "satisfy-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "savings-goal-calculator": {
       "updated": "2026-12-04"
@@ -3069,13 +1925,7 @@
       "updated": "2026-12-04"
     },
     "schibsted-grotesk-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "scientific-calculator": {
       "updated": "2026-12-04"
@@ -3108,22 +1958,10 @@
       "updated": "2026-12-04"
     },
     "shadows-into-light-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "shrikhand-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "shuffle-lines": {
       "updated": "2026-12-04"
@@ -3174,82 +2012,34 @@
       ]
     },
     "sora-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "sort-and-filter-csv": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "sort-lines": {
       "updated": "2026-12-04"
     },
     "source-code-pro-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "source-sans-3-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "source-serif-4-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "space-grotesk-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "space-mono-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "spacing-scale-generator": {
       "updated": "2026-12-04"
     },
     "spectral-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "speed-converter": {
       "updated": "2026-12-04"
@@ -3258,34 +2048,10 @@
       "updated": "2026-12-04"
     },
     "split-csv-column": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add new blog categories, extract undo shortcut hook, and update blog validator"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Extract JSON-LD serialization into a helper function"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "split-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-10-05",
-          "subject": "Add PDF analysis and manipulation features"
-        },
-        {
-          "date": "2026-09-25",
-          "subject": "Add competitor alternative landing pages for popular PDF tools"
-        },
-        {
-          "date": "2026-09-02",
-          "subject": "Setup project for pdf alternative"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "sprite-sheet-generator": {
       "updated": "2026-12-04"
@@ -3330,21 +2096,7 @@
       "updated": "2026-12-04"
     },
     "summarize-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add ai-tools landing page and update seo metadata and navigation"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Remove AI category and reassign AI-related tools to Reading"
-        },
-        {
-          "date": "2026-11-24",
-          "subject": "Add AI-powered PDF tools with BYO API key support"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "svg-inspector": {
       "updated": "2026-12-04"
@@ -3368,13 +2120,7 @@
       "updated": "2026-12-04"
     },
     "syne-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "table-of-contents": {
       "updated": "2026-12-04"
@@ -3383,25 +2129,13 @@
       "updated": "2026-12-04"
     },
     "tenor-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "text-cleaner": {
       "updated": "2026-12-04"
     },
     "text-compare": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add CSV/JSON converters, world clock, HTTP reference, and tools UI updates"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "text-extractor": {
       "updated": "2026-12-04"
@@ -3410,17 +2144,7 @@
       "updated": "2026-12-04"
     },
     "text-redactor": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add AI features and tests for tools and update SEO copy"
-        },
-        {
-          "date": "2026-12-02",
-          "subject": "Add font family copy data, test dumper, and improve CSV validation"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "text-shadow-generator": {
       "updated": "2026-12-04"
@@ -3471,25 +2195,13 @@
       ]
     },
     "timestamp-converter": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add csv chart generation and rendering features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "tip-calculator": {
       "updated": "2026-12-04"
     },
     "tiro-devanagari-hindi-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "title-case-converter": {
       "updated": "2026-12-04"
@@ -3519,22 +2231,10 @@
       "updated": "2026-12-04"
     },
     "ubuntu-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "unbounded-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "underline-pdf": {
       "updated": "2026-12-04"
@@ -3558,13 +2258,7 @@
       "updated": "2026-12-04"
     },
     "unix-timestamp-converter": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add csv chart generation and rendering features"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "upc-barcode-generator": {
       "updated": "2026-12-04"
@@ -3582,13 +2276,7 @@
       "updated": "2026-12-04"
     },
     "urbanist-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "url-cleaner": {
       "updated": "2026-12-04"
@@ -3618,13 +2306,7 @@
       "updated": "2026-12-04"
     },
     "varela-round-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "variance-calculator": {
       "updated": "2026-12-04"
@@ -3645,21 +2327,7 @@
       "updated": "2026-12-04"
     },
     "watermark-pdf": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add comprehensive tests and utilities for OCR geometry, layers, and keyboard navigation"
-        },
-        {
-          "date": "2026-10-05",
-          "subject": "Implement pointer capture utility and integrate across tools"
-        },
-        {
-          "date": "2026-09-25",
-          "subject": "Add competitor alternative landing pages for popular PDF tools"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "webp-to-pdf": {
       "updated": "2026-12-04"
@@ -3698,22 +2366,10 @@
       "updated": "2026-12-04"
     },
     "word-counter": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-02",
-          "subject": "Add AI features and tests for tools and update SEO copy"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "work-sans-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "working-days-calculator": {
       "updated": "2026-12-04"
@@ -3743,25 +2399,13 @@
       "updated": "2026-12-04"
     },
     "yellowtail-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "yes-or-no-wheel": {
       "updated": "2026-12-04"
     },
     "young-serif-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     },
     "youtube-banner-resizer": {
       "updated": "2026-12-04"
@@ -3785,13 +2429,7 @@
       "updated": "2026-12-04"
     },
     "zilla-slab-font": {
-      "updated": "2026-12-04",
-      "changes": [
-        {
-          "date": "2026-12-04",
-          "subject": "Remove guides and add lossless JSON formatter toola"
-        }
-      ]
+      "updated": "2026-12-04"
     }
   }
 }

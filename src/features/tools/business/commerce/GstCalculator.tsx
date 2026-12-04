@@ -3,7 +3,7 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
 import { addTax, gstSplit, removeTax, VAT_RATES } from "./formulas";
-import { GST_DEFAULT_RATE, GST_LEGACY_SLABS, GST_SLAB_USE, GST_SLABS, isLegacyGstRate } from "./gst-rates";
+import { GST_DEFAULT_RATE, GST_OTHER_RATE_USE, GST_OTHER_RATES, GST_SLAB_USE, GST_SLABS, gstRateNote } from "./gst-rates";
 import { GstRatesSource } from "./GstRatesSource";
 
 type Mode = "gst" | "vat" | "sales";
@@ -30,7 +30,7 @@ const GST_FIELDS: CalcField[] = [
     default: String(GST_DEFAULT_RATE),
     options: [
       ...GST_SLABS.map((r) => ({ value: String(r), label: `${r}% (${GST_SLAB_USE[r]})` })),
-      ...GST_LEGACY_SLABS.map((r) => ({ value: String(r), label: `${r}% (old rate, before 22 Sep 2025)` })),
+      ...GST_OTHER_RATES.map((r) => ({ value: String(r), label: `${r}% (${GST_OTHER_RATE_USE[r]})` })),
       { value: "custom", label: "Custom rate" },
     ],
   },
@@ -134,7 +134,7 @@ function computeGst(v: CalcValues): CalcResult {
       csvName: "gst-slabs.csv",
     },
     notes: [
-      ...(isLegacyGstRate(rate) ? [`${rate}% is no longer a GST rate: since 22 Sep 2025 most goods and services that were at 12% or 28% are taxed at 5%, 18% or 40%. Use it only to recheck an older invoice.`] : []),
+      ...[gstRateNote(rate)].filter((n): n is string => !!n),
       supply === "intra"
         ? "Within one state or union territory, GST is split equally: half as CGST (central) and half as SGST, or UTGST in a union territory."
         : "Between two states, or on imports and exports, the whole GST is charged as IGST.",

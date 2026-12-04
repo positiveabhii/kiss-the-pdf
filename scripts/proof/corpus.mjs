@@ -279,7 +279,8 @@ async function buildReport() {
   });
   f.y = base - 30;
   addOutline(pdf, f.outline);
-  return { bytes: await pdf.save(), sources: [SOURCES.constitution], notes: `${blocks.filter((b) => b.t === "h1").length} articles as headings, ${blocks.filter((b) => b.t === "h2").length} section headings, one ruled table (${byState.length} rows), one vector bar chart, embedded Source Serif 4 (OFL), ${f.outline.length} bookmarks.` };
+  const headings = 1 + blocks.filter((b) => b.t === "h1" || b.t === "h2").length + 2;
+  return { bytes: await pdf.save(), sources: [SOURCES.constitution], structure: { headings, tables: 1, images: 0, bookmarks: f.outline.length }, notes: `${blocks.filter((b) => b.t === "h1").length} articles as headings, ${blocks.filter((b) => b.t === "h2").length} section headings, one ruled table (${byState.length} rows), one vector bar chart, embedded Source Serif 4 (OFL), ${f.outline.length} bookmarks.` };
 }
 
 // ---------------------------------------------------------------- 2. image-heavy brochure
@@ -347,6 +348,7 @@ async function buildBrochure() {
   return {
     bytes: await pdf.save(),
     sources: NASA.map((id) => ({ title: `NASA image ${id}: ${metas[id].title}`, url: `https://images.nasa.gov/details/${id}`, licence: NASA_LICENCE })),
+    structure: { headings: 1, tables: 0, images: 6, bookmarks: 0 },
     notes: "4 Letter pages, 6 embedded JPEG photographs (3 at original camera resolution, up to 4579 px), captions in embedded Noto Sans (OFL).",
   };
 }
@@ -374,7 +376,7 @@ async function buildScanned() {
       `caption:@${txt}`,
       "-gravity", "north", "-background", "#f2efe6", "-extent", "1414x2099",
       "-bordercolor", "#f2efe6", "-border", "120",
-      "-attenuate", "0.35", "+noise", "Gaussian",
+      "-seed", String(1000 + i), "-attenuate", "0.35", "+noise", "Gaussian",
       "-background", "#e9e5da", "-rotate", i === 1 ? "-0.7" : "0.5",
       "-gravity", "center", "-extent", "1654x2339",
       "-blur", "0x0.4", "-colorspace", "Gray", "-quality", "75", out,
@@ -386,6 +388,7 @@ async function buildScanned() {
   return {
     bytes: await pdf.save(),
     sources: [SOURCES.constitution],
+    structure: { headings: 0, tables: 0, images: 3, bookmarks: 0, textLayer: 0 },
     notes: "3 A4 pages, each a single 200 dpi greyscale JPEG (q75) of typeset text with paper tint, noise and skew added by ImageMagick. No text layer, like an unprocessed scan.",
   };
 }
@@ -451,6 +454,7 @@ async function buildSlides() {
   return {
     bytes: await pdf.save(),
     sources: ids.map((id) => ({ title: `NASA image ${id}: ${metas[id].title}`, url: `https://images.nasa.gov/details/${id}`, licence: NASA_LICENCE })),
+    structure: { headings: 10, tables: 0, images: 3, bookmarks: outline.length },
     notes: "10 slides at 960 × 540 pt (16:9), embedded Noto Sans (OFL), vector shapes, 3 photographs at 1920 px, one bookmark per slide.",
   };
 }
@@ -522,7 +526,7 @@ async function buildForm() {
     field(p, "signature_date", 412, y - 216, 133);
   }
   form.updateFieldAppearances(fonts.r);
-  return { bytes: await pdf.save(), sources: [], notes: `2 A4 pages, ${form.getFields().length} AcroForm fields (text, multiline text, radio group, checkboxes, dropdown), embedded Noto Sans (OFL). Content written for this corpus.` };
+  return { bytes: await pdf.save(), sources: [], structure: { headings: 2, tables: 0, images: 0, bookmarks: 0, formFields: form.getFields().length }, notes: `2 A4 pages, ${form.getFields().length} AcroForm fields (text, multiline text, radio group, checkboxes, dropdown), embedded Noto Sans (OFL). Content written for this corpus.` };
 }
 
 // ---------------------------------------------------------------- 6. long book
@@ -532,7 +536,7 @@ async function buildBook() {
   const start = raw.indexOf("Chapter I.]");
   let t = raw.slice(start + "Chapter I.]".length);
   t = t.replace(/\[Illustration:[\s\S]*?\]/g, "").replace(/_/g, "");
-  const parts = t.split(/\n\s*CHAPTER ([IVXLC]+)\.\s*\n/);
+  const parts = t.split(/\n[ \t]*CHAPTER ([IVXLC]+)\.?[ \t]*\n/i);
   // parts: [ch1 text, "II", ch2 text, "III", ...]
   const chapters = [{ n: "I", text: parts[0] }];
   for (let i = 1; i < parts.length; i += 2) chapters.push({ n: parts[i], text: parts[i + 1] });
@@ -559,7 +563,7 @@ async function buildBook() {
     }
   }
   addOutline(pdf, f.outline);
-  return { bytes: await pdf.save(), sources: [SOURCES.pride], notes: `${pdf.getPageCount()} A5 pages, ${chapters.length} chapters each with a bookmark, embedded EB Garamond (OFL). Text only.` };
+  return { bytes: await pdf.save(), sources: [SOURCES.pride], structure: { headings: 1 + chapters.length, tables: 0, images: 0, bookmarks: f.outline.length }, notes: `${pdf.getPageCount()} A5 pages, ${chapters.length} chapters each with a bookmark, embedded EB Garamond (OFL). Text only.` };
 }
 
 // ---------------------------------------------------------------- main
@@ -596,10 +600,27 @@ export async function buildCorpus({ force = FORCE } = {}) {
       sha256: sha256(r.bytes),
       built: new Date().toISOString().slice(0, 10),
       notes: r.notes,
+      structure: r.structure,
       sources: r.sources,
     });
     console.log(`[corpus] ${c.file}: ${(r.bytes.length / 1024).toFixed(0)} KB, ${doc.getPageCount()} pages`);
   }
+  // One plain photo for the image-to-PDF tools.
+  const photo = join(CORPUS_DIR, "photo.jpg");
+  if (force || !existsSync(photo)) writeFileSync(photo, await nasaImage("as08-14-2383", "medium"));
+  const pm = await nasaMeta("as08-14-2383");
+  const photoBytes = readFileSync(photo);
+  files.push({
+    id: "photo",
+    kind: "JPEG photo",
+    file: "/proof/corpus/photo.jpg",
+    bytes: photoBytes.length,
+    pages: 0,
+    sha256: sha256(photoBytes),
+    built: old.files.find((f) => f.id === "photo")?.built ?? new Date().toISOString().slice(0, 10),
+    notes: "1280 × 1280 JPEG, used as input for JPG to PDF. Not part of the PDF benchmarks.",
+    sources: [{ title: `NASA image as08-14-2383: ${pm.title}`, url: "https://images.nasa.gov/details/as08-14-2383", licence: NASA_LICENCE }],
+  });
   mkdirSync(CONTENT_DIR, { recursive: true });
   writeFileSync(manifestPath, `${JSON.stringify({ generator: "scripts/proof/corpus.mjs", files }, null, 2)}\n`);
   return files;
