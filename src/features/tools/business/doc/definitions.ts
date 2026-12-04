@@ -14,14 +14,23 @@ export const docDefinitions: ToolDefinition[] = [
     href: "/invoice-generator",
     icon: "ReceiptText",
     status: "implemented",
-    seoTitle: "Free Invoice Generator: Create PDF Invoices",
+    seoTitle: "Free Invoice Generator: 26 Templates, GST & PDF",
     seoDescription:
-      "Make a professional invoice in minutes: logo, line items, GST, VAT or sales tax, bank and UPI details, 26 templates. Free PDF download, no sign-up or upload.",
+      "Make an invoice in minutes: 26 templates incl. a GST tax invoice, automatic CGST/SGST/IGST, UPI and bank details. Free PDF, no sign-up or watermark.",
     keywords: ["invoice generator", "free invoice generator", "invoice maker", "create invoice online", "invoice template pdf", "online invoice generator no sign up", "invoice format", "bill invoice maker"],
     seoH1: "Free Invoice Generator",
     seoH2s: H2("How to Create an Invoice"),
     introParagraph:
-      "Fill in a short form on the left and watch a real PDF invoice build itself on the right. Add your logo, your business and client details, and as many line items as you need, each with its own quantity, rate, discount and tax rate. The totals work themselves out: subtotal, discount, tax lines, shipping, rounding, amount paid and balance due, plus the total written in words. Tax can be GST with an automatic CGST + SGST or IGST split, VAT, US-style sales tax or none, and prices can be entered with or without tax. Choose from 26 templates, from a Rule 46 GST tax invoice and a boxed ledger to clinic, export, freelancer and SaaS layouts, set an accent colour and A4 or Letter, then download or print. Save your business details once and every new invoice starts filled in; drafts, Duplicate and New keep a numbered series going. Everything, including your client list and drafts, stays in this browser. Nothing is uploaded and there is no watermark. Optional AI assist drafts line items, notes and payment terms from a plain description of the work, using your own AI key.",
+      "Make a professional invoice and download it as a PDF without creating an account. Fill in your business and client details on the left and the invoice builds itself on the right, with line items, discounts, tax, shipping, amount paid, balance due and the total in words. Choose from 26 templates: a GST tax invoice with the CGST Rule 46 fields, a boxed ledger, and layouts for freelancers, SaaS, clinics, exporters and transporters. Tax can be GST with an automatic CGST + SGST or IGST split, VAT, US sales tax or none, and prices can be entered with or without tax. Add your bank account and UPI ID so the client knows how to pay. Save your business details once and every new invoice starts filled in; drafts, Duplicate and New keep a numbered series going. Your drafts, client list and business details stay in this browser. Nothing is uploaded, there is no watermark and no invoice limit. Optional AI assist drafts line items and terms from a plain description, using your own AI key.",
+    features: [
+      "26 invoice templates, including a GST tax invoice with CGST Rule 46 fields",
+      "GST (CGST + SGST or IGST), VAT, US sales tax or no tax",
+      "GSTIN check-digit validation and place-of-supply detection",
+      "Bank account and UPI ID printed on the invoice",
+      "A4 or Letter PDF, no watermark, no account",
+      "Drafts, client list and business details saved only in this browser",
+    ],
+    presetsHeading: "Making a GST tax invoice for India?",
     howTo: {
       name: "How to Create an Invoice Online",
       description: "Make and download a PDF invoice in four steps.",
@@ -34,13 +43,13 @@ export const docDefinitions: ToolDefinition[] = [
     },
     faqs: [
       { question: "What must an invoice include?", answer: "At minimum: the word Invoice, a unique invoice number, the invoice date, your name and address, the customer's name and address, a description of each item with quantity and price, the tax charged and the total due. Many countries also require your tax number (GSTIN, VAT number) and a due date or payment terms." },
-      { question: "How are the totals calculated?", answer: "Each line is quantity × rate, minus its discount. Tax is then added per line (line amount × tax rate ÷ 100) and rounded to two decimals. Total = taxable amount + tax + shipping ± rounding, and balance due = total − amount paid." },
-      { question: "Can I make a GST invoice for India?", answer: "Yes. Choose GST, enter GSTINs and states, and add HSN/SAC codes. The tool checks the GSTIN check digit, splits tax into CGST + SGST or IGST from the place of supply and adds a rate-wise GST summary. See the [GST Invoice Generator](/gst-invoice-generator) for details." },
+      { question: "Is an invoice made with a free generator legally valid?", answer: "Yes. What makes an invoice valid is its content, not the software: the details above, correct tax, and for Indian GST the fields in CGST Rule 46. The tool prints whatever you enter, so check your GSTIN, HSN/SAC codes and rates. It is not tax advice; ask an accountant if you are unsure." },
+      { question: "Is this a GST e-invoice?", answer: "No. It makes a standard tax invoice PDF. Businesses whose aggregate turnover has exceeded the e-invoicing threshold (₹5 crore in any financial year since 2017-18, as of December 2026) must also report B2B invoices to the Invoice Registration Portal to get an IRN and QR code, which this tool does not do. Below the threshold, a PDF tax invoice like this one is what you issue." },
+      { question: "Invoice, proforma, quotation or receipt: which do I need?", answer: "An invoice asks for payment for goods or services supplied. A [proforma invoice](/proforma-invoice-generator) is a preliminary bill sent before supply and isn't a tax invoice. A [quotation](/quotation-generator) is a price offer before any work is agreed. A [receipt](/receipt-generator) confirms a payment you have received. For Indian GST, use the [GST Invoice Generator](/gst-invoice-generator)." },
+      { question: "Which GST rates can I use?", answer: "The current rates from 22 September 2025: 5%, 18% and 40%, plus 3% for gold and jewellery, 1.5% for cut diamonds and 0.25% for rough diamonds, or any custom rate per line. The old 12% and 28% slabs were removed. The rate picker shows the date the rates were last checked and links to CBIC. Check any figure with the [GST Calculator](/gst-calculator)." },
       { question: "Are my invoices stored anywhere?", answer: "Only in this browser. Your working invoice, drafts and saved business details are kept in localStorage on this device. Nothing is sent to a server, so clearing browser data removes them. Download the PDF to keep a permanent copy." },
-      { question: "Which invoice template should I use?", answer: "Click Templates above the preview to see all 26, filtered by group or searched by trade. For Indian GST, GST Tax Invoice shows every CGST Rule 46 field with per-line CGST/SGST or IGST, and Boxed Ledger gives the ruled grid of accounting software. Use-case templates add their own fields: patient details for clinics, IEC, LUT and ports for exports, LR and vehicle numbers for transporters. Switching keeps everything you typed, and Fill sample shows each one with data for its trade." },
-      { question: "Can AI help me fill in an invoice?", answer: "Yes, optionally. Click Draft with AI, describe the work (\"logo design 15,000, three templates at 2,000\") and review the suggested items and terms before adding them. Only that description and the current items are sent, straight from your browser to your AI provider. Uses your own AI key (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), set once in AI settings; KissThePDF never sees it. The generator itself stays free, with no sign-up or watermark, and works fully without AI." },
     ],
-    relatedTools: ["quotation-generator", "receipt-generator", "gst-calculator", "amount-in-words", "upload-signature"],
+    relatedTools: ["proforma-invoice-generator", "quotation-generator", "receipt-generator", "gst-calculator", "amount-in-words"],
   },
   {
     id: "receipt-generator",
@@ -375,7 +384,7 @@ export const docVariants: ToolVariant[] = [
       keywords: ["gst invoice generator", "gst invoice format", "tax invoice format", "gst bill format", "gst invoice maker online free", "cgst sgst invoice", "igst invoice format", "gst invoice pdf"],
       seoH1: "GST Invoice Generator",
       introParagraph:
-        "Make a GST-compliant tax invoice without accounting software. Enter your GSTIN and the customer's, and the tool checks each one, including its check digit, and reads the state code from the first two digits. The place of supply decides the tax: when your state and the customer's (or the ship-to) state match, each line's GST is split into CGST and SGST at half the rate; when they differ, it becomes IGST. You can override the choice if you know better. Each item takes an HSN or SAC code, quantity, rate, discount and a GST slab (0, 0.25, 3, 5, 12, 18 or 28 percent, or any custom rate), and tax-inclusive prices are worked backwards correctly. The invoice prints as Tax Invoice with the place of supply, a rate-wise GST summary, round-off to the nearest rupee, the amount in words in lakh and crore, bank and UPI details and an authorised signatory. Everything runs in your browser.",
+        "Make a GST-compliant tax invoice without accounting software. Enter your GSTIN and the customer's, and the tool checks each one, including its check digit, and reads the state code from the first two digits. The place of supply decides the tax: when your state and the customer's (or the ship-to) state match, each line's GST is split into CGST and SGST at half the rate; when they differ, it becomes IGST. You can override the choice if you know better. Each item takes an HSN or SAC code, quantity, rate, discount and a GST rate (the current 5, 18 or 40 percent, the special 3, 1.5 or 0.25 percent, 0, or any custom rate; the rate list shows when it was last checked against the CBIC notifications), and tax-inclusive prices are worked backwards correctly. The invoice prints as Tax Invoice with the place of supply, a rate-wise GST summary, round-off to the nearest rupee, the amount in words in lakh and crore, bank and UPI details and an authorised signatory. Everything runs in your browser.",
       howTo: {
         name: "How to Make a GST Invoice",
         description: "Create a GST tax invoice in four steps.",
@@ -392,6 +401,8 @@ export const docVariants: ToolVariant[] = [
         { question: "How is GST calculated on an invoice?", answer: "GST = taxable value × rate ÷ 100, per line. For prices that include GST, taxable value = price × 100 ÷ (100 + rate). Check any figure with the [GST Calculator](/gst-calculator)." },
         { question: "How does the GSTIN check work?", answer: "A GSTIN has 15 characters: a 2-digit state code, the 10-character PAN, an entity number, the letter Z and a check digit. The tool recomputes the check digit with the official mod-36 method, so most typos are caught." },
         { question: "Is HSN code mandatory?", answer: "Businesses with turnover up to ₹5 crore must show at least 4-digit HSN codes on B2B invoices, and those above ₹5 crore 6 digits. Services use SAC codes. Rules change, so confirm the current requirement for your business." },
+        { question: "Which GST rates apply now?", answer: "Since 22 September 2025 (CBIC Notification No. 9/2025-Central Tax (Rate)) the main rates are 5% and 18%, with 40% for luxury and sin goods; 3% (gold, jewellery), 1.5% (cut diamonds, precious stones) and 0.25% (rough diamonds) remain, and the 12% and 28% slabs were removed. Rates as of 4 December 2026; confirm your HSN/SAC rate on [CBIC's tax information portal](https://taxinformation.cbic.gov.in/)." },
+        { question: "Is this an e-invoice with an IRN?", answer: "No. It is a standard GST tax invoice PDF. If your aggregate turnover has exceeded ₹5 crore in any financial year since 2017-18, B2B invoices must also be reported to the Invoice Registration Portal for an IRN and QR code, which this tool does not do." },
         { question: "Is my GST data uploaded?", answer: "No. The invoice is built in your browser and saved only in this browser's local storage." },
       ],
     },

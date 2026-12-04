@@ -5,7 +5,8 @@ import { Checkbox } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { bytes } from "@/features/tools/kit/format";
-import { sortKeys, stringify, type Indent } from "./json-core";
+import { type Indent } from "./json-core";
+import { formatLossless } from "./json-lossless";
 import { parseJsonLoc as parseJson } from "@/features/tools/data/json/validate";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { explainJsonAction, fixJsonAction } from "./json-ai";
@@ -22,21 +23,31 @@ export default function JsonFormatter({ mode = "2" }: { mode?: string }) {
 
   const transform = useCallback(
     (input: string) => {
-      let value: unknown;
       try {
-        value = parseJson(input);
+        parseJson(input); // validates and gives the line and column of any error
       } catch (e) {
         setCurrent({ input, error: e instanceof Error ? e.message : String(e) });
         throw e;
       }
       setCurrent({ input });
-      const output = stringify(sorted ? sortKeys(value) : value, indent);
+      // Re-indent the text itself so numbers, escapes, key order and repeated keys stay exactly as written.
+      const { output, report } = formatLossless(input, indent, sorted);
       const inB = new TextEncoder().encode(input).length;
       const outB = new TextEncoder().encode(output).length;
       const diff = inB - outB;
       return {
         output,
-        note: `Valid JSON. ${diff > 0 ? `${bytes(diff)} smaller` : diff < 0 ? `${bytes(-diff)} larger` : "Same size"} than the input.`,
+        note: [
+          `Valid JSON. ${diff > 0 ? `${bytes(diff)} smaller` : diff < 0 ? `${bytes(-diff)} larger` : "Same size"} than the input.`,
+          report.bigNumbers.length
+            ? `${report.bigNumbers.length === 1 ? "1 number is" : `${report.bigNumbers.length} numbers are`} too large for JavaScript (above 9,007,199,254,740,991) and kept exactly as written; many apps will round ${report.bigNumbers.length === 1 ? "it" : "them"}.`
+            : "",
+          report.duplicateKeys.length
+            ? `Repeated key${report.duplicateKeys.length === 1 ? "" : "s"} ${report.duplicateKeys.slice(0, 3).map((k) => `"${k}"`).join(", ")}${report.duplicateKeys.length > 3 ? "…" : ""} kept as written; most parsers keep only the last value.`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
       };
     },
     [indent, sorted]

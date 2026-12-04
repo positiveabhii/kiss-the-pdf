@@ -65,7 +65,6 @@ Built and maintained by **Abhi**.
 *   Email: [abhijain3002@gmail.com](mailto:abhijain3002@gmail.com)
 *   LinkedIn: [in/abhijain03](https://www.linkedin.com/in/abhijain03/)
 *   Instagram: [@abhii__jainn](https://www.instagram.com/abhii__jainn/)
-*   GitHub: [@positiveabhii](https://github.com/positiveabhii)
 
 ## 📄 License
 

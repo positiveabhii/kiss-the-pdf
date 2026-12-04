@@ -182,7 +182,7 @@ export function ToolPageView({
       {/* Editor top bar: category, tool name (the page's single H1), favorite, related, about */}
       <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">
         <MobileNavButton />
-        <span className={`kp-tile h-11 w-11 shrink-0 rounded-xl ${style.tile}`}>
+        <span className={`kp-tile hidden h-11 w-11 shrink-0 rounded-xl sm:inline-flex ${style.tile}`}>
           <ToolIcon size={20} strokeWidth={2.2} aria-hidden="true" />
         </span>
         <div className="min-w-0">

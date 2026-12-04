@@ -10,9 +10,9 @@ export const resumeVariants: ToolVariant[] = [
     definition: {
       name: "Resume Builder",
       description: "A free online resume builder with a structured editor, live page preview and real-text PDF export.",
-      seoTitle: "Resume Builder Online: Free, No Sign-Up",
-      seoDescription: "Build your resume online for free: a guided editor, live preview with page breaks, 24 templates and PDF or Word download. No account, nothing uploaded.",
-      seoH1: "Online Resume Builder",
+      seoTitle: "Resume Builder: Tailor a Version for Every Job",
+      seoDescription: "Build one master resume, then duplicate it and reorder or hide sections to tailor a version for each job. Live page preview, PDF and Word. Free, no account.",
+      seoH1: "Online Resume Builder for Job-by-Job Versions",
       keywords: ["resume builder", "resume builder online", "free resume builder", "resume builder no sign up", "build a resume", "online cv builder", "resume builder pdf"],
       introParagraph:
         "This resume builder walks you through a resume section by section instead of leaving you to fight a word processor. Contact details, summary, jobs, education, skills, projects and certifications each have their own fields; dates are picked from month and year boxes, and each achievement goes on its own line. The page on the right redraws as you type, so spacing, alignment and the exact point where page two starts are visible before you download anything. Sections can be dragged into a new order, moved with arrow buttons from the keyboard, or hidden without being deleted, which makes it easy to keep one master resume and trim a version for each application. When you are done, download a PDF whose text can be selected and parsed, a Word file you can keep editing, or plain text for application forms. There is no account to create: your resumes autosave in this browser only, and you can keep several side by side and duplicate them.",
@@ -32,6 +32,7 @@ export const resumeVariants: ToolVariant[] = [
         { question: "How do I move a section?", answer: "Drag it by the grip on the left of its title, or use the up and down arrows, which also work from the keyboard." },
         { question: "Is the PDF text selectable?", answer: "Yes. Text is real text with embedded fonts, so it can be copied, searched and read by applicant tracking systems. Links are clickable." },
         { question: "Can I work on my resume later?", answer: "It autosaves as you type and reopens next time in the same browser. To move it to another device, download the JSON file and open it there." },
+        { question: "How is this different from the Resume Maker?", answer: "It is the same editor, opened on the Content panel for building and managing versions. To start from a template, an example or the ATS check, use the [Resume Maker](/resume-maker); everything you save is shared between the two pages." },
       ],
     },
   },

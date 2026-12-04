@@ -190,9 +190,9 @@ export const CATEGORY_DETAILS: Record<
   fonts: {
     name: "Fonts",
     slug: "fonts",
-    description: "117 free open-licensed fonts to preview and download, free alternatives to premium typefaces, font pairing, fancy text and TTF to WOFF.",
+    description: "Free open-licensed fonts to preview and download, free alternatives to premium typefaces, font pairing, fancy text and TTF to WOFF.",
     summary:
-      "The font library holds 117 open-licensed families, mostly under the SIL Open Font License and a few under Apache 2.0, served from this site rather than a third-party CDN. Preview them with your own text, compare weights, download them with their licence or copy ready-made CSS. The premium-alternatives finder suggests free fonts that look like well-known paid typefaces such as Gotham, Helvetica, Futura and Proxima Nova, the pairing studio matches headings with body text, the fancy text generator makes Unicode styles for social bios, and the converter turns TTF or OTF into WOFF.",
+      "The font library holds open-licensed families, mostly under the SIL Open Font License and a few under Apache 2.0, served from this site rather than a third-party CDN. Preview them with your own text, compare weights, download them with their licence or copy ready-made CSS. The premium-alternatives finder suggests free fonts that look like well-known paid typefaces such as Gotham, Helvetica, Futura and Proxima Nova, the pairing studio matches headings with body text, the fancy text generator makes Unicode styles for social bios, and the converter turns TTF or OTF into WOFF.",
     workflows: [
       "Find a free font that looks like a paid brand typeface.",
       "Preview a headline in several fonts and download the one you like.",

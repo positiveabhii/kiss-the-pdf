@@ -47,7 +47,7 @@ export function kb(bytes: number): string {
 export const LICENCE_SUMMARY: Record<FontFamily["license"], string> = {
   OFL: "  You may use, embed, modify and redistribute these fonts, including in commercial work.\n  You may not sell the font files on their own. Modified versions must not use any Reserved Font Name.",
   APACHE2: "  You may use, embed, modify and redistribute these fonts, including in commercial work.\n  Keep the licence and any copyright notices with the files when you redistribute them.",
-  UFL: "  You may use, embed, modify and redistribute these fonts, including in commercial work.\n  You may not sell the fonts on their own, and modified versions must be renamed.",
+  UFL: "  You may use, embed, modify and redistribute these fonts (with or without a fee), including in commercial work.\n  Keep the licence and copyright notice with them, and rename any modified version.",
 };
 
 /** README.txt placed in the download ZIP. */

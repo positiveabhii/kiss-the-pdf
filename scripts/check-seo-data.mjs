@@ -1,6 +1,6 @@
 // Pre-build SEO check on the source data (no `next build` needed).
 //
-// Loads every tool, preset (variant) page, guide, category hub and
+// Loads every tool, preset (variant) page, category hub and
 // static page, and applies the same rules scripts/validate-seo.mjs applies to
 // the built HTML, plus a few content rules from docs/SEO-PLAN.md:
 //   - <title> (with the site name appended when it fits) ≤ 60 characters
@@ -28,7 +28,7 @@ const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : nul
 const { tools } = await load("src/config/tools.ts");
 const { toolVariants } = await load("src/config/tool-variants.ts");
 const { guides } = await load("src/content/guides/index.ts");
-const { PAGE_SEO, CATEGORY_SEO, DOCS_SUFFIX } = await load("src/config/seo/pages.ts");
+const { PAGE_SEO, CATEGORY_SEO } = await load("src/config/seo/pages.ts");
 const { CATEGORIES, categorySlug } = await load("src/config/categories.ts");
 const { fullTitle, TITLE_MAX, DESCRIPTION_MIN, DESCRIPTION_MAX } = await load("src/lib/seo.ts");
 
@@ -54,7 +54,6 @@ for (const v of toolVariants) {
   const def = { ...base, ...v.definition };
   pages.push({ path: `/${v.slug}`, kind: "preset", owner: base.category, title: fullTitle(def.seoTitle), description: def.seoDescription, h1: def.seoH1 ?? def.name, def });
 }
-for (const g of guides) pages.push({ path: `/guides/${g.slug}`, kind: "guide", owner: "guides", title: fullTitle(g.seoTitle), description: g.description, h1: g.title });
 for (const c of CATEGORIES) {
   const copy = CATEGORY_SEO[categorySlug(c)];
   if (!copy) {
@@ -64,8 +63,8 @@ for (const c of CATEGORIES) {
   pages.push({ path: `/tools/${categorySlug(c)}`, kind: "category", owner: c, title: fullTitle(copy.title), description: copy.description });
 }
 for (const [key, copy] of Object.entries(PAGE_SEO)) {
-  const title = key === "home" ? copy.title : fullTitle(copy.title, key.startsWith("docs") ? DOCS_SUFFIX : undefined);
-  pages.push({ path: key === "home" ? "/" : `/${key.replace(/^alt\/(.*)$/, "$1-alternative")}`, kind: "static", owner: "pages", title, description: copy.description });
+  const title = key === "home" ? copy.title : fullTitle(copy.title);
+  pages.push({ path: key === "home" ? "/" : `/${key}`, kind: "static", owner: "pages", title, description: copy.description });
 }
 
 for (const page of pages) {
@@ -97,7 +96,7 @@ for (const field of ["title", "description", "h1"]) {
 
 const counts = {};
 for (const p of problems) counts[p.rule] = (counts[p.rule] ?? 0) + 1;
-console.log(`${pages.length} pages checked (${tools.length} tools, ${toolVariants.length} presets, ${guides.length} guides).`);
+console.log(`${pages.length} pages checked (${tools.length} tools, ${toolVariants.length} presets).`);
 for (const p of problems) console.log(`${warnOnly ? "warn" : "ERROR"}: [${p.kind} · ${p.owner}] ${p.path} ${p.rule}: ${p.detail}`);
 console.log(problems.length ? `\n${problems.length} problem(s): ${JSON.stringify(counts)}` : "No problems.");
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(problems, null, 2));

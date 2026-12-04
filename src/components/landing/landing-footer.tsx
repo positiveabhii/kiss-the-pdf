@@ -56,7 +56,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "Email", href: `mailto:${siteConfig.contact.email}` },
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
-      { label: "GitHub", href: siteConfig.contact.github },
       { label: "Instagram", href: siteConfig.contact.instagram },
       { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
     ],

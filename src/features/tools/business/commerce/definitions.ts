@@ -20,7 +20,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     seoH1: "GST Calculator",
     seoH2s: H2("How to Calculate GST"),
     introParagraph:
-      "Work out GST in both directions: add it to a price before tax, or pull it out of a price that already includes it. Pick one of the Indian GST rates in force since 22 September 2025 (5%, 18% or 40%, the special 3% for gold and jewellery, 1.5% for cut diamonds and precious stones, 0.25% for rough diamonds, or 0%) or type any custom rate, and the calculator shows the taxable value, the GST amount and the total. The old 12% and 28% rates stay in the list, marked as old, for rechecking earlier invoices. Choose whether the sale is within one state or between states and you get the correct split: half as CGST and half as SGST or UTGST for intra-state supplies, or the whole amount as IGST for inter-state supplies, imports and exports. A table compares the same amount at every current slab, which helps when you are not sure which rate applies or want to quote two options to a customer, and you can download it as CSV. Under the calculator you can see the date the rates were last checked and a link to the official CBIC notifications. The maths runs in your browser, so nothing you enter is sent anywhere.",
+      "Work out GST in both directions: add it to a price before tax, or pull it out of a price that already includes it. Pick one of the Indian GST rates in force since 22 September 2025 (5%, 18% or 40%, the special 3% for gold and jewellery, 1.5% for cut diamonds and precious stones, 0.25% for rough diamonds, or 0%) or type any custom rate, and the calculator shows the taxable value, the GST amount and the total. The old 12% and 28% rates stay in the list, marked as old, for checking earlier invoices. Choose whether the sale is within one state or between states and you get the correct split: half as CGST and half as SGST or UTGST for intra-state supplies, or the whole amount as IGST for inter-state supplies, imports and exports. A table compares the same amount at every current slab, and you can download it as CSV. Under the calculator you can see the date the rates were last checked and a link to the official CBIC notifications. The maths runs in your browser, so nothing you enter is sent anywhere.",
     howTo: {
       name: "How to Calculate GST",
       description: "Add or remove GST and see the tax split in four steps.",
@@ -39,7 +39,7 @@ export const commerceDefinitions: ToolDefinition[] = [
       { question: "Which GST rate applies to my product or service?", answer: "It depends on the HSN code for goods or the SAC code for services in the official rate schedule, and some services have conditional rates (for example with or without input tax credit). Rates are revised by the GST Council from time to time, so confirm the rate on CBIC's tax information portal or with your accountant before you invoice. Use Custom rate for anything not listed." },
       { question: "Can I make a GST invoice with these figures?", answer: "Yes. The [GST invoice generator](/gst-invoice-generator) adds GSTIN, HSN/SAC codes and the CGST/SGST or IGST split for you and downloads a PDF." },
     ],
-    relatedTools: ["gst-invoice-generator", "invoice-generator", "profit-margin-calculator", "discount-calculator", "amount-in-words"],
+    relatedTools: ["invoice-generator", "profit-margin-calculator", "discount-calculator", "amount-in-words"],
   },
   {
     id: "profit-margin-calculator",

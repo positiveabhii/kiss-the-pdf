@@ -6,12 +6,12 @@ import type { ToolSeo } from "./tool-metadata";
  */
 export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   "merge-pdf": {
-    title: "Merge PDF Files Online Free – No Upload",
-    description: "Combine several PDFs into one document. Drag files into order and pick page ranges for each. Works in your browser with no upload and no sign-up.",
-    h1: "Merge PDF Files Online for Free",
+    title: "Merge PDF Free: Combine PDFs Without Uploading",
+    description: "Combine PDFs in any order and keep only the pages you need from each (1-3, 8-). Bookmarks are kept and files never leave your browser. No sign-up.",
+    h1: "Merge PDF Files in Your Browser – Nothing Gets Uploaded",
     primaryKeyword: "merge pdf",
-    secondaryKeywords: ["combine pdf", "join pdf files", "pdf merger"],
-    lead: "Merge PDF files into one document in seconds, right in your browser, in whatever order you choose.",
+    secondaryKeywords: ["combine pdf", "join pdf files", "merge specific pages from pdf"],
+    lead: "Merge PDF files into one document in the order you choose, keeping only the pages you need from each.",
   },
   "split-pdf": {
     title: "Split PDF Pages Online Free – No Upload",
@@ -806,9 +806,9 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     lead: "Start a PDF presentation in full screen and move through the pages as slides with the arrow keys, Space, or a click.",
   },
   "compress-pdf": {
-    title: "Compress PDF Online Free – No Upload",
-    description: "Shrink a PDF for email or web forms: choose Best quality, Balanced, or Smaller, or set a target size. In your browser, with no upload and no sign-up.",
-    h1: "Compress PDF Files to a Smaller Size",
+    title: "Compress PDF to Any Size – Free, No Upload",
+    description: "Compress a PDF to 100 KB, 200 KB or any size in your browser. Photos shrink, text stays sharp. Choose Best quality, Balanced or Smaller. Nothing is uploaded.",
+    h1: "Compress PDF – Reduce File Size Without Uploading",
     primaryKeyword: "compress pdf",
     secondaryKeywords: ["reduce pdf size", "shrink pdf", "compress pdf to 200kb"],
     lead: "Compress PDF files by choosing a quality level or a target size, and see how much smaller the result is before downloading.",
@@ -830,9 +830,9 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     lead: "OCR PDF scans to add an invisible text layer, so pages look the same but can be searched, selected and copied.",
   },
   "pdf-to-word": {
-    title: "Convert PDF to Word Online Free – No Upload",
-    description: "Turn a PDF into an editable .docx that keeps headings, bold, lists and images, with no watermark. Runs in your browser: no upload, no sign-up.",
-    h1: "Convert PDF to Word (.docx) Online",
+    title: "PDF to Word Converter – Free, No Upload",
+    description: "Convert PDF to editable Word (.docx) free. Headings, bold, lists and images are rebuilt in your browser, never uploaded. No sign-up, no watermark.",
+    h1: "PDF to Word Converter: Editable .docx, Nothing Uploaded",
     primaryKeyword: "pdf to word",
     secondaryKeywords: ["pdf to docx", "convert pdf to word", "pdf to editable word"],
     lead: "Convert PDF to Word to get an editable .docx with real paragraphs, headings and lists instead of loose lines.",
@@ -902,9 +902,9 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
     lead: "This CSS gradient generator builds linear, radial, and conic gradients with a live preview and gives you CSS or a Tailwind class to copy.",
   },
   "json-formatter": {
-    title: "JSON Formatter Online Free – No Upload",
-    description: "Beautify, minify, and validate JSON, with errors pinpointed by line and column. Your data stays in your browser: no upload, no sign-up, no logging.",
-    h1: "JSON Formatter and Validator",
+    title: "JSON Formatter & Validator – Nothing Uploaded",
+    description: "Paste JSON, get it indented or minified, and see the line and column of any error. Big numbers and key order stay exactly as written. Nothing is uploaded.",
+    h1: "JSON Formatter & Validator",
     primaryKeyword: "json formatter",
     secondaryKeywords: ["json beautifier", "json validator", "minify json"],
     lead: "This JSON formatter indents, minifies, and validates JSON, and reports the exact line and column of the first error.",

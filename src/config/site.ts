@@ -18,7 +18,6 @@ export const siteConfig = {
     email: "abhijain3002@gmail.com",
     linkedin: "https://www.linkedin.com/in/abhijain03/",
     instagram: "https://www.instagram.com/abhii__jainn/",
-    github: "https://github.com/positiveabhii",
     /** Optional tips; the tools stay free either way. */
     buyMeACoffee: "https://buymeacoffee.com/abhijain30g",
   },
@@ -454,7 +453,6 @@ export const siteConfig = {
     // =========================================================
 
     "KissThePDF",
-    "KissPDF",
     "KissThePDF tools",
     "KissThePDF PDF editor",
     "KissThePDF PDF tools",
