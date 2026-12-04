@@ -49,7 +49,7 @@ export const fontsTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Free Alternatives to Premium Fonts",
     seoDescription:
-      "Find free fonts that look like Helvetica, Gotham, Futura, Proxima Nova and 37 more paid fonts. Compare them with your own text and download the free ones.",
+      "Free fonts that look like Helvetica, Gotham, Futura, Proxima Nova and 37 more premium fonts. Compare with your own text, then download.",
     keywords: ["free alternatives to premium fonts", "font similar to", "free font alternatives", "google font alternatives to paid fonts", "helvetica alternative", "gotham alternative", "futura free alternative", "proxima nova alternative"],
     seoH1: "Free Alternatives to Premium Fonts",
     seoH2s: ["How to Find a Free Font Alternative", "Frequently Asked Questions", "Related Tools"],
@@ -85,7 +85,7 @@ export const fontsTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Font Pairing Tool: Free Font Combinations",
     seoDescription:
-      "Find font pairings that work: 40 curated heading and body combinations plus a rule-based generator, previewed on a page, article and card. Free download.",
+      "Font pairing tool with 40 curated heading and body combinations plus a rule-based generator, previewed on a page, article and card.",
     keywords: ["font pairing", "font pairing tool", "font combinations", "google font pairings", "heading and body font pairs", "best font pairings", "what fonts go well together"],
     seoH1: "Font Pairing Tool",
     seoH2s: ["How to Pair Fonts", "Frequently Asked Questions", "Related Tools"],
@@ -121,7 +121,7 @@ export const fontsTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Fancy Text Generator: Copy and Paste Fonts",
     seoDescription:
-      "Fancy text generator for bios and posts: bold, italic, cursive, small caps, bubble, upside down and 25+ Unicode styles. Copy and paste anywhere, free.",
+      "Fancy text generator for bios and posts: bold, italic, cursive, small caps, bubble, upside down and 25+ Unicode styles to copy and paste.",
     keywords: ["fancy text generator", "fancy font generator", "copy and paste fonts", "stylish text generator", "font changer", "cool fonts copy and paste", "unicode text converter", "fancy letters"],
     seoH1: "Fancy Text Generator",
     seoH2s: ["How to Make Fancy Text", "Frequently Asked Questions", "Related Tools"],
@@ -156,7 +156,7 @@ export const fontsTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "TTF to WOFF Converter (OTF too), No Upload",
     seoDescription:
-      "Convert TTF and OTF fonts to WOFF web fonts in your browser. Batch convert, get ready @font-face CSS and download a ZIP. Free, private, no upload needed.",
+      "Convert TTF and OTF fonts to WOFF in your browser. Batch convert, get ready @font-face CSS and download a ZIP. Free, no upload needed.",
     keywords: ["ttf to woff", "ttf to woff converter", "otf to woff", "convert font to woff", "web font converter", "woff converter online", "font converter"],
     seoH1: "TTF to WOFF Converter",
     seoH2s: ["How to Convert TTF to WOFF", "Frequently Asked Questions", "Related Tools"],

@@ -15,7 +15,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SIP Calculator with Step-Up (Monthly SIP)",
     seoDescription:
-      "Estimate what your monthly SIP grows to, with an optional yearly step-up. See invested vs returns and a year-by-year table you can download. Free and private.",
+      "SIP calculator with optional yearly step-up. See invested amount vs returns and a downloadable year-by-year growth table. Free and private.",
     keywords: ["sip calculator", "step up sip calculator", "mutual fund sip calculator", "sip return calculator", "monthly sip calculator", "sip calculator online", "sip formula", "top up sip calculator"],
     seoH1: "SIP Calculator",
     seoH2s: H2("How to Use the SIP Calculator"),
@@ -50,7 +50,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Compound Interest Calculator (Monthly, Daily)",
     seoDescription:
-      "Work out compound interest with yearly, quarterly, monthly or daily compounding and regular monthly contributions. Includes a yearly growth table. Free.",
+      "Compound interest calculator with yearly, quarterly, monthly or daily compounding and monthly contributions. Yearly growth table. Free.",
     keywords: ["compound interest calculator", "compound interest formula", "monthly compound interest calculator", "daily compound interest calculator", "compound interest with contributions", "interest on interest calculator", "compound interest calculator online"],
     seoH1: "Compound Interest Calculator",
     seoH2s: H2("How to Calculate Compound Interest"),
@@ -85,7 +85,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "FD Calculator: Fixed Deposit Maturity & Interest",
     seoDescription:
-      "Calculate your fixed deposit maturity amount and interest earned with quarterly compounding, as Indian banks use, or any other frequency. Free and private.",
+      "FD calculator for fixed deposit maturity and interest, using quarterly compounding as Indian banks do, or any frequency. Free and private.",
     keywords: ["fd calculator", "fixed deposit calculator", "fd interest calculator", "fd maturity calculator", "fd calculator quarterly compounding", "bank fd calculator", "fd returns calculator", "term deposit calculator"],
     seoH1: "FD Calculator",
     seoH2s: H2("How to Calculate FD Maturity"),
@@ -120,7 +120,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Discount Calculator: Sale Price & % Off",
     seoDescription:
-      "Find the sale price after a percent or amount off, stack an extra coupon, add tax, or work out the discount % from two prices. Free and private.",
+      "Discount calculator: sale price after a percent or amount off, stack a coupon, add tax, or find the discount % from two prices. Free.",
     keywords: ["discount calculator", "percent off calculator", "sale price calculator", "discount percentage calculator", "how to calculate discount", "double discount calculator", "price after discount", "percentage off calculator"],
     seoH1: "Discount Calculator",
     seoH2s: H2("How to Calculate a Discount"),
@@ -155,7 +155,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Loan Calculator with Amortization Schedule",
     seoDescription:
-      "Calculate your loan payment and total interest, see a month-by-month amortization schedule, and test how extra payments shorten the loan. Free and private.",
+      "Loan calculator with monthly payment, total interest, a month-by-month amortization schedule and extra payment scenarios. Free, private.",
     keywords: ["loan calculator", "loan amortization calculator", "amortization schedule", "loan payment calculator", "loan calculator with extra payments", "personal loan calculator", "loan repayment calculator", "monthly payment calculator"],
     seoH1: "Loan Calculator",
     seoH2s: H2("How to Use the Loan Calculator"),
@@ -225,7 +225,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Lumpsum Calculator: One-Time Investment Returns",
     seoDescription:
-      "Estimate what a one-time mutual fund or stock investment could grow to at an expected return. Compare it with a SIP of the same money. Free and private.",
+      "Lumpsum calculator for a one-time mutual fund or stock investment at an expected return, compared with a SIP of the same money. Free.",
     keywords: ["lumpsum calculator", "lump sum calculator", "lumpsum investment calculator", "mutual fund lumpsum calculator", "one time investment calculator", "lumpsum vs sip", "lumpsum return calculator"],
     seoH1: "Lumpsum Calculator",
     seoH2s: H2("How to Calculate Lumpsum Returns"),
@@ -258,7 +258,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CAGR Calculator: Compound Annual Growth Rate",
     seoDescription:
-      "Find the compound annual growth rate between two values over any number of years. See absolute return, growth multiple and a yearly path. Free.",
+      "CAGR calculator for compound annual growth between two values over any years, with absolute return, growth multiple and yearly path.",
     keywords: ["cagr calculator", "compound annual growth rate calculator", "cagr formula", "how to calculate cagr", "cagr calculator online", "investment growth rate calculator", "revenue cagr calculator"],
     seoH1: "CAGR Calculator",
     seoH2s: H2("How to Calculate CAGR"),
@@ -293,7 +293,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "RD Calculator: Recurring Deposit Maturity",
     seoDescription:
-      "Calculate your recurring deposit maturity amount and interest with quarterly compounding, the method Indian banks and the post office use. Free.",
+      "RD calculator for recurring deposit maturity and interest with quarterly compounding, as used by Indian banks and the post office. Free.",
     keywords: ["rd calculator", "recurring deposit calculator", "rd interest calculator", "rd maturity calculator", "post office rd calculator", "sbi rd calculator", "rd calculator quarterly compounding"],
     seoH1: "RD Calculator",
     seoH2s: H2("How to Calculate RD Maturity"),
@@ -326,7 +326,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "PPF Calculator: Maturity Value & Interest",
     seoDescription:
-      "Calculate your PPF maturity value for 15 years or with 5-year extensions. Yearly deposits from ₹500 to ₹1.5 lakh, editable rate, yearly table. Free.",
+      "PPF calculator for 15-year maturity or 5-year extensions, yearly deposits from ₹500 to ₹1.5 lakh, an editable rate and a yearly table.",
     keywords: ["ppf calculator", "public provident fund calculator", "ppf interest calculator", "ppf maturity calculator", "ppf calculator 15 years", "ppf extension calculator", "ppf return calculator"],
     seoH1: "PPF Calculator",
     seoH2s: H2("How to Calculate PPF Maturity"),
@@ -361,7 +361,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Mortgage Calculator with Taxes, Insurance & PMI",
     seoDescription:
-      "Estimate your monthly mortgage payment including property tax, home insurance, PMI and HOA fees. See total interest and yearly amortization. Free, no sign-up.",
+      "Mortgage calculator with property tax, home insurance, PMI and HOA fees in the monthly payment, plus total interest and yearly amortization.",
     keywords: ["mortgage calculator", "mortgage payment calculator", "mortgage calculator with pmi", "mortgage calculator with taxes and insurance", "home loan calculator", "house payment calculator", "piti calculator", "mortgage amortization calculator"],
     seoH1: "Mortgage Calculator",
     seoH2s: H2("How to Calculate a Mortgage Payment"),
@@ -396,7 +396,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Inflation Calculator: Future Cost & Value",
     seoDescription:
-      "See what today's expenses will cost in the future and how much buying power your money loses to inflation. Year-by-year table, any currency, free and private.",
+      "Inflation calculator: see future costs of today's expenses and the buying power your money loses. Year-by-year table, any currency. Free.",
     keywords: ["inflation calculator", "future value inflation calculator", "purchasing power calculator", "inflation calculator india", "cost of living in future", "inflation adjusted value", "value of money calculator"],
     seoH1: "Inflation Calculator",
     seoH2s: H2("How to Calculate the Effect of Inflation"),
@@ -429,7 +429,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Savings Goal Calculator: Monthly Savings Needed",
     seoDescription:
-      "Find how much you need to save every month, week or year to reach a savings goal, counting what you already have and the interest it earns. Free and private.",
+      "Savings goal calculator: how much to save each month, week or year to hit a target, counting current savings and interest. Free, private.",
     keywords: ["savings goal calculator", "how much to save per month", "savings calculator", "monthly savings calculator", "savings plan calculator", "goal planner calculator", "target savings calculator"],
     seoH1: "Savings Goal Calculator",
     seoH2s: H2("How to Plan a Savings Goal"),
@@ -462,7 +462,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Rule of 72 Calculator: Years to Double Money",
     seoDescription:
-      "Use the rule of 72 to see how many years your money takes to double, or the rate needed to double it in time. Compared with the exact answer. Free and instant.",
+      "Rule of 72 calculator: years for money to double, or the rate needed to double it in time, checked against the exact answer. Free.",
     keywords: ["rule of 72 calculator", "rule of 72", "how long to double money", "doubling time calculator", "rule of 70", "rule of 69", "years to double investment"],
     seoH1: "Rule of 72 Calculator",
     seoH2s: H2("How to Use the Rule of 72"),
@@ -495,7 +495,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Tip Calculator: Tip & Split per Person",
     seoDescription:
-      "Work out the tip and total for any bill, split it between friends and round each share up. Quick 10%, 15%, 18% and 20% buttons or a custom tip. Free.",
+      "Tip calculator for any bill: tip and total, split between friends with rounded-up shares. 10%, 15%, 18%, 20% presets or custom. Free.",
     keywords: ["tip calculator", "gratuity calculator", "tip split calculator", "how much to tip", "15 percent tip", "20 percent tip calculator", "restaurant tip calculator"],
     seoH1: "Tip Calculator",
     seoH2s: H2("How to Calculate a Tip"),
@@ -528,7 +528,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Split Bill Calculator: Share Tax & Tip Fairly",
     seoDescription:
-      "Split a restaurant or trip bill between friends, equally or by what each person had, with tax and tip shared fairly. Copy the summary to your group chat. Free.",
+      "Split bill calculator for meals and trips, equally or by what each person had, with tax and tip shared fairly. Copy the summary. Free.",
     keywords: ["split bill calculator", "bill splitter", "split the bill", "split bill with tax and tip", "restaurant bill split calculator", "uneven bill split", "divide bill calculator"],
     seoH1: "Split Bill Calculator",
     seoH2s: H2("How to Split a Bill"),
@@ -562,7 +562,7 @@ export const financeDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Unit Price Calculator: Compare Best Value",
     seoDescription:
-      "Compare products by price per kg, per litre, per 100 g or per piece, across mixed units like g, kg, oz and lb. See which pack is the best value. Free.",
+      "Unit price calculator: compare packs per kg, litre, 100 g or piece across mixed units like g, oz and lb to find the best value. Free.",
     keywords: ["unit price calculator", "price per kg calculator", "price comparison calculator", "best value calculator", "price per ounce calculator", "cost per unit calculator", "which is cheaper calculator"],
     seoH1: "Unit Price Calculator",
     seoH2s: H2("How to Compare Unit Prices"),

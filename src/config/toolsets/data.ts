@@ -13,7 +13,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV Viewer & Editor Online (Free, No Upload)",
     seoDescription:
-      "Open and edit CSV files in your browser: sort, filter, search, hide columns, undo, and export CSV, TSV or JSON. Handles 100k+ rows. Free, private, no upload.",
+      "CSV viewer and editor for 100k+ rows: sort, filter, search, hide columns, undo, export CSV, TSV or JSON. Free, no upload.",
     keywords: ["csv viewer", "csv editor", "csv viewer online", "edit csv online", "open csv file online", "large csv viewer", "csv file viewer free", "view csv without excel"],
     seoH1: "CSV Viewer & Editor",
     seoH2s: ["How to View and Edit a CSV File", "Frequently Asked Questions", "Related Tools"],
@@ -49,7 +49,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV Cleaner: Clean CSV Data Online (Free)",
     seoDescription:
-      "Clean CSV data in your browser: trim spaces, remove duplicates, fix case, find and replace, split or merge columns and fill blanks, with undo. Free, no upload.",
+      "CSV cleaner: trim spaces, remove duplicates, fix case, find and replace, split or merge columns and fill blanks, with undo.",
     keywords: ["csv cleaner", "clean csv data", "clean csv online", "csv data cleaning tool", "remove spaces from csv", "csv find and replace", "fix csv file", "tidy csv data"],
     seoH1: "CSV Cleaner",
     seoH2s: ["How to Clean a CSV File", "Frequently Asked Questions", "Related Tools"],
@@ -85,7 +85,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV Analyzer: Profile CSV Data Online (Free)",
     seoDescription:
-      "Analyze a CSV file in seconds: column types, missing values, unique counts, min, max, mean, median, histograms and outliers for every column. Free, no upload.",
+      "CSV analyzer showing column types, missing values, unique counts, min, max, mean, median, histograms and outliers. No upload.",
     keywords: ["csv analyzer", "analyze csv online", "csv data profiling", "csv statistics", "csv column summary", "data profiler online", "csv summary statistics", "explore csv data"],
     seoH1: "CSV Analyzer",
     seoH2s: ["How to Analyze a CSV File", "Frequently Asked Questions", "Related Tools"],
@@ -120,7 +120,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV to Chart: Make Graphs from CSV (Free)",
     seoDescription:
-      "Make a chart from a CSV file: bar, line, area, scatter, pie or histogram, with sum, average or count by group. Download SVG or PNG. Free, runs in your browser.",
+      "CSV chart maker for bar, line, area, scatter, pie or histogram charts, with sum, average or count by group. Export SVG or PNG.",
     keywords: ["csv to chart", "csv chart maker", "make graph from csv", "csv to graph online", "plot csv online", "csv bar chart", "csv line chart", "chart from csv file free"],
     seoH1: "CSV Chart Maker",
     seoH2s: ["How to Make a Chart from a CSV", "Frequently Asked Questions", "Related Tools"],
@@ -156,7 +156,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV to JSON Converter Online (Free, No Upload)",
     seoDescription:
-      "Convert CSV to JSON in your browser: array of objects, arrays or keyed by a column, with numbers, booleans, nested a.b keys and JSON Lines. Free and private.",
+      "Convert CSV to JSON as objects, arrays or keyed by a column, with typed numbers, nested a.b keys and JSON Lines. Free, private.",
     keywords: ["csv to json", "convert csv to json", "csv to json converter", "csv to json online", "csv to json array", "csv to jsonl", "excel csv to json", "csv to nested json"],
     seoH1: "CSV to JSON Converter",
     seoH2s: ["How to Convert CSV to JSON", "Frequently Asked Questions", "Related Tools"],
@@ -191,7 +191,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON to CSV Converter Online (Free, No Upload)",
     seoDescription:
-      "Convert JSON to CSV for Excel or Google Sheets. Flattens nested objects, unions keys across records, lets you pick columns and runs in your browser for free.",
+      "Convert JSON to CSV for Excel or Google Sheets. Flattens nested objects, unions keys across records and lets you pick columns.",
     keywords: ["json to csv", "convert json to csv", "json to csv converter", "json to excel", "nested json to csv", "json array to csv", "jsonl to csv", "json to csv online free"],
     seoH1: "JSON to CSV Converter",
     seoH2s: ["How to Convert JSON to CSV", "Frequently Asked Questions", "Related Tools"],
@@ -226,7 +226,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV Delimiter Converter: Comma, Semicolon, Tab",
     seoDescription:
-      "Change a CSV delimiter from semicolon to comma, comma to tab, pipe or any character. Quoted cells stay intact and it runs free in your browser with no upload.",
+      "CSV delimiter converter: semicolon to comma, comma to tab, pipe or any character. Quoted cells stay intact. Free, no upload.",
     keywords: ["csv delimiter converter", "change csv delimiter", "semicolon to comma csv", "comma to semicolon csv", "convert csv delimiter", "pipe delimited to csv", "csv separator converter"],
     seoH1: "CSV Delimiter Converter",
     seoH2s: ["How to Change a CSV Delimiter", "Frequently Asked Questions", "Related Tools"],
@@ -259,7 +259,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV Validator: Check CSV Files Online (Free)",
     seoDescription:
-      "Validate a CSV file in your browser. Finds rows with the wrong column count, broken quotes, duplicate headers and text in numeric columns, with line numbers.",
+      "CSV validator that finds wrong column counts, broken quotes, duplicate headers and text in numeric columns, with line numbers.",
     keywords: ["csv validator", "validate csv", "csv lint", "csv checker", "check csv file online", "csv format checker", "csv error finder", "csv file validation"],
     seoH1: "CSV Validator",
     seoH2s: ["How to Validate a CSV File", "Frequently Asked Questions", "Related Tools"],
@@ -293,7 +293,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV Formatter: Clean and Normalize CSV Online",
     seoDescription:
-      "Format CSV files online for free: consistent quotes, CRLF or LF line endings, trimmed cells, padded rows, no blank lines, Excel BOM and formula escaping.",
+      "CSV formatter: consistent quotes, CRLF or LF endings, trimmed cells, padded rows, no blank lines, Excel BOM, formula escaping.",
     keywords: ["csv formatter", "format csv online", "csv beautifier", "normalize csv", "clean csv file", "csv cleaner online", "fix csv format", "csv trim whitespace"],
     seoH1: "CSV Formatter",
     seoH2s: ["How to Format a CSV File", "Frequently Asked Questions", "Related Tools"],
@@ -327,7 +327,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON Validator & Linter Online (Free)",
     seoDescription:
-      "Validate JSON and see the exact line, column and cause of every error. Repairs trailing commas, comments and single quotes in one click. Free and private.",
+      "JSON validator showing the line, column and cause of each error. Repairs trailing commas, comments and single quotes. Private.",
     keywords: ["json validator", "validate json", "json lint", "json checker online", "check if json is valid", "json syntax checker", "fix invalid json", "json5 to json"],
     seoH1: "JSON Validator",
     seoH2s: ["How to Validate JSON", "Frequently Asked Questions", "Related Tools"],
@@ -362,7 +362,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON Viewer: Tree View & Path Finder Online",
     seoDescription:
-      "View JSON as a collapsible tree, search keys and values, and copy the JSONPath or JSON Pointer of any node. Handles large files. Free and runs in your browser.",
+      "JSON viewer with a collapsible tree, key and value search, and JSONPath or JSON Pointer copy for any node. Handles large files.",
     keywords: ["json viewer", "json tree viewer", "json viewer online", "view json file", "json explorer", "json path finder", "large json viewer", "open json file online"],
     seoH1: "JSON Viewer",
     seoH2s: ["How to View JSON as a Tree", "Frequently Asked Questions", "Related Tools"],
@@ -397,7 +397,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON Schema Generator from JSON (Free)",
     seoDescription:
-      "Generate a JSON Schema (draft 2020-12) from sample JSON. Merges samples, infers required fields, types and formats like email and date-time. Free, private.",
+      "Generate JSON Schema (draft 2020-12) from sample JSON. Merges samples and infers required fields, types and formats. Private.",
     keywords: ["json schema generator", "generate json schema from json", "json to json schema", "json schema from example", "create json schema online", "json schema 2020-12", "infer json schema"],
     seoH1: "JSON Schema Generator",
     seoH2s: ["How to Generate a JSON Schema", "Frequently Asked Questions", "Related Tools"],
@@ -432,7 +432,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON Diff: Compare Two JSON Online (Free)",
     seoDescription:
-      "Compare two JSON documents and list every added, removed and changed value with its path. Ignores key order and whitespace, optionally array order. Free.",
+      "JSON diff that lists every added, removed and changed value with its path. Ignores key order and whitespace, optionally arrays.",
     keywords: ["json diff", "compare json", "json compare online", "json difference checker", "compare two json files", "json diff ignore order", "semantic json diff"],
     seoH1: "JSON Diff: Compare Two JSON Documents",
     seoH2s: ["How to Compare JSON", "Frequently Asked Questions", "Related Tools"],
@@ -467,7 +467,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Sort JSON Keys Alphabetically Online (Free)",
     seoDescription:
-      "Sort JSON keys alphabetically at every level, A to Z or Z to A, with natural number order. Arrays keep their order. Free key sorter that runs in your browser.",
+      "Sort JSON keys alphabetically at every level, A to Z or Z to A, with natural number order. Arrays keep their order. In-browser.",
     keywords: ["sort json keys", "json sort keys alphabetically", "sort json online", "order json keys", "json key sorter", "alphabetize json", "sort json object by key"],
     seoH1: "Sort JSON Keys Alphabetically",
     seoH2s: ["How to Sort JSON Keys", "Frequently Asked Questions", "Related Tools"],
@@ -501,7 +501,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Flatten JSON to Dot Notation Online (Free)",
     seoDescription:
-      "Flatten nested JSON into one level of dot-notation keys like user.address.city, or unflatten them back. Custom separator and [0] style. Free, in your browser.",
+      "Flatten JSON into dot-notation keys like user.address.city, or unflatten them back. Custom separator and [0] style. In-browser.",
     keywords: ["flatten json", "json flatten online", "nested json to flat json", "json to dot notation", "flatten nested json", "json key path", "unflatten json"],
     seoH1: "Flatten JSON",
     seoH2s: ["How to Flatten JSON", "Frequently Asked Questions", "Related Tools"],
@@ -535,7 +535,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON Escape: Escape Strings for JSON Online",
     seoDescription:
-      "Escape quotes, backslashes, tabs and newlines so text fits inside a JSON string, or unescape it back. Optional \\u escapes for non-ASCII. Free, in your browser.",
+      "JSON escape for quotes, backslashes, tabs and newlines so text fits a JSON string, or unescape it. Optional \\u for non-ASCII.",
     keywords: ["json escape", "escape json string", "json escape online", "escape quotes in json", "stringify json", "json string escape characters", "unescape json"],
     seoH1: "JSON Escape",
     seoH2s: ["How to Escape a JSON String", "Frequently Asked Questions", "Related Tools"],
@@ -569,7 +569,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSONPath Tester & Evaluator Online (Free)",
     seoDescription:
-      "Test JSONPath expressions against your JSON and see matching values and their paths as you type. Filters, wildcards, recursive descent, slices. Free, private.",
+      "JSONPath tester showing matching values and paths as you type. Supports filters, wildcards, recursive descent and slices.",
     keywords: ["jsonpath tester", "jsonpath online", "jsonpath evaluator", "test jsonpath expression", "jsonpath filter example", "json query online", "jsonpath syntax"],
     seoH1: "JSONPath Tester",
     seoH2s: ["How to Test a JSONPath Expression", "Frequently Asked Questions", "Related Tools"],
@@ -604,7 +604,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON to TypeScript Interface Generator",
     seoDescription:
-      "Convert JSON to TypeScript interfaces or types, with nested types named and optional fields inferred from samples. Zod output too. Free and private.",
+      "Convert JSON to TypeScript interfaces or types, with named nested types and optional fields inferred from samples. Zod too.",
     keywords: ["json to typescript", "json to typescript interface", "json to ts", "generate typescript types from json", "json to zod", "typescript interface generator", "json to type online"],
     seoH1: "JSON to TypeScript",
     seoH2s: ["How to Convert JSON to TypeScript", "Frequently Asked Questions", "Related Tools"],
@@ -640,7 +640,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSV to SQL Converter: INSERT & CREATE TABLE",
     seoDescription:
-      "Convert CSV to SQL INSERT statements and a CREATE TABLE with inferred column types for MySQL, PostgreSQL, SQLite or SQL Server. Free and private, no upload.",
+      "Convert CSV to SQL INSERT statements plus a typed CREATE TABLE for MySQL, PostgreSQL, SQLite or SQL Server. Free, no upload.",
     keywords: ["csv to sql", "csv to sql insert", "convert csv to sql", "csv to mysql", "csv to postgresql", "csv to sql server", "csv to sqlite", "generate insert statements from csv"],
     seoH1: "CSV to SQL Converter",
     seoH2s: ["How to Convert CSV to SQL", "Frequently Asked Questions", "Related Tools"],
@@ -675,7 +675,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JSON to SQL Converter: INSERT Statements",
     seoDescription:
-      "Convert a JSON array into SQL INSERT statements and a CREATE TABLE for MySQL, PostgreSQL, SQLite or SQL Server. Handles nested objects. Free, in your browser.",
+      "Convert a JSON array to SQL INSERT statements and CREATE TABLE for MySQL, PostgreSQL, SQLite or SQL Server. Handles nesting.",
     keywords: ["json to sql", "json to sql insert", "convert json to sql", "json to mysql", "json to postgresql", "json array to sql table", "json to sql server", "json to sqlite"],
     seoH1: "JSON to SQL Converter",
     seoH2s: ["How to Convert JSON to SQL", "Frequently Asked Questions", "Related Tools"],
@@ -710,7 +710,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SQL INSERT Statement Generator Online",
     seoDescription:
-      "Generate SQL INSERT statements from a spreadsheet-style grid. Paste from Excel, set column types, pick MySQL, PostgreSQL, SQLite or SQL Server. Free, private.",
+      "SQL INSERT generator with a spreadsheet grid: paste from Excel, set column types, pick MySQL, PostgreSQL, SQLite or SQL Server.",
     keywords: ["sql insert generator", "insert statement generator", "generate insert statements", "excel to sql insert", "sql insert query generator", "create insert script online", "insert into generator"],
     seoH1: "SQL INSERT Statement Generator",
     seoH2s: ["How to Generate INSERT Statements", "Frequently Asked Questions", "Related Tools"],
@@ -745,7 +745,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SQL IN Clause Generator: List to IN ()",
     seoDescription:
-      "Convert a list of IDs or values into a SQL IN clause. Auto-quotes text, removes duplicates and splits long lists into chunks for Oracle's 1000 limit. Free tool.",
+      "SQL IN clause generator: turn a list of IDs into IN (...), auto-quote text, drop duplicates, chunk for Oracle's 1000 limit.",
     keywords: ["sql in clause generator", "list to sql in clause", "convert list to comma separated with quotes", "excel column to sql in", "sql where in list", "oracle in clause 1000 limit", "comma separated values with quotes"],
     seoH1: "SQL IN Clause Generator",
     seoH2s: ["How to Build an IN Clause", "Frequently Asked Questions", "Related Tools"],
@@ -778,7 +778,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Statistics Calculator: Mean, Median, SD",
     seoDescription:
-      "Free statistics calculator: mean, median, mode, range, variance, standard deviation, quartiles, IQR, outliers and skewness, with a box plot. No upload.",
+      "Statistics calculator: mean, median, mode, variance, standard deviation, quartiles, IQR, outliers and skewness, with a box plot.",
     keywords: ["statistics calculator", "descriptive statistics calculator", "mean median mode calculator", "quartile calculator", "iqr calculator", "outlier calculator", "skewness calculator", "five number summary calculator"],
     seoH1: "Statistics Calculator",
     seoH2s: ["How to Calculate Descriptive Statistics", "Frequently Asked Questions", "Related Tools"],
@@ -813,7 +813,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Standard Deviation Calculator with Steps",
     seoDescription:
-      "Calculate sample or population standard deviation and variance with every step shown: mean, deviations, squares, sum and formula. Free, runs in your browser.",
+      "Standard deviation calculator for sample or population, with every step: mean, deviations, squares, sum and formula. Free.",
     keywords: ["standard deviation calculator", "standard deviation calculator with steps", "sample standard deviation calculator", "population standard deviation calculator", "how to calculate standard deviation", "sd calculator", "variance and standard deviation calculator"],
     seoH1: "Standard Deviation Calculator",
     seoH2s: ["How to Calculate Standard Deviation", "Frequently Asked Questions", "Related Tools"],
@@ -848,7 +848,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Percentile Calculator & Percentile Rank",
     seoDescription:
-      "Find the value at any percentile or the percentile rank of a score. Excel PERCENTILE.INC, PERCENTILE.EXC and nearest-rank methods, plus P10–P99. Free, private.",
+      "Percentile calculator: value at any percentile or rank of a score, using PERCENTILE.INC, PERCENTILE.EXC or nearest-rank.",
     keywords: ["percentile calculator", "percentile rank calculator", "how to calculate percentile", "90th percentile calculator", "find percentile of a number in a data set", "percentile formula", "excel percentile inc vs exc"],
     seoH1: "Percentile Calculator",
     seoH2s: ["How to Calculate a Percentile", "Frequently Asked Questions", "Related Tools"],
@@ -881,7 +881,7 @@ export const dataTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Mock Data Generator: Fake JSON, CSV, SQL",
     seoDescription:
-      "Generate realistic fake test data from your own schema: names, emails, addresses, dates and numbers as JSON, CSV, SQL or TypeScript. Seeded, free, private.",
+      "Mock data generator from your own schema: names, emails, addresses, dates and numbers as JSON, CSV, SQL or TypeScript. Seeded.",
     keywords: ["mock data generator", "fake data generator", "test data generator", "random data generator", "dummy data generator", "generate fake data online", "sample data generator", "mockaroo alternative"],
     seoH1: "Mock Data Generator",
     seoH2s: ["How to Generate Mock Data", "Frequently Asked Questions", "Related Tools"],

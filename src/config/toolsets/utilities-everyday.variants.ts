@@ -15,7 +15,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "A QR code guests scan to join your Wi-Fi without typing the password.",
       seoTitle: "WiFi QR Code Generator: Share Wi-Fi Free",
       seoDescription:
-        "Create a WiFi QR code so guests join your network by scanning, no password typing. WPA/WPA2/WPA3, WEP, hidden networks. Print as PNG or SVG. Free and private.",
+        "Wi-Fi QR code generator so guests join by scanning, no password typing. Supports WPA/WPA2/WPA3, WEP and hidden networks. PNG or SVG.",
       keywords: ["wifi qr code generator", "wifi qr code", "qr code for wifi password", "share wifi with qr code", "wifi password qr", "guest wifi qr code", "wpa2 qr code"],
       seoH1: "Wi-Fi QR Code Generator",
       introParagraph:
@@ -47,7 +47,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "A QR code that saves your contact details to a phone in one scan.",
       seoTitle: "vCard QR Code Generator for Business Cards",
       seoDescription:
-        "Create a vCard QR code for your business card. Name, phone, email, company, website and address saved to any phone in one scan. Free, no sign-up, no expiry.",
+        "vCard QR code generator for business cards: name, phone, email, company, website and address saved in one scan. Free, never expires.",
       keywords: ["vcard qr code generator", "business card qr code", "contact qr code", "qr code for contact details", "vcard qr", "digital business card qr code", "save contact qr code"],
       seoH1: "vCard QR Code Generator",
       introParagraph:
@@ -79,7 +79,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "A UPI payment QR for GPay, PhonePe, Paytm and BHIM, with an optional fixed amount.",
       seoTitle: "UPI QR Code Generator: GPay, PhonePe, Paytm",
       seoDescription:
-      "Create a UPI QR code for payments from your UPI ID. Optional fixed amount and note; works with GPay, PhonePe, Paytm and BHIM. Free, and money goes direct.",
+      "UPI QR code generator from your UPI ID, with an optional fixed amount and note. Works with GPay, PhonePe, Paytm and BHIM. Money goes direct.",
       keywords: ["upi qr code generator", "upi qr code", "create upi qr code", "upi payment qr code", "gpay qr code generator", "phonepe qr code generator", "paytm qr code generator", "qr code for upi id"],
       seoH1: "UPI QR Code Generator",
       introParagraph:
@@ -112,7 +112,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Count characters with and without spaces and check X, Instagram, meta description and SMS limits.",
       seoTitle: "Character Counter: X, Instagram, SMS Limits",
       seoDescription:
-      "Count characters with and without spaces as you type. Check limits for X (Twitter), Instagram, LinkedIn, meta descriptions and SMS. Free and private.",
+      "Character counter with and without spaces, plus limits for X (Twitter), Instagram, LinkedIn, meta descriptions and SMS. Free, private.",
       keywords: ["character counter", "character count", "letter counter", "count characters online", "twitter character counter", "meta description length checker", "sms character counter", "instagram caption character limit"],
       seoH1: "Character Counter",
       introParagraph:
@@ -145,7 +145,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Spin a wheel of your own options to decide anything fairly.",
       seoTitle: "Wheel Spinner: Spin the Wheel to Decide",
       seoDescription:
-      "Spin the wheel to make a random choice. Add your own options, remove each winner, keep a history. A fair, free decision wheel for classes, games and giveaways.",
+      "Wheel spinner for random choices: add options, remove each winner and keep a history. A fair, free decision wheel for classes and games.",
       keywords: ["wheel spinner", "spin the wheel", "spinner wheel", "decision wheel", "random wheel", "wheel of names", "spin wheel online", "prize wheel"],
       seoH1: "Wheel Spinner",
       introParagraph:
@@ -177,7 +177,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Spin a yes-or-no wheel for a quick, fair answer.",
       seoTitle: "Yes or No Wheel: Random Yes/No Answer",
       seoDescription:
-        "Spin the yes or no wheel for a quick random answer. Fair 50/50 odds from a secure random generator; add Maybe or more options if you like. Free, no sign-up.",
+        "Yes or no wheel for a quick random answer with fair 50/50 odds from a secure generator. Add Maybe or more options. Free, no sign-up.",
       keywords: ["yes or no wheel", "yes or no generator", "yes no spinner", "random yes or no", "yes or no picker", "yes or no decision maker"],
       seoH1: "Yes or No Wheel",
       introParagraph:
@@ -208,7 +208,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Pink noise for sleep and focus, with volume and a sleep timer.",
       seoTitle: "Pink Noise Generator: Sleep & Focus Sound",
       seoDescription:
-        "Play pink noise online, a softer, rain-like sound that falls 3 dB per octave. Volume control, gentle fade-in and a sleep timer. Free, generated in your browser.",
+        "Pink noise generator for a softer, rain-like sound that falls 3 dB per octave. Volume, gentle fade-in and sleep timer. Free, in-browser.",
       keywords: ["pink noise", "pink noise generator", "pink noise for sleep", "pink noise online", "pink noise for focus", "pink noise vs white noise"],
       seoH1: "Pink Noise Generator",
       introParagraph:
@@ -239,7 +239,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Deep brown noise for focus, ADHD-friendly concentration and sleep, with a sleep timer.",
       seoTitle: "Brown Noise Generator: Deep Focus Sound",
       seoDescription:
-      "Play brown noise online, a deep rumbling sound like a waterfall, popular for focus and sleep. Volume, fade-in and sleep timer. Free, generated in your browser.",
+      "Brown noise generator for a deep, waterfall-like rumble used for focus and sleep. Volume, fade-in and sleep timer, generated in-browser.",
       keywords: ["brown noise", "brown noise generator", "brown noise for focus", "brown noise for sleep", "brown noise adhd", "red noise", "brownian noise"],
       seoH1: "Brown Noise Generator",
       introParagraph:
@@ -270,7 +270,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "Flip a fair virtual coin: heads or tails, one coin or several, with a tally.",
       seoTitle: "Coin Flip: Heads or Tails Online",
       seoDescription:
-        "Flip a coin online for a fair heads or tails. Toss one or up to ten coins, keep a running tally, and trust a secure random generator. Free, instant, no ads.",
+        "Coin flip for fair heads or tails. Toss one to ten coins, keep a running tally, backed by a secure random generator. Free, no ads.",
       keywords: ["coin flip", "flip a coin", "heads or tails", "coin toss", "toss a coin online", "virtual coin flip", "coin flipper"],
       seoH1: "Coin Flip",
       introParagraph:
@@ -301,7 +301,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "EAN-13 barcodes with automatic check digit, PNG/SVG download and bulk export.",
       seoTitle: "EAN-13 Barcode Generator with Check Digit",
       seoDescription:
-        "Create EAN-13 barcodes online. Enter 12 digits and the check digit is calculated, or verify a full 13-digit code. PNG or SVG, bulk ZIP export. Free and private.",
+        "EAN-13 barcode generator: enter 12 digits and the check digit is calculated, or verify a 13-digit code. PNG or SVG, bulk ZIP export.",
       keywords: ["ean 13 barcode generator", "ean13 generator", "ean 13 check digit calculator", "ean barcode generator", "gtin 13 barcode", "ean 13 barcode svg"],
       seoH1: "EAN-13 Barcode Generator",
       introParagraph:
@@ -333,7 +333,7 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       description: "UPC-A barcodes with automatic check digit (and UPC-E), PNG/SVG and bulk export.",
       seoTitle: "UPC Barcode Generator: UPC-A & UPC-E",
       seoDescription:
-      "Create UPC-A barcodes online: enter 11 digits and the check digit is added, or verify a 12-digit UPC. UPC-E too. PNG or SVG download, bulk ZIP. Free.",
+      "UPC barcode generator for UPC-A and UPC-E: enter 11 digits for an auto check digit, or verify a 12-digit UPC. PNG, SVG or bulk ZIP.",
       keywords: ["upc barcode generator", "upc a generator", "upc check digit calculator", "upc code generator", "upc e barcode", "free upc barcode"],
       seoH1: "UPC Barcode Generator",
       introParagraph:

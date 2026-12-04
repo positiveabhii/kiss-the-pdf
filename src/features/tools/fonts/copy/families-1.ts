@@ -5,7 +5,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Screen-first neo-grotesque with a tall x-height, a weight axis from Thin to Black, and matching italics.",
     seoTitle: "Inter Font: Free Download and Preview",
     seoDescription:
-      "Preview the Inter font with your own text, compare all weights, then download it free as TTF and WOFF2 web fonts. Self-hosted files, no sign-up needed.",
+      "Preview the Inter font, a screen-first sans with a tall x-height, from Thin to Black. Download TTF and WOFF2 free, no sign-up.",
     keywords: [
       "inter font",
       "inter font download",
@@ -45,7 +45,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Wide geometric sans drawn from old Buenos Aires shop signs, with nine weights and italics.",
     seoTitle: "Montserrat Font: Free Download (OFL)",
     seoDescription:
-      "Type your own words to preview the Montserrat font in every weight, then get it free: TTF files plus WOFF2 web fonts and CSS. Self-hosted, no account.",
+      "Preview the Montserrat font, a wide geometric sans drawn from Buenos Aires shop signs, in every weight. Free TTF, WOFF2 and CSS.",
     keywords: [
       "montserrat font",
       "montserrat font download",
@@ -85,7 +85,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Circle-based geometric sans with matching Latin and Devanagari, in nine static weights with italics.",
     seoTitle: "Poppins Font: Preview and Download",
     seoDescription:
-      "Preview the Poppins font in English or Hindi with your own text, then download it free with TTF files and WOFF2 web fonts. Self-hosted and no sign-up.",
+      "Preview the Poppins font in English or Hindi, nine weights with italics, then download TTF and WOFF2 web fonts free. No sign-up.",
     keywords: [
       "poppins font",
       "poppins font download",
@@ -125,7 +125,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Low-contrast geometric sans adapted from Poppins for small text, with a weight axis and italics.",
     seoTitle: "DM Sans Font: Free Download",
     seoDescription:
-      "Try the DM Sans font with your own text, check every weight and italic, then download it free as TTF and WOFF2 web fonts. Served from our site, no sign-up.",
+      "Try the DM Sans font, a low-contrast geometric sans for small text, in every weight and italic. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "dm sans font",
       "dm sans font download",
@@ -159,7 +159,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Geometric sans from the +Jakarta city identity, with pointed curves, open counters and italics.",
     seoTitle: "Plus Jakarta Sans Font: Free Download",
     seoDescription:
-      "Preview the Plus Jakarta Sans font with your text in all weights, then download it free with TTF files and WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Preview the Plus Jakarta Sans font, born from the Jakarta city identity, in all weights. Download TTF and WOFF2 free, self-hosted.",
     keywords: [
       "plus jakarta sans",
       "plus jakarta sans font",
@@ -198,7 +198,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Compact modern sans that blends geometric and grotesque shapes, variable from ExtraLight to ExtraBold.",
     seoTitle: "Manrope Font: Free for Commercial Use",
     seoDescription:
-      "See the Manrope font in your own words across all seven weights, then download it free: TTF files plus WOFF2 web fonts and CSS. Self-hosted, no sign-up.",
+      "See the Manrope font, a compact geometric-grotesque blend, across all seven weights. Free TTF, WOFF2 and CSS, self-hosted.",
     keywords: [
       "manrope font",
       "manrope font download",
@@ -237,7 +237,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Clean, round geometric sans made as the brand typeface of outfit.io, in nine upright weights.",
     seoTitle: "Outfit Font: Preview and Free Download",
     seoDescription:
-      "Preview the Outfit font with your own headline from Thin to Black, then download it free as TTF and WOFF2 web fonts with CSS. Self-hosted, no sign-up.",
+      "Preview the Outfit font, a round geometric sans, with your own headline from Thin to Black. Free TTF, WOFF2 and CSS, no sign-up.",
     keywords: [
       "outfit font",
       "outfit font download",
@@ -271,7 +271,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Modernist geometric sans built from basic shapes, with nine weights, italics and a weight axis.",
     seoTitle: "Urbanist Font: Free Download",
     seoDescription:
-      "Type a line to preview the Urbanist font in every weight and italic, then download it free with TTF files and WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Type a line to preview the Urbanist font, a modernist geometric sans, in every weight and italic. Free TTF and WOFF2, self-hosted.",
     keywords: [
       "urbanist font",
       "urbanist font download",
@@ -305,7 +305,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Friendly geometric sans for websites and apps, clean at small sizes, from Light to Black with italics.",
     seoTitle: "Figtree Font: Free Download and Preview",
     seoDescription:
-      "Preview the Figtree font with your own UI copy in every weight, then download it free as TTF files and WOFF2 web fonts. Self-hosted, no sign-up needed.",
+      "Preview the Figtree font with your own UI copy, a friendly geometric sans clean at small sizes. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "figtree font",
       "figtree font download",
@@ -344,7 +344,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Grotesque loosely based on early English and German types, tuned for screen text at mid weights.",
     seoTitle: "Work Sans Font: Free Download (OFL)",
     seoDescription:
-      "Preview the Work Sans font with your own text in all nine weights and italics, then download it free: TTF files plus WOFF2 web fonts. No sign-up needed.",
+      "Preview the Work Sans font, a grotesque tuned for screen text, in all nine weights and italics. Download TTF and WOFF2 free.",
     keywords: [
       "work sans font",
       "work sans font download",
@@ -378,7 +378,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "The square-ended sibling of rounded Nunito: a balanced, friendly sans with italics and Cyrillic.",
     seoTitle: "Nunito Sans Font: Preview and Download",
     seoDescription:
-      "Preview the Nunito Sans font with your own paragraph in every weight and italic, then download it free as TTF and WOFF2 web fonts. No sign-up required.",
+      "Preview the Nunito Sans font, the square-ended sibling of Nunito, in every weight and italic. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "nunito sans font",
       "nunito sans download",
@@ -412,7 +412,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Rounded-terminal sans by Vernon Adams, soft and legible, with weights from ExtraLight to Black.",
     seoTitle: "Nunito Font: Free Download",
     seoDescription:
-      "Type your own words to preview the Nunito font, a rounded sans, in all weights and italics. Download it free with TTF and WOFF2 web fonts, no sign-up.",
+      "Type your own words in the Nunito font, a soft rounded-terminal sans, in all weights and italics. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "nunito font",
       "nunito font download",
@@ -451,7 +451,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Sans serif designed around reading ease, with wide spacing and nine weights from Thin to Black.",
     seoTitle: "Lexend Font: Free Download and Preview",
     seoDescription:
-      "Preview the Lexend font with your own reading text in every weight, then download it free as TTF files and WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Preview the Lexend font, a sans designed around reading ease, with your own text from Thin to Black. Free TTF and WOFF2 downloads.",
     keywords: [
       "lexend font",
       "lexend font download",
@@ -485,7 +485,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Wide, square-shouldered sans with hints of early screen type, a huge x-height and eight weights.",
     seoTitle: "Sora Font: Free Download (OFL)",
     seoDescription:
-      "Preview the Sora font with your own headline in all eight weights, then download it free: TTF files, WOFF2 web fonts and CSS. Self-hosted, no sign-up.",
+      "Preview the Sora font, a wide sans with a huge x-height, in all eight weights. Download TTF, WOFF2 and CSS free, self-hosted.",
     keywords: [
       "sora font",
       "sora font download",
@@ -519,7 +519,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Proportional sans grown from the Space Mono monospace, keeping its quirky, technical details.",
     seoTitle: "Space Grotesk Font: Free Download",
     seoDescription:
-      "Preview the Space Grotesk font with your own text from Light to Bold, then download it free with TTF files and WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Preview the Space Grotesk font, grown from Space Mono, with your own text from Light to Bold. Free TTF and WOFF2, self-hosted.",
     keywords: [
       "space grotesk font",
       "space grotesk download",
@@ -558,7 +558,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Sturdy grotesque recalling late-1800s American types, built for headlines and print alike.",
     seoTitle: "Archivo Font: Preview and Free Download",
     seoDescription:
-      "Preview the Archivo font with your own text in all nine weights and italics, then download it free as TTF files plus WOFF2 web fonts. No sign-up needed.",
+      "Preview the Archivo font, a sturdy grotesque for headlines and print, in nine weights and italics. Free TTF and WOFF2 downloads.",
     keywords: [
       "archivo font",
       "archivo font download",
@@ -592,7 +592,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Single heavy weight of the Archivo grotesque, made for bold headlines, posters and logos.",
     seoTitle: "Archivo Black Font: Free Download",
     seoDescription:
-      "Type a headline to preview the Archivo Black font at any size, then download it free as a TTF file plus WOFF2 web font and CSS. Self-hosted, no sign-up.",
+      "Type a headline in the Archivo Black font, a single heavy weight for posters and logos. Download free TTF, WOFF2 and CSS.",
     keywords: [
       "archivo black font",
       "archivo black download",
@@ -626,7 +626,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Slightly rounded sans from the Chrome Cube Lab project, covering Latin, Cyrillic, Hebrew and Arabic.",
     seoTitle: "Rubik Font: Free for Commercial Use",
     seoDescription:
-      "Preview the Rubik font with your own text in Latin, Hebrew, Arabic or Cyrillic, then download it free with TTF and WOFF2 web fonts. No sign-up needed.",
+      "Preview the Rubik font in Latin, Hebrew, Arabic or Cyrillic, a slightly rounded sans. Download TTF and WOFF2 free, no sign-up.",
     keywords: [
       "rubik font",
       "rubik font download",
@@ -666,7 +666,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Slightly rounded grotesk modeled on California road signs and plates, in nine weights with italics.",
     seoTitle: "Barlow Font: Free Download and Preview",
     seoDescription:
-      "Preview the Barlow font with your own words in all nine weights and italics, then download it free as TTF files plus WOFF2 web fonts. No sign-up needed.",
+      "Preview the Barlow font, a grotesk modeled on California road signs, in nine weights and italics. Free TTF and WOFF2 downloads.",
     keywords: [
       "barlow font",
       "barlow font download",
@@ -700,7 +700,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "IBM's corporate grotesque with engineered details and expressive italics, from Thin to Bold.",
     seoTitle: "IBM Plex Sans Font: Free Download",
     seoDescription:
-      "Preview the IBM Plex Sans font with your own text in every weight and italic, then download it free as TTF files and WOFF2 web fonts. No sign-up needed.",
+      "Preview the IBM Plex Sans font, IBM's corporate grotesque, in every weight and italic. Download TTF and WOFF2 free, no sign-up.",
     keywords: [
       "ibm plex sans",
       "ibm plex sans font",
@@ -734,7 +734,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Futura-inspired geometric sans from indestructible type, with sharp apexes, nine weights and italics.",
     seoTitle: "Jost Font: Free Futura-Style Download",
     seoDescription:
-      "Preview the Jost font, a free geometric sans in the spirit of Futura, with your own text. Download it free with TTF and WOFF2 web fonts, no sign-up.",
+      "Preview the Jost font, a geometric sans in the spirit of Futura, in nine weights and italics. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "jost font",
       "jost font download",
@@ -772,7 +772,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Elegant display sans that began as a single thin weight, known for its crossed W and old-style figures.",
     seoTitle: "Raleway Font: Preview and Download",
     seoDescription:
-      "Preview the Raleway font with your own text from Thin to Black, italics included, then download it free as TTF and WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Preview the Raleway font, known for its crossed W, from Thin to Black with italics. Download TTF and WOFF2 free, self-hosted.",
     keywords: [
       "raleway font",
       "raleway font download",
@@ -806,7 +806,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Warm semi-rounded sans from Warsaw, classical in its capitals and sleek in text, from Thin to Black.",
     seoTitle: "Lato Font: Free Download",
     seoDescription:
-      "See the Lato font with your own text in every weight and italic, then download it free as TTF files plus WOFF2 web fonts and CSS. Self-hosted, no sign-up.",
+      "See the Lato font, a warm semi-rounded sans from Warsaw, in every weight and italic. Free TTF, WOFF2 and CSS, self-hosted.",
     keywords: [
       "lato font",
       "lato font download",
@@ -846,7 +846,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Neutral humanist sans with open forms and upright stress, covering Latin, Greek, Cyrillic and Hebrew.",
     seoTitle: "Open Sans Font: Free Download and Preview",
     seoDescription:
-      "Preview the Open Sans font with your own text in all weights and italics, then download it free with TTF files and WOFF2 web fonts. No sign-up needed.",
+      "Preview the Open Sans font, a neutral humanist sans for Latin, Greek, Cyrillic and Hebrew. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "open sans font",
       "open sans font download",
@@ -886,7 +886,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Android's system typeface: a mechanical skeleton with open curves, from Thin to Black with italics.",
     seoTitle: "Roboto Font: Download Free (OFL)",
     seoDescription:
-      "Preview the Roboto font with your own text in every weight and italic, then download it free: TTF files plus WOFF2 web fonts and CSS. Self-hosted, no sign-up.",
+      "Preview the Roboto font, the Android system typeface, in every weight and italic. Download TTF, WOFF2 and CSS free, self-hosted.",
     keywords: [
       "roboto font",
       "roboto font download",
@@ -926,7 +926,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Adobe's first open-source family, a clear American-gothic-inspired sans for interfaces and text.",
     seoTitle: "Source Sans 3 Font: Free Download",
     seoDescription:
-      "Preview the Source Sans 3 font with your own text in every weight and italic, then download it free as TTF files and WOFF2 web fonts. No sign-up needed.",
+      "Preview the Source Sans 3 font, Adobe's first open-source family, in every weight and italic. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "source sans 3",
       "source sans 3 font",
@@ -960,7 +960,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Quirky grotesque by Jonny Pinhorn with compact, slightly irregular letters, from ExtraLight to ExtraBold.",
     seoTitle: "Karla Font: Preview and Free Download",
     seoDescription:
-      "Type your own text to preview the Karla font in all weights and italics, then download it free as TTF files plus WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Type your own text in the Karla font, a quirky compact grotesque, from ExtraLight to ExtraBold. Free TTF and WOFF2, self-hosted.",
     keywords: [
       "karla font",
       "karla font download",
@@ -994,7 +994,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Minimalist sans by Vernon Adams, formerly called Muli, clean and light in text, with weights to Black.",
     seoTitle: "Mulish Font: Free Download and Preview",
     seoDescription:
-      "Preview the Mulish font with your own text in every weight and italic, then download it free as TTF and WOFF2 web fonts with CSS. Self-hosted, no sign-up.",
+      "Preview the Mulish font, formerly Muli, a minimalist sans, in every weight and italic. Download TTF, WOFF2 and CSS free.",
     keywords: [
       "mulish font",
       "mulish font download",
@@ -1028,7 +1028,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Red Hat's headline typeface: a tight, large-x-height geometric sans inspired by American road signage.",
     seoTitle: "Red Hat Display Font: Free Download",
     seoDescription:
-      "Preview the Red Hat Display font with your own headline in all weights and italics, then download it free as TTF and WOFF2 web fonts. No sign-up needed.",
+      "Preview the Red Hat Display font, Red Hat's headline typeface, in all weights and italics. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "red hat display",
       "red hat display font",
@@ -1062,7 +1062,7 @@ export const FAMILY_COPY_1: Record<string, FamilyCopy> = {
     summary: "Danish geometric sans inspired by early 20th-century Scandinavian architects, Thin to Black with italics.",
     seoTitle: "Albert Sans Font: Free Download",
     seoDescription:
-      "Preview the Albert Sans font with your own text in every weight and italic, then download it free as TTF files plus WOFF2 web fonts. Self-hosted, no sign-up.",
+      "Preview the Albert Sans font, a Danish geometric sans, from Thin to Black with italics. Download TTF and WOFF2 free, self-hosted.",
     keywords: [
       "albert sans font",
       "albert sans download",

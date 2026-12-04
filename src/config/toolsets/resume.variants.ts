@@ -11,7 +11,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "Resume Builder",
       description: "A free online resume builder with a structured editor, live page preview and real-text PDF export.",
       seoTitle: "Resume Builder: Tailor a Version for Every Job",
-      seoDescription: "Build one master resume, then duplicate it and reorder or hide sections to tailor a version for each job. Live page preview, PDF and Word. Free, no account.",
+      seoDescription: "Resume builder for job-by-job versions: duplicate a master resume, reorder or hide sections, preview live, export PDF or Word. Free.",
       seoH1: "Online Resume Builder for Job-by-Job Versions",
       keywords: ["resume builder", "resume builder online", "free resume builder", "resume builder no sign up", "build a resume", "online cv builder", "resume builder pdf"],
       introParagraph:
@@ -45,7 +45,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "CV Maker",
       description: "Make a CV online with A4 templates, optional photo, personal details and academic CV layouts.",
       seoTitle: "CV Maker: Free Online CV With A4 Templates",
-      seoDescription: "Free CV maker with A4 and Letter templates, optional photo, personal details, an academic CV layout and real-text PDF download. Runs privately in a browser.",
+      seoDescription: "Free CV maker with A4 and Letter templates, optional photo, an academic CV layout and real-text PDF download. Runs in your browser.",
       seoH1: "Free CV Maker",
       keywords: ["cv maker", "cv maker online free", "make a cv", "cv template", "cv format", "academic cv template", "cv with photo", "cv maker free download"],
       introParagraph:
@@ -78,7 +78,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "ATS Resume Builder",
       description: "Build an ATS-friendly resume with single-column templates, a resume check and job description keyword matching.",
       seoTitle: "ATS Resume Builder: Free ATS-Friendly Templates",
-      seoDescription: "Build an ATS-friendly resume: single-column templates, real-text PDF, a resume check and keyword matching against a job description. Free and private.",
+      seoDescription: "ATS resume builder with single-column templates, real-text PDF, a resume check and keyword matching against a job description. Free.",
       seoH1: "ATS-Friendly Resume Builder",
       keywords: ["ats resume builder", "ats friendly resume", "ats resume template", "ats resume checker", "ats resume format", "resume keywords", "applicant tracking system resume"],
       introParagraph:
@@ -111,7 +111,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "Fresher Resume Maker",
       description: "Make a fresher resume with education first, CGPA, projects and internships, starting from a complete B.Tech example.",
       seoTitle: "Fresher Resume Maker With Sample Format",
-      seoDescription: "Make a resume as a fresher: education first with CGPA, projects, internships and achievements, starting from a full B.Tech example. Free, private, PDF ready.",
+      seoDescription: "Fresher resume maker: education first with CGPA, projects, internships and achievements, starting from a full B.Tech example. PDF.",
       seoH1: "Resume Maker for Freshers",
       keywords: ["fresher resume", "resume format for freshers", "fresher resume maker", "resume for freshers pdf", "b tech fresher resume", "student resume", "first job resume", "campus placement resume"],
       introParagraph:
@@ -143,7 +143,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "Resume Templates",
       description: "24 free resume templates in eight styles, each editable online and downloadable as PDF or Word.",
       seoTitle: "Free Resume Templates: 24 Editable Designs",
-      seoDescription: "Browse 24 free resume templates: ATS-friendly, modern, two-column, creative, executive, academic, fresher and Indian formats. Edit online and download a PDF.",
+      seoDescription: "24 free resume templates: ATS-friendly, modern, two-column, creative, executive, academic, fresher and Indian. Edit and download PDF.",
       seoH1: "Free Resume Templates",
       keywords: ["resume templates", "free resume templates", "resume template download", "modern resume template", "simple resume template", "two column resume template", "creative resume template"],
       introParagraph:
@@ -176,7 +176,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "Software Engineer Resume",
       description: "A complete software engineer resume example you can edit online, with quantified bullets and an ATS-friendly layout.",
       seoTitle: "Software Engineer Resume Example & Builder",
-      seoDescription: "Edit a complete software engineer resume example: quantified bullets, grouped tech skills, projects and an ATS-safe layout. Download it as a PDF, free.",
+      seoDescription: "Software engineer resume example to edit: quantified bullets, grouped tech skills, projects and an ATS-safe layout. Free PDF download.",
       seoH1: "Software Engineer Resume Example",
       keywords: ["software engineer resume", "software engineer resume example", "software developer resume", "backend developer resume", "senior software engineer resume", "it resume format", "developer resume template"],
       introParagraph:
@@ -208,7 +208,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "Data Analyst Resume",
       description: "An editable data analyst resume example with SQL, Python and BI skills, measurable impact and a clean two-column layout.",
       seoTitle: "Data Analyst Resume Example: Edit Online Free",
-      seoDescription: "Start from a complete data analyst resume example: SQL, Python and Power BI skills, business impact in numbers and certifications. Edit it and download a PDF.",
+      seoDescription: "Data analyst resume example with SQL, Python and Power BI skills, business impact in numbers and certifications. Edit and get a PDF.",
       seoH1: "Data Analyst Resume Example",
       keywords: ["data analyst resume", "data analyst resume example", "data analyst resume for freshers", "business analyst resume", "power bi resume", "sql resume", "analytics resume template"],
       introParagraph:
@@ -240,7 +240,7 @@ export const resumeVariants: ToolVariant[] = [
       name: "Product Manager Resume",
       description: "A senior product manager resume example focused on outcomes, ready to edit and download as PDF.",
       seoTitle: "Product Manager Resume Example & Template",
-      seoDescription: "Edit a senior product manager resume example built on outcomes: activation, retention and revenue results, discovery skills and a clean layout. Free PDF.",
+      seoDescription: "Product manager resume example built on outcomes: activation, retention and revenue results plus discovery skills. Edit, free PDF.",
       seoH1: "Product Manager Resume Example",
       keywords: ["product manager resume", "product manager resume example", "senior product manager resume", "associate product manager resume", "pm resume template", "product owner resume"],
       introParagraph:

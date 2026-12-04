@@ -13,7 +13,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SQL Formatter & Beautifier Online (Free)",
     seoDescription:
-      "Format SQL queries for MySQL, PostgreSQL, SQL Server, Oracle, BigQuery and more. Pick keyword case and indent, or minify. Free and private, runs in-browser.",
+      "SQL formatter for MySQL, PostgreSQL, SQL Server, Oracle, BigQuery and more. Set keyword case and indent, or minify. Private.",
     keywords: ["sql formatter", "sql beautifier", "format sql online", "sql pretty print", "postgresql formatter", "mysql query formatter", "t-sql formatter", "sql minifier", "sql indent online"],
     seoH1: "SQL Formatter",
     seoH2s: ["How to Format SQL", "Frequently Asked Questions", "Related Tools"],
@@ -48,7 +48,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "YAML Formatter & Validator Online (Free)",
     seoDescription:
-      "Validate and format YAML with exact line and column errors. Re-indent, expand inline lists, sort keys and keep comments. Free and private, nothing is uploaded.",
+      "YAML formatter and validator with exact line and column errors. Re-indent, sort keys and keep comments. Free, nothing uploaded.",
     keywords: ["yaml formatter", "yaml validator", "yaml lint", "format yaml online", "yaml beautifier", "validate yaml", "yaml checker", "kubernetes yaml validator"],
     seoH1: "YAML Formatter & Validator",
     seoH2s: ["How to Validate and Format YAML", "Frequently Asked Questions", "Related Tools"],
@@ -83,7 +83,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "YAML to JSON Converter Online (Free)",
     seoDescription:
-      "Convert YAML to JSON or JSON to YAML instantly. Expands anchors, handles multi-document files and quotes risky strings. Free, private and runs in your browser.",
+      "Convert YAML to JSON or back. Expands anchors, handles multi-document files and quotes risky strings. Free, in your browser.",
     keywords: ["yaml to json", "convert yaml to json", "yaml to json converter", "yaml to json online", "yml to json", "json to yaml", "yaml json converter", "convert yml to json online"],
     seoH1: "YAML to JSON Converter",
     seoH2s: ["How to Convert YAML to JSON", "Frequently Asked Questions", "Related Tools"],
@@ -117,7 +117,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "XML Formatter & Beautifier Online (Free)",
     seoDescription:
-      "Format, beautify and minify XML with exact line and column errors for malformed tags. Choose indentation and attribute wrapping. Free and runs in your browser.",
+      "Format and minify XML with exact line and column errors for malformed tags. Choose indent and attribute wrapping. In-browser.",
     keywords: ["xml formatter", "xml beautifier", "format xml online", "xml pretty print", "xml minifier", "xml viewer", "beautify xml", "xml indent online"],
     seoH1: "XML Formatter",
     seoH2s: ["How to Format XML", "Frequently Asked Questions", "Related Tools"],
@@ -152,7 +152,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTML Formatter & Beautifier Online (Free)",
     seoDescription:
-      "Beautify messy or minified HTML with clean indentation, including inline CSS and JavaScript, or minify it. Free and private: it runs in your browser.",
+      "HTML formatter that beautifies messy or minified HTML, including inline CSS and JavaScript, or minifies it. Free and private.",
     keywords: ["html formatter", "html beautifier", "format html online", "html pretty print", "beautify html", "html indent", "unminify html", "html code formatter"],
     seoH1: "HTML Formatter",
     seoH2s: ["How to Format HTML", "Frequently Asked Questions", "Related Tools"],
@@ -187,7 +187,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Formatter & Beautifier Online (Free)",
     seoDescription:
-      "Beautify minified CSS into readable, indented rules or minify it safely. Handles media queries, variables and calc(). Free, private, runs in your browser.",
+      "CSS formatter: beautify minified CSS into indented rules or minify it. Handles media queries, variables and calc(). Private.",
     keywords: ["css formatter", "css beautifier", "format css online", "unminify css", "css pretty print", "beautify css", "css indent", "css code formatter"],
     seoH1: "CSS Formatter",
     seoH2s: ["How to Format CSS", "Frequently Asked Questions", "Related Tools"],
@@ -222,7 +222,7 @@ export const formatDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JavaScript Formatter & Beautifier (Free)",
     seoDescription:
-      "Beautify minified or messy JavaScript with clean indentation and brace styles, or minify it safely. Handles modern syntax. Free and runs in your browser.",
+      "JavaScript formatter with clean indentation and brace styles for modern syntax, or safe minifying. Free, runs in your browser.",
     keywords: ["javascript formatter", "js beautifier", "format javascript online", "javascript beautifier", "unminify js", "js pretty print", "js formatter online", "deobfuscate javascript formatting"],
     seoH1: "JavaScript Formatter",
     seoH2s: ["How to Format JavaScript", "Frequently Asked Questions", "Related Tools"],
@@ -261,7 +261,7 @@ export const formatVariants: ToolVariant[] = [
       description: "Compress SQL to one line without touching anything inside quotes.",
       seoTitle: "SQL Minifier: Compress SQL to One Line",
       seoDescription:
-        "Minify SQL to a single line by removing comments and extra whitespace. Strings, quoted names and optimizer hints stay intact. Free and private in your browser.",
+        "SQL minifier that removes comments and whitespace to one line. Strings, quoted names and optimizer hints stay intact. Private.",
       keywords: ["sql minifier", "minify sql", "compress sql", "sql to one line", "remove comments from sql", "sql minify online"],
       seoH1: "SQL Minifier",
       introParagraph:
@@ -293,7 +293,7 @@ export const formatVariants: ToolVariant[] = [
       description: "Convert JSON to clean, correctly quoted YAML.",
       seoTitle: "JSON to YAML Converter Online (Free)",
       seoDescription:
-        "Convert JSON to clean, block-style YAML with 2 or 4 space indent. Quotes values like yes, no and 007 so every parser agrees. Free and private in your browser.",
+        "Convert JSON to block-style YAML with 2 or 4 space indent. Quotes values like yes, no and 007 so every parser agrees. Private.",
       keywords: ["json to yaml", "convert json to yaml", "json to yaml converter", "json to yml", "json to yaml online", "json2yaml"],
       seoH1: "JSON to YAML Converter",
       introParagraph:
@@ -325,7 +325,7 @@ export const formatVariants: ToolVariant[] = [
       description: "Check XML is well-formed and see the exact line and column of each error.",
       seoTitle: "XML Validator: Check XML Syntax Online",
       seoDescription:
-        "Validate XML syntax and find errors by line and column: mismatched tags, bad entities, duplicate attributes. Shows element stats. Free and private.",
+        "XML validator that finds mismatched tags, bad entities and duplicate attributes by line and column. Shows element stats. Free.",
       keywords: ["xml validator", "validate xml", "xml syntax checker", "xml checker online", "check xml online", "xml lint", "well formed xml checker"],
       seoH1: "XML Validator",
       introParagraph:
@@ -357,7 +357,7 @@ export const formatVariants: ToolVariant[] = [
       description: "Minify HTML by removing comments and collapsing whitespace, with inline CSS and JS.",
       seoTitle: "HTML Minifier: Compress HTML Online",
       seoDescription:
-        "Minify HTML by removing comments and extra whitespace, and optionally compress inline CSS and JavaScript. Keeps <pre> intact. Free, runs in your browser.",
+        "HTML minifier that removes comments and whitespace, optionally compressing inline CSS and JavaScript. Keeps <pre> intact.",
       keywords: ["html minifier", "minify html", "compress html", "html minify online", "remove whitespace from html", "html compressor"],
       seoH1: "HTML Minifier",
       introParagraph:
@@ -389,7 +389,7 @@ export const formatVariants: ToolVariant[] = [
       description: "Minify CSS safely by removing comments and whitespace.",
       seoTitle: "CSS Minifier: Compress CSS Online (Free)",
       seoDescription:
-        "Minify CSS by stripping comments and unneeded whitespace while keeping calc(), strings and selectors intact. See the bytes saved. Free and runs in your browser.",
+        "CSS minifier that strips comments and whitespace but keeps calc(), strings and selectors intact. Shows bytes saved. In-browser.",
       keywords: ["css minifier", "minify css", "compress css", "css minify online", "css compressor", "reduce css file size"],
       seoH1: "CSS Minifier",
       introParagraph:
@@ -421,7 +421,7 @@ export const formatVariants: ToolVariant[] = [
       description: "Safely minify JavaScript by removing comments and whitespace.",
       seoTitle: "JavaScript Minifier: Minify JS Online",
       seoDescription:
-        "Minify JavaScript safely by removing comments and extra whitespace. Strings, regex and template literals stay intact, line breaks keep ASI safe. Free.",
+        "JavaScript minifier that removes comments and whitespace safely. Strings, regex and template literals stay intact, ASI safe.",
       keywords: ["javascript minifier", "minify js", "js minifier online", "minify javascript online", "compress javascript", "remove comments from javascript"],
       seoH1: "JavaScript Minifier",
       introParagraph:

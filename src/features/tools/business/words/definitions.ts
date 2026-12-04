@@ -13,7 +13,7 @@ export const wordsDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Amount in Words: Cheque Writer (₹, $, €, £)",
     seoDescription:
-      "Convert an amount to words for a cheque or invoice: Rupees with paise in lakh and crore, or dollars and cents in millions. Title case, capitals and Only. Free.",
+      "Amount in words converter for cheques and invoices: Rupees and paise in lakh and crore, or dollars and cents in millions. Free.",
     keywords: ["amount in words", "number to words in rupees", "cheque amount in words", "rupees in words", "amount in words converter", "lakh in words", "dollar amount in words", "cheque writer"],
     seoH1: "Amount in Words Converter",
     seoH2s: ["How to Write an Amount in Words", "Frequently Asked Questions", "Related Tools"],
@@ -47,7 +47,7 @@ export const wordsDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Number to Words Converter (Ordinal Too)",
     seoDescription:
-      "Convert numbers to English words: cardinal (twenty-one) or ordinal (twenty-first), Indian lakh and crore or million and billion. Convert whole lists. Free.",
+      "Number to words converter for cardinal or ordinal English, with Indian lakh and crore or million and billion. Converts whole lists. Free.",
     keywords: ["number to words", "numbers to words converter", "convert number to words", "spell number", "ordinal numbers in words", "number to words indian system", "how to write numbers in words", "number in words"],
     seoH1: "Number to Words Converter",
     seoH2s: ["How to Convert Numbers to Words", "Frequently Asked Questions", "Related Tools"],

@@ -56,7 +56,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Base64 Encode & Decode Online (Text & Files)",
     seoDescription:
-      "Base64 encode or decode text and files instantly. UTF-8 safe, with URL-safe alphabet, MIME line breaks and data URLs. Free, and nothing leaves your browser.",
+      "Base64 encode or decode text and files, UTF-8 safe, with URL-safe alphabet, MIME line breaks and data URLs. Nothing leaves your browser.",
     keywords: ["base64 encode", "base64 decode", "base64 encoder", "base64 encode online", "file to base64", "base64 url safe", "base64 to file", "utf-8 base64"],
     seoH1: "Base64 Encoder & Decoder",
     seoH2s: ["How to Encode and Decode Base64", "Frequently Asked Questions", "Related Tools"],
@@ -91,7 +91,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Image to Base64 Converter (Data URI)",
     seoDescription:
-      "Convert PNG, JPG, SVG, GIF or WebP images to a Base64 data URI with ready CSS, HTML and Markdown code, or decode Base64 to an image. Free and private.",
+      "Convert PNG, JPG, SVG, GIF or WebP to a Base64 data URI with ready CSS, HTML and Markdown code, or decode it back. Free and private.",
     keywords: ["image to base64", "png to base64", "jpg to base64", "svg to base64", "image to data uri", "base64 image encoder", "convert image to base64 online", "base64 css background"],
     seoH1: "Image to Base64 Converter",
     seoH2s: ["How to Convert an Image to Base64", "Frequently Asked Questions", "Related Tools"],
@@ -125,7 +125,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "URL Encode & Decode Online (Percent-Encoding)",
     seoDescription:
-      "URL encode or decode text with encodeURIComponent, encodeURI or form (+) rules. Fixes double encoding and breaks down query strings. Free, runs in your browser.",
+      "URL encode or decode with encodeURIComponent, encodeURI or form (+) rules. Fixes double encoding and splits query strings. Free.",
     keywords: ["url encode", "url decode", "url encoder", "percent encoding", "encodeuricomponent online", "urlencode online", "query string encoder", "url encode space"],
     seoH1: "URL Encoder & Decoder",
     seoH2s: ["How to URL Encode Text", "Frequently Asked Questions", "Related Tools"],
@@ -159,7 +159,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTML Entity Encoder & Decoder Online",
     seoDescription:
-      "Encode text to HTML entities or decode &amp;, &eacute; and &#233; back to characters. Named, decimal or hex output, all HTML5 names. Free and private.",
+      "Encode text to HTML entities or decode &amp; and &#233; back to characters. Named, decimal or hex, all HTML5 names. Free, private.",
     keywords: ["html entity encoder", "html entities decode", "html escape", "html unescape", "encode html online", "html special characters", "convert html entities", "html encode"],
     seoH1: "HTML Entity Encoder & Decoder",
     seoH2s: ["How to Encode HTML Entities", "Frequently Asked Questions", "Related Tools"],
@@ -193,7 +193,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Text to Hex Converter (UTF-8, Hex to Text)",
     seoDescription:
-      "Convert text to hex bytes or hex back to readable text. UTF-8 or code points, any separator, 0x prefix and uppercase options. Free and runs in your browser.",
+      "Convert text to hex bytes or hex back to text, as UTF-8 or code points, with any separator, 0x prefix and uppercase. Runs in-browser.",
     keywords: ["text to hex", "string to hex", "ascii to hex", "hex to text", "convert text to hexadecimal", "utf-8 to hex", "hex encoder online", "text to hex converter"],
     seoH1: "Text to Hex Converter",
     seoH2s: ["How to Convert Text to Hex", "Frequently Asked Questions", "Related Tools"],
@@ -226,7 +226,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Text to Binary Converter (Binary to Text)",
     seoDescription:
-      "Convert text to binary code (0s and 1s) or binary back to text. UTF-8 bytes or code points, 8-bit padding, custom separators. Free, private and instant.",
+      "Convert text to binary 0s and 1s or binary back to text, using UTF-8 bytes or code points, 8-bit padding and custom separators.",
     keywords: ["text to binary", "binary translator", "binary to text", "convert text to binary", "binary code translator", "letters to binary", "string to binary", "english to binary"],
     seoH1: "Text to Binary Converter",
     seoH2s: ["How to Convert Text to Binary", "Frequently Asked Questions", "Related Tools"],
@@ -259,7 +259,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Text to ASCII Code Converter (Decimal)",
     seoDescription:
-      "Convert text to decimal ASCII codes like 72 101 108 or turn codes back into text. Unicode code points or UTF-8 bytes, any separator. Free, runs locally.",
+      "Convert text to decimal ASCII codes like 72 101 108, or codes back to text. Unicode code points or UTF-8 bytes. Free, runs locally.",
     keywords: ["text to ascii", "ascii code converter", "string to ascii", "ascii to text", "character to ascii code", "convert text to ascii numbers", "ascii decimal", "char code"],
     seoH1: "Text to ASCII Code Converter",
     seoH2s: ["How to Convert Text to ASCII Codes", "Frequently Asked Questions", "Related Tools"],
@@ -292,7 +292,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Text to Octal Converter (Octal to Text)",
     seoDescription:
-      "Convert text to octal numbers or octal back to text. UTF-8 bytes or code points, 3-digit padding, 0o prefix and custom separators. Free and fully private.",
+      "Convert text to octal numbers or octal back to text, using UTF-8 bytes or code points, 3-digit padding and 0o prefix. Free, private.",
     keywords: ["text to octal", "octal to text", "string to octal", "ascii to octal", "octal converter", "octal escape", "convert text to base 8", "octal code"],
     seoH1: "Text to Octal Converter",
     seoH2s: ["How to Convert Text to Octal", "Frequently Asked Questions", "Related Tools"],
@@ -325,7 +325,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Unicode Escape & Unescape Converter Online",
     seoDescription:
-      "Convert text to Unicode escape sequences for JavaScript, Python, JSON, HTML or CSS, and decode \\u escapes back to readable text. Free and runs in your browser.",
+      "Convert text to Unicode escape sequences for JavaScript, Python, JSON, HTML or CSS, or decode \\u escapes back to text. Free.",
     keywords: [
       "unicode escape",
       "unicode unescape",
@@ -389,7 +389,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Unicode Code Point Converter (U+ to Text)",
     seoDescription:
-      "Convert text to Unicode code points in U+ notation, hex or decimal, with UTF-8 and UTF-16 bytes for each character, or turn code points back into text. Free.",
+      "Convert text to Unicode code points in U+, hex or decimal, with UTF-8 and UTF-16 bytes per character, or code points back to text.",
     keywords: [
       "unicode code point converter",
       "text to unicode code points",
@@ -452,7 +452,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Base32 Encode & Decode Online (RFC 4648)",
     seoDescription:
-      "Base32 encoder and decoder for RFC 4648, Base32hex and Crockford alphabets. UTF-8 text or hex bytes, padding on or off, runs privately in your browser. Free.",
+      "Base32 encode and decode with RFC 4648, Base32hex and Crockford alphabets, UTF-8 text or hex bytes, padding on or off. Private.",
     keywords: [
       "base32 encode",
       "base32 encoder",
@@ -515,7 +515,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "ROT13 Encoder & Decoder Online (Free)",
     seoDescription:
-      "Encode and decode ROT13 instantly, plus Caesar shifts 1–25, ROT5 digits, ROT18 and ROT47. Includes a brute-force view of every shift. Free, in your browser.",
+      "Encode and decode ROT13, plus Caesar shifts 1–25, ROT5, ROT18 and ROT47, with a brute-force view of every shift. Free, in-browser.",
     keywords: ["rot13", "rot13 decoder", "rot13 encoder", "rot13 online", "rot47 decoder", "rot18", "rot5", "rot13 translator"],
     seoH1: "ROT13 Encoder and Decoder",
     seoH2s: ["How to Use ROT13", "Frequently Asked Questions", "Related Tools"],
@@ -569,7 +569,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Morse Code Translator with Audio (Free)",
     seoDescription:
-      "Translate text to Morse code and Morse to text, play it as sound at 5–40 WPM with Farnsworth spacing, and download the audio as WAV. Free, works offline.",
+      "Translate text to Morse code and back, play it at 5–40 WPM with Farnsworth spacing, and download the audio as WAV. Works offline.",
     keywords: [
       "morse code translator",
       "morse code",
@@ -633,7 +633,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Unicode Character Inspector & Identifier",
     seoDescription:
-      "Identify any character: code point, Unicode name, category, script and UTF-8/UTF-16 bytes. Spots invisible and look-alike characters. Free and private.",
+      "Identify any character's code point, Unicode name, category, script and UTF-8/UTF-16 bytes, and spot invisible look-alikes.",
     keywords: ["unicode character inspector", "identify unicode character", "what character is this", "unicode lookup", "code point lookup", "utf-8 bytes of character", "find invisible characters", "homoglyph detector"],
     seoH1: "Unicode Character Inspector",
     seoH2s: ["How to Inspect Unicode Characters", "Frequently Asked Questions", "Related Tools"],
@@ -668,7 +668,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Show Hidden Characters & Whitespace Online",
     seoDescription:
-      "Reveal invisible whitespace: tabs, NBSP, zero-width spaces, BOM and mixed CRLF/LF line endings, then clean them in one click. Free, runs in your browser.",
+      "Show hidden characters: tabs, NBSP, zero-width spaces, BOM and mixed CRLF/LF line endings, then clean them in one click. Free.",
     keywords: ["show hidden characters", "whitespace visualizer", "remove zero width space", "find invisible characters", "remove non breaking space", "crlf to lf converter", "show tabs and spaces", "remove trailing whitespace"],
     seoH1: "Whitespace Visualizer and Hidden Character Remover",
     seoH2s: ["How to Find and Remove Hidden Whitespace", "Frequently Asked Questions", "Related Tools"],
@@ -703,7 +703,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Case Converter: camelCase, snake_case & More",
     seoDescription:
-      "Convert text between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, Title Case, Sentence case and more, all at once. Free and in your browser.",
+      "Convert text to camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, Title Case and Sentence case at once. Free.",
     keywords: ["case converter", "text case converter", "convert case online", "camelcase converter", "snake case converter", "title case converter", "change case of text", "uppercase to lowercase"],
     seoH1: "Case Converter",
     seoH2s: ["How to Convert Text Case", "Frequently Asked Questions", "Related Tools"],
@@ -738,7 +738,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "URL Slug Generator: Title to Slug Online",
     seoDescription:
-      "Turn titles into clean, SEO-friendly URL slugs. Transliterates accents, removes stop words, sets a separator and max length, and works in bulk. Free, private.",
+      "Turn titles into clean URL slugs: transliterate accents, drop stop words, set separator and max length, in bulk. Free, private.",
     keywords: ["slug generator", "url slug generator", "title to slug", "slugify online", "seo friendly url generator", "convert text to url slug", "permalink generator", "remove accents from url"],
     seoH1: "URL Slug Generator",
     seoH2s: ["How to Create a URL Slug", "Frequently Asked Questions", "Related Tools"],
@@ -772,7 +772,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Regex Tester: Test Regular Expressions Online",
     seoDescription:
-      "Test regex online with live match highlighting, named capture groups, a match table, replace preview and clear error help. Free, private, runs in your browser.",
+      "Test regex online with live match highlighting, named groups, a match table, replace preview and clear error help. Runs in-browser.",
     keywords: ["regex tester", "regex test online", "regular expression tester", "javascript regex tester", "regex checker", "test regex", "regex match online", "regex101 alternative"],
     seoH1: "Regex Tester",
     seoH2s: ["How to Test a Regular Expression", "Frequently Asked Questions", "Related Tools"],
@@ -808,7 +808,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Regex Library: Common Patterns, Tested",
     seoDescription:
-      "Copy tested regex patterns for email, URL, IPv4/IPv6, dates, phone, UUID, PAN, GSTIN, IFSC and PIN codes, with examples and a built-in tester. Free and private.",
+      "Copy tested regex patterns for email, URL, IPv4/IPv6, dates, UUID, PAN, GSTIN, IFSC and PIN codes, with a built-in tester.",
     keywords: ["regex library", "common regex patterns", "regex for email", "regex for phone number", "regex for date", "pan card regex", "gst number regex", "ipv4 regex", "regex examples"],
     seoH1: "Regex Library: Common Patterns",
     seoH2s: ["How to Use a Regex Pattern", "Frequently Asked Questions", "Related Tools"],
@@ -843,7 +843,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Regex Escape: Escape Special Characters",
     seoDescription:
-      "Escape regex special characters like . * + ? ( ) [ ] for JavaScript, Python re.escape or POSIX ERE, or unescape a pattern. Free, private, no upload.",
+      "Escape regex special characters like . * + ? ( ) [ ] for JavaScript, Python re.escape or POSIX ERE, or unescape a pattern. Free.",
     keywords: ["regex escape", "escape regex special characters", "regex escape online", "javascript escape regex", "python re.escape online", "escape string for regex", "regex unescape"],
     seoH1: "Regex Escape Tool",
     seoH2s: ["How to Escape Text for a Regex", "Frequently Asked Questions", "Related Tools"],
@@ -877,7 +877,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Regex Extractor: Pull Matches from Text",
     seoDescription:
-      "Extract all regex matches or capture groups from text into a list, JSON or CSV. Presets for emails, URLs, IPs and phone numbers. Free, private, no upload.",
+      "Extract every regex match or capture group from text into a list, JSON or CSV, with presets for emails, URLs, IPs and phones.",
     keywords: ["regex extractor", "extract regex matches", "extract emails from text", "extract urls from text", "regex capture group extractor", "extract numbers from text", "regex to csv"],
     seoH1: "Regex Match Extractor",
     seoH2s: ["How to Extract Matches with Regex", "Frequently Asked Questions", "Related Tools"],
@@ -913,7 +913,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Regex Split: Split Text by Pattern Online",
     seoDescription:
-      "Split text by a regex or plain delimiter with max splits, kept delimiters, trimming and empty-item removal. Output lines, JSON or CSV. Free and runs locally.",
+      "Split text by regex or a plain delimiter, with max splits, kept delimiters and trimming. Output as lines, JSON or CSV. Runs locally.",
     keywords: ["regex split", "split text by regex", "split string online", "split text by delimiter", "string split tool", "split by multiple delimiters", "javascript split regex"],
     seoH1: "Split Text by Regex",
     seoH2s: ["How to Split Text with a Regex", "Frequently Asked Questions", "Related Tools"],
@@ -947,7 +947,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Diff Checker: Compare Text Online",
     seoDescription:
-      "Compare two texts and see every difference side by side or unified, by line, word or character. Ignore whitespace or case and download a .diff. Free, no upload.",
+      "Compare two texts side by side or unified, by line, word or character, ignoring whitespace or case, and download a .diff. Free.",
     keywords: ["diff checker", "text compare", "compare text online", "diff tool online", "compare two texts", "find difference between two texts", "online diff", "side by side diff"],
     seoH1: "Diff Checker: Compare Text",
     seoH2s: ["How to Compare Two Texts", "Frequently Asked Questions", "Related Tools"],
@@ -983,7 +983,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JWT Decoder & Verifier Online (No Upload)",
     seoDescription:
-      "Decode any JWT to see its header, payload and expiry in plain time, then verify the signature with HS, RS, PS, ES or EdDSA keys. Free and private, in-browser.",
+      "Decode any JWT header, payload and expiry, then verify the signature with HS, RS, PS, ES or EdDSA keys. Free, private, in-browser.",
     keywords: ["jwt decoder", "decode jwt", "jwt decode online", "jwt verify", "jwt parser", "jwt token decoder", "verify jwt signature", "jwt expiration check"],
     seoH1: "JWT Decoder and Signature Verifier",
     seoH2s: ["How to Decode and Verify a JWT", "Frequently Asked Questions", "Related Tools"],
@@ -1018,7 +1018,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "JWT Generator: Create & Sign Tokens Online",
     seoDescription:
-      "Create a signed JWT with HS256, RS256, ES256, PS256 or EdDSA. Edit claims, set expiry in one click and generate test keys. Free; keys never leave your browser.",
+      "Create a signed JWT with HS256, RS256, ES256, PS256 or EdDSA, edit claims, set expiry and generate test keys. Keys stay local.",
     keywords: ["jwt generator", "create jwt", "jwt encoder", "generate jwt token online", "sign jwt", "jwt builder", "rs256 jwt generator", "hs256 jwt generator"],
     seoH1: "JWT Generator",
     seoH2s: ["How to Create a Signed JWT", "Frequently Asked Questions", "Related Tools"],
@@ -1053,7 +1053,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Timestamp Converter: Unix Time to Date",
     seoDescription:
-      "Convert a Unix timestamp to a date or a date to a timestamp in any time zone. Handles seconds, ms, µs and ns, ISO 8601 and RFC 2822. Free, runs in your browser.",
+      "Convert Unix timestamps to dates and back in any time zone. Handles seconds, ms, µs and ns, ISO 8601 and RFC 2822. Free.",
     keywords: ["timestamp converter", "unix timestamp to date", "date to timestamp", "timestamp to date", "convert timestamp", "milliseconds to date", "iso 8601 converter", "current unix time"],
     seoH1: "Timestamp Converter",
     seoH2s: ["How to Convert a Timestamp", "Frequently Asked Questions", "Related Tools"],
@@ -1087,7 +1087,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Number Base Converter (Binary, Hex, Octal)",
     seoDescription:
-      "Convert numbers between binary, octal, decimal, hexadecimal and any base from 2 to 36. Exact for huge numbers, with two's complement. Free and in your browser.",
+      "Convert numbers between binary, octal, decimal, hex and any base from 2 to 36, exact for huge values, with two's complement.",
     keywords: ["number base converter", "base converter", "binary converter", "hex converter", "radix converter", "base 36 converter", "two's complement calculator", "octal converter"],
     seoH1: "Number Base Converter",
     seoH2s: ["How to Convert Between Number Bases", "Frequently Asked Questions", "Related Tools"],
@@ -1121,7 +1121,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "UUID Generator (v4 & v7) and Validator",
     seoDescription:
-      "Generate random UUID v4 or sortable v7 IDs in bulk, in any format, and decode any UUID's version and timestamp. Free, secure, and nothing leaves your browser.",
+      "Generate random UUID v4 or sortable v7 IDs in bulk and in any format, and decode a UUID's version and timestamp. Runs in-browser.",
     keywords: ["uuid generator", "generate uuid", "uuid v4 generator", "uuid v7 generator", "random uuid", "bulk uuid generator", "uuid validator", "uuid decoder"],
     seoH1: "UUID Generator",
     seoH2s: ["How to Generate UUIDs", "Frequently Asked Questions", "Related Tools"],
@@ -1156,7 +1156,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Nano ID Generator & Collision Calculator",
     seoDescription:
-      "Generate Nano IDs with any length and alphabet and see how long until a collision becomes likely. Secure, unbiased randomness. Free and private in your browser.",
+      "Generate Nano IDs with any length and alphabet using secure randomness, and see how long until a collision becomes likely. Free.",
     keywords: ["nanoid generator", "nano id generator", "nanoid collision calculator", "short id generator", "random id generator", "url safe id", "custom alphabet id generator"],
     seoH1: "Nano ID Generator",
     seoH2s: ["How to Generate Nano IDs", "Frequently Asked Questions", "Related Tools"],
@@ -1190,7 +1190,7 @@ export const developerTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Hash Generator: MD5, SHA-256, SHA-512 Online",
     seoDescription:
-      "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text at once, with HMAC and a check against an expected hash. Free and private, in your browser.",
+      "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text at once, with HMAC and an expected-hash check. Free, private.",
     keywords: ["hash generator", "sha256 hash generator", "md5 hash generator", "sha512 generator", "online hash calculator", "hmac generator", "sha1 hash", "text to hash"],
     seoH1: "Hash Generator",
     seoH2s: ["How to Generate a Hash", "Frequently Asked Questions", "Related Tools"],

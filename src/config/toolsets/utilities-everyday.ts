@@ -12,7 +12,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "QR Code Generator: Free, No Expiry, Logo",
     seoDescription:
-      "Free QR code generator for URLs, Wi-Fi, contacts, UPI, email, SMS and events. Custom colours, centre logo, PNG or SVG download. Static codes that never expire.",
+      "QR code generator for URLs, Wi-Fi, contacts, UPI, email, SMS and events, with custom colours, centre logo, PNG or SVG. Never expires.",
     keywords: ["qr code generator", "free qr code generator", "qr code generator with logo", "create qr code", "qr code maker", "wifi qr code", "upi qr code", "qr code for website link", "qr code svg download"],
     seoH1: "QR Code Generator",
     seoH2s: ["How to Make a QR Code", "Frequently Asked Questions", "Related Tools"],
@@ -48,7 +48,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Word Counter: Words, Characters & Reading Time",
     seoDescription:
-      "Count words, characters, sentences and paragraphs as you type. See reading and speaking time, keyword density and readability. Free, private, works offline.",
+      "Word counter for words, characters, sentences and paragraphs, with reading time, keyword density and readability. Free, works offline.",
     keywords: ["word counter", "word count", "character counter", "count words online", "word count tool", "how many words", "reading time calculator", "keyword density checker", "words to pages"],
     seoH1: "Word Counter",
     seoH2s: ["How to Count Words in Your Text", "Frequently Asked Questions", "Related Tools"],
@@ -84,7 +84,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Date Difference Calculator: Days Between Dates",
     seoDescription:
-      "Find the days, weeks, months and years between two dates. Include the end date, see weekdays, hours and minutes. Free, private date duration calculator.",
+      "Date difference calculator for days, weeks, months and years between two dates, with weekdays, hours and an end-date option. Free.",
     keywords: ["date difference calculator", "days between dates", "date calculator", "how many days between two dates", "date duration calculator", "days calculator", "months between dates", "weeks between dates"],
     seoH1: "Date Difference Calculator",
     seoH2s: ["How to Count the Days Between Two Dates", "Frequently Asked Questions", "Related Tools"],
@@ -118,7 +118,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Time Zone Converter & Meeting Planner",
     seoDescription:
-      "Convert time between cities and time zones: IST, PST, EST, GMT and more. Daylight saving handled, many zones at once and a meeting planner grid. Free.",
+      "Time zone converter for IST, PST, EST, GMT and more, with daylight saving handled, several zones at once and a meeting planner. Free.",
     keywords: ["time zone converter", "time converter", "ist to est", "pst to ist", "convert time zones", "meeting planner time zones", "world time converter", "gmt to ist", "est to pst"],
     seoH1: "Time Zone Converter",
     seoH2s: ["How to Convert Time Between Time Zones", "Frequently Asked Questions", "Related Tools"],
@@ -153,7 +153,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Random Name Picker & Spinner Wheel",
     seoDescription:
-      "Pick a random name from a list with a spinning wheel or an instant draw. Remove winners, pick several at once and keep a history. Fair, free, nothing uploaded.",
+      "Random name picker with a spinning wheel or instant draw. Remove winners, pick several at once and keep a history. Free, nothing uploaded.",
     keywords: ["random name picker", "random picker", "name picker wheel", "random name generator from list", "pick a random name", "random winner picker", "giveaway picker", "random choice generator"],
     seoH1: "Random Name Picker",
     seoH2s: ["How to Pick a Random Name", "Frequently Asked Questions", "Related Tools"],
@@ -187,7 +187,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Add Days to a Date: Date Calculator",
     seoDescription:
-      "Add or subtract days, weeks, months or years from any date, or count business days only. See the resulting date, weekday and week number. Free and private.",
+      "Add or subtract days, weeks, months or years from a date, or count business days only. Shows the date, weekday and week number. Free.",
     keywords: ["add days to date", "date calculator add days", "subtract days from date", "what date is 90 days from today", "business days calculator", "date plus days", "add months to date", "days from today"],
     seoH1: "Add or Subtract Days from a Date",
     seoH2s: ["How to Add Days to a Date", "Frequently Asked Questions", "Related Tools"],
@@ -221,7 +221,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Working Days Calculator with Holidays",
     seoDescription:
-      "Count working days between two dates. Choose your weekend (Sat-Sun, Fri-Sat, Sunday only, 2nd/4th Saturday) and paste a holiday list. Free and private.",
+      "Working days calculator with custom weekends like Sat-Sun, Fri-Sat or 2nd/4th Saturday, plus a pasted holiday list. Free and private.",
     keywords: ["working days calculator", "business days calculator", "working days between two dates", "business days between dates", "workdays calculator", "how many working days", "working days excluding holidays", "net working days"],
     seoH1: "Working Days Calculator",
     seoH2s: ["How to Count Working Days", "Frequently Asked Questions", "Related Tools"],
@@ -255,7 +255,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Time Calculator: Add Hours & Minutes",
     seoDescription:
-      "Add and subtract hours, minutes and seconds, total a list of durations for a timesheet, or add time to a clock time. Decimal hours included. Free and private.",
+      "Time calculator to add or subtract hours, minutes and seconds, total timesheet durations or add to a clock time. Decimal hours too.",
     keywords: ["time calculator", "add hours and minutes", "hours calculator", "time duration calculator", "add time", "timesheet calculator", "hours and minutes calculator", "convert minutes to decimal hours"],
     seoH1: "Time Calculator",
     seoH2s: ["How to Add and Subtract Time", "Frequently Asked Questions", "Related Tools"],
@@ -289,7 +289,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Duration Calculator: Time Between Two Dates",
     seoDescription:
-      "Calculate the exact time between two dates and times in days, hours, minutes and seconds. Accounts for daylight saving in your time zone. Free, no sign-up.",
+      "Duration calculator for the exact time between two dates and times in days, hours, minutes and seconds, daylight saving included. Free.",
     keywords: ["duration calculator", "time between two dates", "hours between two times", "time difference calculator", "elapsed time calculator", "hours between dates", "how many hours between", "time duration between dates"],
     seoH1: "Duration Calculator",
     seoH2s: ["How to Calculate the Time Between Two Dates", "Frequently Asked Questions", "Related Tools"],
@@ -321,7 +321,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "World Clock: Current Time in Cities",
     seoDescription:
-      "See the current local time in cities around the world, live, with UTC offsets, day or night and the difference from your time. Pin your own cities. Free.",
+      "World clock showing live local time in cities worldwide with UTC offsets, day or night, and the gap from your time. Pin your cities.",
     keywords: ["world clock", "current time around the world", "time in different countries", "world time", "time now in new york", "time in london now", "world clock online", "international time"],
     seoH1: "World Clock",
     seoH2s: ["How to Use the World Clock", "Frequently Asked Questions", "Related Tools"],
@@ -354,7 +354,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Week Number Calculator: ISO & US Weeks",
     seoDescription:
-      "What week number is it? Get the ISO 8601 and US week number for any date, the week's Monday-to-Sunday range and a list of all weeks in the year. Free tool.",
+      "Week number calculator for ISO 8601 and US week numbers of any date, the Monday-to-Sunday range and every week in the year. Free.",
     keywords: ["week number", "what week is it", "week number calculator", "iso week number", "current week number", "week of the year", "calendar week number", "kw kalenderwoche"],
     seoH1: "Week Number Calculator",
     seoH2s: ["How to Find the Week Number", "Frequently Asked Questions", "Related Tools"],
@@ -386,7 +386,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Date Formatter: ISO 8601, strftime, Unix",
     seoDescription:
-      "Format any date as ISO 8601, RFC 2822, Unix timestamp or locale text, or test a custom strftime or Moment-style pattern in any time zone. Free developer tool.",
+      "Date formatter for ISO 8601, RFC 2822, Unix timestamps and locale text, with custom strftime or Moment-style patterns in any time zone.",
     keywords: ["date formatter", "date format converter", "iso 8601 format", "strftime format", "unix timestamp to date", "rfc 2822 date", "moment format", "date format online"],
     seoH1: "Date Formatter",
     seoH2s: ["How to Format a Date", "Frequently Asked Questions", "Related Tools"],
@@ -420,7 +420,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Relative Time: “3 Days Ago” Calculator",
     seoDescription:
-      "Turn a date into relative time such as 3 days ago or in 2 weeks, in 20+ languages, or find the date 90 days ago. Uses Intl.RelativeTimeFormat. Free, private.",
+      "Relative time calculator: turn a date into 3 days ago or in 2 weeks in 20+ languages, or find the date 90 days back. Free, private.",
     keywords: ["relative time", "time ago calculator", "days ago calculator", "how long ago", "what date was 90 days ago", "intl relativetimeformat", "time ago format", "weeks ago from today"],
     seoH1: "Relative Time Calculator",
     seoH2s: ["How to Show a Date as Relative Time", "Frequently Asked Questions", "Related Tools"],
@@ -453,7 +453,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Countdown to Date: Live Shareable Timer",
     seoDescription:
-      "Create a live countdown to any date and time: days, hours, minutes and seconds. Share it with a link, show it in the browser tab. Free, no account, no sign-up.",
+      "Countdown to a date with live days, hours, minutes and seconds. Share it by link and show it in the browser tab. Free, no account needed.",
     keywords: ["countdown to date", "countdown timer to date", "days until", "how many days until christmas", "new year countdown", "event countdown", "countdown clock online", "days left until"],
     seoH1: "Countdown to a Date",
     seoH2s: ["How to Create a Countdown", "Frequently Asked Questions", "Related Tools"],
@@ -487,7 +487,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "What Day Was It? Day of the Week Finder",
     seoDescription:
-      "Find what day of the week any date falls on, past or future. See the day of the year, ISO week, quarter and the same date in other years. Free and instant.",
+      "Day of the week calculator for any past or future date, plus day of the year, ISO week, quarter and the same date in other years. Free.",
     keywords: ["day of the week calculator", "what day was it", "what day of the week was i born", "day finder", "what day is", "day of week for date", "weekday calculator", "what day will it be"],
     seoH1: "Day of the Week Calculator",
     seoH2s: ["How to Find the Day of the Week", "Frequently Asked Questions", "Related Tools"],
@@ -519,7 +519,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Online Stopwatch with Laps & Splits",
     seoDescription:
-      "Free online stopwatch with lap and split times, fastest and slowest lap highlighted, keyboard shortcuts and CSV export. Hundredths display, no drift.",
+      "Online stopwatch with lap and split times, fastest and slowest laps highlighted, keyboard shortcuts, hundredths and CSV export. Free.",
     keywords: ["stopwatch", "online stopwatch", "stopwatch with laps", "lap timer", "split timer", "stop watch online", "stopwatch with milliseconds", "stopwatch with keyboard shortcuts"],
     seoH1: "Online Stopwatch",
     seoH2s: ["How to Use the Stopwatch", "Frequently Asked Questions", "Related Tools"],
@@ -552,7 +552,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Online Timer: Countdown with Alarm",
     seoDescription:
-      "Free online countdown timer with alarm sound. Set hours, minutes and seconds or pick 1, 5, 10 or 25 minutes, add a minute, get a notification. No sign-up.",
+      "Online countdown timer with alarm sound and notification. Set any time or pick 1, 5, 10 or 25 minutes, add a minute. Free, no sign-up.",
     keywords: ["timer", "online timer", "countdown timer", "5 minute timer", "10 minute timer", "timer with alarm", "set a timer", "1 minute timer", "kitchen timer"],
     seoH1: "Online Countdown Timer",
     seoH2s: ["How to Set a Timer", "Frequently Asked Questions", "Related Tools"],
@@ -585,7 +585,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Pomodoro Timer: 25/5 Focus Timer Online",
     seoDescription:
-      "Free Pomodoro timer: 25-minute focus sessions, 5-minute breaks and a long break every 4. Custom lengths, auto-start, sounds and notifications. No sign-up.",
+      "Pomodoro timer with 25-minute focus sessions, 5-minute breaks and a long break every 4. Custom lengths, auto-start and sounds. Free.",
     keywords: ["pomodoro timer", "pomodoro", "focus timer", "study timer", "25 minute timer", "tomato timer", "pomodoro technique timer", "study with me timer"],
     seoH1: "Pomodoro Timer",
     seoH2s: ["How to Use the Pomodoro Technique", "Frequently Asked Questions", "Related Tools"],
@@ -619,7 +619,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Online Metronome with Tap Tempo",
     seoDescription:
-      "Free online metronome, 20–300 BPM, with tap tempo, accents, time signatures like 3/4 and 6/8, triplets and subdivisions. Rock-steady Web Audio timing. No ads.",
+      "Online metronome from 20 to 300 BPM with tap tempo, accents, time signatures like 3/4 and 6/8, triplets and Web Audio timing. Free.",
     keywords: ["metronome", "online metronome", "metronome online free", "tap tempo", "bpm metronome", "metronome 3/4", "metronome with subdivisions", "drum metronome"],
     seoH1: "Online Metronome",
     seoH2s: ["How to Use the Metronome", "Frequently Asked Questions", "Related Tools"],
@@ -652,7 +652,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Tone Generator: Online Frequency Generator",
     seoDescription:
-      "Free tone generator: play any frequency from 1 Hz to 24 kHz as a sine, square, sawtooth or triangle wave, run frequency sweeps and test left/right speakers.",
+      "Online tone generator for any frequency from 1 Hz to 24 kHz in sine, square, sawtooth or triangle, with sweeps and left/right tests.",
     keywords: ["tone generator", "frequency generator", "online tone generator", "hz generator", "sine wave generator", "speaker test", "left right speaker test", "frequency sweep", "440 hz tone"],
     seoH1: "Online Tone Generator",
     seoH2s: ["How to Generate a Tone", "Frequently Asked Questions", "Related Tools"],
@@ -686,7 +686,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "White Noise Generator: Sleep & Focus",
     seoDescription:
-      "Free white noise generator with pink and brown noise, volume control and a sleep timer that fades out. Generated live in your browser, no ads, loops seamlessly.",
+      "White noise generator with pink and brown noise, volume control and a fading sleep timer. Loops seamlessly in your browser, no ads.",
     keywords: ["white noise", "white noise generator", "white noise for sleeping", "white noise online", "noise generator", "white noise for babies", "sleep sounds", "focus noise"],
     seoH1: "White Noise Generator",
     seoH2s: ["How to Use the Noise Generator", "Frequently Asked Questions", "Related Tools"],
@@ -719,7 +719,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Random Number Generator: 1–10, 1–100, Unique",
     seoDescription:
-      "Generate random numbers in any range: 1 to 10, 1 to 100, lottery picks, unique lists or decimals. Uses your browser's secure random generator. Free and private.",
+      "Random number generator for any range, lottery picks, unique lists or decimals, using your browser's secure random source. Free, private.",
     keywords: ["random number generator", "random number", "rng", "random number between 1 and 10", "random number 1-100", "number picker", "lottery number generator", "random number list"],
     seoH1: "Random Number Generator",
     seoH2s: ["How to Generate Random Numbers", "Frequently Asked Questions", "Related Tools"],
@@ -752,7 +752,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Random Name Generator by Country & Gender",
     seoDescription:
-      "Generate random first and last names by country and gender: Indian, American, British, German, Spanish and more. For characters, games and test data. Free.",
+      "Random name generator for first and last names by country and gender, including Indian, American and British. For games and test data.",
     keywords: ["random name generator", "name generator", "fake name generator", "random indian names", "character name generator", "random first name", "random full name generator", "boy and girl names generator"],
     seoH1: "Random Name Generator",
     seoH2s: ["How to Generate Random Names", "Frequently Asked Questions", "Related Tools"],
@@ -785,7 +785,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Dice Roller: Roll d4–d100, 3d6+2 Notation",
     seoDescription:
-      "Roll virtual dice online: d4, d6, d8, d10, d12, d20 and d100, or type notation like 3d6+2, 4d6 drop lowest and 2d20 advantage. Fair and free. Coin flip too.",
+      "Dice roller for d4 to d100, or notation like 3d6+2, 4d6 drop lowest and 2d20 advantage. Fair virtual dice with a coin flip too. Free.",
     keywords: ["dice roller", "roll a dice", "virtual dice", "d20 roller", "dnd dice roller", "roll 2 dice", "dice notation", "online dice"],
     seoH1: "Dice Roller",
     seoH2s: ["How to Roll Dice Online", "Frequently Asked Questions", "Related Tools"],
@@ -817,7 +817,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Random Team Generator: Split Into Groups",
     seoDescription:
-      "Split a list of names into random teams or groups by number of teams or people per team. Captains, team names, CSV export. Fair, free and nothing uploaded.",
+      "Random team generator that splits names into teams by count or team size, with captains, team names and CSV export. Free, no upload.",
     keywords: ["random team generator", "team generator", "random group generator", "split into teams", "team picker", "random groups", "make teams", "group maker for classroom"],
     seoH1: "Random Team Generator",
     seoH2s: ["How to Make Random Teams", "Frequently Asked Questions", "Related Tools"],
@@ -850,7 +850,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "QR Code Scanner: Scan from Image or Camera",
     seoDescription:
-      "Scan a QR code from an image, a screenshot or your webcam, right in the browser. Read links, Wi-Fi passwords, contacts and UPI codes. Nothing is uploaded.",
+      "QR code scanner for images, screenshots or your webcam, in the browser. Reads links, Wi-Fi passwords, contacts and UPI. Nothing uploaded.",
     keywords: ["qr code scanner", "scan qr code from image", "qr code reader", "qr scanner online", "scan qr code on laptop", "qr code scanner from screenshot", "read qr code", "wifi qr code scanner"],
     seoH1: "QR Code Scanner",
     seoH2s: ["How to Scan a QR Code Online", "Frequently Asked Questions", "Related Tools"],
@@ -883,7 +883,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Barcode Generator: EAN-13, UPC, Code 128",
     seoDescription:
-      "Free barcode generator for Code 128, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, ITF-14, MSI and Codabar. Automatic check digits, PNG or SVG, bulk ZIP download.",
+      "Barcode generator for Code 128, EAN-13, UPC-A, Code 39, ITF-14 and more, with auto check digits, PNG or SVG and bulk ZIP download.",
     keywords: ["barcode generator", "free barcode generator", "ean 13 barcode generator", "upc barcode generator", "code 128 barcode generator", "bulk barcode generator", "barcode maker", "barcode svg"],
     seoH1: "Barcode Generator",
     seoH2s: ["How to Create a Barcode", "Frequently Asked Questions", "Related Tools"],
@@ -918,7 +918,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Lorem Ipsum Generator: Placeholder Text",
     seoDescription:
-      "Generate Lorem Ipsum placeholder text by paragraphs, sentences, words or list items. Classic opening, optional HTML tags, copy or download. Free and instant.",
+      "Lorem Ipsum generator for placeholder text by paragraphs, sentences, words or list items, with optional HTML tags. Copy or download.",
     keywords: ["lorem ipsum generator", "lorem ipsum", "placeholder text", "dummy text generator", "lorem ipsum text", "filler text", "lorem ipsum html", "random text generator"],
     seoH1: "Lorem Ipsum Generator",
     seoH2s: ["How to Generate Lorem Ipsum", "Frequently Asked Questions", "Related Tools"],

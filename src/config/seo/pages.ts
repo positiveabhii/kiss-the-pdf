@@ -59,8 +59,8 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Add text, images, shapes, highlights, notes and drawings to a PDF with free editing tools that run in your browser. No upload, no sign-up, no watermark.",
   },
   "security": {
-    title: "PDF & File Security Tools \u2013 Free, No Upload",
-    description: "Protect, unlock and redact PDFs, encrypt files, generate passwords and 2FA codes, and strip photo metadata with free tools in your browser. No uploads.",
+    title: "PDF Security Tools – Protect, Unlock, Redact Free",
+    description: "Password-protect, unlock and redact PDFs, set print and copy permissions, and repair broken files with free tools in your browser. Nothing is uploaded.",
   },
   "forms": {
     title: "PDF Form & Signature Tools – Free, No Upload",
@@ -73,6 +73,10 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
   "reading": {
     title: "PDF Reader, Search & Compress Tools – Free",
     description: "Read, search, present, compare and compress PDFs with free tools that run in your browser. No upload, no sign-up, and nothing to install on your computer.",
+  },
+  "privacy": {
+    title: "File & Privacy Tools – Passwords, Encryption, EXIF",
+    description: "Generate passwords and 2FA codes, encrypt files and text, check checksums and remove photo location data with free tools that run in your browser. No upload.",
   },
   "design": {
     title: "Free Design Tools Online \u2013 Colours, CSS & Icons",

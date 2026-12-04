@@ -13,7 +13,7 @@ export const netDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Subnet Calculator: IPv4 CIDR Calculator Online",
     seoDescription:
-      "Free IPv4 subnet calculator: network, broadcast, host range, mask and wildcard for any CIDR, plus subnet splitting, VLSM and range to CIDR. Runs locally.",
+      "IPv4 subnet calculator: network, broadcast, host range, mask and wildcard for any CIDR, plus splitting, VLSM and range to CIDR.",
     keywords: [
       "subnet calculator",
       "ip subnet calculator",
@@ -59,7 +59,7 @@ export const netDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "IPv6 Subnet Calculator: Compress & Expand",
     seoDescription:
-      "IPv6 calculator for prefixes and subnets: compress to RFC 5952 form, expand, find the network range, count /64s, list subnets and get ip6.arpa names. Free.",
+      "IPv6 subnet calculator: RFC 5952 compression, expansion, network range, /64 count, subnet lists and ip6.arpa names. Free.",
     keywords: [
       "ipv6 calculator",
       "ipv6 subnet calculator",
@@ -104,7 +104,7 @@ export const netDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "IP Address Converter: Decimal, Hex & Binary",
     seoDescription:
-      "Convert IPv4 addresses between dotted decimal, 32-bit integer, hex, binary and octal. Detects the format, converts lists in bulk to CSV, free and private.",
+      "IP address converter for IPv4: dotted decimal, 32-bit integer, hex, binary and octal. Auto-detects input, bulk lists to CSV.",
     keywords: [
       "ip address converter",
       "ip to decimal",
@@ -147,7 +147,7 @@ export const netDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Chmod Calculator: Linux Permissions Online",
     seoDescription:
-      "Free chmod calculator: tick permissions to get octal (755) and symbolic (rwxr-xr-x) modes, apply u+x style changes, check umask and copy the chmod command.",
+      "Chmod calculator: tick permissions to get octal (755) and symbolic (rwxr-xr-x) modes, apply u+x changes and check umask.",
     keywords: [
       "chmod calculator",
       "chmod 755",
@@ -197,7 +197,7 @@ export const netVariants: ToolVariant[] = [
       description: "Split an IPv4 CIDR block into equal subnets or VLSM subnets.",
       seoTitle: "CIDR Splitter: Split a Subnet into Subnets",
       seoDescription:
-        "Split any IPv4 CIDR block into equal subnets by count or prefix, or plan VLSM from host counts. See every range and export the table as CSV. Free, in-browser.",
+        "CIDR splitter: divide an IPv4 block into equal subnets by count or prefix, or plan VLSM from host counts. Export ranges as CSV.",
       keywords: ["cidr splitter", "split subnet", "subnet splitter", "divide network into subnets", "vlsm calculator", "split /24 into /26", "subnetting calculator"],
       seoH1: "CIDR Splitter",
       introParagraph:
@@ -229,7 +229,7 @@ export const netVariants: ToolVariant[] = [
       description: "Convert a start and end IPv4 address into the minimal list of CIDR blocks.",
       seoTitle: "IP Range to CIDR Converter (IPv4)",
       seoDescription:
-        "Convert any IPv4 start–end range into the shortest list of CIDR blocks that covers it exactly. Copy the list for firewalls and allowlists. Free, no upload.",
+        "Convert an IPv4 start–end range to the shortest exact list of CIDR blocks, ready to copy for firewalls and allowlists. No upload.",
       keywords: ["ip range to cidr", "ip range to cidr converter", "convert ip range to cidr", "range to subnet", "ip range to subnet mask", "cidr from ip range"],
       seoH1: "IP Range to CIDR Converter",
       introParagraph:

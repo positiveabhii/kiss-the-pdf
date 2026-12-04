@@ -61,7 +61,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Receipt Generator: Free Payment Receipt PDF",
     seoDescription:
-      "Create a payment receipt in seconds: items, amount received, payment method, transaction ID and a PAID stamp. Download a clean PDF free. Private, no sign-up.",
+      "Receipt generator for payments: list items, amount received, payment method and transaction ID, add a PAID stamp. Free PDF, no sign-up.",
     keywords: ["receipt generator", "receipt maker", "payment receipt", "cash receipt format", "rent receipt", "create receipt online free", "money receipt pdf", "online receipt generator"],
     seoH1: "Receipt Generator",
     seoH2s: H2("How to Make a Receipt"),
@@ -96,7 +96,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Quotation Generator: Free Quote & Estimate PDF",
     seoDescription:
-      "Make a professional quotation or estimate with line items, discounts, tax, a valid-until date and a customer acceptance line. Download the PDF free. No sign-up.",
+      "Quotation generator with line items, discounts, tax, a valid-until date and a customer acceptance line. Download the PDF free, no sign-up.",
     keywords: ["quotation generator", "quotation format", "estimate generator", "quote maker", "price quotation template", "create quotation online", "free estimate template", "quotation pdf"],
     seoH1: "Quotation Generator",
     seoH2s: H2("How to Make a Quotation"),
@@ -131,7 +131,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Bill Generator: Make a Bill Online Free",
     seoDescription:
-      "Create a bill for your shop or service in seconds: items, tax, discount, payment mode, round-off and total in words. Print or download a PDF. Free, no sign-up.",
+      "Bill generator for shops and services: items, tax, discount, payment mode, round-off and total in words. Print or save as PDF. Free.",
     keywords: ["bill generator", "bill maker", "bill format", "online bill maker", "cash bill format", "shop bill", "create bill online free", "bill book format pdf"],
     seoH1: "Bill Generator",
     seoH2s: H2("How to Make a Bill"),
@@ -166,7 +166,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Proforma Invoice Generator: Free PDF",
     seoDescription:
-      "Create a proforma invoice for advance payments, import paperwork or buyer approval, with ship-to address, delivery terms, tax and validity. Free PDF, no signup.",
+      "Proforma invoice generator for advance payments, imports or buyer approval, with ship-to address, delivery terms and validity. Free PDF.",
     keywords: ["proforma invoice", "proforma invoice generator", "proforma invoice format", "pro forma invoice template", "proforma invoice pdf", "proforma invoice for advance payment", "what is a proforma invoice"],
     seoH1: "Proforma Invoice Generator",
     seoH2s: H2("How to Create a Proforma Invoice"),
@@ -201,7 +201,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Purchase Order Generator: Free PO PDF",
     seoDescription:
-      "Create a purchase order with vendor, ship-to address, delivery date, items, tax and payment terms, plus a vendor acceptance line. Download the PO as a free PDF.",
+      "Purchase order generator with vendor, ship-to address, delivery date, items, tax, payment terms and a vendor acceptance line. Free PDF.",
     keywords: ["purchase order generator", "purchase order template", "po generator", "purchase order format", "create purchase order online", "po template pdf", "free purchase order form"],
     seoH1: "Purchase Order Generator",
     seoH2s: H2("How to Create a Purchase Order"),
@@ -236,7 +236,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Credit Note Generator: Free Credit Memo PDF",
     seoDescription:
-      "Issue a credit note against an invoice for returns, overcharges or discounts, with the original invoice number, reason and tax. Free PDF, made in your browser.",
+      "Credit note generator for returns, overcharges or discounts, linked to the original invoice number with reason and tax. Free PDF, no upload.",
     keywords: ["credit note", "credit note generator", "credit note format", "credit memo template", "credit note in gst", "credit note against invoice", "create credit note online"],
     seoH1: "Credit Note Generator",
     seoH2s: H2("How to Issue a Credit Note"),
@@ -271,7 +271,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Packing Slip Generator: Free Delivery Note PDF",
     seoDescription:
-      "Make a packing slip or delivery note with SKUs, quantities, order number, shipping method and tracking number. No prices shown. Free PDF, private, no sign-up.",
+      "Packing slip generator for delivery notes: SKUs, quantities, order number, shipping method and tracking number, no prices. Free PDF.",
     keywords: ["packing slip", "packing slip generator", "packing list template", "delivery note template", "delivery challan format", "packing slip template pdf", "shipping packing slip"],
     seoH1: "Packing Slip Generator",
     seoH2s: H2("How to Make a Packing Slip"),
@@ -306,7 +306,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Expense Report Generator: Free PDF Template",
     seoDescription:
-      "Build an expense report for reimbursement: date, category and amount for each receipt, totals by category, advance deducted and amount due. Free PDF, no upload.",
+      "Expense report generator: date, category and amount per receipt, category totals, advance deducted and amount due. Free PDF, no upload.",
     keywords: ["expense report", "expense report template", "expense report generator", "travel expense report", "reimbursement form", "expense claim form", "business expense report pdf"],
     seoH1: "Expense Report Generator",
     seoH2s: H2("How to Make an Expense Report"),
@@ -342,7 +342,7 @@ export const docDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Timesheet to Invoice: Bill Your Hours Free",
     seoDescription:
-      "Turn time entries into an invoice: date, work done, hours and rate for each entry, total hours, tax and amount due. Free PDF for freelancers, no upload.",
+      "Turn timesheet entries into an invoice: date, work done, hours and rate per line, total hours, tax and amount due. Free PDF for freelancers.",
     keywords: ["timesheet invoice", "hourly invoice template", "timesheet to invoice", "freelance invoice hours", "invoice for hours worked", "consulting invoice template", "hourly billing invoice"],
     seoH1: "Timesheet to Invoice",
     seoH2s: H2("How to Invoice Hours Worked"),

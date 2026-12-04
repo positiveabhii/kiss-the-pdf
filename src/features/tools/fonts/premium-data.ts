@@ -42,7 +42,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Helvetica Free Alternatives: Similar Fonts",
     seoDescription:
-      "Compare free fonts that look like Helvetica, such as Inter and Roboto, side by side with your own text. Honest notes on what differs. Free, no sign-up.",
+      "Free Helvetica alternatives: Inter, Roboto and Hanken Grotesk side by side with your own text, plus honest notes on what differs.",
     keywords: [
       "helvetica free alternative",
       "font similar to helvetica",
@@ -112,7 +112,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Helvetica Neue Alternatives: Free Look-Alikes",
     seoDescription:
-      "Free fonts similar to Helvetica Neue, including Inter and Roboto, shown with your text plus honest notes on the differences. Download free, no sign-up.",
+      "Helvetica Neue alternatives: Inter, Roboto and Schibsted Grotesk shown with your text, with honest notes on each. Free, no sign-up.",
     keywords: [
       "helvetica neue alternative",
       "helvetica neue free alternative",
@@ -178,7 +178,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Free Gotham Alternatives: Similar Fonts",
     seoDescription:
-      "See free fonts similar to Gotham, like Montserrat and Figtree, rendered with your own text. Honest notes on how close each one is. Free download, no sign-up.",
+      "Free Gotham alternatives: Montserrat for wide capitals, Figtree for body text and League Spartan for heavy headlines, with your text.",
     keywords: [
       "gotham font alternative",
       "font similar to gotham",
@@ -248,7 +248,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Gotham Rounded Alternatives: Free Fonts",
     seoDescription:
-      "Find free fonts similar to Gotham Rounded, like Nunito and Varela Round, previewed with your own text. Honest notes on each match. Free download, no sign-up.",
+      "Gotham Rounded alternatives: Nunito, Varela Round and Quicksand previewed with your text. Honest notes on how close each gets. Free.",
     keywords: [
       "gotham rounded alternative",
       "gotham rounded free alternative",
@@ -314,7 +314,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Font Similar to Futura: Free Alternatives",
     seoDescription:
-      "Compare free fonts similar to Futura, like Jost and League Spartan, with your own text side by side. Honest notes on what matches and what differs. Free.",
+      "Font similar to Futura: compare Jost, League Spartan and Josefin Sans with your own text. Honest notes on what matches and what differs.",
     keywords: [
       "font similar to futura",
       "futura font alternative",
@@ -385,7 +385,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Proxima Nova Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Proxima Nova, such as Figtree and Montserrat, rendered with your own text. Honest notes on the differences. Free, no sign-up.",
+      "Proxima Nova alternatives: Figtree is closest in rhythm, Montserrat runs wider, Nunito Sans is softer. Compare them with your own text.",
     keywords: [
       "proxima nova alternative",
       "proxima nova free alternative",
@@ -451,7 +451,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Avenir Font Alternatives: Free Look-Alikes",
     seoDescription:
-      "Free fonts similar to Avenir and Avenir Next, like Nunito Sans and Mulish, compared side by side with your own text. Honest notes. Free download, no sign-up.",
+      "Avenir and Avenir Next alternatives: Nunito Sans, Mulish and Figtree compared side by side with your own text. Honest notes, no sign-up.",
     keywords: [
       "avenir font alternative",
       "avenir next alternative",
@@ -516,7 +516,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Circular Font Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to Circular, like DM Sans and Outfit, previewed with your own text. Honest notes on what is close and what differs. No sign-up.",
+      "Circular font alternatives: DM Sans, Outfit and Plus Jakarta Sans previewed with your text. Honest notes on what is close and what is not.",
     keywords: [
       "circular font alternative",
       "circular std alternative",
@@ -647,7 +647,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Brandon Grotesque Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to Brandon Grotesque, like Jost and Josefin Sans, compared side by side with your own text. Honest notes on the differences. No sign-up.",
+      "Brandon Grotesque alternatives: Jost, Josefin Sans and Raleway compared with your own text, with honest notes on the differences.",
     keywords: [
       "brandon grotesque alternative",
       "brandon grotesque free alternative",
@@ -712,7 +712,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Sofia Pro Alternatives: Free Similar Fonts",
     seoDescription:
-      "Find free fonts similar to Sofia Pro, such as Poppins and Outfit, rendered with your own text. Honest notes on how close each gets. Free download, no sign-up.",
+      "Sofia Pro alternatives: Poppins, Outfit and Urbanist rendered with your own text. Honest notes on how close each gets. Free download.",
     keywords: [
       "sofia pro alternative",
       "sofia pro free alternative",
@@ -777,7 +777,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Graphik Font Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Graphik, like Hanken Grotesk and Inter, with your own text side by side. Honest notes on each match. Free download, no sign-up.",
+      "Graphik font alternatives: Hanken Grotesk, Inter and Schibsted Grotesk side by side with your own text. Honest notes on each match.",
     keywords: [
       "graphik font alternative",
       "font similar to graphik",
@@ -842,7 +842,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Neue Haas Grotesk Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to Neue Haas Grotesk, such as Inter and Roboto, compared side by side with your own text. Honest notes on the differences. No sign-up.",
+      "Neue Haas Grotesk alternatives: Inter, Roboto and Instrument Sans compared with your own text. Honest notes on the differences. Free.",
     keywords: [
       "neue haas grotesk alternative",
       "neue haas grotesk free alternative",
@@ -906,7 +906,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Akzidenz-Grotesk Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Akzidenz-Grotesk, like Archivo and Work Sans, previewed with your own text. Honest notes on what differs. Free, no sign-up.",
+      "Akzidenz-Grotesk alternatives: Archivo, Work Sans and Schibsted Grotesk previewed with your own text. Honest notes on what differs.",
     keywords: [
       "akzidenz grotesk alternative",
       "akzidenz-grotesk free alternative",
@@ -971,7 +971,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "DIN Font Alternatives: Free Similar Fonts",
     seoDescription:
-      "Free fonts similar to DIN, like Barlow and Oswald, shown side by side with your own text. Honest notes on how close each gets to DIN. Free, no sign-up.",
+      "DIN font alternatives: Barlow, Oswald and Roboto shown side by side with your own text. Honest notes on how close each gets. No sign-up.",
     keywords: [
       "din font alternative",
       "din font free alternative",
@@ -1036,7 +1036,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Frutiger Font Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Frutiger, like Source Sans 3 and Open Sans, rendered with your own text. Honest notes on the differences. Free, no sign-up.",
+      "Frutiger font alternatives: Source Sans 3, Open Sans and Hind rendered with your own text. Honest notes on the differences. Free.",
     keywords: [
       "frutiger font alternative",
       "frutiger free alternative",
@@ -1101,7 +1101,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Univers Font Alternatives: Free Look-Alikes",
     seoDescription:
-      "Free fonts similar to Univers, such as Roboto and Public Sans, previewed side by side with your own text. Honest notes on each match. Free, no sign-up.",
+      "Univers font alternatives: Roboto, Public Sans and Inter previewed side by side with your own text. Honest notes on each match. Free.",
     keywords: [
       "univers font alternative",
       "univers free alternative",
@@ -1165,7 +1165,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Gill Sans Alternatives: Free Similar Fonts",
     seoDescription:
-      "Compare free fonts similar to Gill Sans, like Cabin and Lato, with your own text side by side. Honest notes on what matches and what differs. No sign-up.",
+      "Gill Sans alternatives: Cabin, Lato and Tenor Sans compared with your own text. Honest notes on what matches and what differs. Free.",
     keywords: [
       "gill sans alternative",
       "gill sans free alternative",
@@ -1230,7 +1230,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Optima Font Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts with an Optima-like feel, such as Marcellus and Tenor Sans, compared with your own text. Honest notes: no free font in our library is a close copy.",
+      "Optima font alternatives: Marcellus, Tenor Sans and Raleway give an Optima-like feel. Honest notes: none in our library is a close copy.",
     keywords: [
       "optima font alternative",
       "optima free alternative",
@@ -1295,7 +1295,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Myriad Pro Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Myriad Pro, like Source Sans 3 and Open Sans, side by side with your own text. Honest notes on what differs. Free, no sign-up.",
+      "Myriad Pro alternatives: Source Sans 3, Open Sans and Fira Sans side by side with your own text. Honest notes on what differs. Free.",
     keywords: [
       "myriad pro alternative",
       "myriad free alternative",
@@ -1359,7 +1359,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Segoe UI Alternatives: Free Similar Fonts",
     seoDescription:
-      "Find free fonts similar to Segoe UI, such as Open Sans and Source Sans 3, rendered with your own text. Honest notes on each match. Free download, no sign-up.",
+      "Segoe UI alternatives: Open Sans, Source Sans 3 and Lato rendered with your own text. Honest notes on each match. Free download.",
     keywords: [
       "segoe ui alternative",
       "segoe ui free alternative",
@@ -1424,7 +1424,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "SF Pro Alternatives: Free Fonts for Web Apps",
     seoDescription:
-      "Compare free fonts similar to Apple's SF Pro, like Inter and Roboto, with your own text side by side. Honest notes on what differs. Free download, no sign-up.",
+      "SF Pro alternatives for web apps: Inter, Roboto and Geist compared with your own text. Honest notes on how each differs from Apple's font.",
     keywords: [
       "sf pro alternative",
       "san francisco font alternative",
@@ -1489,7 +1489,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Product Sans Alternatives: Free Similar Fonts",
     seoDescription:
-      "Product Sans is Google's private brand font. Compare free look-alikes such as Outfit and Poppins with your own text, with honest notes. Free, no sign-up.",
+      "Product Sans is Google's private brand font. Compare free look-alikes Outfit, Poppins and DM Sans with your own text, with honest notes.",
     keywords: [
       "product sans alternative",
       "google product sans alternative",
@@ -1553,7 +1553,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "GT Walsheim Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to GT Walsheim, like Outfit and Urbanist, with your own text side by side. Honest notes on what matches. Free download, no sign-up.",
+      "GT Walsheim alternatives: Outfit, Urbanist and Poppins compared side by side with your own text. Honest notes on what matches. Free.",
     keywords: [
       "gt walsheim alternative",
       "gt walsheim free alternative",
@@ -1617,7 +1617,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Aeonik Font Alternatives: Free Look-Alikes",
     seoDescription:
-      "Free fonts similar to Aeonik, such as Manrope and Sora, compared side by side with your own text. Honest notes on how close each gets. Free, no sign-up.",
+      "Aeonik font alternatives: Manrope, Sora and DM Sans compared with your own text. Honest notes on how close each gets. Free, no sign-up.",
     keywords: [
       "aeonik font alternative",
       "aeonik free alternative",
@@ -1681,7 +1681,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Apercu Font Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Apercu, like Karla and Work Sans, previewed with your own text. Honest notes on each match and what differs. No sign-up needed.",
+      "Apercu font alternatives: Karla, Work Sans and DM Sans previewed with your own text. Honest notes on each match and what differs.",
     keywords: [
       "apercu font alternative",
       "apercu free alternative",
@@ -1745,7 +1745,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Century Gothic Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to Century Gothic, like Questrial and Didact Gothic, compared side by side with your own text. Honest notes on the differences. No sign-up.",
+      "Century Gothic alternatives: Questrial, Didact Gothic and Poppins side by side with your own text. Honest notes on the differences.",
     keywords: [
       "century gothic alternative",
       "century gothic free alternative",
@@ -1810,7 +1810,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Eurostile Font Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts with a Eurostile-like feel, such as Unbounded and Rubik Mono One, previewed with your text. Honest notes: none here is a close copy. No sign-up.",
+      "Eurostile font alternatives: Unbounded, Rubik Mono One and Space Grotesk give a similar feel. Honest notes: none here is a close copy.",
     keywords: [
       "eurostile font alternative",
       "eurostile free alternative",
@@ -1875,7 +1875,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Adobe Garamond Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Adobe Garamond, like EB Garamond and Cormorant Garamond, with your own text. Honest notes on each match. Free, no sign-up.",
+      "Adobe Garamond alternatives: EB Garamond, Cormorant Garamond and Crimson Pro compared with your own text. Honest notes on each match.",
     keywords: [
       "adobe garamond alternative",
       "garamond free alternative",
@@ -1941,7 +1941,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Baskerville Font Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to commercial Baskerville cuts, like Libre Baskerville, compared side by side with your own text. Honest notes on what differs. No sign-up.",
+      "Baskerville font alternatives: Libre Baskerville, Crimson Pro and Source Serif 4 compared with your text. Honest notes on what differs.",
     keywords: [
       "baskerville font alternative",
       "baskerville free alternative",
@@ -2006,7 +2006,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Didot Font Alternatives: Free Fashion Serifs",
     seoDescription:
-      "Compare free fonts similar to Didot, like Playfair Display and Bodoni Moda, with your own text side by side. Honest notes on each match. Free, no sign-up.",
+      "Didot font alternatives: Playfair Display, Bodoni Moda and Prata as free fashion serifs, shown with your own text. Honest notes on each.",
     keywords: [
       "didot font alternative",
       "didot free alternative",
@@ -2072,7 +2072,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Bodoni Font Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to commercial Bodoni cuts, like Bodoni Moda and Playfair Display, compared with your own text. Honest notes on each match. No sign-up.",
+      "Bodoni font alternatives: Bodoni Moda, Playfair Display and Abril Fatface compared with your own text. Honest notes on each match.",
     keywords: [
       "bodoni font alternative",
       "bodoni free alternative",
@@ -2137,7 +2137,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Canela Font Alternatives: Free Serifs",
     seoDescription:
-      "Free serifs with a Canela-like feel, such as Instrument Serif and Fraunces, compared with your own text. Honest notes: none is a close copy. Free, no sign-up.",
+      "Canela font alternatives: Instrument Serif, Fraunces and Gloock give a Canela-like feel with your text. Honest notes: none is a close copy.",
     keywords: [
       "canela font alternative",
       "canela free alternative",
@@ -2197,7 +2197,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Recoleta Font Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Recoleta, like Fraunces and Young Serif, side by side with your own text. Honest notes on how close each is. Free, no sign-up.",
+      "Recoleta font alternatives: Fraunces and Young Serif side by side with your own text. Honest notes on how close each is. Free, no sign-up.",
     keywords: [
       "recoleta font alternative",
       "recoleta free alternative",
@@ -2262,7 +2262,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Tiempos Font Alternatives: Free Serifs",
     seoDescription:
-      "Free fonts similar to Tiempos, like Newsreader and Source Serif 4, compared side by side with your own text. Honest notes on each match. Free, no sign-up.",
+      "Tiempos font alternatives: Newsreader, Source Serif 4 and Lora compared side by side with your own text. Honest notes on each match.",
     keywords: [
       "tiempos font alternative",
       "tiempos free alternative",
@@ -2326,7 +2326,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Freight Font Alternatives: Free Serifs",
     seoDescription:
-      "Compare free fonts similar to Freight Text and Freight Display, like Crimson Pro and Newsreader, with your own text. Honest notes on each. Free, no sign-up.",
+      "Freight Text and Display alternatives: Crimson Pro, Newsreader and Playfair Display compared with your own text. Honest notes on each.",
     keywords: [
       "freight font alternative",
       "freight text alternative",
@@ -2386,7 +2386,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Trajan Font Alternatives: Free Roman Caps",
     seoDescription:
-      "Free fonts similar to Trajan, like Cinzel and Marcellus, compared side by side with your own text. Honest notes on how close each gets. Free, no sign-up.",
+      "Trajan font alternatives: Cinzel and Marcellus for Roman capitals, compared side by side with your own text. Honest notes on each match.",
     keywords: [
       "trajan font alternative",
       "trajan free alternative",
@@ -2445,7 +2445,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Copperplate Gothic Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts with a Copperplate Gothic feel, like Cinzel and Marcellus, previewed with your text. Honest notes: our library has no close copy. Free, no sign-up.",
+      "Copperplate Gothic alternatives: Cinzel and Marcellus give a similar feel with your text. Honest notes: our library has no close copy.",
     keywords: [
       "copperplate gothic alternative",
       "copperplate font alternative",
@@ -2510,7 +2510,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Cooper Black Alternatives: Free Retro Fonts",
     seoDescription:
-      "Compare free fonts similar to Cooper Black, like Fraunces and Young Serif, with your own text side by side. Honest notes on what is close. Free, no sign-up.",
+      "Cooper Black alternatives: Fraunces, Young Serif and Shrikhand for a retro look, compared with your own text. Honest notes on what is close.",
     keywords: [
       "cooper black alternative",
       "cooper black free alternative",
@@ -2575,7 +2575,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Brush Script Alternatives: Free Fonts",
     seoDescription:
-      "Free fonts similar to Brush Script, like Yellowtail and Kaushan Script, previewed with your own text. Honest notes on each match. No sign-up.",
+      "Brush Script alternatives: Yellowtail, Kaushan Script and Satisfy previewed with your own text. Honest notes on each match. No sign-up.",
     keywords: [
       "brush script alternative",
       "brush script mt alternative",
@@ -2640,7 +2640,7 @@ export const PREMIUM_FONTS: PremiumFont[] = [
     ],
     seoTitle: "Times New Roman Alternatives: Free Fonts",
     seoDescription:
-      "Compare free fonts similar to Times New Roman, like PT Serif and Source Serif 4, with your own text side by side. Honest notes on each. Free, no sign-up.",
+      "Times New Roman alternatives: PT Serif, Source Serif 4 and Libre Baskerville compared side by side with your own text. Honest notes.",
     keywords: [
       "times new roman alternative",
       "times new roman free alternative",

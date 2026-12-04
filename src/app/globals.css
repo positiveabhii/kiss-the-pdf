@@ -115,6 +115,8 @@
   --color-fern-soft: #eef9e8;
   --color-tangerine: #ffad6b;
   --color-tangerine-soft: #ffeedd;
+  --color-mist: #b7c3e6;
+  --color-mist-soft: #eaeef9;
 
   --shadow-chunky-sm: 2px 2px 0 0 var(--kp-shadow);
   --shadow-chunky: 4px 4px 0 0 var(--kp-shadow);

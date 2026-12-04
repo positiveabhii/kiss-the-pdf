@@ -15,7 +15,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "split-pdf": {
     title: "Split PDF Pages Online Free – No Upload",
-    description: "Split a PDF by custom ranges, every page or every N pages and download the parts as a ZIP. Runs in your browser: no upload, no sign-up, no watermark.",
+    description: "Split a PDF by custom ranges, every page or every N pages and download the parts as a ZIP. Runs in your browser: no upload, no watermark.",
     h1: "Split PDF into Separate Files Online",
     primaryKeyword: "split pdf",
     secondaryKeywords: ["split pdf pages", "separate pdf", "cut pdf into pieces"],
@@ -23,7 +23,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "extract-pdf-pages": {
     title: "Extract Pages from PDF Online Free – No Upload",
-    description: "Pick pages from a thumbnail grid and save them as a new PDF, with the rest left out. Processed in your browser, so there is no upload and no sign-up.",
+    description: "Extract pages from a PDF: pick them on a thumbnail grid and save them as a new file, leaving the rest out. In your browser, no upload.",
     h1: "Extract Pages from PDF into a New File",
     primaryKeyword: "extract pages from pdf",
     secondaryKeywords: ["extract pdf pages", "pull pages from pdf", "save pages from pdf"],
@@ -31,7 +31,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "delete-pdf-pages": {
     title: "Delete PDF Pages Online Free – No Upload",
-    description: "Remove unwanted pages from a PDF by clicking their thumbnails, then download the cleaned file. It runs in your browser: no upload and no sign-up.",
+    description: "Delete PDF pages you don't need by clicking their thumbnails, then download the cleaned file. Runs in your browser: no upload, no sign-up.",
     h1: "Delete PDF Pages Online for Free",
     primaryKeyword: "delete pdf pages",
     secondaryKeywords: ["remove pdf pages", "delete page from pdf", "remove pages from pdf"],
@@ -39,7 +39,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "reorder-pages": {
     title: "Reorder PDF Pages Online Free – No Upload",
-    description: "Drag PDF pages into a new order, or reverse them all in one click, and save the result. Everything runs in your browser with no upload and no sign-up.",
+    description: "Reorder PDF pages by drag and drop, or reverse them all in one click, then save the result. Everything runs in your browser with no upload.",
     h1: "Reorder PDF Pages with Drag and Drop",
     primaryKeyword: "reorder pdf pages",
     secondaryKeywords: ["rearrange pdf", "sort pdf pages", "change pdf page order"],
@@ -47,7 +47,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "duplicate-pages": {
     title: "Duplicate PDF Pages Online Free – No Upload",
-    description: "Copy selected PDF pages 1 to 10 times, placed right after each original or at the end. Free and private: runs in your browser, no upload, no sign-up.",
+    description: "Duplicate PDF pages 1 to 10 times, placed right after each original or at the end of the file. Free and private: runs in your browser.",
     h1: "Duplicate PDF Pages Online for Free",
     primaryKeyword: "duplicate pdf pages",
     secondaryKeywords: ["copy pdf pages", "clone pdf page", "duplicate pages in pdf"],
@@ -55,7 +55,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "insert-blank-page": {
     title: "Add Blank Page to PDF Online Free – No Upload",
-    description: "Insert 1 to 100 blank pages before or after any page, sized A4, Letter or matched to the page beside them. In your browser: no upload, no sign-up.",
+    description: "Add 1 to 100 blank pages to a PDF before or after any page, sized A4, Letter or matched to the page beside them. In your browser, no upload.",
     h1: "Add Blank Page to PDF at Any Position",
     primaryKeyword: "add blank page to pdf",
     secondaryKeywords: ["insert blank page pdf", "add empty page to pdf", "insert blank page in pdf"],
@@ -63,7 +63,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "insert-pdf-pages": {
     title: "Insert Pages into PDF Online Free – No Upload",
-    description: "Add all pages or a chosen range from one PDF into another at the spot you pick. Both files stay in your browser: no upload and no sign-up needed.",
+    description: "Insert pages into a PDF from another file: all pages or a chosen range, at the spot you pick. Both files stay in your browser, no upload.",
     h1: "Insert Pages into PDF from Another File",
     primaryKeyword: "insert pages into pdf",
     secondaryKeywords: ["add pages from pdf", "add pages to pdf", "insert pdf into pdf"],
@@ -71,7 +71,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "move-pages-between-pdfs": {
     title: "Move Pages Between PDFs Online Free – No Upload",
-    description: "Open two PDFs and move or copy pages from one to the other, at the start, the end or after any page. In your browser, with no upload and no sign-up.",
+    description: "Open two PDFs and move or copy pages between them, at the start, the end or after any page. Runs in your browser with no upload or sign-up.",
     h1: "Move Pages Between PDFs Online for Free",
     primaryKeyword: "move pages between pdfs",
     secondaryKeywords: ["transfer pdf pages", "copy pages between pdfs", "move pages from one pdf to another"],
@@ -79,7 +79,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "organize-pdf": {
     title: "Organize PDF Pages Online Free – No Upload",
-    description: "Reorder, rotate, duplicate and delete PDF pages or add blank ones, with undo for every step. It all runs in your browser: no upload, no sign-up.",
+    description: "Organize PDF pages in one editor: reorder, rotate, duplicate, delete or add blank pages, with undo for every step. Free, no upload.",
     h1: "Organize PDF Pages in One Visual Editor",
     primaryKeyword: "organize pdf",
     secondaryKeywords: ["manage pdf pages", "pdf page organizer", "rearrange pdf pages"],
@@ -87,7 +87,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "rotate-pdf": {
     title: "Rotate PDF Pages Online Free – No Upload",
-    description: "Fix sideways pages: turn single PDF pages or select several and rotate them together, with live previews. In your browser, no upload, no sign-up.",
+    description: "Rotate PDF pages one at a time or select several and turn them together, with live previews to fix sideways scans. Runs in your browser.",
     h1: "Rotate PDF Pages Online for Free",
     primaryKeyword: "rotate pdf",
     secondaryKeywords: ["turn pdf", "rotate pdf pages", "rotate pdf page 90 degrees"],
@@ -95,7 +95,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "rotate-entire-pdf": {
     title: "Rotate All PDF Pages Online Free – No Upload",
-    description: "Turn every page of a PDF 90 degrees left or right, or 180 degrees, without re-rendering the text. Runs in your browser: no upload, no sign-up.",
+    description: "Rotate all PDF pages at once by 90 degrees left or right, or 180 degrees, without re-rendering the text. Runs in your browser: no upload.",
     h1: "Rotate All PDF Pages at Once",
     primaryKeyword: "rotate all pdf pages",
     secondaryKeywords: ["rotate entire pdf", "rotate pdf document", "rotate whole pdf"],
@@ -103,7 +103,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "crop-pdf": {
     title: "Crop PDF Pages Online Free – No Upload",
-    description: "Draw the area to keep on a page preview and crop one page or all of them, and text stays sharp. Works in your browser with no upload and no sign-up.",
+    description: "Crop PDF pages by drawing the area to keep on a preview, for one page or all of them, and text stays sharp. Runs in your browser, no upload.",
     h1: "Crop PDF Pages and Trim Margins Online",
     primaryKeyword: "crop pdf",
     secondaryKeywords: ["crop pdf pages", "trim pdf margins", "cut pdf margins"],
@@ -111,7 +111,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "resize-pdf": {
     title: "Resize PDF Pages Online Free – No Upload",
-    description: "Resize PDF pages to A3, A4, A5, Letter, Legal, Tabloid or a custom size while text stays selectable. Runs in your browser: no upload, no sign-up.",
+    description: "Resize PDF pages to A3, A4, A5, Letter, Legal, Tabloid or a custom size while text stays selectable. Runs in your browser: no upload.",
     h1: "Resize PDF Pages to Any Paper Size",
     primaryKeyword: "resize pdf",
     secondaryKeywords: ["change pdf page size", "pdf resize", "change dimensions of pdf"],
@@ -119,7 +119,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "change-page-orientation": {
     title: "Change PDF Orientation Online Free – No Upload",
-    description: "Switch PDF pages between portrait and landscape by rotating them or re-laying the content on turned paper. In your browser: no upload, no sign-up.",
+    description: "Change PDF orientation between portrait and landscape by rotating pages or re-laying content on turned paper. In your browser, no upload.",
     h1: "Change PDF Orientation: Portrait or Landscape",
     primaryKeyword: "change pdf orientation",
     secondaryKeywords: ["pdf landscape to portrait", "pdf portrait to landscape", "change page orientation"],
@@ -127,7 +127,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "change-page-size": {
     title: "Change PDF Page Size Online Free – No Upload",
-    description: "Put PDF pages on new paper such as A4, Letter or Legal and choose to fit, stretch or keep the original scale. In your browser, no upload, no sign-up.",
+    description: "Change PDF page size to A4, Letter or Legal and choose to fit, stretch or keep the original scale. Runs in your browser, no upload.",
     h1: "Change PDF Page Size to A4, Letter or Legal",
     primaryKeyword: "change pdf page size",
     secondaryKeywords: ["change page size pdf", "convert pdf size", "pdf paper size converter"],
@@ -135,7 +135,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "a4-pdf": {
     title: "Convert PDF to A4 Online Free – No Upload",
-    description: "Convert Letter, A3 or any size PDF to A4 (210 x 297 mm) with the content scaled to fit and centered. Runs in your browser: no upload, no sign-up.",
+    description: "Convert a Letter, A3 or any size PDF to A4 (210 x 297 mm) with the content scaled to fit and centered. Runs in your browser: no upload.",
     h1: "Convert PDF to A4 Size Online",
     primaryKeyword: "pdf to a4",
     secondaryKeywords: ["convert pdf to a4", "letter to a4 pdf", "resize pdf to a4"],
@@ -143,7 +143,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "a3-pdf": {
     title: "Convert PDF to A3 Online Free – No Upload",
-    description: "Enlarge A4, Letter or any size PDF onto A3 paper (297 x 420 mm) while text stays sharp and selectable. In your browser: no upload, no sign-up.",
+    description: "Convert a PDF to A3 size (297 x 420 mm), enlarging A4, Letter or other pages while text stays sharp and selectable. Free, no upload.",
     h1: "Convert PDF to A3 Size Online",
     primaryKeyword: "pdf to a3",
     secondaryKeywords: ["convert pdf to a3", "a4 to a3 pdf", "pdf a3 size converter"],
@@ -151,7 +151,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "letter-pdf": {
     title: "PDF to Letter Size Online Free – No Upload",
-    description: "Move A4 or other PDF pages onto US Letter paper (8.5 x 11 in), portrait or landscape, ready to print. In your browser: no upload, no sign-up.",
+    description: "Convert A4 or other PDF pages to US Letter size (8.5 x 11 in), portrait or landscape, ready to print. Runs in your browser: no upload.",
     h1: "Convert PDF to Letter Size (8.5 x 11 in)",
     primaryKeyword: "pdf to letter size",
     secondaryKeywords: ["letter size pdf", "us letter pdf", "a4 to letter pdf"],
@@ -159,7 +159,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "legal-pdf": {
     title: "PDF to Legal Size Online Free – No Upload",
-    description: "Place PDF pages on US Legal paper (8.5 x 14 in) for contracts and filings, with links kept clickable. In your browser: no upload, no sign-up.",
+    description: "Convert a PDF to US Legal size (8.5 x 14 in) for contracts and filings, with links kept clickable. Runs in your browser with no upload.",
     h1: "Convert PDF to Legal Size (8.5 x 14 in)",
     primaryKeyword: "pdf to legal size",
     secondaryKeywords: ["legal size pdf", "us legal pdf", "letter to legal pdf"],
@@ -167,7 +167,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "custom-page-size": {
     title: "Custom PDF Page Size Online Free – No Upload",
-    description: "Type an exact width and height in mm, inches or points and resize the pages of a PDF to match. It runs in your browser: no upload, no sign-up.",
+    description: "Set a custom PDF page size: type an exact width and height in mm, inches or points and resize every page to match. In your browser.",
     h1: "Set a Custom PDF Page Size in mm, in or pt",
     primaryKeyword: "custom pdf page size",
     secondaryKeywords: ["set pdf width height", "custom pdf dimensions", "change pdf dimensions"],
@@ -175,7 +175,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-margins": {
     title: "Add Margins to PDF Online Free – No Upload",
-    description: "Add space around PDF pages for binding or notes: enlarge the page or shrink the content, in any margin color. In your browser, no upload, no sign-up.",
+    description: "Add margins to PDF pages for binding or notes by enlarging the page or shrinking the content, in any margin color. Free, no upload.",
     h1: "Add Margins to PDF Pages Online",
     primaryKeyword: "add margins to pdf",
     secondaryKeywords: ["change pdf margins", "add padding to pdf", "pdf margins for binding"],
@@ -183,7 +183,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "remove-margins": {
     title: "Remove PDF Margins Online Free – No Upload",
-    description: "Trim white margins so content fills the page. Crop each page to its own content or use one crop for all. In your browser: no upload, no sign-up.",
+    description: "Remove PDF margins and white space so content fills the page, cropping each page to its content or all to one box. In your browser.",
     h1: "Remove PDF Margins and White Space",
     primaryKeyword: "remove pdf margins",
     secondaryKeywords: ["crop white space pdf", "trim pdf white space", "remove white margins from pdf"],
@@ -191,7 +191,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "center-page-content": {
     title: "Center PDF Content Online Free – No Upload",
-    description: "Center off-center scans and prints on the page automatically, with a before and after preview. Runs in your browser: no upload, no sign-up needed.",
+    description: "Center PDF content on every page to fix off-center scans and prints, with a before and after preview. Runs in your browser: no upload.",
     h1: "Center PDF Content on Every Page",
     primaryKeyword: "center pdf content",
     secondaryKeywords: ["align pdf page", "center pdf page", "center text on pdf page"],
@@ -199,7 +199,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "fit-content-to-page": {
     title: "Fit PDF to Page Online Free – No Upload",
-    description: "Scale page content up or down so it fills the page inside a margin you set in mm, with a live preview. In your browser: no upload, no sign-up.",
+    description: "Fit PDF content to the page: scale it up or down to fill a margin you set in mm, with a live preview. Runs in your browser, no upload.",
     h1: "Fit PDF to Page: Scale Content to Margins",
     primaryKeyword: "fit pdf to page",
     secondaryKeywords: ["fit to page pdf", "scale content pdf", "fit content to page"],
@@ -207,7 +207,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "scale-pdf": {
     title: "Scale PDF Pages Online Free – No Upload",
-    description: "Scale PDF content or whole pages anywhere from 10% to 400% and keep text sharp and selectable. It runs in your browser: no upload, no sign-up.",
+    description: "Scale PDF content or whole pages from 10% to 400% and keep text sharp and selectable. It runs in your browser: no upload, no sign-up.",
     h1: "Scale PDF Content Up or Down by Percent",
     primaryKeyword: "scale pdf",
     secondaryKeywords: ["zoom pdf content", "shrink pdf pages", "enlarge pdf pages"],
@@ -215,7 +215,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "reverse-pages": {
     title: "Reverse PDF Pages Online Free – No Upload",
-    description: "Flip the page order of a PDF so the last page comes first, handy for scans made back to front. Runs in your browser: no upload and no sign-up.",
+    description: "Reverse PDF pages so the last page comes first, handy for documents scanned back to front. Runs in your browser: no upload, no sign-up.",
     h1: "Reverse PDF Pages: Last Page First",
     primaryKeyword: "reverse pdf pages",
     secondaryKeywords: ["reverse page order pdf", "invert pdf pages", "flip pdf page order"],
@@ -223,7 +223,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "remove-blank-pages": {
     title: "Remove Blank Pages from PDF Free – No Upload",
-    description: "Find blank pages in a PDF automatically, review the marked pages, tune the sensitivity, then remove them. In your browser: no upload, no sign-up.",
+    description: "Remove blank pages from a PDF: they are found automatically, you review the marks and tune the sensitivity. In your browser, no upload.",
     h1: "Remove Blank Pages from PDF Automatically",
     primaryKeyword: "remove blank pages from pdf",
     secondaryKeywords: ["delete blank pages pdf", "remove empty pages pdf", "delete empty pages from pdf"],
@@ -231,7 +231,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "extract-odd-pages": {
     title: "Extract Odd Pages from PDF Free – No Upload",
-    description: "Save pages 1, 3, 5 and so on as a new PDF, useful for sorting double-sided scans. It runs in your browser with no upload and no sign-up required.",
+    description: "Extract odd pages (1, 3, 5 and so on) from a PDF into a new file, useful for sorting double-sided scans. Runs in your browser, no upload.",
     h1: "Extract Odd Pages from PDF (1, 3, 5...)",
     primaryKeyword: "extract odd pages from pdf",
     secondaryKeywords: ["extract odd pages pdf", "odd pages pdf", "split pdf odd pages"],
@@ -239,7 +239,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "extract-even-pages": {
     title: "Extract Even Pages from PDF Free – No Upload",
-    description: "Pull pages 2, 4, 6 and so on into their own PDF, for example the back sides of a duplex scan. Runs free in your browser: no upload and no sign-up.",
+    description: "Extract even pages (2, 4, 6 and so on) into their own PDF, for example the back sides of a duplex scan. Free in your browser, no upload.",
     h1: "Extract Even Pages from PDF (2, 4, 6...)",
     primaryKeyword: "extract even pages from pdf",
     secondaryKeywords: ["extract even pages pdf", "even pages pdf", "split pdf even pages"],
@@ -255,7 +255,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "png-to-pdf": {
     title: "Convert PNG to PDF Online Free – No Upload",
-    description: "Turn PNG images into a PDF and keep their transparency or add a white or colored page background. Runs in your browser: no upload, no sign-up.",
+    description: "Convert PNG to PDF and keep image transparency or add a white or colored page background. Runs in your browser: no upload, no sign-up.",
     h1: "Convert PNG to PDF Online for Free",
     primaryKeyword: "png to pdf",
     secondaryKeywords: ["convert png to pdf", "png image to pdf", "transparent png to pdf"],
@@ -263,7 +263,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "webp-to-pdf": {
     title: "Convert WebP to PDF Online Free – No Upload",
-    description: "Convert WebP images to a PDF with A4, Letter or fit-to-image pages and a choice of margins. Free in your browser: no upload, no sign-up needed.",
+    description: "Convert WebP to PDF with A4, Letter or fit-to-image pages and a choice of margins. Free in your browser: no upload and no sign-up needed.",
     h1: "Convert WebP to PDF Online for Free",
     primaryKeyword: "webp to pdf",
     secondaryKeywords: ["convert webp to pdf", "webp image to pdf", "webp to pdf converter"],
@@ -271,7 +271,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "gif-to-pdf": {
     title: "Convert GIF to PDF Online Free – No Upload",
-    description: "Convert GIFs to PDF and choose the first frame only or every animation frame as its own page. Runs free in your browser: no upload and no sign-up.",
+    description: "Convert GIF to PDF using the first frame only or every animation frame as its own page. Runs free in your browser: no upload, no sign-up.",
     h1: "Convert GIF to PDF, Animated GIFs Too",
     primaryKeyword: "gif to pdf",
     secondaryKeywords: ["convert gif to pdf", "animated gif to pdf", "gif to pdf free"],
@@ -279,7 +279,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "bmp-to-pdf": {
     title: "Convert BMP to PDF Online Free – No Upload",
-    description: "Convert BMP bitmap images to PDF and combine up to 100 of them into one document, in the order you set. In your browser: no upload, no sign-up.",
+    description: "Convert BMP to PDF and combine up to 100 bitmap images into one document, in the order you set. Runs in your browser: no upload, no sign-up.",
     h1: "Convert BMP to PDF Online for Free",
     primaryKeyword: "bmp to pdf",
     secondaryKeywords: ["bitmap to pdf", "convert bmp to pdf", "bitmap to pdf converter"],
@@ -287,7 +287,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "tiff-to-pdf": {
     title: "Convert TIFF to PDF Online Free – No Upload",
-    description: "Convert TIF and TIFF scans to PDF. A multi-page TIFF becomes a multi-page PDF, up to 100 MB per file. In your browser: no upload, no sign-up.",
+    description: "Convert TIFF to PDF: a multi-page TIF or TIFF scan becomes a multi-page PDF, up to 100 MB per file. In your browser, no upload, no sign-up.",
     h1: "Convert TIFF to PDF, Multi-Page Included",
     primaryKeyword: "tiff to pdf",
     secondaryKeywords: ["tif to pdf", "convert tiff to pdf", "multi-page tiff to pdf"],
@@ -311,7 +311,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-to-jpg": {
     title: "Convert PDF to JPG Online Free – No Upload",
-    description: "Save PDF pages as JPG images at 72 to 600 DPI in high, medium or low quality, for all pages or a range. In your browser: no upload, no sign-up.",
+    description: "Convert PDF to JPG at 72 to 600 DPI in high, medium or low quality, for all pages or a range. Runs in your browser: no upload, no sign-up.",
     h1: "Convert PDF to JPG Images Online",
     primaryKeyword: "pdf to jpg",
     secondaryKeywords: ["pdf to jpeg", "convert pdf to image", "pdf to jpg converter"],
@@ -319,7 +319,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-to-png": {
     title: "Convert PDF to PNG Online Free – No Upload",
-    description: "Turn PDF pages into lossless PNG images at 72 to 600 DPI, with a white or transparent background. Runs in your browser: no upload, no sign-up.",
+    description: "Convert PDF to PNG: lossless images at 72 to 600 DPI with a white or transparent background. Runs in your browser: no upload, no sign-up.",
     h1: "Convert PDF to PNG Images Online",
     primaryKeyword: "pdf to png",
     secondaryKeywords: ["convert pdf to png", "pdf to png transparent", "pdf to png converter"],
@@ -327,7 +327,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-to-webp": {
     title: "Convert PDF to WebP Online Free – No Upload",
-    description: "Export PDF pages as compact WebP images and choose the quality, DPI and a transparent background. Runs in your browser: no upload, no sign-up.",
+    description: "Convert PDF to WebP: export compact images and set the quality, DPI and a transparent background. Runs in your browser: no upload needed.",
     h1: "Convert PDF to WebP Images Online",
     primaryKeyword: "pdf to webp",
     secondaryKeywords: ["convert pdf to webp", "pdf to webp converter", "pdf page to webp"],
@@ -335,7 +335,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-to-tiff": {
     title: "Convert PDF to TIFF Online Free – No Upload",
-    description: "Save PDF pages as one multi-page TIFF or one TIFF per page, with lossless Deflate compression. Runs in your browser: no upload and no sign-up.",
+    description: "Convert PDF to TIFF as one multi-page file or one TIFF per page, with lossless Deflate compression. Runs in your browser: no upload.",
     h1: "Convert PDF to TIFF, Single or Multi-Page",
     primaryKeyword: "pdf to tiff",
     secondaryKeywords: ["pdf to tif", "convert pdf to tiff", "multi-page tiff from pdf"],
@@ -351,7 +351,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "extract-images-from-pdf": {
     title: "Extract Images from PDF Online Free – No Upload",
-    description: "Pull out the pictures stored inside a PDF at their original resolution and download them all as a ZIP. In your browser: no upload, no sign-up.",
+    description: "Extract images from a PDF at their original resolution and download them all in one ZIP. Runs in your browser: no upload, no sign-up.",
     h1: "Extract Images from PDF at Original Size",
     primaryKeyword: "extract images from pdf",
     secondaryKeywords: ["rip images pdf", "save images from pdf", "get pictures from pdf"],
@@ -375,7 +375,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "edit-pdf": {
     title: "Edit PDF Online Free – No Upload",
-    description: "Add text, images, shapes, highlights, and sticky notes to any PDF, with undo and redo. It all runs in your browser: no upload, no sign-up, no watermark.",
+    description: "Edit a PDF online: add text, images, shapes, highlights and sticky notes, with undo and redo. All in your browser: no upload, no watermark.",
     h1: "Edit PDF Online with a Free In-Browser Editor",
     primaryKeyword: "edit pdf",
     secondaryKeywords: ["online pdf editor", "free pdf editor", "pdf editor no sign up"],
@@ -383,7 +383,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-text": {
     title: "Add Text to PDF Online Free – No Upload",
-    description: "Type new text anywhere on a PDF page in Helvetica, Times, or Courier, and set the size and color. Runs in your browser with no upload and no sign-up.",
+    description: "Add text anywhere on a PDF page in Helvetica, Times or Courier, and set the font size and color. Runs in your browser with no upload.",
     h1: "Add Text to PDF Pages Online",
     primaryKeyword: "add text to pdf",
     secondaryKeywords: ["write on pdf", "type on pdf", "insert text in pdf"],
@@ -391,7 +391,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-image": {
     title: "Add Image to PDF Online Free – No Upload",
-    description: "Place a logo, photo, or stamp on any PDF page and drag it into position. PNG, JPG, WebP, and GIF all work. In your browser: no upload, no sign-up.",
+    description: "Add an image to a PDF page, such as a logo, photo or stamp, and drag it into place. PNG, JPG, WebP and GIF all work. In your browser.",
     h1: "Add Image to PDF Pages: Logos, Photos, Stamps",
     primaryKeyword: "add image to pdf",
     secondaryKeywords: ["insert image in pdf", "add picture to pdf", "add logo to pdf"],
@@ -399,7 +399,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-shape": {
     title: "Add Shapes to PDF Online Free – No Upload",
-    description: "Mark up a PDF with rectangles, ellipses, lines, arrows, and polygons, then move or resize them. Works in your browser with no upload and no sign-up.",
+    description: "Add shapes to a PDF: rectangles, ellipses, lines, arrows and polygons you can move or resize. Works in your browser with no upload.",
     h1: "Add Shapes to PDF: Boxes, Ellipses, Lines, Arrows",
     primaryKeyword: "add shapes to pdf",
     secondaryKeywords: ["draw shapes on pdf", "add shape to pdf", "pdf shape tool"],
@@ -407,7 +407,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "draw-on-pdf": {
     title: "Draw on PDF Online Free – No Upload",
-    description: "Sketch freehand on any PDF page with a mouse, trackpad, or touchscreen, and pick the stroke color and width. In your browser: no upload, no sign-up.",
+    description: "Draw on PDF pages freehand with a mouse, trackpad or touchscreen, and pick the stroke color and width. Runs in your browser, no upload.",
     h1: "Draw on PDF Pages Freehand",
     primaryKeyword: "draw on pdf",
     secondaryKeywords: ["pdf drawing tool", "sketch on pdf", "freehand drawing pdf"],
@@ -415,7 +415,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pen-tool": {
     title: "PDF Pen Tool Online Free – No Upload",
-    description: "Write and sketch on a PDF with a pen that smooths each stroke and saves it as a crisp vector path. Runs in your browser with no upload and no sign-up.",
+    description: "A PDF pen tool that smooths each stroke as you write or sketch and saves it as a crisp vector path. Runs in your browser with no upload.",
     h1: "PDF Pen Tool: Write and Sketch on a PDF",
     primaryKeyword: "pdf pen tool",
     secondaryKeywords: ["write on pdf with pen", "pdf pen annotation", "handwrite on pdf"],
@@ -423,7 +423,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "eraser": {
     title: "PDF Eraser Online Free – No Upload",
-    description: "Rub out pen strokes, drawings, and shapes you added to a PDF in this session; the original page content is untouched. In your browser, no upload, no sign-up.",
+    description: "PDF eraser for pen strokes, drawings and shapes you added this session; the original page content stays untouched. In your browser.",
     h1: "PDF Eraser for Your Drawings and Shapes",
     primaryKeyword: "pdf eraser",
     secondaryKeywords: ["erase drawing on pdf", "pdf eraser tool", "erase pen marks pdf"],
@@ -431,7 +431,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "highlight-pdf": {
     title: "Highlight PDF Online Free – No Upload",
-    description: "Drag across a line and the highlight snaps to the text, in the color you pick. Mark up any PDF in your browser with no upload, no sign-up, no watermark.",
+    description: "Highlight PDF text in any color: drag across a line and the highlight snaps to the text. Runs in your browser, no upload, no watermark.",
     h1: "Highlight PDF Text in Any Color",
     primaryKeyword: "highlight pdf",
     secondaryKeywords: ["pdf highlighter", "highlight text in pdf", "highlight pdf online"],
@@ -439,7 +439,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "underline-pdf": {
     title: "Underline Text in PDF Online Free – No Upload",
-    description: "Emphasize key passages in a PDF: drag over a line and the underline snaps to the text beneath it. It runs in your browser, with no upload and no sign-up.",
+    description: "Underline text in a PDF to emphasize key passages: drag over a line and the underline snaps to the text beneath it. In your browser.",
     h1: "Underline Text in PDF Documents",
     primaryKeyword: "underline text in pdf",
     secondaryKeywords: ["underline pdf", "how to underline in pdf", "pdf underline tool"],
@@ -447,7 +447,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "strikethrough-pdf": {
     title: "Strikethrough PDF Text Online Free – No Upload",
-    description: "Cross out words and clauses in a PDF while the text underneath stays intact, in any line color you pick. Works in your browser: no upload, no sign-up.",
+    description: "Strikethrough PDF text to cross out words and clauses while the text underneath stays intact, in any line color. In your browser.",
     h1: "Strikethrough PDF Text Without Deleting It",
     primaryKeyword: "strikethrough pdf",
     secondaryKeywords: ["cross out text in pdf", "how to strikethrough text in pdf", "pdf strikeout"],
@@ -455,7 +455,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-arrow": {
     title: "Add Arrow to PDF Online Free – No Upload",
-    description: "Point reviewers to the exact spot: draw arrows on any PDF page, then move them or change their color. It runs in your browser, with no upload and no sign-up.",
+    description: "Add arrows to PDF pages to point reviewers to the exact spot, then move them or change their color. Runs in your browser, no upload.",
     h1: "Add Arrow to PDF Pages",
     primaryKeyword: "add arrow to pdf",
     secondaryKeywords: ["draw arrow on pdf", "arrow annotation pdf", "insert arrow in pdf"],
@@ -463,7 +463,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-line": {
     title: "Add Line to PDF Online Free – No Upload",
-    description: "Draw straight lines on PDF pages to divide sections or mark a passage, and set the color and stroke width. In your browser: no upload and no sign-up.",
+    description: "Add a straight line to PDF pages to divide sections or mark a passage, with the color and stroke width you set. In your browser, no upload.",
     h1: "Add Line to PDF Pages",
     primaryKeyword: "add line to pdf",
     secondaryKeywords: ["draw line on pdf", "draw straight line in pdf", "insert line in pdf"],
@@ -471,7 +471,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-rectangle": {
     title: "Add Rectangle to PDF Online Free – No Upload",
-    description: "Frame a figure or box a clause: draw rectangles on a PDF with the border and fill colors you choose. Runs in your browser, with no upload and no sign-up.",
+    description: "Add a rectangle to PDF pages to frame a figure or box a clause, with the border and fill colors you choose. Runs in your browser, no upload.",
     h1: "Add Rectangle to PDF Pages",
     primaryKeyword: "add rectangle to pdf",
     secondaryKeywords: ["draw box on pdf", "draw rectangle in pdf", "add box to pdf"],
@@ -479,7 +479,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-circle": {
     title: "Add Circle to PDF Online Free – No Upload",
-    description: "Circle what matters on a PDF: draw an oval, then hold Shift while resizing to make a perfect circle. Works in your browser with no upload and no sign-up.",
+    description: "Add a circle to a PDF: draw an oval, then hold Shift while resizing for a perfect circle. Works in your browser with no upload or sign-up.",
     h1: "Add Circle to PDF Pages",
     primaryKeyword: "add circle to pdf",
     secondaryKeywords: ["draw circle on pdf", "how to circle in pdf", "circle text in pdf"],
@@ -487,7 +487,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-polygon": {
     title: "Add Polygon to PDF Online Free – No Upload",
-    description: "Outline irregular areas on plans and diagrams by drawing multi-point polygons on your PDF pages. It runs in your browser, with no upload and no sign-up.",
+    description: "Add polygons to PDF pages to outline irregular areas on plans and diagrams with multi-point shapes. Runs in your browser with no upload.",
     h1: "Add Polygon to PDF Pages",
     primaryKeyword: "add polygon to pdf",
     secondaryKeywords: ["draw polygon on pdf", "pdf polygon tool", "polygon annotation pdf"],
@@ -495,7 +495,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "sticky-notes": {
     title: "Add Sticky Notes to PDF Online Free – No Upload",
-    description: "Leave feedback on a PDF with sticky notes saved as standard PDF text annotations that other readers can open. In your browser: no upload, no sign-up.",
+    description: "Add sticky notes to a PDF, saved as standard PDF text annotations that other readers can open. In your browser: no upload, no sign-up.",
     h1: "Add Sticky Notes to PDF Pages",
     primaryKeyword: "add sticky notes to pdf",
     secondaryKeywords: ["pdf sticky notes", "add sticky note to pdf", "pdf post it notes"],
@@ -503,7 +503,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-comments": {
     title: "Add Comments to PDF Online Free – No Upload",
-    description: "Review a PDF with text comments, and see the existing and new ones together in a side panel. It all happens in your browser: no upload, no sign-up.",
+    description: "Add comments to a PDF for review and see existing and new comments together in a side panel. It all happens in your browser, no upload.",
     h1: "Add Comments to PDF Documents",
     primaryKeyword: "add comments to pdf",
     secondaryKeywords: ["pdf comments", "annotate pdf", "comment on pdf online"],
@@ -511,7 +511,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "whiteout-pdf": {
     title: "Whiteout PDF Online Free – No Upload",
-    description: "Cover unwanted text or images on a PDF with an opaque white block. It hides content but does not delete it. In your browser: no upload, no sign-up.",
+    description: "Whiteout PDF text or images by covering them with an opaque white block. It hides content but does not delete it. In your browser.",
     h1: "Whiteout PDF Text and Images",
     primaryKeyword: "whiteout pdf",
     secondaryKeywords: ["white out pdf", "hide text in pdf", "cover text in pdf"],
@@ -519,7 +519,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "protect-pdf": {
     title: "Password Protect PDF Online Free – No Upload",
-    description: "Lock a PDF with AES-256 encryption so only people who know the password can open it. Everything happens in your browser, with no upload and no sign-up.",
+    description: "Protect a PDF with a password using AES-256 encryption, so only people who know it can open the file. In your browser, no upload.",
     h1: "Protect PDF Files with a Password",
     primaryKeyword: "protect pdf",
     secondaryKeywords: ["password protect pdf", "lock pdf", "add password to pdf"],
@@ -527,7 +527,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "remove-pdf-password": {
     title: "Remove PDF Password Online Free – No Upload",
-    description: "Know the password? Save a copy of your PDF that opens without it, for files you own or are authorized to unlock. In your browser: no upload, no sign-up.",
+    description: "Know the password? Remove it and save a PDF copy that opens without it, for files you are authorized to unlock. In your browser.",
     h1: "Remove PDF Password from Files You Can Open",
     primaryKeyword: "remove pdf password",
     secondaryKeywords: ["unlock pdf", "remove password from pdf", "pdf password remover"],
@@ -535,7 +535,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "encrypt-pdf": {
     title: "Encrypt PDF Online Free – No Upload",
-    description: "Encrypt a PDF with AES-256, or AES-128 for older readers, and optionally restrict what readers may do. In your browser, with no upload and no sign-up.",
+    description: "Encrypt a PDF with AES-256, or AES-128 for older readers, and optionally restrict what readers may do. In your browser, with no upload.",
     h1: "Encrypt PDF Files with AES-256",
     primaryKeyword: "encrypt pdf",
     secondaryKeywords: ["pdf encryption", "aes 256 pdf encryption", "encrypt pdf with password"],
@@ -543,7 +543,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "decrypt-pdf": {
     title: "Decrypt PDF Online Free – No Upload",
-    description: "Turn an encrypted PDF you are authorized to open back into a regular file by entering its password. Runs in your browser with no upload and no sign-up.",
+    description: "Decrypt a PDF you are authorized to open by entering its password and saving it as a regular file. Runs in your browser with no upload.",
     h1: "Decrypt PDF Files with the Password",
     primaryKeyword: "decrypt pdf",
     secondaryKeywords: ["pdf decryption", "decrypt pdf with password", "remove pdf encryption"],
@@ -551,7 +551,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-permissions": {
     title: "Set PDF Permissions Online Free – No Upload",
-    description: "Decide what readers may do with your PDF: print, copy, edit, comment, or fill in forms. Settings are applied in your browser: no upload, no sign-up.",
+    description: "Set PDF permissions to decide whether readers may print, copy, edit, comment or fill in forms. Applied in your browser: no upload.",
     h1: "Set PDF Permissions for Printing, Copying, Editing",
     primaryKeyword: "pdf permissions",
     secondaryKeywords: ["restrict pdf", "change pdf permissions", "pdf restrictions"],
@@ -559,7 +559,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "printing-permissions": {
     title: "Restrict PDF Printing Online Free – No Upload",
-    description: "Set a PDF to allow full printing, low-resolution printing only, or none at all. The restriction is applied in your browser: no upload, no sign-up.",
+    description: "Restrict PDF printing: allow full printing, low-resolution printing only, or none at all. The setting is applied in your browser.",
     h1: "Restrict PDF Printing or Allow Low Resolution Only",
     primaryKeyword: "restrict pdf printing",
     secondaryKeywords: ["disable printing pdf", "prevent pdf printing", "pdf printing permissions"],
@@ -567,7 +567,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "copy-permissions": {
     title: "Copy Protect PDF Online Free – No Upload",
-    description: "Turn off copying of text and images in your PDF with an owner-password restriction that compliant readers honor. In your browser: no upload, no sign-up.",
+    description: "Copy protect a PDF by turning off copying of text and images with an owner-password restriction that compliant readers honor.",
     h1: "Copy Protect PDF Text and Images",
     primaryKeyword: "copy protect pdf",
     secondaryKeywords: ["prevent copying from pdf", "disable copy in pdf", "pdf copy permissions"],
@@ -575,7 +575,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "editing-permissions": {
     title: "Restrict PDF Editing Online Free – No Upload",
-    description: "Restrict changes to your PDF: turn off content editing and inserting, rotating, or deleting pages. Set in your browser, with no upload and no sign-up.",
+    description: "Restrict PDF editing: turn off content changes and inserting, rotating or deleting pages. Set in your browser, with no upload or sign-up.",
     h1: "Restrict PDF Editing and Page Changes",
     primaryKeyword: "restrict pdf editing",
     secondaryKeywords: ["prevent editing pdf", "lock pdf from editing", "make pdf non editable"],
@@ -583,7 +583,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "comment-permissions": {
     title: "Restrict PDF Comments Online Free – No Upload",
-    description: "Choose whether readers may add comments and annotations or fill in form fields on your PDF. Applied in your browser, with no upload and no sign-up.",
+    description: "Restrict PDF comments and form filling: choose whether readers may annotate or fill in fields. Applied in your browser, with no upload.",
     h1: "Restrict PDF Comments and Form Filling",
     primaryKeyword: "restrict pdf comments",
     secondaryKeywords: ["disable comments in pdf", "pdf comment permissions", "prevent annotations in pdf"],
@@ -591,7 +591,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "remove-pdf-metadata": {
     title: "Remove PDF Metadata Online Free – No Upload",
-    description: "Strip the author, title, dates, and XMP metadata from a PDF before you share it; page content is left as is. In your browser: no upload, no sign-up.",
+    description: "Remove PDF metadata before sharing: strip author, title, dates and XMP data, leaving page content as is. In your browser, no upload.",
     h1: "Remove PDF Metadata Before Sharing",
     primaryKeyword: "remove pdf metadata",
     secondaryKeywords: ["remove metadata from pdf", "remove author from pdf", "strip pdf metadata"],
@@ -599,7 +599,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "edit-pdf-metadata": {
     title: "Edit PDF Metadata Online Free – No Upload",
-    description: "Change a PDF's title, author, subject, and keywords, with any XMP packet rewritten to match. Done in your browser, with no upload and no sign-up.",
+    description: "Edit PDF metadata: change the title, author, subject and keywords, with any XMP packet rewritten to match. Done in your browser, no upload.",
     h1: "Edit PDF Metadata: Title, Author, Keywords",
     primaryKeyword: "edit pdf metadata",
     secondaryKeywords: ["change pdf title", "change pdf author", "edit pdf properties"],
@@ -607,7 +607,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "fill-pdf-forms": {
     title: "Fill PDF Forms Online Free – No Upload",
-    description: "Type into text fields, tick checkboxes, and choose options in a PDF form, then flatten it if you like. In your browser, with no upload and no sign-up.",
+    description: "Fill PDF forms: type into text fields, tick checkboxes and choose options, then flatten the form if you like. In your browser, no upload.",
     h1: "Fill PDF Forms in Your Browser",
     primaryKeyword: "fill pdf form",
     secondaryKeywords: ["pdf form filler", "fill out pdf form online", "fillable pdf"],
@@ -615,7 +615,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-text-field": {
     title: "Add Text Field to PDF Online Free – No Upload",
-    description: "Turn a flat PDF into a fillable form: click to place text fields, single or multi-line, and name each one. In your browser: no upload, no sign-up.",
+    description: "Add text fields to turn a flat PDF into a fillable form, single or multi-line, and name each one. In your browser: no upload, no sign-up.",
     h1: "Add Text Field to PDF Forms",
     primaryKeyword: "add text field to pdf",
     secondaryKeywords: ["create fillable pdf", "add fillable field to pdf", "add form field to pdf"],
@@ -623,7 +623,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-checkbox": {
     title: "Add Checkbox to PDF Online Free – No Upload",
-    description: "Build checklists and consent forms: click to place standard AcroForm checkboxes, checked by default or required. In your browser, no upload, no sign-up.",
+    description: "Add checkboxes to PDF forms for checklists and consent forms, as standard AcroForm fields, checked by default or required. Free, no upload.",
     h1: "Add Checkbox to PDF Forms",
     primaryKeyword: "add checkbox to pdf",
     secondaryKeywords: ["insert checkbox in pdf", "how to add checkbox to pdf", "add checkboxes to pdf"],
@@ -631,7 +631,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-radio-button": {
     title: "Add Radio Button to PDF Online Free – No Upload",
-    description: "Add single-choice questions to a PDF form: radio buttons share a group, so only one option can be chosen. In your browser: no upload, no sign-up.",
+    description: "Add radio buttons to a PDF form for single-choice questions: buttons share a group, so only one option can be chosen. In your browser.",
     h1: "Add Radio Button to PDF Forms",
     primaryKeyword: "add radio button to pdf",
     secondaryKeywords: ["insert radio button in pdf", "pdf radio button group", "radio button in fillable pdf"],
@@ -639,7 +639,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-dropdown": {
     title: "Add Dropdown to PDF Online Free – No Upload",
-    description: "Give form fillers a tidy list to pick from: place a dropdown, type its options one per line, and set a default. In your browser, no upload, no sign-up.",
+    description: "Add a dropdown to PDF forms: type its options one per line and set a default, so fillers pick from a tidy list. In your browser, no upload.",
     h1: "Add Dropdown to PDF Forms",
     primaryKeyword: "add dropdown to pdf",
     secondaryKeywords: ["add drop down list to pdf", "pdf dropdown menu", "create dropdown in pdf"],
@@ -647,7 +647,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-signature-field": {
     title: "Add Signature Field to PDF Free – No Upload",
-    description: "Show others where to sign: place and resize signature fields that Acrobat and other signing apps recognize. In your browser: no upload, no sign-up.",
+    description: "Add signature fields to a PDF to show others where to sign, in a format Acrobat and other signing apps recognize. In your browser.",
     h1: "Add Signature Field to PDF Documents",
     primaryKeyword: "add signature field to pdf",
     secondaryKeywords: ["add signature box to pdf", "add signature line to pdf", "signature block pdf"],
@@ -655,7 +655,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-date-field": {
     title: "Add Date Field to PDF Online Free – No Upload",
-    description: "Collect dates in one consistent format: Adobe Acrobat and Reader check each entry as it is typed. Built in your browser with no upload and no sign-up.",
+    description: "Add a date field to PDF forms that Adobe Acrobat and Reader check as it is typed, for dates in one format. Built in your browser, no upload.",
     h1: "Add Date Field to PDF Forms",
     primaryKeyword: "add date field to pdf",
     secondaryKeywords: ["insert date field in pdf", "pdf date field format", "date input field in pdf form"],
@@ -663,7 +663,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-initials": {
     title: "Add Initials to PDF Online Free – No Upload",
-    description: "Initial a contract in one pass: type or draw your initials and stamp them in a corner of the pages you choose. In your browser: no upload, no sign-up.",
+    description: "Add initials to PDF pages in one pass: type or draw them and stamp them in a corner of the pages you choose. In your browser, no upload.",
     h1: "Add Initials to PDF Pages",
     primaryKeyword: "add initials to pdf",
     secondaryKeywords: ["initial pdf online", "add initials to pdf pages", "initial a pdf document"],
@@ -671,7 +671,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "draw-signature": {
     title: "Draw Signature on PDF Online Free – No Upload",
-    description: "Sign a PDF by drawing on an on-screen pad with the ink color and thickness you like. It adds a visible signature in your browser: no upload, no sign-up.",
+    description: "Draw a signature on a PDF with an on-screen pad, in the ink color and thickness you like, as a visible signature. In your browser.",
     h1: "Draw Signature on PDF Documents",
     primaryKeyword: "draw signature on pdf",
     secondaryKeywords: ["sign pdf online", "e-sign pdf", "handwritten signature pdf"],
@@ -679,7 +679,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "upload-signature": {
     title: "Add Signature Image to PDF Online Free",
-    description: "Use a PNG or JPG of your handwritten signature, remove its white background, and place it on a PDF. Runs in your browser with no upload and no sign-up.",
+    description: "Add a signature image to a PDF from a PNG or JPG photo or scan, with its white background removed. Runs in your browser with no upload.",
     h1: "Add Signature Image to PDF from a Photo or Scan",
     primaryKeyword: "add signature image to pdf",
     secondaryKeywords: ["upload signature to pdf", "insert signature image in pdf", "sign pdf with image"],
@@ -687,7 +687,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "flatten-pdf-form": {
     title: "Flatten PDF Form Online Free – No Upload",
-    description: "Lock in a completed form: field values become part of the page and can no longer be edited. Handles AcroForm PDFs in your browser, no upload, no sign-up.",
+    description: "Flatten PDF form fields so the values become part of the page and can no longer be edited. Handles AcroForm PDFs in your browser.",
     h1: "Flatten PDF Form Fields Permanently",
     primaryKeyword: "flatten pdf form",
     secondaryKeywords: ["flatten form fields pdf", "lock form fields pdf", "flatten fillable pdf"],
@@ -695,7 +695,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "page-numbers": {
     title: "Add Page Numbers to PDF Online Free – No Upload",
-    description: "Number PDF pages in formats like \"Page 1 of N\", choose from six positions, and skip the cover page. Runs in your browser with no upload and no sign-up.",
+    description: "Add page numbers to a PDF in formats like Page 1 of N, in one of six positions, and skip the cover page. Runs in your browser, no upload.",
     h1: "Add Page Numbers to PDF Documents",
     primaryKeyword: "add page numbers to pdf",
     secondaryKeywords: ["number pdf pages", "pdf page numbering", "insert page numbers in pdf"],
@@ -703,7 +703,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "header-footer": {
     title: "Add Header and Footer to PDF Free – No Upload",
-    description: "Put the file name, date, or page count at the left, center, or right of the header and footer on each PDF page. In your browser: no upload, no sign-up.",
+    description: "Add a header and footer to PDF pages with the file name, date or page count, aligned left, center or right. In your browser, no upload.",
     h1: "Add Header and Footer to PDF Pages",
     primaryKeyword: "add header and footer to pdf",
     secondaryKeywords: ["add header to pdf", "add footer to pdf", "pdf header footer"],
@@ -711,7 +711,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "watermark-pdf": {
     title: "Add Watermark to PDF Online Free – No Upload",
-    description: "Stamp text or a PNG or JPG logo across your PDF, centered or tiled, at the opacity you set. It runs in your browser, with no upload and no sign-up.",
+    description: "Add a watermark to a PDF: text or a PNG or JPG logo, centered or tiled, at the opacity you set. It runs in your browser, with no upload.",
     h1: "Add Watermark to PDF: Text or Image",
     primaryKeyword: "add watermark to pdf",
     secondaryKeywords: ["watermark pdf", "pdf watermark", "add logo watermark to pdf"],
@@ -719,7 +719,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "remove-watermark": {
     title: "Remove Watermark from PDF Free – No Upload",
-    description: "Delete watermarks that are tagged as such in the file, like those Acrobat adds; the rest of the page is untouched. In your browser: no upload, no sign-up.",
+    description: "Remove watermarks from a PDF that are tagged as such in the file, like those Acrobat adds; the rest of the page is untouched. No upload.",
     h1: "Remove Watermark from PDF Files",
     primaryKeyword: "remove watermark from pdf",
     secondaryKeywords: ["pdf watermark remover", "delete watermark from pdf", "remove watermark pdf"],
@@ -727,7 +727,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "bookmarks": {
     title: "Add Bookmarks to PDF Online Free – No Upload",
-    description: "Make a long PDF easy to navigate: create outline bookmarks and indent them to nest chapters and sections. In your browser: no upload, no sign-up.",
+    description: "Add bookmarks to a PDF for easy navigation, indenting them to nest chapters and sections in the outline. In your browser: no upload.",
     h1: "Add Bookmarks to PDF for Easy Navigation",
     primaryKeyword: "add bookmarks to pdf",
     secondaryKeywords: ["pdf bookmarks", "create bookmarks in pdf", "pdf outline"],
@@ -735,7 +735,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "edit-bookmarks": {
     title: "Edit PDF Bookmarks Online Free – No Upload",
-    description: "Load a PDF's existing outline, then change, move, re-nest, or remove its bookmarks and save the result. In your browser, with no upload and no sign-up.",
+    description: "Edit PDF bookmarks: load the existing outline, then change, move, re-nest or remove entries and save. In your browser, with no upload.",
     h1: "Edit PDF Bookmarks and Outline",
     primaryKeyword: "edit pdf bookmarks",
     secondaryKeywords: ["rename pdf bookmarks", "remove bookmarks from pdf", "reorder pdf bookmarks"],
@@ -743,7 +743,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "table-of-contents": {
     title: "Add Table of Contents to PDF Free – No Upload",
-    description: "Build a linked contents page from your PDF's bookmarks, or type the entries yourself, with optional dotted leaders. In your browser: no upload, no sign-up.",
+    description: "Add a table of contents to a PDF as a linked page built from bookmarks or typed entries, with optional dotted leaders. In your browser.",
     h1: "Add Table of Contents to PDF Documents",
     primaryKeyword: "add table of contents to pdf",
     secondaryKeywords: ["pdf table of contents", "create table of contents pdf", "pdf table of contents generator"],
@@ -751,7 +751,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-hyperlinks": {
     title: "Add Link to PDF Online Free – No Upload",
-    description: "Make any area of a PDF page clickable: draw a box, then point it to a web address or another page. Done in your browser, with no upload and no sign-up.",
+    description: "Add links to a PDF: draw a box on the page and point it to a web address or another page in the file. Done in your browser, no upload.",
     h1: "Add Link to PDF Pages: Web or Page Links",
     primaryKeyword: "add link to pdf",
     secondaryKeywords: ["add hyperlink to pdf", "insert link in pdf", "make pdf clickable"],
@@ -759,7 +759,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "extract-links": {
     title: "Extract Links from PDF Online Free – No Upload",
-    description: "Pull every clickable link and every web or email address out of a PDF, then copy the list or download a CSV. In your browser: no upload, no sign-up.",
+    description: "Extract links from a PDF: every clickable link and web or email address, ready to copy or download as CSV. In your browser, no upload.",
     h1: "Extract Links from PDF Documents",
     primaryKeyword: "extract links from pdf",
     secondaryKeywords: ["extract urls from pdf", "find links in pdf", "get all links from pdf"],
@@ -767,7 +767,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "add-qr-code": {
     title: "Add QR Code to PDF Online Free – No Upload",
-    description: "Turn a link or text into a QR code, drag it into place, and stamp it on all pages or a page range of your PDF. In your browser: no upload, no sign-up.",
+    description: "Add a QR code to a PDF from a link or text, drag it into place and stamp it on all pages or a page range. In your browser, no upload.",
     h1: "Add QR Code to PDF Pages",
     primaryKeyword: "add qr code to pdf",
     secondaryKeywords: ["insert qr code in pdf", "qr code on pdf", "stamp qr code on pdf"],
@@ -775,7 +775,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-reader": {
     title: "PDF Reader Online Free – No Upload",
-    description: "Open and read any PDF with thumbnails, continuous scrolling, zoom, and selectable text. Nothing to install: it runs in your browser, no upload, no sign-up.",
+    description: "A PDF reader in your browser with thumbnails, continuous scrolling, zoom and selectable text. Nothing to install, no upload, no sign-up.",
     h1: "PDF Reader in Your Browser",
     primaryKeyword: "pdf reader",
     secondaryKeywords: ["pdf viewer online", "open pdf online", "view pdf in browser"],
@@ -783,7 +783,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "fullscreen-pdf": {
     title: "Full Screen PDF Viewer Online Free – No Upload",
-    description: "Read a PDF one page at a time, fitted to your screen: press F for full screen and turn pages with the arrow keys. In your browser, no upload, no sign-up.",
+    description: "Full screen PDF viewer: read one page at a time fitted to your screen, press F for full screen and use the arrow keys. In your browser.",
     h1: "Full Screen PDF Viewer for Focused Reading",
     primaryKeyword: "full screen pdf viewer",
     secondaryKeywords: ["fullscreen pdf", "view pdf full screen", "open pdf full screen"],
@@ -791,7 +791,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-search": {
     title: "Search Text in PDF Online Free – No Upload",
-    description: "Find every match for a word or phrase across all pages of a PDF, with match-case and whole-word options. In your browser: no upload and no sign-up.",
+    description: "Search text in a PDF and find every match for a word or phrase across all pages, with match-case and whole-word options. No upload.",
     h1: "Search Text in PDF Documents",
     primaryKeyword: "search text in pdf",
     secondaryKeywords: ["pdf search tool", "find word in pdf", "search pdf online"],
@@ -799,7 +799,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-presentation": {
     title: "PDF Presentation Mode Online Free – No Upload",
-    description: "Present a PDF as full-screen slides with keyboard controls, an optional timer, and a black-screen key. In your browser, with no upload and no sign-up.",
+    description: "PDF presentation mode: show pages as full-screen slides with keyboard controls, an optional timer and a black-screen key. In your browser.",
     h1: "PDF Presentation Mode: Present Pages as Slides",
     primaryKeyword: "pdf presentation",
     secondaryKeywords: ["present pdf as slides", "pdf slideshow", "pdf presentation mode"],
@@ -815,7 +815,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "pdf-to-txt": {
     title: "Convert PDF to TXT Online Free – No Upload",
-    description: "Extract text from a PDF into a .txt file in reading order, with optional page separators and column layout. In your browser: no upload, no sign-up.",
+    description: "Convert PDF to TXT: extract text in reading order into a .txt file, with optional page separators and column layout. In your browser.",
     h1: "Convert PDF to TXT: Extract Plain Text",
     primaryKeyword: "pdf to txt",
     secondaryKeywords: ["pdf to text", "extract text from pdf", "pdf text extractor"],
@@ -839,7 +839,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "diff-pdf": {
     title: "Compare Two PDF Files Online Free – No Upload",
-    description: "See every added and removed word between two PDF versions with page numbers, or compare the pages visually. In your browser: no upload, no sign-up.",
+    description: "Compare two PDF files word by word: see every added and removed word with page numbers, or compare pages visually. In your browser.",
     h1: "Compare Two PDF Files Word by Word",
     primaryKeyword: "compare two pdf files",
     secondaryKeywords: ["pdf diff", "compare pdf text", "find differences in pdf"],
@@ -847,7 +847,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "redact-pdf": {
     title: "Redact PDF Online Free – No Upload",
-    description: "Permanently remove names, emails, and account numbers: marked pages are flattened so nothing survives underneath. In your browser, no upload, no sign-up.",
+    description: "Redact PDF text such as names, emails and account numbers permanently: marked pages are flattened so nothing survives underneath.",
     h1: "Redact PDF Text Permanently",
     primaryKeyword: "redact pdf",
     secondaryKeywords: ["black out text in pdf", "pdf redaction tool", "remove sensitive information from pdf"],
@@ -855,7 +855,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "repair-pdf": {
     title: "Repair PDF Online Free – No Upload",
-    description: "Fix a damaged PDF that won't open: rebuild its broken structure or, as a fallback, recreate it from page images. In your browser: no upload, no sign-up.",
+    description: "Repair a damaged PDF that won't open by rebuilding its broken structure or, as a fallback, recreating it from page images. In your browser.",
     h1: "Repair PDF Files That Won't Open",
     primaryKeyword: "repair pdf",
     secondaryKeywords: ["fix corrupted pdf", "recover damaged pdf", "pdf won't open"],
@@ -863,7 +863,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "chat-with-pdf": {
     title: "Chat with PDF Online Free – Your Own AI Key",
-    description: "Ask a PDF questions and get answers with page citations. It goes straight from your browser to the AI provider you choose, on your own API key. No sign-up.",
+    description: "Chat with a PDF and get answers with page citations. Your browser sends it straight to the AI provider you choose, on your own API key.",
     h1: "Chat with PDF Using Your Own AI Key",
     primaryKeyword: "chat with pdf",
     secondaryKeywords: ["ask pdf questions", "pdf ai chat", "talk to pdf"],
@@ -871,7 +871,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "summarize-pdf": {
     title: "Summarize PDF Online Free – Your Own AI Key",
-    description: "Get a brief, standard, or detailed summary with page references. The PDF goes from your browser to the AI provider you choose, on your key. No sign-up.",
+    description: "Summarize a PDF with AI: a brief, standard or detailed summary with page references, sent from your browser to your chosen provider.",
     h1: "Summarize PDF Documents with AI",
     primaryKeyword: "summarize pdf",
     secondaryKeywords: ["pdf summarizer", "ai pdf summarizer", "pdf summary"],
@@ -879,7 +879,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "ai-pdf-search": {
     title: "AI PDF Search Online Free – Your Own AI Key",
-    description: "Describe what you need and get ranked passages with page numbers and quotes. Your browser sends the PDF to the AI provider you pick, on your key. No sign-up.",
+    description: "AI PDF search: describe what you need and get ranked passages with page numbers and quotes, using the AI provider you pick, on your key.",
     h1: "AI PDF Search: Find Passages by Meaning",
     primaryKeyword: "ai pdf search",
     secondaryKeywords: ["semantic search pdf", "search pdf by meaning", "smart pdf search"],
@@ -887,7 +887,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "compare-pdf": {
     title: "Compare PDFs with AI Free – Use Your Own Key",
-    description: "See what changed between two PDFs in a differences table with page references. Your browser sends both to the AI provider you choose. No sign-up.",
+    description: "Compare PDFs with AI and see what changed in a differences table with page references. Your browser sends both files to your chosen AI.",
     h1: "Compare PDFs with AI and See What Changed",
     primaryKeyword: "compare pdfs with ai",
     secondaryKeywords: ["compare two pdfs", "compare contracts", "find differences between pdfs"],
@@ -895,7 +895,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "gradient-generator": {
     title: "CSS Gradient Generator Online Free – No Sign-Up",
-    description: "Design linear, radial, and conic gradients with up to six color stops, then copy the CSS or Tailwind class. Free in your browser, with no sign-up.",
+    description: "CSS gradient generator for linear, radial and conic gradients with up to six color stops. Copy the CSS or Tailwind class. Free, no sign-up.",
     h1: "CSS Gradient Generator: Linear, Radial, Conic",
     primaryKeyword: "css gradient generator",
     secondaryKeywords: ["gradient generator", "linear gradient css", "tailwind gradient generator"],
@@ -911,7 +911,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "password-generator": {
     title: "Password Generator Online Free – No Sign-Up",
-    description: "Create strong random passwords from 6 to 128 characters with a live entropy estimate. Generated in your browser and never sent anywhere. No sign-up.",
+    description: "Strong random password generator: 6 to 128 characters with a live entropy estimate. Created in your browser and never sent anywhere.",
     h1: "Strong Random Password Generator",
     primaryKeyword: "password generator",
     secondaryKeywords: ["strong password generator", "random password generator", "secure password generator"],
@@ -919,7 +919,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeo> = {
   },
   "emi-calculator": {
     title: "EMI Calculator Online Free – No Sign-Up",
-    description: "Work out your monthly EMI, total interest, and a year-by-year repayment schedule you can download as CSV. Free in your browser, with no sign-up needed.",
+    description: "EMI calculator for home, car and personal loans: monthly EMI, total interest and a yearly repayment schedule you can download as CSV.",
     h1: "EMI Calculator for Home, Car and Personal Loans",
     primaryKeyword: "emi calculator",
     secondaryKeywords: ["loan emi calculator", "home loan emi calculator", "car loan emi calculator"],

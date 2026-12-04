@@ -5,7 +5,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A Caslon revival drawn for screen body text, with a variable weight axis from 400 to 700 and true italics.",
     seoTitle: "Libre Caslon Text Font: Free Download",
     seoDescription:
-      "Preview the Libre Caslon Text font with your own words, then download it free as TTF plus web fonts. Self-hosted files, OFL licence, no sign-up needed.",
+      "Preview the Libre Caslon Text font, a Caslon revival drawn for screen body text. Free TTF and web fonts, OFL licence, no sign-up.",
     keywords: [
       "libre caslon text font",
       "libre caslon font",
@@ -45,7 +45,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A heavy old-style serif with soft, rounded curves on letters like b and f, made in a single Regular weight.",
     seoTitle: "Young Serif Font: Preview and Download",
     seoDescription:
-      "Try the Young Serif font with your own text and download it free as TTF and WOFF2 web fonts. Files are self-hosted on our site, no sign-up or email asked.",
+      "Try the Young Serif font, a heavy old-style serif with soft, rounded curves. Download TTF and WOFF2 free, self-hosted, no sign-up.",
     keywords: [
       "young serif font",
       "young serif font download",
@@ -79,7 +79,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A condensed display serif made for the Instrument agency, with a Regular and a matching Italic.",
     seoTitle: "Instrument Serif Font: Free Download",
     seoDescription:
-      "Preview the Instrument Serif font with your own headline and download it free: TTF files, WOFF2 web fonts and CSS. Self-hosted, no account or sign-up.",
+      "Preview the Instrument Serif font, a condensed display serif with a matching Italic. Free TTF, WOFF2 and CSS, no sign-up.",
     keywords: [
       "instrument serif font",
       "instrument serif font download",
@@ -119,7 +119,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A text serif from Production Type built for long on-screen reading, with seven weights and italics.",
     seoTitle: "Newsreader Font: Free Download (OFL)",
     seoDescription:
-      "Test the Newsreader font with your own paragraph, then download it free as TTF and web fonts with ready CSS. Self-hosted on our domain, no sign-up needed.",
+      "Test the Newsreader font, a text serif for long on-screen reading, with your own paragraph. Free TTF, web fonts and CSS.",
     keywords: [
       "newsreader font",
       "newsreader font download",
@@ -158,7 +158,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A high-contrast display serif inspired by newspaper headlines, with smooth thick-to-thin transitions.",
     seoTitle: "Gloock Font: Free Download and Preview",
     seoDescription:
-      "See the Gloock font with your own headline in the live tester and download it free as TTF and WOFF2 web fonts. Self-hosted files, no sign-up, OFL licence.",
+      "See the Gloock font, a high-contrast serif inspired by newspaper headlines, in the live tester. Free TTF and WOFF2, OFL licence.",
     keywords: [
       "gloock font",
       "gloock font download",
@@ -191,7 +191,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "The slab serif companion to Roboto, with square serifs and nine weights from Thin to Black.",
     seoTitle: "Roboto Slab Font: Free for Commercial Use",
     seoDescription:
-      "Preview the Roboto Slab font with your own text and download it free: TTF files, WOFF2 web fonts and @font-face CSS. Self-hosted, Apache 2.0, no sign-up.",
+      "Preview the Roboto Slab font, the slab serif companion to Roboto, from Thin to Black. Free TTF, WOFF2 and CSS, Apache 2.0.",
     keywords: [
       "roboto slab font",
       "roboto slab font download",
@@ -231,7 +231,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "Mozilla's slab serif by Typotheque, with smooth curves, true italics and five weights.",
     seoTitle: "Zilla Slab Font: Free Download (OFL)",
     seoDescription:
-      "Try the Zilla Slab font with your own words and download it free as TTF plus WOFF2 web fonts and CSS. Self-hosted on our site, with no sign-up or email.",
+      "Try the Zilla Slab font, Mozilla's slab serif with true italics and five weights. Download TTF, WOFF2 and CSS free, no sign-up.",
     keywords: [
       "zilla slab font",
       "zilla slab font download",
@@ -271,7 +271,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "ParaType's transitional serif for Latin and Cyrillic, made to pair with PT Sans, in two weights with italics.",
     seoTitle: "PT Serif Font: Free Download and Preview",
     seoDescription:
-      "Preview the PT Serif font with your own text, Latin or Cyrillic, and download it free as TTF and web fonts. Self-hosted files, OFL licence, no sign-up.",
+      "Preview the PT Serif font in Latin or Cyrillic, a transitional serif made to pair with PT Sans. Free TTF and web fonts, OFL licence.",
     keywords: [
       "pt serif font",
       "pt serif font download",
@@ -310,7 +310,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "An all-caps serif based on first-century Roman inscriptions, with a variable weight axis up to Black.",
     seoTitle: "Cinzel Font: Free Download and Preview",
     seoDescription:
-      "Type your own title in the Cinzel font, preview every weight, and download it free as TTF and web fonts with CSS. Self-hosted on our domain, no sign-up.",
+      "Type your own title in the Cinzel font, all-caps letters based on Roman inscriptions, in every weight. Free TTF, web fonts and CSS.",
     keywords: [
       "cinzel font",
       "cinzel font download",
@@ -350,7 +350,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A flared serif inspired by Roman inscriptions, softer than Trajan and usable in mixed case, in one weight.",
     seoTitle: "Marcellus Font: Preview and Download",
     seoDescription:
-      "Preview the Marcellus font with your own words and download it free as TTF and WOFF2 web fonts with ready CSS. Self-hosted files, no sign-up or account.",
+      "Preview the Marcellus font, a flared serif softer than Trajan and usable in mixed case. Free TTF, WOFF2 and CSS, no sign-up.",
     keywords: [
       "marcellus font",
       "marcellus font download",
@@ -384,7 +384,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A Didone display serif by Ivan Petrov with sharp triangular serifs, teardrop terminals and Cyrillic support.",
     seoTitle: "Prata Font: Free Download and Preview",
     seoDescription:
-      "See the Prata font with your own headline and download it free as TTF and web fonts with @font-face CSS. Self-hosted on our domain, OFL, no sign-up needed.",
+      "See the Prata font, a Didone display serif with teardrop terminals and Cyrillic, in your own headline. Free TTF, web fonts, CSS.",
     keywords: [
       "prata font",
       "prata font download",
@@ -424,7 +424,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "Ryoichi Tsunekawa's tall, condensed all-caps sans, a staple for posters, thumbnails and headlines.",
     seoTitle: "Bebas Neue Font: Free Download",
     seoDescription:
-      "Type your own headline in the Bebas Neue font and download it free as TTF and WOFF2 web fonts with CSS. Self-hosted on our domain, no sign-up or email.",
+      "Type your own headline in the Bebas Neue font, a tall condensed all-caps sans for posters. Free TTF, WOFF2 and CSS, no sign-up.",
     keywords: [
       "bebas neue font",
       "bebas neue font download",
@@ -464,7 +464,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "Vernon Adams' heavy condensed sans based on classic advertising type, built for big, bold headlines.",
     seoTitle: "Anton Font: Free Download and Preview",
     seoDescription:
-      "Preview the Anton font with your own text and download it free: TTF files, WOFF2 web fonts and a ready CSS file. Self-hosted on our domain, no sign-up.",
+      "Preview the Anton font, a heavy condensed sans built for big, bold headlines. Download TTF, WOFF2 and a CSS file free, no sign-up.",
     keywords: [
       "anton font",
       "anton font download",
@@ -499,7 +499,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A condensed gothic sans in the Alternate Gothic tradition, variable from ExtraLight to Bold, with Cyrillic.",
     seoTitle: "Oswald Font: Download Free (OFL)",
     seoDescription:
-      "Test the Oswald font in every weight with your own text, then download it free as TTF and web fonts plus CSS. Self-hosted files, no sign-up or account.",
+      "Test the Oswald font, a condensed gothic sans with Cyrillic, from ExtraLight to Bold. Download TTF, web fonts and CSS free.",
     keywords: [
       "oswald font",
       "oswald font download",
@@ -543,7 +543,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A heavy Didone headline face from TypeTogether, inspired by 19th-century British and French posters.",
     seoTitle: "Abril Fatface Font: Free Download",
     seoDescription:
-      "Preview the Abril Fatface font with your own headline and download it free as TTF and WOFF2 web fonts with CSS. Self-hosted on our site, no sign-up needed.",
+      "Preview the Abril Fatface font, a heavy Didone inspired by 19th-century posters, with your headline. Free TTF, WOFF2 and CSS.",
     keywords: [
       "abril fatface font",
       "abril fatface font download",
@@ -583,7 +583,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A geometric Art Deco display face inspired by Robert Berény's posters, with a full lowercase added.",
     seoTitle: "Righteous Font: Preview and Download",
     seoDescription:
-      "Type your own words in the Righteous font and download it free as TTF and WOFF2 web fonts with @font-face CSS. Self-hosted on our domain, with no sign-up.",
+      "Type your own words in the Righteous font, a geometric Art Deco display face. Download TTF, WOFF2 and @font-face CSS free.",
     keywords: [
       "righteous font",
       "righteous font download",
@@ -618,7 +618,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "David Jonathan Ross's urban signage display face: blocky, all-caps and built for vertical as well as horizontal text.",
     seoTitle: "Bungee Font: Free Download and Preview",
     seoDescription:
-      "Preview the Bungee font with your own sign or headline text and download it free as TTF and web fonts with CSS. Self-hosted files, no sign-up or email.",
+      "Preview the Bungee font with your own sign text, a blocky all-caps face for vertical or horizontal type. Free TTF, web fonts, CSS.",
     keywords: [
       "bungee font",
       "bungee font download",
@@ -657,7 +657,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A wide, rounded display sans with Latin and Cyrillic, variable from ExtraLight to Black.",
     seoTitle: "Unbounded Font: Free for Commercial Use",
     seoDescription:
-      "Try the Unbounded font in every weight with your own text, then download it free as TTF and WOFF2 web fonts. Self-hosted, OFL licence, and no sign-up.",
+      "Try the Unbounded font, a wide rounded display sans for Latin and Cyrillic, in every weight. Free TTF and WOFF2, OFL licence.",
     keywords: [
       "unbounded font",
       "unbounded font download",
@@ -696,7 +696,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A geometric sans from a Paris art center that grows wider and stranger as it gets bolder.",
     seoTitle: "Syne Font: Free Download (OFL)",
     seoDescription:
-      "See the Syne font in every weight with your own words, then download it free as TTF and WOFF2 web fonts with CSS. Self-hosted on our domain, no sign-up.",
+      "See the Syne font, a geometric sans that grows wider and stranger as it gets bolder, in every weight. Free TTF, WOFF2 and CSS.",
     keywords: [
       "syne font",
       "syne font download",
@@ -729,7 +729,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "An ultra-heavy slab serif based on the 19th-century Egyptian poster faces, with dense black letters.",
     seoTitle: "Alfa Slab One Font: Free Download",
     seoDescription:
-      "Preview the Alfa Slab One font with your own headline and download it free as TTF and web fonts with ready CSS. Self-hosted, OFL licence, no sign-up.",
+      "Preview the Alfa Slab One font, an ultra-heavy slab serif after 19th-century poster faces. Free TTF, web fonts and CSS, OFL.",
     keywords: [
       "alfa slab one font",
       "alfa slab one font download",
@@ -762,7 +762,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A multi-line neon-style display face by Vernon Adams, modeled on 1930s inline metal type, for big sizes only.",
     seoTitle: "Monoton Font: Preview and Download",
     seoDescription:
-      "Type your own title in the Monoton font and download it free as TTF and WOFF2 web fonts plus CSS. Self-hosted files on our domain, no account or sign-up.",
+      "Type your own title in the Monoton font, a multi-line neon-style display face for big sizes. Download TTF, WOFF2 and CSS free.",
     keywords: [
       "monoton font",
       "monoton font download",
@@ -802,7 +802,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A big, curvy display face for Gujarati and Latin, inspired by hand-painted street lettering in Gujarat.",
     seoTitle: "Shrikhand Font: Free Download (Gujarati)",
     seoDescription:
-      "Preview the Shrikhand font in Gujarati or English with your own text and download it free as TTF and web fonts. Self-hosted files, with no sign-up needed.",
+      "Preview the Shrikhand font in Gujarati or English, a curvy face inspired by Gujarat street lettering. Free TTF and web fonts.",
     keywords: [
       "shrikhand font",
       "shrikhand font download",
@@ -842,7 +842,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A monospaced, extra-heavy cousin of Rubik with rounded corners, covering Latin, Cyrillic and Hebrew.",
     seoTitle: "Rubik Mono One Font: Free Download",
     seoDescription:
-      "Type your own words in the Rubik Mono One font and download it free as TTF and WOFF2 web fonts with CSS. Self-hosted on our domain, OFL, no sign-up.",
+      "Type your own words in the Rubik Mono One font, a monospaced, extra-heavy cousin of Rubik. Free TTF, WOFF2 and CSS, OFL.",
     keywords: [
       "rubik mono one font",
       "rubik mono one font download",
@@ -875,7 +875,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "Pablo Impallari's bold, connected script that uses many letter variants and ligatures for smooth joins.",
     seoTitle: "Lobster Font: Free Download and Preview",
     seoDescription:
-      "Preview the Lobster font with your own text and download it free as TTF and WOFF2 web fonts with ready CSS. Self-hosted files, no sign-up and no email.",
+      "Preview the Lobster font, a bold connected script with many letter variants and ligatures. Download TTF, WOFF2 and CSS free.",
     keywords: [
       "lobster font",
       "lobster font download",
@@ -914,7 +914,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A natural handwriting font with contextual letter variants, readable enough for short notes and body text.",
     seoTitle: "Caveat Font: Free Handwriting Download",
     seoDescription:
-      "Write your own note in the Caveat font, preview each weight, and download it free as TTF and WOFF2 web fonts. Self-hosted on our domain, with no sign-up.",
+      "Write your own note in the Caveat font, a natural handwriting script, and preview each weight. Free TTF and WOFF2, no sign-up.",
     keywords: [
       "caveat font",
       "caveat font download",
@@ -954,7 +954,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A lively casual script with bouncing letters and big capitals, variable from Regular to Bold.",
     seoTitle: "Dancing Script Font: Free Download",
     seoDescription:
-      "Preview the Dancing Script font with your own words and download it free as TTF and WOFF2 web fonts plus CSS. Self-hosted files, no sign-up or account.",
+      "Preview the Dancing Script font, a lively casual script with bouncing letters, from Regular to Bold. Free TTF, WOFF2 and CSS.",
     keywords: [
       "dancing script font",
       "dancing script font download",
@@ -993,7 +993,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A round, chunky brush script by Vernon Adams inspired by 1950s American surf culture.",
     seoTitle: "Pacifico Font: Free Download and Preview",
     seoDescription:
-      "Type your brand name in the Pacifico font and download it free as TTF and WOFF2 web fonts with @font-face CSS. Self-hosted on our domain, no sign-up.",
+      "Type your brand name in the Pacifico font, a chunky brush script inspired by 1950s surf culture. Free TTF, WOFF2 and CSS.",
     keywords: [
       "pacifico font",
       "pacifico font download",
@@ -1032,7 +1032,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A flowing formal script with casual capitals and elegant lowercase, with more than 2,000 glyphs.",
     seoTitle: "Great Vibes Font: Free Download",
     seoDescription:
-      "Preview the Great Vibes font with your own names or titles and download it free as TTF and WOFF2 web fonts. Self-hosted on our domain, OFL, no sign-up.",
+      "Preview the Great Vibes font, a flowing formal script, with your own names or titles. Download TTF and WOFF2 free, OFL licence.",
     keywords: [
       "great vibes font",
       "great vibes font download",
@@ -1067,7 +1067,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A thin monoline script with semi-connected letters, based on 1950s and 1960s brochure hand-lettering.",
     seoTitle: "Sacramento Font: Preview and Download",
     seoDescription:
-      "Try the Sacramento font with your own words and download it free as TTF and WOFF2 web fonts with ready CSS. Self-hosted files, no sign-up and no email.",
+      "Try the Sacramento font, a thin monoline script based on 1950s and 1960s hand-lettering. Free TTF, WOFF2 and CSS, no sign-up.",
     keywords: [
       "sacramento font",
       "sacramento font download",
@@ -1102,7 +1102,7 @@ export const FAMILY_COPY_3: Record<string, FamilyCopy> = {
     summary: "A slanted brush script from Sideshow with a classic sign-painter look, under the Apache License 2.0.",
     seoTitle: "Satisfy Font: Free Download and Preview",
     seoDescription:
-      "Preview the Satisfy font with your own words and download it free as TTF and WOFF2 web fonts plus CSS. Self-hosted on our domain, Apache 2.0, no sign-up.",
+      "Preview the Satisfy font, a slanted brush script with a sign-painter look. Download TTF, WOFF2 and CSS free, Apache 2.0 licence.",
     keywords: [
       "satisfy font",
       "satisfy font download",

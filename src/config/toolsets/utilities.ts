@@ -46,7 +46,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Unit Converter: Length, Weight, Temperature",
     seoDescription:
-      "Convert between metric, imperial and US units for 13 kinds of measurement, see the value in every unit at once, and copy the result. Free, private, no sign-up.",
+      "Unit converter for 13 kinds of measurement across metric, imperial and US units, showing every unit at once with copy. Free, private.",
     keywords: ["unit converter", "unit conversion calculator", "metric to imperial converter", "convert units online", "measurement converter", "cm to inches", "kg to lbs", "sq ft to acre"],
     seoH1: "Unit Converter",
     seoH2s: ["How to Convert Units", "Frequently Asked Questions", "Related Tools"],
@@ -82,7 +82,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Roman Numeral Converter: Numbers ⇄ Roman",
     seoDescription:
-      "Convert numbers to Roman numerals and Roman numerals to numbers, with a step-by-step breakdown, strict validation and overline support up to 3,999,999. Free.",
+      "Roman numeral converter both ways, with a step-by-step breakdown, strict validation and overline support up to 3,999,999. Free.",
     keywords: ["roman numeral converter", "roman numerals", "number to roman numerals", "roman numerals to numbers", "roman numeral translator", "what is mmxxvi in numbers", "roman numerals 1 to 100", "roman numeral date"],
     seoH1: "Roman Numeral Converter",
     seoH2s: ["How to Convert Roman Numerals", "Frequently Asked Questions", "Related Tools"],
@@ -116,7 +116,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "BMI Calculator: kg/cm or lb/ft, Asian Cut-offs",
     seoDescription:
-      "Find your BMI in metric or US units, get your WHO or Asian category and the healthy weight range for your height. Free, private estimate; not medical advice.",
+      "BMI calculator in metric or US units with WHO or Asian category and a healthy weight range for your height. Free; not medical advice.",
     keywords: ["bmi calculator", "body mass index calculator", "bmi calculator for women", "bmi calculator for men", "bmi calculator kg cm", "bmi chart", "healthy weight for my height", "bmi calculator india"],
     seoH1: "BMI Calculator",
     seoH2s: ["How to Calculate Your BMI", "Frequently Asked Questions", "Related Tools"],
@@ -150,7 +150,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Calorie Calculator: BMR, TDEE and Weight Goals",
     seoDescription:
-      "Estimate the calories you burn each day with the Mifflin–St Jeor formula, then get targets to lose, keep or gain weight. Free, private; not medical advice.",
+      "Calorie calculator using Mifflin–St Jeor for daily burn, with targets to lose, keep or gain weight. Free, private; not medical advice.",
     keywords: ["calorie calculator", "tdee calculator", "bmr calculator", "maintenance calories calculator", "calories to lose weight", "daily calorie intake calculator", "mifflin st jeor calculator", "calorie deficit calculator"],
     seoH1: "Calorie Calculator",
     seoH2s: ["How to Work Out Your Daily Calories", "Frequently Asked Questions", "Related Tools"],
@@ -185,7 +185,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Body Fat Calculator: US Navy Tape Method",
     seoDescription:
-      "Estimate your body fat percentage from neck, waist and hip measurements with the US Navy formula, plus fat mass, lean mass and category. Free and private.",
+      "Body fat calculator using the US Navy formula from neck, waist and hip, with fat mass, lean mass and category. Free and private.",
     keywords: ["body fat calculator", "body fat percentage calculator", "navy body fat calculator", "us navy body fat formula", "body fat calculator for women", "body fat calculator for men", "lean body mass calculator", "how to measure body fat at home"],
     seoH1: "Body Fat Calculator",
     seoH2s: ["How to Measure Your Body Fat", "Frequently Asked Questions", "Related Tools"],
@@ -220,7 +220,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Ideal Weight Calculator for Your Height",
     seoDescription:
-      "See your ideal body weight from four classic formulas (Robinson, Miller, Devine, Hamwi) next to the healthy BMI range for your height. Free and private.",
+      "Ideal weight calculator using Robinson, Miller, Devine and Hamwi formulas, shown next to the healthy BMI range for your height. Free.",
     keywords: ["ideal weight calculator", "ideal body weight calculator", "ideal weight for height", "how much should i weigh", "devine formula", "robinson formula ideal weight", "ideal weight for women", "height weight chart"],
     seoH1: "Ideal Weight Calculator",
     seoH2s: ["How to Find Your Ideal Weight", "Frequently Asked Questions", "Related Tools"],
@@ -253,7 +253,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Water Intake Calculator: How Much to Drink",
     seoDescription:
-      "Estimate how much water to drink a day from your weight, exercise and climate, in litres, glasses or ounces. Free, private estimate; not medical advice.",
+      "Water intake calculator using weight, exercise and climate, in litres, glasses or ounces. A free, private estimate; not medical advice.",
     keywords: ["water intake calculator", "how much water should i drink", "daily water intake calculator", "water intake by weight", "hydration calculator", "how many litres of water per day", "how many glasses of water a day"],
     seoH1: "Water Intake Calculator",
     seoH2s: ["How to Estimate Your Daily Water Needs", "Frequently Asked Questions", "Related Tools"],
@@ -287,7 +287,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Age Calculator: Exact Age in Years and Days",
     seoDescription:
-      "Find your exact age in years, months and days from your date of birth, plus your next birthday, the weekday you were born and days lived. Free and private.",
+      "Age calculator for exact age in years, months and days, plus your next birthday, birth weekday and days lived. Free and private.",
     keywords: ["age calculator", "calculate age from date of birth", "exact age calculator", "how old am i", "age in days calculator", "date of birth calculator", "next birthday countdown", "what day was i born"],
     seoH1: "Age Calculator",
     seoH2s: ["How to Calculate Your Exact Age", "Frequently Asked Questions", "Related Tools"],
@@ -321,7 +321,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Fuel Cost Calculator: Trip Petrol Cost",
     seoDescription:
-      "Work out the fuel cost of a trip from distance, your vehicle's mileage in km/L, L/100 km or mpg, and the fuel price. Split it between people. Free and private.",
+      "Fuel cost calculator for trips using distance, mileage in km/L, L/100 km or mpg, and fuel price. Split the cost between people. Free.",
     keywords: ["fuel cost calculator", "petrol cost calculator", "trip cost calculator", "fuel calculator", "gas cost calculator", "diesel cost calculator", "mileage calculator", "fuel cost per km"],
     seoH1: "Fuel Cost Calculator",
     seoH2s: ["How to Calculate Trip Fuel Cost", "Frequently Asked Questions", "Related Tools"],
@@ -356,7 +356,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Electricity Bill Calculator: Units and Cost",
     seoDescription:
-      "Estimate your electricity units and bill from appliance wattage and daily use, with a flat rate or slab tariff, fixed charge and tax. Free, private, no sign-up.",
+      "Electricity bill calculator from appliance wattage and daily use, with flat or slab tariffs, fixed charge and tax. Free, no sign-up.",
     keywords: ["electricity bill calculator", "electricity cost calculator", "power consumption calculator", "kwh calculator", "electricity unit calculator", "appliance energy calculator", "slab rate electricity bill calculation", "ac electricity consumption calculator"],
     seoH1: "Electricity Bill Calculator",
     seoH2s: ["How to Estimate Your Electricity Bill", "Frequently Asked Questions", "Related Tools"],
@@ -391,7 +391,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Pace Calculator: Running Pace, Time, Splits",
     seoDescription:
-      "Calculate running pace, finish time or distance for 5K, 10K, half, full marathon or any distance, with speed and splits per km or mile. Free and private.",
+      "Running pace calculator for pace, finish time or distance over 5K, 10K, half or full marathon, with speed and splits per km or mile.",
     keywords: ["pace calculator", "running pace calculator", "marathon pace calculator", "5k pace calculator", "half marathon pace calculator", "min per km calculator", "running time calculator", "pace per mile calculator"],
     seoH1: "Running Pace Calculator",
     seoH2s: ["How to Calculate Your Running Pace", "Frequently Asked Questions", "Related Tools"],
@@ -426,7 +426,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CGPA to Percentage Calculator (CBSE × 9.5)",
     seoDescription:
-      "Convert CGPA to percentage with the CBSE 9.5 rule, a ×10 rule, (CGPA − 0.75) × 10 or your own multiplier, and convert percentage back to CGPA. Free and private.",
+      "CGPA to percentage calculator with the CBSE 9.5 rule, ×10, (CGPA − 0.75) × 10 or a custom multiplier, and the reverse. Free, private.",
     keywords: ["cgpa to percentage", "cgpa to percentage calculator", "convert cgpa to percentage", "cgpa to percentage cbse", "how to convert cgpa into percentage", "sgpa to percentage", "9.5 cgpa to percentage", "gpa to percentage"],
     seoH1: "CGPA to Percentage Calculator",
     seoH2s: ["How to Convert CGPA to Percentage", "Frequently Asked Questions", "Related Tools"],
@@ -460,7 +460,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "GPA Calculator: 4.0, 10-Point SGPA and CGPA",
     seoDescription:
-      "Calculate your semester GPA or SGPA from course credits and grades on a 4.0 or 10-point scale, then update your cumulative GPA. Free, private and instant.",
+      "GPA calculator for semester GPA or SGPA from credits and grades on a 4.0 or 10-point scale, with cumulative GPA update. Free, private.",
     keywords: ["gpa calculator", "sgpa calculator", "cgpa calculator", "college gpa calculator", "cumulative gpa calculator", "semester gpa calculator", "weighted gpa calculator", "how to calculate gpa"],
     seoH1: "GPA Calculator",
     seoH2s: ["How to Calculate Your GPA", "Frequently Asked Questions", "Related Tools"],
@@ -495,7 +495,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Grade Calculator: What Do I Need on My Final?",
     seoDescription:
-      "Find the score you need on your final exam to reach a target grade, or turn test points into a percentage and letter grade. Free, private and instant results.",
+      "Grade calculator: the final exam score you need for a target grade, or test points as a percentage and letter grade. Free and instant.",
     keywords: ["grade calculator", "final grade calculator", "what do i need on my final", "final exam calculator", "test grade calculator", "test score percentage calculator", "letter grade calculator", "class grade calculator"],
     seoH1: "Grade Calculator",
     seoH2s: ["How to Calculate the Grade You Need", "Frequently Asked Questions", "Related Tools"],
@@ -529,7 +529,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Resistor Color Code Calculator: 4, 5, 6 Band",
     seoDescription:
-      "Decode 4, 5 and 6-band resistor color codes into ohms and tolerance, or enter a value like 4.7k to get its color bands, with a live resistor drawing. Free.",
+      "Resistor color code calculator for 4, 5 and 6-band resistors, or enter a value like 4.7k to get its bands. Live resistor drawing. Free.",
     keywords: ["resistor color code calculator", "resistor color code", "resistor calculator", "4 band resistor calculator", "5 band resistor color code", "6 band resistor calculator", "resistor colour code", "resistor value to color code"],
     seoH1: "Resistor Color Code Calculator",
     seoH2s: ["How to Read Resistor Color Codes", "Frequently Asked Questions", "Related Tools"],
@@ -563,7 +563,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Percentage Calculator: % of, Change, Increase",
     seoDescription:
-      "Work out X% of Y, what percent one number is of another, percentage change and increase or decrease by a percent, with the formula shown. Free and private.",
+      "Percentage calculator for X% of Y, what percent one number is of another, percentage change and increase or decrease, with formulas.",
     keywords: ["percentage calculator", "percent calculator", "what percent of", "percentage of a number", "percentage increase calculator", "percentage decrease calculator", "reverse percentage calculator", "how to calculate percentage"],
     seoH1: "Percentage Calculator",
     seoH2s: ["How to Calculate a Percentage", "Frequently Asked Questions", "Related Tools"],
@@ -597,7 +597,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Ratio Calculator: Simplify, Scale and Solve",
     seoDescription:
-      "Simplify any ratio, even decimals and three-part ratios, solve A:B = C:?, scale a ratio or split a total in a ratio. Free, instant and runs in the browser.",
+      "Ratio calculator to simplify ratios, including decimals and three-part ratios, solve A:B = C:?, scale or split a total. Free, in-browser.",
     keywords: ["ratio calculator", "simplify ratio", "ratio simplifier", "divide in a ratio", "ratio solver", "equivalent ratio calculator", "how to simplify a ratio", "split amount by ratio"],
     seoH1: "Ratio Calculator",
     seoH2s: ["How to Use the Ratio Calculator", "Frequently Asked Questions", "Related Tools"],
@@ -631,7 +631,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Proportion Calculator: Solve for x Online",
     seoDescription:
-      "Solve a proportion A/B = C/D for whichever value is missing, with the cross-multiplication worked out and a check. Free, instant and private in your browser.",
+      "Proportion calculator that solves A/B = C/D for any missing value, with cross-multiplication worked out and checked. Free and private.",
     keywords: ["proportion calculator", "solve proportion", "cross multiplication calculator", "find x in proportion", "direct proportion calculator", "rule of three calculator", "missing value proportion"],
     seoH1: "Proportion Calculator",
     seoH2s: ["How to Solve a Proportion", "Frequently Asked Questions", "Related Tools"],
@@ -664,7 +664,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Average Calculator: Mean, Median and Mode",
     seoDescription:
-      "Paste a list of numbers to get the mean, median, mode, range, sum and standard deviation at once. Works with columns copied from Excel. Free and private.",
+      "Average calculator for mean, median, mode, range, sum and standard deviation from a pasted list or Excel column. Free and private.",
     keywords: ["average calculator", "mean median mode calculator", "mean calculator", "median calculator", "mode calculator", "standard deviation calculator", "how to find the average", "range calculator"],
     seoH1: "Average Calculator (Mean, Median, Mode)",
     seoH2s: ["How to Find the Average", "Frequently Asked Questions", "Related Tools"],
@@ -698,7 +698,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Weighted Average Calculator Online",
     seoDescription:
-      "Calculate a weighted average from values and weights such as percentages, credits or quantities, and compare it with the simple average. Free, private, instant.",
+      "Weighted average calculator for values with weights like percentages, credits or quantities, compared with the simple average. Free.",
     keywords: ["weighted average calculator", "weighted mean calculator", "how to calculate weighted average", "weighted grade calculator", "weighted average formula", "weighted average price"],
     seoH1: "Weighted Average Calculator",
     seoH2s: ["How to Calculate a Weighted Average", "Frequently Asked Questions", "Related Tools"],
@@ -732,7 +732,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Prime Number Checker and Prime Factorization",
     seoDescription:
-      "Check whether a number up to 25 digits is prime, see its prime factorization, divisor count and the nearest primes either side. Exact, free and runs locally.",
+      "Prime number checker for numbers up to 25 digits, with prime factorization, divisor count and nearest primes either side. Runs locally.",
     keywords: ["prime number checker", "is it prime", "prime number calculator", "prime factorization calculator", "next prime number", "check if a number is prime", "prime factors of a number", "is 1 a prime number"],
     seoH1: "Prime Number Checker",
     seoH2s: ["How to Check if a Number Is Prime", "Frequently Asked Questions", "Related Tools"],
@@ -766,7 +766,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "GCD and LCM Calculator (HCF) with Steps",
     seoDescription:
-      "Find the GCD (HCF) and LCM of two or more whole numbers, with every step of Euclid's algorithm and the prime factorization of each number. Free and private.",
+      "GCD and LCM calculator for two or more whole numbers, showing each step of Euclid's algorithm and every prime factorization. Free.",
     keywords: ["gcd calculator", "lcm calculator", "hcf calculator", "hcf and lcm calculator", "greatest common divisor", "least common multiple", "euclidean algorithm calculator", "gcf calculator"],
     seoH1: "GCD and LCM Calculator",
     seoH2s: ["How to Find the GCD and LCM", "Frequently Asked Questions", "Related Tools"],
@@ -800,7 +800,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Factorial Calculator: Exact n! Online",
     seoDescription:
-      "Calculate the exact factorial of any whole number up to 25,000, with the digit count, trailing zeros and scientific form. Copy or download the full value free.",
+      "Factorial calculator for exact values up to 25,000!, with digit count, trailing zeros and scientific form. Copy or download the result.",
     keywords: ["factorial calculator", "n factorial", "factorial of 100", "calculate factorial", "factorial formula", "how many digits in factorial", "trailing zeros factorial", "52 factorial"],
     seoH1: "Factorial Calculator",
     seoH2s: ["How to Calculate a Factorial", "Frequently Asked Questions", "Related Tools"],
@@ -834,7 +834,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Exponent Calculator: Powers and nth Roots",
     seoDescription:
-      "Raise any number to a power or take its square, cube or nth root. Whole-number powers are exact, even with thousands of digits. Free and runs in your browser.",
+      "Exponent and root calculator for powers and square, cube or nth roots. Whole-number powers stay exact, even with thousands of digits.",
     keywords: ["exponent calculator", "power calculator", "nth root calculator", "cube root calculator", "square root calculator", "negative exponent calculator", "x to the power of y", "2 to the power of 64"],
     seoH1: "Exponent and Root Calculator",
     seoH2s: ["How to Calculate Powers and Roots", "Frequently Asked Questions", "Related Tools"],
@@ -868,7 +868,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Logarithm Calculator: log, ln, log2, Any Base",
     seoDescription:
-      "Find the logarithm of a number in base 10, base e (ln), base 2 or any base you choose, or reverse it with the antilog. Change-of-base shown. Free and private.",
+      "Logarithm calculator for base 10, natural log, base 2 or any base, plus antilog, with the change-of-base working shown. Free, private.",
     keywords: ["log calculator", "logarithm calculator", "ln calculator", "natural log calculator", "log base 2 calculator", "antilog calculator", "log base 10", "change of base formula"],
     seoH1: "Logarithm Calculator",
     seoH2s: ["How to Calculate a Logarithm", "Frequently Asked Questions", "Related Tools"],
@@ -903,7 +903,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Modulo Calculator (mod) with Negative Numbers",
     seoDescription:
-      "Calculate a mod n and see why −17 mod 5 gives 3 in Python but −2 in JavaScript or C. Floored, truncated and Euclidean results side by side. Free and private.",
+      "Modulo calculator showing floored, truncated and Euclidean results side by side, so you see why −17 mod 5 differs in Python and C. Free.",
     keywords: ["modulo calculator", "mod calculator", "remainder calculator", "negative modulo", "a mod b calculator", "modulus calculator", "mod of negative number", "modular arithmetic calculator"],
     seoH1: "Modulo Calculator",
     seoH2s: ["How to Calculate a Modulo", "Frequently Asked Questions", "Related Tools"],
@@ -937,7 +937,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Quadratic Equation Solver with Steps",
     seoDescription:
-      "Solve ax² + bx + c = 0 for real or complex roots, with the discriminant, exact radical form, vertex, factored form and working shown. Free and private online.",
+      "Quadratic equation solver for real or complex roots, with discriminant, exact radical form, vertex, factored form and working. Free.",
     keywords: ["quadratic equation solver", "quadratic formula calculator", "solve quadratic equation", "discriminant calculator", "complex roots calculator", "vertex calculator", "quadratic calculator with steps"],
     seoH1: "Quadratic Equation Solver",
     seoH2s: ["How to Solve a Quadratic Equation", "Frequently Asked Questions", "Related Tools"],
@@ -971,7 +971,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Fraction Calculator: Mixed Numbers, Decimals",
     seoDescription:
-      "Add, subtract, multiply and divide fractions and mixed numbers, simplify fractions and convert decimals to fractions exactly, with working shown. Free online.",
+      "Fraction calculator to add, subtract, multiply and divide fractions and mixed numbers, simplify, and convert decimals exactly. Free.",
     keywords: ["fraction calculator", "mixed number calculator", "simplify fractions", "decimal to fraction", "fraction to decimal", "adding fractions calculator", "dividing fractions calculator", "repeating decimal to fraction"],
     seoH1: "Fraction Calculator",
     seoH2s: ["How to Calculate with Fractions", "Frequently Asked Questions", "Related Tools"],
@@ -1005,7 +1005,7 @@ export const utilitiesTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Scientific Calculator Online (Free)",
     seoDescription:
-      "Free online scientific calculator with sin, cos, tan, logs, powers, roots, factorials, degrees or radians, memory and history. Type or tap. Free, no sign-up.",
+      "Scientific calculator with trig, logs, powers, roots, factorials, degree or radian mode, memory and history. Type or tap. Free, no sign-up.",
     keywords: ["scientific calculator", "online scientific calculator", "scientific calculator online free", "calculator with sin cos tan", "degree radian calculator", "online calculator", "calculator with history"],
     seoH1: "Scientific Calculator",
     seoH2s: ["How to Use the Scientific Calculator", "Frequently Asked Questions", "Related Tools"],

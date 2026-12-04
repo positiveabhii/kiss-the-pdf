@@ -22,7 +22,7 @@ export const FANCY_VARIANTS: ToolVariant[] = [
       description: "Bold, script, small caps and other bio fonts to copy into Instagram.",
       seoTitle: "Instagram Font Generator: Bio Fonts",
       seoDescription:
-        "Instagram font generator for bios, names and captions: bold, cursive, small caps, gothic and bubble letters. Copy and paste into Instagram, free.",
+        "Instagram font generator for bios, names and captions: bold, cursive, small caps, gothic and bubble letters to copy and paste.",
       seoH1: "Instagram Font Generator",
       keywords: ["instagram font generator", "instagram fonts", "instagram bio fonts", "fonts for instagram bio copy and paste", "insta font changer", "stylish name for instagram"],
       introParagraph:
@@ -46,7 +46,7 @@ export const FANCY_VARIANTS: ToolVariant[] = [
       description: "Turn text into cursive and script letters you can copy and paste.",
       seoTitle: "Cursive Font Generator: Copy and Paste",
       seoDescription:
-        "Cursive font generator: turn any text into script letters, bold script or italic and copy it into bios, messages and posts. Free and runs in your browser.",
+        "Cursive font generator that turns text into script, bold script or italic letters to paste into bios, messages and posts. Free.",
       seoH1: "Cursive Font Generator",
       keywords: ["cursive font generator", "cursive text generator", "cursive fonts copy and paste", "script font generator", "cursive letters", "handwriting font generator"],
       introParagraph:
@@ -70,7 +70,7 @@ export const FANCY_VARIANTS: ToolVariant[] = [
       description: "Make bold text for places without a bold button: LinkedIn, X, Instagram.",
       seoTitle: "Bold Text Generator: Copy and Paste",
       seoDescription:
-        "Bold text generator for LinkedIn, X, Instagram and Facebook posts: serif bold, sans bold, bold italic and bold script. Copy and paste, free, no sign-up.",
+        "Bold text generator for LinkedIn, X, Instagram and Facebook: serif bold, sans bold, bold italic and bold script. Copy and paste, free.",
       seoH1: "Bold Text Generator",
       keywords: ["bold text generator", "bold font generator", "bold text copy and paste", "how to bold text on linkedin", "bold text for instagram", "bold letters", "facebook bold text"],
       introParagraph:
@@ -94,7 +94,7 @@ export const FANCY_VARIANTS: ToolVariant[] = [
       description: "Slanted serif and sans italic text you can paste where formatting isn't allowed.",
       seoTitle: "Italic Text Generator: Copy and Paste",
       seoDescription:
-        "Italic text generator: convert words to serif italic, sans italic or bold italic Unicode and paste them into posts, bios and titles. Free, works offline.",
+        "Italic text generator: serif italic, sans italic or bold italic Unicode to paste into posts, bios and titles. Free, works offline.",
       seoH1: "Italic Text Generator",
       keywords: ["italic text generator", "italic font generator", "italics copy and paste", "how to italicize on instagram", "italic letters", "slanted text generator"],
       introParagraph:
@@ -118,7 +118,7 @@ export const FANCY_VARIANTS: ToolVariant[] = [
       description: "Small caps, superscript and subscript text to copy and paste.",
       seoTitle: "Small Text Generator: Tiny Letters",
       seoDescription:
-        "Small text generator: turn words into small caps, tiny superscript or subscript letters for bios, names and math notes. Copy and paste, free, no sign-up.",
+        "Small text generator for small caps, tiny superscript or subscript letters in bios, names and math notes. Copy and paste, free.",
       seoH1: "Small Text Generator",
       keywords: ["small text generator", "tiny text generator", "small caps generator", "superscript generator", "subscript generator", "small letters copy and paste", "tiny font"],
       introParagraph:

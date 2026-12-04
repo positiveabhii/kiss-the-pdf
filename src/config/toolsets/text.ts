@@ -12,7 +12,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Text Cleaner: Clean Up Messy Text Online",
     seoDescription:
-      "Clean up messy text online: remove duplicate lines, blank lines, extra spaces, line breaks, HTML tags and hidden characters in one go. Free and private.",
+      "Text cleaner that removes duplicate lines, blank lines, extra spaces, line breaks, HTML tags and hidden characters in one go. Free.",
     keywords: ["text cleaner", "clean up text online", "remove extra spaces and line breaks", "text cleanup tool", "remove formatting from text", "clean text from pdf", "tidy text online", "remove hidden characters from text"],
     seoH1: "Text Cleaner",
     seoH2s: ["How to Clean Up Text", "Frequently Asked Questions", "Related Tools"],
@@ -46,7 +46,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Sort Lines Online: A–Z, Number, Length",
     seoDescription:
-      "Sort lines of text alphabetically, in natural order, by number or by length; reverse or shuffle a list and remove duplicates. Free, instant and private.",
+      "Sort lines of text alphabetically, in natural order, by number or by length; reverse, shuffle or remove duplicates. Free and private.",
     keywords: ["sort lines", "sort lines online", "sort text alphabetically", "line sorter", "sort list by length", "natural sort online", "sort numbers in text", "sort and remove duplicates"],
     seoH1: "Sort Lines of Text",
     seoH2s: ["How to Sort Lines", "Frequently Asked Questions", "Related Tools"],
@@ -80,7 +80,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Extract Emails, Links & Numbers From Text",
     seoDescription:
-      "Extract email addresses, URLs, phone numbers, numbers, hashtags and IP addresses from any text. De-duplicate, sort and copy as a list or CSV. Free and private.",
+      "Extract emails, URLs, phone numbers, numbers, hashtags and IP addresses from text. De-duplicate, sort and copy as a list or CSV.",
     keywords: ["extract data from text", "text extractor", "extract emails and urls from text", "pull numbers out of text", "extract information from text online", "find all links in text", "data extractor tool", "extract ip addresses from text"],
     seoH1: "Extract Emails, URLs and Numbers From Text",
     seoH2s: ["How to Extract Data From Text", "Frequently Asked Questions", "Related Tools"],
@@ -114,7 +114,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Find and Replace Text Online (Regex)",
     seoDescription:
-      "Find and replace text online with several rules at once. Plain text or regex, match case, whole words, keep case and \\n for new lines. Free and private.",
+      "Find and replace text with several rules at once: plain text or regex, match case, whole words, keep case and \\n for new lines. Free.",
     keywords: ["find and replace", "find and replace text online", "replace text online", "bulk find and replace", "replace words in text", "search and replace online", "regex find and replace", "replace line breaks with commas"],
     seoH1: "Find and Replace Text Online",
     seoH2s: ["How to Find and Replace Text", "Frequently Asked Questions", "Related Tools"],
@@ -149,7 +149,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Add Line Numbers to Text Online",
     seoDescription:
-      "Add line numbers to text or code in any format: 1. 1) [1] or zero-padded 001, with custom start, step and template. Remove them again in one click. Free.",
+      "Add line numbers to text or code as 1. 1) [1] or zero-padded 001, with custom start, step and template. Remove them in one click.",
     keywords: ["add line numbers", "add line numbers to text", "number lines online", "line numbering tool", "add numbers to each line", "number a list online", "line numbers for code", "prefix lines with numbers"],
     seoH1: "Add Line Numbers to Text",
     seoH2s: ["How to Add Line Numbers", "Frequently Asked Questions", "Related Tools"],
@@ -182,7 +182,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Repeated Phrase Finder for Writers",
     seoDescription:
-      "Find repeated phrases, overused words, doubled words like \"the the\" and words repeated too close together in your writing. Fix them in a click. Free, private.",
+      "Repeated phrase finder for writers: spot overused words, doubled words and words repeated too close together, then fix them in a click.",
     keywords: ["repeated phrase finder", "find repeated words in text", "repetition checker", "overused words checker", "find duplicate phrases", "word repetition finder", "check for repeated words in essay", "repetitive words finder"],
     seoH1: "Repeated Phrase Finder",
     seoH2s: ["How to Find Repeated Phrases", "Frequently Asked Questions", "Related Tools"],
@@ -216,7 +216,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Readability Checker: Flesch, Fog & SMOG",
     seoDescription:
-      "Check readability with Flesch Reading Ease, Flesch–Kincaid grade, Gunning Fog, SMOG, Coleman–Liau and ARI. See hard sentences and passive voice. Free.",
+      "Readability checker with Flesch Reading Ease, Flesch–Kincaid, Gunning Fog, SMOG, Coleman–Liau and ARI. Highlights hard sentences.",
     keywords: ["readability checker", "readability score", "flesch reading ease calculator", "reading level checker", "gunning fog index calculator", "smog readability", "check reading grade level", "readability test online"],
     seoH1: "Readability Checker",
     seoH2s: ["How to Check Readability", "Frequently Asked Questions", "Related Tools"],
@@ -250,7 +250,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Markdown Editor Online with Live Preview",
     seoDescription:
-      "Free online Markdown editor with a live preview: GitHub tables, task lists, code blocks and heading anchors. Export .md or HTML. Runs in your browser.",
+      "Online Markdown editor with live preview: GitHub tables, task lists, code blocks and heading anchors. Export .md or HTML. Free.",
     keywords: ["markdown editor", "markdown editor online", "online markdown editor with preview", "markdown live preview", "github markdown editor", "write markdown online", "readme editor online", "free markdown editor", "markdown templates"],
     seoH1: "Online Markdown Editor",
     seoH2s: ["How to Use the Markdown Editor", "Frequently Asked Questions", "Related Tools"],
@@ -286,7 +286,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTML to Markdown Converter Online",
     seoDescription:
-      "Convert HTML to clean Markdown: headings, links, images, lists, code blocks and GitHub tables. Scripts and styles are stripped. Free and runs in your browser.",
+      "HTML to Markdown converter for headings, links, images, lists, code blocks and GitHub tables. Scripts and styles are stripped. Free.",
     keywords: ["html to markdown", "html to markdown converter", "convert html to markdown online", "html to md", "webpage to markdown", "html to github markdown", "html table to markdown", "turndown online"],
     seoH1: "HTML to Markdown Converter",
     seoH2s: ["How to Convert HTML to Markdown", "Frequently Asked Questions", "Related Tools"],
@@ -319,7 +319,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Markdown Table of Contents Generator",
     seoDescription:
-      "Generate a Markdown table of contents with GitHub-style anchor links. Choose heading levels, bullets or numbers, and insert it into your README. Free.",
+      "Markdown table of contents generator with GitHub-style anchor links. Pick heading levels, bullets or numbers, and paste into your README.",
     keywords: ["markdown toc generator", "markdown table of contents", "readme table of contents generator", "github markdown toc", "generate toc from markdown", "markdown anchor links", "table of contents for readme", "md toc"],
     seoH1: "Markdown Table of Contents Generator",
     seoH2s: ["How to Generate a Markdown TOC", "Frequently Asked Questions", "Related Tools"],
@@ -352,7 +352,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Markdown Link Extractor & Checker",
     seoDescription:
-      "Extract every link, image and reference from Markdown with line numbers. Flags broken #anchors, http links, unused references and missing alt text. Free.",
+      "Markdown link extractor: list every link, image and reference with line numbers, and flag broken #anchors and missing alt text. Free.",
     keywords: ["markdown link extractor", "extract links from markdown", "markdown link checker", "find broken anchor links markdown", "list urls in readme", "markdown image alt text checker", "markdown reference links", "md links"],
     seoH1: "Markdown Link Extractor",
     seoH2s: ["How to Extract Links From Markdown", "Frequently Asked Questions", "Related Tools"],
@@ -385,7 +385,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Markdown Formatter & Beautifier Online",
     seoDescription:
-      "Format Markdown online: consistent bullets and # headings, renumbered lists, aligned tables, normalised code fences and blank lines. Free, private, instant.",
+      "Markdown formatter for consistent bullets and # headings, renumbered lists, aligned tables and normalised code fences. Free, private.",
     keywords: ["markdown formatter", "markdown beautifier", "format markdown online", "markdown table formatter", "markdown prettifier", "align markdown table", "clean up markdown", "markdown lint fix"],
     seoH1: "Markdown Formatter",
     seoH2s: ["How to Format Markdown", "Frequently Asked Questions", "Related Tools"],
@@ -418,7 +418,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Markdown to PDF Converter Online",
     seoDescription:
-      "Convert Markdown to a styled PDF with tables, code blocks and selectable text in any language. Choose paper, margins and style. Free, nothing uploaded.",
+      "Convert Markdown to PDF with tables, code blocks and selectable text in any language. Choose paper, margins and style. Nothing uploaded.",
     keywords: ["markdown to pdf", "markdown to pdf converter", "convert md to pdf", "md to pdf online", "readme to pdf", "export markdown as pdf", "markdown to pdf free", "print markdown"],
     seoH1: "Markdown to PDF",
     seoH2s: ["How to Convert Markdown to PDF", "Frequently Asked Questions", "Related Tools"],
@@ -454,7 +454,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Text to PDF Converter: TXT to PDF Free",
     seoDescription:
-      "Convert text or a .txt file to PDF: A4 or Letter, margins, font size, line spacing, page numbers and line numbers. Long lines wrap. Free, nothing uploaded.",
+      "Text to PDF converter for pasted text or .txt files: A4 or Letter, margins, font size, line spacing and page numbers. Nothing uploaded.",
     keywords: ["text to pdf", "txt to pdf", "convert text to pdf", "txt to pdf converter", "notepad to pdf", "plain text to pdf online", "save text as pdf", "convert txt file to pdf free"],
     seoH1: "Text to PDF Converter",
     seoH2s: ["How to Convert Text to PDF", "Frequently Asked Questions", "Related Tools"],
@@ -489,7 +489,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Upside Down Text Generator (Flip Text)",
     seoDescription:
-      "Flip text upside down, mirror it or write it backwards, then copy and paste it into Instagram, WhatsApp, X or Discord. Also flips it back. Free and instant.",
+      "Upside down text generator: flip, mirror or write text backwards, then paste it into Instagram, WhatsApp, X or Discord. Flips it back too.",
     keywords: ["upside down text", "upside down text generator", "flip text", "flip text upside down", "upside down letters", "rotate text 180 degrees", "ʇxǝʇ uʍop ǝpısdn", "turn text upside down"],
     seoH1: "Upside Down Text Generator",
     seoH2s: ["How to Flip Text Upside Down", "Frequently Asked Questions", "Related Tools"],
@@ -522,7 +522,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Strikethrough Text Generator: Copy & Paste",
     seoDescription:
-      "Make s̶t̶r̶i̶k̶e̶t̶h̶r̶o̶u̶g̶h̶ text to copy and paste into Instagram, X, Facebook or anywhere: strike, slash, underline, overline and more. Free.",
+      "Strikethrough text generator for Instagram, X, Facebook and more: strike, slash, underline, overline and other styles. Copy and paste, free.",
     keywords: ["strikethrough text", "strikethrough text generator", "cross out text", "strikethrough copy and paste", "strike through text online", "crossed out text generator", "line through text", "strikethrough for instagram"],
     seoH1: "Strikethrough Text Generator",
     seoH2s: ["How to Make Strikethrough Text", "Frequently Asked Questions", "Related Tools"],
@@ -555,7 +555,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Fancy Text to Plain Text Converter",
     seoDescription:
-      "Convert fancy Unicode fonts (bold, cursive, bubble, gothic, small caps and wide text) back to normal letters that search and screen readers understand. Free.",
+      "Convert fancy text (bold, cursive, bubble, gothic, small caps, wide) back to plain text that search and screen readers understand.",
     keywords: ["fancy text to plain text", "convert fancy text to normal", "unicode font remover", "remove fancy font", "normalize unicode text", "bold unicode to normal text", "unstyle text", "convert stylish text to normal"],
     seoH1: "Fancy Text to Plain Text",
     seoH2s: ["How to Convert Fancy Text to Plain Text", "Frequently Asked Questions", "Related Tools"],
@@ -588,7 +588,7 @@ export const textTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Image to ASCII Art Converter Online",
     seoDescription:
-      "Convert an image to ASCII art: classic characters, blocks or braille dots, with width, contrast, invert and dithering. Copy text or save coloured HTML. Free.",
+      "Image to ASCII art in characters, blocks or braille dots, with width, contrast, invert and dithering. Copy text or save coloured HTML.",
     keywords: ["image to ascii", "image to ascii art", "ascii art generator", "photo to ascii", "picture to text art", "braille art generator", "convert image to text art", "ascii art converter"],
     seoH1: "Image to ASCII Art Converter",
     seoH2s: ["How to Convert an Image to ASCII Art", "Frequently Asked Questions", "Related Tools"],

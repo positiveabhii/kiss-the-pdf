@@ -7,6 +7,7 @@ export type ToolCategory =
   | "Forms"
   | "Enhancement"
   | "Reading"
+  | "Privacy"
   | "Design"
   | "Developer"
   | "Data"
@@ -47,10 +48,20 @@ export type ToolDefinition = {
   // Optional extras for the tool page template (all backward compatible).
   /** Short, factual capability lines (e.g. "Target size from 50 KB to 5 MB"). Shown on the page and used as schema.org featureList. */
   features?: string[];
-  /** ISO date (YYYY-MM-DD) the tool's copy was last checked; shown as "Updated" and used as dateModified. Defaults to the site-wide review date. */
+  /**
+   * ISO date (YYYY-MM-DD) the tool was last changed, shown as "Updated" and used as dateModified.
+   * Overrides the git-derived date in src/config/generated/tool-dates.json (scripts/gen-tool-dates.mjs);
+   * with neither, the page shows no date.
+   */
   updated?: string;
   /** Heading above this tool's preset links (e.g. "All 117 free font families"). Defaults to "Ready-made presets". */
   presetsHeading?: string;
+  /**
+   * Reference tables shown in the page's "About" section as real, accessible HTML tables
+   * (a caption, a header row and body rows; the first cell of each row is its row header).
+   * Every row should have one cell per column.
+   */
+  tables?: { caption: string; columns: string[]; rows: string[][] }[];
 };
 
 export type CategoryGroup = {

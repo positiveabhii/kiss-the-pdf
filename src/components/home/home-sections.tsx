@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { pdfToolIds, tools } from "@/config/tools";
+import { tools } from "@/config/tools";
 import { categoryStyle } from "@/config/category-style";
-import { CATEGORIES, categoryHref } from "@/config/categories";
+import { CATEGORIES, PDF_CATEGORIES, categoryHref, isPdfCategory } from "@/config/categories";
 import { ValueArt, valueKindFor } from "@/components/brand/value-art";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ export const FEATURED: Partial<Record<ToolCategory, string[]>> = {
   Forms: ["draw-signature", "fill-pdf-forms", "add-checkbox"],
   Enhancement: ["page-numbers", "watermark-pdf", "header-footer"],
   Reading: ["compress-pdf", "fullscreen-pdf", "diff-pdf"],
+  Privacy: ["password-generator", "exif-remover", "encrypt-file"],
   Design: ["gradient-generator", "color-palette-generator", "favicon-generator"],
   Developer: ["json-formatter", "regex-tester", "jwt-decoder"],
   Data: ["csv-viewer", "csv-to-json", "csv-chart-maker"],
@@ -58,8 +59,8 @@ export function FeaturedCard({ tool: source, big}: { tool: ToolDefinition; big?:
 
 /* ------------------------------------------------------------ PDF spotlight */
 
-/** The PDF categories, in sidebar order: the part of the site people know us for. */
-const PDF_CATEGORIES: ToolCategory[] = ["Organization", "Pages", "Convert", "Edit", "Security", "Forms", "Enhancement", "Reading"];
+/** Tools in the PDF categories; equals the sum of the "PDF tools by task" hubs below. */
+const PDF_COUNT = tools.filter((t) => isPdfCategory(t.category)).length;
 const PDF_BIG = ["merge-pdf", "compress-pdf", "draw-signature"];
 const PDF_MORE = ["split-pdf", "edit-pdf", "redact-pdf", "protect-pdf", "pdf-to-word", "pdf-to-jpg", "jpg-to-pdf", "ocr-pdf", "chat-with-pdf"];
 
@@ -80,7 +81,7 @@ export function PdfSpotlight() {
             <p className="mt-2 text-[15px] font-medium text-ink">{"Merge, compress, edit, sign, convert, protect and read PDFs without uploading them. Still the heart of KissThePDF."}</p>
           </div>
           <span className="text-right text-ink">
-            <span className="block font-display text-5xl font-extrabold leading-none tracking-tight">{pdfToolIds.size}</span>
+            <span className="block font-display text-5xl font-extrabold leading-none tracking-tight">{PDF_COUNT}</span>
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{"PDF tools"}</span>
           </span>
         </div>

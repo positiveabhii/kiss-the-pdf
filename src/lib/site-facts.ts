@@ -1,5 +1,5 @@
-import { pdfToolIds, tools } from "@/config/tools";
-import { CATEGORIES } from "@/config/categories";
+import { tools } from "@/config/tools";
+import { CATEGORIES, isPdfCategory } from "@/config/categories";
 import { AI_COVERAGE } from "@/features/tools/ai-kit/coverage";
 import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 
@@ -12,8 +12,10 @@ import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 
 /** Every tool page (preset pages not counted). */
 export const TOOL_COUNT = tools.length;
-/** Tools that work on PDF files (the PDF toolkit; Security also holds non-PDF tools). */
-export const PDF_TOOL_COUNT = pdfToolIds.size;
+/** Tools in the PDF categories (the PDF toolkit), so the count always equals the sum of those categories. */
+export const PDF_TOOL_COUNT = tools.filter((t) => isPdfCategory(t.category)).length;
+/** Tools outside the PDF categories (invoices, fonts, developer, privacy and so on). */
+export const OTHER_TOOL_COUNT = TOOL_COUNT - PDF_TOOL_COUNT;
 /** Categories that have at least one tool. */
 export const CATEGORY_COUNT = CATEGORIES.filter((c) => tools.some((t) => t.category === c)).length;
 /** Tools that offer optional bring-your-own-key AI actions. */

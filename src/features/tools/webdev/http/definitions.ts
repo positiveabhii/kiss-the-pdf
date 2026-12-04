@@ -15,7 +15,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "cURL Converter: cURL to Code Online",
     seoDescription:
-      "Convert cURL commands to fetch, Axios, Python requests, Go, PHP and Node code. Handles headers, JSON, forms, auth and cookies. Free, private, in your browser.",
+      "cURL converter to fetch, Axios, Python requests, Go, PHP and Node code. Handles headers, JSON, forms, auth and cookies. Private.",
     keywords: ["curl converter", "curl to fetch", "curl to python", "curl to axios", "convert curl to code", "curl to go", "curl to php", "curl to node js", "curl to requests"],
     seoH1: "cURL Converter",
     seoH2s: H2("How to Convert a cURL Command to Code"),
@@ -50,7 +50,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTTP Request Code Generator (cURL, fetch)",
     seoDescription:
-      "Fill in method, URL, headers, auth and body to generate cURL, fetch, Axios, HTTPie, Python, Go and PHP code. Free and private; nothing is sent.",
+      "HTTP request code generator: fill in method, URL, headers, auth and body to get cURL, fetch, Axios, HTTPie, Python, Go or PHP.",
     keywords: ["http request code generator", "api request generator", "generate curl command", "fetch code generator", "axios request generator", "httpie command", "rest api code snippet", "post request example"],
     seoH1: "HTTP Request Code Generator",
     seoH2s: H2("How to Generate HTTP Request Code"),
@@ -86,7 +86,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "URL Parser: Split & Edit URLs Online",
     seoDescription:
-      "URL parser that breaks any link into protocol, host, port, path, decoded query and fragment. Edit any part and rebuild the URL. Free, in your browser.",
+      "URL parser that splits a link into protocol, host, port, path, decoded query and fragment. Edit any part and rebuild the URL.",
     keywords: ["url parser", "parse url online", "url decoder", "query string parser", "url breakdown", "split url into parts", "url components", "url editor"],
     seoH1: "URL Parser",
     seoH2s: H2("How to Parse a URL"),
@@ -120,7 +120,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "URL Cleaner: Remove Tracking From Links",
     seoDescription:
-      "Remove tracking parameters like utm_source, fbclid, gclid, mc_eid and si from links in bulk. Keeps every other parameter intact. Free URL cleaner, no upload.",
+      "URL cleaner that strips utm_source, fbclid, gclid, mc_eid and si from links in bulk and keeps other parameters. Free, no upload.",
     keywords: ["url cleaner", "remove tracking from url", "remove fbclid", "remove utm parameters", "clean url", "strip tracking parameters", "link cleaner", "remove si from youtube link"],
     seoH1: "URL Cleaner: Remove Tracking Parameters",
     seoH2s: H2("How to Remove Tracking Parameters From a URL"),
@@ -154,7 +154,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Query String Builder & Encoder Online",
     seoDescription:
-      "Build URL query strings from key/value rows or paste one to edit it as rows. Choose %20 or + for spaces and list style. Free, private, live both ways.",
+      "Query string builder: build from key/value rows or paste one to edit. Choose %20 or + for spaces and list style. Live both ways.",
     keywords: ["query string builder", "query string generator", "build query string", "url parameters builder", "query string encoder", "url query builder", "urlencode parameters", "array query string"],
     seoH1: "Query String Builder",
     seoH2s: H2("How to Build a Query String"),
@@ -187,7 +187,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "UTM Builder: Campaign URL Generator",
     seoDescription:
-      "Free UTM builder for Google Analytics: add utm_source, medium, campaign, term and content to links, use presets, tag links in bulk, get a QR code.",
+      "UTM builder for Google Analytics: add source, medium, campaign, term and content tags, use presets, tag in bulk, get a QR code.",
     keywords: ["utm builder", "campaign url builder", "utm generator", "utm link builder", "google analytics utm", "utm parameters", "utm tag generator", "utm qr code"],
     seoH1: "UTM Builder",
     seoH2s: H2("How to Build a UTM Link"),
@@ -223,7 +223,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTTP Status Codes List & Meanings",
     seoDescription:
-      "Every HTTP status code from 100 to 511 explained: what it means, when to return it, whether to retry, if it is cacheable. Plus Cloudflare and nginx codes.",
+      "HTTP status codes 100 to 511 explained: meaning, when to return each, whether to retry and if cacheable. Plus Cloudflare, nginx.",
     keywords: ["http status codes", "http status code list", "http response codes", "what does 404 mean", "429 too many requests", "502 bad gateway", "http error codes", "rest api status codes"],
     seoH1: "HTTP Status Codes",
     seoH2s: H2("How to Use the HTTP Status Code Reference"),
@@ -257,7 +257,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "MIME Type Lookup: Extension to Content-Type",
     seoDescription:
-      "Look up the MIME type for any file extension or the extensions for a Content-Type. Nearly 500 extensions, plus drop a file to check its bytes. Free, private.",
+      "MIME type lookup for nearly 500 file extensions, or find extensions for a Content-Type. Drop a file to check its bytes. Private.",
     keywords: ["mime type lookup", "mime types list", "file extension to mime type", "content type for file", "what is the mime type of", "mime type checker", "media type list", "mime type of docx"],
     seoH1: "MIME Type Lookup",
     seoH2s: H2("How to Find a MIME Type"),
@@ -291,7 +291,7 @@ export const httpDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTTP Headers List & Reference",
     seoDescription:
-      "Searchable list of HTTP headers for caching, CORS, security, cookies, auth and content negotiation, each with a plain description and an example value. Free.",
+      "HTTP headers reference for caching, CORS, security, cookies, auth and content negotiation, each with a description and example.",
     keywords: ["http headers", "http headers list", "http request headers", "http response headers", "security headers", "cors headers", "cache-control header", "content-security-policy example"],
     seoH1: "HTTP Headers Reference",
     seoH2s: H2("How to Use the HTTP Headers Reference"),
@@ -337,7 +337,7 @@ export const httpVariants: ToolVariant[] = [
       description: "Remove utm_source, utm_medium, utm_campaign and other UTM tags from links.",
       seoTitle: "UTM Remover: Strip UTM Tags From URLs",
       seoDescription:
-        "Remove utm_source, utm_medium, utm_campaign and every other utm_ tag from one link or hundreds at once, keeping all other parameters. Free and private.",
+        "UTM remover that strips utm_source, utm_medium, utm_campaign and all utm_ tags from one link or hundreds, keeping other params.",
       keywords: ["utm remover", "remove utm parameters", "strip utm from url", "remove utm_source", "utm cleaner", "delete utm tags from link"],
       seoH1: "UTM Remover",
       introParagraph:
@@ -369,7 +369,7 @@ export const httpVariants: ToolVariant[] = [
       description: "Paste a query string or URL and read its parameters as decoded rows.",
       seoTitle: "Query String Parser: Decode URL Parameters",
       seoDescription:
-        "Paste a URL or query string to split it into decoded key/value rows. Handles + and %20, repeated keys and arrays, re-encodes as you edit. Free.",
+        "Query string parser: split a URL into decoded key/value rows. Handles + and %20, repeated keys and arrays, re-encodes on edit.",
       keywords: ["query string parser", "parse query string", "decode query string", "url parameters decoder", "query string to json", "url query parser online"],
       seoH1: "Query String Parser",
       introParagraph:
@@ -396,7 +396,7 @@ export const httpVariants: ToolVariant[] = [
     description: "Build a cURL command from a form: method, headers, auth, JSON or form body.",
     seoTitle: "cURL Command Generator Online",
     seoDescription:
-      "Generate a correct cURL command from a simple form: method, URL, query, headers, Basic or Bearer auth, JSON, form or multipart body. Free; nothing is sent.",
+      "cURL command generator: method, URL, query, headers, Basic or Bearer auth, JSON, form or multipart body. Nothing is sent.",
     keywords: ["curl command generator", "curl builder", "generate curl command", "curl post json example", "curl with headers", "curl bearer token", "curl multipart upload"],
     seoH1: "cURL Command Generator",
     introParagraph:
@@ -422,7 +422,7 @@ export const httpVariants: ToolVariant[] = [
     description: "Generate JavaScript fetch() code for any HTTP request from a form.",
     seoTitle: "Fetch API Code Generator (JavaScript)",
     seoDescription:
-      "Generate JavaScript fetch() code from a form: method, headers, query, Basic or Bearer auth, JSON, form or multipart body. Browser and Node.js versions. Free.",
+      "Fetch code generator for JavaScript fetch() with headers, query, Basic or Bearer auth, JSON, form or multipart. Browser and Node.",
     keywords: ["fetch code generator", "javascript fetch example", "fetch post json", "fetch api generator", "fetch with headers", "fetch bearer token", "fetch formdata upload"],
     seoH1: "Fetch Code Generator",
     introParagraph:
@@ -448,7 +448,7 @@ export const httpVariants: ToolVariant[] = [
     description: "Generate an Axios request (method, headers, auth, body) from a form.",
     seoTitle: "Axios Request Code Generator",
     seoDescription:
-      "Generate Axios request code from a form: method, URL, params, headers, Basic or Bearer auth, JSON, form or multipart data. Ready for Node.js and browsers. Free.",
+      "Axios code generator: method, URL, params, headers, Basic or Bearer auth, JSON, form or multipart data. For Node.js and browsers.",
     keywords: ["axios code generator", "axios post example", "axios request generator", "axios headers example", "axios basic auth", "axios multipart form data", "axios bearer token"],
     seoH1: "Axios Code Generator",
     introParagraph:
@@ -474,7 +474,7 @@ export const httpVariants: ToolVariant[] = [
     description: "Generate an HTTPie (http) command from a request form.",
     seoTitle: "HTTPie Command Generator Online",
     seoDescription:
-      "Generate HTTPie commands from a form: method, URL, headers, Basic or Bearer auth, JSON, form, multipart or raw body. Shell-safe quoting, copy and run. Free.",
+      "HTTPie command generator: method, URL, headers, auth, JSON, form, multipart or raw body, with shell-safe quoting. Copy and run.",
     keywords: ["httpie command generator", "httpie examples", "httpie post json", "httpie headers", "httpie bearer token", "httpie multipart upload", "curl to httpie"],
     seoH1: "HTTPie Command Generator",
     introParagraph:

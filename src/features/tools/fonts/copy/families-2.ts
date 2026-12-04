@@ -5,7 +5,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Clean, open sans for interfaces and long reading, with Latin and Cyrillic in nine weights.",
     seoTitle: "Onest Font: Free Download and Preview",
     seoDescription:
-      "Preview the Onest font with your own text in all nine weights, then download it free as TTF plus web fonts. Self-hosted on our site, no sign-up needed.",
+      "Preview the Onest font, an open sans for interfaces and long reading, in nine weights with Cyrillic. Free TTF and web fonts.",
     keywords: [
       "onest font",
       "onest font download",
@@ -39,7 +39,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Precise neo-grotesque with playful details, italics and a dozen stylistic sets of alternates.",
     seoTitle: "Instrument Sans Font: Preview and Download",
     seoDescription:
-      "Try the Instrument Sans font with your own words in every weight and italic, then download it free as TTF and web fonts. Self-hosted, no sign-up needed.",
+      "Try the Instrument Sans font, a precise neo-grotesque with stylistic sets, in every weight and italic. Free TTF and web fonts.",
     keywords: [
       "instrument sans font",
       "instrument sans font download",
@@ -78,7 +78,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Characterful grotesque mixing French and British sources, with ink traps and seven weights.",
     seoTitle: "Bricolage Grotesque Font: Free Download",
     seoDescription:
-      "Preview the Bricolage Grotesque font with your own text across seven weights and download it free as TTF and web fonts. Self-hosted, no account needed.",
+      "Preview the Bricolage Grotesque font, a characterful grotesque with ink traps, across seven weights. Free TTF and web fonts.",
     keywords: [
       "bricolage grotesque font",
       "bricolage grotesque font download",
@@ -112,7 +112,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Interface-first grotesque from Norwegian media group Schibsted, with italics up to Black.",
     seoTitle: "Schibsted Grotesk Font: Download Free (OFL)",
     seoDescription:
-      "See the Schibsted Grotesk font in your own text across six weights and italics, then download it free as TTF plus web fonts. Self-hosted, no sign-up.",
+      "See the Schibsted Grotesk font, an interface-first grotesque, in six weights and italics. Download TTF and web fonts free.",
     keywords: [
       "schibsted grotesk font",
       "schibsted grotesk font download",
@@ -146,7 +146,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Updated classic grotesque for signage, books and apps, with nine weights and true italics.",
     seoTitle: "Hanken Grotesk Font: Free Download",
     seoDescription:
-      "Preview the Hanken Grotesk font with your own text in nine weights and italics, and download it free as TTF and web fonts. Self-hosted, no sign-up.",
+      "Preview the Hanken Grotesk font, an updated classic grotesque, in nine weights and true italics. Free TTF and web fonts, no sign-up.",
     keywords: [
       "hanken grotesk font",
       "hanken grotesk font download",
@@ -185,7 +185,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Neutral US government sans based on Libre Franklin, with nine weights and italics.",
     seoTitle: "Public Sans Font: Free for Commercial Use",
     seoDescription:
-      "Type your own text in the Public Sans font, compare all nine weights and italics, then download it free as TTF plus web fonts. Self-hosted, no sign-up.",
+      "Type your own text in the Public Sans font, the US government sans based on Libre Franklin. Nine weights, free TTF and web fonts.",
     keywords: [
       "public sans font",
       "public sans font download",
@@ -220,7 +220,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Humanist sans first made for Mozilla's Firefox OS, with nine weights, italics, Greek and Cyrillic.",
     seoTitle: "Fira Sans Font: Preview and Free Download",
     seoDescription:
-      "Preview the Fira Sans font with your own text, from Thin to Black with italics, then download it free as TTF and web fonts. Self-hosted, no sign-up needed.",
+      "Preview the Fira Sans font, first made for Firefox OS, from Thin to Black with italics. Download TTF and web fonts free, self-hosted.",
     keywords: [
       "fira sans font",
       "fira sans font download",
@@ -260,7 +260,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Humanist sans inspired by Johnston and Gill, nearly monolinear, with italics from Regular to Bold.",
     seoTitle: "Cabin Font: Free Download and Preview",
     seoDescription:
-      "Preview the Cabin font with your own text in four weights plus italics, then download it free as TTF and web fonts. Self-hosted on our site, no sign-up.",
+      "Preview the Cabin font, a humanist sans inspired by Johnston and Gill, in four weights plus italics. Free TTF and web fonts.",
     keywords: [
       "cabin font",
       "cabin font download",
@@ -294,7 +294,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "The Ubuntu Linux system font by Dalton Maag, with rounded, distinctive curves and four weights.",
     seoTitle: "Ubuntu Font: Free Download and Preview",
     seoDescription:
-      "Preview the Ubuntu font with your own text in Light to Bold with italics, then download it free as TTF and web fonts. Self-hosted, with no sign-up.",
+      "Preview the Ubuntu font, the Ubuntu Linux system font by Dalton Maag, from Light to Bold with italics. Free TTF and web fonts.",
     keywords: [
       "ubuntu font",
       "ubuntu font download",
@@ -329,7 +329,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Rounded geometric sans built from circles and straight lines, in five weights from Light to Bold.",
     seoTitle: "Quicksand Font: Free Download",
     seoDescription:
-      "Preview the Quicksand font with your own text in five rounded weights, then download it free as TTF plus web fonts. Self-hosted on our site, no sign-up.",
+      "Preview the Quicksand font, built from circles and straight lines, in five rounded weights. Download TTF and web fonts free.",
     keywords: [
       "quicksand font",
       "quicksand font download",
@@ -364,7 +364,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Single-weight rounded sans based on Varela, with soft corners and Hebrew support.",
     seoTitle: "Varela Round Font: Free Download",
     seoDescription:
-      "Preview the Varela Round font with your own text and download it free as TTF plus web fonts, with Latin and Hebrew included. Self-hosted, no sign-up.",
+      "Preview the Varela Round font, a single-weight rounded sans with Latin and Hebrew. Download TTF and web fonts free, self-hosted.",
     keywords: [
       "varela round font",
       "varela round font download",
@@ -398,7 +398,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Elegant 1920s-style geometric sans with an unusually low x-height, in seven weights with italics.",
     seoTitle: "Josefin Sans Font: Preview and Download",
     seoDescription:
-      "Preview the Josefin Sans font with your own text in seven weights and italics, then download it free as TTF and web fonts. Self-hosted, no account needed.",
+      "Preview the Josefin Sans font, a 1920s-style geometric sans with a low x-height, in seven weights. Free TTF and web fonts.",
     keywords: [
       "josefin sans font",
       "josefin sans font download",
@@ -433,7 +433,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Bold, Futura-like geometric sans revived from Matt Bailey's Spartan, in nine weights.",
     seoTitle: "League Spartan Font: Free Download",
     seoDescription:
-      "Preview the League Spartan font with your own text from Thin to Black, then download it free as TTF and web fonts. Self-hosted on our site, no sign-up.",
+      "Preview the League Spartan font, a bold Futura-like geometric sans, from Thin to Black. Download TTF and web fonts free.",
     keywords: [
       "league spartan font",
       "league spartan font download",
@@ -468,7 +468,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Geometric workhorse sans with slight contrast and a 3:2 cap-to-x-height ratio, nine weights.",
     seoTitle: "Kumbh Sans Font: Download Free (OFL)",
     seoDescription:
-      "Preview the Kumbh Sans font with your own text in nine weights from Thin to Black, then download it free as TTF plus web fonts. Self-hosted, no sign-up.",
+      "Preview the Kumbh Sans font, a geometric workhorse sans, in nine weights from Thin to Black. Free TTF and web fonts, self-hosted.",
     keywords: [
       "kumbh sans font",
       "kumbh sans font download",
@@ -502,7 +502,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Swiss-influenced sans with full-circle curves and tabular figures, in a single Regular weight.",
     seoTitle: "Questrial Font: Free Download and Preview",
     seoDescription:
-      "Type your own text in the Questrial font to see how it looks, then download it free as TTF and web fonts with a ready CSS file. Self-hosted, no sign-up.",
+      "Type your own text in the Questrial font, a Swiss-influenced sans with full-circle curves. Free TTF, web fonts and a CSS file.",
     keywords: [
       "questrial font",
       "questrial font download",
@@ -536,7 +536,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Classroom-style sans with schoolbook letterforms, made for literacy, covering Greek and Cyrillic.",
     seoTitle: "Didact Gothic Font: Free Download",
     seoDescription:
-      "Preview the Didact Gothic font with your own text, a school-style sans for reading practice, then download it free as TTF and web fonts. Self-hosted.",
+      "Preview the Didact Gothic font, a classroom-style sans made for reading practice and literacy. Download TTF and web fonts free.",
     keywords: [
       "didact gothic font",
       "didact gothic font download",
@@ -570,7 +570,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Humanist sans by Denis Masharov for text and headlines, with Latin and Cyrillic in one weight.",
     seoTitle: "Tenor Sans Font: Preview and Free Download",
     seoDescription:
-      "Preview the Tenor Sans font with your own text and download it free as TTF and web fonts, with Latin and Cyrillic support. Self-hosted, no sign-up needed.",
+      "Preview the Tenor Sans font, a humanist sans for text and headlines with Latin and Cyrillic. Download TTF and web fonts free.",
     keywords: [
       "tenor sans font",
       "tenor sans font download",
@@ -604,7 +604,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Vercel's clean, Swiss-inspired sans for interfaces and developers, with nine weights and italics.",
     seoTitle: "Geist Font: Free Download and Preview",
     seoDescription:
-      "Preview the Geist font with your own text in nine weights and italics, then download it free as TTF and web fonts. Self-hosted on our site, no sign-up.",
+      "Preview the Geist font, Vercel's Swiss-inspired sans for interfaces, in nine weights and italics. Free TTF and web fonts.",
     keywords: [
       "geist font",
       "geist font download",
@@ -644,7 +644,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "High-contrast transitional display serif after Baskerville and Scotch Romans, with italics to Black.",
     seoTitle: "Playfair Display Font: Free Download",
     seoDescription:
-      "Preview the Playfair Display font with your own text in six weights and italics, then download it free as TTF plus web fonts. Self-hosted, no sign-up.",
+      "Preview the Playfair Display font, a high-contrast display serif, in six weights and italics. Free TTF and web fonts, self-hosted.",
     keywords: [
       "playfair display font",
       "playfair display font download",
@@ -684,7 +684,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Soft, wonky Old Style display serif inspired by Windsor and Cooper, in nine weights with italics.",
     seoTitle: "Fraunces Font: Preview and Download Free",
     seoDescription:
-      "Preview the Fraunces font with your own text from Thin to Black with italics, then download it free as TTF and web fonts. Self-hosted, no sign-up needed.",
+      "Preview the Fraunces font, a soft, wonky Old Style serif, from Thin to Black with italics. Download TTF and web fonts free.",
     keywords: [
       "fraunces font",
       "fraunces font download",
@@ -724,7 +724,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "High-contrast transitional serif for large poster settings, Regular and Italic, by Colophon.",
     seoTitle: "DM Serif Display Font: Free Download",
     seoDescription:
-      "Preview the DM Serif Display font with your own text in Regular and Italic, then download it free as TTF plus web fonts. Self-hosted, no sign-up needed.",
+      "Preview the DM Serif Display font, a high-contrast serif for poster sizes, in Regular and Italic. Free TTF and web fonts.",
     keywords: [
       "dm serif display font",
       "dm serif display font download",
@@ -758,7 +758,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Delicate Garamond-inspired display serif by Christian Thalmann, light to bold with italics.",
     seoTitle: "Cormorant Garamond Font: Free Download",
     seoDescription:
-      "Preview the Cormorant Garamond font with your own text in five weights and italics, then download it free as TTF and web fonts. Self-hosted, no sign-up.",
+      "Preview the Cormorant Garamond font, a delicate Garamond-inspired serif, in five weights and italics. Free TTF and web fonts.",
     keywords: [
       "cormorant garamond font",
       "cormorant garamond font download",
@@ -793,7 +793,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Faithful revival of Claude Garamont's 16th-century roman from the 1592 Berner specimen.",
     seoTitle: "EB Garamond Font: Download Free (OFL)",
     seoDescription:
-      "Preview the EB Garamond font with your own text in five weights and italics, then download it free as TTF plus web fonts. Self-hosted, no account needed.",
+      "Preview the EB Garamond font, a revival of Garamont's 16th-century roman, in five weights and italics. Free TTF and web fonts.",
     keywords: [
       "eb garamond font",
       "eb garamond font download",
@@ -833,7 +833,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Screen-tuned Baskerville based on the 1941 ATF version, with a taller x-height, plus italics.",
     seoTitle: "Libre Baskerville Font: Free Download",
     seoDescription:
-      "Preview the Libre Baskerville font with your own text in Regular to Bold and italics, then download it free as TTF and web fonts. Self-hosted, no sign-up.",
+      "Preview the Libre Baskerville font, a screen-tuned Baskerville, in Regular to Bold with italics. Free TTF and web fonts.",
     keywords: [
       "libre baskerville font",
       "libre baskerville font download",
@@ -867,7 +867,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Contemporary text serif with calligraphic roots and brushed curves, from Regular to Bold.",
     seoTitle: "Lora Font: Preview and Download Free",
     seoDescription:
-      "Preview the Lora font with your own text in four weights and italics, then download it free as TTF plus web fonts. Self-hosted on our site, no sign-up.",
+      "Preview the Lora font, a text serif with calligraphic roots, in four weights and italics. Download TTF and web fonts free, self-hosted.",
     keywords: [
       "lora font",
       "lora font download",
@@ -907,7 +907,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Sturdy screen serif by Sorkin Type with a very large x-height, from Light to Black.",
     seoTitle: "Merriweather Font: Free Download",
     seoDescription:
-      "Preview the Merriweather font with your own text from Light to Black with italics, then download it free as TTF and web fonts. Self-hosted, no sign-up.",
+      "Preview the Merriweather font, a sturdy screen serif with a large x-height, from Light to Black. Free TTF and web fonts.",
     keywords: [
       "merriweather font",
       "merriweather font download",
@@ -942,7 +942,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Garalde text serif for books and long reading, refined by Jacques Le Bailly, eight weights.",
     seoTitle: "Crimson Pro Font: Download Free (OFL)",
     seoDescription:
-      "Preview the Crimson Pro font with your own text in eight weights and italics, then download it free as TTF and web fonts. Self-hosted, no sign-up needed.",
+      "Preview the Crimson Pro font, a Garalde serif for books and long reading, in eight weights and italics. Free TTF and web fonts.",
     keywords: [
       "crimson pro font",
       "crimson pro font download",
@@ -976,7 +976,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Adobe's Fournier-inspired transitional serif, a partner to Source Sans 3, with Greek and Cyrillic.",
     seoTitle: "Source Serif 4 Font: Free Download",
     seoDescription:
-      "Preview the Source Serif 4 font with your own text in eight weights and italics, then download it free as TTF and web fonts. Self-hosted, no sign-up.",
+      "Preview the Source Serif 4 font, Adobe's partner to Source Sans 3, in eight weights and italics. Free TTF and web fonts.",
     keywords: [
       "source serif 4 font",
       "source serif font download",
@@ -1015,7 +1015,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Screen-first text serif by Production Type, with seven weights, italics and Cyrillic.",
     seoTitle: "Spectral Font: Preview and Free Download",
     seoDescription:
-      "Preview the Spectral font with your own text from ExtraLight to ExtraBold with italics, then download it free as TTF and web fonts. Self-hosted, no sign-up.",
+      "Preview the Spectral font, a screen-first text serif, from ExtraLight to ExtraBold with italics. Download TTF and web fonts free.",
     keywords: [
       "spectral font",
       "spectral font download",
@@ -1049,7 +1049,7 @@ export const FAMILY_COPY_2: Record<string, FamilyCopy> = {
     summary: "Full-featured Didone with dramatic contrast, optical sizes, six weights and italics.",
     seoTitle: "Bodoni Moda Font: Free Download",
     seoDescription:
-      "Preview the Bodoni Moda font with your own text in six weights and italics, then download it free as TTF and web fonts. Self-hosted on our site, no sign-up.",
+      "Preview the Bodoni Moda font, a Didone with dramatic contrast, in six weights and italics. Download TTF and web fonts free.",
     keywords: [
       "bodoni moda font",
       "bodoni moda font download",

@@ -15,7 +15,7 @@ export const postsToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Caption Formatter for Instagram & LinkedIn",
     seoDescription:
-      "Format captions so blank lines survive on Instagram and LinkedIn, move and de-duplicate hashtags, and check the character limit. Free, private, no sign-up.",
+      "Caption formatter that keeps blank lines on Instagram and LinkedIn, moves and de-duplicates hashtags, and checks the character limit.",
     keywords: ["caption formatter", "instagram caption formatter", "instagram line breaks", "caption spacer", "instagram caption spacing", "how to add spaces in instagram caption", "caption line break generator", "linkedin post formatting"],
     seoH1: "Caption Formatter",
     seoH2s: ["How to Format a Caption", "Frequently Asked Questions", "Related Tools"],
@@ -50,7 +50,7 @@ export const postsToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Hashtag Generator, Formatter & Extractor",
     seoDescription:
-      "Turn words or a caption into clean CamelCase hashtags, extract hashtags or @mentions from posts, and check Instagram's 5-tag limit. Free, runs in your browser.",
+      "Hashtag generator: turn words into CamelCase hashtags, extract hashtags or @mentions, and check Instagram's 5-tag limit. Free.",
     keywords: ["hashtag generator", "hashtag formatter", "hashtag maker", "instagram hashtag generator", "camelcase hashtags", "hashtags for instagram", "tiktok hashtag generator", "hashtag extractor"],
     seoH1: "Hashtag Generator and Formatter",
     seoH2s: ["How to Make Hashtags", "Frequently Asked Questions", "Related Tools"],
@@ -85,7 +85,7 @@ export const postsToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Thread Splitter for X, Threads & Bluesky",
     seoDescription:
-      "Split long text into numbered posts for X, Threads, Bluesky or Mastodon. Breaks at paragraphs and sentences, and every post fits the limit. Free and private.",
+      "Thread splitter for X, Threads, Bluesky and Mastodon: breaks long text at paragraphs and sentences so each numbered post fits the limit.",
     keywords: ["thread splitter", "tweet splitter", "thread maker", "split text into tweets", "long text to thread", "threads post splitter", "bluesky thread maker", "tweetstorm generator"],
     seoH1: "Thread Splitter",
     seoH2s: ["How to Split Text into a Thread", "Frequently Asked Questions", "Related Tools"],
@@ -120,7 +120,7 @@ export const postsToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Social Media Post Preview & Mockup Tool",
     seoDescription:
-      "Preview a post as it would look on X, LinkedIn, Instagram or Facebook, or as a link card. See the “more” cut-off and length limit. Free, nothing is posted.",
+      "Social media post preview for X, LinkedIn, Instagram, Facebook or a link card, with the more cut-off and length limit. Nothing is posted.",
     keywords: ["social media post preview", "post preview tool", "tweet preview", "linkedin post preview", "instagram post preview", "facebook post preview", "link preview generator", "social media mockup"],
     seoH1: "Social Media Post Preview",
     seoH2s: ["How to Preview a Social Media Post", "Frequently Asked Questions", "Related Tools"],
@@ -157,7 +157,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Add line breaks and spaces to Instagram captions and bios that stay put after you post.",
       seoTitle: "Instagram Line Break Generator (Spacer)",
       seoDescription:
-        "Add line breaks to Instagram captions that don't disappear. Inserts an invisible spacer on blank lines and trims trailing spaces. Copy and paste, free, private.",
+        "Instagram line break generator: an invisible spacer on blank lines keeps caption breaks from disappearing. Copy and paste, free.",
       keywords: ["instagram line break generator", "instagram line breaks", "instagram spacer", "invisible character for instagram", "line break instagram caption", "instagram caption spaces", "blank line instagram"],
       seoH1: "Instagram Line Break Generator",
       introParagraph:
@@ -189,7 +189,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Format LinkedIn posts with clean spacing, tidy hashtags and a check of what shows before “see more”.",
       seoTitle: "LinkedIn Post Formatter: Spacing & Length",
       seoDescription:
-        "Format a LinkedIn post with clean paragraph spacing, tidy hashtags and a 3,000-character check, and see what shows before “see more”. Free, no sign-up needed.",
+        "LinkedIn post formatter: clean paragraph spacing, tidy hashtags, a 3,000-character check and a view of what shows before see more.",
       keywords: ["linkedin post formatter", "linkedin post formatting", "linkedin line breaks", "linkedin character limit", "linkedin see more", "format linkedin post", "linkedin post spacing"],
       seoH1: "LinkedIn Post Formatter",
       introParagraph:
@@ -220,7 +220,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Pull every hashtag out of captions or posts, with how often each one is used.",
       seoTitle: "Extract Hashtags from Text or Captions",
       seoDescription:
-        "Extract every hashtag from captions, posts or comments, with a count of how often each appears. Copy them as a list or space-separated. Free and private.",
+        "Extract hashtags from captions, posts or comments with a count for each. Copy them as a list or space-separated. Free and private.",
       keywords: ["extract hashtags", "hashtag extractor", "extract hashtags from text", "get hashtags from instagram caption", "hashtag counter", "find hashtags in text", "copy hashtags from post"],
       seoH1: "Extract Hashtags from Text",
       introParagraph:
@@ -251,7 +251,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Pull every @username out of posts and comments, ignoring email addresses.",
       seoTitle: "Extract @Mentions and Usernames from Text",
       seoDescription:
-        "Extract every @mention or username from posts, comments or captions, with counts, while ignoring email addresses. Copy the list in one click. Free and private.",
+        "Extract @mentions and usernames from posts, comments or captions, with counts, ignoring email addresses. Copy in one click. Free.",
       keywords: ["extract mentions", "extract usernames from text", "mention extractor", "get @ usernames from comments", "extract instagram usernames", "username extractor", "list mentions"],
       seoH1: "Extract @Mentions from Text",
       introParagraph:
@@ -282,7 +282,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Turn long text into a numbered X (Twitter) thread with every post under 280 characters.",
       seoTitle: "Twitter Thread Maker: Split Text for X",
       seoDescription:
-        "Turn long text into a numbered X (Twitter) thread. Counts like X does, with links as 23 and emoji as 2, and keeps every post under 280. Free and private.",
+        "Twitter thread maker that counts like X, with links as 23 and emoji as 2, keeping every numbered post under 280. Free and private.",
       keywords: ["twitter thread maker", "twitter thread generator", "tweet splitter", "x thread maker", "split text into tweets", "thread generator for x", "tweetstorm maker"],
       seoH1: "Twitter Thread Maker",
       introParagraph:
@@ -313,7 +313,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Preview how a post will look on X (Twitter), with the 280-character limit, images and dark mode.",
       seoTitle: "Tweet Preview: See Your X Post Before Posting",
       seoDescription:
-        "Preview a tweet before you post it: see how text, links and an image look on X, in light or dark mode, with the 280-character limit checked. Free and private.",
+        "Tweet preview showing how text, links and an image look on X in light or dark mode, with the 280-character limit checked. Free.",
       keywords: ["tweet preview", "twitter post preview", "x post preview", "preview tweet before posting", "tweet mockup", "twitter preview tool", "tweet character counter"],
       seoH1: "Tweet Preview",
       introParagraph:
@@ -344,7 +344,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Preview a LinkedIn update with your headline and image, and see where “…more” cuts the text.",
       seoTitle: "LinkedIn Post Preview: See the “More” Cut",
       seoDescription:
-        "Preview a LinkedIn post with your name, headline and image, and see exactly where “…more” cuts the text in the feed. Checks the 3,000 limit. Free and private.",
+        "LinkedIn post preview with your name, headline and image, showing where …more cuts the feed text. Checks the 3,000 limit. Free.",
       keywords: ["linkedin post preview", "linkedin preview tool", "preview linkedin post", "linkedin see more cutoff", "linkedin post mockup", "linkedin post length", "linkedin hook checker"],
       seoH1: "LinkedIn Post Preview",
       introParagraph:
@@ -375,7 +375,7 @@ export const postsVariants: ToolVariant[] = [
       description: "Preview how a shared link card looks from a title, description and image, without publishing the page.",
       seoTitle: "Link Preview Generator: Mock Up a Link Card",
       seoDescription:
-        "See how a shared link will look as a card in social and chat apps from its title, description and image. Works for unpublished pages; nothing is fetched.",
+        "Link preview generator: mock up a shared link card for social and chat apps from title, description and image. Nothing is fetched.",
       keywords: ["link preview generator", "link preview mockup", "og preview", "open graph preview", "social share preview", "link card preview", "whatsapp link preview"],
       seoH1: "Link Preview Generator",
       introParagraph:

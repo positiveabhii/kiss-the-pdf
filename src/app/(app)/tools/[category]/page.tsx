@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { pdfToolIds, tools } from "@/config/tools";
+import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
 import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/config/site";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { categoryStyle } from "@/config/category-style";
-import { CATEGORIES, categoryFromSlug, categoryHref, categorySlug } from "@/config/categories";
+import { CATEGORIES, categoryFromSlug, categoryHref, categorySlug, isPdfCategory } from "@/config/categories";
 import { FEATURED, FeaturedCard } from "@/components/home/home-sections";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
@@ -32,9 +32,8 @@ export function generateStaticParams() {
 
 const toolsIn = (category: ToolCategory) => tools.filter((tool) => tool.category === category);
 /** The hub's name: its heading, with "PDF tools" / "tools" added when the heading doesn't already say it. */
-const isPdfCategory = (category: ToolCategory) => toolsIn(category).some((tool) => pdfToolIds.has(tool.id));
 const hubName = (category: ToolCategory, name: string) =>
-  /\b(pdfs?|tools)\b/i.test(name) ? name : isPdfCategory(category) && category !== "Security" ? `${name} PDF tools` : `${name} tools`;
+  /\b(tools|pdfs)\b/i.test(name) ? name : isPdfCategory(category) && !/\bpdf\b/i.test(name) ? `${name} PDF tools` : `${name} tools`;
 
 /** Hub → preset pages: every variant built on a tool in this category (capped so the hub stays scannable). */
 const MAX_PRESETS = 24;

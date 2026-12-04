@@ -13,7 +13,7 @@ export const textVariants: ToolVariant[] = [
       description: "Delete repeated lines from a list and keep the first copy of each, in the original order.",
       seoTitle: "Remove Duplicate Lines Online (Keep Order)",
       seoDescription:
-        "Remove duplicate lines from text or a list and keep the first copy of each in its original order. Ignore case and spaces if you like. Free and private.",
+        "Remove duplicate lines from text or a list, keeping the first copy of each in its original order. Optionally ignore case and spaces.",
       seoH1: "Remove Duplicate Lines",
       keywords: ["remove duplicate lines", "delete duplicate lines online", "remove duplicates from list", "dedupe lines", "unique lines online", "remove repeated lines", "remove duplicate words from list", "duplicate line remover"],
       introParagraph:
@@ -45,7 +45,7 @@ export const textVariants: ToolVariant[] = [
       description: "Delete blank lines from text, including lines that only contain spaces or tabs.",
       seoTitle: "Remove Empty Lines From Text Online",
       seoDescription:
-        "Remove empty lines from text, including lines with only spaces or tabs, or keep at most one blank line between paragraphs. Instant, free and private.",
+        "Remove empty lines from text, including lines with only spaces or tabs, or keep one blank line between paragraphs. Free and private.",
       seoH1: "Remove Empty Lines",
       keywords: ["remove empty lines", "remove blank lines", "delete empty lines online", "remove blank lines from text", "remove empty rows text", "strip blank lines", "remove extra blank lines", "delete blank lines notepad"],
       introParagraph:
@@ -77,7 +77,7 @@ export const textVariants: ToolVariant[] = [
       description: "Collapse double spaces and tabs into single spaces and trim spaces at the start and end of every line.",
       seoTitle: "Remove Extra Spaces From Text Online",
       seoDescription:
-        "Remove extra spaces from text: collapse double spaces and tabs, trim the start and end of each line and fix non-breaking spaces. Free, instant and private.",
+        "Remove extra spaces: collapse double spaces and tabs, trim each line and fix non-breaking spaces. Free, instant and private.",
       seoH1: "Remove Extra Spaces",
       keywords: ["remove extra spaces", "remove double spaces", "remove extra spaces from text", "trim whitespace online", "remove spaces between words", "collapse multiple spaces", "remove leading and trailing spaces", "fix spacing in text"],
       introParagraph:
@@ -109,7 +109,7 @@ export const textVariants: ToolVariant[] = [
       description: "Join broken lines into flowing paragraphs, or put all text on one line with any separator.",
       seoTitle: "Remove Line Breaks: Join Lines Online",
       seoDescription:
-        "Remove line breaks from text copied from PDFs or emails. Join lines into flowing paragraphs, or into one line with commas or any separator. Free, private.",
+        "Remove line breaks from text copied from PDFs or emails. Join lines into paragraphs, or one line with commas or any separator.",
       seoH1: "Remove Line Breaks",
       keywords: ["remove line breaks", "remove line breaks from text", "join lines online", "remove paragraph breaks", "fix line breaks pdf text", "convert lines to one line", "remove newlines", "line break remover"],
       introParagraph:
@@ -141,7 +141,7 @@ export const textVariants: ToolVariant[] = [
       description: "Replace curly quotes, apostrophes, en and em dashes and ellipses with plain ASCII characters.",
       seoTitle: "Smart Quotes to Straight Quotes Converter",
       seoDescription:
-        "Convert curly smart quotes and apostrophes to straight ' and \" quotes, and dashes and ellipses to plain ASCII, for code, CSV and forms. Free and private.",
+        "Convert smart quotes and curly apostrophes to straight ones, and dashes and ellipses to plain ASCII, for code, CSV and forms. Free.",
       seoH1: "Convert Smart Quotes to Straight Quotes",
       keywords: ["smart quotes to straight quotes", "convert curly quotes", "remove smart quotes", "straight quotes converter", "replace curly apostrophe", "fix quotes in code", "curly quotes to straight online", "convert em dash to hyphen"],
       introParagraph:
@@ -173,7 +173,7 @@ export const textVariants: ToolVariant[] = [
       description: "Convert HTML to plain, readable text: tags removed, entities decoded, paragraphs and list items kept on their own lines.",
       seoTitle: "Strip HTML Tags: HTML to Plain Text",
       seoDescription:
-        "Strip HTML tags and get clean, readable plain text: entities decoded, scripts removed, paragraphs, list items and table rows kept on their own lines. Free.",
+        "Strip HTML tags to clean plain text: entities decoded, scripts removed, paragraphs, list items and table rows kept on their own lines.",
       seoH1: "Strip HTML Tags",
       keywords: ["strip html tags", "remove html tags", "html to text", "html to plain text", "remove html from text", "convert html to text online", "strip tags online", "extract text from html"],
       introParagraph:
@@ -207,7 +207,7 @@ export const textVariants: ToolVariant[] = [
       description: "Put a list in alphabetical order, A to Z or Z to A, with accents and capitals handled correctly.",
       seoTitle: "Alphabetical Order: Alphabetize a List",
       seoDescription:
-        "Put any list in alphabetical order, A to Z or Z to A. Handles accents and capitals, can ignore The and A, and removes duplicates. Free, instant, private.",
+        "Put a list in alphabetical order, A to Z or Z to A. Handles accents and capitals, can ignore The and A, removes duplicates. Free.",
       seoH1: "Put a List in Alphabetical Order",
       keywords: ["alphabetical order", "alphabetize list", "alphabetical order generator", "sort words alphabetically", "put in abc order", "alphabetize names", "a to z sorter", "sort list alphabetically online"],
       introParagraph:
@@ -239,7 +239,7 @@ export const textVariants: ToolVariant[] = [
       description: "Flip the order of lines so the last line comes first, without sorting them.",
       seoTitle: "Reverse Lines: Flip Line Order Online",
       seoDescription:
-        "Reverse the order of lines in text or a list so the last line comes first, without sorting. Handy for logs, chats and timelines. Free, instant and private.",
+        "Reverse the order of lines so the last comes first, without sorting. Handy for logs, chats and timelines. Free, instant and private.",
       seoH1: "Reverse the Order of Lines",
       keywords: ["reverse lines", "reverse line order", "flip lines", "reverse list order", "reverse order of lines online", "invert line order", "last line first", "reverse text lines"],
       introParagraph:
@@ -271,7 +271,7 @@ export const textVariants: ToolVariant[] = [
       description: "Put lines in a random order with a fair, secure shuffle, and shuffle again with one click.",
       seoTitle: "Shuffle Lines: Randomize a List Online",
       seoDescription:
-        "Shuffle lines of text or a list into a random order with a fair, cryptographically secure shuffle. Shuffle again in one click. Free and private.",
+        "Shuffle lines of text or a list into random order with a fair, cryptographically secure shuffle. Reshuffle in one click. Free.",
       seoH1: "Shuffle Lines Randomly",
       keywords: ["shuffle lines", "randomize list", "random order generator", "shuffle list online", "randomize lines", "list randomizer", "shuffle names", "mix up list order"],
       introParagraph:
@@ -305,7 +305,7 @@ export const textVariants: ToolVariant[] = [
       description: "Extract every email address from text, de-duplicated, as a list or comma-separated for a To or BCC field.",
       seoTitle: "Email Extractor: Extract Emails From Text",
       seoDescription:
-        "Extract all email addresses from text, HTML or a CSV. Removes duplicates, ignores case, sorts and copies them one per line or comma separated. Free, private.",
+        "Email extractor for text, HTML or CSV: removes duplicates, ignores case, sorts and copies one per line or comma separated. Free.",
       seoH1: "Extract Email Addresses From Text",
       keywords: ["email extractor", "extract emails from text", "email address extractor", "find email addresses in text", "extract emails from list", "pull emails from text", "email grabber", "get emails from text online"],
       introParagraph:
@@ -337,7 +337,7 @@ export const textVariants: ToolVariant[] = [
       description: "Extract every link (https, http, ftp and www.) from text or HTML, cleaned of trailing punctuation and de-duplicated.",
       seoTitle: "URL Extractor: Extract Links From Text",
       seoDescription:
-        "Extract all URLs and links from text, HTML, Markdown or logs. Trailing punctuation removed, duplicates merged, domains counted. Copy as a list. Free.",
+        "URL extractor for text, HTML, Markdown or logs: trailing punctuation removed, duplicates merged, domains counted. Copy as a list.",
       seoH1: "Extract URLs From Text",
       keywords: ["url extractor", "extract urls from text", "link extractor", "extract links from text", "find urls in text", "pull links from html", "get all links from text", "link grabber online"],
       introParagraph:
@@ -369,7 +369,7 @@ export const textVariants: ToolVariant[] = [
       description: "Find phone numbers in text, in local and international formats, and copy them as a clean list.",
       seoTitle: "Extract Phone Numbers From Text Online",
       seoDescription:
-        "Extract phone numbers from text in local and international formats: +91, +1, spaces, dashes, dots and brackets. Remove duplicates and copy. Free, private.",
+        "Extract phone numbers from text in local and international formats like +91 and +1, with spaces, dashes or brackets. Removes duplicates.",
       seoH1: "Extract Phone Numbers From Text",
       keywords: ["extract phone numbers from text", "phone number extractor", "find phone numbers in text", "mobile number extractor", "get phone numbers from list", "pull phone numbers from text", "phone number finder", "extract contact numbers"],
       introParagraph:
@@ -401,7 +401,7 @@ export const textVariants: ToolVariant[] = [
       description: "Pull every number out of text, with decimals, negatives, thousands separators and percentages, plus sum and average.",
       seoTitle: "Extract Numbers From Text (with Sum)",
       seoDescription:
-        "Extract all numbers from text: decimals, negatives, thousands separators and percentages. See the sum, average, minimum and maximum, and copy. Free.",
+        "Extract numbers from text, including decimals, negatives, thousands separators and percentages, with sum, average, min and max. Free.",
       seoH1: "Extract Numbers From Text",
       keywords: ["extract numbers from text", "number extractor", "get numbers from text", "pull numbers out of text", "sum numbers in text", "extract digits from string", "find numbers in text", "number grabber online"],
       introParagraph:
@@ -435,7 +435,7 @@ export const textVariants: ToolVariant[] = [
       description: "Strip line numbers from code or text copied from an editor, a PDF or a website.",
       seoTitle: "Remove Line Numbers From Code or Text",
       seoDescription:
-        "Remove line numbers from code or text copied from an editor, a PDF or a website: 1. 1) [1] 1: and tab-separated numbers are stripped. Free and private.",
+        "Remove line numbers from code or text copied from an editor, PDF or website: 1. 1) [1] 1: and tab-separated numbers stripped. Free.",
       seoH1: "Remove Line Numbers",
       keywords: ["remove line numbers", "remove line numbers from code", "strip line numbers", "delete numbers at start of line", "remove numbering from text", "remove numbers from copied code", "unnumber lines", "remove leading numbers"],
       introParagraph:
@@ -469,7 +469,7 @@ export const textVariants: ToolVariant[] = [
       description: "Find accidental doubled words like \"the the\" and fix them in one click, plus overused words.",
       seoTitle: "Duplicate Word Finder: Fix \"the the\"",
       seoDescription:
-        "Find duplicate words like \"the the\" or \"is is\" in your writing, even across line breaks, and fix them in one click. Also lists overused words. Free.",
+        "Duplicate word finder for doubled words like the the or is is, even across line breaks. Fix them in one click and see overused words.",
       seoH1: "Duplicate Word Finder",
       keywords: ["duplicate word finder", "find duplicate words", "repeated words checker", "double word checker", "find doubled words", "the the error", "duplicate word checker online", "remove repeated words"],
       introParagraph:
@@ -503,7 +503,7 @@ export const textVariants: ToolVariant[] = [
       description: "Count sentences and see each one with its word count and difficulty, with long sentences highlighted.",
       seoTitle: "Sentence Counter with Sentence Length",
       seoDescription:
-        "Count sentences in your text and see every sentence with its word count and grade level. Long and hard sentences are highlighted. Free and private.",
+        "Sentence counter that lists every sentence with its word count and grade level, highlighting long and hard ones. Free and private.",
       seoH1: "Sentence Counter",
       keywords: ["sentence counter", "count sentences", "how many sentences", "sentence length checker", "long sentence finder", "sentence count online", "average sentence length", "words per sentence calculator"],
       introParagraph:
@@ -535,7 +535,7 @@ export const textVariants: ToolVariant[] = [
       description: "Calculate the Flesch Reading Ease score and the Flesch–Kincaid grade level, with the formulas shown.",
       seoTitle: "Flesch–Kincaid Grade Level Calculator",
       seoDescription:
-        "Calculate the Flesch Reading Ease score and Flesch–Kincaid grade level of any English text, with formulas, syllable counts and hard sentences shown. Free.",
+        "Flesch–Kincaid calculator for Reading Ease and grade level of English text, with formulas, syllable counts and hard sentences shown.",
       seoH1: "Flesch–Kincaid Calculator",
       keywords: ["flesch kincaid calculator", "flesch kincaid grade level", "flesch reading ease score", "flesch reading ease calculator", "flesch kincaid readability test", "reading grade level calculator", "fk grade level", "flesch score checker"],
       introParagraph:
@@ -569,7 +569,7 @@ export const textVariants: ToolVariant[] = [
       description: "Open or paste a Markdown file and read it rendered at full width, safely.",
       seoTitle: "Markdown Preview & Viewer Online",
       seoDescription:
-        "Preview Markdown online: open a .md file or paste Markdown and read it rendered with GitHub-style tables, task lists and code. Safe, private and free.",
+        "Markdown preview: open a .md file or paste Markdown and read it rendered with GitHub-style tables, task lists and code. Safe, free.",
       seoH1: "Markdown Preview",
       keywords: ["markdown preview", "markdown viewer", "md file viewer online", "preview markdown online", "open md file", "readme viewer", "markdown reader", "render markdown online"],
       introParagraph:
@@ -601,7 +601,7 @@ export const textVariants: ToolVariant[] = [
       description: "Convert Markdown to clean, safe HTML, as a fragment or a complete styled page.",
       seoTitle: "Markdown to HTML Converter Online",
       seoDescription:
-        "Convert Markdown to clean, safe HTML with GitHub tables, task lists, code blocks and heading IDs. Copy a fragment or download a styled page. Free.",
+        "Markdown to HTML converter with GitHub tables, task lists, code blocks and heading IDs. Copy a fragment or download a styled page.",
       seoH1: "Markdown to HTML Converter",
       keywords: ["markdown to html", "markdown to html converter", "convert md to html", "md to html online", "markdown html generator", "github markdown to html", "markdown to html with css", "markdown converter"],
       introParagraph:
@@ -635,7 +635,7 @@ export const textVariants: ToolVariant[] = [
       description: "Write text backwards, reverse the order of words, or spell each word backwards.",
       seoTitle: "Reverse Text Generator: Write Backwards",
       seoDescription:
-        "Reverse text online: write it backwards, reverse the word order or spell each word backwards. Emoji and accents stay intact. Copy and paste, free.",
+        "Reverse text generator: write text backwards, reverse word order or spell each word backwards. Emoji and accents stay intact. Free.",
       seoH1: "Reverse Text Generator",
       keywords: ["reverse text", "reverse text generator", "backwards text", "write backwards", "reverse a string online", "reverse words in a sentence", "text reverser", "spell backwards"],
       introParagraph:
@@ -667,7 +667,7 @@ export const textVariants: ToolVariant[] = [
       description: "Write text as it looks in a mirror, using look-alike flipped letters, to copy and paste.",
       seoTitle: "Mirror Text Generator: Reverse Letters",
       seoDescription:
-        "Make mirror text that reads as if seen in a mirror: letters flipped left to right and order reversed. Copy and paste into any app. Free and instant.",
+        "Mirror text generator: letters flipped left to right and order reversed, as if seen in a mirror. Copy and paste into any app. Free.",
       seoH1: "Mirror Text Generator",
       keywords: ["mirror text", "mirror text generator", "mirrored letters", "reverse mirror writing", "mirror writing generator", "flip text horizontally", "leonardo mirror writing", "ɿoɿɿim txɘt"],
       introParagraph:
@@ -701,7 +701,7 @@ export const textVariants: ToolVariant[] = [
       description: "Underline text with Unicode marks (single, double, dotted or wavy) to paste where there is no underline button.",
       seoTitle: "Underline Text Generator: Copy & Paste",
       seoDescription:
-        "Make u̲n̲d̲e̲r̲l̲i̲n̲e̲d̲ text to paste into Instagram, X, Facebook or any app without an underline button: single, double, dotted, wavy. Free.",
+        "Underline text generator for apps without an underline button, like Instagram, X and Facebook: single, double, dotted or wavy. Free.",
       seoH1: "Underline Text Generator",
       keywords: ["underline text", "underline text generator", "underlined text copy and paste", "how to underline on instagram", "underline text online", "double underline text", "unicode underline", "underline for twitter"],
       introParagraph:
@@ -735,7 +735,7 @@ export const textVariants: ToolVariant[] = [
       description: "Convert words, camelCase or snake_case names to dot.case for config keys, i18n keys and package names.",
       seoTitle: "dot.case Converter: Text to dot.case",
       seoDescription:
-        "Convert text, camelCase, snake_case or kebab-case names to dot.case for config keys, translation keys and properties. Whole lists at once. Free, private.",
+        "dot.case converter for text, camelCase, snake_case or kebab-case names, for config and translation keys. Whole lists at once. Free.",
       seoH1: "dot.case Converter",
       keywords: ["dot case converter", "dot.case", "convert to dot case", "text to dot notation", "camelcase to dot case", "dot separated string", "i18n key generator", "property key case"],
       introParagraph:
@@ -767,7 +767,7 @@ export const textVariants: ToolVariant[] = [
       description: "Convert words or identifiers to path/case for URLs, folders, routes and storage keys.",
       seoTitle: "path/case Converter: Text to path/case",
       seoDescription:
-        "Convert text or camelCase, snake_case and kebab-case names to path/case for routes, folder paths and storage keys. Converts whole lists. Free and private.",
+        "path/case converter for text or camelCase, snake_case and kebab-case names, for routes, folder paths and storage keys. Free, private.",
       seoH1: "path/case Converter",
       keywords: ["path case converter", "path/case", "convert text to path", "camelcase to path", "slash separated string", "text to url path", "folder path from name", "route name converter"],
       introParagraph:

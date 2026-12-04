@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, ExternalLink, FileText } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
+
+import { useToolIndex } from "@/components/tool-index-provider";
+import { setPendingFiles } from "@/lib/file-handoff";
+import { nextStepsFor, resolveToolId } from "./next-steps";
 
 import { downloadBlob } from "@/features/pdf/utils/download-utils";
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
@@ -86,6 +92,63 @@ function PreviewLink({ data, fileName }: { data: Uint8Array; fileName: string })
   );
 }
 
+type ResultFile = { fileName: string; data: Uint8Array; mimeType?: string };
+
+/**
+ * "Continue with": links to the tools that usually come next. When the next
+ * tool accepts the result, clicking hands the file over in memory (nothing is
+ * uploaded) and that tool opens with it already loaded.
+ */
+function ContinueWith({ files }: { files: ResultFile[] }) {
+  const pathname = usePathname();
+  const { tools } = useToolIndex();
+  const steps = useMemo(() => {
+    // Name and type are all the matching needs; the bytes are only copied on click.
+    const probes = files.map((f) => new File([], f.fileName, { type: mimeFor(f.fileName, f.mimeType) }));
+    const currentId = resolveToolId(pathname ?? "", tools);
+    return nextStepsFor(currentId, probes)
+      .map((step) => ({ ...step, tool: tools.find((t) => t.id === step.id) }))
+      .filter((step) => !!step.tool);
+  }, [files, pathname, tools]);
+
+  if (!steps.length) return null;
+  const many = files.length > 1;
+
+  return (
+    <nav aria-labelledby="continue-with-heading" className="mx-auto w-full max-w-lg px-4 pb-8 text-center">
+      <p id="continue-with-heading" className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+        Continue with
+      </p>
+      <ul className="mt-3 flex flex-wrap justify-center gap-2">
+        {steps.map(({ id, handoff, tool }) => (
+          <li key={id}>
+            <Link
+              href={tool!.href}
+              onClick={() => {
+                setPendingFiles(
+                  handoff
+                    ? files.map((f) => new File([f.data as unknown as BlobPart], f.fileName, { type: mimeFor(f.fileName, f.mimeType) }))
+                    : []
+                );
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac"
+            >
+              {tool!.name}
+              {handoff && <span className="sr-only">{many ? " (opens with your files)" : " (opens with your file)"}</span>}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {steps.every((s) => s.handoff) && (
+        <p className="mt-2 text-[11px] font-semibold text-ink-muted" aria-hidden="true">
+          {many ? "Each opens with your files already loaded, still on this device." : "Each opens with this file already loaded, still on this device."}
+        </p>
+      )}
+    </nav>
+  );
+}
+
 export function ToolResultView({
   output,
   onStartOver,
@@ -102,6 +165,7 @@ export function ToolResultView({
   if (output.kind === "file") {
     const extension = output.fileName.split(".").pop()?.toUpperCase();
     return (
+      <>
       <ToolSuccessState
         title={output.title ?? "Done!"}
         description={
@@ -116,6 +180,8 @@ export function ToolResultView({
       >
         {isPdfName(output.fileName) && <PreviewLink data={output.data} fileName={output.fileName} />}
       </ToolSuccessState>
+      <ContinueWith files={[output]} />
+      </>
     );
   }
 
@@ -133,6 +199,7 @@ export function ToolResultView({
       }
     };
     return (
+      <>
       <ToolSuccessState
         title={output.title ?? "Done!"}
         description={
@@ -167,6 +234,8 @@ export function ToolResultView({
           ))}
         </ul>
       </ToolSuccessState>
+      <ContinueWith files={output.files} />
+      </>
     );
   }
 
@@ -204,6 +273,7 @@ export function ToolResultView({
         </div>
       </div>
       <div>{output.content}</div>
+      {output.download && <ContinueWith files={[output.download]} />}
     </div>
   );
 }

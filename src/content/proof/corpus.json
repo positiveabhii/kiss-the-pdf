@@ -1,0 +1,136 @@
+{
+  "generator": "scripts/proof/corpus.mjs",
+  "files": [
+    {
+      "id": "report",
+      "kind": "Text report",
+      "file": "/proof/corpus/report.pdf",
+      "bytes": 44485,
+      "pages": 11,
+      "sha256": "4ce357e5068f18ee6b9bbcb3b9df97a79b7436c7c115d5c5f3f23bcae59adf21",
+      "built": "2026-12-04",
+      "notes": "7 articles as headings, 21 section headings, one ruled table (12 rows), one vector bar chart, embedded Source Serif 4 (OFL), 9 bookmarks.",
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
+          "title": "The Constitution of the United States of America (1787)",
+          "licence": "Public domain (US government work, 1787). Text transcribed by Project Gutenberg (eBook #5); Project Gutenberg header, footer and trademark removed."
+        }
+      ]
+    },
+    {
+      "id": "brochure",
+      "kind": "Image-heavy brochure",
+      "file": "/proof/corpus/brochure.pdf",
+      "bytes": 4863177,
+      "pages": 4,
+      "sha256": "d4818d6b61f37b0dc6cd9379984d5e82b21e67d2bcf7e5cc894e06dde31495eb",
+      "built": "2026-12-04",
+      "notes": "4 Letter pages, 6 embedded JPEG photographs (3 at original camera resolution, up to 4579 px), captions in embedded Noto Sans (OFL).",
+      "sources": [
+        {
+          "title": "NASA image as17-148-22727: View of the Earth seen by the Apollo 17 crew traveling toward the moon",
+          "url": "https://images.nasa.gov/details/as17-148-22727",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image iss040e081008: Earth Observation",
+          "url": "https://images.nasa.gov/details/iss040e081008",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image as08-14-2383: Apollo 8 Mission image, Earth over the horizon of the moon",
+          "url": "https://images.nasa.gov/details/as08-14-2383",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image as11-40-5903: Astronaut Edwin Aldrin walks on lunar surface near leg of Lunar Module",
+          "url": "https://images.nasa.gov/details/as11-40-5903",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image PIA12348: Great Observatories Unique Views of the Milky Way",
+          "url": "https://images.nasa.gov/details/PIA12348",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image GSFC_20171208_Archive_e000056: A Lot of Galaxies Need Guarding in this NASA Hubble View",
+          "url": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000056",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        }
+      ]
+    },
+    {
+      "id": "scanned",
+      "kind": "Scanned-style image PDF",
+      "file": "/proof/corpus/scanned.pdf",
+      "bytes": 1475454,
+      "pages": 3,
+      "sha256": "4e49c26c0f2a0aba18d46195fea45a456644cfc0606be27b98a365c11da08852",
+      "built": "2026-12-04",
+      "notes": "3 A4 pages, each a single 200 dpi greyscale JPEG (q75) of typeset text with paper tint, noise and skew added by ImageMagick. No text layer, like an unprocessed scan.",
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
+          "title": "The Constitution of the United States of America (1787)",
+          "licence": "Public domain (US government work, 1787). Text transcribed by Project Gutenberg (eBook #5); Project Gutenberg header, footer and trademark removed."
+        }
+      ]
+    },
+    {
+      "id": "slides",
+      "kind": "Slide deck",
+      "file": "/proof/corpus/slides.pdf",
+      "bytes": 1043938,
+      "pages": 10,
+      "sha256": "256ff891e89031fd07b2759b24baf1e65445934792f7595602184b8552128a3c",
+      "built": "2026-12-04",
+      "notes": "10 slides at 960 × 540 pt (16:9), embedded Noto Sans (OFL), vector shapes, 3 photographs at 1920 px, one bookmark per slide.",
+      "sources": [
+        {
+          "title": "NASA image as11-40-5903: Astronaut Edwin Aldrin walks on lunar surface near leg of Lunar Module",
+          "url": "https://images.nasa.gov/details/as11-40-5903",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image iss040e081008: Earth Observation",
+          "url": "https://images.nasa.gov/details/iss040e081008",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        },
+        {
+          "title": "NASA image PIA12348: Great Observatories Unique Views of the Milky Way",
+          "url": "https://images.nasa.gov/details/PIA12348",
+          "licence": "Public domain: NASA imagery is not subject to copyright in the United States (NASA Media Usage Guidelines)."
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "kind": "Fillable form",
+      "file": "/proof/corpus/form.pdf",
+      "bytes": 27336,
+      "pages": 2,
+      "sha256": "34809a4c6e5f4637b17e53168368a2836493f27786bc9cb142e42d4ee969c6b5",
+      "built": "2026-12-04",
+      "notes": "2 A4 pages, 19 AcroForm fields (text, multiline text, radio group, checkboxes, dropdown), embedded Noto Sans (OFL). Content written for this corpus.",
+      "sources": []
+    },
+    {
+      "id": "book",
+      "kind": "Long book",
+      "file": "/proof/corpus/book.pdf",
+      "bytes": 859156,
+      "pages": 339,
+      "sha256": "5c36be95793fea02b76b532891e70eebcec3fe5dfe518d06cc87d7aa19771a4d",
+      "built": "2026-12-04",
+      "notes": "339 A5 pages, 58 chapters each with a bookmark, embedded EB Garamond (OFL). Text only.",
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+          "title": "Jane Austen, Pride and Prejudice (1813)",
+          "licence": "Public domain (published 1813). Text transcribed by Project Gutenberg (eBook #1342); Project Gutenberg header, footer, preface and illustration captions removed."
+        }
+      ]
+    }
+  ]
+}

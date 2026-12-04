@@ -51,7 +51,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Profit Margin Calculator (Margin & Markup)",
     seoDescription:
-      "Calculate profit margin and markup from cost and selling price, or find the price you need for a target margin. Includes a margin price table. Free and private.",
+      "Profit margin calculator: get margin and markup from cost and price, or the price for a target margin, with a margin price table. Free.",
     keywords: ["profit margin calculator", "margin calculator", "gross margin calculator", "how to calculate profit margin", "selling price calculator", "margin vs markup", "profit percentage calculator"],
     seoH1: "Profit Margin Calculator",
     seoH2s: H2("How to Calculate Profit Margin"),
@@ -85,7 +85,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Markup Calculator: Price From Cost & Markup",
     seoDescription:
-      "Get the selling price from cost and markup, or find the markup from cost and price. See the matching gross margin and a markup table. Free and private.",
+      "Markup calculator: get selling price from cost and markup, or markup from cost and price, with the matching gross margin and a table. Free.",
     keywords: ["markup calculator", "markup percentage calculator", "price markup calculator", "how to calculate markup", "markup formula", "markup to margin", "cost plus pricing calculator"],
     seoH1: "Markup Calculator",
     seoH2s: H2("How to Calculate Markup"),
@@ -118,7 +118,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Break-Even Calculator: Units & Sales Needed",
     seoDescription:
-      "Find your break-even point in units and sales from fixed costs, price and variable cost. Add a target profit and see profit at other volumes. Free and private.",
+      "Break-even calculator for units and sales from fixed costs, price and variable cost. Add a target profit, see other volumes. Free, private.",
     keywords: ["break even calculator", "break even point calculator", "break even analysis", "how to calculate break even point", "break even formula", "contribution margin calculator", "break even units"],
     seoH1: "Break-Even Calculator",
     seoH2s: H2("How to Calculate Your Break-Even Point"),
@@ -152,7 +152,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Revenue Projection Calculator (Growth Rate)",
     seoDescription:
-      "Project future revenue from today's sales and a monthly, quarterly or yearly growth rate. See totals, run rate and a downloadable period-by-period table. Free.",
+      "Revenue projection calculator using monthly, quarterly or yearly growth. See totals, run rate and a downloadable period-by-period table.",
     keywords: ["revenue projection calculator", "revenue growth calculator", "sales forecast calculator", "monthly revenue projection", "mrr growth calculator", "revenue forecast", "annual run rate calculator"],
     seoH1: "Revenue Projection Calculator",
     seoH2s: H2("How to Project Revenue"),
@@ -185,7 +185,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Commission Calculator: Flat & Tiered Rates",
     seoDescription:
-      "Calculate sales commission at a flat rate or a higher tiered rate above a target, plus base pay and effective rate. Works for agents and brokers. Free, private.",
+      "Commission calculator for flat or tiered rates above a target, with base pay and effective rate. Suits sales agents and brokers. Free.",
     keywords: ["commission calculator", "sales commission calculator", "how to calculate commission", "tiered commission calculator", "commission percentage calculator", "real estate commission calculator", "broker commission calculator"],
     seoH1: "Commission Calculator",
     seoH2s: H2("How to Calculate Commission"),
@@ -218,7 +218,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Salary Calculator: Hourly to Yearly & Back",
     seoDescription:
-      "Convert pay between hourly, daily, weekly, monthly and yearly using your own hours per day, days per week and paid weeks. Free, instant and private, no sign-up.",
+      "Salary calculator that converts pay between hourly, daily, weekly, monthly and yearly using your own hours and paid weeks. Free, private.",
     keywords: ["salary calculator", "hourly to salary calculator", "salary to hourly calculator", "annual salary to monthly", "monthly salary to hourly", "per hour salary calculator", "yearly income calculator", "ctc to monthly salary"],
     seoH1: "Salary Calculator",
     seoH2s: H2("How to Convert Salary Between Periods"),
@@ -252,7 +252,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Freelance Rate Calculator: Hourly & Day Rate",
     seoDescription:
-      "Work out the hourly and day rate you need as a freelancer from your income goal, expenses, tax, billable hours and time off. Free, private, no sign-up.",
+      "Freelance rate calculator: find the hourly and day rate you need from income goal, expenses, tax, billable hours and time off. Free.",
     keywords: ["freelance rate calculator", "freelance hourly rate calculator", "how much to charge as a freelancer", "consultant rate calculator", "day rate calculator", "contractor rate calculator", "freelancer pricing"],
     seoH1: "Freelance Rate Calculator",
     seoH2s: H2("How to Calculate Your Freelance Rate"),
@@ -287,7 +287,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "ROI Calculator with Annualized Return",
     seoDescription:
-      "Calculate return on investment from the amount invested and returned, with net gain, money multiple and annualized ROI over any period. Free, private, instant.",
+      "ROI calculator with net gain, money multiple and annualized return over any period, from the amount invested and returned. Free, private.",
     keywords: ["roi calculator", "return on investment calculator", "annualized roi calculator", "how to calculate roi", "roi formula", "investment return calculator", "roi percentage"],
     seoH1: "ROI Calculator",
     seoH2s: H2("How to Calculate ROI"),
@@ -321,7 +321,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "ROAS Calculator: Return on Ad Spend",
     seoDescription:
-      "Calculate ROAS from ad spend and revenue, plus ACoS, break-even ROAS from your margin and profit after ads. For Google, Meta and Amazon ads. Free and private.",
+      "ROAS calculator with ACoS, break-even ROAS from your margin and profit after ads. For Google, Meta and Amazon campaigns. Free and private.",
     keywords: ["roas calculator", "return on ad spend calculator", "break even roas calculator", "how to calculate roas", "acos calculator", "roas formula", "target roas"],
     seoH1: "ROAS Calculator",
     seoH2s: H2("How to Calculate ROAS"),
@@ -355,7 +355,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Conversion Rate Calculator (Free, Online)",
     seoDescription:
-      "Calculate conversion rate from visitors and conversions, plus revenue per visitor and the extra sales a higher target rate would bring. Free, private, instant.",
+      "Conversion rate calculator from visitors and conversions, plus revenue per visitor and extra sales at a higher target rate. Free, private.",
     keywords: ["conversion rate calculator", "how to calculate conversion rate", "conversion rate formula", "ecommerce conversion rate", "website conversion rate", "revenue per visitor", "landing page conversion rate"],
     seoH1: "Conversion Rate Calculator",
     seoH2s: H2("How to Calculate Conversion Rate"),
@@ -389,7 +389,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CTR Calculator: Click-Through Rate Online",
     seoDescription:
-      "Calculate click-through rate from impressions and clicks for ads, emails and search results. Add the cost to get CPC and CPM as well. Free, private and instant.",
+      "CTR calculator for ads, emails and search results: click-through rate from impressions and clicks, plus CPC and CPM if you add cost. Free.",
     keywords: ["ctr calculator", "click through rate calculator", "how to calculate ctr", "ctr formula", "email click rate calculator", "ad ctr calculator", "google ads ctr"],
     seoH1: "CTR Calculator",
     seoH2s: H2("How to Calculate CTR"),
@@ -422,7 +422,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CPM Calculator: Cost per 1,000 Impressions",
     seoDescription:
-      "Calculate CPM from cost and impressions, the budget for a CPM and impression goal, or the impressions a budget buys. Free online ad calculator, fully private.",
+      "CPM calculator: find CPM from cost and impressions, the budget for an impression goal, or impressions a budget buys. Free and private.",
     keywords: ["cpm calculator", "cost per thousand impressions", "how to calculate cpm", "cpm formula", "ad impressions calculator", "cpm to cost", "media buying calculator"],
     seoH1: "CPM Calculator",
     seoH2s: H2("How to Calculate CPM"),
@@ -455,7 +455,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CPC Calculator: Cost per Click Online",
     seoDescription:
-      "Calculate cost per click from spend and clicks, the budget for a click goal, or the clicks a budget buys. Add a conversion rate for cost per acquisition. Free.",
+      "CPC calculator: cost per click from spend and clicks, budget for a click goal or clicks a budget buys, plus cost per acquisition. Free.",
     keywords: ["cpc calculator", "cost per click calculator", "how to calculate cpc", "cpc formula", "ppc budget calculator", "cost per acquisition calculator", "google ads cpc calculator"],
     seoH1: "CPC Calculator",
     seoH2s: H2("How to Calculate Cost per Click"),
@@ -492,7 +492,7 @@ export const commerceVariants: ToolVariant[] = [
       description: "Add or remove VAT at UK, EU, UAE and other standard rates, or any custom rate.",
       seoTitle: "VAT Calculator: Add or Remove VAT Online",
       seoDescription:
-        "Add VAT to a net price or remove it from a gross price at UK 20%, EU, UAE 5% and other standard rates, or a custom rate. Free, private, runs in your browser.",
+        "VAT calculator to add or remove VAT at UK 20%, EU, UAE 5% and other standard rates, or a custom rate. Free, runs in your browser.",
       keywords: ["vat calculator", "reverse vat calculator", "remove vat calculator", "add vat calculator", "uk vat calculator", "vat inclusive calculator", "uae vat calculator", "how to calculate vat"],
       seoH1: "VAT Calculator",
       introParagraph:
@@ -525,7 +525,7 @@ export const commerceVariants: ToolVariant[] = [
       description: "Add or remove US-style sales tax with separate state and local rates.",
       seoTitle: "Sales Tax Calculator: State + Local Rate",
       seoDescription:
-        "Add sales tax to a price or find the pre-tax price from a total, using separate state and local rates. See the tax split and the combined rate. Free, private.",
+        "Sales tax calculator to add tax or find the pre-tax price, using separate state and local rates, with the tax split and combined rate.",
       keywords: ["sales tax calculator", "reverse sales tax calculator", "how to calculate sales tax", "state sales tax calculator", "sales tax formula", "price before tax calculator", "local sales tax calculator"],
       seoH1: "Sales Tax Calculator",
       introParagraph:

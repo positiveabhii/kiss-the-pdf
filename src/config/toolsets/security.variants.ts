@@ -16,7 +16,7 @@ export const securityVariants: ToolVariant[] = [
       description: "Secure random hexadecimal strings from 128 to 1024 bits.",
       seoTitle: "Random Hex Generator (Secure Hex Strings)",
       seoDescription:
-        "Generate cryptographically secure random hex strings: 16 to 128 bytes, lowercase hexadecimal, one or many at once, as raw values or .env lines. Free, no upload.",
+        "Random hex generator: cryptographically secure hex strings of 16 to 128 bytes, one or many, as raw values or .env lines. Free.",
       keywords: ["random hex generator", "random hex string generator", "hex key generator", "generate random hex", "random hexadecimal generator", "openssl rand -hex online", "32 byte hex key"],
       seoH1: "Random Hex Generator",
       introParagraph:
@@ -48,7 +48,7 @@ export const securityVariants: ToolVariant[] = [
       description: "Secure random bytes encoded as Base64 or URL-safe Base64url.",
       seoTitle: "Random Base64 Generator (Secure Keys)",
       seoDescription:
-        "Generate secure random Base64 strings for secrets, tokens and keys: 16 to 128 random bytes as standard Base64 or URL-safe Base64url. Free, runs in your browser.",
+        "Random Base64 generator for secrets and tokens: 16 to 128 random bytes as standard Base64 or URL-safe Base64url. In-browser.",
       keywords: ["random base64 generator", "random base64 string", "base64 key generator", "generate random base64", "openssl rand -base64 online", "base64url random string", "random secret base64"],
       seoH1: "Random Base64 Generator",
       introParagraph:
@@ -84,7 +84,7 @@ export const securityVariants: ToolVariant[] = [
       description: "Ed25519, ECDSA or RSA SSH keys with an authorized_keys line and an id_* private key file.",
       seoTitle: "SSH Key Generator Online (Ed25519 & RSA)",
       seoDescription:
-        "Generate an SSH key pair online: Ed25519, ECDSA or RSA, as an authorized_keys line and an OpenSSH private key, with its fingerprint. Free; nothing is uploaded.",
+        "SSH key generator for Ed25519, ECDSA or RSA: authorized_keys line, OpenSSH private key and fingerprint. Nothing is uploaded.",
       keywords: ["ssh key generator", "ssh key generator online", "generate ssh key", "ed25519 ssh key generator", "ssh-keygen online", "github ssh key generator", "create ssh key pair", "rsa ssh key generator"],
       seoH1: "SSH Key Generator",
       introParagraph:
@@ -118,7 +118,7 @@ export const securityVariants: ToolVariant[] = [
       description: "RSA 2048, 3072 or 4096-bit key pairs as PEM, JWK or OpenSSH, generated locally.",
       seoTitle: "RSA Key Generator: 2048 to 4096-bit PEM",
       seoDescription:
-        "Generate an RSA key pair online at 2048, 3072 or 4096 bits. Export PEM (SPKI and PKCS#8), JWK or OpenSSH with a fingerprint. Free; keys stay in your browser.",
+        "RSA key generator at 2048, 3072 or 4096 bits. Export PEM (SPKI, PKCS#8), JWK or OpenSSH with a fingerprint. Keys stay local.",
       keywords: ["rsa key generator", "rsa key pair generator", "generate rsa key online", "rsa 4096 key generator", "rsa 2048 key generator", "rsa public private key generator", "pem key generator", "openssl genrsa online"],
       seoH1: "RSA Key Generator",
       introParagraph:
@@ -152,7 +152,7 @@ export const securityVariants: ToolVariant[] = [
       description: "List every metadata tag in an image: EXIF, GPS, XMP, IPTC, ICC and more.",
       seoTitle: "Image Metadata Viewer: Read All Tags Online",
       seoDescription:
-        "See all the metadata inside an image: EXIF, GPS, XMP, IPTC, ICC profile and PNG text, in one table with CSV export. Free and private, no upload.",
+        "Image metadata viewer for EXIF, GPS, XMP, IPTC, ICC profile and PNG text in one table, with CSV export. Free, no upload.",
       keywords: ["image metadata viewer", "view image metadata", "photo metadata online", "check image metadata", "xmp viewer", "iptc viewer", "png metadata viewer", "image info viewer"],
       seoH1: "Image Metadata Viewer",
       introParagraph:
@@ -184,7 +184,7 @@ export const securityVariants: ToolVariant[] = [
       description: "Delete GPS coordinates from photos while keeping camera details and dates.",
       seoTitle: "Remove Location from Photo (GPS, No Upload)",
       seoDescription:
-        "Remove GPS location from photos before you share them. Keeps camera details and quality, works on JPEG, PNG and WebP in batches. Free and runs in your browser.",
+        "Remove GPS location from photos before sharing, keeping camera details and quality. JPEG, PNG and WebP in batches. In-browser.",
       keywords: ["remove location from photo", "remove gps from photo", "delete photo location", "remove geotag from photo", "strip gps data", "remove location data from picture", "how to remove location from photo"],
       seoH1: "Remove Location from a Photo",
       introParagraph:
@@ -219,7 +219,7 @@ export const securityVariants: ToolVariant[] = [
       description: "SHA-256 checksum of any file, verified against the published value.",
       seoTitle: "SHA-256 Checksum Online: Verify a File Hash",
       seoDescription:
-        "Get the SHA-256 checksum of any file, including multi-GB ISOs, and check it against the published hash or a SHA256SUMS file. Free, private, nothing uploaded.",
+        "SHA-256 checksum of any file, even multi-GB ISOs, checked against a published hash or SHA256SUMS file. Free, nothing uploaded.",
       keywords: ["sha256 checksum", "sha256 checksum online", "sha256 file hash", "verify sha256 checksum", "sha256sum online", "check sha256 of file", "get file sha256 hash"],
       seoH1: "SHA-256 Checksum of a File",
       introParagraph:

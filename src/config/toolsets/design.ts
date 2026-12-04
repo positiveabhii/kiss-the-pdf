@@ -49,7 +49,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Color Converter: HEX, RGB, HSL, OKLCH, CMYK",
     seoDescription:
-      "Convert any colour between HEX, RGB, HSL, HSV, OKLCH, CMYK and CSS names. Pick from the screen, adjust hue and opacity, copy each format. Free and private.",
+      "Convert any colour between HEX, RGB, HSL, HSV, OKLCH, CMYK and CSS names, pick from the screen and copy each format. Free, private.",
     keywords: ["color converter", "color picker", "hex to rgb", "rgb to hex", "hex to hsl", "oklch converter", "rgb to cmyk", "color code converter", "html color picker"],
     seoH1: "Color Picker and Converter",
     seoH2s: ["How to Convert a Colour", "Frequently Asked Questions", "Related Tools"],
@@ -83,7 +83,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Color Palette Generator: Harmonies & Tailwind",
     seoDescription:
-      "Generate a colour palette from one colour: harmonies, tints, shades and a 50–950 scale. Export CSS variables, Tailwind config, JSON or a PNG. Free, no sign-up.",
+      "Build a colour palette from one colour: harmonies, tints, shades and a 50–950 scale. Export CSS variables, Tailwind, JSON or PNG.",
     keywords: ["color palette generator", "colour palette generator", "tailwind color generator", "color scheme generator", "complementary colors", "tints and shades generator", "color shades generator", "analogous colors"],
     seoH1: "Color Palette Generator",
     seoH2s: ["How to Generate a Colour Palette", "Frequently Asked Questions", "Related Tools"],
@@ -119,7 +119,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Color Contrast Checker (WCAG 2.2 AA & AAA)",
     seoDescription:
-      "Check text and background contrast against WCAG 2.2 AA and AAA for normal text, large text and UI, and get the nearest passing colour. Free and private.",
+      "Check text and background contrast against WCAG 2.2 AA and AAA, and get the nearest passing colour if it fails. Free and private.",
     keywords: ["color contrast checker", "contrast checker", "wcag contrast checker", "contrast ratio calculator", "accessibility color checker", "aa contrast ratio", "colour contrast checker", "text contrast checker"],
     seoH1: "Color Contrast Checker",
     seoH2s: ["How to Check Colour Contrast", "Frequently Asked Questions", "Related Tools"],
@@ -153,7 +153,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Random Color Generator (HEX, RGB, Pastel)",
     seoDescription:
-      "Generate random colours as HEX, RGB, HSL or OKLCH. Choose vibrant, pastel, muted, dark, warm or cool, copy one or all, and get them as CSS variables. Free.",
+      "Generate random colours in HEX, RGB, HSL or OKLCH: vibrant, pastel, muted, dark, warm or cool. Copy one or all as CSS variables.",
     keywords: ["random color generator", "random colour generator", "random hex color", "random pastel color generator", "random color picker", "generate random colors", "random rgb color"],
     seoH1: "Random Color Generator",
     seoH2s: ["How to Generate Random Colours", "Frequently Asked Questions", "Related Tools"],
@@ -186,7 +186,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Color Blindness Simulator for Images & Palettes",
     seoDescription:
-      "Simulate protanopia, deuteranopia, tritanopia, the weaker anomalies and achromatopsia on any image or palette, side by side, and spot colours that clash. Free.",
+      "Simulate protanopia, deuteranopia, tritanopia and achromatopsia on any image or palette, side by side, and spot clashing colours.",
     keywords: ["color blindness simulator", "colour blindness simulator", "color blind simulator", "deuteranopia simulator", "protanopia simulator", "color blind test image", "colorblind palette checker", "tritanopia simulator"],
     seoH1: "Color Blindness Simulator",
     seoH2s: ["How to Simulate Colour Blindness", "Frequently Asked Questions", "Related Tools"],
@@ -220,7 +220,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Color Extractor: Get Colors from an Image",
     seoDescription:
-      "Extract the dominant colours from any image with their share of the picture. Click to pick any pixel, copy HEX or RGB, export CSS variables or Tailwind. Free.",
+      "Extract the dominant colours from an image with their share of the picture, pick any pixel, and export HEX, CSS variables or Tailwind.",
     keywords: ["color extractor", "extract colors from image", "image color picker", "get color from image", "color picker from image", "dominant color from image", "photo color palette", "colour extractor"],
     seoH1: "Color Extractor from Image",
     seoH2s: ["How to Extract Colours from an Image", "Frequently Asked Questions", "Related Tools"],
@@ -256,7 +256,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Box Shadow Generator (Layered, Inset)",
     seoDescription:
-      "Build soft, layered or hard CSS box shadows with a live preview. Stack up to eight layers, add inset shadows, start from presets and copy CSS or Tailwind. Free.",
+      "Build soft, layered or hard CSS box shadows with a live preview: up to eight layers, inset shadows and presets. Copy CSS or Tailwind.",
     keywords: ["box shadow generator", "css box shadow generator", "box-shadow css", "layered box shadow", "inset box shadow", "tailwind shadow generator", "soft shadow css", "drop shadow css"],
     seoH1: "CSS Box Shadow Generator",
     seoH2s: ["How to Make a CSS Box Shadow", "Frequently Asked Questions", "Related Tools"],
@@ -292,7 +292,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Border Radius Generator (Blob Shapes)",
     seoDescription:
-      "Set each corner's radius, including elliptical X and Y values, and watch the shape change live. Make pills, leaves and blobs, then copy CSS or Tailwind. Free.",
+      "Set each corner's radius, including elliptical X and Y values, to make pills, leaves and blobs. Live preview, copy CSS or Tailwind.",
     keywords: ["border radius generator", "css border radius generator", "border-radius css", "elliptical border radius", "fancy border radius", "css blob shape", "rounded corners css", "tailwind rounded generator"],
     seoH1: "CSS Border Radius Generator",
     seoH2s: ["How to Make a Custom Border Radius", "Frequently Asked Questions", "Related Tools"],
@@ -327,7 +327,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Text Shadow Generator: 3D, Neon & More",
     seoDescription:
-      "Design CSS text shadows in layers with a live preview. Presets for 3D, neon glow, long shadow, outline, retro and neo-brutal text. Free, in your browser.",
+      "Layer CSS text shadows with a live preview. Presets for 3D, neon glow, long shadow, outline, retro and neo-brutal text. Free.",
     keywords: ["text shadow generator", "css text shadow generator", "text-shadow css", "neon text css", "3d text css", "long shadow css", "text outline css", "glowing text css"],
     seoH1: "CSS Text Shadow Generator",
     seoH2s: ["How to Make a CSS Text Shadow", "Frequently Asked Questions", "Related Tools"],
@@ -363,7 +363,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Glassmorphism CSS Generator (Frosted Glass)",
     seoDescription:
-      "Create frosted-glass UI with CSS backdrop-filter. Set blur, tint, saturation, border and radius over colourful backdrops, then copy CSS or Tailwind. Free.",
+      "Make frosted-glass UI with CSS backdrop-filter: set blur, tint, saturation, border and radius over colourful backdrops. Copy CSS.",
     keywords: ["glassmorphism generator", "glassmorphism css", "frosted glass css", "backdrop filter blur", "glass effect css", "glassmorphism tailwind", "css glass card"],
     seoH1: "Glassmorphism CSS Generator",
     seoH2s: ["How to Make a Glassmorphism Effect", "Frequently Asked Questions", "Related Tools"],
@@ -398,7 +398,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Neumorphism CSS Generator (Soft UI)",
     seoDescription:
-      "Generate neumorphic soft UI shadows in CSS. Choose flat, concave, convex or pressed, set the light source, distance, blur and intensity, then copy CSS. Free.",
+      "Generate neumorphic soft UI shadows in CSS: flat, concave, convex or pressed, with light source, distance, blur and intensity.",
     keywords: ["neumorphism generator", "neumorphism css", "soft ui generator", "neumorphic button css", "neumorphism shadow", "neumorphic design css", "inset neumorphism"],
     seoH1: "Neumorphism CSS Generator",
     seoH2s: ["How to Create a Neumorphic Element", "Frequently Asked Questions", "Related Tools"],
@@ -433,7 +433,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Neo-Brutalism CSS Generator (Neubrutalism)",
     seoDescription:
-      "Design neo-brutalist cards and buttons with thick borders, hard offset shadows and bold colour. Hover and press effects included. Copy CSS or Tailwind for free.",
+      "Design neo-brutalist cards and buttons with thick borders, hard offset shadows, bold colour and hover effects. Copy CSS or Tailwind.",
     keywords: ["neo brutalism generator", "neubrutalism css", "neo brutalism css", "brutalist button css", "hard shadow css", "neo brutalism tailwind", "neubrutalism generator"],
     seoH1: "Neo-Brutalism CSS Generator",
     seoH2s: ["How to Create a Neo-Brutalist Style", "Frequently Asked Questions", "Related Tools"],
@@ -468,7 +468,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Button Generator with Hover & Focus",
     seoDescription:
-      "Design CSS buttons with normal, hover, active and focus-visible states side by side. Presets, shadows, lift and transitions, with CSS, Tailwind and HTML. Free.",
+      "Design CSS buttons with normal, hover, active and focus-visible states side by side, then copy CSS, Tailwind or HTML. Free.",
     keywords: ["css button generator", "button generator", "css button hover effect", "button css code", "tailwind button generator", "focus visible button css", "custom button css", "html button generator"],
     seoH1: "CSS Button Generator",
     seoH2s: ["How to Create a CSS Button", "Frequently Asked Questions", "Related Tools"],
@@ -504,7 +504,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "CSS Clamp Generator for Fluid Type & Spacing",
     seoDescription:
-      "Generate fluid CSS clamp() values that scale smoothly between two viewport widths. Rem or px, any property, a full fluid type scale and a preview. Free.",
+      "Generate fluid CSS clamp() values that scale between two viewport widths, in rem or px, for any property or a full type scale.",
     keywords: ["css clamp generator", "clamp calculator", "css clamp font size", "fluid typography calculator", "clamp() css", "fluid spacing css", "responsive font size css", "clamp vw rem"],
     seoH1: "CSS Clamp Generator",
     seoH2s: ["How to Generate a CSS clamp() Value", "Frequently Asked Questions", "Related Tools"],
@@ -540,7 +540,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Type Scale Generator: Modular Font Sizes",
     seoDescription:
-      "Build a modular type scale from a base size and ratio, preview every step live, and copy CSS variables, Tailwind fontSize or JSON in rem or px. Free, private.",
+      "Build a modular type scale from a base size and ratio, preview each step, and copy CSS variables, Tailwind fontSize or JSON. Free.",
     keywords: ["type scale generator", "modular scale", "typography scale", "font size scale", "type scale calculator", "tailwind font size scale", "major third type scale", "golden ratio typography"],
     seoH1: "Type Scale Generator",
     seoH2s: ["How to Create a Type Scale", "Frequently Asked Questions", "Related Tools"],
@@ -576,7 +576,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Spacing Scale Generator: 8-Point Tokens",
     seoDescription:
-      "Generate spacing tokens on a 4 or 8-point grid, as t-shirt sizes or by ratio. Preview every step and copy CSS variables, Tailwind spacing or JSON. Free.",
+      "Generate spacing tokens on a 4 or 8-point grid, as t-shirt sizes or by ratio, and copy CSS variables, Tailwind spacing or JSON.",
     keywords: ["spacing scale generator", "spacing tokens", "8 point grid spacing", "design tokens spacing", "tailwind spacing scale", "css spacing variables", "spacing system design"],
     seoH1: "Spacing Scale Generator",
     seoH2s: ["How to Build a Spacing Scale", "Frequently Asked Questions", "Related Tools"],
@@ -611,7 +611,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Font Viewer Online: Preview TTF, OTF, WOFF",
     seoDescription:
-      "Preview TTF, OTF, WOFF and WOFF2 fonts without installing them. Type custom text, see a waterfall, browse every glyph and read font info. Free, no upload.",
+      "Preview TTF, OTF, WOFF and WOFF2 fonts without installing: custom text, a waterfall, every glyph and font info. Free, no upload.",
     keywords: ["font viewer", "font viewer online", "ttf viewer", "otf viewer", "woff viewer", "preview font file", "font glyph viewer", "view font without installing"],
     seoH1: "Online Font Viewer",
     seoH2s: ["How to Preview a Font File", "Frequently Asked Questions", "Related Tools"],
@@ -645,7 +645,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "PX to REM Converter (and REM to PX)",
     seoDescription:
-      "Convert px to rem with any base font size, see a table of common sizes, and convert every px value in a CSS file at once. Two-way, free and private.",
+      "Convert px to rem with any base font size, both ways, with a table of common sizes and a whole-CSS-file converter. Free, private.",
     keywords: ["px to rem", "px to rem converter", "convert px to rem", "rem calculator", "pixels to rem", "px to rem css", "16px to rem", "rem to px"],
     seoH1: "PX to REM Converter",
     seoH2s: ["How to Convert PX to REM", "Frequently Asked Questions", "Related Tools"],
@@ -679,7 +679,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "PX to VW Calculator: Viewport Units",
     seoDescription:
-      "Convert px to vw, vh, vmin and vmax for any viewport, or turn viewport units back into pixels on common screens. Device presets included. Free and private.",
+      "Convert px to vw, vh, vmin and vmax for any viewport, or viewport units back to pixels, with device presets. Free and private.",
     keywords: ["px to vw", "vw to px", "viewport unit calculator", "px to vh", "vw calculator", "vh to px", "vmin vmax calculator", "viewport width converter"],
     seoH1: "Viewport Unit Calculator (px ⇄ vw, vh)",
     seoH2s: ["How to Convert PX to VW", "Frequently Asked Questions", "Related Tools"],
@@ -714,7 +714,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Grid Calculator: Columns, Gutters, 8-Point",
     seoDescription:
-      "Work out column width and spans from container, columns, gutter and margin. Check the 8-point grid, snap values and copy CSS grid or Tailwind code. Free.",
+      "Work out column widths and spans from container, columns, gutter and margin, check the 8-point grid and copy CSS grid or Tailwind.",
     keywords: ["grid calculator", "column grid calculator", "8 point grid calculator", "layout grid calculator", "css grid calculator", "gutter width calculator", "12 column grid"],
     seoH1: "Grid Calculator",
     seoH2s: ["How to Calculate a Column Grid", "Frequently Asked Questions", "Related Tools"],
@@ -748,7 +748,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Golden Ratio Calculator (1.618) for Design",
     seoDescription:
-      "Split any length into golden ratio parts, or find the matching longer or shorter side. See a golden sequence for sizes and spacing. Instant, free and private.",
+      "Split any length into golden ratio (1.618) parts or find the matching side, with a golden sequence for sizes and spacing. Free.",
     keywords: ["golden ratio calculator", "golden ratio", "phi calculator", "1.618 calculator", "golden ratio layout", "golden rectangle calculator", "golden ratio typography"],
     seoH1: "Golden Ratio Calculator",
     seoH2s: ["How to Use the Golden Ratio", "Frequently Asked Questions", "Related Tools"],
@@ -781,7 +781,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Aspect Ratio Calculator: Resize & Simplify",
     seoDescription:
-      "Find the aspect ratio of any size, resize width or height without distortion, and copy CSS aspect-ratio. Presets for 16:9, 4:5, 9:16 and more. Free and instant.",
+      "Find the aspect ratio of any size, resize without distortion and copy CSS aspect-ratio. Presets for 16:9, 4:5, 9:16 and more.",
     keywords: ["aspect ratio calculator", "16:9 calculator", "resize image aspect ratio", "calculate aspect ratio", "ratio calculator pixels", "aspect ratio css", "16 9 resolution calculator"],
     seoH1: "Aspect Ratio Calculator",
     seoH2s: ["How to Calculate an Aspect Ratio", "Frequently Asked Questions", "Related Tools"],
@@ -815,7 +815,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "DPI Calculator: Pixels to Print Size & PPI",
     seoDescription:
-      "Convert pixels to print size in inches, cm or mm at any DPI, find the pixels needed for a print, or work out a screen's PPI. Free, instant and private.",
+      "Convert pixels to print size in inches, cm or mm at any DPI, find the pixels a print needs, or work out a screen's PPI. Free.",
     keywords: ["dpi calculator", "pixels to inches", "print size calculator", "ppi calculator", "pixels to cm", "300 dpi calculator", "image dpi calculator", "screen ppi calculator"],
     seoH1: "DPI Calculator",
     seoH2s: ["How to Calculate Print Size from DPI", "Frequently Asked Questions", "Related Tools"],
@@ -849,7 +849,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Image Resolution Calculator: Megapixels",
     seoDescription:
-      "Get megapixels, the largest print size at 150 and 300 DPI, paper sizes an image can fill and estimated JPEG, WebP and PNG sizes from width and height. Free.",
+      "Get megapixels, the largest print at 150 and 300 DPI, the paper sizes it fills and estimated JPEG, WebP and PNG file sizes.",
     keywords: ["image resolution calculator", "megapixel calculator", "megapixels to print size", "photo print size calculator", "image file size calculator", "resolution calculator", "how many megapixels"],
     seoH1: "Image Resolution Calculator",
     seoH2s: ["How to Calculate Megapixels and Print Size", "Frequently Asked Questions", "Related Tools"],
@@ -885,7 +885,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SVG Viewer: Preview & Inspect SVG Files Online",
     seoDescription:
-      "Open or paste an SVG to preview it safely and see its viewBox, size, colours, fonts and element counts, plus a check for scripts and tracking links. Free.",
+      "Open or paste an SVG to preview it safely and see its viewBox, size, colours, fonts and element counts, with a script check. Free.",
     keywords: ["svg viewer", "svg viewer online", "open svg file", "view svg online", "svg preview", "svg file viewer", "preview svg code", "how to open an svg file"],
     seoH1: "SVG Viewer",
     seoH2s: ["How to View an SVG File", "Frequently Asked Questions", "Related Tools"],
@@ -919,7 +919,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SVG Optimizer: Minify & Compress SVG Online",
     seoDescription:
-      "Shrink SVG files with SVGO in your browser. Choose the cleanups, compare before and after, then copy the code or download files or a ZIP. Free, no upload.",
+      "Minify SVG files with SVGO in your browser: choose cleanups, compare before and after, copy code or download a ZIP. Free, no upload.",
     keywords: ["svg optimizer", "optimize svg", "svg minifier", "compress svg", "svgo online", "reduce svg file size", "svg cleaner", "minify svg online"],
     seoH1: "SVG Optimizer",
     seoH2s: ["How to Optimize an SVG", "Frequently Asked Questions", "Related Tools"],
@@ -953,7 +953,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SVG to PNG Converter (Any Size, Transparent)",
     seoDescription:
-      "Convert SVG to PNG at 1×, 2×, 4× or an exact size, with a transparent or coloured background. Also saves JPG and WebP, in batches as a ZIP. Free and private.",
+      "Convert SVG to PNG at 1×, 2×, 4× or an exact size, with a transparent or coloured background. Batch to ZIP, also JPG and WebP.",
     keywords: ["svg to png", "convert svg to png", "svg to png converter", "svg to png high resolution", "svg to png transparent", "svg to png online free", "export svg as png", "svg to image"],
     seoH1: "SVG to PNG Converter",
     seoH2s: ["How to Convert SVG to PNG", "Frequently Asked Questions", "Related Tools"],
@@ -987,7 +987,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SVG Blob Generator: Organic Shapes, Free",
     seoDescription:
-      "Generate smooth, organic SVG blob shapes. Set complexity, randomness, solid or gradient fills, then download SVG or PNG or copy a CSS border-radius blob. Free.",
+      "Generate smooth, organic SVG blob shapes with set complexity, randomness and gradient fills. Download SVG or PNG, or copy CSS.",
     keywords: ["blob generator", "svg blob generator", "blob maker", "organic shape generator", "random blob shape", "css blob", "blob svg", "fancy border radius generator"],
     seoH1: "SVG Blob Generator",
     seoH2s: ["How to Make a Blob Shape", "Frequently Asked Questions", "Related Tools"],
@@ -1021,7 +1021,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Noise Texture Generator: Grain PNG & CSS",
     seoDescription:
-      "Make noise and film grain textures for backgrounds and gradients. Tune frequency, detail and opacity, then download a PNG tile or copy inline SVG CSS. Free.",
+      "Make noise and film grain textures for backgrounds. Tune frequency, detail and opacity, then download a PNG tile or copy SVG CSS.",
     keywords: ["noise texture generator", "grain texture generator", "noise generator png", "grainy gradient", "film grain texture", "noise background", "svg noise texture", "add noise to background css"],
     seoH1: "Noise Texture Generator",
     seoH2s: ["How to Make a Noise Texture", "Frequently Asked Questions", "Related Tools"],
@@ -1055,7 +1055,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "SVG Pattern Generator: Seamless Backgrounds",
     seoDescription:
-      "Create seamless background patterns: dots, grids, stripes, waves, zigzags, hexagons and more. Set colours, scale and angle, then get SVG, PNG or CSS. Free.",
+      "Create seamless SVG background patterns: dots, grids, stripes, waves, zigzags, hexagons. Set colours, scale and angle. SVG, PNG or CSS.",
     keywords: ["pattern generator", "svg pattern generator", "background pattern generator", "seamless pattern generator", "dot pattern background", "grid pattern svg", "geometric pattern maker", "hexagon pattern svg"],
     seoH1: "SVG Pattern Generator",
     seoH2s: ["How to Make a Seamless Pattern", "Frequently Asked Questions", "Related Tools"],
@@ -1089,7 +1089,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Mesh Gradient Generator: PNG & CSS, Free",
     seoDescription:
-      "Make soft, multi-colour mesh gradients. Drag colour points, set softness and grain, then download a PNG at any size or copy a CSS version. Free and private.",
+      "Make soft, multi-colour mesh gradients by dragging colour points, adding softness and grain. Download PNG at any size or copy CSS.",
     keywords: ["mesh gradient generator", "mesh gradient", "css mesh gradient", "gradient background generator", "aurora gradient", "blurry gradient background", "mesh gradient png", "multi color gradient"],
     seoH1: "Mesh Gradient Generator",
     seoH2s: ["How to Make a Mesh Gradient", "Frequently Asked Questions", "Related Tools"],
@@ -1124,7 +1124,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Background & Wallpaper Generator (4K, Phone)",
     seoDescription:
-      "Design wallpapers and backgrounds from gradients, mesh colour, patterns and grain. Export PNG or JPG for phone, desktop, 4K or social banners. Free, no sign-up.",
+      "Design wallpapers from gradients, mesh colour, patterns and grain, and export PNG or JPG for phone, desktop, 4K or social banners.",
     keywords: ["background generator", "wallpaper generator", "gradient wallpaper maker", "4k wallpaper generator", "phone wallpaper maker", "abstract background generator", "banner background maker", "zoom background maker"],
     seoH1: "Background and Wallpaper Generator",
     seoH2s: ["How to Make a Custom Wallpaper", "Frequently Asked Questions", "Related Tools"],
@@ -1161,7 +1161,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Favicon Generator: ICO, PNG & Manifest (Free)",
     seoDescription:
-      "Create a complete favicon set from a logo, SVG or letters: favicon.ico, PNG sizes, Apple touch icon, Android icons and site.webmanifest in one ZIP. Free.",
+      "Create a full favicon set from a logo, SVG or letters: favicon.ico, PNG sizes, Apple touch and Android icons and a manifest in a ZIP.",
     keywords: [
       "favicon generator",
       "favicon maker",
@@ -1226,7 +1226,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "App Icon Generator for iOS & Android (Free)",
     seoDescription:
-      "Generate every iOS and Android app icon size from one image: AppIcon.appiconset with Contents.json, Android mipmaps, adaptive icons and a Play Store icon. Free.",
+      "Generate every iOS and Android app icon size from one image: AppIcon.appiconset, Android mipmaps, adaptive and Play Store icons.",
     keywords: [
       "app icon generator",
       "ios app icon generator",
@@ -1291,7 +1291,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Sprite Sheet Generator: PNG + CSS + JSON",
     seoDescription:
-      "Combine images into one sprite sheet with packed, grid, row or column layouts. Get the PNG, CSS background-position classes and a JSON atlas. Free and private.",
+      "Combine images into one sprite sheet in packed, grid, row or column layouts. Get the PNG, CSS background-position classes and JSON.",
     keywords: [
       "sprite sheet generator",
       "css sprite generator",
@@ -1354,7 +1354,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Placeholder Image Generator (PNG, JPG, SVG)",
     seoDescription:
-      "Make placeholder images at any size with custom colours, text and font. Download PNG, JPG, WebP or SVG, or copy a data URI. Free, offline-friendly, no sign-up.",
+      "Make placeholder images at any size with custom colours, text and font. Download PNG, JPG, WebP or SVG, or copy a data URI. Free.",
     keywords: [
       "placeholder image generator",
       "dummy image generator",
@@ -1416,7 +1416,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "OG Image Generator: Social Cards 1200×630",
     seoDescription:
-      "Design Open Graph and Twitter card images at 1200×630 with your title, logo, colours and layout. Download PNG or JPG and copy the meta tags. Free, no upload.",
+      "Design Open Graph and Twitter card images at 1200×630 with your title, logo and colours. Download PNG or JPG and copy the meta tags.",
     keywords: [
       "og image generator",
       "open graph image generator",
@@ -1477,7 +1477,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Code to Image: Beautiful Code Screenshots",
     seoDescription:
-      "Turn code into a syntax-highlighted PNG for slides, docs and social posts. JavaScript, Python, SQL and more, five themes, window frames, 2x export. Free.",
+      "Turn code into a syntax-highlighted PNG for slides, docs and social posts, with five themes, window frames and 2x export. Free.",
     keywords: [
       "code to image",
       "code screenshot generator",
@@ -1539,7 +1539,7 @@ export const designTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Signature Background Remover (Transparent PNG)",
     seoDescription:
-      "Remove the background from a photo of your signature and get a transparent PNG. Fix shadows, recolour the ink to black or blue, auto-crop. Free, never uploaded.",
+      "Remove the background from a photo of your signature for a transparent PNG. Fix shadows, recolour ink, auto-crop. Never uploaded.",
     keywords: [
       "signature background remover",
       "transparent signature png",

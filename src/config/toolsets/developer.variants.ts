@@ -15,7 +15,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Minify JSON to a single line and see how many bytes you saved.",
       seoTitle: "JSON Minifier: Compress JSON Online (Free)",
       seoDescription:
-        "Minify JSON by removing every unnecessary space and line break. Validates as it goes, shows the bytes saved, and runs entirely in your browser. Free, no upload.",
+        "Minify JSON by stripping every needless space and line break, with validation and bytes saved shown. Runs in your browser, no upload.",
       keywords: ["json minifier", "minify json", "compress json", "json minify online", "remove whitespace from json", "json one line"],
       seoH1: "JSON Minifier",
       introParagraph:
@@ -47,7 +47,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode Base64 to text or a file, with URL-safe and data URL support.",
       seoTitle: "Base64 Decode Online: Base64 to Text or File",
       seoDescription:
-        "Decode Base64 to readable UTF-8 text or download it as a file. Accepts URL-safe input, missing padding, line breaks and data URLs. Free, nothing uploaded.",
+        "Decode Base64 to UTF-8 text or a downloadable file. Accepts URL-safe input, missing padding, line breaks and data URLs. Not uploaded.",
       keywords: ["base64 decode", "base64 decoder", "decode base64 online", "base64 to text", "base64 to file", "base64 to pdf", "base64 url decode", "base64 decode utf-8"],
       seoH1: "Base64 Decoder",
       introParagraph:
@@ -79,7 +79,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode a Base64 string or data URI to an image you can preview and download.",
       seoTitle: "Base64 to Image Converter (Decode & Download)",
       seoDescription:
-        "Convert a Base64 string or data:image URI to a PNG, JPG, GIF, WebP or SVG image. Preview it, check its size and download it. Free, private, no upload.",
+        "Convert a Base64 string or data:image URI to PNG, JPG, GIF, WebP or SVG. Preview it, check its size and download. Free, no upload.",
       keywords: ["base64 to image", "base64 to png", "base64 to jpg", "data uri to image", "decode base64 image", "base64 image viewer", "convert base64 to image online"],
       seoH1: "Base64 to Image Converter",
       introParagraph:
@@ -111,7 +111,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode percent-encoded URLs and query strings to readable text.",
       seoTitle: "URL Decode Online: Decode %20 & Query Strings",
       seoDescription:
-        "Decode percent-encoded URLs and query strings to readable text. Handles + as space, double encoding and UTF-8, and lists each query parameter. Free, private.",
+        "Decode percent-encoded URLs and query strings like %20 to text. Handles + as space, double encoding and UTF-8, and lists parameters.",
       keywords: ["url decode", "url decoder", "decode url online", "percent decode", "decodeuricomponent online", "url unescape", "decode query string", "%20 decoder"],
       seoH1: "URL Decoder",
       introParagraph:
@@ -143,7 +143,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode HTML entities like &amp;, &eacute; and &#8217; back to plain characters.",
       seoTitle: "HTML Entity Decoder: Unescape HTML Online",
       seoDescription:
-        "Decode HTML entities such as &amp;, &nbsp;, &eacute; and &#8217; back to plain text. Supports all HTML5 names, decimal and hex. Free and runs in your browser.",
+        "Decode HTML entities like &amp;, &nbsp; and &#8217; back to plain text. All HTML5 names, decimal and hex. Runs in your browser.",
       keywords: ["html entity decoder", "html decode", "unescape html", "decode html entities online", "convert &amp; to &", "html entities to text", "html unescape online"],
       seoH1: "HTML Entity Decoder",
       introParagraph:
@@ -174,7 +174,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode hexadecimal bytes or code points to readable UTF-8 text.",
       seoTitle: "Hex to Text Converter (Hex to ASCII / UTF-8)",
       seoDescription:
-        "Convert hex to text instantly. Reads 48 65 6C, 48656C, 0x48 and \\x48 formats as UTF-8 bytes or code points, and flags bad digits. Free and runs locally.",
+        "Convert hex to text from 48 65 6C, 48656C, 0x48 or \\x48 formats, as UTF-8 bytes or code points, with bad digits flagged. Free.",
       keywords: ["hex to text", "hex to ascii", "hex to string", "hexadecimal to text", "hex decoder", "convert hex to text", "hex to utf-8"],
       seoH1: "Hex to Text Converter",
       introParagraph:
@@ -205,7 +205,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Translate binary code (0s and 1s) back to readable text.",
       seoTitle: "Binary to Text Translator (Binary Decoder)",
       seoDescription:
-        "Translate binary code to text. Paste 8-bit groups with or without spaces and get readable UTF-8 text, with clear errors for missing bits. Free and private.",
+        "Translate binary code to readable UTF-8 text. Paste 8-bit groups with or without spaces and get clear errors for missing bits.",
       keywords: ["binary to text", "binary translator", "binary decoder", "binary to english", "convert binary to text", "binary to ascii", "binary code to letters"],
       seoH1: "Binary to Text Translator",
       introParagraph:
@@ -236,7 +236,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert decimal ASCII or Unicode codes back to text.",
       seoTitle: "ASCII to Text Converter (Decimal Codes)",
       seoDescription:
-        "Convert decimal ASCII codes such as 72 101 108 108 111 into text. Handles Unicode code points, UTF-8 bytes and &#72; references. Free, runs in your browser.",
+        "Convert decimal ASCII codes like 72 101 108 108 111 to text, including Unicode code points, UTF-8 bytes and &#72; references.",
       keywords: ["ascii to text", "ascii code to text", "decimal to text", "ascii decoder", "numbers to letters", "convert ascii codes to string", "char codes to text"],
       seoH1: "ASCII to Text Converter",
       introParagraph:
@@ -267,7 +267,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode octal bytes or C-style octal escapes back to text.",
       seoTitle: "Octal to Text Converter (Octal Decoder)",
       seoDescription:
-        "Convert octal numbers or \\110\\151 escapes to readable text. Reads UTF-8 bytes or code points, any separator, 0o prefixes. Free and nothing is uploaded.",
+        "Convert octal numbers or \\110\\151 escapes to readable text, as UTF-8 bytes or code points, with any separator or 0o prefix. Free.",
       keywords: ["octal to text", "octal to ascii", "octal decoder", "octal to string", "convert octal to text", "decode octal escape", "base 8 to text"],
       seoH1: "Octal to Text Converter",
       introParagraph:
@@ -298,7 +298,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode Base32, Base32hex or Crockford Base32 to text or hex bytes.",
       seoTitle: "Base32 Decoder: Decode Base32 to Text",
       seoDescription:
-        "Decode Base32 to readable text or hex bytes. Handles RFC 4648, Base32hex and Crockford, missing padding, spaces and lowercase. Free and private.",
+        "Decode Base32 to text or hex bytes. Handles RFC 4648, Base32hex and Crockford, missing padding, spaces and lowercase. Private.",
       keywords: ["base32 decoder", "base32 decode", "decode base32 online", "base32 to text", "base32 to hex", "totp secret decode"],
       seoH1: "Base32 Decoder",
       introParagraph:
@@ -344,7 +344,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Encode and decode a Caesar cipher with any shift, or crack it by trying all 25.",
       seoTitle: "Caesar Cipher Encoder, Decoder & Solver",
       seoDescription:
-        "Encrypt and decrypt a Caesar cipher with any shift from 1 to 25, or crack an unknown shift by viewing all 25 with the likeliest marked. Free, in your browser.",
+        "Encrypt or decrypt a Caesar cipher with any shift from 1 to 25, or crack an unknown one by viewing all 25 with the likeliest marked.",
       keywords: [
         "caesar cipher",
         "caesar cipher decoder",
@@ -403,7 +403,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Decode Morse code dots and dashes into English text, and listen to it.",
       seoTitle: "Morse Code to Text Decoder (Free)",
       seoDescription:
-        "Decode Morse code to English text. Paste dots and dashes with any separators, see unknown codes flagged, and play the code as audio. Free, runs in your browser.",
+        "Decode Morse code dots and dashes to English text with any separators, unknown codes flagged and audio playback. Runs in-browser.",
       keywords: [
         "morse code to text",
         "morse code decoder",
@@ -458,7 +458,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert words, snake_case or kebab-case names to camelCase.",
       seoTitle: "camelCase Converter: Text to camelCase Online",
       seoDescription:
-        "Convert text, snake_case, kebab-case or CONSTANT_CASE names to camelCase instantly. Handles acronyms and converts whole lists line by line. Free and private.",
+        "Convert text, snake_case, kebab-case or CONSTANT_CASE names to camelCase, handling acronyms and whole lists line by line. Free.",
       seoH1: "camelCase Converter",
       introParagraph:
         "camelCase writes words together with no separator, starting lowercase and capitalising every following word: userAccountId, fetchOrderHistory, isLoggedIn. It is the standard for variables, functions and object properties in JavaScript, TypeScript, Java, Kotlin, Swift and C#, and the default key style in most JSON APIs. Paste plain words, a snake_case column name from a database, a kebab-case CSS class or a SHOUTING_CONSTANT and get the camelCase form immediately. Acronyms are split sensibly, so XML_HTTP_REQUEST becomes xmlHttpRequest and user_ID becomes userId, and apostrophes are dropped rather than turned into breaks. Paste a whole list, such as the columns of a table you are mapping to a TypeScript interface, and each line converts separately. The other thirteen cases are shown alongside, so you can grab PascalCase for the type name in the same step. Everything runs in your browser.",
@@ -490,7 +490,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert text and identifiers to PascalCase for classes, types and components.",
       seoTitle: "PascalCase Converter: Text to PascalCase",
       seoDescription:
-        "Convert words, snake_case or camelCase names to PascalCase for class, type and component names. Handles acronyms and lists line by line. Free, in-browser.",
+        "Convert words, snake_case or camelCase to PascalCase for class, type and component names. Handles acronyms and lists. Free.",
       seoH1: "PascalCase Converter",
       introParagraph:
         "PascalCase capitalises the first letter of every word and joins them without separators: OrderSummary, PaymentGateway, UserProfileCard. It is the convention for class names in almost every object-oriented language, for types and interfaces in TypeScript, for React, Vue and Svelte component names, for C# methods and properties, and for exported identifiers in Go. Paste a sentence, a database table name like order_line_items, or a camelCase variable and the PascalCase version appears instantly. Acronyms are treated as words, so html_parser becomes HtmlParser and XMLHttpRequest becomes XmlHttpRequest, which matches the most common style guides; if your codebase keeps acronyms in capitals, adjust the few that need it by hand. Lists convert line by line, which is handy when generating a set of model or component names from a spec. The other cases sit alongside for the matching file names and variables. Your text stays in your browser.",
@@ -522,7 +522,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert text, camelCase or PascalCase names to snake_case.",
       seoTitle: "snake_case Converter: Text to Snake Case",
       seoDescription:
-        "Convert text, camelCase or PascalCase to snake_case for Python, SQL columns and file names. Splits acronyms correctly and converts lists line by line. Free.",
+        "Convert text, camelCase or PascalCase to snake_case for Python, SQL columns and file names, splitting acronyms correctly. Free.",
       seoH1: "snake_case Converter",
       introParagraph:
         "snake_case writes every word in lowercase and joins them with underscores: order_total, created_at, send_welcome_email. PEP 8 makes it the standard for Python variables, functions and module names, Ruby and Rust use it for methods and variables, and it is the most common style for SQL table and column names because many databases fold unquoted identifiers to one case. Paste a camelCase property from a JSON response, a PascalCase class or a plain English label and get the snake_case version straight away. The splitter knows where words begin inside acronyms, so getHTTPResponse becomes get_http_response and userID becomes user_id rather than user_i_d. Paste every field of an API payload, one per line, to get the matching column list for a migration or a Pydantic model. CONSTANT_CASE, the uppercase form used for constants, is one click away in the All cases list. Conversion runs entirely in your browser.",
@@ -554,7 +554,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert text and identifiers to kebab-case for URLs, CSS and file names.",
       seoTitle: "kebab-case Converter: Text to Kebab Case",
       seoDescription:
-        "Convert text, camelCase or snake_case to kebab-case for CSS classes, URLs, file names and CLI flags. Handles acronyms and whole lists. Free, runs locally.",
+        "Convert text, camelCase or snake_case to kebab-case for CSS classes, URLs, file names and CLI flags, line by line. Runs locally.",
       seoH1: "kebab-case Converter",
       introParagraph:
         "kebab-case writes words in lowercase joined by hyphens: primary-button, user-settings-page, --dry-run. It is how CSS class names and custom properties are usually written, how HTML data attributes and custom elements are named, the standard for command-line flags, and the preferred format for URL paths and many file names, such as Angular and Vue component files. Paste a camelCase prop, a PascalCase component name or a sentence and get the kebab-case form instantly, ready to use as a class, a route or a file name. Acronyms split cleanly, so SVGIcon becomes svg-icon and getHTTPStatus becomes get-http-status. Paste a list of component names one per line to get the matching file names in one go. If you need a URL slug from a full title with punctuation, accents and stop words, the [Slug Generator](/slug-generator) has extra options for that. Nothing you type leaves your browser.",
@@ -586,7 +586,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert text and identifiers to CONSTANT_CASE for constants and environment variables.",
       seoTitle: "CONSTANT_CASE Converter (UPPER_SNAKE_CASE)",
       seoDescription:
-        "Convert text or camelCase names to CONSTANT_CASE (UPPER_SNAKE_CASE) for constants, enums and environment variables. Converts lists line by line. Free.",
+        "Convert text or camelCase to CONSTANT_CASE (UPPER_SNAKE_CASE) for constants, enums and environment variables, line by line.",
       seoH1: "CONSTANT_CASE Converter",
       introParagraph:
         "CONSTANT_CASE, also called UPPER_SNAKE_CASE or SCREAMING_SNAKE_CASE, writes every word in capitals joined by underscores: MAX_UPLOAD_SIZE, DATABASE_URL, ORDER_STATUS_SHIPPED. It marks values that never change, so it is the convention for constants in JavaScript, Java, C, Python and Rust, for enum members in many languages, for C preprocessor macros, and above all for environment variable names in .env files, Docker, CI pipelines and cloud dashboards. Paste a list of config keys in camelCase from a settings object, or plain words from a spec, and get the matching environment variable names ready for a .env.example file. Acronyms and digits are handled: apiBaseURL becomes API_BASE_URL and oauth2ClientId becomes OAUTH2_CLIENT_ID. Each line converts separately, and the other cases are shown alongside in case you need the camelCase form for the code that reads them. Everything happens in your browser, so internal setting names stay private.",
@@ -618,7 +618,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Capitalise headlines and titles with proper small-word rules.",
       seoTitle: "Title Case Converter: Capitalize Headlines",
       seoDescription:
-        "Capitalize titles and headlines correctly. Keeps articles and short prepositions lowercase, preserves acronyms and brand names, and handles hyphens. Free.",
+        "Capitalize headlines with a title case converter that keeps short words lowercase and preserves acronyms, brands and hyphens.",
       seoH1: "Title Case Converter",
       introParagraph:
         "Title Case capitalises the important words of a headline and leaves the small ones lowercase: The Lord of the Rings, A Guide to Writing for the Web. Capitalising every word looks amateurish, and doing it by hand means remembering which words count as small. This converter applies rules shared by the major style guides: articles (a, an, the), coordinating conjunctions (and, but, or, nor, for, so, yet) and short prepositions such as at, by, in, of, on, to and via stay lowercase, while the first and last word, and the word after a colon, are always capitalised. Words of four letters or more are capitalised, which matches AP and APA style. Hyphenated compounds become Step-by-Step and Self-Hosted, acronyms like NASA and SQL, brand names like iPhone and eBay, and web addresses keep their casing. Text typed entirely in capitals is lowercased first, so shouted headlines come out right. Paste several headlines, one per line, and each is treated as its own title. Nothing is uploaded.",
@@ -650,7 +650,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Fix ALL CAPS or Title Case text to normal sentence case.",
       seoTitle: "Sentence Case Converter: Fix CAPS Lock Text",
       seoDescription:
-        "Convert ALL CAPS or Title Case text to sentence case: capitals only at the start of sentences and for I. Keeps acronyms in mixed text. Free, in-browser.",
+        "Convert ALL CAPS or Title Case text to sentence case, capitalising only sentence starts and I, while keeping acronyms. Free.",
       seoH1: "Sentence Case Converter",
       introParagraph:
         "Sentence case writes text the way a normal sentence is written: a capital at the start of each sentence and lowercase everywhere else. It is the fix for paragraphs typed with Caps Lock on, for over-capitalised Title Case headings, and for product data or form entries that arrive in shouting capitals. Paste the text and every sentence is rebuilt: the first letter after a full stop, question mark, exclamation mark or line break is capitalised, the pronoun I is restored, and the rest is lowercased. In mixed-case text the converter assumes capitals inside a word are deliberate, so NASA, SQL and iPhone survive, while a sentence typed entirely in capitals is lowercased in full. Names of people and places cannot be detected automatically, so read the result and recapitalise those. Many style guides, including Wikipedia, GOV.UK and Material Design, use sentence case for headings and buttons because it reads faster. Your text is converted in your browser.",
@@ -682,7 +682,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert text to UPPERCASE, with correct handling of accents and ß.",
       seoTitle: "Uppercase Converter: Text to CAPITAL Letters",
       seoDescription:
-        "Convert any text to UPPERCASE capital letters instantly, with correct Unicode rules for accents, Greek, Cyrillic and German ß. Free, private, no sign-up.",
+        "Convert any text to UPPERCASE capital letters with correct Unicode rules for accents, Greek, Cyrillic and German ß. Free, private.",
       seoH1: "Uppercase Converter",
       introParagraph:
         "Turn any text into capital letters at once, without retyping it or hunting for a format menu. Paste a heading, a part number, a postcode list or a paragraph and the UPPERCASE version is ready to copy. The conversion follows Unicode case rules rather than just shifting a to z, so accented letters keep their accents (é becomes É), Greek and Cyrillic convert properly, and the German ß becomes SS as the standard requires. Line breaks, punctuation, numbers and emoji are left exactly as they are. Uppercase is useful for things like form fields that demand capitals, ticket and booking references, short labels and acronyms, legal defined terms and spreadsheet keys you want to match regardless of case. For long passages, remember that text in all capitals is harder to read and comes across as shouting in messages. The other cases sit alongside if you need CONSTANT_CASE for code or Title Case for a heading. Your text is converted in your browser and never uploaded.",
@@ -713,7 +713,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert text to lowercase, with correct Unicode case rules.",
       seoTitle: "Lowercase Converter: Text to Small Letters",
       seoDescription:
-        "Convert any text to lowercase letters instantly. Fixes Caps Lock text, normalises emails, tags and keys, and follows Unicode case rules. Free and private.",
+        "Convert any text to lowercase letters to fix Caps Lock or normalise emails, tags and keys, following Unicode case rules. Free.",
       seoH1: "Lowercase Converter",
       introParagraph:
         "Paste text in capitals or mixed case and get it back entirely in small letters, ready to copy. Lowercasing is the quickest way to normalise data before comparing or importing it: email addresses, usernames, hashtags, tags, file extensions and lookup keys all match more reliably when case is removed. It also rescues a paragraph typed with Caps Lock on, although for readable prose the Sentence case option in the list will restore capitals at the start of each sentence for you. The conversion uses Unicode rules, so accented capitals keep their accents (É becomes é), Greek and Cyrillic are handled, and punctuation, numbers, line breaks and emoji are left untouched. Paste a whole column from a spreadsheet and every line is converted in one go. Everything runs in your browser, so lists of customer emails or internal identifiers are never uploaded.",
@@ -744,7 +744,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Find and replace with a regular expression and preview the result live, including $1 and named group substitutions.",
       seoTitle: "Regex Replace Online: Find & Replace Tester",
       seoDescription:
-        "Find and replace text with a regular expression and preview the result live. Use $1, $<name> and $& in the replacement. Free, private, runs in your browser.",
+        "Regex find and replace with a live preview of the result. Use $1, $<name> and $& in the replacement. Free, runs in your browser.",
       keywords: ["regex replace", "regex replace online", "find and replace regex", "regex substitution", "javascript regex replace", "replace with capture group", "regex replace tester"],
       seoH1: "Regex Find and Replace",
       introParagraph:
@@ -777,7 +777,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Compare two pieces of text word by word and see every insertion and deletion highlighted inline.",
       seoTitle: "Text Compare: Find Differences Between Texts",
       seoDescription:
-        "Compare two texts word by word and see insertions and deletions highlighted inline. Ideal for essays, contracts and translations. Free, private, no upload.",
+        "Compare two texts word by word with insertions and deletions highlighted inline, ideal for essays, contracts and translations.",
       keywords: ["text compare", "compare two texts", "compare text online", "find differences in text", "word compare", "compare documents online", "text difference checker"],
       seoH1: "Text Compare",
       introParagraph:
@@ -810,7 +810,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert Unix time in seconds or milliseconds to a readable date in any zone, and back.",
       seoTitle: "Unix Timestamp Converter (Seconds & ms)",
       seoDescription:
-        "Convert a Unix timestamp to a human date in UTC or any time zone, or a date to Unix time. Auto-detects seconds and milliseconds. Free and runs in your browser.",
+        "Convert a Unix timestamp to a date in UTC or any time zone, or a date to Unix time. Auto-detects seconds and milliseconds. Free.",
       seoH1: "Unix Timestamp Converter",
       introParagraph:
         "Unix time counts the seconds since midnight UTC on 1 January 1970, and it is everywhere: database columns, log files, cookies, JWT exp claims and API payloads. This converter turns those numbers into dates you can read and back again. Paste a value and it decides from the number of digits whether it is seconds (10 digits today), milliseconds (13), microseconds (16) or nanoseconds (19); you can also set the unit yourself when a value is ambiguous. You get the moment in UTC and in any time zone you pick, as ISO 8601, RFC 2822 and a full written date, plus how long ago it was. Negative values before 1970 work, and so do dates far beyond the 2038 limit of 32-bit systems. To go the other way, pick a date, time and zone in Date to timestamp. The current Unix time ticks at the top, ready to copy.",
@@ -842,7 +842,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert epoch time to a human-readable date and back, with the current epoch live.",
       seoTitle: "Epoch Converter: Epoch Time to Date",
       seoDescription:
-        "Epoch converter for developers: epoch seconds or milliseconds to date, date to epoch, any time zone, ISO 8601 and RFC 2822. Free and fully in your browser.",
+        "Epoch converter for developers: epoch seconds or ms to date and date to epoch, in any time zone, with ISO 8601 and RFC 2822.",
       seoH1: "Epoch Converter",
       introParagraph:
         "Epoch time is the developer's name for Unix time: the count of seconds, or milliseconds, since the epoch at 00:00:00 UTC on 1 January 1970. This epoch converter is built for the quick checks you do many times a day. The current epoch is always ticking at the top with copy buttons for seconds and milliseconds. Paste an epoch from a log or a database row and it is converted the moment you type, with the precision detected from its length: seconds, milliseconds, microseconds from Python or PostgreSQL, or nanoseconds from Go and InfluxDB. Results include GMT/UTC, your local zone or any other IANA zone, ISO 8601 with offset, the RFC 2822 form used in HTTP and email, relative time, day of year and ISO week number. Converting a human date to epoch is just as direct, with honest warnings when daylight saving skips or repeats the time you picked.",
@@ -874,7 +874,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert binary numbers to decimal exactly, of any length, with two's complement for signed values.",
       seoTitle: "Binary to Decimal Converter",
       seoDescription:
-        "Convert binary to decimal instantly for numbers of any length, with signed two's complement readings plus hex and octal. Free, exact and private, in-browser.",
+        "Convert binary to decimal for numbers of any length, with signed two's complement readings plus hex and octal. Exact and private.",
       seoH1: "Binary to Decimal Converter",
       introParagraph:
         "Paste a string of 0s and 1s into the Binary row and the decimal value appears below it as you type, along with octal, hexadecimal and base 36. Spaces, underscores and a 0b prefix are accepted, so you can paste a byte grouped as 1010 1100 or a literal straight from code. The conversion is exact for any length, so a 64-bit or 128-bit pattern does not lose its last digits the way it can in a spreadsheet. If the binary is really a signed value, for example a register dump or a byte from a sensor, open the Two's complement panel, choose 8, 16, 32 or 64 bits, and read the signed and unsigned decimal side by side. A wrong digit such as a 2 is pointed out by position. You can also edit the decimal row to go back to binary, so the page doubles as a decimal to binary converter.",
@@ -905,7 +905,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert decimal numbers to binary, including negatives as two's complement at 8–128 bits.",
       seoTitle: "Decimal to Binary Converter",
       seoDescription:
-        "Convert decimal to binary instantly, including big numbers and negatives in two's complement at 8, 16, 32 or 64 bits. Free and exact, and runs in your browser.",
+        "Convert decimal to binary, including big numbers and negatives in two's complement at 8, 16, 32 or 64 bits. Exact, in-browser.",
       seoH1: "Decimal to Binary Converter",
       introParagraph:
         "Type an ordinary number into the Decimal row and its binary form appears straight away, with octal, hexadecimal and base 36 alongside. Turn on Group digits to split the bits into nibbles of four, which makes long patterns easy to read and compare with documentation. Large values stay exact, so 18446744073709551615 becomes sixty-four 1s rather than a rounded approximation. Negative numbers have two answers, and you get both: the plain form with a minus sign, and the two's complement bit pattern computers actually store, at the bit width you choose in the Two's complement panel or the smallest one that fits. That is the value you need for bit masks, embedded registers, network protocols and exam questions about signed integers. Need the reverse? Edit the binary row and the decimal updates, so one page covers both directions.",
@@ -936,7 +936,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert hexadecimal to decimal exactly, with signed readings for 8–128-bit values.",
       seoTitle: "Hex to Decimal Converter",
       seoDescription:
-        "Convert hex to decimal instantly and exactly, with 0x prefixes, any length and signed two's complement values for 8 to 128 bits. Free and private, in-browser.",
+        "Convert hex to decimal exactly, with 0x prefixes, any length and signed two's complement values from 8 to 128 bits. Free, private.",
       seoH1: "Hex to Decimal Converter",
       introParagraph:
         "Paste a hexadecimal value, from a memory address, a colour channel, an error code like 0x80070005 or a 64-bit ID, into the Hexadecimal row and read its decimal value instantly. Upper and lower case digits, a 0x prefix and spaces between bytes are all accepted. Because the conversion uses arbitrary-precision integers, long values such as hash prefixes or 128-bit identifiers convert exactly, digit for digit. Hex values from low-level code are often signed: a Windows HRESULT, a status register or a two-byte sensor reading. Pick the width in the Two's complement panel and see the value read as both signed and unsigned, so 0xFFFE becomes 65534 or −2 depending on how the field is defined. The same page shows binary, octal and base 36, and you can type into the decimal row to convert decimal back to hex.",
@@ -967,7 +967,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Convert decimal numbers to hexadecimal, including negatives as fixed-width two's complement.",
       seoTitle: "Decimal to Hex Converter",
       seoDescription:
-        "Convert decimal to hexadecimal instantly, for huge numbers and for negatives as 8 to 128-bit two's complement, in upper or lower case. Free and private.",
+        "Convert decimal to hexadecimal for huge numbers, and negatives as 8 to 128-bit two's complement, in upper or lower case. Free.",
       seoH1: "Decimal to Hex Converter",
       introParagraph:
         "Enter a decimal number and get its hexadecimal form at once, ready to paste into code, a colour value, a hex editor or a packet definition. Choose uppercase or lowercase letters, and group digits in pairs so each byte stands out. Values of any size convert exactly, from a single byte to a 128-bit number. For negative numbers, the Two's complement panel gives the fixed-width hex that a computer stores, such as FFFFFFD6 for −42 in 32 bits, which is what you need when writing bit masks, reading disassembly or filling a protocol field. Binary, octal and base 36 are shown at the same time, and the custom row covers any base up to 36. All rows can be edited, so if you later have a hex value to decode, type it into the Hexadecimal row and the decimal updates.",
@@ -998,7 +998,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Generate time-ordered UUID v7 IDs in bulk and decode the timestamp inside any v7.",
       seoTitle: "UUID v7 Generator (Time-Ordered UUIDs)",
       seoDescription:
-        "Generate UUID v7 IDs that sort by creation time, in bulk and in any format, and decode the millisecond timestamp in any v7. Free, per RFC 9562, in your browser.",
+        "Generate time-ordered UUID v7 IDs per RFC 9562, in bulk and any format, and decode the millisecond timestamp in any v7. Free.",
       seoH1: "UUID v7 Generator",
       introParagraph:
         "UUID version 7, standardised in RFC 9562 in 2024, puts a 48-bit Unix timestamp in milliseconds at the front of the ID and fills the rest with random bits. The result is still a normal 128-bit UUID that fits any uuid column, but new IDs sort after old ones. That matters for databases: inserting random v4 keys scatters writes across a B-tree index, while v7 keys append near the end, which keeps indexes smaller and inserts faster in databases such as PostgreSQL and MySQL. This generator follows the RFC's monotonic counter method, so a batch of up to 500 IDs made in the same millisecond is still in strict order. Format them in lowercase or UPPERCASE, with or without hyphens, in braces or with a urn:uuid: prefix. Paste any v7 into the decoder to read back the exact time it was created, which is also a reminder that v7 IDs reveal their creation time.",
@@ -1030,7 +1030,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Generate the MD5 hash of any text, with HMAC-MD5 and a checksum comparison.",
       seoTitle: "MD5 Hash Generator Online",
       seoDescription:
-        "Generate an MD5 hash of any text instantly as hex or Base64, with HMAC-MD5 and a check against an expected checksum. Free, private and runs in your browser.",
+        "Generate an MD5 hash of any text as hex or Base64, with HMAC-MD5 and a check against an expected checksum. Free, runs in-browser.",
       seoH1: "MD5 Hash Generator",
       introParagraph:
         "MD5 turns any text into a 128-bit fingerprint, written as 32 hex characters. It is still everywhere: download checksums, cache keys, ETags, Gravatar URLs, deduplication and older APIs that sign requests with it. Type or paste text and the MD5 appears at the top of the list as you type, with SHA-1, SHA-256, SHA-384 and SHA-512 underneath in case you need to compare. Text is encoded as UTF-8 before hashing, so the result matches md5sum on a file containing the same text, PHP's md5() and Python's hashlib.md5 on UTF-8 bytes. Switch Input is to Hex bytes or Base64 to hash binary data, and pick hex, HEX, Base64 or Base64URL output. HMAC-MD5 is one tick away for legacy request signing. Paste a known checksum into the compare box to confirm a match. Keep in mind that MD5 is broken for security, so use it only where nobody is trying to forge a collision.",
@@ -1062,7 +1062,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Generate the SHA-256 hash of any text, with HMAC-SHA256 and expected-hash comparison.",
       seoTitle: "SHA-256 Hash Generator Online",
       seoDescription:
-        "Generate a SHA-256 hash of any text as hex or Base64, with HMAC-SHA256 for webhooks and a check against an expected hash. Free, private and in your browser.",
+        "Generate a SHA-256 hash of text as hex or Base64, with HMAC-SHA256 for webhooks and an expected-hash check. Free, in-browser.",
       seoH1: "SHA-256 Hash Generator",
       introParagraph:
         "SHA-256 is the workhorse hash of modern software: it secures TLS certificates, Git's newer object format, Bitcoin, package lockfiles, Subresource Integrity and countless API signatures. Enter any text and its 64-character SHA-256 digest appears instantly, computed by your browser's built-in Web Crypto, with MD5, SHA-1, SHA-384 and SHA-512 listed underneath for comparison. The input is hashed as UTF-8, matching sha256sum, Python's hashlib.sha256 and Node's createHash on UTF-8 text, and you can hash raw hex or Base64 bytes instead. Choose hex for checksums, or Base64 for formats such as Subresource Integrity attributes. Tick HMAC to produce HMAC-SHA256, the scheme used to sign webhooks and API requests, with a key given as text, hex or Base64. Paste the signature you received into Compare with expected hash to confirm it matches, without your secret or data leaving your device.",
@@ -1094,7 +1094,7 @@ export const developerVariants: ToolVariant[] = [
       description: "Compute HMAC-SHA256, SHA-512, SHA-1 or MD5 of a message with a secret key.",
       seoTitle: "HMAC Generator: SHA256, SHA512, MD5",
       seoDescription:
-        "Generate HMAC-SHA256, HMAC-SHA512, HMAC-SHA1 and HMAC-MD5 with a text, hex or Base64 key, and verify webhook signatures. Free; your key stays in your browser.",
+        "Generate HMAC-SHA256, SHA512, SHA1 or MD5 with a text, hex or Base64 key, and verify webhook signatures. Your key stays local.",
       seoH1: "HMAC Generator",
       introParagraph:
         "An HMAC is a hash that only someone holding the secret key can produce, which is why payment gateways, chat platforms and cloud APIs use it to sign webhooks and requests. Enter the message and your secret key and you get the HMAC with SHA-256, SHA-512, SHA-384, SHA-1 and MD5 at the same time, so you can see which one a provider uses without guessing. Keys can be typed as plain text or pasted as hex or Base64, which matters because many services hand out secrets in an encoded form and expect the decoded bytes. Choose hex, HEX, Base64 or Base64URL output to match the signature header you are comparing against, then paste that header into Compare with expected hash to confirm it. The message is hashed as UTF-8, exactly as most server libraries do. Everything runs in your browser (Web Crypto for the SHA family, a bundled library for MD5), so the secret key never leaves your device.",

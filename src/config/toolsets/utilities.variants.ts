@@ -26,7 +26,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert metres, feet, inches, centimetres, kilometres, miles and more.",
       seoTitle: "Length Converter: m, ft, in, cm, km, mi",
       seoDescription:
-        "Convert length between metres, feet, inches, cm, kilometres, miles, yards and nautical miles with exact factors. See every unit at once. Free and private.",
+        "Length converter for metres, feet, inches, cm, kilometres, miles, yards and nautical miles with exact factors. Every unit at once.",
       keywords: ["length converter", "meter to feet", "cm to inches", "feet to meters", "inches to cm", "km to miles", "length conversion calculator", "height converter"],
       seoH1: "Length Converter",
       introParagraph:
@@ -51,7 +51,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert kilograms, pounds, grams, ounces, stones, tonnes and tola.",
       seoTitle: "Weight Converter: kg to lbs, g, oz, Stone",
       seoDescription:
-        "Convert kg to lbs and back, plus grams, ounces, stones, tonnes, carats and tola, using the exact 1 lb = 0.45359237 kg. Every unit at once. Free, private.",
+        "Weight converter for kg to lbs and back, plus grams, ounces, stones, tonnes, carats and tola, using the exact pound definition. Free.",
       keywords: ["kg to lbs", "lbs to kg", "weight converter", "kg to pounds", "grams to ounces", "stone to kg", "pounds to kg converter", "tola to grams"],
       seoH1: "Weight Converter: kg to lbs and More",
       introParagraph:
@@ -76,7 +76,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert Celsius, Fahrenheit, Kelvin, Rankine and Réaumur.",
       seoTitle: "Temperature Converter: °C to °F and Kelvin",
       seoDescription:
-        "Convert Celsius to Fahrenheit, Fahrenheit to Celsius and either to Kelvin, Rankine or Réaumur with exact formulas. See every scale at once. Free and private.",
+        "Temperature converter for Celsius, Fahrenheit, Kelvin, Rankine and Réaumur with exact formulas, showing every scale at once. Free.",
       keywords: ["celsius to fahrenheit", "fahrenheit to celsius", "temperature converter", "c to f", "f to c", "celsius to kelvin", "body temperature converter", "oven temperature conversion"],
       seoH1: "Temperature Converter",
       introParagraph:
@@ -101,7 +101,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert sq ft, sq m, acres, hectares, sq yards (gaj), cents and guntha.",
       seoTitle: "Area Converter: Sq Ft, Sq M, Acre, Hectare",
       seoDescription:
-        "Convert square feet to square metres, acres, hectares, square yards (gaj), cents, guntha and grounds with exact factors. Notes on regional land units. Free.",
+        "Area converter for square feet, square metres, acres, hectares, gaj, cents, guntha and grounds, with notes on regional land units.",
       keywords: ["area converter", "sq ft to sq m", "square feet to square meters", "acre to sq ft", "hectare to acre", "sq yard to sq ft", "cent to sq ft", "guntha to sq ft"],
       seoH1: "Area Converter",
       introParagraph:
@@ -126,7 +126,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert litres, millilitres, gallons, cups, fluid ounces and cubic units.",
       seoTitle: "Volume Converter: Litres, Gallons, Cups, ml",
       seoDescription:
-        "Convert litres to gallons, ml to cups or fluid ounces, and cubic feet to litres. Separate US and UK units, exact factors, every unit at once. Free and private.",
+        "Volume converter for litres to gallons, ml to cups or fluid ounces, and cubic feet, with separate US and UK units and exact factors.",
       keywords: ["volume converter", "liters to gallons", "ml to oz", "gallons to liters", "cups to ml", "cubic feet to liters", "liquid volume conversion", "fl oz to ml"],
       seoH1: "Volume Converter",
       introParagraph:
@@ -151,7 +151,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert km/h, mph, m/s, knots and feet per second.",
       seoTitle: "Speed Converter: km/h to mph, m/s, Knots",
       seoDescription:
-        "Convert km/h to mph, mph to km/h, and either to metres per second, knots or feet per second using exact factors. All units shown together. Free and private.",
+        "Speed converter for km/h, mph, metres per second, knots and feet per second using exact factors, with all units shown together. Free.",
       keywords: ["speed converter", "km/h to mph", "mph to km/h", "m/s to km/h", "knots to km/h", "kph to mph", "speed conversion calculator"],
       seoH1: "Speed Converter",
       introParagraph:
@@ -175,7 +175,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert bits, bytes, KB, MB, GB, TB and their binary KiB, MiB, GiB, TiB.",
       seoTitle: "Data Storage Converter: MB, GB, TB, GiB",
       seoDescription:
-        "Convert bytes, KB, MB, GB and TB, binary KiB, MiB, GiB and TiB, and bits. See why a 1 TB drive shows 931 GB. Every unit at once. Free, runs in your browser.",
+        "Data storage converter for bytes, KB to TB, KiB to TiB and bits. Learn why a 1 TB drive shows 931 GB. Every unit at once, in-browser.",
       keywords: ["data storage converter", "gb to mb", "mb to gb", "tb to gb", "gb to gib", "bytes to mb", "mbps to mb/s", "kb to mb converter"],
       seoH1: "Data Storage Converter",
       introParagraph:
@@ -199,7 +199,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert bar, psi, kPa, atm, mmHg, kgf/cm² and more.",
       seoTitle: "Pressure Converter: Bar, PSI, kPa, atm",
       seoDescription:
-        "Convert bar to psi, psi to kPa, atm, mmHg, torr, inHg and kgf/cm² using exact definitions. Useful for tyres, weather and blood pressure units. Free and private.",
+        "Pressure converter for bar, psi, kPa, atm, mmHg, torr, inHg and kgf/cm² with exact definitions. Handy for tyres and weather. Free.",
       keywords: ["pressure converter", "bar to psi", "psi to bar", "psi to kpa", "kpa to psi", "atm to pa", "mmhg to kpa", "kg/cm2 to psi"],
       seoH1: "Pressure Converter",
       introParagraph:
@@ -224,7 +224,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert kcal, kJ, joules, kWh, BTU, calories and electronvolts.",
       seoTitle: "Energy Converter: kcal, kJ, kWh, BTU, J",
       seoDescription:
-        "Convert kcal to kJ, joules to calories, kWh to MJ and BTU, plus therms, foot-pounds and electronvolts, with exact factors. Every unit at once. Free and private.",
+        "Energy converter for kcal to kJ, joules to calories, kWh to MJ and BTU, plus therms, foot-pounds and electronvolts, with exact factors.",
       keywords: ["energy converter", "kcal to kj", "kj to kcal", "calories to joules", "kwh to joules", "btu to kwh", "joules to kwh", "energy unit conversion"],
       seoH1: "Energy Converter",
       introParagraph:
@@ -248,7 +248,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Percentage increase or decrease between two values, with the formula.",
       seoTitle: "Percentage Change Calculator (Increase/Decrease)",
       seoDescription:
-        "Find the percentage change between an old and a new value, as an increase or decrease, with the absolute change, multiplier and % difference. Free and private.",
+        "Percentage change calculator for an increase or decrease between two values, with absolute change, multiplier and % difference. Free.",
       keywords: ["percentage change calculator", "percent change", "percentage increase calculator", "percentage decrease calculator", "percent change formula", "percentage difference calculator", "how to calculate percentage change"],
       seoH1: "Percentage Change Calculator",
       introParagraph:
@@ -281,7 +281,7 @@ export const utilitiesVariants: ToolVariant[] = [
       description: "Convert a percentage to CGPA with the CBSE rule or your own multiplier.",
       seoTitle: "Percentage to CGPA Calculator (CBSE and More)",
       seoDescription:
-        "Convert your percentage to CGPA using the CBSE ÷ 9.5 rule, a simple ÷ 10, a 4-point scale or your own university's multiplier. Formula shown. Free and private.",
+        "Percentage to CGPA calculator using the CBSE ÷ 9.5 rule, ÷ 10, a 4-point scale or your university's multiplier, with the formula shown.",
       keywords: ["percentage to cgpa", "percentage to cgpa calculator", "convert percentage to cgpa", "percentage to gpa", "marks to cgpa", "cbse percentage to cgpa", "percentage to cgpa formula"],
       seoH1: "Percentage to CGPA Calculator",
       introParagraph:

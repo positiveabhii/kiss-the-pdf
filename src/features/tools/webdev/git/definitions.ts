@@ -13,7 +13,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Semver Calculator & npm Range Checker",
     seoDescription:
-      "Free semver calculator: test npm ranges like ^1.2.3 or ~1.4, see what they expand to, compare and sort versions, and preview every bump. Runs in your browser.",
+      "Semver calculator: test npm ranges like ^1.2.3 or ~1.4, see what they expand to, compare and sort versions, preview each bump.",
     keywords: [
       "semver calculator",
       "npm semver checker",
@@ -76,7 +76,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Cron Expression Generator & Next Run Times",
     seoDescription:
-      "Build a cron expression with a simple form, read it in plain English, and see its next 10 run times in any time zone. Presets, seconds field, free and private.",
+      "Cron expression generator with a simple form, plain-English reading and next 10 run times in any time zone. Seconds field too.",
     keywords: [
       "cron expression generator",
       "crontab generator",
@@ -140,7 +140,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: ".gitignore Generator: Node, Python, More",
     seoDescription:
-      "Create a .gitignore file by combining templates for Node, Python, Java, Go, Next.js, Android, macOS, VS Code and more. Duplicates removed. Free and private.",
+      ".gitignore generator combining templates for Node, Python, Java, Go, Next.js, Android, macOS, VS Code and more. No duplicates.",
     keywords: [
       "gitignore generator",
       ".gitignore generator",
@@ -204,7 +204,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Git Cheat Sheet: Commands & Undo Recipes",
     seoDescription:
-      "Searchable git cheat sheet with the commands you use every day, plus step-by-step recipes to undo a commit, unstage files, recover a branch and more. Free.",
+      "Searchable git cheat sheet of everyday commands, plus recipes to undo a commit, unstage files, recover a branch and more. Free.",
     keywords: [
       "git cheat sheet",
       "git commands",
@@ -265,7 +265,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Conventional Commit Message Generator",
     seoDescription:
-      "Write Conventional Commits messages with type, scope, body, breaking change and issue footers. Lint hints and a ready git commit command. Free, in your browser.",
+      "Conventional commit message generator with type, scope, body, breaking change and issue footers, lint hints and a git command.",
     keywords: [
       "conventional commit generator",
       "conventional commits",
@@ -327,7 +327,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Git Branch Name Generator & Validator",
     seoDescription:
-      "Create clean git branch names from a ticket ID and title, like feature/proj-142-add-login, and check any branch name against git's rules. Free and private.",
+      "Git branch name generator: turn a ticket ID and title into names like feature/proj-142-add-login and check them against git rules.",
     keywords: [
       "git branch name generator",
       "branch naming convention",
@@ -387,7 +387,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "GitHub URL Parser: Raw, Clone & ZIP Links",
     seoDescription:
-      "Paste any GitHub URL to get its owner, repo, branch and path, plus raw file, clone, ZIP download and jsDelivr links. Works with SSH and raw URLs. Free.",
+      "GitHub URL parser: get owner, repo, branch and path, plus raw, clone, ZIP and jsDelivr links. Works with SSH and raw URLs. Free.",
     keywords: [
       "github url parser",
       "github raw url",
@@ -449,7 +449,7 @@ export const gitDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "ASCII Table: Dec, Hex, Binary & HTML Codes",
     seoDescription:
-      "Searchable ASCII table with decimal, hex, octal and binary codes, HTML entities and control names, plus extended 128–255 and a text to ASCII converter.",
+      "ASCII table with decimal, hex, octal and binary codes, HTML entities and control names, extended 128–255 and a text converter.",
     keywords: [
       "ascii table",
       "ascii code chart",
@@ -512,7 +512,7 @@ export const gitVariants: ToolVariant[] = [
       description: "Paste a cron expression and read what it means, field by field, with its next run times.",
       seoTitle: "Cron Expression Explainer: Cron to English",
       seoDescription:
-        "Paste any cron expression to read it in plain English, see what each field means and list the next 10 run times in your time zone. Free, nothing uploaded.",
+        "Cron expression explainer: read any cron in plain English, see what each field means and the next 10 run times in your zone.",
       keywords: [
         "cron expression explainer",
         "cron to english",
@@ -564,7 +564,7 @@ export const gitVariants: ToolVariant[] = [
       description: "Check whether a version string is valid SemVer and split it into major, minor, patch, prerelease and build.",
       seoTitle: "Semver Parser & Version Validator",
       seoDescription:
-        "Validate a semantic version and split it into major, minor, patch, prerelease and build metadata, with clear reasons when a version string is not valid SemVer.",
+        "Semver parser and validator: split a version into major, minor, patch, prerelease and build, with reasons when it is invalid.",
       keywords: [
         "semver parser",
         "semver validator",

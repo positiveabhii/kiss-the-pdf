@@ -16,7 +16,7 @@ export const designVariants: ToolVariant[] = [
       description: "Convert hex colour codes to RGB and RGBA, with every other format alongside.",
       seoTitle: "HEX to RGB Converter (Free, Instant)",
       seoDescription:
-        "Convert HEX colour codes to RGB or RGBA instantly. Supports 3, 4, 6 and 8-digit hex with alpha, and also shows HSL, OKLCH and CMYK. Free, runs in your browser.",
+        "Convert HEX colour codes to RGB or RGBA, from 3, 4, 6 or 8-digit hex with alpha, and see HSL, OKLCH and CMYK too. Free.",
       keywords: ["hex to rgb", "hex to rgb converter", "hex to rgba", "convert hex to rgb", "hex color to rgb", "hex code to rgb"],
       seoH1: "HEX to RGB Converter",
       introParagraph:
@@ -47,7 +47,7 @@ export const designVariants: ToolVariant[] = [
       description: "Convert RGB and RGBA colour values to hex codes, including 8-digit hex with alpha.",
       seoTitle: "RGB to HEX Converter (RGBA Supported)",
       seoDescription:
-        "Convert RGB or RGBA values to a HEX colour code instantly, including 8-digit hex for transparency. Paste rgb() or plain numbers. Free and private, no sign-up.",
+        "Convert RGB or RGBA values to a HEX colour code, including 8-digit hex for transparency. Paste rgb() or plain numbers. Free.",
       keywords: ["rgb to hex", "rgb to hex converter", "rgba to hex", "convert rgb to hex", "rgb color to hex", "rgb to hex code"],
       seoH1: "RGB to HEX Converter",
       introParagraph:
@@ -78,7 +78,7 @@ export const designVariants: ToolVariant[] = [
       description: "Pick any colour, including from your screen, and copy it as HEX, RGB, HSL or OKLCH.",
       seoTitle: "Color Picker Online: HEX, RGB & Eyedropper",
       seoDescription:
-        "Pick a colour with a visual picker or grab any pixel on your screen, then copy it as HEX, RGB, HSL, OKLCH or CMYK. Adjust hue and opacity. Free, no sign-up.",
+        "Pick a colour visually or grab any pixel on screen with the eyedropper, then copy HEX, RGB, HSL, OKLCH or CMYK. Free, no sign-up.",
       keywords: ["color picker", "online color picker", "color picker from screen", "hex color picker", "html color picker", "colour picker", "eyedropper tool online"],
       seoH1: "Online Color Picker",
       introParagraph:
@@ -110,7 +110,7 @@ export const designVariants: ToolVariant[] = [
       description: "Turn any photo into a colour palette and export it as CSS, Tailwind or JSON.",
       seoTitle: "Image Palette Generator: Photo to Palette",
       seoDescription:
-        "Create a colour palette from any photo or artwork. Choose 2 to 16 colours, sort by use, lightness or hue, and export CSS variables, Tailwind or JSON. Free.",
+        "Create a colour palette from a photo: choose 2 to 16 colours, sort by use, lightness or hue, export CSS variables, Tailwind or JSON.",
       keywords: ["image palette generator", "palette from image", "photo to color palette", "color palette from picture", "generate palette from image", "image to palette"],
       seoH1: "Image Palette Generator",
       introParagraph:
@@ -143,7 +143,7 @@ export const designVariants: ToolVariant[] = [
       description: "A fluid type scale with clamp() for every step, from a base size and ratio at each viewport.",
       seoTitle: "Fluid Typography Calculator (CSS clamp)",
       seoDescription:
-        "Build a fluid type scale where every heading grows smoothly with the screen. Set a base size and ratio at each viewport and copy clamp() CSS variables. Free.",
+        "Build a fluid type scale where each heading grows with the screen. Set base size and ratio per viewport, copy clamp() variables.",
       keywords: ["fluid typography calculator", "fluid type scale", "responsive font size calculator", "fluid typography css", "clamp font size calculator", "utopia type scale", "responsive typography generator"],
       seoH1: "Fluid Typography Calculator",
       introParagraph:
@@ -177,7 +177,7 @@ export const designVariants: ToolVariant[] = [
       description: "Convert px to em for any parent font size, with a table and a CSS converter.",
       seoTitle: "PX to EM Converter (Any Base Size)",
       seoDescription:
-        "Convert pixels to em units relative to any parent font size. Two-way converter, reference table and a tool that rewrites every px value in your CSS. Free.",
+        "Convert pixels to em relative to any parent font size, both ways, with a reference table and a tool to rewrite every px in your CSS.",
       keywords: ["px to em", "px to em converter", "convert px to em", "em calculator", "pixels to em", "em to px", "em vs rem"],
       seoH1: "PX to EM Converter",
       introParagraph:
@@ -209,7 +209,7 @@ export const designVariants: ToolVariant[] = [
       description: "Convert rem to pixels for any root font size, including whole stylesheets.",
       seoTitle: "REM to PX Converter (Any Root Size)",
       seoDescription:
-        "Convert rem to px for any root font size. Two-way converter, a table of common values and a tool that turns every rem value in a stylesheet into pixels. Free.",
+        "Convert rem to px for any root font size, with a table of common values and a tool that turns every rem in a stylesheet into px.",
       keywords: ["rem to px", "rem to px converter", "convert rem to px", "rem to pixels", "1rem in px", "rem calculator", "rem to px css"],
       seoH1: "REM to PX Converter",
       introParagraph:
@@ -242,7 +242,7 @@ export const designVariants: ToolVariant[] = [
       description: "Inspect an SVG's structure, colours, fonts and security risks.",
       seoTitle: "SVG Inspector: Analyze SVG Code & Safety",
       seoDescription:
-        "Analyze any SVG: viewBox, dimensions, element counts, colours, fonts and embedded images, with a check for scripts, event handlers and tracking links. Free.",
+        "Analyze SVG code: viewBox, size, element counts, colours, fonts, embedded images, plus checks for scripts and event handlers.",
       keywords: ["svg inspector", "analyze svg", "svg analyzer", "svg security check", "svg xss check", "check svg for scripts", "svg colors extractor"],
       seoH1: "SVG Inspector",
       introParagraph:
@@ -274,7 +274,7 @@ export const designVariants: ToolVariant[] = [
       description: "Convert SVG to JPG at any size with a background colour of your choice.",
       seoTitle: "SVG to JPG Converter: Any Size, Free",
       seoDescription:
-        "Convert SVG to JPG at 1×, 2× or 4× scale or an exact pixel size, with the background colour you choose and adjustable quality. Batch to ZIP. Free, no upload.",
+        "Convert SVG to JPG at 1×, 2×, 4× or exact pixel size, with your choice of background colour and quality. Batch to ZIP, no upload.",
       keywords: ["svg to jpg", "convert svg to jpg", "svg to jpeg", "svg to jpg converter", "svg to jpg high quality", "svg to jpg online free"],
       seoH1: "SVG to JPG Converter",
       introParagraph:
@@ -306,7 +306,7 @@ export const designVariants: ToolVariant[] = [
       description: "Convert SVG to WebP at any size, transparent or with a background.",
       seoTitle: "SVG to WebP Converter: Transparent, Any Size",
       seoDescription:
-        "Convert SVG to WebP for smaller web images. Choose scale or exact size, keep transparency or add a background, and set quality. Batch to ZIP. Free and private.",
+        "Convert SVG to WebP for smaller web images at any scale or size, keep transparency or add a background, and set quality. Batch ZIP.",
       keywords: ["svg to webp", "convert svg to webp", "svg to webp converter", "svg to webp online", "svg to webp transparent", "svg to webp high quality"],
       seoH1: "SVG to WebP Converter",
       introParagraph:
@@ -338,7 +338,7 @@ export const designVariants: ToolVariant[] = [
       description: "Grainy noise backgrounds in pure CSS with an inline SVG filter.",
       seoTitle: "CSS Noise Generator: Grainy Backgrounds",
       seoDescription:
-        "Generate CSS for grainy noise backgrounds using an inline SVG feTurbulence filter. No image files to host. Tune grain, detail and opacity, then copy. Free.",
+        "Generate CSS grainy noise backgrounds with an inline SVG feTurbulence filter, so no image files to host. Tune grain and opacity.",
       keywords: ["css noise generator", "css grain effect", "css noise background", "grainy gradient css", "svg feturbulence noise", "noise texture css"],
       seoH1: "CSS Noise Generator",
       introParagraph:
@@ -370,7 +370,7 @@ export const designVariants: ToolVariant[] = [
       description: "Copy-ready CSS background patterns: dots, grids, stripes, waves and more.",
       seoTitle: "CSS Background Pattern Generator",
       seoDescription:
-        "Generate CSS background patterns with no image files: dots, grids, stripes, checks, waves, zigzags, hexagons. Pick colours, scale and angle, then copy. Free.",
+        "Generate CSS background patterns with no image files: dots, grids, stripes, checks, waves, hexagons. Pick colours, scale and angle.",
       keywords: ["css pattern generator", "css background pattern", "css dot pattern", "css grid background", "css stripes background", "css background patterns"],
       seoH1: "CSS Background Pattern Generator",
       introParagraph:
@@ -403,7 +403,7 @@ export const designVariants: ToolVariant[] = [
       description: "Make a favicon from letters or initials with your font, colours and shape.",
       seoTitle: "Text Favicon Generator: Letters to Favicon",
       seoDescription:
-        "Create a favicon from letters or initials: choose the font style, colours, shape and padding, then download favicon.ico, PNGs and a web manifest. Free, private.",
+        "Create a favicon from letters or initials with your font style, colours, shape and padding. Get favicon.ico, PNGs and a manifest.",
       seoH1: "Text Favicon Generator",
       keywords: [
         "text favicon generator",
@@ -457,7 +457,7 @@ export const designVariants: ToolVariant[] = [
       description: "Turn any emoji into a favicon.ico, PNG icons and a web manifest.",
       seoTitle: "Emoji Favicon Generator: Emoji to ICO & PNG",
       seoDescription:
-        "Turn any emoji into a favicon: add a background shape and padding, then download favicon.ico, PNG sizes, Apple and Android icons and a manifest. Free, private.",
+        "Turn any emoji into a favicon with a background shape and padding. Download favicon.ico, PNG sizes, Apple and Android icons.",
       seoH1: "Emoji Favicon Generator",
       keywords: [
         "emoji favicon generator",

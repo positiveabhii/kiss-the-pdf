@@ -5,7 +5,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Slanted felt-tip handwriting for Hindi and English, in Light, Regular and Bold weights.",
     seoTitle: "Kalam Font: Hindi Handwriting Font Download",
     seoDescription:
-      "Get the Kalam font, a Hindi and Latin handwriting face. Preview it with your own text, then download TTF and web fonts free. Self-hosted, no sign-up needed.",
+      "Kalam font: slanted felt-tip handwriting for Hindi and English in Light, Regular and Bold. Preview your text, then download free.",
     keywords: [
       "kalam font",
       "kalam font download",
@@ -45,7 +45,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Bold, rough marker lettering that looks hand-drawn with a felt-tip, made for short loud headlines.",
     seoTitle: "Permanent Marker Font: Free Download",
     seoDescription:
-      "Download the Permanent Marker font free as TTF and WOFF2. Preview the marker-pen lettering with your own words first. Self-hosted files, no sign-up at all.",
+      "Permanent Marker font: thick, rough marker-pen lettering for loud headlines. Preview your words, then download TTF and WOFF2 free.",
     keywords: [
       "permanent marker font",
       "permanent marker font download",
@@ -84,7 +84,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Neat, thin handwriting with rounded curves, a light personal touch for notes, cards and labels.",
     seoTitle: "Shadows Into Light Font: Preview and Download",
     seoDescription:
-      "Try the Shadows Into Light font with your own text, then download it free as TTF and WOFF2 web fonts. Neat handwriting, self-hosted files, no sign-up.",
+      "Shadows Into Light font: neat, thin handwriting for notes, cards and labels. Try your own text, then download TTF and WOFF2 free.",
     keywords: [
       "shadows into light font",
       "shadows into light font download",
@@ -118,7 +118,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Formal, flowing script with long elegant joins, suited to wedding stationery and logos.",
     seoTitle: "Allura Font: Free Script Font Download",
     seoDescription:
-      "Preview the Allura font, a formal flowing script, with your own names and text. Download free TTF and WOFF2 web fonts. Self-hosted files and no sign-up.",
+      "Allura font: a formal, flowing script for wedding stationery and logos. Preview names in it, then download free TTF and WOFF2 files.",
     keywords: [
       "allura font",
       "allura font download",
@@ -158,7 +158,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Bouncy connecting script based on a 1960s lingerie ad, classic but with a casual swing.",
     seoTitle: "Parisienne Font: Free for Commercial Use",
     seoDescription:
-      "See the Parisienne font with your own text, then download it free as TTF plus WOFF2 web fonts. A casual French-style script, self-hosted, with no sign-up.",
+      "Parisienne font: a bouncy French-style script based on a 1960s lingerie ad. Preview your text and download TTF and WOFF2 free.",
     keywords: [
       "parisienne font",
       "parisienne font download",
@@ -192,7 +192,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Loose, fast cursive handwriting with wide loops, like a note scribbled on a recipe card.",
     seoTitle: "Homemade Apple Font: Free Download",
     seoDescription:
-      "Preview the Homemade Apple font, a loose cursive handwriting, with your own words. Download free TTF and WOFF2 web fonts. Self-hosted, and no sign-up needed.",
+      "Homemade Apple font: loose, fast cursive with wide loops, like a note on a recipe card. Preview your words, download TTF and WOFF2 free.",
     keywords: [
       "homemade apple font",
       "homemade apple font download",
@@ -226,7 +226,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Retro brush script with a sign-painter swing, mixing joined and unjoined letters.",
     seoTitle: "Yellowtail Font: Retro Script Free Download",
     seoDescription:
-      "Try the Yellowtail font, a retro brush script, with your own text and download it free as TTF and WOFF2 web fonts. Self-hosted downloads, no sign-up needed.",
+      "Yellowtail font: a retro brush script with a sign-painter swing. Try it with your own text, then download free TTF and WOFF2 files.",
     keywords: [
       "yellowtail font",
       "yellowtail font download",
@@ -266,7 +266,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Energetic brush script with uneven angles and a bouncing baseline, readable even at 16 px.",
     seoTitle: "Kaushan Script Font: Download Free (OFL)",
     seoDescription:
-      "Preview the Kaushan Script font, an energetic brush script, with your own text. Download free TTF and WOFF2 web fonts, self-hosted and with no sign-up.",
+      "Kaushan Script font: an energetic brush script with a bouncing baseline. Preview your text, then download TTF and WOFF2 free, no sign-up.",
     keywords: [
       "kaushan script font",
       "kaushan script font download",
@@ -300,7 +300,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Bubbly, rounded handwriting that feels relaxed and friendly, slightly bolder than most hand fonts.",
     seoTitle: "Indie Flower Font: Preview and Download",
     seoDescription:
-      "Type your own text in the Indie Flower font, a bubbly rounded handwriting, then download TTF and WOFF2 web fonts free. Self-hosted files, no sign-up needed.",
+      "Indie Flower font: bubbly, rounded handwriting that feels relaxed and friendly. Type your own text, then download TTF and WOFF2 free.",
     keywords: [
       "indie flower font",
       "indie flower font download",
@@ -338,7 +338,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Developer monospace with a tall x-height, code ligatures and eight weights with italics.",
     seoTitle: "JetBrains Mono Font: Free Coding Font",
     seoDescription:
-      "Preview the JetBrains Mono font with your own code, then download free TTF and WOFF2 files with the ligatures. Self-hosted downloads and no sign-up needed.",
+      "JetBrains Mono font: a tall x-height coding monospace with ligatures, eight weights and italics. Preview your code, download free.",
     keywords: [
       "jetbrains mono font",
       "jetbrains mono download",
@@ -378,7 +378,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Fira Mono extended with programming ligatures that draw ->, != and >= as single symbols.",
     seoTitle: "Fira Code Font: Download with Ligatures",
     seoDescription:
-      "Download the Fira Code font free, the coding monospace with ligatures, as TTF and WOFF2. Preview it with your own code first. Self-hosted files, no sign-up.",
+      "Fira Code font: a coding monospace whose ligatures draw ->, != and >= as single symbols. Preview your code, then download TTF and WOFF2.",
     keywords: [
       "fira code font",
       "fira code download",
@@ -418,7 +418,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "IBM’s corporate monospace: engineered grotesque details, seven weights and true italics.",
     seoTitle: "IBM Plex Mono Font: Free Download",
     seoDescription:
-      "Preview the IBM Plex Mono font with your own code or text, then download free TTF and WOFF2 web fonts. Seven weights with italics, self-hosted, no sign-up.",
+      "IBM Plex Mono font: the IBM monospace in seven weights with true italics. Preview your code or text, then download free TTF and WOFF2.",
     keywords: [
       "ibm plex mono font",
       "ibm plex mono download",
@@ -452,7 +452,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Retro-futuristic monospace by Colophon with geometric shapes, in Regular and Bold with italics.",
     seoTitle: "Space Mono Font: Preview and Download",
     seoDescription:
-      "See the Space Mono font with your own text and download it free as TTF and WOFF2 web fonts. A retro geometric monospace, self-hosted, and with no sign-up.",
+      "Space Mono font: a retro geometric monospace by Colophon in Regular and Bold with italics. Preview your text, download TTF and WOFF2 free.",
     keywords: [
       "space mono font",
       "space mono download",
@@ -491,7 +491,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Monospaced Roboto, tuned for screens, with variable weights from Thin to Bold and italics.",
     seoTitle: "Roboto Mono Font: Free Download and Preview",
     seoDescription:
-      "Preview the Roboto Mono font with your own code or numbers, then download free TTF and WOFF2 web fonts. Variable weights and italics, self-hosted, no sign-up.",
+      "Roboto Mono font: monospaced Roboto for screens, variable from Thin to Bold with italics. Preview your code, then download it free.",
     keywords: [
       "roboto mono font",
       "roboto mono download",
@@ -525,7 +525,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Adobe’s clean coding monospace, the fixed-width twin of Source Sans, with eight weights.",
     seoTitle: "Source Code Pro Font: Free Download",
     seoDescription:
-      "Download the Source Code Pro font free as TTF and WOFF2. Preview the Adobe coding monospace with your own text first. Self-hosted files, no sign-up at all.",
+      "Source Code Pro font: Adobe's clean coding monospace, the fixed-width twin of Source Sans. Preview your text, then download TTF and WOFF2.",
     keywords: [
       "source code pro font",
       "source code pro download",
@@ -564,7 +564,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Raph Levien’s crisp monospace inspired by Consolas, built for sharp code listings in print and on screen.",
     seoTitle: "Inconsolata Font: Download Free (OFL)",
     seoDescription:
-      "Preview the Inconsolata font with your own code, then download free TTF and WOFF2 web fonts. A free Consolas-style monospace, self-hosted, and no sign-up.",
+      "Inconsolata font: a crisp, free Consolas-style monospace for code listings. Preview your own code, then download TTF and WOFF2 files free.",
     keywords: [
       "inconsolata font",
       "inconsolata download",
@@ -598,7 +598,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Vercel’s clean, Swiss-style monospace from the Geist family, with nine weights and italics.",
     seoTitle: "Geist Mono Font: Free Download and Preview",
     seoDescription:
-      "Preview the Geist Mono font from Vercel with your own text, then download free TTF and WOFF2 web fonts. Nine weights with italics, self-hosted, no sign-up.",
+      "Geist Mono font: Vercel's Swiss-style monospace with nine weights and italics. Preview your text, then download free TTF and WOFF2 files.",
     keywords: [
       "geist mono font",
       "geist mono download",
@@ -637,7 +637,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Google’s clean Devanagari sans for Hindi, Marathi and Nepali text, with nine variable weights.",
     seoTitle: "Noto Sans Devanagari: Hindi Font Download",
     seoDescription:
-      "Preview the Noto Sans Devanagari font with your own Hindi text, then download free TTF and WOFF2 web fonts. Nine weights, self-hosted, and no sign-up needed.",
+      "Noto Sans Devanagari: a clean Hindi, Marathi and Nepali sans with nine weights. Preview your Hindi text, then download TTF and WOFF2 free.",
     keywords: [
       "noto sans devanagari font",
       "noto sans devanagari download",
@@ -677,7 +677,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Humanist Hindi and Latin sans for user interfaces, with flat stroke ends and five weights.",
     seoTitle: "Hind Font: Free Hindi Font Download",
     seoDescription:
-      "Try the Hind font with your own Hindi or English text, then download free TTF and WOFF2 web fonts. A Hindi UI sans in five weights, self-hosted, no sign-up.",
+      "Hind font: a humanist Hindi and Latin sans for interfaces, in five weights. Try Hindi or English text, then download TTF and WOFF2 free.",
     keywords: [
       "hind font",
       "hind font download",
@@ -717,7 +717,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Contemporary Hindi sans by Ek Type with even strokes, seven weights and matching Latin letters.",
     seoTitle: "Mukta Font: Hindi Font Free Download",
     seoDescription:
-      "Preview the Mukta font with your own Hindi and English text, then download free TTF and WOFF2 web fonts. Seven weights, self-hosted files, and no sign-up.",
+      "Mukta font: a contemporary Hindi sans by Ek Type with seven weights and matching Latin. Preview your text, then download TTF and WOFF2.",
     keywords: [
       "mukta font",
       "mukta font download",
@@ -757,7 +757,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Rounded, friendly Hindi display font by Ek Type, variable from Regular to ExtraBold.",
     seoTitle: "Baloo 2 Font: Free Download and Preview",
     seoDescription:
-      "Preview the Baloo 2 font with your own Hindi or English text, then download free TTF and WOFF2 web fonts. A rounded Devanagari display face, no sign-up.",
+      "Baloo 2 font: a rounded, friendly Devanagari display face by Ek Type. Preview Hindi or English text, then download free TTF and WOFF2.",
     keywords: [
       "baloo 2 font",
       "baloo font",
@@ -792,7 +792,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Literary Hindi serif with traditional Nirnaya Sagar-style forms, in Regular and Italic.",
     seoTitle: "Tiro Devanagari Hindi Font: Free Download",
     seoDescription:
-      "Preview Tiro Devanagari Hindi font, a literary Hindi serif, with your own text. Download free TTF and WOFF2 web fonts. Self-hosted files and no sign-up.",
+      "Tiro Devanagari Hindi font: a literary Hindi serif in Regular and Italic. Preview your own text, then download free TTF and WOFF2 files.",
     keywords: [
       "tiro devanagari hindi font",
       "tiro devanagari hindi download",
@@ -827,7 +827,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "High-contrast Didone-style display face for big Hindi and English headlines.",
     seoTitle: "Rozha One Font: Hindi Headline Font Download",
     seoDescription:
-      "Preview the Rozha One font, a high-contrast Hindi and English display serif, with your own words. Download TTF and WOFF2 web fonts free, with no sign-up.",
+      "Rozha One font: a high-contrast Didone-style display serif for big Hindi and English headlines. Preview your words, then download free.",
     keywords: [
       "rozha one font",
       "rozha one font download",
@@ -867,7 +867,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Readable Hindi serif for long text, with Latin from Merriweather and seven weights.",
     seoTitle: "Martel Font: Hindi Serif Free Download",
     seoDescription:
-      "See the Martel font with your own Hindi or English text and download it free as TTF and WOFF2 web fonts. A Devanagari serif in seven weights, no sign-up.",
+      "Martel font: a readable Hindi serif for long text, in seven weights with Merriweather-based Latin. Preview your text and download free.",
     keywords: [
       "martel font",
       "martel font download",
@@ -902,7 +902,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Clean, even-stroked Tamil sans from Google Noto, with nine variable weights and Latin.",
     seoTitle: "Noto Sans Tamil: Tamil Font Free Download",
     seoDescription:
-      "Preview the Noto Sans Tamil font with your own Tamil text, then download free TTF and WOFF2 web fonts. Nine weights, Unicode, self-hosted, and no sign-up.",
+      "Noto Sans Tamil: an even-stroked Unicode Tamil sans with nine weights and Latin. Preview your Tamil text, then download TTF and WOFF2 free.",
     keywords: [
       "noto sans tamil font",
       "tamil font free download",
@@ -942,7 +942,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Modern Bangla (Bengali) sans from Google Noto, with even strokes and nine variable weights.",
     seoTitle: "Noto Sans Bengali: Bangla Font Download",
     seoDescription:
-      "Preview the Noto Sans Bengali font with your own Bangla text, then download free TTF and WOFF2 web fonts. Unicode, nine weights, self-hosted, no sign-up.",
+      "Noto Sans Bengali: a modern Unicode Bangla sans with nine weights. Preview your Bangla text, then download free TTF and WOFF2 web fonts.",
     keywords: [
       "noto sans bengali font",
       "bengali font download",
@@ -977,7 +977,7 @@ export const FAMILY_COPY_4: Record<string, FamilyCopy> = {
     summary: "Clear, even-stroked Gujarati sans from Google Noto, with nine variable weights and Latin.",
     seoTitle: "Noto Sans Gujarati: Gujarati Font Download",
     seoDescription:
-      "Preview the Noto Sans Gujarati font with your own Gujarati text, then download free TTF and WOFF2 web fonts. Unicode, nine weights, self-hosted, no sign-up.",
+      "Noto Sans Gujarati: a clear Unicode Gujarati sans with nine weights and Latin. Type your Gujarati text, then download TTF and WOFF2 free.",
     keywords: [
       "noto sans gujarati font",
       "gujarati font",

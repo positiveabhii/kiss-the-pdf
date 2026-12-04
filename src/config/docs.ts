@@ -68,15 +68,28 @@ export const CATEGORY_DETAILS: Record<
     ],
   },
   security: {
-    name: "Security",
+    name: "PDF security",
     slug: "security",
-    description: "Protect, unlock and redact PDFs, set permissions, encrypt any file or text, generate passwords, keys and 2FA codes, and strip photo metadata.",
+    description: "Password-protect, unlock and redact PDFs, change a PDF's password, set print, copy and edit permissions, and repair damaged files.",
     summary:
-      "Security tools cover two jobs. For PDFs: add or remove passwords with AES encryption, restrict printing, copying and editing, and permanently redact text and areas. For everything else: encrypt files and text with AES-GCM, generate passwords, passphrases, PINs, secret keys, bcrypt hashes, SSH and RSA key pairs and TOTP codes, check password strength, verify checksums, identify file types, and view or remove EXIF data such as GPS location from photos. Keys and secrets are generated with the browser's Web Crypto API and never leave your device.",
+      "PDF security tools work on the PDF file itself. Add an open password with AES encryption, remove or change a password you know, restrict printing, copying, editing and commenting with an owner password, permanently redact text and areas so they cannot be copied back out, and repair PDFs that will not open. The encryption and redaction run in your browser with qpdf and pdf-lib compiled to WebAssembly, so the document is never sent to a server. For passwords, keys, file encryption and photo metadata, see File & privacy.",
     workflows: [
       "Password-protect a bank statement before emailing it.",
+      "Black out an account number so it can't be copied from the PDF.",
+      "Stop a shared PDF from being printed or edited.",
+      "Unlock a PDF you have the password for so it can be merged.",
+    ],
+  },
+  privacy: {
+    name: "File & privacy",
+    slug: "privacy",
+    description: "Generate passwords, passphrases, keys and 2FA codes, encrypt any file or text, verify checksums, check file types, and remove photo location data.",
+    summary:
+      "File and privacy tools protect what isn't a PDF. Generate strong passwords, passphrases, PINs, random strings, secret keys, bcrypt hashes and SSH or RSA key pairs; check how strong a password is; create TOTP codes to test two-factor sign-in; encrypt and decrypt files and text with AES-GCM; calculate SHA-256 and other checksums to confirm a download is intact; identify a file's real type from its bytes; view or strip EXIF data such as GPS location from photos; and black out parts of an image or redact names and numbers from text. Keys and secrets come from the browser's Web Crypto API and never leave your device.",
+    workflows: [
       "Remove location data from photos before posting them.",
       "Encrypt a file and share the password over a different channel.",
+      "Check a download's SHA-256 checksum against the publisher's.",
       "Generate a strong password or a 2FA test code.",
     ],
   },

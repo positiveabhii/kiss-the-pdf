@@ -18,7 +18,7 @@ export const imagesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Social Media Image Resizer (All Platforms)",
     seoDescription:
-      "Resize a photo for Instagram, X, LinkedIn, Facebook, YouTube, TikTok and Pinterest. Crop or fit, see safe areas, export PNG, JPG, WebP or ZIP. Free, no upload.",
+      "Social media image resizer for Instagram, X, LinkedIn, Facebook, YouTube, TikTok and Pinterest. Crop or fit, see safe areas. No upload.",
     keywords: [
       "social media image resizer",
       "resize image for social media",
@@ -81,7 +81,7 @@ export const imagesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Social Media Post Maker: Text on Image",
     seoDescription:
-      "Make a social media post image from 35 templates for sales, hiring, events, tips and quotes, sized for Instagram, LinkedIn, X or YouTube. Free, no sign-up.",
+      "Social media post maker with 35 templates for sales, hiring, events, tips and quotes, sized for Instagram, LinkedIn, X or YouTube.",
     keywords: [
       "social media post maker",
       "social media post generator",
@@ -149,7 +149,7 @@ export const imagesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Profile Picture Maker: Circle Crop & Ring",
     seoDescription:
-      "Make a profile picture from any photo: circle crop, 25 templates with rings, status banners, backgrounds and duotone looks, sized for every platform. Free.",
+      "Profile picture maker: circle crop any photo, add rings, status banners, backgrounds or duotone from 25 templates, sized for each platform.",
     keywords: [
       "profile picture maker",
       "pfp maker",
@@ -212,7 +212,7 @@ export const imagesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Meme Generator: Add Text to Any Picture",
     seoDescription:
-      "Make a meme from your own pictures with 26 original layouts: top and bottom text, caption bars, two and four panels, post cards. No watermark, free and private.",
+      "Meme generator with 26 original layouts for your own pictures: top and bottom text, caption bars, two and four panels. No watermark.",
     keywords: ["meme generator", "meme maker", "make a meme", "add text to meme", "meme creator online", "custom meme generator", "meme maker no watermark", "caption meme maker"],
     seoH1: "Meme Generator",
     seoH2s: ["How to Make a Meme", "Frequently Asked Questions", "Related Tools"],
@@ -268,7 +268,7 @@ export const imagesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Social Media Image Sizes: Cheat Sheet",
     seoDescription:
-      "Social media image sizes for Instagram, X, LinkedIn, Facebook, YouTube, TikTok and Pinterest: pixels, ratios, safe areas and text limits, one click to resize.",
+      "Social media image sizes for Instagram, X, LinkedIn, Facebook, YouTube, TikTok and Pinterest: pixels, ratios, safe areas, text limits.",
     keywords: [
       "social media image sizes",
       "social media image size guide",
@@ -349,7 +349,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize a photo to 1080×1350 for an Instagram post, with 3:4 grid and square options.",
       seoTitle: "Instagram Post Resizer: 1080×1350 & 3:4",
       seoDescription:
-        "Resize photos for Instagram posts: 1080×1350 portrait, 1080×1440 grid-matching 3:4 or 1080×1080 square, without losing the subject. Free, private, no upload.",
+        "Instagram post resizer: 1080×1350 portrait, 1080×1440 grid-matching 3:4 or 1080×1080 square, without losing the subject. No upload.",
       keywords: ["instagram post resizer", "resize photo for instagram", "instagram post size", "1080x1350", "instagram 4:5 crop", "fit photo to instagram", "instagram 3:4 post size"],
       seoH1: "Instagram Post Resizer",
       introParagraph:
@@ -371,7 +371,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Fit any photo to a 1080×1920 Instagram Story with the safe zone marked.",
       seoTitle: "Instagram Story Resizer (1080×1920, 9:16)",
       seoDescription:
-        "Resize any photo to a 1080×1920 Instagram Story or Reel cover. Fill the screen or keep the whole photo on a blurred background, with safe zones shown. Free.",
+        "Instagram Story resizer for 1080×1920 Stories and Reel covers. Fill the screen or keep the whole photo on a blurred background.",
       keywords: ["instagram story resizer", "instagram story size", "resize photo for instagram story", "1080x1920", "9:16 image converter", "fit whole photo in instagram story", "story safe zone"],
       seoH1: "Instagram Story Resizer",
       introParagraph:
@@ -393,7 +393,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize an image to a 1280×720 YouTube thumbnail and keep it under the 2 MB upload limit.",
       seoTitle: "YouTube Thumbnail Resizer: 1280×720",
       seoDescription:
-        "Resize any image to a 1280×720 YouTube thumbnail, keep the subject away from the time badge, and squeeze the JPG under 2 MB automatically. Free and private.",
+        "YouTube thumbnail resizer to 1280×720 that keeps the subject clear of the time badge and squeezes the JPG under 2 MB. Free, private.",
       keywords: ["youtube thumbnail resizer", "youtube thumbnail size", "resize image for youtube thumbnail", "1280x720", "thumbnail under 2mb", "youtube thumbnail converter", "16:9 image resizer"],
       seoH1: "YouTube Thumbnail Resizer",
       introParagraph:
@@ -415,7 +415,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize channel art to 2560×1440 and see the 1546×423 area every device shows.",
       seoTitle: "YouTube Banner Resizer: 2560×1440 Safe Area",
       seoDescription:
-        "Resize your channel art to 2560×1440 and see the 1546×423 safe area visible on every device. Export JPG under 6 MB or PNG, in your browser. Free, no sign-up.",
+        "YouTube banner resizer to 2560×1440 showing the 1546×423 safe area on every device. Export JPG under 6 MB or PNG. Free, no sign-up.",
       keywords: ["youtube banner resizer", "youtube banner size", "youtube channel art size", "2560x1440", "youtube banner safe area", "resize youtube banner", "1546x423"],
       seoH1: "YouTube Banner Resizer",
       introParagraph:
@@ -437,7 +437,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize a photo to a 1500×500 X header with the crop and profile photo overlap marked.",
       seoTitle: "X (Twitter) Header Resizer: 1500×500",
       seoDescription:
-        "Resize a photo to a 1500×500 X (Twitter) header. Drag to frame it, see the strips that get cropped, and export JPG or PNG without metadata. Free and private.",
+        "X (Twitter) header resizer to 1500×500: drag to frame, see the strips that get cropped, export JPG or PNG without metadata. Free.",
       keywords: ["twitter header resizer", "x header size", "twitter banner size", "1500x500", "resize image for twitter header", "x banner maker", "twitter header crop"],
       seoH1: "X (Twitter) Header Resizer",
       introParagraph:
@@ -459,7 +459,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize a photo to a 1584×396 LinkedIn profile background with the photo overlap marked.",
       seoTitle: "LinkedIn Banner Resizer: 1584×396",
       seoDescription:
-        "Resize any photo to a 1584×396 LinkedIn background banner, see where your profile photo covers it, and export JPG or PNG. Free, private, nothing is uploaded.",
+        "LinkedIn banner resizer to 1584×396 that shows where your profile photo covers it. Export JPG or PNG. Free, nothing is uploaded.",
       keywords: ["linkedin banner resizer", "linkedin banner size", "linkedin background photo size", "1584x396", "resize image for linkedin banner", "linkedin cover photo", "linkedin header image"],
       seoH1: "LinkedIn Banner Resizer",
       introParagraph:
@@ -481,7 +481,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize a photo to a 1640×624 Facebook cover and see what phones crop off the sides.",
       seoTitle: "Facebook Cover Photo Resizer: 1640×624",
       seoDescription:
-        "Resize a photo to a sharp 1640×624 Facebook cover and see the centre area phones keep. Drag to frame, then export JPG or PNG. Free and runs in your browser.",
+        "Facebook cover photo resizer to a sharp 1640×624, showing the centre area phones keep. Drag to frame, export JPG or PNG. Free.",
       keywords: ["facebook cover photo resizer", "facebook cover photo size", "facebook cover size", "1640x624", "facebook page cover", "resize image for facebook cover", "facebook banner size"],
       seoH1: "Facebook Cover Photo Resizer",
       introParagraph:
@@ -503,7 +503,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize a photo to a 1000×1500 Pinterest pin in the 2:3 shape the feed shows best.",
       seoTitle: "Pinterest Pin Resizer: 1000×1500 (2:3)",
       seoDescription:
-        "Resize photos to 1000×1500 Pinterest pins in the recommended 2:3 shape. Crop or fit on a blurred background, then download JPG, PNG or WebP. Free, no upload.",
+        "Pinterest pin resizer to 1000×1500 in the recommended 2:3 shape. Crop or fit on a blurred background, export JPG, PNG or WebP.",
       keywords: ["pinterest pin resizer", "pinterest pin size", "pinterest image size", "1000x1500", "2:3 image resizer", "resize image for pinterest", "pinterest pin dimensions"],
       seoH1: "Pinterest Pin Resizer",
       introParagraph:
@@ -525,7 +525,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Resize a photo for a WhatsApp profile picture (DP) so it fits the circle without cutting off faces.",
       seoTitle: "WhatsApp DP Resizer: Full Photo, No Crop",
       seoDescription:
-        "Make a WhatsApp DP that fits: crop your photo to a square with the round view shown, or keep the full photo on a blurred background. Free, private, no upload.",
+        "WhatsApp DP resizer: crop to a square with the round view shown, or keep the full photo on a blurred background. Free, no upload.",
       keywords: ["whatsapp dp resizer", "whatsapp dp size", "whatsapp profile picture size", "full size dp for whatsapp", "whatsapp dp without crop", "fit photo in whatsapp dp", "square photo for whatsapp"],
       seoH1: "WhatsApp DP Resizer",
       introParagraph:
@@ -548,7 +548,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Put big, outlined text on a photo at 1280×720 for a YouTube thumbnail.",
       seoTitle: "YouTube Thumbnail Maker: Bold Text on Photo",
       seoDescription:
-        "Make a YouTube thumbnail at 1280×720: bold outlined text on your photo or a bright gradient, kept clear of the time badge. Download PNG or JPG. Free, no login.",
+        "YouTube thumbnail maker at 1280×720: bold outlined text on your photo or a bright gradient, clear of the time badge. PNG or JPG.",
       keywords: ["youtube thumbnail maker", "thumbnail maker", "youtube thumbnail creator", "make youtube thumbnail", "thumbnail with text", "free thumbnail maker no watermark", "1280x720 thumbnail"],
       seoH1: "YouTube Thumbnail Maker",
       introParagraph:
@@ -581,7 +581,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Turn a quote into a clean image for Instagram, LinkedIn or X, with attribution and handle.",
       seoTitle: "Quote Post Maker: Quote Images for Social",
       seoDescription:
-        "Make a quote image for Instagram, LinkedIn or X: your words in a large serif with a quote mark, attribution and handle on a colour or photo. Free, no watermark.",
+        "Quote post maker for Instagram, LinkedIn or X: large serif quote, attribution and handle on a colour or photo. Free, no watermark.",
       keywords: ["quote post maker", "quote image maker", "quote maker", "instagram quote maker", "quote card generator", "text quote to image", "quote graphic maker"],
       seoH1: "Quote Post Maker",
       introParagraph:
@@ -613,7 +613,7 @@ export const imagesVariants: ToolVariant[] = [
       description: "Add a clean white or black caption bar above or below any picture.",
       seoTitle: "Add Caption to Image: Text Above or Below",
       seoDescription:
-        "Add a caption to any image: a white or black text bar above or below the picture, in the font and size you choose, without covering it. Free and private.",
+        "Add a caption to an image as a white or black text bar above or below it, in your chosen font and size, without covering the picture.",
       keywords: ["add caption to image", "add text above image", "caption maker", "add text below picture", "image caption generator", "put text on top of picture", "caption bar"],
       seoH1: "Add Caption to Image",
       introParagraph:

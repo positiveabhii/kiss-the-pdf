@@ -13,7 +13,7 @@ export const playDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTML, CSS & JS Playground: Live Online Editor",
     seoDescription:
-      "Free online HTML, CSS and JavaScript playground with a live preview, console output and error capture. Runs in a sandbox in your browser, with no sign-up.",
+      "HTML, CSS and JavaScript playground with live preview, console output and error capture, sandboxed in your browser. No sign-up.",
     keywords: [
       "html css js playground",
       "online html editor",
@@ -58,7 +58,7 @@ export const playDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "HTML to PDF Converter (Free, No Upload)",
     seoDescription:
-      "Convert HTML to PDF in your browser. Paste code or open an .html file, set page size and margins, preview, then save as PDF. Scripts removed, nothing uploaded.",
+      "Convert HTML to PDF: paste code or open an .html file, set page size and margins, preview and save. Scripts removed, no upload.",
     keywords: [
       "html to pdf",
       "convert html to pdf",
@@ -103,7 +103,7 @@ export const playDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Hex Viewer Online: Inspect Any File's Bytes",
     seoDescription:
-      "Free online hex viewer. Open any file to see offset, hex and ASCII columns, jump to an offset, search bytes or text and decode values. Runs locally, no upload.",
+      "Online hex viewer with offset, hex and ASCII columns. Jump to an offset, search bytes or text and decode values. No upload.",
     keywords: [
       "hex viewer",
       "hex viewer online",
@@ -148,7 +148,7 @@ export const playDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Keyboard Event Tester: key, code & keyCode",
     seoDescription:
-      "Press any key to see its JavaScript event.key, event.code, keyCode, modifiers and location, with a copyable event log. Free key code finder in your browser.",
+      "Keyboard event tester: press a key to see event.key, event.code, keyCode, modifiers and location, with a copyable event log.",
     keywords: [
       "keyboard event tester",
       "javascript keycode",
@@ -191,7 +191,7 @@ export const playDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "What Is My Browser? Version, Screen & Features",
     seoDescription:
-      "See which browser and version you use, your OS, screen resolution, pixel ratio, viewport, time zone and feature support, then copy a report. Free and private.",
+      "What is my browser? See your browser version, OS, screen resolution, viewport, time zone and feature support. Copy a report.",
     keywords: [
       "what is my browser",
       "what browser am i using",
@@ -234,7 +234,7 @@ export const playDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "User Agent Parser: Decode Any UA String",
     seoDescription:
-      "Parse any user agent string into browser, version, engine, OS and device type. Shows your own UA, with samples and bulk CSV export. Free, runs locally.",
+      "User agent parser for browser, version, engine, OS and device type. Shows your own UA, with samples and bulk CSV export.",
     keywords: [
       "user agent parser",
       "user agent string parser",
@@ -281,7 +281,7 @@ export const playVariants: ToolVariant[] = [
       description: "Write CSS against your own HTML and see the result live as you type.",
       seoTitle: "CSS Playground: Live CSS Editor Online",
       seoDescription:
-        "Free online CSS playground. Write CSS against your own HTML and watch the preview update as you type: animations, flexbox, grid. No sign-up, runs locally.",
+        "CSS playground: write CSS against your own HTML and watch the preview update as you type, for animations, flexbox and grid.",
       keywords: ["css playground", "online css editor", "live css editor", "css tester", "test css online", "css sandbox", "css live preview"],
       seoH1: "CSS Playground",
       introParagraph:
@@ -313,7 +313,7 @@ export const playVariants: ToolVariant[] = [
       description: "Run JavaScript in your browser and see console output and errors instantly.",
       seoTitle: "JavaScript Playground: Run JS Online",
       seoDescription:
-        "Run JavaScript online in a sandboxed playground. See console.log, console.table, warnings and uncaught errors as you type, with HTML and CSS too. Free, private.",
+        "JavaScript playground in a sandbox: see console.log, console.table, warnings and uncaught errors as you type. HTML and CSS too.",
       keywords: ["javascript playground", "run javascript online", "js playground", "online javascript console", "test javascript online", "javascript sandbox", "js compiler online"],
       seoH1: "JavaScript Playground",
       introParagraph:

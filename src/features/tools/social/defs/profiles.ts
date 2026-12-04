@@ -15,7 +15,7 @@ export const profilesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "YouTube Tag Generator & Title Checker",
     seoDescription:
-      "Generate YouTube tags from your title and description, see the 500-character tag budget, and check titles, descriptions and chapters. Free and private.",
+      "YouTube tag generator from your title and description, with the 500-character tag budget and checks for titles and chapters. Free.",
     keywords: ["youtube tag generator", "youtube tags", "youtube tag generator free", "youtube title checker", "youtube tags character limit", "youtube description generator", "youtube chapters", "youtube seo tool"],
     seoH1: "YouTube Tag Generator",
     seoH2s: ["How to Generate YouTube Tags", "Frequently Asked Questions", "Related Tools"],
@@ -51,7 +51,7 @@ export const profilesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Bio Generator for Instagram, X & TikTok",
     seoDescription:
-      "Generate a social media bio from a few details and see it against each platform's limit: Instagram, X, TikTok, Threads, Bluesky and LinkedIn. Free, no sign-up.",
+      "Social media bio generator checked against each limit: Instagram, X, TikTok, Threads, Bluesky and LinkedIn. Free, no sign-up.",
     keywords: ["bio generator", "social media bio generator", "bio ideas", "profile bio generator", "twitter bio generator", "threads bio ideas", "bio character limit", "professional bio generator"],
     seoH1: "Social Media Bio Generator",
     seoH2s: ["How to Write a Social Media Bio", "Frequently Asked Questions", "Related Tools"],
@@ -86,7 +86,7 @@ export const profilesToolDefs: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Link in Bio Page Builder (Free HTML Export)",
     seoDescription:
-      "Make a link in bio page with your photo, intro and link buttons, preview it live and download one HTML file to host anywhere. Free, no account or tracking.",
+      "Link in bio page builder: photo, intro and link buttons, live preview, then download one HTML file to host anywhere. No account.",
     keywords: ["link in bio", "link in bio page builder", "free link in bio", "linktree alternative", "bio link page", "link in bio html template", "instagram link in bio", "self hosted link in bio"],
     seoH1: "Link in Bio Page Builder",
     seoH2s: ["How to Make a Link in Bio Page", "Frequently Asked Questions", "Related Tools"],
@@ -125,7 +125,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Check a YouTube title's length, where search results cut it, and common problems before you publish.",
       seoTitle: "YouTube Title Checker: Length & Preview",
       seoDescription:
-        "Check your YouTube title against the 100-character limit, see where search results cut it off, and catch all caps, hashtags and clickbait. Free and private.",
+        "YouTube title checker for the 100-character limit and search cut-off, flagging all caps, hashtags and clickbait. Free and private.",
       seoH1: "YouTube Title Checker",
       keywords: ["youtube title checker", "youtube title length", "youtube title character limit", "youtube title length checker", "how long can a youtube title be", "youtube title preview", "youtube title generator"],
       introParagraph:
@@ -157,7 +157,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Turn a list of timestamps into valid YouTube chapters and check YouTube's chapter rules.",
       seoTitle: "YouTube Timestamp & Chapter Generator",
       seoDescription:
-        "Turn your notes into YouTube chapters: paste timestamps in any format, check the 0:00, three-chapter and 10-second rules, and copy the block. Free, no sign-up.",
+        "YouTube timestamp generator: paste times in any format, check the 0:00, three-chapter and 10-second rules, copy the chapter block.",
       seoH1: "YouTube Timestamp Generator",
       keywords: ["youtube timestamp generator", "youtube chapters generator", "youtube chapters", "how to add chapters to youtube video", "youtube timestamps in description", "youtube chapter rules", "video timestamps"],
       introParagraph:
@@ -188,7 +188,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Draft a YouTube description from a template or with AI, and check length, hashtags and chapters.",
       seoTitle: "YouTube Description Generator & Checker",
       seoDescription:
-        "Write a YouTube description from a ready template or with optional AI, preview what shows above more, and check length, hashtags and chapters. Free and private.",
+        "YouTube description generator from a template or optional AI. Preview what shows above more and check length, hashtags and chapters.",
       seoH1: "YouTube Description Generator",
       keywords: ["youtube description generator", "youtube description template", "youtube description character limit", "how to write a youtube description", "youtube description hashtags", "youtube video description"],
       introParagraph:
@@ -219,7 +219,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Generate Instagram bio ideas that fit the 150-character limit, with line breaks that paste cleanly.",
       seoTitle: "Instagram Bio Generator (150 Characters)",
       seoDescription:
-        "Get Instagram bio ideas from a few details: stacked lines or one-liners, each checked against the 150-character limit and ready to paste. Free and private.",
+        "Instagram bio generator: stacked lines or one-liners from a few details, each checked against the 150-character limit. Free.",
       seoH1: "Instagram Bio Generator",
       keywords: ["instagram bio generator", "instagram bio ideas", "bio for instagram", "instagram bio character limit", "aesthetic instagram bio", "business instagram bio", "instagram bio with line breaks"],
       introParagraph:
@@ -251,7 +251,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Generate LinkedIn headline ideas from your role, skills and results, checked against the 220-character limit.",
       seoTitle: "LinkedIn Headline Generator (220 Characters)",
       seoDescription:
-        "Write a LinkedIn headline from your role, focus, audience and results. Compare ideas against the 220-character limit and copy the best. Free and private.",
+        "LinkedIn headline generator from your role, focus, audience and results. Compare ideas against the 220-character limit. Free.",
       seoH1: "LinkedIn Headline Generator",
       keywords: ["linkedin headline generator", "linkedin headline examples", "linkedin headline ideas", "linkedin headline character limit", "best linkedin headline", "linkedin headline for job seekers"],
       introParagraph:
@@ -282,7 +282,7 @@ export const profilesVariants: ToolVariant[] = [
       description: "Generate short TikTok bio ideas that fit the 80-character limit.",
       seoTitle: "TikTok Bio Generator (80 Characters)",
       seoDescription:
-        "Make a TikTok bio that fits 80 characters: enter what you post and who it's for, compare short ideas with a live length check and copy one. Free, no sign-up.",
+        "TikTok bio generator for the 80-character limit: enter what you post and who it's for, compare short ideas and copy one. Free.",
       seoH1: "TikTok Bio Generator",
       keywords: ["tiktok bio generator", "tiktok bio ideas", "tiktok bio character limit", "short bio ideas", "bio for tiktok", "tiktok bio for business"],
       introParagraph:

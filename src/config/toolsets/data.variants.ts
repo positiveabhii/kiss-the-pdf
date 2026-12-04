@@ -16,7 +16,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Sort a CSV by one or more columns, filter rows by conditions, and download only the rows you need.",
       seoTitle: "Sort & Filter CSV Online (Free, No Upload)",
       seoDescription:
-        "Sort a CSV by any column, filter rows with conditions like contains, equals or greater than, and download just those rows as CSV or JSON. Free and private.",
+        "Sort and filter a CSV by any column with conditions like contains, equals or greater than, then download the rows as CSV or JSON.",
       keywords: ["sort csv", "filter csv", "sort csv online", "filter csv file online", "csv filter rows", "sort csv by column", "extract rows from csv"],
       seoH1: "Sort and Filter a CSV File",
       introParagraph:
@@ -49,7 +49,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Find and remove duplicate rows in a CSV, by whole row or by key columns, keeping the first or last copy.",
       seoTitle: "Remove Duplicate Rows from CSV (Free, Online)",
       seoDescription:
-        "Remove duplicate rows from a CSV file by whole row or chosen columns, ignoring case and spaces, keeping the first or last copy. Free, private, runs in browser.",
+        "Remove duplicate rows from a CSV by whole row or chosen columns, ignoring case and spaces, keeping the first or last copy.",
       keywords: ["remove duplicates from csv", "remove duplicate rows csv", "csv deduplicate", "dedupe csv online", "delete duplicate rows csv", "csv duplicate remover", "find duplicates in csv"],
       seoH1: "Remove Duplicate Rows from a CSV",
       introParagraph:
@@ -82,7 +82,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Find blank and N/A cells in a CSV, see counts per column, then fill or drop them.",
       seoTitle: "Find Missing Values in CSV (Free, Online)",
       seoDescription:
-        "Find missing values in a CSV: blank, NULL and N/A cells highlighted, counted per column, then filled with a value, mean, median or the value above. Free.",
+        "Find missing values in a CSV: blank, NULL and N/A cells counted per column, then filled with a value, mean, median or above.",
       keywords: ["find missing values in csv", "csv missing values", "find blank cells csv", "fill missing values csv", "csv null values", "count missing data per column", "remove rows with missing values"],
       seoH1: "Find Missing Values in a CSV",
       introParagraph:
@@ -115,7 +115,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Split one CSV column into several on a comma, space, any separator or pattern, with a live preview.",
       seoTitle: "Split a CSV Column into Multiple Columns",
       seoDescription:
-        "Split a CSV column into several columns on a comma, space, hyphen or any text, with a part limit, new column names and a live preview. Free, no upload needed.",
+        "Split a CSV column into several on a comma, space, hyphen or any text, with a part limit, new column names and live preview.",
       keywords: ["split csv column", "split column csv online", "split full name into first and last csv", "split csv column by delimiter", "text to columns online", "separate column csv"],
       seoH1: "Split a CSV Column into Multiple Columns",
       introParagraph:
@@ -148,7 +148,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Combine two or more CSV columns into one with a separator, skipping blanks, with a live preview.",
       seoTitle: "Merge CSV Columns into One (Free, Online)",
       seoDescription:
-        "Merge two or more CSV columns into one with a space, comma, dash or any separator. Skips blank cells, keeps or drops the originals, live preview. Free, private.",
+        "Merge CSV columns into one with a space, comma, dash or any separator. Skips blank cells, keeps or drops originals. Private.",
       keywords: ["merge csv columns", "combine columns csv", "concatenate csv columns", "join two columns csv online", "merge first and last name csv", "combine csv columns into one"],
       seoH1: "Merge CSV Columns into One",
       introParagraph:
@@ -181,7 +181,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Convert tab-separated values to a comma-separated CSV file.",
       seoTitle: "TSV to CSV Converter Online (Free, No Upload)",
       seoDescription:
-        "Convert TSV to CSV in your browser. Tabs become commas, values containing commas or quotes are quoted correctly, and the file is never uploaded. Free to use.",
+        "Convert TSV to CSV: tabs become commas and values with commas or quotes are quoted correctly. Free, and nothing is uploaded.",
       keywords: ["tsv to csv", "convert tsv to csv", "tab separated to comma separated", "tsv to csv converter", "tab delimited to csv", "tsv to csv online"],
       seoH1: "TSV to CSV Converter",
       introParagraph:
@@ -213,7 +213,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Convert a comma-separated CSV file to tab-separated values.",
       seoTitle: "CSV to TSV Converter Online (Free, No Upload)",
       seoDescription:
-        "Convert CSV to TSV (tab-separated values) in your browser. Quoted commas and line breaks are handled correctly, and nothing is uploaded. Free, instant, private.",
+        "Convert CSV to TSV (tab-separated values) with quoted commas and line breaks handled correctly. Free, private, nothing uploaded.",
       keywords: ["csv to tsv", "convert csv to tsv", "comma to tab delimited", "csv to tab delimited", "csv to tsv converter", "csv to tsv online"],
       seoH1: "CSV to TSV Converter",
       introParagraph:
@@ -246,7 +246,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Turn flat dot-notation keys back into nested JSON objects and arrays.",
       seoTitle: "Unflatten JSON: Dot Notation to Nested",
       seoDescription:
-        "Unflatten JSON by turning dot-notation keys like user.address.city back into nested objects and arrays. Custom separator, [0] indexes. Free and in your browser.",
+        "Unflatten JSON dot-notation keys like user.address.city back into nested objects and arrays. Custom separator, [0] indexes.",
       keywords: ["unflatten json", "dot notation to nested json", "flat json to nested json", "unflatten json online", "convert dotted keys to json", "json unflatten"],
       seoH1: "Unflatten JSON",
       introParagraph:
@@ -278,7 +278,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Turn an escaped JSON string back into readable text or JSON.",
       seoTitle: "JSON Unescape: Decode Escaped JSON Online",
       seoDescription:
-        "Unescape a JSON string: turn \\\" \\n \\t and \\u00e9 back into readable text, and pretty-print it when the result is JSON. Shows bad escapes. Free and private.",
+        "JSON unescape: turn \\n, \\t, escaped quotes and \\u00e9 back into text and pretty-print JSON results. Flags bad escapes. Private.",
       keywords: ["json unescape", "unescape json string", "json unescape online", "remove backslashes from json", "decode escaped json", "unstringify json"],
       seoH1: "JSON Unescape",
       introParagraph:
@@ -311,7 +311,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Sample or population variance with the step-by-step working.",
       seoTitle: "Variance Calculator with Steps (Free)",
       seoDescription:
-        "Calculate sample or population variance with every step: mean, deviations, squared deviations and their sum. Matches Excel VAR.S and VAR.P. Free, no upload.",
+        "Variance calculator for sample or population with every step: mean, deviations, squares and sum. Matches Excel VAR.S and VAR.P.",
       keywords: ["variance calculator", "sample variance calculator", "population variance calculator", "how to calculate variance", "variance formula", "variance calculator with steps"],
       seoH1: "Variance Calculator",
       introParagraph:
@@ -343,7 +343,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Generate fake JSON data from a schema: names, emails, dates, numbers and more.",
       seoTitle: "Mock JSON Generator: Fake JSON Data",
       seoDescription:
-        "Generate realistic fake JSON for API mocks, fixtures and prototypes. Define fields, set row count and seed, then copy or download the JSON array. Free, private.",
+        "Mock JSON generator for API mocks, fixtures and prototypes. Define fields, set row count and seed, then copy or download. Free.",
       keywords: ["mock json generator", "fake json generator", "random json generator", "dummy json data", "json test data generator", "generate sample json", "mock api data"],
       seoH1: "Mock JSON Data Generator",
       introParagraph:
@@ -375,7 +375,7 @@ export const dataVariants: ToolVariant[] = [
       description: "Generate a CSV file of realistic fake data from your own columns.",
       seoTitle: "Mock CSV Generator: Fake CSV Test Data",
       seoDescription:
-        "Generate a CSV of realistic fake data with your own columns: names, emails, addresses, dates and numbers. Up to 10,000 rows, seeded, free and private.",
+        "Mock CSV generator with your own columns of fake names, emails, addresses, dates and numbers. Up to 10,000 rows, seeded, free.",
       keywords: ["mock csv generator", "fake csv generator", "random csv generator", "sample csv file download", "dummy csv data", "test csv file generator", "generate csv with fake data"],
       seoH1: "Mock CSV Data Generator",
       introParagraph:
