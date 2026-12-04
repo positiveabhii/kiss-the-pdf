@@ -120,7 +120,6 @@ for (const vp of VIEWPORTS) {
 
     await page.addScriptTag({ content: axeSource });
     const axe = await page.evaluate(async () =>
-      // eslint-disable-next-line no-undef
       (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] } })).violations.map((v) => ({
         id: v.id,
         impact: v.impact,

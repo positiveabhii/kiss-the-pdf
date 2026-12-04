@@ -16,7 +16,7 @@ export const commerceDefinitions: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "GST Calculator: Add or Remove GST Online",
     seoDescription:
-      "Add or remove GST at the current 5%, 18% or 40% slab, 3%, 1.5%, 0.25% or any rate, with the CGST, SGST or IGST split. Free and runs in your browser.",
+      "Add or remove GST at 5%, 18%, 40%, 12%, 28% or any rate and see the CGST, SGST or IGST split, with sourced rates. Free, in your browser.",
     keywords: ["gst calculator", "gst calculator online", "reverse gst calculator", "gst inclusive calculator", "cgst sgst calculator", "igst calculator", "18% gst calculator", "how to calculate gst"],
     seoH1: "GST Calculator",
     notice: gstNotice(),

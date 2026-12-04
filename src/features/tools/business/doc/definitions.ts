@@ -385,7 +385,7 @@ export const docVariants: ToolVariant[] = [
       description: "Create a GST tax invoice with GSTIN check, HSN/SAC codes, CGST/SGST or IGST and a GST summary.",
       seoTitle: "GST Invoice Generator: Free Tax Invoice PDF",
       seoDescription:
-        "Create a GST tax invoice with GSTIN validation, HSN/SAC codes, automatic CGST + SGST or IGST, place of supply and a rate-wise summary. Free PDF, no sign-up.",
+        "GST invoice generator with GSTIN check, HSN/SAC codes, CGST + SGST or IGST, Rule 46 fields and a rate-wise summary. Free PDF, no sign-up.",
       keywords: ["gst invoice generator", "gst invoice format", "tax invoice format", "gst bill format", "gst invoice maker online free", "cgst sgst invoice", "igst invoice format", "gst invoice pdf"],
       seoH1: "GST Invoice Generator",
       notice: gstNotice(),
