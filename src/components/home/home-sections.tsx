@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { ToolCategory, ToolDefinition } from "@/types";
 import { categoryBlurb, categoryHeading, categoryLabel } from "@/config/category-copy";
 import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
+import { NEW_TAB } from "@/lib/new-tab";
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -38,7 +39,7 @@ export function FeaturedCard({ tool: source, big}: { tool: ToolDefinition; big?:
   const tool = source;
   const style = categoryStyle(tool.category);
   return (
-    <Link href={tool.href} className={cn("kp-card kp-card-hover group flex flex-col overflow-hidden", big && "md:row-span-2")}>
+    <Link href={tool.href} {...NEW_TAB} className={cn("kp-card kp-card-hover group flex flex-col overflow-hidden", big && "md:row-span-2")}>
       <div className={cn("relative border-b-2 border-ink", big ? "h-56 md:h-auto md:flex-1" : "h-40")}>
         <ValueArt kind={valueKindFor(tool.id, tool.category)} tone={style.soft} size={big ? "lg" : "sm"} className="h-full min-h-full rounded-none border-0" />
       </div>
@@ -134,7 +135,7 @@ export function Toolbox() {
           <ul className="flex flex-wrap gap-1.5">
             {pdfPopular.map((tool) => (
               <li key={tool.id}>
-                <Link href={tool.href} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white py-0.5 pl-1 pr-2.5 text-[13px] font-bold text-ink hover:-translate-y-px">
+                <Link href={tool.href} {...NEW_TAB} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white py-0.5 pl-1 pr-2.5 text-[13px] font-bold text-ink hover:-translate-y-px">
                   <span className={cn("kp-tile h-5 w-5 rounded-full !shadow-none", categoryStyle(tool.category).tile)}>
                     <ToolIcon name={tool.icon} size={11} strokeWidth={2.4} aria-hidden="true" />
                   </span>
@@ -179,7 +180,7 @@ export function Toolbox() {
                   <ul className="mt-auto flex flex-wrap gap-1.5">
                     {examples.map((tool) => (
                       <li key={tool.id}>
-                        <Link href={tool.href} className={cn("inline-block rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold text-ink hover:-translate-y-px", style.soft)}>
+                        <Link href={tool.href} {...NEW_TAB} className={cn("inline-block rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold text-ink hover:-translate-y-px", style.soft)}>
                           {tool.name}
                         </Link>
                       </li>

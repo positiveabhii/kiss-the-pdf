@@ -20,6 +20,7 @@ import { publisherRef } from "@/lib/schema";
 import { FONTS } from "@/features/tools/fonts/catalog";
 import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
 import { PromptGallery } from "@/features/tools/prompts/PromptGallery";
+import { NEW_TAB } from "@/lib/new-tab";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -188,7 +189,7 @@ export default async function CategoryPage({ params }: Props) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((tool) => (
             <li key={tool.id}>
-              <Link href={tool.href} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
+              <Link href={tool.href} {...NEW_TAB} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
                 <span className={cn("kp-tile h-10 w-10 shrink-0", style.tile)}>
                   <ToolIcon name={tool.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
                 </span>
@@ -212,7 +213,7 @@ export default async function CategoryPage({ params }: Props) {
           <ul className="flex flex-wrap gap-2">
             {presets.map((v) => (
               <li key={v.slug}>
-                <Link href={`/${v.slug}`} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-bold text-ink transition-transform hover:-translate-y-px", style.soft)}>
+                <Link href={`/${v.slug}`} {...NEW_TAB} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-bold text-ink transition-transform hover:-translate-y-px", style.soft)}>
                   {v.definition.name}
                 </Link>
               </li>

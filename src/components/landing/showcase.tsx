@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NEW_TAB } from "@/lib/new-tab";
 
 /* ------------------------------------------------------------ quick actions */
 
@@ -49,7 +50,7 @@ export function QuickActions() {
             const Icon = q.icon;
             return (
               <li key={q.id}>
-                <Link href={q.href} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3">
+                <Link href={q.href} {...NEW_TAB} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3">
                   <span className={cn("kp-tile h-10 w-10 shrink-0", q.tile)}>
                     <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
                   </span>

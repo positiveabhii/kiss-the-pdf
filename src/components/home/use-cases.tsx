@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Briefcase, Code2, GraduationCap, Home, Palette, ShieldCheck, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NEW_TAB } from "@/lib/new-tab";
 
 /**
  * "Made for what you're doing": six audiences, each with five concrete
@@ -176,7 +177,7 @@ export function UseCases() {
               <ul className="flex-1 divide-y-2 divide-ink/10 px-2 py-1">
                 {uc.outcomes.map((out) => (
                   <li key={out.key}>
-                    <Link href={out.href} className="group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-cream">
+                    <Link href={out.href} {...NEW_TAB} className="group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-cream">
                       <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink", uc.soft)} aria-hidden="true">
                         <ArrowRight size={12} strokeWidth={3} />
                       </span>

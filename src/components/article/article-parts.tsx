@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 
 import { GuideText } from "@/components/guides/guide-text";
+import { NEW_TAB } from "@/lib/new-tab";
 
 /**
  * Shared article chrome for blog posts and how-to guides, in the chunky
@@ -138,10 +139,10 @@ export function ToolsPanel({ title, subtitle, tools }: { title: string; subtitle
   );
 }
 
-export function TagChip({ label, href }: { label: string; href?: string }) {
+export function TagChip({ label, href, newTab }: { label: string; href?: string; newTab?: boolean }) {
   const cls = "inline-flex items-center rounded-full border-2 border-ink px-3 py-1 font-display text-sm font-bold";
   return href ? (
-    <Link href={href} className={`${cls} bg-white text-ink shadow-chunky-sm transition-transform hover:-translate-y-0.5 hover:bg-butter ${focusRing}`}>
+    <Link href={href} {...(newTab ? NEW_TAB : {})} className={`${cls} bg-white text-ink shadow-chunky-sm transition-transform hover:-translate-y-0.5 hover:bg-butter ${focusRing}`}>
       {label}
     </Link>
   ) : (

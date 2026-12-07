@@ -9,6 +9,7 @@ import { categoryHref, categorySlug } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
 import { categoryName } from "@/config/category-copy";
+import { NEW_TAB } from "@/lib/new-tab";
 
 interface SidebarGroupProps {
   title: string;
@@ -118,6 +119,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
               <li key={tool.id}>
                 <ItemLink
                   href={tool.href}
+                  {...(tool.href.includes("#") ? {} : NEW_TAB)}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(

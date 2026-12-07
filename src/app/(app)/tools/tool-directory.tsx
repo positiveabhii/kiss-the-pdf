@@ -11,6 +11,7 @@ import { CATEGORIES } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import { categoryName } from "@/config/category-copy";
 import { OfflineSaveCard } from "@/components/pwa/offline-save-card";
+import { NEW_TAB } from "@/lib/new-tab";
 
 const CATEGORY_IDS: ToolCategory[] = CATEGORIES;
 
@@ -129,6 +130,7 @@ export function ToolDirectory() {
             <Link
               key={tool.id}
               href={tool.href}
+              {...NEW_TAB}
               className="kp-card kp-card-hover group flex flex-col justify-between p-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac"
             >
               <div className="flex items-start gap-3">

@@ -13,6 +13,7 @@ import { SidebarGroup } from "./sidebar-group";
 import { openSearch } from "./search-modal";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AiButton } from "@/features/tools/ai-kit/AiButton";
+import { NEW_TAB } from "@/lib/new-tab";
 
 /** Tools grouped by category, in config order. */
 function groupByCategory(tools: ToolIndexEntry[]): [string, ToolIndexEntry[]][] {
@@ -120,6 +121,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
         {isCollapsed ? (
           <Link
             href={SEND_FILE_HREF}
+            {...NEW_TAB}
             onClick={onNavigate}
             title="Send a file (P2P, no upload)"
             aria-label="Send a file, peer to peer, no upload"
@@ -130,6 +132,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
         ) : (
           <Link
             href={SEND_FILE_HREF}
+            {...NEW_TAB}
             onClick={onNavigate}
             aria-current={pathname === SEND_FILE_HREF ? "page" : undefined}
             className={cn(

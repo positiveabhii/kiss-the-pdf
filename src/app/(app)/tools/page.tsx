@@ -12,6 +12,7 @@ import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd as toJsonLd } from "@/lib/json-ld";
 import { publisherRef } from "@/lib/schema";
 import { ToolDirectory } from "./tool-directory";
+import { NEW_TAB } from "@/lib/new-tab";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.tools, path: "/tools" });
 
@@ -95,7 +96,7 @@ export default function AllToolsPage() {
               <ul className="flex flex-wrap gap-1.5">
                 {presets.map((v) => (
                   <li key={v.slug}>
-                    <Link href={`/${v.slug}`} className="inline-block rounded-full border border-ink/40 bg-cream px-2.5 py-0.5 text-xs font-semibold text-ink hover:border-ink hover:bg-butter-soft">
+                    <Link href={`/${v.slug}`} {...NEW_TAB} className="inline-block rounded-full border border-ink/40 bg-cream px-2.5 py-0.5 text-xs font-semibold text-ink hover:border-ink hover:bg-butter-soft">
                       {v.definition.name}
                     </Link>
                   </li>

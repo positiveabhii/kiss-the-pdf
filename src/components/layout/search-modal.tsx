@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
 import { categoryLabel } from "@/config/category-copy";
+import { openInNewTab } from "@/lib/new-tab";
 
 const OPEN_EVENT = "kp:open-search";
 
@@ -19,7 +19,6 @@ export function openSearch() {
 /** ⌘K / Ctrl+K tool search. Mounted once by the app shell. */
 export function SearchModal() {
   const { tools } = useToolIndex();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -71,7 +70,7 @@ export function SearchModal() {
 
   const go = (href: string) => {
     close();
-    router.push(href);
+    openInNewTab(href);
   };
 
   return (

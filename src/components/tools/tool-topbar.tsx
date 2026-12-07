@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, Shuffle, Star } from "lucide-react";
 import { recordRecentTool, toggleFavoriteTool, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
+import { NEW_TAB } from "@/lib/new-tab";
 
 export function MobileNavButton() {
   return (
@@ -70,7 +71,7 @@ export function RelatedMenu({ related }: { related: { name: string; href: string
           <ul className="max-h-72 overflow-y-auto p-1.5">
             {related.map((r) => (
               <li key={r.href}>
-                <Link href={r.href} onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-1.5 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink">
+                <Link href={r.href} {...NEW_TAB} onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-1.5 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink">
                   {r.name}
                 </Link>
               </li>

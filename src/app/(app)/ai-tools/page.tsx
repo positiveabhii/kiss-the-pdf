@@ -15,6 +15,7 @@ import { publisherRef } from "@/lib/schema";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { categoryName } from "@/config/category-copy";
+import { NEW_TAB } from "@/lib/new-tab";
 
 const PATH = "/ai-tools";
 
@@ -225,7 +226,7 @@ export default function AiToolsPage() {
                   const actions = c && "ai" in c ? c.ai : [];
                   return (
                     <li key={tool.id}>
-                      <Link href={tool.href} className="kp-card kp-card-hover group flex h-full flex-col gap-2 p-4">
+                      <Link href={tool.href} {...NEW_TAB} className="kp-card kp-card-hover group flex h-full flex-col gap-2 p-4">
                         <span className="flex items-center gap-2.5">
                           <span className={cn("kp-tile h-9 w-9 shrink-0", style.tile)}>
                             <ToolIcon name={tool.icon} size={16} strokeWidth={2.2} aria-hidden="true" />

@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, Search } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -12,6 +11,7 @@ import { openSearch } from "@/components/layout/search-modal";
 import { useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 import { categoryLabel } from "@/config/category-copy";
+import { NEW_TAB, openInNewTab } from "@/lib/new-tab";
 
 /** The jobs people start with most, across the whole toolbox: PDF first, then the main tools beyond it. */
 const START_TILES = [
@@ -61,7 +61,6 @@ function matches(tool: ToolIndexEntry, q: string): number {
  * visitor's recent tools and favorites once they have some.
  */
 export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas: HomeArea[]; drop?: ReactNode }) {
-  const router = useRouter();
   const { tools } = useToolIndex();
   const { recent, favorites } = useToolPrefs();
   const byId = useMemo(() => new Map(tools.map((tool) => [tool.id, tool])), [tools]);
@@ -136,7 +135,7 @@ export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas
                     setActive((a) => Math.max(a - 1, 0));
                   } else if (e.key === "Enter" && results[active]) {
                     e.preventDefault();
-                    router.push(results[active].href);
+                    openInNewTab(results[active].href);
                   } else if (e.key === "Escape") {
                     setQuery("");
                   }
@@ -162,6 +161,7 @@ export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas
                     <li key={tool.id} role="option" aria-selected={i === active}>
                       <Link
                         href={tool.href}
+                        {...NEW_TAB}
                         onMouseEnter={() => setActive(i)}
                         className={cn("flex items-center gap-3 rounded-xl px-2.5 py-2", i === active && "bg-butter-soft")}
                       >
@@ -203,7 +203,7 @@ export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas
 
           <nav className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-bold" aria-label={"More ways in"}>
             {TABS.map((tab, i) => (
-              <Link key={tab.href} href={tab.href} className="inline-flex items-center gap-1.5 text-ink underline decoration-2 decoration-ink/30 underline-offset-4 hover:decoration-violet">
+              <Link key={tab.href} href={tab.href} {...(tab.href === "/p2p-file-transfer" ? NEW_TAB : {})} className="inline-flex items-center gap-1.5 text-ink underline decoration-2 decoration-ink/30 underline-offset-4 hover:decoration-violet">
                 {i === 0 && <LayoutGrid size={14} aria-hidden="true" />}
                 {tab.key}
               </Link>
@@ -229,7 +229,7 @@ export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas
         </div>
         <div ref={rowRef} className="kp-scroll flex snap-x gap-3 overflow-x-auto px-1 pb-3 pt-1 sm:gap-5">
           {tiles.map((tool) => (
-            <Link key={tool.id} href={tool.href} className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-[104px]">
+            <Link key={tool.id} href={tool.href} {...NEW_TAB} className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-[104px]">
               <span
                 className={cn(
                   "kp-tile h-16 w-16 rounded-2xl shadow-chunky-sm transition-transform group-hover:-translate-y-1 sm:h-[76px] sm:w-[76px]",
@@ -290,7 +290,7 @@ function ToolRow({
         {tools.map((tool) => {
           const style = categoryStyle(tool.category);
           return (
-            <Link key={tool.id} href={tool.href} className="kp-card kp-card-hover group w-[220px] shrink-0 snap-start overflow-hidden lg:w-auto">
+            <Link key={tool.id} href={tool.href} {...NEW_TAB} className="kp-card kp-card-hover group w-[220px] shrink-0 snap-start overflow-hidden lg:w-auto">
               <div className={cn("relative flex h-32 items-center justify-center border-b-2 border-ink", style.soft)}>
                 <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
                 <span className={cn("kp-tile relative h-16 w-16 rounded-2xl shadow-chunky transition-transform group-hover:-rotate-3", style.tile)}>

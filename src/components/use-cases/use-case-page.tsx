@@ -170,7 +170,7 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
             <TagChip key={r.slug} label={r.copy.h1} href={casePath(r.slug)} />
           ))}
           <TagChip label={text.hub} href={casePath(HUB_SLUG)} />
-          <TagChip label={`Open the full ${tool.name} tool`} href={tool.href} />
+          <TagChip label={`Open the full ${tool.name} tool`} href={tool.href} newTab />
         </div>
       </section>
     </div>

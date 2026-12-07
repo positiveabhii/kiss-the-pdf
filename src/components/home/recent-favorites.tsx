@@ -9,6 +9,7 @@ import { clearRecentTools, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 import type { ToolIndexEntry } from "@/config/tool-index";
 import { categoryLabel } from "@/config/category-copy";
+import { NEW_TAB } from "@/lib/new-tab";
 
 
 function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
@@ -24,7 +25,7 @@ function SectionTitle({ children, action }: { children: React.ReactNode; action?
 function ToolChip({ tool: source }: { tool: ToolIndexEntry }) {
   const tool = source;
   return (
-    <Link href={tool.href} className="kp-card kp-card-hover flex items-center gap-3 p-3">
+    <Link href={tool.href} {...NEW_TAB} className="kp-card kp-card-hover flex items-center gap-3 p-3">
       <span className={cn("kp-tile h-10 w-10 shrink-0", categoryStyle(tool.category).tile)}>
         <ToolIcon name={tool.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
       </span>

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { ToolChange } from "@/lib/tool-dates";
 import type { ToolDefinition } from "@/types";
 import type { GuideSection } from "@/content/guides/types";
+import { NEW_TAB } from "@/lib/new-tab";
 
 export type AboutStep = { name: string; text: string };
 export type AboutFaq = { question: string; answer: string };
@@ -243,14 +244,14 @@ export function ToolAbout({
             <ul className="flex flex-wrap gap-2">
               {backToBase && (
                 <li>
-                  <Link href={backToBase.href} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-bold text-white shadow-chunky-sm hover:-translate-y-px">
+                  <Link href={backToBase.href} {...NEW_TAB} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-bold text-white shadow-chunky-sm hover:-translate-y-px">
                     <ArrowLeft size={14} aria-hidden="true" /> {backToBase.name}
                   </Link>
                 </li>
               )}
               {presets.map((p) => (
                 <li key={p.href}>
-                  <Link href={p.href} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-semibold text-ink shadow-chunky-sm hover:-translate-y-px", style.soft)}>
+                  <Link href={p.href} {...NEW_TAB} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-semibold text-ink shadow-chunky-sm hover:-translate-y-px", style.soft)}>
                     {p.name}
                   </Link>
                 </li>
@@ -268,7 +269,7 @@ export function ToolAbout({
                 const s = categoryStyle(t.category);
                 return (
                   <li key={t.id}>
-                    <Link href={t.href} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
+                    <Link href={t.href} {...NEW_TAB} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
                       <span className={cn("kp-tile h-10 w-10 shrink-0", s.tile)}>
                         <ToolIcon name={t.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
                       </span>

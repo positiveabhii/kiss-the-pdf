@@ -5,6 +5,7 @@ import * as LucideIcons from "lucide-react";
 import { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { categoryStyle } from "@/config/category-style";
+import { NEW_TAB } from "@/lib/new-tab";
 
 interface ToolCardProps {
   tool: ToolDefinition;
@@ -17,6 +18,7 @@ export function ToolCard({ tool }: ToolCardProps) {
   return (
     <Link
       href={tool.href}
+      {...NEW_TAB}
       className={cn(
         "kp-card kp-card-hover group relative flex flex-col p-6",
         "focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac",
