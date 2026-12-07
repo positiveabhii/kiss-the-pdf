@@ -39,7 +39,7 @@ npx vitest run src/features/tools/reading/ops/diff.test.ts   # run one file
 *   **What to test**: the pure logic in the `ops/` folders (page-range parsing, text diffing, text extraction, redaction geometry). Feed pdf.js-shaped data in as plain objects instead of loading real PDFs.
 *   **Browser-only imports**: if a module imports something that needs a browser at the top level, replace it in the test with `vi.mock(...)` rather than changing the module.
 
-CI (`.github/workflows/ci.yml`) runs the typecheck, lint, unit tests, the guide and blog validators, and a production build on every pull request and on every push to `main`.
+CI (`.github/workflows/ci.yml`) runs the typecheck, lint, unit tests, the guide and use-case validators, and a production build on every pull request and on every push to `main`.
 
 ## Coding Conventions
 

@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📚 Official Documentation
-    url: https://www.kissthepdf.space/guides
-    about: Read user guides, tool specs, architecture details, and FAQs before opening an issue.
-  - name: 🛡️ Security Vulnerability Reporting
-    url: https://github.com/positiveabhii/kiss-the-pdf/security/advisories
-    about: Report sensitive security vulnerabilities privately to maintainers via GitHub Security Advisories.
-  - name: 🤝 Contribution Guide
-    url: https://www.kissthepdf.space/contact
-    about: Learn how to set up your environment, implement features, and submit pull requests.
+  - name: 🤝 Contributing guide
+    url: https://github.com/positiveabhii/kiss-the-pdf/blob/main/CONTRIBUTING.md
+    about: Set up the project, learn the privacy rules every change keeps, and send your first pull request.
+  - name: 🧰 Try the tools
+    url: https://www.kissthepdf.space/tools
+    about: Every tool page has an "About & FAQ" panel explaining how it works. Check it before opening an issue.
+  - name: 🛡️ Report a security vulnerability
+    url: https://github.com/positiveabhii/kiss-the-pdf/security/advisories/new
+    about: Report vulnerabilities privately through GitHub security advisories, never in a public issue.

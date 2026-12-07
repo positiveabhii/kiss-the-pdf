@@ -5,8 +5,15 @@
   Your files never leave your device: no upload, no sign-up, no watermark.</p>
 
   <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT licence" /></a>
+    <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="Pull requests welcome" /></a>
+    <a href="https://github.com/positiveabhii/kiss-the-pdf/actions/workflows/ci.yml"><img src="https://github.com/positiveabhii/kiss-the-pdf/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  </p>
+
+  <p>
     <a href="https://www.kissthepdf.space"><strong>Open the app →</strong></a> ·
     <a href="https://www.kissthepdf.space/tools">All tools</a> ·
+    <a href="CONTRIBUTING.md"><strong>Contribute</strong></a> ·
     <a href="https://github.com/positiveabhii/kiss-the-pdf/issues/new/choose">Report a bug or request a tool</a> ·
     <a href="https://www.kissthepdf.space/contact">Contact</a>
   </p>
@@ -23,6 +30,8 @@
 KissThePDF started as a privacy-first alternative to iLovePDF and grew into one toolbox for the small jobs people do every day: merge or compress a PDF, sign a form, make a GST invoice or a resume, format JSON, clean a CSV, download a free font, or copy a good Claude prompt.
 
 Every tool processes files and text **in your browser** with JavaScript, Web Workers and WebAssembly. There is no processing backend, no database and no account. The only thing that ever leaves your device is an optional AI request, and only when you click it, from your browser straight to the AI provider you chose, using your own key.
+
+**KissThePDF is open source under the MIT licence, and contributions are welcome.** Whether you fix a typo, make a tool faster or build a new one, see [Contributing](#contributing) below.
 
 ## Highlights
 
@@ -124,9 +133,16 @@ npm run dev          # http://localhost:3000
 | `npm run a11y` | Accessibility checks |
 | `npm run proof` | Regenerates the measured benchmarks and screenshots shown on tool pages |
 
-## Feedback and contributions
+## Contributing
 
-Found a bug, a wrong result or a tool you wish existed? [Open an issue](https://github.com/positiveabhii/kiss-the-pdf/issues/new/choose): there are templates for bugs, new tools, performance and UI problems. To contribute code, please open an issue or [get in touch](https://www.kissthepdf.space/contact) first, because the code is not openly licensed (see [License](#license)).
+KissThePDF is built in the open and needs more hands. Ways to help, from a five-minute fix to a whole tool:
+
+- **Report a bug or a wrong result.** [Open an issue](https://github.com/positiveabhii/kiss-the-pdf/issues/new/choose): there are templates for bugs, new tools, performance and UI problems.
+- **Pick up an issue.** Look for issues labelled `good first issue` or `help wanted`, and comment before you start so work isn't duplicated.
+- **Build a tool people are missing.** Each tool is one component, one registry line and one definition; the guides walk you through it.
+- **Add a Claude prompt**, improve accessibility, speed up big files, or tighten the copy.
+
+Everything you need is in **[CONTRIBUTING.md](CONTRIBUTING.md)**: setup in three commands, the privacy rules every change keeps, how to add a tool or a prompt, and the checks CI runs. New contributors are very welcome.
 
 ## Security
 
@@ -143,4 +159,4 @@ Built and maintained by **Abhi Jain**.
 
 ## License
 
-Copyright © 2024–2026 Abhi Jain. All rights reserved. The source is public to read, but it is not open source: copying, modifying or redistributing it needs written permission. See [LICENSE](LICENSE). The hosted app at [kissthepdf.space](https://www.kissthepdf.space) is free to use.
+[MIT](LICENSE) © 2024–2026 Abhi Jain. You're free to use, change and share the code, as long as you keep the copyright notice. Bundled third-party files keep their own licences: each font in `public/fonts/` comes with its licence file (mostly the SIL Open Font License). The KissThePDF name and logo identify this project; please don't use them for a fork in a way that suggests it is the official app.

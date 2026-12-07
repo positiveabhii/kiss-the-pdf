@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Coffee, Mail } from "lucide-react";
+import { Coffee, GitPullRequest, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "./landing-header";
 
@@ -58,6 +58,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Email", href: `mailto:${siteConfig.contact.email}` },
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
       { label: "Instagram", href: siteConfig.contact.instagram },
+      { label: "GitHub (open source)", href: siteConfig.contact.github },
       { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
     ],
   },
@@ -84,6 +85,14 @@ export function LandingFooter() {
               className="mt-4 flex w-fit items-center gap-2 text-sm font-semibold text-white/75 underline decoration-butter decoration-2 underline-offset-4 transition-colors hover:text-white"
             >
               <Coffee size={15} aria-hidden="true" /> {"Buy me a coffee"}
+            </a>
+            <a
+              href={siteConfig.contact.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex w-fit items-center gap-2 text-sm font-semibold text-white/75 underline decoration-butter decoration-2 underline-offset-4 transition-colors hover:text-white"
+            >
+              <GitPullRequest size={15} aria-hidden="true" /> {"Open source on GitHub: contributions welcome"}
             </a>
           </div>
 

@@ -8,7 +8,7 @@ body:
       value: |
         Have a question about using KissThePDF, contributing to the project, or integrating local WASM PDF engines?
         
-        > **Check First**: Please review our [Official Documentation System](https://kissthepdf.space/docs) and [FAQ Guide](https://kissthepdf.space/docs/faq) before submitting.
+        > **Check first**: the [README](https://github.com/positiveabhii/kiss-the-pdf#readme), [CONTRIBUTING.md](https://github.com/positiveabhii/kiss-the-pdf/blob/main/CONTRIBUTING.md) and the About & FAQ panel on each tool page answer most questions.
 
   - type: textarea
     id: goal
@@ -24,7 +24,7 @@ body:
     attributes:
       label: What have you already tried?
       description: Mention documentation pages, commands, or setup steps you have already tested.
-      placeholder: E.g., Followed /docs/development setup instructions and verified build commands.
+      placeholder: E.g., Followed the setup in CONTRIBUTING.md and ran npm run build.
     validations:
       required: true
 
@@ -33,7 +33,7 @@ body:
     attributes:
       label: Relevant tool or page
       description: Specify any relevant URL or component.
-      placeholder: E.g., /docs/architecture / /merge-pdf
+      placeholder: E.g., ARCHITECTURE.md / /merge-pdf
     validations:
       required: false
 
@@ -58,5 +58,5 @@ body:
     attributes:
       label: Confirmation
       options:
-        - label: I have checked the documentation (/docs) and FAQ before asking.
+        - label: I have checked the README, CONTRIBUTING.md and the tool's FAQ before asking.
           required: true

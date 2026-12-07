@@ -136,11 +136,11 @@ npx eslint src/features/tools/<folder> src/config/toolsets/<file>*.ts        # m
 npx vitest run src/features/tools/<folder>                                    # must pass
 ```
 
-A dev server usually runs at http://localhost:3000 — open your pages (e.g.
-with Playwright at
-`/Users/abhijain/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs`)
-to confirm they render with no console errors and fit 1440×900 and 390×844.
-Don't run `next build` (other agents are editing in parallel).
+Open your pages on the dev server (http://localhost:3000), by hand or with
+Playwright (`npx playwright install chromium` once; `scripts/proof/lib/playwright.mjs`
+loads it), to confirm they render with no console errors and fit 1440×900 and
+390×844. If several people or agents are editing in parallel, skip `next build`
+locally and let CI run it.
 
 ## AI assist (`src/features/tools/ai-kit/`)
 

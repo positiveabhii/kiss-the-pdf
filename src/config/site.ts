@@ -20,6 +20,8 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/abhii__jainn/",
     /** Optional tips; the tools stay free either way. */
     buyMeACoffee: "https://buymeacoffee.com/abhijain30g",
+    /** The source code: open source under the MIT licence. */
+    github: "https://github.com/positiveabhii/kiss-the-pdf",
   },
 
   /** The person who builds and runs KissThePDF (named on /about, /contact and in structured data). */

@@ -1,12 +1,12 @@
-name: "🛠️ New PDF Tool Proposal"
-description: Propose a completely new PDF processing tool for the KissThePDF suite
+name: "🛠️ New Tool Proposal"
+description: Propose a new browser tool (PDF, business, developer, everyday…) for KissThePDF
 title: "[Tool]: "
 labels: ["tool", "feature"]
 body:
   - type: markdown
     attributes:
       value: |
-        KissThePDF maintains a registry of 100 browser-local PDF tools. Propose a new PDF utility to expand our suite!
+        KissThePDF has 400 tools that run entirely in the browser. Propose one that is missing! Check the [tools directory](https://www.kissthepdf.space/tools) first, and say if you would like to build it yourself.
 
   - type: input
     id: tool-name

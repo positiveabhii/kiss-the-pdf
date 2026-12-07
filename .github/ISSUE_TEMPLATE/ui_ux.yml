@@ -14,7 +14,7 @@ body:
     id: page-or-tool
     attributes:
       label: Page or Tool where issue occurs
-      description: Specify the exact page or tool (e.g. Navigation Header, Sidebar, /merge-pdf, /docs/architecture).
+      description: Specify the exact page or tool (e.g. Navigation Header, Sidebar, /merge-pdf, /tools/prompts).
       placeholder: E.g., Header navigation dropdown / Merge PDF upload arena
     validations:
       required: true

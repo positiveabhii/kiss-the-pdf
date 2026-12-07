@@ -136,8 +136,10 @@ export default function TermsPage() {
         <LegalSection id="fonts-templates" title="Fonts, templates and other content">
           <Para>
             The fonts in the font library are published by their designers under open licences, mostly the SIL Open Font License and some under the Apache
-            License 2.0. Each font page shows its licence; follow it. Templates (invoices, resumes and others) are yours to use for your own documents. The site&apos;s
-            design, code, text and branding belong to {a.name}. {siteConfig.name} is closed source.
+            License 2.0. Each font page shows its licence; follow it. Templates (invoices, resumes and others) are yours to use for your own documents. The source code,
+            including the site&apos;s design and text, is open source under the MIT licence and{" "}
+            <InlineLink href={siteConfig.contact.github}>published on GitHub</InlineLink>. The {siteConfig.name} name and logo belong to {a.name} and are not
+            licensed for use by other projects.
           </Para>
         </LegalSection>
 

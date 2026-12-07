@@ -1,19 +1,19 @@
 name: "📚 Documentation Issue"
-description: Report missing, incorrect, or confusing documentation in /docs or README
+description: Report missing, incorrect, or confusing documentation in the README, CONTRIBUTING or other guides
 title: "[Docs]: "
 labels: ["documentation"]
 body:
   - type: markdown
     attributes:
       value: |
-        Report errors, missing technical steps, typos, or outdated information in the KissThePDF documentation portal (/docs) or README files.
+        Report errors, missing technical steps, typos, or outdated information in the README, CONTRIBUTING.md, DEVELOPMENT.md, ARCHITECTURE.md or a tool page's About & FAQ.
 
   - type: input
     id: doc-page
     attributes:
       label: Documentation Page
-      description: Specify the exact documentation URL or markdown file (e.g. /docs/architecture, /docs/contributing, README.md).
-      placeholder: E.g., /docs/architecture / CONTRIBUTING.md
+      description: Specify the exact documentation URL or markdown file (e.g. README.md, CONTRIBUTING.md, /merge-pdf About & FAQ).
+      placeholder: E.g., CONTRIBUTING.md
     validations:
       required: true
 

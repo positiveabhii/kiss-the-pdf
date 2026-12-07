@@ -53,7 +53,7 @@ const headings = [
   { id: "who-makes-it", text: "Who makes it", level: 2 },
   { id: "how-tools-work", text: "How the tools work", level: 2 },
   { id: "how-tools-are-tested", text: "How tools are tested", level: 2 },
-  { id: "closed-source", text: "Closed source, still checkable", level: 2 },
+  { id: "open-source", text: "Open source: come build it", level: 2 },
   { id: "what-it-is-not", text: "What KissThePDF is not", level: 2 },
   { id: "contact", text: "Contact", level: 2 },
 ];
@@ -170,11 +170,16 @@ export default function AboutPage() {
           />
         </LegalSection>
 
-        <LegalSection id="closed-source" title="Closed source, still checkable">
+        <LegalSection id="open-source" title="Open source: come build it">
           <Para>
-            KissThePDF is closed source. The code was public in its early months and has been private since 2 December 2026, so any listing that still calls it
-            open source is out of date. You don&apos;t need the code to check the main promise: open your browser&apos;s Network tab while a tool runs, or run a
-            tool in airplane mode, and you can see for yourself that your file never leaves your device.
+            KissThePDF is open source under the MIT licence. The full code is on <InlineLink href={siteConfig.contact.github}>GitHub</InlineLink>, so you can
+            read exactly what every tool does with your file. You can also check the main promise without reading any code: open your browser&apos;s Network tab
+            while a tool runs, or run a tool in airplane mode, and you can see for yourself that your file never leaves your device.
+          </Para>
+          <Para>
+            Contributions are welcome, from fixing a typo to building a whole new tool. Report a bug or suggest a tool in the{" "}
+            <InlineLink href={`${siteConfig.contact.github}/issues`}>issue tracker</InlineLink>, or read the{" "}
+            <InlineLink href={`${siteConfig.contact.github}/blob/main/CONTRIBUTING.md`}>contributing guide</InlineLink> to send your first pull request.
           </Para>
         </LegalSection>
 

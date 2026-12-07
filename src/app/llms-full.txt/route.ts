@@ -48,7 +48,7 @@ This document provides a comprehensive, machine-readable specification of the Ki
 - **Rendering & Framework**: Next.js (App Router), React, TypeScript, Tailwind CSS v4
 - **Execution Model**: Client-side, in the browser tab. No backend processing or storage of user files.
 - **Core Libraries**: pdf-lib, PDF.js (pdfjs-dist), qpdf (WebAssembly), Tesseract.js, Web Crypto, Papa Parse, Canvas API, Web Workers.
-- **Source**: Closed source.
+- **Source**: Open source under the MIT licence: ${siteConfig.contact.github}. Contributions welcome.
 
 ---
 

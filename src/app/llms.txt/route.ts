@@ -37,7 +37,7 @@ Free tools that run entirely in your browser: a full PDF toolkit plus business d
 - **Tagline**: ${siteConfig.tagline}
 - **Description**: ${siteConfig.description}
 - **Architecture**: Client-side browser execution (pdf-lib, PDF.js, qpdf WebAssembly, Web Crypto)
-- **Source**: Closed source; the privacy claim can be checked in the browser's Network tab
+- **Source**: Open source (MIT licence): ${siteConfig.contact.github}; the privacy claim can also be checked in the browser's Network tab
 - **Price**: Free to use, no account required
 - **File size**: ${FILE_SIZE_STATEMENT}
 

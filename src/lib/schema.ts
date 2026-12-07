@@ -41,7 +41,8 @@ export function organizationJsonLd() {
     // schema.org wants the bare address here, not a mailto: link.
     email,
     foundingDate: siteConfig.foundingDate,
-    // KissThePDF has no brand accounts yet, so no sameAs: the LinkedIn and Instagram profiles belong to the founder (Person) only.
+    // The public source repository is the brand's own profile; LinkedIn and Instagram belong to the founder (Person) only.
+    sameAs: [siteConfig.contact.github],
     founder: personJsonLd(),
   };
 }

@@ -15,10 +15,10 @@ Closes #
 
 - [ ] Bug fix (non-breaking change which fixes an issue)
 - [ ] New feature (non-breaking change which adds functionality)
-- [ ] New PDF tool (adds or implements a browser PDF utility)
+- [ ] New tool (adds or implements a browser tool)
 - [ ] UI/UX improvement (visual design, layout, accessibility)
 - [ ] Performance improvement (speed optimization, memory reduction)
-- [ ] Documentation (updates to /docs, README, or code comments)
+- [ ] Documentation (README, CONTRIBUTING, guides or code comments)
 - [ ] Refactor (code structure clean-up with no functional change)
 - [ ] Tests (unit or integration tests)
 - [ ] Other (please specify)
@@ -42,4 +42,5 @@ Closes #
 - [ ] I checked for visual or functional regressions.
 - [ ] I updated documentation where necessary.
 - [ ] I did not commit secrets, private tokens, or sensitive files.
-- [ ] I followed the project's contribution guidelines.
+- [ ] I followed [CONTRIBUTING.md](https://github.com/positiveabhii/kiss-the-pdf/blob/main/CONTRIBUTING.md): files stay in the browser, no new UI libraries.
+- [ ] `npx tsc --noEmit`, `npm run lint` and `npm test` pass.
