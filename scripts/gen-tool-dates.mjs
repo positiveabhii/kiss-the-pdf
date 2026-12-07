@@ -321,10 +321,19 @@ function clean(subject) {
   return s[0].toUpperCase() + s.slice(1);
 }
 
+/** A commit that touched more than SWEEP_LIMIT tools is a site-wide sweep, not a change to this page. */
+const isSweep = (h) => (reach.get(h) ?? 0) > SWEEP_LIMIT;
+
 const result = {};
 for (const [key, r] of [...raw].sort(([a], [b]) => a.localeCompare(b))) {
   if (!r.found) continue;
-  const updated = newest(r.hashes);
+  // The newest commit that was about this page. Site-wide sweeps (copy passes,
+  // refactors) would otherwise give hundreds of pages the same date, and the
+  // sitemap's <lastmod> would claim they all changed that day, which teaches
+  // Google to ignore it. A page only ever touched by sweeps keeps the date it
+  // was created (its oldest commit).
+  const own = r.hashes.filter((h) => !isSweep(h));
+  const updated = own.length ? newest(own) : r.hashes.filter((h) => !ignored(h)).map(dateOf).filter(Boolean).sort()[0];
   if (!updated) continue;
   const changes = (r.inherited ? [] : r.hashes)
     .filter((h) => h !== UNCOMMITTED && !ignored(h) && (reach.get(h) ?? 0) <= SWEEP_LIMIT)
