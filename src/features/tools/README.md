@@ -26,6 +26,13 @@ wrappers:
 1. **Everything runs in the browser.** No network calls, no analytics, no
    cookies, no storage of user files. `fetch` is only for our own static
    assets (e.g. `/vendor/qpdf/*`).
+   **One exception:** P2P File Transfer (`secure/P2pFileTransfer.tsx`,
+   `secure/p2p/`) exists to send a file to another browser, so it alone may
+   use WebRTC, public Nostr signaling relays (via `trystero`, over `wss:`) and
+   public STUN. File data is always end-to-end encrypted (AES-256-GCM with a
+   key that lives only in the URL fragment or the offer code) and goes
+   directly between the two browsers; it never passes through any server we
+   run, and there is no TURN fallback. No other tool may copy this.
 2. **Never lie about a result.** If a tool cannot do something for a given
    file (scanned page, no form fields, no bookmarks, no watermark found), say
    so plainly instead of producing an unchanged file that looks "done".

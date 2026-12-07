@@ -708,5 +708,41 @@ export const securityKitTools: ToolDefinition[] = [
     ],
     relatedTools: ["redact-pdf", "image-redact", "exif-remover", "remove-pdf-metadata"],
   },
+  {
+    id: "p2p-file-transfer",
+    name: "Send File (P2P)",
+    description: "Send a file straight to another device, end-to-end encrypted, with no upload and no size cap on the sending side.",
+    category: "Privacy",
+    href: "/p2p-file-transfer",
+    icon: "Send",
+    status: "implemented",
+    seoTitle: "P2P File Transfer: Send Large Files, No Upload",
+    seoDescription:
+      "Send large files from your browser straight to another device over an encrypted peer-to-peer link. Nothing is uploaded or stored. Free.",
+    keywords: ["p2p file transfer", "peer to peer file transfer", "send large files free", "send files without uploading", "transfer files between devices", "browser to browser file transfer", "send file from phone to laptop", "webrtc file transfer"],
+    seoH1: "P2P File Transfer",
+    seoH2s: ["How to Send a File Peer to Peer", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "This P2P file transfer sends a file straight from your browser to another device, with no upload and no account. Pick a file and you get a link and a QR code. Open it on the receiving phone or computer while your tab stays open, and the file travels directly between the two browsers over WebRTC. Every piece is encrypted again with AES-256-GCM, using a key that exists only in the part of the link after the #, which browsers never send to any server, and the receiver checks the SHA-256 checksum of the whole file at the end. Both screens show a six-digit verification code to compare before anything is sent. To find each other, the browsers use public Nostr relays that only see two addresses meeting; you can also connect with QR or copy-paste codes and no relay at all. Chrome and Edge on a computer can receive up to 10 GB, written straight to disk; other desktop browsers take up to 2 GB and phones 500 MB. Nothing is stored online.",
+    howTo: {
+      name: "How to Send a File Peer to Peer",
+      description: "Send a file directly to another device in four steps.",
+      steps: [
+        { name: "Choose a file", text: "Click Choose a file to send, or drop one on the page. Any file type works." },
+        { name: "Share the link", text: "Copy the link or scan the QR code on the receiving device. Keep your tab open: the link only works while it is." },
+        { name: "Compare the codes", text: "Both screens show a verification code. If they match, the receiver clicks Codes match: accept." },
+        { name: "Save the file", text: "Follow the progress, speed and time left. When the receiver sees Received and verified, they click Save file (Chrome and Edge save while it arrives)." },
+      ],
+    },
+    faqs: [
+      { question: "Is peer-to-peer file transfer safe?", answer: "Here it is end-to-end encrypted twice: WebRTC's own DTLS encryption, plus AES-256-GCM on every piece with a key from the link that never reaches a server. Each piece is authenticated with its position, the whole file is checked with SHA-256, and both screens show a verification code from an ECDH key exchange, so someone in the middle would cause the codes to differ." },
+      { question: "Does my file go through a server?", answer: "No. The file goes directly between the two browsers. To find each other they exchange encrypted connection details through public Nostr relays that KissThePDF doesn't run; a relay sees that two IP addresses are connecting, never the file, its name or the key. The two devices see each other's IP address. There is no TURN server, so file data is never routed through anyone." },
+      { question: "How large a file can I send?", answer: "The sender can pick any size; the limit depends on the receiving browser. Chrome and Edge on a computer write straight to disk and take up to 10 GB, Firefox and Safari on a computer up to 2 GB, and phones up to 500 MB. If a file is too big, the receiver is told before anything is sent." },
+      { question: "Why won't my two devices connect?", answer: "Some networks, such as office, school or mobile carrier networks, block direct connections between devices, and this tool deliberately has no relay server to fall back on. Put both devices on the same Wi-Fi, try a phone hotspot, or use QR / codes (no relay)." },
+      { question: "Do both devices have to stay online?", answer: "Yes. Both tabs must stay open until the end, because nothing is stored anywhere in between. On a phone, keep the page in front with the screen on, as mobile browsers pause background tabs. If the transfer stops, start it again." },
+      { question: "Can I send a file without any relay?", answer: "Yes. Choose QR / codes (no relay): the sender shows an offer code, the receiver scans or pastes it and shows an answer code back. Each browser still asks Google's public STUN server for its own public address. To protect a file you send another way, use [Encrypt File](/encrypt-file)." },
+    ],
+    relatedTools: ["encrypt-file", "file-checksum-calculator", "qr-code-generator", "compress-pdf"],
+  },
   // </files>
 ];

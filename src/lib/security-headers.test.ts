@@ -24,6 +24,14 @@ describe("security headers", () => {
     expect(CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'self'");
   });
 
+  it("lets connections go to https and secure WebSocket origins only (no plain ws: in production)", () => {
+    const connect = CONTENT_SECURITY_POLICY.split("; ").find((d) => d.startsWith("connect-src"))!.split(" ");
+    expect(connect).toContain("https:");
+    expect(connect).toContain("wss:"); // P2P File Transfer's signaling relays
+    if (process.env.NODE_ENV !== "development") expect(connect).not.toContain("ws:");
+    expect(connect).not.toContain("*");
+  });
+
   it("only loosens script, style and font sources on user-code pages", () => {
     const parse = (p: string) => new Map(p.split("; ").map((d) => [d.split(" ")[0], d]));
     const base = parse(CONTENT_SECURITY_POLICY);

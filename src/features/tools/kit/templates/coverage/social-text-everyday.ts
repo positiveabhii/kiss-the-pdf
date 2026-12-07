@@ -118,5 +118,6 @@ export const coverage: Record<string, TemplateCoverage> = {
   "file-checksum-calculator": { none: NO_TEMPLATES.security },
   "file-type-checker": { none: NO_TEMPLATES.validator },
   "change-pdf-password": { none: NO_TEMPLATES.security },
+  "p2p-file-transfer": { none: NO_TEMPLATES.security },
   "text-redactor": { none: "Redaction must be exact and undecorated so nothing hidden can leak; there is no design to template." },
 };

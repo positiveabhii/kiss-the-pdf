@@ -35,6 +35,7 @@ const START_TILES = [
 
 const TABS = [
   { key: "Browse all tools", href: "/tools" },
+  { key: "Send a file (P2P)", href: "/p2p-file-transfer" },
   { key: "AI tools", href: "/ai-tools" },
   { key: "Exam & ID PDFs", href: "/government-exam-pdf-tools" },
 ] as const;

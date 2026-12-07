@@ -167,6 +167,7 @@ export const AI_COVERAGE: Record<string, AiCoverage> = {
   "file-checksum-calculator": { none: NONE.cryptoFile },
   "file-type-checker": { none: NONE.measure },
   "change-pdf-password": { none: NONE.pdfSecurity },
+  "p2p-file-transfer": { none: "Sends your file straight to another device, end-to-end encrypted; the file and its key must never reach a third party, so AI is deliberately not offered." },
   "text-redactor": { ai: ["Find more sensitive items (names, addresses, IDs) as an optional extra pass; the built-in patterns always run first and you review every match"] },
 
   // --- Design -----------------------------------------------------------------

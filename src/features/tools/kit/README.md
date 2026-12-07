@@ -80,7 +80,8 @@ primary action, mono labels.
 - **Honest.** If something can't be done in a browser, say so in the UI. No
   fake results. No network requests (no third-party APIs, no CDNs, no
   analytics). Libraries must be bundled npm packages, imported dynamically
-  inside the tool if large.
+  inside the tool if large. (The single exception, P2P File Transfer, is
+  described under hard rule 1 in `src/features/tools/README.md`.)
 - **Fits the editor screen.** The tool canvas is ~1100px wide; on desktop the
   page itself should not scroll — long output scrolls inside its panel. On
   mobile (390px) everything stacks and nothing overflows sideways.

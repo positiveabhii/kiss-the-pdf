@@ -13,8 +13,12 @@
  * - connect-src allows any https origin (and localhost) because the optional
  *   AI features call the provider the user picks, including custom
  *   OpenAI-compatible endpoints and a local Ollama or LM Studio server, and
- *   OCR downloads its language data from a CDN. Files are never sent
- *   anywhere by the tools themselves.
+ *   OCR downloads its language data from a CDN. It also allows any wss:
+ *   origin because P2P File Transfer finds the other device through public
+ *   Nostr relays (WebSocket) chosen in its code. Files are never sent to any
+ *   server by the tools themselves: that tool's file data goes directly
+ *   between the two browsers over WebRTC (which CSP doesn't govern),
+ *   end-to-end encrypted.
  * - Workers and downloads use blob: URLs.
  */
 
@@ -28,7 +32,7 @@ const BASE: Directives = {
   "style-src": ["'self'", "'unsafe-inline'"],
   "img-src": ["'self'", "data:", "blob:", "https:"],
   "font-src": ["'self'", "data:"],
-  "connect-src": ["'self'", "https:", "http://localhost:*", "http://127.0.0.1:*", "data:", "blob:", ...(isDev ? ["ws:"] : [])],
+  "connect-src": ["'self'", "https:", "wss:", "http://localhost:*", "http://127.0.0.1:*", "data:", "blob:", ...(isDev ? ["ws:"] : [])],
   "worker-src": ["'self'", "blob:"],
   "frame-src": ["'self'", "blob:", "data:"],
   "media-src": ["'self'", "data:", "blob:"],

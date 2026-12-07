@@ -136,12 +136,13 @@ export default function AboutPage() {
             PDF.js for PDFs, qpdf compiled to WebAssembly for passwords and permissions, Tesseract for OCR, and the browser&apos;s own Web Crypto for encryption
             and keys. The result is created in memory and saved to your downloads. There is no upload endpoint, so there is nothing to store or delete.
           </Para>
-          <Para>Three things do reach the network, and they are stated wherever they apply:</Para>
+          <Para>Four things do reach the network, and they are stated wherever they apply:</Para>
           <Bullets
             items={[
               "Google Analytics counts page visits (and sets its cookies). It never receives your files, text or results.",
               "The OCR tool downloads its language data from a public CDN the first time you run it. The data comes to you; your pages don't go anywhere.",
               "Optional AI actions send the content they need straight from your browser to the AI provider you chose, with your own key, and only when you click them.",
+              "P2P File Transfer sends a file, end-to-end encrypted, directly to the other browser you share its link with. Public Nostr relays (not ours) only help the two browsers find each other and see that two IP addresses are connecting, never the file or its key.",
             ]}
           />
           <Para>

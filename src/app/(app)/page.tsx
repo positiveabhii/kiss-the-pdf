@@ -9,6 +9,7 @@ import { UniversalDrop } from "@/components/home/universal-drop";
 import { Toolbox, homeAreas } from "@/components/home/home-sections";
 import { UseCases } from "@/components/home/use-cases";
 import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
+import { SendFileCallout } from "@/components/home/send-file-callout";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd } from "@/lib/json-ld";
@@ -80,6 +81,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdApp) }}
       />
       <HomeStart toolCount={TOOL_COUNT} areas={homeAreas()} drop={<UniversalDrop />} />
+      <SendFileCallout />
       <Toolbox />
       <UseCases />
       <PrivacySection />

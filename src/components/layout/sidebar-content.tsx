@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Clock, Coffee, Home, Info, Mail, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { Clock, Coffee, Home, Info, Mail, Search, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -20,6 +20,9 @@ function groupByCategory(tools: ToolIndexEntry[]): [string, ToolIndexEntry[]][] 
   for (const t of tools) map.set(t.category, [...(map.get(t.category) ?? []), t]);
   return [...map];
 }
+
+/** The peer-to-peer file sending tool, featured at the top of the sidebar. */
+const SEND_FILE_HREF = "/p2p-file-transfer";
 
 const NAV: { label: string; href: string; icon: typeof Home }[] = [
   { label: "Home", href: "/", icon: Home },
@@ -112,6 +115,38 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
             );
           })}
         </div>
+
+        {/* Peer-to-peer file sending: a headline feature, so it sits above the categories. */}
+        {isCollapsed ? (
+          <Link
+            href={SEND_FILE_HREF}
+            onClick={onNavigate}
+            title="Send a file (P2P, no upload)"
+            aria-label="Send a file, peer to peer, no upload"
+            className={cn("kp-tile mx-auto my-1 flex h-10 w-10 bg-lilac", pathname === SEND_FILE_HREF && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
+          >
+            <Send size={17} />
+          </Link>
+        ) : (
+          <Link
+            href={SEND_FILE_HREF}
+            onClick={onNavigate}
+            aria-current={pathname === SEND_FILE_HREF ? "page" : undefined}
+            className={cn(
+              "mt-2 flex items-center gap-2.5 rounded-xl border-2 border-ink px-2.5 py-1.5 text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px",
+              pathname === SEND_FILE_HREF ? "bg-lilac" : "bg-lilac-soft"
+            )}
+          >
+            <span className="kp-tile h-7 w-7 shrink-0 !rounded-md !shadow-none bg-lilac">
+              <Send size={14} strokeWidth={2.2} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block font-display text-[13.5px] font-extrabold tracking-tight">Send a file</span>
+              <span className="block truncate text-[11px] font-semibold text-ink-soft">Device to device, no upload</span>
+            </span>
+            <span className="rounded-full border-2 border-ink bg-butter px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-wider">New</span>
+          </Link>
+        )}
       </div>
 
       {!isCollapsed && <p className="px-6 pb-1 pt-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"Tools"}</p>}

@@ -31,5 +31,6 @@ export const secureTools: ToolLoaders = {
   "file-type-checker": () => import("./FileTypeChecker"),
   "change-pdf-password": () => import("./ChangePdfPassword"),
   "text-redactor": () => import("./TextRedactor"),
+  "p2p-file-transfer": () => import("./P2pFileTransfer"),
   // </files>
 };

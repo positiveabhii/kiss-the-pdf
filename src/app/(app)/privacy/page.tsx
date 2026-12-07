@@ -20,6 +20,7 @@ const headings = [
   { id: "file-data-flow", text: "Where your data goes", level: 2 },
   { id: "stored-locally", text: "What is kept in your browser", level: 2 },
   { id: "ai-tools", text: "AI features and your API key", level: 2 },
+  { id: "p2p-transfer", text: "Sending a file to another device", level: 2 },
   { id: "zero-uploads", text: "Verify it yourself", level: 2 },
   { id: "third-parties", text: "Hosting and third parties", level: 2 },
   { id: "cookies-analytics", text: "Cookies and analytics", level: 2 },
@@ -63,7 +64,7 @@ export default function PrivacyPage() {
               <span>Client-side by design</span>
             </div>
             <p className="leading-relaxed">
-              Every tool runs inside your web browser. Files, pasted text, form values and results are processed on your device and are not sent to a KissThePDF server. The only exception is the optional AI features, described below.
+              Every tool runs inside your web browser. Files, pasted text, form values and results are processed on your device and are not sent to a KissThePDF server. The only exceptions are the optional AI features and P2P File Transfer, which sends a file to another device you choose; both are described below.
             </p>
           </div>
         </section>
@@ -125,6 +126,13 @@ export default function PrivacyPage() {
             </li>
           </ul>
           <p className="text-[16px] leading-[1.75] text-ink-soft">Without a key, nothing changes: every tool works fully and makes no network request for your data.</p>
+        </section>
+
+        <section id="p2p-transfer" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Sending a file to another device</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            <Link href="/p2p-file-transfer" className="font-semibold text-violet underline">P2P File Transfer</Link> is the one tool built to send a file off your device, and only to the other browser you share the link with. The file travels directly between the two browsers over WebRTC, and every piece is encrypted with AES-256-GCM using a key that exists only in the link after the #, which browsers never send to any server. To find each other, the two browsers exchange encrypted connection details through a few public Nostr relays that KissThePDF doesn&apos;t run: a relay can see that two IP addresses are connecting, never the file, its name or the key. Each browser also asks Google&apos;s public STUN server for its own public address, and the two devices see each other&apos;s IP address. There is no TURN server, so the file is never routed through anyone; if a direct connection isn&apos;t possible, the transfer fails. Nothing is stored online, and both tabs must stay open until it finishes. The QR / codes option connects without the relays.
+          </p>
         </section>
 
         <section id="zero-uploads" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
