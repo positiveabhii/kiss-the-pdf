@@ -91,12 +91,12 @@ export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas
         <div className="kp-dot-grid pointer-events-none absolute inset-0 rounded-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-3xl text-center">
           <h1 id="home-title" className="font-display text-[clamp(2rem,4.6vw,3.5rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
-            {"Free tools that"}{" "}
+            {"Free online PDF editor & tools that"}{" "}
             <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"never upload"}</span>{" "}
             {"your files"}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">
-            {`${toolCount} tools for PDFs, invoices, resumes, fonts, design, code and data. Every one runs on your own device.`}
+            {`Merge, compress, edit, sign, convert and view PDFs free on Mac, Windows, Chromebook & mobile — plus GST invoices, fonts, code and data tools (${toolCount} total) on your own device.`}
           </p>
           <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">
             {PROMISES.map((promise) => (
@@ -215,7 +215,7 @@ export function HomeStart({ toolCount, areas, drop }: { toolCount: number; areas
       <section aria-labelledby="home-start-here" className="relative">
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 id="home-start-here" className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink sm:text-[30px]">
-            {"Most-used tools"}
+            {"Most-used PDF & online tools"}
           </h2>
           <div className="hidden gap-2 lg:flex">
             <button type="button" onClick={() => scrollRow(-1)} aria-label={"Scroll left"} className="kp-tile h-9 w-9 rounded-full bg-white">

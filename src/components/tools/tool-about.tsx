@@ -23,6 +23,7 @@ export type AboutTable = NonNullable<ToolDefinition["tables"]>[number];
  */
 export function ToolAbout({
   tool,
+  aboutHeading,
   intro,
   steps,
   stepsHeading,
@@ -38,6 +39,7 @@ export function ToolAbout({
   tables = [],
 }: {
   tool: ToolDefinition;
+  aboutHeading?: string;
   intro: string;
   steps: AboutStep[];
   stepsHeading: string;
@@ -65,7 +67,7 @@ export function ToolAbout({
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">About this tool</p>
             <h2 id="about-tool-heading" className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
-              {`About ${tool.name}`}
+              {aboutHeading || `About ${tool.name}`}
             </h2>
             <p className="mt-4 max-w-3xl text-[16px] leading-[1.75] text-ink-soft">
               <GuideText text={intro} />

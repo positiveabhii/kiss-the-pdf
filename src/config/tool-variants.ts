@@ -190,7 +190,7 @@ const SIZES: SizeSpec[] = [
   {
     kb: 2048,
     label: "2 MB",
-    metaDescription: "Compress a PDF to under 2 MB for long scans on application, e-filing and course portals. Free, no watermark, nothing is uploaded.",
+    metaDescription: "Compress a PDF to under 2 MB free with high quality for application, e-filing and course portals. No upload, no watermark.",
     useCase:
       "2 MB is a common cap for online application portals, court and tax e-filing systems, and learning platforms that accept long scanned documents.",
     realistic:
@@ -221,9 +221,9 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
     definition: {
       name: `Compress PDF to ${s.label}`,
       description: `Reduce a PDF to under ${s.label} in your browser.`,
-      seoTitle: `Compress PDF to ${short} Online Free – No Upload`,
+      seoTitle: `Compress PDF to ${short} Free – Keep High Quality`,
       seoDescription: s.metaDescription,
-      seoH1: `Compress PDF to ${s.label}`,
+      seoH1: `Compress PDF to ${s.label} Without Losing Quality`,
       keywords: [
         `compress pdf to ${short.toLowerCase()}`,
         `reduce pdf size to ${short.toLowerCase()}`,

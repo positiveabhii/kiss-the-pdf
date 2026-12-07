@@ -53,10 +53,10 @@ export function ToolDirectory() {
           {tools.length} browser-local tools
         </span>
         <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
-          Tool <span className="kp-highlight">Directory</span>
+          Free Online PDF &amp; Web <span className="kp-highlight">Tool Directory</span>
         </h1>
         <p className="max-w-2xl text-sm text-ink-soft sm:text-base">
-          Browse and access all {tools.length} client-side features. Processing happens 100% locally inside your browser.
+          Browse all {tools.length} free browser-local PDF editors, converters, invoice makers, font tools and developer utilities. No uploads, no sign-up, no watermarks.
         </p>
       </div>
 

@@ -19,6 +19,9 @@ export type ToolSeo = {
   title: string;
   description: string;
   h1: string;
+  subtitle?: string;
+  aboutHeading?: string;
+  h2s?: [string, string, string];
   primaryKeyword: string;
   secondaryKeywords: [string, string, string];
   lead: string;
@@ -38,6 +41,9 @@ export function applyToolSeo(tool: ToolDefinition): ToolDefinition {
     seoTitle: seo.title,
     seoDescription: seo.description,
     seoH1: seo.h1,
+    ...(seo.subtitle ? { seoSubtitle: seo.subtitle } : {}),
+    ...(seo.aboutHeading ? { seoAboutHeading: seo.aboutHeading } : {}),
+    ...(seo.h2s ? { seoH2s: seo.h2s } : {}),
     keywords: [...new Set([seo.primaryKeyword, ...seo.secondaryKeywords, ...(tool.keywords ?? [])])],
     // The primary keyword must be in the first paragraph: lead with it when the intro's opening sentence lacks it.
     introParagraph: includesPhrase(intro?.split(/(?<=[.!?])\s/)[0], seo.primaryKeyword) ? intro : [seo.lead, intro].filter(Boolean).join(" "),

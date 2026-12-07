@@ -6,12 +6,12 @@ export type PageCopy = { title: string; description: string };
 
 export const PAGE_SEO = {
   "home": {
-    title: "Free PDF, Invoice, Font & Dev Tools: No Upload | KissThePDF",
-    description: "Free tools for PDFs, invoices, resumes, fonts, code and data. Your files never leave your browser: no upload, no sign-up, no watermark.",
+    title: "KissThePDF – Free Online PDF Editor & PDF Tools, No Upload",
+    description: "Free online PDF editor & browser PDF tools: merge, compress, edit, sign, convert & view PDFs free. No upload, no sign-up, no watermark.",
   },
   "tools": {
-    title: "All Free Online Tools \u2013 PDF, Fonts, Invoices & More",
-    description: "Every free KissThePDF tool by category: PDF, business, fonts, design, developer, data, privacy and utilities. All run in your browser.",
+    title: "All 400 Free Online PDF, Business & Dev Tools",
+    description: "Browse 400 free browser tools: 111+ PDF editors and converters plus GST invoices, free fonts, code & data tools. No upload, no sign-up.",
   },
   "ai-tools": {
     title: "Free AI Tools with Your Own API Key",
@@ -43,36 +43,36 @@ export const PAGE_SEO = {
 /** Keyed by category slug (see categorySlug in src/config/categories.ts). */
 export const CATEGORY_SEO: Record<string, PageCopy> = {
   "organization": {
-    title: "Organize PDF Pages – Free Tools, No Upload",
-    description: "Merge, split, reorder, extract and delete PDF pages with free tools that run in your browser. No upload, no sign-up, no watermark.",
+    title: "Organize PDF Pages Free – Merge, Split & Duplicate",
+    description: "Merge, split, duplicate, reorder, extract and delete PDF pages free in your browser. No upload, no sign-up, no watermark.",
   },
   "pages": {
-    title: "PDF Page Tools – Rotate, Crop, Resize Free",
-    description: "Rotate, crop, resize and re-margin PDF pages, or switch them to A4 or Letter, free in your browser. No upload and no sign-up.",
+    title: "PDF Page Tools – Resize, Crop, Rotate, A4 & A3",
+    description: "Resize PDFs to A4, A3, Letter or Legal, crop margins, rotate sideways scans & remove blank pages free in your browser. No upload.",
   },
   "convert": {
-    title: "PDF Converter Tools – Free, No Upload",
-    description: "Convert PDF to Word, JPG, PNG and text, or images to PDF, with OCR for scanned pages. Free tools in your browser, with no upload.",
+    title: "PDF Converter Online Free – JPG, PNG, TIFF, Word",
+    description: "Free PDF converter in your browser: convert PDF to Word, JPG, PNG, TIFF & text, or JPG, PNG, TIFF, GIF & SVG to PDF with OCR.",
   },
   "edit": {
-    title: "Edit PDF Tools – Free Online, No Upload",
-    description: "Add text, images, shapes, highlights, notes and drawings to a PDF with free editing tools in your browser. No upload, no watermark.",
+    title: "Edit PDF Online Free – Highlight, Draw & Annotate",
+    description: "Free online PDF editor with no sign-up: highlight text, add text, images, shapes, pen drawings, strikethrough & sticky notes. No upload.",
   },
   "security": {
-    title: "PDF Security Tools – Protect, Unlock, Redact Free",
-    description: "Password-protect, unlock and redact PDFs, set print and copy permissions, and repair broken PDFs free in your browser. Nothing is uploaded.",
+    title: "PDF Security – Unlock, Protect & Redact PDF Free",
+    description: "Unlock PDF passwords, password-protect with AES-256, redact sensitive text, set permissions and repair broken PDFs free. No upload.",
   },
   "forms": {
-    title: "PDF Form & Signature Tools – Free, No Upload",
-    description: "Fill PDF forms, add fillable fields, sign by drawing or uploading a signature, and flatten forms, free in your browser with no upload.",
+    title: "PDF Form Editor & Signer – Checkboxes & Sign Free",
+    description: "Fill PDF forms, add checkboxes, signature fields, text boxes & date fields, sign by drawing and flatten forms free. No upload.",
   },
   "enhancement": {
-    title: "PDF Enhancement Tools – Page Numbers & More",
-    description: "Add page numbers, headers, footers, watermarks, bookmarks, links and a table of contents to a PDF, free in your browser. No upload.",
+    title: "PDF Page Numbers, Watermarks & Headers Free",
+    description: "Add page numbers, headers, footers, watermarks, clickable links, bookmarks & a table of contents to PDFs free in browser. No upload.",
   },
   "reading": {
-    title: "PDF Reader, Search & Compress Tools – Free",
-    description: "Read, search, present, compare and compress PDFs with free tools that run in your browser. No upload, no sign-up, nothing to install.",
+    title: "PDF Reader, Fullscreen Viewer & Compress PDF Free",
+    description: "Full screen PDF viewer, fast browser PDF reader, compress PDF to 100KB or 2MB, search & compare PDFs free. No upload, no sign-up.",
   },
   "privacy": {
     title: "File & Privacy Tools – Passwords, Encryption, EXIF",

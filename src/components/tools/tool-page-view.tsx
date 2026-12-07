@@ -229,6 +229,9 @@ export function ToolPageView({
         <h1 className="mx-auto max-w-6xl text-balance font-display text-[20px] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[24px]">
           {toolConfig.seoH1 || toolConfig.name}
         </h1>
+        <p className="mx-auto mt-1 max-w-6xl text-[13.5px] leading-snug text-ink-soft sm:text-[14.5px]">
+          {toolConfig.seoSubtitle || toolConfig.description}
+        </p>
         {notice && (
           <p className="mx-auto mt-2 flex max-w-6xl items-start gap-1.5 text-[13px] font-medium leading-snug text-ink-soft">
             <LucideIcons.Info size={14} className="mt-0.5 shrink-0 text-ink" aria-hidden="true" />
@@ -263,6 +266,7 @@ export function ToolPageView({
 
       <ToolAbout
         tool={toolConfig}
+        aboutHeading={toolConfig.seoAboutHeading}
         intro={aboutText}
         steps={steps}
         stepsHeading={toolConfig.seoH2s?.[0] || toolConfig.howTo?.name || `How to use ${toolConfig.name}`}
@@ -286,7 +290,7 @@ function presetHeading(base: ToolDefinition, isVariant: boolean, count: number):
   if (base.presetsHeading) return base.presetsHeading;
   switch (base.id) {
     case "compress-pdf":
-      return "Compress a PDF to a specific size";
+      return "Compress PDF to 100 KB, 200 KB, 1 MB or 2 MB";
     case "free-fonts":
       return isVariant ? "More free font families" : `All ${count} free font families`;
     case "premium-font-alternatives":

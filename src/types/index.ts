@@ -36,6 +36,8 @@ export type ToolDefinition = {
   
   // Extended SEO Content
   seoH1?: string;
+  seoSubtitle?: string;
+  seoAboutHeading?: string;
   seoH2s?: string[];
   introParagraph?: string;
   howTo?: {

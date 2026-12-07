@@ -61,7 +61,23 @@ export function FeaturedCard({ tool: source, big}: { tool: ToolDefinition; big?:
 
 const PDF_COUNT = tools.filter((t) => isPdfCategory(t.category)).length;
 /** The PDF jobs people come for most, as chips on the PDF tile. */
-const PDF_POPULAR = ["merge-pdf", "compress-pdf", "edit-pdf", "draw-signature", "split-pdf", "pdf-to-word", "jpg-to-pdf", "redact-pdf", "protect-pdf", "ocr-pdf"];
+const PDF_POPULAR = [
+  "merge-pdf",
+  "compress-pdf",
+  "edit-pdf",
+  "fullscreen-pdf",
+  "photo-album-pdf",
+  "duplicate-pages",
+  "highlight-pdf",
+  "draw-signature",
+  "split-pdf",
+  "pdf-to-word",
+  "jpg-to-pdf",
+  "remove-pdf-password",
+  "redact-pdf",
+  "protect-pdf",
+  "ocr-pdf",
+];
 /** Short chip labels for the hero; the full names are on the tiles below. */
 const AREA_LABEL: Partial<Record<ToolCategory, string>> = { Privacy: "Privacy", Design: "Design", Developer: "Developer", Data: "Data", Business: "Business", Fonts: "Fonts", Text: "Text", Social: "Social", Utilities: "Utilities" };
 
@@ -89,9 +105,9 @@ export function Toolbox() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h2 id="categories-heading" className="font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-ink sm:text-4xl">
-            {`One toolbox, ${tools.length} free tools`}
+            {`One private toolbox, ${tools.length} free PDF & web tools`}
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{"Pick a kind of work. Every tool opens straight away, with nothing to install or sign up for."}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{"Pick a PDF or web tool below. Every tool opens instantly in your browser with no sign-up, no upload and no watermark."}</p>
         </div>
         <Link href={"/tools"} className="kp-btn-secondary !rounded-xl">
           {"Browse all tools"} <ArrowRight size={16} />
@@ -105,8 +121,8 @@ export function Toolbox() {
             <ToolIcon name="FileText" size={19} strokeWidth={2.2} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-xl font-extrabold uppercase leading-none tracking-tight text-ink">{"PDF tools"}</h3>
-            <p className="mt-1 text-sm font-medium text-ink">{"Merge, compress, edit, sign, convert, protect and read PDFs without uploading them."}</p>
+            <h3 className="font-display text-xl font-extrabold uppercase leading-none tracking-tight text-ink">{"Free Online PDF Editor & Toolkit"}</h3>
+            <p className="mt-1 text-sm font-medium text-ink">{"Merge, compress, edit, highlight, sign, convert, unlock and view PDFs full screen in your browser — no upload."}</p>
           </div>
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{`${PDF_COUNT} tools`}</span>
         </div>

@@ -6,10 +6,10 @@ export const siteConfig = {
    */
   alternateNames: ["Kiss The PDF"],
 
-  tagline: "Free, Privacy-First PDF Toolkit",
+  tagline: "Free Online PDF Editor & Browser PDF Tools (No Upload)",
 
   description:
-    "Free PDF tools that run in your browser. Merge, split, compress, edit, convert and protect PDFs with no uploads and no sign-up.",
+    "Free online PDF editor & browser PDF tools: merge, compress, edit, sign, convert & view PDFs free. No upload, no sign-up, no watermark.",
 
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.kissthepdf.space",
 
@@ -374,7 +374,31 @@ export const siteConfig = {
     "pdf search",
     "search inside pdf",
     "pdf fullscreen",
+    "fullscreen pdf",
+    "full screen pdf",
+    "full screen pdf viewer",
+    "view pdf full screen",
     "pdf presentation",
+    "photo album pdf",
+    "pdf photo album",
+    "duplicate pdf page",
+    "duplicate pdf pages",
+    "pdf page duplicator",
+    "pdf highlighter",
+    "highlight text in pdf",
+    "pdf to tiff converter",
+    "tiff to pdf converter",
+    "svg to pdf converter",
+    "gif to pdf",
+    "free pdf page organizer",
+    "compress pdf to 2mb",
+    "pdf pen tool",
+    "online pen tool",
+    "pdf eraser tool",
+    "add checkboxes to a pdf form",
+    "a3 pdf converter",
+    "a4 pdf converter",
+    "remove metadata from pdf",
 
     // =========================================================
     // AI / 2026 TREND TERMS

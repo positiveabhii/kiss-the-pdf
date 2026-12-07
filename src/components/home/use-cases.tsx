@@ -148,7 +148,7 @@ export function UseCases() {
       <div className="mb-6 max-w-3xl">
         <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"Use cases"}</p>
         <h2 id="use-cases-heading" className="mt-1 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-6xl">
-          {"Free tools"}{" "}
+          {"Free PDF & web tools"}{" "}
           <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"by job"}</span>
         </h2>
         <p className="mt-4 text-[16px] leading-relaxed text-ink">{"Skip the feature lists. Pick what you're doing and go straight to the result, made on your own device."}</p>

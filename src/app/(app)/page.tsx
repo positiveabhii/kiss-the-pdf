@@ -21,7 +21,22 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
   absoluteTitle: true,
   // A short list of head terms; each tool page carries its own (see the note on siteConfig.keywords).
-  keywords: ["free pdf tools", "online pdf editor", "merge pdf", "compress pdf", "pdf to word", "sign pdf", "free online tools", "gst invoice generator", "free fonts", "json formatter", "emi calculator", "tools without upload"],
+  keywords: [
+    "kisspdf",
+    "free online pdf editor",
+    "free pdf tools",
+    "online pdf editor no sign up",
+    "free pdf editor mac",
+    "merge pdf",
+    "compress pdf",
+    "pdf to word",
+    "full screen pdf viewer",
+    "duplicate pdf page",
+    "pdf highlighter",
+    "sign pdf",
+    "free online tools",
+    "tools without upload",
+  ],
 });
 
 /**
