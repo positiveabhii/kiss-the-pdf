@@ -1,71 +1,146 @@
 <div align="center">
-  <img src="public/PDF.png" alt="Kiss the PDF Logo" width="120" />
-  <h1>Kiss the PDF</h1>
-  <p><strong>A free, privacy-first alternative to iLovePDF.</strong></p>
-  <p>Kiss the PDF goodbye. Powerful document utilities right in your browser.</p>
+  <img src="public/PDF.png" alt="KissThePDF logo" width="96" />
+  <h1>KissThePDF</h1>
+  <p><strong>400 free PDF, business, developer and everyday tools that run in your browser.</strong><br/>
+  Your files never leave your device: no upload, no sign-up, no watermark.</p>
 
   <p>
-    <a href="https://kissthepdf.space/docs"><strong>📚 Read Documentation (/docs)</strong></a> •
-    <a href="https://kissthepdf.space/contact"><strong>✉️ Contact</strong></a>
+    <a href="https://www.kissthepdf.space"><strong>Open the app →</strong></a> ·
+    <a href="https://www.kissthepdf.space/tools">All tools</a> ·
+    <a href="https://github.com/positiveabhii/kiss-the-pdf/issues/new/choose">Report a bug or request a tool</a> ·
+    <a href="https://www.kissthepdf.space/contact">Contact</a>
   </p>
 
-  <br />
-
-  <a href="https://kissthepdf.space">
-    <img src="public/ss.png" alt="KissThePDF Web Application Screenshot" width="100%" style="border-radius: 12px; border: 1px solid #e2e8f0;" />
+  <a href="https://www.kissthepdf.space">
+    <img src=".github/assets/home.png" alt="The KissThePDF home page: search 400 tools, drop a file, browse categories" width="100%" />
   </a>
 </div>
 
 ---
 
-## 🌟 Philosophy
+## What it is
 
-Our core philosophy is simple: **Your files belong to you.**
+KissThePDF started as a privacy-first alternative to iLovePDF and grew into one toolbox for the small jobs people do every day: merge or compress a PDF, sign a form, make a GST invoice or a resume, format JSON, clean a CSV, download a free font, or copy a good Claude prompt.
 
-*   **Free to use**: Everyone should have access to high-quality document tools. No paywalls.
-*   **Privacy-First**: No mandatory accounts, no selling user data, no tracking.
-*   **Local Processing**: Whenever technically possible, processing happens directly in your browser using Web Workers and WebAssembly (WASM). Your files never touch our servers.
-*   **Fast and Accessible**: A minimal, fast user experience built with modern web standards, focusing on accessibility and responsive design.
+Every tool processes files and text **in your browser** with JavaScript, Web Workers and WebAssembly. There is no processing backend, no database and no account. The only thing that ever leaves your device is an optional AI request, and only when you click it, from your browser straight to the AI provider you chose, using your own key.
 
-## 📚 Documentation
+## Highlights
 
-User documentation is available at **[kissthepdf.space/docs](https://kissthepdf.space/docs)**:
+- **400 tools in 18 categories**, plus **338 preset pages** for common jobs (for example *Compress PDF to 100 KB* or *JSON minifier*).
+- **A full PDF toolkit (112 tools):** merge, split, compress to an exact KB target, edit, annotate, sign, fill and build forms, redact, protect and unlock, OCR, PDF to Word, page numbers, watermarks, bookmarks and more.
+- **Business documents:** GST invoices, receipts, quotations, purchase orders, credit notes and 30+ business and finance calculators, all exported as real PDFs.
+- **Resume Maker:** 24 templates (5 ATS-safe), 15 example resumes, a built-in checker, and PDF or Word download.
+- **Free font library:** 117 open-licensed font families, self-hosted, with previews, pairing and free alternatives to paid typefaces.
+- **Claude prompt library:** 29 detailed, ready-to-use prompts for work, writing, study, business, coding and documents. Browse them as cards, fill in the blanks, copy, or open them straight in Claude.
+- **Government exam and ID pages:** 14 tools preset to official Indian upload rules (NEET, JEE Main, CUET, GATE, IBPS, RRB and more). Each one quotes the official requirement word for word, with its source and the date it was last checked.
+- **Optional AI on 89 tools**, using your own key: Claude, OpenAI, Gemini, DeepSeek, Mistral, Groq, OpenRouter, or Ollama running locally. AI is deliberately left off tools that handle secrets.
+- **Built for speed:** an installable PWA, keyboard shortcuts (⌘K to search, ⌘O to open a file, ⌘V to paste), recent tools and favorites stored locally, and light and dark themes.
 
-*   **[Getting Started](https://kissthepdf.space/docs/getting-started)**: Overview of KissThePDF tools and local file processing.
-*   **[All Tools Reference](https://kissthepdf.space/docs/tools)**: Reference for every PDF utility.
-*   **[Architecture](https://kissthepdf.space/docs/architecture)**: Deep dive into Next.js 16, TypeScript, pdf-lib, PDF.js, and Web Workers.
+<table>
+  <tr>
+    <td width="33%"><img src=".github/assets/tool.png" alt="Compress PDF: pick a quality level or an exact target size" /></td>
+    <td width="33%"><img src=".github/assets/resume.png" alt="Resume Maker with a live preview" /></td>
+    <td width="33%"><img src=".github/assets/prompts.png" alt="Claude prompt library shown as cards" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Compress PDF</sub></td>
+    <td align="center"><sub>Resume Maker</sub></td>
+    <td align="center"><sub>Claude prompts</sub></td>
+  </tr>
+</table>
 
-## 🏗️ Architecture
+## What's inside
 
-Built on a modern stack:
-* Next.js 16+ (App Router & Turbopack)
-* React 19 & TypeScript
-* Tailwind CSS v4
-* Client-Side PDF Engines (`pdf-lib`, `pdfjs-dist`, WebAssembly)
+| Category | Tools | Examples |
+| --- | ---: | --- |
+| Organize PDFs | 10 | Merge, split, extract, delete and reorder pages |
+| Page tools | 20 | Rotate, crop, resize, A4/Letter, margins, remove blank pages |
+| Convert | 19 | JPG/PNG/WebP to PDF, PDF to images, OCR PDF, PDF to Word |
+| Edit & annotate | 18 | Edit PDF, add text and images, draw, highlight, comments, whiteout |
+| PDF security | 12 | Protect, unlock, permissions, redact, repair |
+| Forms & sign | 13 | Fill forms, add fields, draw or upload a signature, flatten, metadata |
+| Enhance | 9 | Page numbers, header and footer, watermark, bookmarks, table of contents |
+| Read & compress | 11 | Compress PDF, reader, presentation mode, compare, chat with or summarize a PDF |
+| File & privacy | 19 | Password and key generators, file encryption, 2FA codes, EXIF remover, checksums |
+| Design tools | 40 | Gradients, palettes, contrast checker, shadows, SVG tools, favicons |
+| Developer tools | 65 | JSON formatter, Base64, regex tester and library, JWT, diff, UUID, hashes |
+| Data & CSV | 26 | CSV viewer and cleaner, charts, CSV/JSON/SQL converters, mock data |
+| Business | 44 | Invoice, receipt and quotation makers, Resume Maker, GST, margin and SIP calculators |
+| Everyday utilities | 58 | EMI, unit converter, BMI, age, CGPA, QR codes, timers |
+| Font tools | 5 | Free fonts, premium font alternatives, font pairing, fancy text, TTF to WOFF |
+| Text tools | 18 | Text cleaner, sort lines, find and replace, Markdown editor, Markdown to PDF |
+| Social media tools | 12 | Image resizer, post maker, captions, hashtags, thread splitter, bio generator |
+| Claude prompts | 29 prompts | Tailor a resume, review a contract, debug an error, build a study plan |
 
-We strictly avoid unnecessary backend infrastructure. There is no database, Redis, or authentication layer. Everything is designed to be lightweight and frontend-first.
+## How privacy works
 
-## 💻 Local Development
+- **Local processing.** PDFs are read and written with `pdf-lib`, `pdfjs-dist`, `qpdf` (WebAssembly) and `tesseract.js` in the browser. Heavy work runs in Web Workers so the page stays responsive.
+- **Nothing to store.** There is no database and no user accounts. Recent tools, favorites, saved business details and AI keys live in your browser's own storage.
+- **AI is opt-in.** AI actions run only when you click one, sending what that action needs from your browser to the provider you picked. KissThePDF has no AI server in between.
+- **Strict headers.** The site ships a Content Security Policy and other security headers. See [SECURITY.md](SECURITY.md) and the [security page](https://www.kissthepdf.space/security).
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack) and React 19
+- TypeScript (strict) and Tailwind CSS v4
+- `pdf-lib`, `pdfjs-dist`, `@neslinesli93/qpdf-wasm`, `tesseract.js`, `docx`
+- Vitest for unit tests and Playwright for the proof screenshots and benchmarks
+- Every tool, preset and category page is prerendered at build time with its own metadata and JSON-LD; the only server route is an IndexNow ping for search engines
+
+## Project structure
+
+```text
+src/
+  app/                  Routes: home, /[tool], /tools/[category], /ai-tools, legal pages, sitemap
+  config/               Tool definitions (tools.ts, toolsets/*), categories, presets, SEO copy
+  features/tools/       Each tool's UI and logic, grouped by area, with a registry per folder
+    kit/, core/         Shared tool UI (panels, drop zones, results, templates)
+    ai-kit/             Bring-your-own-key AI: providers, settings, coverage
+    prompts/            Claude prompt library data, cards and fill-in page
+  components/           Layout (sidebar, search), home page, tool page chrome
+  content/              Use-case data (exam and ID pages) and proof corpus
+scripts/                SEO and data validators, tool dates, a11y check, proof harness
+```
+
+A tool is a definition in `src/config/toolsets/*.ts` plus a lazily loaded component registered in `src/features/tools/<area>/registry.ts`. See [ARCHITECTURE.md](ARCHITECTURE.md) and [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Local development
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result. See [DEVELOPMENT.md](DEVELOPMENT.md) for more.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build; validates the exam pages first and checks the SEO of every built page afterwards |
+| `npm test` | Unit tests (about 4,400, Vitest) |
+| `npm run lint` | ESLint |
+| `npm run seo:check` | Titles, descriptions, canonicals, JSON-LD and sitemap on the built HTML |
+| `npm run check:use-cases` | The exam and ID page records: official sources, duplicate titles, presets |
+| `npm run a11y` | Accessibility checks |
+| `npm run proof` | Regenerates the measured benchmarks and screenshots shown on tool pages |
 
-## 🛡️ Security
+## Feedback and contributions
 
-Please report vulnerabilities privately by email to **abhijain3002@gmail.com**. See [SECURITY.md](SECURITY.md).
+Found a bug, a wrong result or a tool you wish existed? [Open an issue](https://github.com/positiveabhii/kiss-the-pdf/issues/new/choose): there are templates for bugs, new tools, performance and UI problems. To contribute code, please open an issue or [get in touch](https://www.kissthepdf.space/contact) first, because the code is not openly licensed (see [License](#license)).
 
-## 👨‍💻 Maintainer
+## Security
 
-Built and maintained by **Abhi**.
+Please report vulnerabilities privately to **abhijain3002@gmail.com** rather than in a public issue. See [SECURITY.md](SECURITY.md).
 
-*   Email: [abhijain3002@gmail.com](mailto:abhijain3002@gmail.com)
-*   LinkedIn: [in/abhijain03](https://www.linkedin.com/in/abhijain03/)
-*   Instagram: [@abhii__jainn](https://www.instagram.com/abhii__jainn/)
+## Maintainer
 
-## 📄 License
+Built and maintained by **Abhi Jain**.
 
-Copyright © 2024–2026 Abhi Jain. All rights reserved. This is proprietary software; see [LICENSE](LICENSE).
+- Email: [abhijain3002@gmail.com](mailto:abhijain3002@gmail.com)
+- LinkedIn: [in/abhijain03](https://www.linkedin.com/in/abhijain03/)
+- Instagram: [@abhii__jainn](https://www.instagram.com/abhii__jainn/)
+- Support the project: [Buy me a coffee](https://buymeacoffee.com/abhijain30g)
+
+## License
+
+Copyright © 2024–2026 Abhi Jain. All rights reserved. The source is public to read, but it is not open source: copying, modifying or redistributing it needs written permission. See [LICENSE](LICENSE). The hosted app at [kissthepdf.space](https://www.kissthepdf.space) is free to use.

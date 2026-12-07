@@ -37,8 +37,7 @@ const toolsIn = (category: ToolCategory) => tools.filter((tool) => tool.category
 const hubName = (category: ToolCategory, name: string) =>
   /\b(tools|pdfs)\b/i.test(name) ? name : isPdfCategory(category) && !/\bpdf\b/i.test(name) ? `${name} PDF tools` : `${name} tools`;
 
-/** Hub → preset pages: every variant built on a tool in this category (capped so the hub stays scannable). */
-const MAX_PRESETS = 24;
+/** Hub → preset pages: every variant built on a tool in this category so none are orphaned from the category hub. */
 function presetsIn(category: ToolCategory) {
   const ids = new Set(toolsIn(category).map((tool) => tool.id));
   return toolVariants.filter((v) => ids.has(v.baseToolId));
@@ -209,9 +208,9 @@ export default async function CategoryPage({ params }: Props) {
 
       {presets.length > 0 && (
         <section aria-labelledby="presets">
-          <SectionTitle id="presets">Ready-made presets</SectionTitle>
+          <SectionTitle id="presets">Ready-made presets ({presets.length})</SectionTitle>
           <ul className="flex flex-wrap gap-2">
-            {presets.slice(0, MAX_PRESETS).map((v) => (
+            {presets.map((v) => (
               <li key={v.slug}>
                 <Link href={`/${v.slug}`} className={cn("inline-block rounded-full border-2 border-ink px-3 py-1 text-sm font-bold text-ink transition-transform hover:-translate-y-px", style.soft)}>
                   {v.definition.name}
@@ -219,11 +218,6 @@ export default async function CategoryPage({ params }: Props) {
               </li>
             ))}
           </ul>
-          {presets.length > MAX_PRESETS && (
-            <p className="mt-3 text-sm text-ink-muted">
-              And {presets.length - MAX_PRESETS} more, linked from each tool&apos;s page.
-            </p>
-          )}
         </section>
       )}
 

@@ -1,8 +1,12 @@
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
+import { toolVariants } from "@/config/tool-variants";
+import { CATEGORIES, categoryHref } from "@/config/categories";
+import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
 
-const INDEXNOW_KEY = "4a8f9c1e2b3d4e5f6a7b8c9d0e1f2a3b";
-const INDEXNOW_KEY_LOCATION = `${siteConfig.url}/4a8f9c1e2b3d4e5f6a7b8c9d0e1f2a3b.txt`;
+// Matches public/52cd2bb4794c448188d14b5d5da48fcc.txt
+const INDEXNOW_KEY = "52cd2bb4794c448188d14b5d5da48fcc";
+const INDEXNOW_KEY_LOCATION = `${siteConfig.url}/${INDEXNOW_KEY}.txt`;
 
 export async function POST(request: Request) {
   try {
@@ -12,12 +16,21 @@ export async function POST(request: Request) {
     if (Array.isArray(body.urls) && body.urls.length > 0) {
       urlList = body.urls;
     } else {
-      // Default to core public landing & tool URLs
+      // Submit every indexable route: core pages, category hubs, tools, presets and use-case pages.
       urlList = [
         `${siteConfig.url}/`,
         `${siteConfig.url}/tools`,
+        `${siteConfig.url}/ai-tools`,
+        `${siteConfig.url}${casePath(HUB_SLUG)}`,
+        `${siteConfig.url}/about`,
+        `${siteConfig.url}/privacy`,
+        `${siteConfig.url}/security`,
+        `${siteConfig.url}/terms`,
         `${siteConfig.url}/contact`,
+        ...CATEGORIES.map((c) => `${siteConfig.url}${categoryHref(c)}`),
         ...tools.map((t) => `${siteConfig.url}${t.href}`),
+        ...toolVariants.map((v) => `${siteConfig.url}/${v.slug}`),
+        ...useCases.map((u) => `${siteConfig.url}${casePath(u.slug)}`),
       ];
     }
 

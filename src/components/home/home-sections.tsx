@@ -8,6 +8,7 @@ import { ToolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
 import type { ToolCategory, ToolDefinition } from "@/types";
 import { categoryBlurb, categoryHeading, categoryLabel } from "@/config/category-copy";
+import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -82,6 +83,9 @@ const PDF_POPULAR = [
 const AREA_LABEL: Partial<Record<ToolCategory, string>> = { Privacy: "Privacy", Design: "Design", Developer: "Developer", Data: "Data", Business: "Business", Fonts: "Fonts", Text: "Text", Social: "Social", Utilities: "Utilities" };
 
 const countIn = (cat: ToolCategory) => tools.filter((t) => t.category === cat).length;
+/** What a category's count shows: the Prompts category counts its prompts, not its one library tool. */
+const itemCount = (cat: ToolCategory) => (cat === "Prompts" ? PROMPTS.length : countIn(cat));
+const itemUnit = (cat: ToolCategory) => (cat === "Prompts" ? "prompts" : "tools");
 /** The categories outside the PDF toolkit that have tools, in display order. */
 const GENERAL = CATEGORIES.filter((cat) => !isPdfCategory(cat) && countIn(cat) > 0);
 
@@ -89,7 +93,7 @@ const GENERAL = CATEGORIES.filter((cat) => !isPdfCategory(cat) && countIn(cat) >
 export function homeAreas(): { label: string; count: number; href: string; tile: string; icon: string }[] {
   return [
     { label: "PDF", count: PDF_COUNT, href: "#pdf-tools", tile: "bg-sky", icon: "FileText" },
-    ...GENERAL.map((cat) => ({ label: AREA_LABEL[cat] ?? categoryLabel(cat), count: countIn(cat), href: categoryHref(cat), tile: categoryStyle(cat).tile, icon: categoryStyle(cat).icon })),
+    ...GENERAL.map((cat) => ({ label: AREA_LABEL[cat] ?? categoryLabel(cat), count: itemCount(cat), href: categoryHref(cat), tile: categoryStyle(cat).tile, icon: categoryStyle(cat).icon })),
   ];
 }
 
@@ -143,7 +147,7 @@ export function Toolbox() {
             <span className="mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"By task"}</span>
             {PDF_CATEGORIES.map((cat) => (
               <Link key={cat} href={categoryHref(cat)} className={cn("rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold text-ink hover:-translate-y-px", categoryStyle(cat).soft)}>
-                {categoryHeading(cat)} <span className="font-mono text-[10px] text-ink-muted">{countIn(cat)}</span>
+                {categoryHeading(cat)} <span className="font-mono text-[10px] text-ink-muted">{itemCount(cat)}</span>
               </Link>
             ))}
           </p>
@@ -155,17 +159,17 @@ export function Toolbox() {
         {GENERAL.map((cat) => {
           const style = categoryStyle(cat);
           const label = categoryLabel(cat);
-          const count = countIn(cat);
+          const count = itemCount(cat);
           const examples = (FEATURED[cat] ?? []).map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
           return (
             <li key={cat} className="kp-card flex flex-col overflow-hidden">
-              <Link href={categoryHref(cat)} aria-label={`${label}: all ${count} tools`} className={cn("group flex items-center gap-3 border-b-2 border-ink p-3", style.band)}>
+              <Link href={categoryHref(cat)} aria-label={`${label}: all ${count} ${itemUnit(cat)}`} className={cn("group flex items-center gap-3 border-b-2 border-ink p-3", style.band)}>
                 <span className="kp-tile h-9 w-9 shrink-0 bg-white">
                   <ToolIcon name={style.icon} size={16} strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[16px] font-extrabold uppercase leading-none tracking-tight">{label}</span>
-                  <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{`${count} tools`}</span>
+                  <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{`${count} ${itemUnit(cat)}`}</span>
                 </span>
                 <ArrowRight size={16} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>

@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
 import type { ToolChange } from "@/lib/tool-dates";
 import type { ToolDefinition } from "@/types";
+import type { GuideSection } from "@/content/guides/types";
 
 export type AboutStep = { name: string; text: string };
 export type AboutFaq = { question: string; answer: string };
@@ -25,6 +26,7 @@ export function ToolAbout({
   tool,
   aboutHeading,
   intro,
+  guideSections = [],
   steps,
   stepsHeading,
   faqs,
@@ -41,6 +43,7 @@ export function ToolAbout({
   tool: ToolDefinition;
   aboutHeading?: string;
   intro: string;
+  guideSections?: GuideSection[];
   steps: AboutStep[];
   stepsHeading: string;
   faqs: AboutFaq[];
@@ -168,6 +171,48 @@ export function ToolAbout({
             </ol>
           </div>
         )}
+
+        {/* Guide sections for tools whose detailed guidance lives in src/content/guides */}
+        {guideSections.map((section) => {
+          const blocks = section.blocks.filter((b) => b.type !== "steps");
+          if (blocks.length === 0) return null;
+          return (
+            <div key={section.heading}>
+              <SectionHeading>{section.heading}</SectionHeading>
+              <div className="kp-card space-y-3 p-5 sm:p-6">
+                {blocks.map((block, idx) => {
+                  if (block.type === "p") {
+                    return (
+                      <p key={idx} className="text-[15px] leading-relaxed text-ink-soft">
+                        <GuideText text={block.text} />
+                      </p>
+                    );
+                  }
+                  if (block.type === "list") {
+                    return (
+                      <ul key={idx} className="list-inside list-disc space-y-1.5 text-[14.5px] leading-relaxed text-ink-soft">
+                        {block.items.map((item) => (
+                          <li key={item}>
+                            <GuideText text={item} />
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  }
+                  if (block.type === "tip") {
+                    return (
+                      <p key={idx} className="rounded-xl border-2 border-ink bg-butter-soft px-4 py-3 text-[14px] font-medium leading-relaxed text-ink">
+                        <strong className="mr-1 font-extrabold">Tip:</strong>
+                        <GuideText text={block.text} />
+                      </p>
+                    );
+                  }
+                  return null;
+                })}
+              </div>
+            </div>
+          );
+        })}
 
         {/* FAQ: open by default so the answers are visible; each can be folded. */}
         {faqs.length > 0 && (

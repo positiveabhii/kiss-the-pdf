@@ -59,7 +59,17 @@ export function ToolPageView({
 
   // Indexable copy, shown below the tool. A tool without its own steps or FAQ
   // falls back to the matching how-to guide's (the guide pages themselves are gone).
-  const aboutText = toolConfig.introParagraph ?? guide?.summary ?? toolConfig.seoDescription;
+  const aboutBase = toolConfig.introParagraph ?? guide?.summary ?? toolConfig.seoDescription;
+  const wordCount = aboutBase.trim().split(/\s+/).length;
+  // Tools without their own long intro inherit the short SEO lead plus guide summary and sections so no page is thin.
+  const aboutText =
+    !isVariant && wordCount < 60 && guide?.summary && !aboutBase.toLowerCase().includes(guide.summary.slice(0, 30).toLowerCase())
+      ? `${aboutBase} ${guide.summary}`
+      : aboutBase;
+  const guideSections =
+    !isVariant && wordCount < 60 && guide
+      ? guide.sections.filter((s) => s.blocks.some((b) => b.type !== "steps"))
+      : [];
   const faqs = toolConfig.faqs?.length ? toolConfig.faqs : (guide?.faqs ?? []);
   const guideSteps: AboutStep[] =
     guide?.sections.flatMap((section) => section.blocks).find((b) => b.type === "steps")?.items.map((i) => ({ name: i.title, text: i.text })) ?? [];
@@ -147,17 +157,17 @@ export function ToolPageView({
   } : null;
 
   // The steps as structured data, so search and AI assistants can quote them. English copy only.
-  const jsonLdHowTo = toolConfig.howTo ? {
+  const jsonLdHowTo = steps.length > 0 ? {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    "name": toolConfig.howTo.name,
-    "description": toolConfig.howTo.description,
+    "name": toolConfig.howTo?.name ?? (toolConfig.seoH2s?.[0] || `How to use ${toolConfig.name}`),
+    "description": toolConfig.howTo?.description ?? toolConfig.seoDescription,
     "tool": { "@type": "HowToTool", "name": `${siteConfig.name} ${toolConfig.name}` },
-    "step": toolConfig.howTo.steps.map((step, i) => ({
+    "step": steps.map((step, i) => ({
       "@type": "HowToStep",
       "position": i + 1,
       "name": step.name,
-      "text": step.text,
+      "text": guidePlainText(step.text),
       "url": canonicalUrl,
     })),
   } : null;
@@ -268,6 +278,7 @@ export function ToolPageView({
         tool={toolConfig}
         aboutHeading={toolConfig.seoAboutHeading}
         intro={aboutText}
+        guideSections={guideSections}
         steps={steps}
         stepsHeading={toolConfig.seoH2s?.[0] || toolConfig.howTo?.name || `How to use ${toolConfig.name}`}
         faqs={faqs}
