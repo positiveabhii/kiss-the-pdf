@@ -1,6 +1,7 @@
 import type { ToolCategory } from "@/types";
 import { tools } from "./tools";
 import { toolVariants } from "./tool-variants";
+import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
 
 /**
  * The few fields client components need about every tool (sidebar, search,
@@ -26,6 +27,8 @@ export type ToolIndex = {
   tools: ToolIndexEntry[];
   /** Paths of preset variant pages ("/json-minifier"), which also render the tool chrome. */
   variantPaths: string[];
+  /** The Claude prompt library's prompts (titles only), listed under the Prompts category in the sidebar. */
+  prompts: { id: string; title: string }[];
 };
 
 let cached: ToolIndex | undefined;
@@ -42,6 +45,7 @@ export function buildToolIndex(): ToolIndex {
       ...(t.keywords?.length ? { keywords: t.keywords.slice(0, 6) } : {}),
     })),
     variantPaths: toolVariants.map((v) => `/${v.slug}`),
+    prompts: PROMPTS.map((p) => ({ id: p.id, title: p.title })),
   };
   return cached;
 }

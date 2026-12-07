@@ -15,7 +15,8 @@ export type ToolCategory =
   | "Utilities"
   | "Fonts"
   | "Text"
-  | "Social";
+  | "Social"
+  | "Prompts";
 
 export type ToolStatus = "implemented" | "partially_implemented" | "planned" | "active" | "placeholder";
 

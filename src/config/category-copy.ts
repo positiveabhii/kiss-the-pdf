@@ -24,6 +24,7 @@ export const CATEGORY_HEADING: Record<string, string> = {
   "Fonts": "Font tools",
   "Text": "Text tools",
   "Social": "Social media tools",
+  "Prompts": "Claude prompts",
 };
 
 /** One-line description on the home page category grid. */
@@ -46,6 +47,7 @@ export const CATEGORY_BLURB: Record<string, string> = {
   "Fonts": "Download free, open-licensed fonts and find free alternatives to premium typefaces.",
   "Text": "Count, clean, convert, compare and rewrite text.",
   "Social": "Captions, hashtags, bios, post previews and image sizes for every platform.",
+  "Prompts": "Detailed, ready-to-use Claude prompts for work, study, coding and documents. Fill in, copy, paste.",
 };
 
 const or = (map: Record<string, string>, id: string) => map[id] ?? id;

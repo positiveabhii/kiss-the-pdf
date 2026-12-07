@@ -6,8 +6,8 @@ export type PageCopy = { title: string; description: string };
 
 export const PAGE_SEO = {
   "home": {
-    title: "Free PDF Tools That Never Upload Your Files | KissThePDF",
-    description: "Merge, compress, sign and convert PDFs free. Your files never leave your browser: no upload, no sign-up, no watermark.",
+    title: "Free PDF, Invoice, Font & Dev Tools: No Upload | KissThePDF",
+    description: "Free tools for PDFs, invoices, resumes, fonts, code and data. Your files never leave your browser: no upload, no sign-up, no watermark.",
   },
   "tools": {
     title: "All Free Online Tools \u2013 PDF, Fonts, Invoices & More",
@@ -89,6 +89,10 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
   "social": {
     title: "Free Social Media Tools \u2013 Sizes, Captions, Bios",
     description: "Resize images for every platform, format captions, split threads, preview posts and write bios and hashtags. Free, nothing is uploaded.",
+  },
+  "prompts": {
+    title: "Free Claude Prompts \u2013 Copy, Fill In, Paste",
+    description: "Detailed, ready-to-use Claude prompts for resumes, emails, study, code review, contracts and budgets. Fill in the blanks and copy. Free.",
   },
   "developer": {
     title: "Free Developer Tools Online – No Sign-Up",

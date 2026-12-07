@@ -30,6 +30,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "QR Code Generator", href: "/qr-code-generator" },
       { label: "EMI Calculator", href: "/emi-calculator" },
       { label: "Encrypt File", href: "/encrypt-file" },
+      { label: "Claude Prompts", href: "/claude-prompts" },
       { label: "All tools", href: "/tools" },
     ],
   },

@@ -111,9 +111,12 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           {visible.map((source) => {
             const active = source.href === pathname;
             const tool = source;
+            // A link to a #section of the current page (a prompt on /tools/prompts) is a plain
+            // anchor, so the browser fires hashchange and the page can react to it.
+            const ItemLink = tool.href.startsWith(`${pathname}#`) ? "a" : Link;
             return (
               <li key={tool.id}>
-                <Link
+                <ItemLink
                   href={tool.href}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
@@ -123,7 +126,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
                   )}
                 >
                   {tool.name}
-                </Link>
+                </ItemLink>
               </li>
             );
           })}

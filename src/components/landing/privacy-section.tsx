@@ -35,7 +35,7 @@ const VERIFY: { icon: typeof FileText; title: string; steps: string[] }[] = [
 /** "How it works" and the privacy model, told as one story, ending with how to verify it. */
 export function PrivacySection() {
   return (
-    <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden border-b-2 border-ink bg-ink py-24 text-white">
+    <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden border-b-2 border-ink bg-ink py-14 text-white">
       <div
         className="kp-dot-grid-light pointer-events-none absolute inset-0"
         aria-hidden="true"
@@ -46,7 +46,7 @@ export function PrivacySection() {
             <div>
               <span className="kp-eyebrow mb-5">{"How it works"}</span>
               <h2 className="kp-heading">
-                {"How"} <span className="text-butter">{"no-upload"}</span> {"PDF tools work"}
+                {"How"} <span className="text-butter">{"no-upload"}</span> {"tools work"}
               </h2>
               <p className="mt-3 font-display text-xl font-extrabold tracking-tight text-white/80">{"Your files. Your device. Nowhere else."}</p>
             </div>
@@ -56,18 +56,18 @@ export function PrivacySection() {
           </div>
         </Reveal>
 
-        <StaggerGrid staggerMs={110} className="mt-14 grid gap-5 md:grid-cols-3">
+        <StaggerGrid staggerMs={110} className="mt-8 grid gap-5 md:grid-cols-3">
           {STEPS.map((step, i) => {
             const Icon = step.icon;
             return (
-              <div key={step.title} className="rounded-2xl border-2 border-white bg-violet-night p-7 shadow-[5px_5px_0_0_#FFD45C] sm:p-8">
+              <div key={step.title} className="rounded-2xl border-2 border-white bg-violet-night p-5 shadow-[5px_5px_0_0_#FFD45C] sm:p-6">
                 <div className="flex items-center justify-between">
                   <span className="kp-tile h-11 w-11 bg-butter">
                     <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
                   </span>
                   <span className="font-display text-4xl font-extrabold text-white/25">0{i + 1}</span>
                 </div>
-                <h3 className="mt-8 font-display text-xl font-extrabold tracking-tight">{step.title}</h3>
+                <h3 className="mt-5 font-display text-xl font-extrabold tracking-tight">{step.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-white/75">{step.text}</p>
               </div>
             );

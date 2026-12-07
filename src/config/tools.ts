@@ -12,6 +12,7 @@ import { fontsTools } from "./toolsets/fonts";
 import { textTools } from "./toolsets/text";
 import { socialTools } from "./toolsets/social";
 import { resumeTools } from "./toolsets/resume";
+import { promptTools } from "./toolsets/prompts";
 
 /** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
 const pdfTools: ToolDefinition[] = [
@@ -3157,6 +3158,7 @@ export const tools: ToolDefinition[] = [
   ...textTools,
   ...socialTools,
   ...resumeTools,
+  ...promptTools,
 ].map(applyToolSeo);
 
 export const getToolsByCategory = (): Record<string, ToolDefinition[]> => {

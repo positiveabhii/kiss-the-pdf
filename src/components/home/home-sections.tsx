@@ -57,127 +57,104 @@ export function FeaturedCard({ tool: source, big}: { tool: ToolDefinition; big?:
   );
 }
 
-/* ------------------------------------------------------------ PDF spotlight */
+/* ----------------------------------------------------------------- toolbox */
 
-/** Tools in the PDF categories; equals the sum of the "PDF tools by task" hubs below. */
 const PDF_COUNT = tools.filter((t) => isPdfCategory(t.category)).length;
-const PDF_BIG = ["merge-pdf", "compress-pdf", "draw-signature"];
-const PDF_MORE = ["split-pdf", "edit-pdf", "redact-pdf", "protect-pdf", "pdf-to-word", "pdf-to-jpg", "jpg-to-pdf", "ocr-pdf", "chat-with-pdf"];
+/** The PDF jobs people come for most, as chips on the PDF tile. */
+const PDF_POPULAR = ["merge-pdf", "compress-pdf", "edit-pdf", "draw-signature", "split-pdf", "pdf-to-word", "jpg-to-pdf", "redact-pdf", "protect-pdf", "ocr-pdf"];
+/** Short chip labels for the hero; the full names are on the tiles below. */
+const AREA_LABEL: Partial<Record<ToolCategory, string>> = { Privacy: "Privacy", Design: "Design", Developer: "Developer", Data: "Data", Business: "Business", Fonts: "Fonts", Text: "Text", Social: "Social", Utilities: "Utilities" };
 
-/** Keeps the PDF strength front and centre: three illustrated tools, nine quick links and the PDF category hubs. */
-export function PdfSpotlight() {
-  const big = PDF_BIG.map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
-  const more = PDF_MORE.map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
-  return (
-    <section aria-labelledby="pdf-toolkit" className="px-4 py-12 sm:px-8">
-      <div className="relative mb-5 overflow-hidden rounded-2xl border-2 border-ink bg-sky p-6 shadow-chunky sm:p-7">
-        <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">{"Where we started"}</p>
-            <h2 id="pdf-toolkit" className="mt-2 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-5xl">
-              {"The free PDF toolkit"}
-            </h2>
-            <p className="mt-2 text-[15px] font-medium text-ink">{"Merge, compress, edit, sign, convert, protect and read PDFs without uploading them. Still the heart of KissThePDF."}</p>
-          </div>
-          <span className="text-right text-ink">
-            <span className="block font-display text-5xl font-extrabold leading-none tracking-tight">{PDF_COUNT}</span>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{"PDF tools"}</span>
-          </span>
-        </div>
-      </div>
+const countIn = (cat: ToolCategory) => tools.filter((t) => t.category === cat).length;
+/** The categories outside the PDF toolkit that have tools, in display order. */
+const GENERAL = CATEGORIES.filter((cat) => !isPdfCategory(cat) && countIn(cat) > 0);
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {big[0] && <FeaturedCard tool={big[0]} big />}
-        {big.slice(1).map((tool) => (
-          <FeaturedCard key={tool.id} tool={tool} />
-        ))}
-      </div>
-
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {more.map((source) => {
-          const tool = source;
-          return (
-            <li key={tool.id}>
-              <Link href={tool.href} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3">
-                <span className={cn("kp-tile h-10 w-10 shrink-0", categoryStyle(tool.category).tile)}>
-                  <ToolIcon name={tool.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-display text-[15px] font-extrabold leading-tight text-ink">{tool.name}</span>
-                  <span className="mt-0.5 line-clamp-1 block text-xs text-ink-muted">{tool.description}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      <p className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"PDF tools by task"}</span>
-        {PDF_CATEGORIES.map((cat) => (
-          <Link
-            key={cat}
-            href={categoryHref(cat)}
-            className={cn("rounded-full border-2 border-ink px-3 py-1 font-display text-[13px] font-extrabold text-ink transition-transform hover:-translate-y-px", categoryStyle(cat).soft)}
-          >
-            {categoryHeading(cat)}
-          </Link>
-        ))}
-      </p>
-    </section>
-  );
+/** What the site offers, one entry per kind of tool: PDF as a whole, then each general category. For the hero chips. */
+export function homeAreas(): { label: string; count: number; href: string; tile: string; icon: string }[] {
+  return [
+    { label: "PDF", count: PDF_COUNT, href: "#pdf-tools", tile: "bg-sky", icon: "FileText" },
+    ...GENERAL.map((cat) => ({ label: AREA_LABEL[cat] ?? categoryLabel(cat), count: countIn(cat), href: categoryHref(cat), tile: categoryStyle(cat).tile, icon: categoryStyle(cat).icon })),
+  ];
 }
 
-/* ------------------------------------------------------------ category grid */
-
-/** Every category as one compact tile: colour, icon, tool count, a line of copy and three example tools. */
-export function CategoryGrid() {
-  const counts = new Map<string, number>();
-  for (const tool of tools) counts.set(tool.category, (counts.get(tool.category) ?? 0) + 1);
-  const categories = CATEGORIES.filter((cat) => counts.get(cat));
+/**
+ * Everything on the site in one screen: the PDF toolkit as one wide tile (its
+ * most-used tools and its eight task hubs), then one compact tile per general
+ * category with its count and three example tools.
+ */
+export function Toolbox() {
+  const pdfPopular = PDF_POPULAR.map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
   return (
-    <section id="categories" aria-labelledby="categories-heading" className="scroll-mt-20 px-4 py-12 sm:px-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <section id="categories" aria-labelledby="categories-heading" className="scroll-mt-20 px-4 py-8 sm:px-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"Browse by category"}</p>
-          <h2 id="categories-heading" className="mt-1 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-5xl">
-            {`All ${tools.length} free tools by category`}
+          <h2 id="categories-heading" className="font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-ink sm:text-4xl">
+            {`One toolbox, ${tools.length} free tools`}
           </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-ink">{`${categories.length} categories in one toolbox. Open a category to see every tool in it.`}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{"Pick a kind of work. Every tool opens straight away, with nothing to install or sign up for."}</p>
         </div>
         <Link href={"/tools"} className="kp-btn-secondary !rounded-xl">
           {"Browse all tools"} <ArrowRight size={16} />
         </Link>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-        {categories.map((cat) => {
+      {/* PDF: one wide tile */}
+      <div id="pdf-tools" className="kp-card scroll-mt-20 overflow-hidden">
+        <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink bg-sky p-4">
+          <span className="kp-tile h-11 w-11 shrink-0 bg-white">
+            <ToolIcon name="FileText" size={19} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-xl font-extrabold uppercase leading-none tracking-tight text-ink">{"PDF tools"}</h3>
+            <p className="mt-1 text-sm font-medium text-ink">{"Merge, compress, edit, sign, convert, protect and read PDFs without uploading them."}</p>
+          </div>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{`${PDF_COUNT} tools`}</span>
+        </div>
+        <div className="space-y-3 p-4">
+          <ul className="flex flex-wrap gap-1.5">
+            {pdfPopular.map((tool) => (
+              <li key={tool.id}>
+                <Link href={tool.href} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white py-0.5 pl-1 pr-2.5 text-[13px] font-bold text-ink hover:-translate-y-px">
+                  <span className={cn("kp-tile h-5 w-5 rounded-full !shadow-none", categoryStyle(tool.category).tile)}>
+                    <ToolIcon name={tool.icon} size={11} strokeWidth={2.4} aria-hidden="true" />
+                  </span>
+                  {tool.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-ink/15 pt-3">
+            <span className="mr-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"By task"}</span>
+            {PDF_CATEGORIES.map((cat) => (
+              <Link key={cat} href={categoryHref(cat)} className={cn("rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold text-ink hover:-translate-y-px", categoryStyle(cat).soft)}>
+                {categoryHeading(cat)} <span className="font-mono text-[10px] text-ink-muted">{countIn(cat)}</span>
+              </Link>
+            ))}
+          </p>
+        </div>
+      </div>
+
+      {/* Everything else: one tile per category */}
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {GENERAL.map((cat) => {
           const style = categoryStyle(cat);
           const label = categoryLabel(cat);
-          const count = counts.get(cat) ?? 0;
-          const examples = (FEATURED[cat] ?? [])
-            .map((id) => byId.get(id))
-            .filter((tool): tool is ToolDefinition => !!tool)
-            ;
+          const count = countIn(cat);
+          const examples = (FEATURED[cat] ?? []).map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
           return (
             <li key={cat} className="kp-card flex flex-col overflow-hidden">
-              <Link
-                href={categoryHref(cat)}
-                aria-label={`${label}: all ${count} tools`}
-                className={cn("group relative flex items-center gap-3 border-b-2 border-ink p-4", style.band)}
-              >
-                <span className={cn("kp-tile h-11 w-11 shrink-0", "bg-white")}>
-                  <ToolIcon name={style.icon} size={19} strokeWidth={2.2} aria-hidden="true" />
+              <Link href={categoryHref(cat)} aria-label={`${label}: all ${count} tools`} className={cn("group flex items-center gap-3 border-b-2 border-ink p-3", style.band)}>
+                <span className="kp-tile h-9 w-9 shrink-0 bg-white">
+                  <ToolIcon name={style.icon} size={16} strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-extrabold uppercase leading-none tracking-tight">{categoryHeading(cat)}</span>
+                  <span className="block font-display text-[16px] font-extrabold uppercase leading-none tracking-tight">{label}</span>
                   <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{`${count} tools`}</span>
                 </span>
-                <ArrowRight size={18} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight size={16} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
-              <div className="flex flex-1 flex-col gap-3 p-4">
-                <p className="text-sm leading-relaxed text-ink-soft">{categoryBlurb(cat)}</p>
+              <div className="flex flex-1 flex-col gap-2.5 p-3">
+                <p className="text-[13px] leading-relaxed text-ink-soft">{categoryBlurb(cat)}</p>
                 {examples.length > 0 && (
                   <ul className="mt-auto flex flex-wrap gap-1.5">
                     {examples.map((tool) => (

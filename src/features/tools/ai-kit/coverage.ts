@@ -417,6 +417,8 @@ export const AI_COVERAGE: Record<string, AiCoverage> = {
   "font-pairing": { ai: ["Suggest heading and body pairings for a brief"] },
   "fancy-text-generator": { none: "Maps letters to Unicode styles exactly; nothing for AI to decide." },
   "ttf-to-woff": { none: NONE.exactConvert },
+  // --- Prompts ------------------------------------------------------------------
+  "claude-prompts": { none: "The prompts are for your own Claude chat; this page only fills in text and sends nothing to an AI." },
   // --- Text and Social: per-folder files ---------------------------------------
   ...textAiCoverage,
   ...socialAiCoverage,

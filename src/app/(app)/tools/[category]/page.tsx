@@ -18,6 +18,8 @@ import { CATEGORY_SEO } from "@/config/seo/pages";
 import { categoryHeading } from "@/config/category-copy";
 import { publisherRef } from "@/lib/schema";
 import { FONTS } from "@/features/tools/fonts/catalog";
+import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
+import { PromptGallery } from "@/features/tools/prompts/PromptGallery";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -137,7 +139,7 @@ export default async function CategoryPage({ params }: Props) {
           <p className={cn("mt-4 max-w-2xl text-[17px] font-medium leading-snug", "text-ink")}>{details.description}</p>
           <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink">{details.summary}</p>
           <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
-            <span className={cn("rounded-lg px-3 py-2", "bg-ink text-white")}>{list.length} tools</span>
+            <span className={cn("rounded-lg px-3 py-2", "bg-ink text-white")}>{category === "Prompts" ? `${PROMPTS.length} prompts` : `${list.length} tools`}</span>
             <span className="flex items-center gap-2">
               <span className={cn("h-2.5 w-2.5 rounded-full border-2 bg-mint", "border-ink")} aria-hidden="true" />
               Everything runs in your browser
@@ -171,6 +173,15 @@ export default async function CategoryPage({ params }: Props) {
         </section>
       )}
 
+      {/* The prompt category shows the prompts themselves; each card opens with copy buttons. */}
+      {category === "Prompts" && (
+        <section aria-labelledby="all-prompts">
+          <SectionTitle id="all-prompts">All {PROMPTS.length} Claude prompts</SectionTitle>
+          <PromptGallery />
+        </section>
+      )}
+
+      {category !== "Prompts" && (
       <section aria-labelledby="all-tools">
         <SectionTitle id="all-tools">
           All {list.length} {heading(category).replace(/ tools$/i, "").toLowerCase()} tools
@@ -194,6 +205,7 @@ export default async function CategoryPage({ params }: Props) {
           ))}
         </ul>
       </section>
+      )}
 
       {presets.length > 0 && (
         <section aria-labelledby="presets">

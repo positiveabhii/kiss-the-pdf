@@ -6,7 +6,7 @@ import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { HomeStart } from "@/components/home/home-start";
 import { UniversalDrop } from "@/components/home/universal-drop";
-import { CategoryGrid, PdfSpotlight } from "@/components/home/home-sections";
+import { Toolbox, homeAreas } from "@/components/home/home-sections";
 import { UseCases } from "@/components/home/use-cases";
 import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
 import { pageMetadata } from "@/lib/seo";
@@ -25,10 +25,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * Section order: H1 with the "Drop a PDF" box as the primary action, then
- * search → most-used PDF tools → beyond-PDF / recent and favorites rows →
- * how no-upload works and "verify it yourself" → PDF toolkit → use cases by
- * job → exam-form callout → all categories → FAQ → footer.
+ * Section order: H1 with search, a chip per kind of tool and the file drop
+ * strip → most-used tools across categories (then recent and favorites) → the
+ * toolbox (PDF as one tile, then every other category) → use cases by job →
+ * how no-upload works and "verify it yourself" → exam-form callout → FAQ → footer.
  */
 export default function Home() {
   // Organization and WebSite are emitted once for every page by the root layout.
@@ -64,12 +64,11 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdApp) }}
       />
-      <HomeStart toolCount={TOOL_COUNT} pdfToolCount={PDF_TOOL_COUNT} drop={<UniversalDrop />} />
-      <PrivacySection />
-      <PdfSpotlight />
+      <HomeStart toolCount={TOOL_COUNT} areas={homeAreas()} drop={<UniversalDrop />} />
+      <Toolbox />
       <UseCases />
+      <PrivacySection />
       <GovtExamCallout />
-      <CategoryGrid />
       <FaqSection fileSizeAnswer={FILE_SIZE_STATEMENT} />
       <LandingFooter />
     </>

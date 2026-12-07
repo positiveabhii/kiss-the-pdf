@@ -71,7 +71,7 @@ export function FaqSection({ fileSizeAnswer }: { fileSizeAnswer: string }) {
           <div className="lg:sticky lg:top-28">
             <span className="kp-eyebrow mb-5">{"Questions"}</span>
             <h2 className="kp-heading text-ink">
-              {"Free PDF tools,"} <span className="kp-highlight">{"straight answers."}</span>
+              {"Free tools,"} <span className="kp-highlight">{"straight answers."}</span>
             </h2>
             <p className="mt-4 max-w-sm leading-relaxed text-ink-soft">
               {"Privacy, limits, accounts and who is behind it. Each tool page also explains how that tool works, and the contact page reaches a real person."}

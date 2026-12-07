@@ -38,6 +38,7 @@ export const CATEGORY_STYLE: Record<ActiveCategory, CategoryStyle> = {
   Text: { tile: "bg-fern", band: "bg-fern", soft: "bg-fern-soft", hex: "#B5E3A1", icon: "TextCursorInput" },
   Social: { tile: "bg-tangerine", band: "bg-tangerine", soft: "bg-tangerine-soft", hex: "#FFAD6B", icon: "Share2" },
   Utilities: { tile: "bg-sand", band: "bg-sand", soft: "bg-sand-soft", hex: "#EAD3A8", icon: "Calculator" },
+  Prompts: { tile: "bg-clay", band: "bg-clay", soft: "bg-clay-soft", hex: "#F2B49A", icon: "MessageSquareText" },
 };
 
 export function categoryStyle(category: string): CategoryStyle {

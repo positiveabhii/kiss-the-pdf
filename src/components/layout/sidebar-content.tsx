@@ -42,8 +42,14 @@ const LEGAL: { label: string; href: string }[] = [
 
 /** Body of the sidebar, shared by the desktop rail and the mobile drawer. */
 export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapsed?: boolean; onNavigate?: () => void }) {
-  const { tools } = useToolIndex();
+  const { tools, prompts } = useToolIndex();
   const GROUPS = useMemo(() => groupByCategory(tools), [tools]);
+  // The Prompts category lists the prompts themselves; each opens its card on the category page.
+  const promptEntries = useMemo<ToolIndexEntry[]>(
+    () =>
+      prompts.map((p) => ({ id: p.id, name: p.title, description: "", category: "Prompts", href: `${categoryHref("Prompts")}#${p.id}`, icon: "MessageSquareText" })),
+    [prompts]
+  );
   const pathname = usePathname();
 
   // Accordion: one category open at a time. It follows the page you are on
@@ -115,7 +121,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
           <SidebarGroup
             key={category}
             title={category}
-            tools={list}
+            tools={category === "Prompts" ? promptEntries : list}
             isCollapsed={isCollapsed}
             isOpen={openCategory === category}
             onOpenChange={(open) => setOpenCategory(open ? category : null)}

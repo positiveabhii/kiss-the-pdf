@@ -200,6 +200,19 @@ export const CATEGORY_DETAILS: Record<
       "Social tools help you publish: check character limits per platform, preview posts, size images for each network, build link-in-bio text and captions, and generate hashtags. Nothing you type is posted or sent anywhere unless you use the optional AI actions with your own key.",
     workflows: ["Check a post fits X, LinkedIn or Instagram limits before you publish.", "Resize an image to the right size for each platform.", "Draft captions and hashtags with your own AI key.", "Preview how a link will look when shared."],
   },
+  prompts: {
+    name: "Prompts",
+    slug: "prompts",
+    description: "Detailed, ready-to-use Claude prompts for work, writing, study, business, coding, documents and everyday life.",
+    summary:
+      "The prompt library holds detailed prompts for Claude, each tested for structure: a role, the context Claude needs, your material wrapped in tags, an exact output format and a rule not to invent facts. Search or filter by area, fill in the blanks on the page, then copy the finished prompt or open it in a new Claude chat. What you type stays in your browser.",
+    workflows: [
+      "Tailor a resume to a job description, then practise with a mock interview.",
+      "Summarize a long PDF with page references, or review a contract in plain English.",
+      "Get a senior-level code review or debug an error step by step.",
+      "Turn your notes into flashcards and a study plan.",
+    ],
+  },
   fonts: {
     name: "Fonts",
     slug: "fonts",

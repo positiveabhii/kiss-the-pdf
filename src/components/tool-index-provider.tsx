@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react";
 import type { ToolIndex } from "@/config/tool-index";
 
-const EMPTY: ToolIndex = { tools: [], variantPaths: [] };
+const EMPTY: ToolIndex = { tools: [], variantPaths: [], prompts: [] };
 const ToolIndexContext = createContext<ToolIndex>(EMPTY);
 
 /** Makes the lightweight tool list (see config/tool-index.ts) available to client components. */
