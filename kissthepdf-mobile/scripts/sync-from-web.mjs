@@ -52,7 +52,6 @@ const FILES = [
   "features/tools/business/doc/model.ts",
   "features/tools/business/doc/model.test.ts",
   "features/tools/business/doc/templates.ts",
-  "features/tools/business/doc/templates.test.ts",
   "features/tools/business/doc/samples.ts",
   "features/tools/business/doc/pdf.ts",
   "features/tools/business/commerce/formulas.ts",
@@ -71,17 +70,20 @@ const FILES = [
   "features/tools/resume/pdf.ts",
   "features/tools/resume/examples.ts",
   "features/tools/resume/checks.ts",
+  "features/tools/resume/templates.ts",
   // utilities / everyday
   ...["age", "body", "expr", "grades", "health", "math", "practical", "resistor", "roman", "units"].map((n) => `features/tools/utilities/${n}.ts`),
   "features/tools/utilities/expr.test.ts",
   "features/tools/utilities/math.test.ts",
   "features/tools/utilities/units.test.ts",
   "features/tools/utilities/other.test.ts",
-  ...["date-core", "time-core", "tz-core", "qr-core", "random-core", "text-core"].flatMap((n) => [`features/tools/everyday/${n}.ts`, `features/tools/everyday/${n}.test.ts`]),
+  ...["date-core", "tz-core", "qr-core", "random-core", "text-core"].flatMap((n) => [`features/tools/everyday/${n}.ts`, `features/tools/everyday/${n}.test.ts`]),
   "features/tools/everyday/timer-core.ts",
+  "features/tools/everyday/time-core.ts",
   // text
   ...["clean-core", "extract-core", "flip-core", "lines-core", "plain-core", "readability-core", "repeat-core", "replace-core", "sort-core"].map((n) => `features/tools/text/${n}.ts`),
   "features/tools/text/lines.test.ts",
+  "features/tools/text/html-parse.ts",
   "features/tools/fonts/fancy-text.ts",
   "features/tools/fonts/fancy-text.test.ts",
   // developer
@@ -89,6 +91,7 @@ const FILES = [
   ...["base32-core", "case-core", "cipher-core", "codepoint-core", "escape-core", "morse-core", "slug-core", "whitespace-core", "jwt-core", "diff-core", "encoding-core", "inspect-core", "regex-core"].map((n) => `features/tools/developer/${n}.test.ts`),
   // security generators
   "features/tools/secure/random.ts",
+  "features/tools/secure/bytes.ts",
   "features/tools/secure/generators.ts",
   "features/tools/secure/generators.test.ts",
   "features/tools/secure/eff-wordlist.ts",
@@ -107,7 +110,6 @@ const FILES = [
   // prompts
   "features/tools/prompts/prompt-core.ts",
   "features/tools/prompts/prompt-library-data.ts",
-  "features/tools/prompts/prompt-library-data.test.ts",
   // exam / ID use cases (official sources and dates kept verbatim)
   "content/use-cases/use-cases.json",
   // calculator screens (web CalculatorTool schema; the mobile kit implements the same props)
