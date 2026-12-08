@@ -178,6 +178,10 @@ export const PORTED = [
   "random-team-generator",
   "lorem-ipsum-generator",
   "barcode-generator",
+  "random-name-generator",
+  "metronome",
+  "tone-generator",
+  "white-noise-generator",
   // Business
   "invoice-generator",
   "receipt-generator",
@@ -266,6 +270,8 @@ export const PORTED = [
   "file-type-checker",
   "secret-key-generator",
   "totp-generator",
+  "key-pair-generator",
+  "bcrypt-generator",
   // Design / data
   "golden-ratio-calculator",
   "image-resolution-calculator",

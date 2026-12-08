@@ -256,6 +256,8 @@ export const SCREENS: Record<PortedId, ScreenDef> = {
   "file-checksum-calculator": s(() => require("@/tools/secure/FileTools").FileChecksum),
   "file-type-checker": s(() => require("@/tools/secure/FileTools").FileTypeChecker),
   "secret-key-generator": s(() => require("@/tools/secure/KeyTools").SecretKeyGenerator),
+  "key-pair-generator": s(() => require("@/tools/secure/CryptoKeyTools").KeyPairGenerator),
+  "bcrypt-generator": s(() => require("@/tools/secure/CryptoKeyTools").BcryptGenerator),
   "totp-generator": s(() => require("@/tools/secure/KeyTools").TotpGenerator),
   "golden-ratio-calculator": s(() => require("@web/features/tools/design/GoldenRatioCalculator").default),
   "image-resolution-calculator": s(() => require("@web/features/tools/design/ImageResolutionCalculator").default),
@@ -278,4 +280,8 @@ export const SCREENS: Record<PortedId, ScreenDef> = {
   "exif-remover": s(() => require("@/tools/privacy/PhotoPrivacy").ExifRemover),
   "image-redact": s(() => require("@/tools/privacy/PhotoPrivacy").ImageRedact),
   "text-redactor": s(() => require("@/tools/privacy/PhotoPrivacy").TextRedactor),
+  "random-name-generator": s(() => require("@/tools/everyday/RandomTools").RandomNameGenerator),
+  metronome: s(() => require("@/tools/sound/SoundTools").Metronome),
+  "tone-generator": s(() => require("@/tools/sound/SoundTools").ToneGenerator),
+  "white-noise-generator": s(() => require("@/tools/sound/SoundTools").NoiseGenerator),
 };

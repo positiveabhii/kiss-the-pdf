@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { getLocales } from "expo-localization";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
@@ -10,7 +11,8 @@ import { CopyButton, ShareTextButton } from "@/kit/results";
 import { useTheme } from "@/theme/theme";
 import { FONT, PASTEL } from "@/theme/tokens";
 import { LabeledStepper } from "@/tools/misc/LabeledStepper";
-import { Button, Card, chunky, Chip, Field, Notice, Row, Segmented, T, TextField, Toggle } from "@/ui/primitives";
+import { Button, Card, chunky, Chip, Field, Notice, Row, Segmented, Select, T, TextField, Toggle } from "@/ui/primitives";
+import { defaultRegion, generateNames, REGIONS as NAME_REGIONS, type NameFormat, type Sex } from "./names";
 
 /*
  * Mobile screens for the website's random tools (kissthepdf-web/src/features/tools/everyday/*.tsx).
@@ -483,6 +485,71 @@ export function LoremIpsumGenerator() {
           {text}
         </T>
       </Card>
+    </View>
+  );
+}
+
+/* -------------------------------------------------------- Random names */
+
+const NAME_FORMATS: { value: NameFormat; label: string }[] = [
+  { value: "full", label: "First Last" },
+  { value: "first", label: "First name only" },
+  { value: "last", label: "Last name only" },
+  { value: "lastFirst", label: "Last, First" },
+  { value: "initials", label: "F. Last" },
+];
+
+export function RandomNameGenerator() {
+  const [region, setRegion] = useState(() => defaultRegion(getLocales()[0]?.regionCode));
+  const [sex, setSex] = useState<Sex>("any");
+  const [format, setFormat] = useState<NameFormat>("full");
+  const [count, setCount] = useState(10);
+  const [unique, setUnique] = useState(true);
+  const [names, setNames] = useState<string[]>([]);
+  const generate = () => {
+    tap();
+    setNames(generateNames(region, sex, format, count, unique, cryptoRng));
+  };
+  const text = names.join("\n");
+  return (
+    <View style={{ gap: 16 }}>
+      <Card>
+        <Field label="Region">
+          <Select value={region} onChange={setRegion} title="Region" options={Object.entries(NAME_REGIONS).map(([value, r]) => ({ value, label: r.label }))} />
+        </Field>
+        <Segmented<Sex>
+          label="Gender"
+          value={sex}
+          onChange={setSex}
+          options={[
+            { value: "any", label: "Any" },
+            { value: "female", label: "Female" },
+            { value: "male", label: "Male" },
+          ]}
+        />
+        <Field label="Format">
+          <Select value={format} onChange={setFormat} title="Format" options={NAME_FORMATS} />
+        </Field>
+        <LabeledStepper label="How many" value={count} onChange={setCount} min={1} max={200} step={5} />
+        <Toggle label="No duplicate names" checked={unique} onChange={setUnique} />
+        <Button icon={Shuffle} title="Generate names" onPress={generate} />
+      </Card>
+      {names.length ? (
+        <Card>
+          <Row style={{ justifyContent: "space-between" }}>
+            <T variant="label">Names · {names.length}</T>
+            <Row>
+              <CopyButton text={text} />
+              <ShareTextButton text={text} fileName="random-names.txt" />
+            </Row>
+          </Row>
+          {names.length < count ? <T variant="small">{`Only ${names.length} different names fit these settings.`}</T> : null}
+          <T selectable style={{ lineHeight: 24 }}>
+            {text}
+          </T>
+        </Card>
+      ) : null}
+      <Notice>Names are picked at random from name lists built into the app, so they are made-up combinations, not real people. Use them for test data, characters, games and placeholders.</Notice>
     </View>
   );
 }
