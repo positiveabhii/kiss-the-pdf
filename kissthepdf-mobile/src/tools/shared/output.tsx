@@ -4,7 +4,9 @@ import { View } from "react-native";
 import { Eye, Share2, Archive } from "lucide-react-native";
 import { errorMessage, formatBytes, previewFile, shareFile, writeResult, type SavedFile } from "@/lib/files";
 import { useTheme } from "@/theme/theme";
+import { photoFiles } from "@/lib/save-to-photos";
 import { Button, Card, Notice, Row, T } from "@/ui/primitives";
+import { SaveToPhotosButton } from "./SaveToPhotos";
 
 /** What a tool hands back: one file, several files, or a written report. Same idea as the website's ToolOutput. */
 export type ToolOutput =
@@ -26,9 +28,10 @@ function FileLine({ file }: { file: SavedFile }) {
         </T>
         <T variant="small">{formatBytes(file.size)}</T>
       </Row>
-      <Row gap={8}>
+      <Row gap={8} wrap>
         <Button small kind="secondary" icon={Eye} title="Open" onPress={() => previewFile(file).catch((e) => setErr(errorMessage(e)))} />
         <Button small icon={Share2} title="Save / share" onPress={() => shareFile(file).catch((e) => setErr(errorMessage(e)))} />
+        <SaveToPhotosButton files={[file]} />
       </Row>
       {err ? <Notice tone="error">{err}</Notice> : null}
     </View>
@@ -52,6 +55,7 @@ export function ResultPanel({ output, onReset }: { output: ToolOutput; onReset?:
   }
 
   const files = output.kind === "file" ? [output.file] : output.files;
+  const photos = photoFiles(files);
   return (
     <View style={{ gap: 12 }}>
       <Card tint={c.successSoft}>
@@ -61,6 +65,7 @@ export function ResultPanel({ output, onReset }: { output: ToolOutput; onReset?:
           <FileLine key={f.uri} file={f} />
         ))}
         {files.length > 50 ? <T variant="small">…and {files.length - 50} more in the ZIP.</T> : null}
+        {photos.length > 1 ? <SaveToPhotosButton files={photos} small={false} title={`Save all ${photos.length} images to Photos`} /> : null}
         {output.kind === "files" && files.length > 1 ? (
           <Button
             icon={Archive}

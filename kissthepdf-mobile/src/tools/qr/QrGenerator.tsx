@@ -19,6 +19,7 @@ import {
   type QrStyle,
 } from "@web/features/tools/everyday/qr-core";
 import { errorMessage, readBytes, shareFile, writeResult } from "@/lib/files";
+import { SaveToPhotosButton } from "@/tools/shared/SaveToPhotos";
 import { Button, Card, Field, Notice, Row, Segmented, Select, T, TextField, Toggle } from "@/ui/primitives";
 
 type Kind = "url" | "text" | "wifi" | "contact" | "upi" | "whatsapp" | "phone" | "sms" | "email" | "geo";
@@ -158,6 +159,8 @@ export function QrCodeGenerator() {
   const lowContrast = contrastRatio(dark, light) < 4;
   const inverted = contrastRatio(dark, "#000000") > contrastRatio(light, "#000000");
   const fileBase = `qr-${kind}`;
+  /** Renders the code to a PNG file (used by both share and Save to Photos). */
+  const pngFile = async () => writeResult(`${fileBase}.png`, await readBytes(await captureRef(shot, { format: "png", width: 1024, height: 1024, result: "tmpfile" })), "image/png");
 
   return (
     <View style={{ gap: 16 }}>
@@ -217,8 +220,7 @@ export function QrCodeGenerator() {
                 setBusy(true);
                 setErr(null);
                 try {
-                  const uri = await captureRef(shot, { format: "png", width: 1024, height: 1024, result: "tmpfile" });
-                  await shareFile(writeResult(`${fileBase}.png`, await readBytes(uri), "image/png"));
+                  await shareFile(await pngFile());
                 } catch (e) {
                   setErr(errorMessage(e));
                 } finally {
@@ -228,6 +230,7 @@ export function QrCodeGenerator() {
             />
             <Button style={{ flex: 1 }} kind="secondary" icon={FileCode2} title="SVG" onPress={() => shareFile(writeResult(`${fileBase}.svg`, result.svg, "image/svg+xml")).catch((e) => setErr(errorMessage(e)))} />
           </Row>
+          <SaveToPhotosButton small={false} files={async () => [await pngFile()]} />
           {err ? <Notice tone="error">{err}</Notice> : null}
         </Card>
       )}

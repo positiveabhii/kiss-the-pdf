@@ -5,6 +5,7 @@ import { captureRef } from "react-native-view-shot";
 import { Download, FileCode2 } from "lucide-react-native";
 import { FORMATS, validateBarcode } from "@web/features/tools/everyday/barcode-core";
 import { errorMessage, readBytes, shareFile, writeResult } from "@/lib/files";
+import { SaveToPhotosButton } from "@/tools/shared/SaveToPhotos";
 import { Button, Card, Field, Notice, Row, Segmented, Select, T, TextField, Toggle } from "@/ui/primitives";
 import { barcodeSvg, ENCODABLE, encodeBarcode, type EncodableFormat } from "./barcode-encode";
 
@@ -42,6 +43,8 @@ export function BarcodeGenerator() {
   const size = "svg" in result && result.svg ? (/width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)"/.exec(result.svg) ?? []) : [];
   const w = Number(size[1] ?? 0);
   const h = Number(size[2] ?? 0);
+  /** Renders the code to a PNG file (used by both share and Save to Photos). */
+  const pngFile = async () => writeResult(`${fileBase}.png`, await readBytes(await captureRef(shot, { format: "png", width: w * 3, height: h * 3, result: "tmpfile" })), "image/png");
 
   return (
     <View style={{ gap: 16 }}>
@@ -101,8 +104,7 @@ export function BarcodeGenerator() {
                 setBusy(true);
                 setErr(null);
                 try {
-                  const uri = await captureRef(shot, { format: "png", width: w * 3, height: h * 3, result: "tmpfile" });
-                  await shareFile(writeResult(`${fileBase}.png`, await readBytes(uri), "image/png"));
+                  await shareFile(await pngFile());
                 } catch (e) {
                   setErr(errorMessage(e));
                 } finally {
@@ -112,6 +114,7 @@ export function BarcodeGenerator() {
             />
             <Button style={{ flex: 1 }} kind="secondary" icon={FileCode2} title="SVG" onPress={() => shareFile(writeResult(`${fileBase}.svg`, result.svg, "image/svg+xml")).catch((e) => setErr(errorMessage(e)))} />
           </Row>
+          <SaveToPhotosButton small={false} files={async () => [await pngFile()]} />
           {err ? <Notice tone="error">{err}</Notice> : null}
         </Card>
       )}

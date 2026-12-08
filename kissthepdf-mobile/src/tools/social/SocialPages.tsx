@@ -12,6 +12,7 @@ import { LIMIT_BY_ID, type TextLimitId } from "@web/features/tools/social/platfo
 import { FONT_STACKS } from "@web/features/tools/social/tpl-visual-fonts";
 import { CopyButton } from "@/kit/results";
 import { errorMessage, previewFile, readBytes, shareFile, writeResult } from "@/lib/files";
+import { SaveToPhotosButton } from "../shared/SaveToPhotos";
 import { useTheme } from "@/theme/theme";
 import { FONT } from "@/theme/tokens";
 import { Button, Card, Chip, Field, IconButton, Notice, Row, Segmented, Select, T, TextField, Toggle } from "@/ui/primitives";
@@ -204,6 +205,8 @@ export function SocialPostPreview() {
     );
   }
 
+  const mockupFile = async () => writeResult(`${kind}-post-preview.png`, await readBytes(await captureRef(shot, { format: "png", result: "tmpfile" })), "image/png");
+
   return (
     <View style={{ gap: 14 }}>
       <Segmented value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k.value, label: k.label }))} />
@@ -222,13 +225,13 @@ export function SocialPostPreview() {
           onPress={async () => {
             setErr(null);
             try {
-              const uri = await captureRef(shot, { format: "png", result: "tmpfile" });
-              await shareFile(writeResult(`${kind}-post-preview.png`, await readBytes(uri), "image/png"));
+              await shareFile(await mockupFile());
             } catch (e) {
               setErr(errorMessage(e));
             }
           }}
         />
+        <SaveToPhotosButton files={async () => [await mockupFile()]} />
         <CopyButton text={isLink ? `${link.title}\n${link.description}` : text} label="Copy text" />
       </Row>
       {err ? <Notice tone="error">{err}</Notice> : null}

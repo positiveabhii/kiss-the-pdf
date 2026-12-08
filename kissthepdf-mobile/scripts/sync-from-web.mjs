@@ -138,6 +138,11 @@ const FILES = [
   "features/tools/secure/vault.test.ts",
   "features/tools/secure/totp.ts",
   "features/tools/secure/totp.test.ts",
+  // key pairs (@mobile-adapted: @noble/curves instead of Web Crypto) and bcrypt (bcryptjs)
+  "features/tools/secure/keypair.ts",
+  "features/tools/secure/keypair.test.ts",
+  "features/tools/secure/bcrypt-core.ts",
+  "features/tools/secure/bcrypt-core.test.ts",
   // photo privacy: EXIF summary, lossless JPEG/PNG/WebP metadata stripping, redaction helpers
   "features/tools/secure/exif-info.ts",
   "features/tools/secure/exif-info.test.ts",

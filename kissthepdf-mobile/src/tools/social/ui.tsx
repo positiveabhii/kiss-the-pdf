@@ -7,6 +7,7 @@ import { captureRef } from "react-native-view-shot";
 import { Camera, FolderOpen, Images, Share2 } from "lucide-react-native";
 import { safeRect } from "@web/features/tools/social/image-core";
 import { IMAGE_SIZES, PLATFORM_NAMES, type ImageSize } from "@web/features/tools/social/platforms";
+import { SaveToPhotosButton } from "../shared/SaveToPhotos";
 import { errorMessage, pickImageFiles, pickImages, shareFile, takePhoto, writeResult, type PickedFile, type SavedFile } from "@/lib/files";
 import { encodeImage } from "@/lib/images";
 import { useTheme } from "@/theme/theme";
@@ -235,15 +236,18 @@ export function ExportButtons({ shotRef, width, height, fileBase, disabled, befo
   const [busy, setBusy] = useState<"png" | "jpg" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [last, setLast] = useState<SavedFile | null>(null);
+  const render = async (fmt: "png" | "jpg") => {
+    await beforeExport?.(fmt);
+    const bytes = await exportArtboard(shotRef, width, height, fmt).finally(() => afterExport?.());
+    const file = writeResult(`${fileBase}.${fmt}`, bytes, fmt === "png" ? "image/png" : "image/jpeg");
+    setLast(file);
+    return file;
+  };
   const go = async (fmt: "png" | "jpg") => {
     setBusy(fmt);
     setErr(null);
     try {
-      await beforeExport?.(fmt);
-      const bytes = await exportArtboard(shotRef, width, height, fmt).finally(() => afterExport?.());
-      const file = writeResult(`${fileBase}.${fmt}`, bytes, fmt === "png" ? "image/png" : "image/jpeg");
-      setLast(file);
-      await shareFile(file);
+      await shareFile(await render(fmt));
     } catch (e) {
       setErr(errorMessage(e));
     } finally {
@@ -256,6 +260,7 @@ export function ExportButtons({ shotRef, width, height, fileBase, disabled, befo
         <Button style={{ flex: 1 }} icon={Share2} title="Save PNG" accessibilityLabel={`Save or share as PNG, ${width} by ${height} pixels`} busy={busy === "png"} disabled={disabled || !!busy} onPress={() => go("png")} />
         <Button style={{ flex: 1 }} kind="secondary" title="Save JPG" accessibilityLabel={`Save or share as JPG, ${width} by ${height} pixels`} busy={busy === "jpg"} disabled={disabled || !!busy} onPress={() => go("jpg")} />
       </Row>
+      {disabled ? null : <SaveToPhotosButton small={false} title="Save PNG to Photos" files={async () => [await render("png")]} />}
       <T variant="small">
         {width}×{height} px. The share sheet has Save Image (Photos) and Save to Files. Made on this phone; nothing is uploaded.
         {last ? ` Last saved: ${last.name}.` : ""}
