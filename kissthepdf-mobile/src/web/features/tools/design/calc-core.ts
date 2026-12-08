@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/design/calc-core.ts by scripts/sync-from-web.mjs (source sha256 f0d95443e749).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure maths for the design calculators: viewport units, layout grids,
  * golden ratio, aspect ratios, DPI/print size and image resolution.

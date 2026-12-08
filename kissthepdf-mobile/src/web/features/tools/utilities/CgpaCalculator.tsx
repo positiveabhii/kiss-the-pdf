@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/CgpaCalculator.tsx by scripts/sync-from-web.mjs (source sha256 4c41c1884ba2).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 "use client";
 
 import type { CalcField, CalcResult, CalcValues } from "@/kit/CalculatorTool";

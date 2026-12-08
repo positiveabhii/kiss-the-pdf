@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/escape-core.ts by scripts/sync-from-web.mjs (source sha256 a769a1ac807e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Unicode escape sequences: text → escapes in one language's syntax, and
  * escapes (any mix of styles) → text. Pure, unit-tested in escape-core.test.ts.

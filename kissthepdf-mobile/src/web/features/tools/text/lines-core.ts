@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/lines-core.ts by scripts/sync-from-web.mjs (source sha256 d88bc0d36ffc).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Add or remove line numbers. */
 
 export type NumberFormat = "dot" | "paren" | "colon" | "bracket" | "tab" | "pipe" | "custom";

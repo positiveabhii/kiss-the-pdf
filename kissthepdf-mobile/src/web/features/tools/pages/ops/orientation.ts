@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/pages/ops/orientation.ts by scripts/sync-from-web.mjs (source sha256 5c715d62198c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { degrees } from "@cantoo/pdf-lib";
 
 import { loadPdf, savePdf } from "../../core/pdf-io";

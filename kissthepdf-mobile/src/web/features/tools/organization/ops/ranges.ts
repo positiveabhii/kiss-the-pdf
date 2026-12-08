@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/organization/ops/ranges.ts by scripts/sync-from-web.mjs (source sha256 0e6cbd95cd7e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { parsePageRange } from "@web/features/pdf/utils/page-range-parser";
 
 import { UserFacingError } from "../../core/pdf-io";

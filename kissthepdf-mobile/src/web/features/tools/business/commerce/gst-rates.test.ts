@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/commerce/gst-rates.test.ts by scripts/sync-from-web.mjs (source sha256 2df10c4ebd5e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 
 import { addTax, GST_SLABS as FROM_FORMULAS, gstSplit } from "./formulas";

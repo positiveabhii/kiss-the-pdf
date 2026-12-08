@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/pages/ops/units.ts by scripts/sync-from-web.mjs (source sha256 9a0a7aa6819e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { IN_TO_PT, MM_TO_PT, PAGE_SIZES, type PageSizeName } from "../../core/pdf-io";
 
 export type Unit = "mm" | "in" | "pt";

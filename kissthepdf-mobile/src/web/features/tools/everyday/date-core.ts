@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/date-core.ts by scripts/sync-from-web.mjs (source sha256 f144ea8e2133).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Calendar arithmetic for the date tools. Dates are plain {y, m, d} values
  * (month 1–12) counted through UTC day numbers, so results never shift by a

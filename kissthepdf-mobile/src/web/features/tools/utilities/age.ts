@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/age.ts by scripts/sync-from-web.mjs (source sha256 3d6275400374).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Calendar-exact age: whole years, then whole months, then days, counted the
  * way people do (borrowing the length of the month before the end date).

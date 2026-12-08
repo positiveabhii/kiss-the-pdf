@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/grades.ts by scripts/sync-from-web.mjs (source sha256 cd988247bd8c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Grades: CGPA ⇄ percentage, credit-weighted GPA, and "what do I need on
  * the final".

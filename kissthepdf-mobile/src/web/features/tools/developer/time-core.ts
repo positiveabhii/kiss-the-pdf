@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/time-core.ts by scripts/sync-from-web.mjs (source sha256 9d6a413e0d8e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Unix timestamp ⇄ date conversions in any IANA time zone. Pure; uses Intl only. */
 
 export type EpochUnit = "auto" | "s" | "ms" | "us" | "ns";

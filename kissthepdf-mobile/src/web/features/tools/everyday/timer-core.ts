@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/timer-core.ts by scripts/sync-from-web.mjs (source sha256 b509ae15af8a).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Pure state logic for the Pomodoro timer and countdown parsing. */
 
 export type PomodoroSettings = { focus: number; short: number; long: number; longEvery: number };

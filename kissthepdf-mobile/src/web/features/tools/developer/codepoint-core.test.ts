@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/codepoint-core.test.ts by scripts/sync-from-web.mjs (source sha256 a570ce18a1d3).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { codePoints, formatCodePoints, parseCodePoints, utf8Bytes } from "./codepoint-core";
 

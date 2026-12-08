@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/other.test.ts by scripts/sync-from-web.mjs (source sha256 ef150d1f4561).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { BAR, fromRoman, romanSteps, toRoman } from "./roman";
 import { bmi, bmiBand, bmrMifflin, cmToFtIn, ftInToCm, IDEAL_FORMULAS, idealWeight, navyBodyFat, WHO_BANDS, ASIAN_BANDS, waterLitres, bodyFatCategory } from "./health";

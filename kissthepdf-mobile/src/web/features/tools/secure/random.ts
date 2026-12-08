@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/random.ts by scripts/sync-from-web.mjs (source sha256 945d84f4b897).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Cryptographically secure randomness (Web Crypto), without modulo bias.
  * Every generator in the security kit draws from here.

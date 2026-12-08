@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/fonts/fancy-text.test.ts by scripts/sync-from-web.mjs (source sha256 e80d7c159c3a).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { FANCY_BY_ID, FANCY_PRESETS, FANCY_STYLES, unchangedLetters } from "./fancy-text";
 

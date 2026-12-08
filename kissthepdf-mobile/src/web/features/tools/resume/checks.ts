@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/resume/checks.ts by scripts/sync-from-web.mjs (source sha256 3868a8c2b5d2).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { contactItems, dateValue, hasEntryContent, plain, resumeWords, visibleSections, type Entry, type Resume, type Section } from "./model";
 import { templateFor } from "./templates";
 

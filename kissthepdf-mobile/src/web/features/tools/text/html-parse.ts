@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/html-parse.ts by scripts/sync-from-web.mjs (source sha256 777520a3c2b9).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * A small, forgiving HTML parser (no DOM needed, so it runs in tests and
  * never executes anything). It builds a plain tree that the HTML-to-text and

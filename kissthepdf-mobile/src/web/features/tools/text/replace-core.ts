@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/replace-core.ts by scripts/sync-from-web.mjs (source sha256 59ec081e7250).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Find and Replace: several rules applied in order, plain text or regex, with case and whole-word options. */
 
 export type ReplaceRule = {

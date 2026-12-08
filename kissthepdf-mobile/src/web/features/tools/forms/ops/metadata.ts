@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/forms/ops/metadata.ts by scripts/sync-from-web.mjs (source sha256 d780de6fecff).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFString } from "@cantoo/pdf-lib";
 
 import { loadPdf } from "../../core/pdf-io";

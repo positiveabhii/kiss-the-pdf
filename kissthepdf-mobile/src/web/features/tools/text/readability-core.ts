@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/readability-core.ts by scripts/sync-from-web.mjs (source sha256 8904a53a4aa8).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Readability: the six standard English formulas plus a sentence-by-sentence
  * breakdown (long sentences, passive voice, adverbs, complex words).

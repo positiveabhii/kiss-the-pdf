@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/enhancement/ops/stamp-text.test.ts by scripts/sync-from-web.mjs (source sha256 bbdaf5476ac4).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { describe, expect, it } from "vitest";
 

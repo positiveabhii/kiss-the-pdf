@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/strength.ts by scripts/sync-from-web.mjs (source sha256 5eef49c27743).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Password strength estimator in the spirit of zxcvbn (Wheeler, USENIX
  * Security 2016), written from scratch and kept small:

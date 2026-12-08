@@ -1,6 +1,6 @@
 {
   "name": "kissthepdf-mobile",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
@@ -64,12 +64,14 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "lint": "expo lint"
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "sync-web": "node scripts/sync-from-web.mjs",
+    "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true
 }

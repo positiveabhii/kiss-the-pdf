@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/inspect-core.ts by scripts/sync-from-web.mjs (source sha256 c70e536731f7).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Unicode character inspection: grapheme clusters, code points, general
  * category, script, encodings and names where they can be derived without a

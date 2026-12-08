@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/convert/ops/layout.ts by scripts/sync-from-web.mjs (source sha256 778a93561c8c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Page and grid geometry for the image → PDF tools. Pure math, PDF points,
  * origin bottom-left (pdf-lib's space).

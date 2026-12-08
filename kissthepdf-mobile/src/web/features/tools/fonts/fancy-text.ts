@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/fonts/fancy-text.ts by scripts/sync-from-web.mjs (source sha256 7641335f849d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Unicode "fonts": each style maps ASCII letters/digits to look-alike Unicode characters.
  * Characters without an equivalent are left unchanged. Pure and synchronous.

@@ -1,0 +1,8 @@
+{
+  "name": "kiss-pdf-render",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Expo module: render PDF pages to images with PDFKit (iOS) and PdfRenderer (Android).",
+  "main": "index.ts",
+  "license": "MIT"
+}

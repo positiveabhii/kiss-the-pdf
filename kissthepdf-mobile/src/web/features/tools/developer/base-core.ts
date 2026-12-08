@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/base-core.ts by scripts/sync-from-web.mjs (source sha256 7d64f398210b).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Arbitrary-precision integer conversion between bases 2–36 (BigInt), with two's complement. */
 
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";

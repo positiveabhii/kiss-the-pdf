@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/id-core.ts by scripts/sync-from-web.mjs (source sha256 279e8fba471f).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** UUID (RFC 9562) v4 / v7 generation and decoding, and Nano ID generation with collision maths. */
 
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");

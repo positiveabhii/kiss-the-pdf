@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/plain-core.ts by scripts/sync-from-web.mjs (source sha256 198f0d7b86f1).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Fancy text → plain text. Undoes the Unicode "fonts" used in social bios
  * (𝐛𝐨𝐥𝐝, 𝓈𝒸𝓇𝒾𝓅𝓉, ⓑⓤⓑⓑⓛⓔ, ꜱᴍᴀʟʟ ᴄᴀᴘꜱ, ｗｉｄｅ, s̶t̶r̶i̶k̶e̶…) so the text can be

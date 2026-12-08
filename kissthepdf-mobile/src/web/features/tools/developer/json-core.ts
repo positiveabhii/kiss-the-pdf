@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/json-core.ts by scripts/sync-from-web.mjs (source sha256 8bb18eaa5060).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * JSON helpers shared by the JSON tools: parsing with a precise, human
  * location for errors, and stable formatting options.

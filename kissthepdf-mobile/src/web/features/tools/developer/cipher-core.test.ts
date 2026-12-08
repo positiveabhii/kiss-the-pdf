@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/cipher-core.test.ts by scripts/sync-from-web.mjs (source sha256 03b733334f0d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { bruteForce, caesar, rot47, rotate } from "./cipher-core";
 

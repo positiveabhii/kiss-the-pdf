@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/clean-core.ts by scripts/sync-from-web.mjs (source sha256 05e30cb88b44).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Text Cleaner: a pipeline of tidy-up steps for pasted text. Every step is
  * optional; they always run in the order listed in CLEAN_STEPS so the result

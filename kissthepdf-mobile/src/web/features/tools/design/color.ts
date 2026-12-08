@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/design/color.ts by scripts/sync-from-web.mjs (source sha256 c09dcc104cf7).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Colour maths shared by the design tools (converter, palettes, contrast,
  * colour blindness, extractor…). Pure functions, no DOM. Channels are 0–255

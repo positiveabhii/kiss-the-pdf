@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/qr-core.test.ts by scripts/sync-from-web.mjs (source sha256 11d8b31c9a9b).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import QRCode from "qrcode";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, eventPayload, parseQrPayload, qrSvg, upiPayload, vcardPayload, wifiPayload } from "./qr-core";

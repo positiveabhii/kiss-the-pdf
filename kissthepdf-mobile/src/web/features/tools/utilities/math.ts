@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/math.ts by scripts/sync-from-web.mjs (source sha256 a162c15fbc73).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure maths for the Utilities calculators: percentages, ratios, statistics,
  * primes and factorisation (BigInt), GCD/LCM with steps, factorials, powers

@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/doc/samples.ts by scripts/sync-from-web.mjs (source sha256 b600ac000fc5).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { addDays, computeTotals, defaultTaxRate, KINDS, newItem, round2, type DocData, type DocKind, type Item, type Party } from "./model";
 import { docDate } from "./pdf";
 import { getTemplate, templateDeclaration, templateFields, type ExtraKey, type SampleId } from "./templates";

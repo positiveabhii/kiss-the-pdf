@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/practical.ts by scripts/sync-from-web.mjs (source sha256 52d77ef6f281).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Everyday cost and sport maths: fuel cost, electricity use and slab
  * tariffs, running pace.

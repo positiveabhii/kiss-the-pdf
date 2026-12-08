@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/slug-core.test.ts by scripts/sync-from-web.mjs (source sha256 fe3627b31c3d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SLUG_OPTIONS as D, parseReplacements, slugify, slugifyLines, transliterate } from "./slug-core";
 

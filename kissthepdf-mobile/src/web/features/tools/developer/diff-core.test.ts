@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/diff-core.test.ts by scripts/sync-from-web.mjs (source sha256 d72ae7c48746).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { applyPatch } from "diff";
 import { describe, expect, it } from "vitest";
 import { collapseRows, inlineDiff, inlineParts, lineDiff, splitLines, unifiedLines, unifiedPatch, type DiffOptions } from "./diff-core";

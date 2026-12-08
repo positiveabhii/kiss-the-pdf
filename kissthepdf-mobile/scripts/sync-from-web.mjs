@@ -11,8 +11,8 @@
  *   node scripts/sync-from-web.mjs            # copy files + regenerate index
  *   node scripts/sync-from-web.mjs --check    # report files that differ, change nothing
  *
- * Every copied file starts with a provenance header. A file whose header says
- * "@mobile-adapted" was changed by hand for React Native and is never
+ * Every copied file starts with a provenance header. A file with a line that
+ * starts with "// @mobile-adapted" was changed by hand for React Native and is never
  * overwritten; the script only warns when its web original has changed.
  */
 import { createHash } from "node:crypto";
@@ -153,7 +153,7 @@ function dir(rel) {
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 
 function header(rel, source) {
-  return `// Copied from kissthepdf-web/src/${rel} by scripts/sync-from-web.mjs (source sha256 ${sha(source)}).\n// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.\n`;
+  return `// Copied from kissthepdf-web/src/${rel} by scripts/sync-from-web.mjs (source sha256 ${sha(source)}).\n// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.\n`;
 }
 
 let copied = 0, unchanged = 0, adaptedStale = 0, missing = 0;
@@ -167,7 +167,7 @@ for (const rel of FILES) {
   const source = readFileSync(src, "utf8");
   const dest = join(OUT, rel);
   const existing = existsSync(dest) ? readFileSync(dest, "utf8") : null;
-  if (existing?.includes("@mobile-adapted")) {
+  if (existing && /^\/\/ @mobile-adapted/m.test(existing)) {
     if (!existing.includes(sha(source))) {
       console.warn(`adapted copy may be stale (web changed): src/web/${rel}`);
       adaptedStale++;

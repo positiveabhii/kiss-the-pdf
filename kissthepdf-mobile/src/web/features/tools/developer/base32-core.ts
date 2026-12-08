@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/base32-core.ts by scripts/sync-from-web.mjs (source sha256 09d8b62a9642).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Base32 (RFC 4648 §6), Base32hex (§7) and Crockford Base32. Pure; tested in base32-core.test.ts. */
 
 export type Base32Variant = "rfc4648" | "hex" | "crockford";

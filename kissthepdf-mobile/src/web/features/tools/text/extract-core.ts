@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/extract-core.ts by scripts/sync-from-web.mjs (source sha256 4766711655b0).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Text Extractor: pull emails, links, phone numbers, numbers, hashtags, mentions and IPs out of text. */
 
 export type ExtractKind = "emails" | "urls" | "phones" | "numbers" | "hashtags" | "mentions" | "ips";

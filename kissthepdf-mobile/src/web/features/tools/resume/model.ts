@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/resume/model.ts by scripts/sync-from-web.mjs (source sha256 c681b32ee6d0).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * The resume data model: what the editor edits, what is saved in the browser,
  * exported as JSON and laid out into pages. Pure and DOM-free (unit-tested).

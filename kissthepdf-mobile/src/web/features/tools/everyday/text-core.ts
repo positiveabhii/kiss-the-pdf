@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/text-core.ts by scripts/sync-from-web.mjs (source sha256 5b866a99894d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Text statistics for the word and character counters, and the Lorem Ipsum
  * generator. Word and character boundaries come from Intl.Segmenter when the

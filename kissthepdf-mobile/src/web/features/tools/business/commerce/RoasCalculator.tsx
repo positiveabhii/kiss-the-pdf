@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/commerce/RoasCalculator.tsx by scripts/sync-from-web.mjs (source sha256 0c7848d90c4a).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 "use client";
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/kit/CalculatorTool";

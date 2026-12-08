@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/convert/ops/images-pdf.ts by scripts/sync-from-web.mjs (source sha256 bf968b09856a).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import {
   PDFDocument,
   PDFFont,

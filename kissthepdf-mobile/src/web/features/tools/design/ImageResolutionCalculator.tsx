@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/design/ImageResolutionCalculator.tsx by scripts/sync-from-web.mjs (source sha256 6aac118d85dc).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 "use client";
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/kit/CalculatorTool";

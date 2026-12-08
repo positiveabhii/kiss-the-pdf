@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/roman.ts by scripts/sync-from-web.mjs (source sha256 31953a15296e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Roman numerals. Standard form covers 1–3,999. With the vinculum (a bar over
  * a numeral multiplies it by 1,000) the range extends to 3,999,999: the

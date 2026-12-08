@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/prompts/prompt-library-data.ts by scripts/sync-from-web.mjs (source sha256 2363b87ae1ff).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * The Claude Prompt Library: ready-to-use prompts people copy into Claude.
  *

@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/organization/ops/list.ts by scripts/sync-from-web.mjs (source sha256 a56dfe3d4b21).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure list helpers for the page-arranging UIs (reorder, organize, move).
  * Items are anything with a stable `id`.

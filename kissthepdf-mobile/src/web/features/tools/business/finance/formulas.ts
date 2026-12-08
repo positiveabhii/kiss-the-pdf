@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/finance/formulas.ts by scripts/sync-from-web.mjs (source sha256 1aa9cc16502c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure finance formulas for the Business calculators. No formatting, no UI:
  * every function takes plain numbers (rates as percentages, e.g. 7.1 for 7.1%)

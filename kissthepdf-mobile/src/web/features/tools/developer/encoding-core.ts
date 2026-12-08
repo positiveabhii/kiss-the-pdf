@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/encoding-core.ts by scripts/sync-from-web.mjs (source sha256 cc14efecc5dc).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure encoding logic for the Developer "encoders" tools: Base64 (RFC 4648),
  * data URLs, file-type sniffing, percent-encoding, HTML entities and the

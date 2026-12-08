@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/doc/model.ts by scripts/sync-from-web.mjs (source sha256 78aa56f80249).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { getTemplate, TEMPLATE_TITLES, templateDeclaration, templateFields, TEMPLATES, type DocTemplate, type ExtraKey } from "./templates";
 
 /**

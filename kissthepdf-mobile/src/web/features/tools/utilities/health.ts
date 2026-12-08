@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/health.ts by scripts/sync-from-web.mjs (source sha256 70965eef0b14).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Health calculators: BMI, BMR/TDEE (Mifflin–St Jeor), US Navy body fat,
  * ideal weight formulas and daily water. All inputs in metric (kg, cm);

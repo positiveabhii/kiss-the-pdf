@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/diff-core.ts by scripts/sync-from-web.mjs (source sha256 a575521d90f9).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { createTwoFilesPatch, diffArrays, diffChars, diffWords, diffWordsWithSpace, type Change } from "diff";
 
 /** Text comparison for the Diff Checker: line rows for side-by-side/unified views, inline word or character diffs, and a unified patch. */

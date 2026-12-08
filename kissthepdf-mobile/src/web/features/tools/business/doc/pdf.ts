@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/doc/pdf.ts by scripts/sync-from-web.mjs (source sha256 6643d19c666d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import type { PDFFont, PDFImage, PDFPage, RGB } from "@cantoo/pdf-lib";
 import { amountToWords } from "../words/words";
 import { KINDS, round2, stateName, type DocData, type Totals } from "./model";

@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/finance/formulas.test.ts by scripts/sync-from-web.mjs (source sha256 8a9632b85a33).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import {
   amortize,

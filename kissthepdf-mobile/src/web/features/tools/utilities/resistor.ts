@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/resistor.ts by scripts/sync-from-web.mjs (source sha256 01057c93d35f).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Resistor colour code (IEC 60062). 4-band: digit, digit, multiplier,
  * tolerance. 5-band: three digits, multiplier, tolerance. 6-band adds a

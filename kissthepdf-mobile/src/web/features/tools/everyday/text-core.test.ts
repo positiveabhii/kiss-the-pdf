@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/text-core.test.ts by scripts/sync-from-web.mjs (source sha256 5369b1a1748a).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { graphemeCount, keywordDensity, lorem, LOREM_CLASSIC, sentenceCount, smsInfo, syllables, textStats, words, xLength } from "./text-core";
 import { seededRng } from "./random-core";

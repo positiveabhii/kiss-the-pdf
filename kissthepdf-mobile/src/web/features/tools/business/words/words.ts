@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/words/words.ts by scripts/sync-from-web.mjs (source sha256 7adc3f7b13d9).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Numbers and money amounts in English words, in the Indian (lakh, crore) and
  * international (million, billion) systems. Works on decimal strings and

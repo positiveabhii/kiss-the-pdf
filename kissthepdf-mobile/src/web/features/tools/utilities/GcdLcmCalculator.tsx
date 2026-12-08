@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/GcdLcmCalculator.tsx by scripts/sync-from-web.mjs (source sha256 531760d27c34).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 "use client";
 
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/kit/CalculatorTool";

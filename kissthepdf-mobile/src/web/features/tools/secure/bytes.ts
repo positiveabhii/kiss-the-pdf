@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/bytes.ts by scripts/sync-from-web.mjs (source sha256 94f758c4163c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Byte helpers shared by the security tools: hex / Base64 / Base64url
  * encoding, UTF-8, and a constant-time comparison. Pure, no DOM, testable in Node.

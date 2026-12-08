@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/design/type-core.ts by scripts/sync-from-web.mjs (source sha256 e8baf92a60fd).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure logic for the typography tools: modular type scales, spacing scales,
  * px ⇄ rem/em conversion and CSS rewriting. No DOM.

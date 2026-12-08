@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/flip-core.ts by scripts/sync-from-web.mjs (source sha256 b393e32c7fca).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Upside-down, mirrored and backwards text, plus combining-mark line styles
  * (strikethrough, underline…). Pure functions over grapheme clusters, so

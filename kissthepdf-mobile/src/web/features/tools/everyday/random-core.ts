@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/random-core.ts by scripts/sync-from-web.mjs (source sha256 642f9dca7256).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Randomness for the random tools. Everything draws from Web Crypto through
  * `cryptoRng`, without modulo bias; functions take an `rng` so tests can pass

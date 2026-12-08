@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/qr-core.ts by scripts/sync-from-web.mjs (source sha256 29f55ff0c50e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * QR payload builders (the text a phone camera understands for Wi-Fi,
  * contacts, payments…), a parser for scanned payloads, and an SVG renderer

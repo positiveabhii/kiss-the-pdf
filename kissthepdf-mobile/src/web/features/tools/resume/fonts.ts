@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/resume/fonts.ts by scripts/sync-from-web.mjs (source sha256 be9d011b57e2).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Fonts for resumes. Every face is a TTF bundled under /fonts/library (SIL OFL),
  * so the preview, the measurements and the PDF all use the same file.

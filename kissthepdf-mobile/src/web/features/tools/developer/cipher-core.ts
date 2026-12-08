@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/cipher-core.ts by scripts/sync-from-web.mjs (source sha256 6dad594f83d0).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** ROT13, Caesar, ROT5, ROT18 and ROT47. Pure; tested in cipher-core.test.ts. */
 
 export type RotMode = "rot13" | "caesar" | "rot5" | "rot18" | "rot47";

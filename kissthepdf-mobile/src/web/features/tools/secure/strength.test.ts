@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/strength.test.ts by scripts/sync-from-web.mjs (source sha256 783a4b05d012).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { estimate, humanTime, poolSize } from "./strength";
 

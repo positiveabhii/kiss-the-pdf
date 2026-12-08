@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/forms/ops/stamp.ts by scripts/sync-from-web.mjs (source sha256 7f8205f04986).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { StandardFonts, degrees, rgb, type PDFDocument, type PDFFont } from "@cantoo/pdf-lib";
 
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";

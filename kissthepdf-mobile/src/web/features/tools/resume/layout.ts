@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/resume/layout.ts by scripts/sync-from-web.mjs (source sha256 89801380cc99).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { fontPlan, type FaceMetrics, type FontKey, type FontPlan } from "./fonts";
 import {
   contactItems,

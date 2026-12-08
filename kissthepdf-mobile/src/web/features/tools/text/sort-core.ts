@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/text/sort-core.ts by scripts/sync-from-web.mjs (source sha256 3613265ef95c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Sort Lines: alphabetical, natural, by length, numeric, random and reverse. */
 
 export type SortMode = "alpha" | "natural" | "length" | "numeric" | "words" | "reverse" | "shuffle" | "none";

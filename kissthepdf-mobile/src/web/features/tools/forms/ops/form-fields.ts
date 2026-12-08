@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/forms/ops/form-fields.ts by scripts/sync-from-web.mjs (source sha256 e0d97b485398).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import {
   PDFArray,
   PDFCheckBox,

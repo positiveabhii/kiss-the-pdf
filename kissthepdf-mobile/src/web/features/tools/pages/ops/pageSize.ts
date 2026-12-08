@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/pages/ops/pageSize.ts by scripts/sync-from-web.mjs (source sha256 3b0aae8e6b7c).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { loadPdf, savePdf } from "../../core/pdf-io";
 import {
   checkAborted,

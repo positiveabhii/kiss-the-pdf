@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/strength-dict.ts by scripts/sync-from-web.mjs (source sha256 62f34d958ee9).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * A small bundled list for the password strength checker, roughly in order
  * of how often each entry turns up in leaked-password studies, followed by

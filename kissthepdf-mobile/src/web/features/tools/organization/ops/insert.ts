@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/organization/ops/insert.ts by scripts/sync-from-web.mjs (source sha256 de8ec8091f4e).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 import { assemblePdf, blankPageSize, wholeDocPlan, type BlankSize, type OpOptions, type PagePlanItem } from "./assemble";
 import { parsePages } from "./ranges";

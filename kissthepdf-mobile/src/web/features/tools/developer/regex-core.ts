@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/regex-core.ts by scripts/sync-from-web.mjs (source sha256 0f7723420333).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure helpers for the regex tools (tester, escape, match extractor, splitter).
  * Everything here uses the browser's own JavaScript (ECMAScript) regex engine.

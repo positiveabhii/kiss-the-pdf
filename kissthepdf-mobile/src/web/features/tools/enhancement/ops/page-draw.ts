@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/enhancement/ops/page-draw.ts by scripts/sync-from-web.mjs (source sha256 a71764d883aa).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import {
   PDFArray,
   PDFContentStream,

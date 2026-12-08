@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/generators.ts by scripts/sync-from-web.mjs (source sha256 ffb027341207).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Pure logic for the random generators (passphrase, random string, secret key,
  * PIN). All randomness comes from random.ts (Web Crypto, unbiased). Entropy

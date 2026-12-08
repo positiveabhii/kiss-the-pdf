@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/resume/pdf.ts by scripts/sync-from-web.mjs (source sha256 b81fc4fb3a70).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import type { PDFFont, PDFImage, PDFPage } from "@cantoo/pdf-lib";
 import type { FontKey } from "./fonts";
 import type { Layout } from "./layout";

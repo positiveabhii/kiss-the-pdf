@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/expr.ts by scripts/sync-from-web.mjs (source sha256 ca1c9ef28562).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Expression evaluator for the scientific calculator. A small recursive-descent
  * parser (no eval / Function): + − × ÷ ^ mod, implicit multiplication (2π,

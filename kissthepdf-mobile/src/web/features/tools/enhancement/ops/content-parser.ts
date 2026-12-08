@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/enhancement/ops/content-parser.ts by scripts/sync-from-web.mjs (source sha256 f40552eac165).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * A small, careful PDF content-stream parser: turns decoded content bytes into
  * a list of operators with their operands and exact byte ranges, so callers

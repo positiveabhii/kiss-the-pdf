@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/doc/model.test.ts by scripts/sync-from-web.mjs (source sha256 4b7d08d14ed1).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { sampleDoc } from "./samples";
 import { addDays, computeTotals, createDoc, isInterState, newItem, nextNumber, normalizeDoc, validateGstin, type DocData, type Item } from "./model";

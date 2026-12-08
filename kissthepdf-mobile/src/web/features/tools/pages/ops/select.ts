@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/pages/ops/select.ts by scripts/sync-from-web.mjs (source sha256 57ec9f58002b).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { PDFDocument } from "@cantoo/pdf-lib";
 
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";

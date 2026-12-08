@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/business/commerce/gst-rates.ts by scripts/sync-from-web.mjs (source sha256 48ec64763d53).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Indian GST rates offered by the GST calculator and the invoice builder.
  * One source of truth: change the rates, the date and the sources together.

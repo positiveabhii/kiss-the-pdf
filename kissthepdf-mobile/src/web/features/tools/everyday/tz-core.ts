@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/tz-core.ts by scripts/sync-from-web.mjs (source sha256 2c8f02ed152d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Time-zone maths on top of Intl (the browser's own IANA tz database), so
  * daylight-saving rules are always the browser's current ones.

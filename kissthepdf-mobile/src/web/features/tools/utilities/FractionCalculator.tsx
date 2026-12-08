@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/FractionCalculator.tsx by scripts/sync-from-web.mjs (source sha256 666e749c03e7).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 "use client";
 
 import type { CalcResult, CalcValues } from "@/kit/CalculatorTool";

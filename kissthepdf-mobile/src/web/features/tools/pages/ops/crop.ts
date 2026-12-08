@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/pages/ops/crop.ts by scripts/sync-from-web.mjs (source sha256 5a7723b61cc7).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 import { checkAborted, getPageInfo, visualMarginsToBox, type ProgressOptions } from "./geometry";
 import type { Margins } from "./units";

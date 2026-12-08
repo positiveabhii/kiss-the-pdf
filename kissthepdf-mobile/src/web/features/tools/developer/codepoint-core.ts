@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/codepoint-core.ts by scripts/sync-from-web.mjs (source sha256 30ee041ad279).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /** Text ⇄ Unicode code points (U+ notation, hex, decimal). Pure; tested in codepoint-core.test.ts. */
 
 export type CodePointFormat = "uplus" | "hex" | "dec";

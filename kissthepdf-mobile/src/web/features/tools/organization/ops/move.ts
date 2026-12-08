@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/organization/ops/move.ts by scripts/sync-from-web.mjs (source sha256 2d50a7f3270d).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { UserFacingError } from "../../core/pdf-io";
 import { buildPdf, type OpOptions } from "./assemble";
 

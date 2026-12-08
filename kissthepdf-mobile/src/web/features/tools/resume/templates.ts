@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/resume/templates.ts by scripts/sync-from-web.mjs (source sha256 7b97bd3f940a).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import type { TemplateMeta } from "@/kit/template-types";
 import type { SectionKind } from "./model";
 

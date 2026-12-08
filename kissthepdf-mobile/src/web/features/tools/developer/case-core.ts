@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/case-core.ts by scripts/sync-from-web.mjs (source sha256 8642fd6644ca).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Case conversion engine. Programmer cases (camel, snake…) work on a word
  * list split from any input style; prose cases (Title, Sentence…) keep the

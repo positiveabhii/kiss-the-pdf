@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/math.test.ts by scripts/sync-from-web.mjs (source sha256 d95eb931b3c1).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import {
   approximate,

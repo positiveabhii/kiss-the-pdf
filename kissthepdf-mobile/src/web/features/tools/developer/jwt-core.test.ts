@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/jwt-core.test.ts by scripts/sync-from-web.mjs (source sha256 2fe1cdeda056).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { base64UrlDecode, base64UrlEncode, decodeJwt, generateKeyPair, JWT_ALGS, relative, signJwt, spkiFromCertificate, parsePem, timeStatus, verifyJwt, type JwtAlg } from "./jwt-core";
 

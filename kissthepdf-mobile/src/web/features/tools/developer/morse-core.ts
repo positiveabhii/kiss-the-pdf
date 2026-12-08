@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/morse-core.ts by scripts/sync-from-web.mjs (source sha256 4dc17a874122).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * International Morse code (ITU-R M.1677-1) with common extensions, timing
  * (PARIS standard, Farnsworth spacing) and a WAV writer. Pure; tested in

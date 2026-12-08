@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/whitespace-core.test.ts by scripts/sync-from-web.mjs (source sha256 4e539d9326ed).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import { analyse, clean, DEFAULT_CLEAN as D, expandTabs, segment } from "./whitespace-core";
 

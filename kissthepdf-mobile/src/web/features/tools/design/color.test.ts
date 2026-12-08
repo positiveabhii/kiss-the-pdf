@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/design/color.test.ts by scripts/sync-from-web.mjs (source sha256 e5c83b4d419b).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 import { describe, expect, it } from "vitest";
 import {
   contrastRatio,

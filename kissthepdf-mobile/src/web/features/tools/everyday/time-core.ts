@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/everyday/time-core.ts by scripts/sync-from-web.mjs (source sha256 188158294239).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Durations, clock formatting, and date-time pattern formatting
  * (strftime and Moment-style tokens) for the time tools.

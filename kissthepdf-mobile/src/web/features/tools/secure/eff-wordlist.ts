@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/secure/eff-wordlist.ts by scripts/sync-from-web.mjs (source sha256 7b4ed748a898).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * EFF Large Wordlist for passphrases (7,776 words, 12.9 bits each).
  * By the Electronic Frontier Foundation, https://www.eff.org/dice

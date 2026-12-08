@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/RomanNumeralConverter.tsx by scripts/sync-from-web.mjs (source sha256 3d37c5ca9ee1).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 "use client";
 
 import type { CalcResult, CalcValues } from "@/kit/CalculatorTool";

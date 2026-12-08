@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/prompts/prompt-core.ts by scripts/sync-from-web.mjs (source sha256 ebdaa2267b27).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Blanks in a library prompt are written [UPPER CASE WORDS] (no lower-case
  * letters inside the brackets). Lower-case brackets such as [add number] are

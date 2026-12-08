@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/utilities/units.ts by scripts/sync-from-web.mjs (source sha256 cc3f31b12a8f).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Unit conversion engine. Every linear unit stores its exact size in the
  * quantity's base unit (metre, kilogram, square metre, litre, m/s, second,

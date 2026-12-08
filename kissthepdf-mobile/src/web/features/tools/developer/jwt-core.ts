@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/developer/jwt-core.ts by scripts/sync-from-web.mjs (source sha256 e8be65685913).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * JSON Web Tokens (RFC 7519 / JWS RFC 7515 / JWA RFC 7518) with Web Crypto:
  * decode, verify and sign HS*, RS*, PS*, ES* and EdDSA (Ed25519).

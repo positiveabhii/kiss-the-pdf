@@ -1,5 +1,5 @@
 // Copied from kissthepdf-web/src/features/tools/data/stats/stats-core.ts by scripts/sync-from-web.mjs (source sha256 abd5b9549ef1).
-// Do not edit here: change the web original and re-run the script. Hand-adapted copies say @mobile-adapted.
+// Do not edit here: change the web original and re-run the script. Hand-adapted copies start with an "// @mobile-adapted" line.
 /**
  * Descriptive statistics with the same definitions as Excel / Google Sheets
  * (and NumPy's default for percentiles), so results can be checked against
