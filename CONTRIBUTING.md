@@ -87,6 +87,17 @@ Run `npx vitest run src/features/tools/prompts` to check it.
 
 The pages under the [government exam hub](https://www.kissthepdf.space/government-exam-pdf-tools) are generated from [`kissthepdf-web/src/content/use-cases/use-cases.json`](kissthepdf-web/src/content/use-cases/use-cases.json). Each record must quote its requirement word for word from an official source (`source_url`, on an official domain) with the date you checked it (`last_verified`). Never add a record whose rule you haven't read on the official portal or notice. `npm run check:use-cases` validates the records.
 
+## Mobile app
+
+The phone app is in `kissthepdf-mobile/` (Expo, React Native).
+
+- **Setup.** Run `npm install` there, then `npm run ios` or `npm run android`. The app needs a development build, because Expo Go lacks its native PDF renderer and scanner.
+- **Rules.** The same rules apply as on the website: files stay on the device, no accounts, no tracking, and never a faked result.
+- **Changing logic copied from the website.** Edit the website file and run `npm run sync-web`. Don't edit the copies in `kissthepdf-mobile/src/web/`.
+- **Before you open a pull request.** Run `npm run check` (types, lint and tests).
+
+See [kissthepdf-mobile/README.md](kissthepdf-mobile/README.md) for the full guide.
+
 ## Reporting security issues
 
 Please don't open public issues for vulnerabilities. Report them privately through [GitHub security advisories](https://github.com/positiveabhii/kiss-the-pdf/security/advisories/new) or by email to abhijain3002@gmail.com. See [SECURITY.md](SECURITY.md).

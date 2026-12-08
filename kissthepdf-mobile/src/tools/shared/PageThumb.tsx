@@ -42,22 +42,23 @@ export function PageThumb({
   password?: string;
 }) {
   const c = useTheme();
-  const [img, setImg] = useState<{ uri: string; width: number; height: number } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const key = `${uri}#${index}#${password ?? ""}`;
+  // The render result is kept with the page it belongs to, so a reused cell never shows a stale page.
+  const [state, setState] = useState<{ key: string; img: { uri: string; width: number; height: number } | null; failed: boolean } | null>(null);
+  const current = state?.key === key ? state : null;
+  const img = current?.img ?? null;
+  const failed = !canRenderPdf || !!current?.failed;
 
   useEffect(() => {
+    if (!canRenderPdf) return;
     let alive = true;
-    if (!canRenderPdf) {
-      setFailed(true);
-      return;
-    }
     thumbnail(uri, index, password)
-      .then((r) => alive && setImg(r))
-      .catch(() => alive && setFailed(true));
+      .then((r) => alive && setState({ key, img: r, failed: false }))
+      .catch(() => alive && setState({ key, img: null, failed: true }));
     return () => {
       alive = false;
     };
-  }, [uri, index, password]);
+  }, [key, uri, index, password]);
 
   const ratio = img ? img.height / img.width : 1.414;
   const sideways = rotate % 180 !== 0;

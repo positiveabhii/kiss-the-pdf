@@ -44,7 +44,7 @@ export function OpenSource() {
   const totalCommits = CONTRIBUTORS.reduce((sum, c) => sum + c.contributions, 0);
   const stats = [
     { icon: Users, value: String(CONTRIBUTORS.length), label: "Contributors", href: REPO_LINKS.contributors },
-    { icon: Star, value: String(REPO.stars), label: "Stars", href: `${REPO_LINKS.repo}/stargazers` },
+    { icon: Star, value: String(REPO.stars), label: "Stars", href: REPO_LINKS.repo },
     { icon: GitFork, value: String(REPO.forks), label: "Forks", href: `${REPO_LINKS.repo}/forks` },
     { icon: CircleDot, value: String(REPO.goodFirstIssues), label: "Good first issues", href: REPO_LINKS.goodFirstIssues },
     { icon: BookOpen, value: REPO.license ?? "MIT", label: "Licence", href: REPO_LINKS.licence },
@@ -77,7 +77,7 @@ export function OpenSource() {
               <a href={href} {...EXTERNAL} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3.5">
                 <Icon size={18} strokeWidth={2.2} className="shrink-0 text-ink" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block font-display text-2xl font-extrabold leading-none text-ink">{value}</span>
+                  <span className={cn("block whitespace-nowrap font-display font-extrabold leading-none text-ink", value.length > 5 ? "text-lg" : "text-2xl")}>{value}</span>
                   <span className="mt-1 block font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{label}</span>
                 </span>
               </a>

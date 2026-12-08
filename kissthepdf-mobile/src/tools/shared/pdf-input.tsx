@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { FileText, FolderOpen } from "lucide-react-native";
 import { errorMessage, formatBytes, pickPdfs, readBytes, type PickedFile } from "@/lib/files";
-import { takeInbox } from "@/lib/inbox";
+import { peekInbox, takeInbox } from "@/lib/inbox";
 import { useTheme } from "@/theme/theme";
 import { Button, Card, Notice, Row, T } from "@/ui/primitives";
 import { ResultPanel, type ToolOutput } from "./output";
@@ -51,31 +51,38 @@ export function FileCard({ file, detail, onChange }: { file: PickedFile; detail?
   );
 }
 
+/** Files shared into the app that this tool accepts (read without consuming). */
+function inboxPdf(): PickedFile | undefined {
+  return peekInbox().find((f) => f.mimeType.startsWith("application/pdf"));
+}
+
 /** One PDF in: pick → (encryption check) → children decide what to show. */
 export function usePdfPicker(opts: { acceptEncrypted?: boolean } = {}) {
   const [pdf, setPdf] = useState<PdfCtx | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // A PDF shared into the app starts loading straight away.
+  const [loading, setLoading] = useState(() => inboxPdf() !== undefined);
+
+  const settle = (p: Promise<PdfCtx>) =>
+    p
+      .then((ctx) => {
+        if (ctx.encrypted && !opts.acceptEncrypted) {
+          setPdf(null);
+          setError(LOCKED_MESSAGE);
+        } else setPdf(ctx);
+      })
+      .catch((e) => setError(errorMessage(e)))
+      .finally(() => setLoading(false));
 
   async function load(file: PickedFile) {
     setLoading(true);
     setError(null);
-    try {
-      const ctx = await openPdfFile(file);
-      if (ctx.encrypted && !opts.acceptEncrypted) {
-        setPdf(null);
-        setError(LOCKED_MESSAGE);
-      } else setPdf(ctx);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setLoading(false);
-    }
+    await settle(openPdfFile(file));
   }
 
   useEffect(() => {
-    const shared = takeInbox(["application/pdf"]);
-    if (shared[0]) void load(shared[0]);
+    const [shared] = takeInbox(["application/pdf"]);
+    if (shared) void settle(openPdfFile(shared));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -124,13 +131,13 @@ export function SimplePdfTool({
 }) {
   const p = usePdfPicker({ acceptEncrypted });
   const [busy, setBusy] = useState(false);
-  const [out, setOut] = useState<ToolOutput | null>(null);
-  const [runError, setRunError] = useState<string | null>(null);
+  // A result or error belongs to the PDF it came from; choosing another PDF clears it.
+  const [result, setResult] = useState<{ of: PdfCtx; out: ToolOutput | null; error: string | null } | null>(null);
+  const out = result && result.of === p.pdf ? result.out : null;
+  const runError = result && result.of === p.pdf ? result.error : null;
 
   useEffect(() => {
     if (p.pdf) onLoaded?.(p.pdf);
-    setOut(null);
-    setRunError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.pdf]);
 
@@ -149,7 +156,7 @@ export function SimplePdfTool({
     <View style={{ gap: 16 }}>
       <FileCard file={pdf.file} detail={pdf.encrypted ? "password-protected" : `${pdf.pageCount} page${pdf.pageCount === 1 ? "" : "s"}`} onChange={p.pick} />
       {out ? (
-        <ResultPanel output={out} onReset={() => setOut(null)} />
+        <ResultPanel output={out} onReset={() => setResult(null)} />
       ) : (
         <>
           {options?.(pdf)}
@@ -161,13 +168,13 @@ export function SimplePdfTool({
             disabled={!!invalid}
             onPress={async () => {
               setBusy(true);
-              setRunError(null);
+              setResult(null);
               try {
                 // Let the spinner paint before pdf-lib blocks the JS thread.
                 await new Promise((r) => setTimeout(r, 30));
-                setOut(await run(pdf));
+                setResult({ of: pdf, out: await run(pdf), error: null });
               } catch (e) {
-                setRunError(errorMessage(e));
+                setResult({ of: pdf, out: null, error: errorMessage(e) });
               } finally {
                 setBusy(false);
               }

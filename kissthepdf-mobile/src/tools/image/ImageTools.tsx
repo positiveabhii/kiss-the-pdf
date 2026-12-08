@@ -5,7 +5,7 @@ import { Camera, FolderOpen, Images } from "lucide-react-native";
 import { baseName, errorMessage, formatBytes, pickImageFiles, pickImages, takePhoto, writeResult, type PickedFile } from "@/lib/files";
 import { compressToTarget, encodeImage, imageSize } from "@/lib/images";
 import { kbToBytes } from "@/lib/target-size";
-import { takeInbox } from "@/lib/inbox";
+import { peekInbox, takeInbox } from "@/lib/inbox";
 import { File } from "expo-file-system";
 import { Button, Card, Field, Notice, NumberField, Row, Segmented, Select, T, Toggle } from "@/ui/primitives";
 import { ResultPanel, type ToolOutput } from "../shared/output";
@@ -13,12 +13,15 @@ import { ResultPanel, type ToolOutput } from "../shared/output";
 /* --------------------------------------------------------- image input */
 
 export function useImageInput(multiple: boolean) {
-  const [files, setFiles] = useState<PickedFile[]>([]);
+  // Photos shared into the app become the input; they're read here and taken from the inbox once mounted.
+  const [files, setFiles] = useState<PickedFile[]>(() => {
+    const shared = peekInbox().filter((f) => f.mimeType.startsWith("image/"));
+    return multiple ? shared : shared.slice(0, 1);
+  });
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    const shared = takeInbox(["image/"]);
-    if (shared.length) setFiles(multiple ? shared : shared.slice(0, 1));
-  }, [multiple]);
+    takeInbox(["image/"]);
+  }, []);
   const add = (more: PickedFile[]) => setFiles((x) => (multiple ? [...x, ...more] : more.slice(0, 1)));
   const wrap = (fn: () => Promise<PickedFile[] | PickedFile | null>) => async () => {
     setError(null);
@@ -70,12 +73,18 @@ function SourcePreview({ file, info }: { file: PickedFile; info?: string }) {
 }
 
 function useDims(uri: string | undefined) {
-  const [dims, setDims] = useState<{ width: number; height: number } | null>(null);
+  const [state, setState] = useState<{ uri: string; dims: { width: number; height: number } | null } | null>(null);
   useEffect(() => {
-    setDims(null);
-    if (uri) imageSize(uri).then(setDims).catch(() => setDims(null));
+    let alive = true;
+    if (uri)
+      imageSize(uri)
+        .then((dims) => alive && setState({ uri, dims }))
+        .catch(() => alive && setState({ uri, dims: null }));
+    return () => {
+      alive = false;
+    };
   }, [uri]);
-  return dims;
+  return state && state.uri === uri ? state.dims : null;
 }
 
 /* ------------------------------------------------------ compress to KB */

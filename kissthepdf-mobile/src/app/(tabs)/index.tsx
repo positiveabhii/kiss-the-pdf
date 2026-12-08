@@ -1,4 +1,4 @@
-import { Link, Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -84,14 +84,12 @@ export default function Home() {
                     const Icon = ICONS[t.icon] ?? ICONS.FileText;
                     const color = CATEGORIES.find((k) => k.id === t.category)?.color ?? c.highlight;
                     return (
-                      <Link key={t.id} href={{ pathname: "/tool/[id]", params: { id: t.id } }} asChild>
-                        <Pressable accessibilityRole="button" accessibilityLabel={t.name} style={[chunky(c, "sm"), { width: "47%", flexGrow: 1, backgroundColor: color, padding: 12, gap: 8 }]}>
+                      <Pressable key={t.id} onPress={() => router.push({ pathname: "/tool/[id]", params: { id: t.id } })} accessibilityRole="button" accessibilityLabel={t.name} style={{ ...chunky(c, "sm"), width: "47%", flexGrow: 1, backgroundColor: color, padding: 12, gap: 8 }}>
                           <Icon size={24} color={c.onPastel} strokeWidth={2.2} />
                           <Text style={{ fontFamily: FONT.bodyExtra, fontSize: 14, color: c.onPastel }} numberOfLines={2}>
                             {t.name}
                           </Text>
                         </Pressable>
-                      </Link>
                     );
                   })}
               </View>
@@ -104,8 +102,7 @@ export default function Home() {
                 const inApp = all.filter(isPorted).length;
                 const Icon = ICONS[cat.icon] ?? ICONS.FileText;
                 return (
-                  <Link key={cat.id} href={{ pathname: "/category/[id]", params: { id: cat.id } }} asChild>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`${cat.heading}, ${inApp} tools in the app`} style={({ pressed }) => [chunky(c, "sm"), { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, backgroundColor: pressed ? c.bgAlt : c.surface }]}>
+                  <Pressable key={cat.id} onPress={() => router.push({ pathname: "/category/[id]", params: { id: cat.id } })} accessibilityRole="button" accessibilityLabel={`${cat.heading}, ${inApp} tools in the app`} style={({ pressed }) => ({ ...chunky(c, "sm"), flexDirection: "row", alignItems: "center", gap: 12, padding: 12, backgroundColor: pressed ? c.bgAlt : c.surface })}>
                       <View style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 2, borderColor: c.border, backgroundColor: cat.color, alignItems: "center", justifyContent: "center" }}>
                         <Icon size={22} color={c.onPastel} />
                       </View>
@@ -117,7 +114,6 @@ export default function Home() {
                       </View>
                       <ChevronRight size={18} color={c.inkMuted} />
                     </Pressable>
-                  </Link>
                 );
               })}
             </View>

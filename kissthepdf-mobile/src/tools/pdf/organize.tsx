@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ArrowDown, ArrowUp, Copy, FolderPlus, RotateCw, Trash2, X } from "lucide-react-native";
-import { outputName } from "@web/features/tools/core/pdf-io";
 import { mergePdfs } from "@web/features/tools/organization/ops/merge";
 import { deletePages, duplicatePages, extractPages, reorderPages, type DuplicatePlacement } from "@web/features/tools/organization/ops/pages";
 import { tryParsePages, formatPageList } from "@web/features/tools/organization/ops/ranges";
@@ -9,9 +8,9 @@ import { splitGroups, splitPdf, type SplitMode } from "@web/features/tools/organ
 import { insertBlankPages, insertPdfPages, type InsertPosition } from "@web/features/tools/organization/ops/insert";
 import { initialItems, toPlan, type OrgItem } from "@web/features/tools/organization/ops/organize";
 import { assemblePdf } from "@web/features/tools/organization/ops/assemble";
-import { loadPdf, savePdf } from "@web/features/tools/core/pdf-io";
+import { loadPdf, outputName, savePdf } from "@web/features/tools/core/pdf-io";
 import { errorMessage, formatBytes, pickPdfs, writeResult, type PickedFile } from "@/lib/files";
-import { takeInbox } from "@/lib/inbox";
+import { peekInbox, takeInbox } from "@/lib/inbox";
 import { useTheme } from "@/theme/theme";
 import { Button, Card, Field, IconButton, Notice, NumberField, Row, Segmented, Select, T, TextField } from "@/ui/primitives";
 import { pdfResult, ResultPanel, type ToolOutput } from "../shared/output";
@@ -26,13 +25,13 @@ export function MergePdf() {
   const c = useTheme();
   const [items, setItems] = useState<MergeItem[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // PDFs shared into the app start opening as soon as the tool mounts.
+  const [loading, setLoading] = useState(() => peekInbox().some((f) => f.mimeType.startsWith("application/pdf")));
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<ToolOutput | null>(null);
 
-  async function add(files: PickedFile[]) {
-    setLoading(true);
-    setError(null);
+  /** Opens each file; locked or broken ones are reported, not added. */
+  async function collect(files: PickedFile[]) {
     const added: MergeItem[] = [];
     const problems: string[] = [];
     for (const f of files) {
@@ -44,14 +43,24 @@ export function MergePdf() {
         problems.push(errorMessage(e));
       }
     }
+    return { added, problems };
+  }
+
+  function apply({ added, problems }: { added: MergeItem[]; problems: string[] }) {
     setItems((x) => [...x, ...added]);
     if (problems.length) setError(problems.join("\n"));
     setLoading(false);
   }
 
+  async function add(files: PickedFile[]) {
+    setLoading(true);
+    setError(null);
+    apply(await collect(files));
+  }
+
   useEffect(() => {
     const shared = takeInbox(["application/pdf"]);
-    if (shared.length) void add(shared);
+    if (shared.length) void collect(shared).then(apply);
   }, []);
 
   const move = (i: number, d: number) =>

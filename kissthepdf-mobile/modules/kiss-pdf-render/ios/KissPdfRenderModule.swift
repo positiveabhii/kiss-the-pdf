@@ -12,20 +12,20 @@ struct RenderOptions: Record {
   @Field var password: String? = nil
 }
 
-final class PdfOpenException: GenericException<String> {
+final class PdfOpenException: GenericException<String>, @unchecked Sendable {
   override var reason: String { "This file couldn't be opened as a PDF (\(param))." }
 }
 
-final class PdfPasswordException: Exception {
+final class PdfPasswordException: Exception, @unchecked Sendable {
   override var code: String { "ERR_PDF_PASSWORD" }
   override var reason: String { "This PDF is password-protected. Enter its password to continue." }
 }
 
-final class PdfPageException: GenericException<Int> {
+final class PdfPageException: GenericException<Int>, @unchecked Sendable {
   override var reason: String { "Page \(param + 1) doesn't exist in this PDF." }
 }
 
-final class PdfWriteException: GenericException<String> {
+final class PdfWriteException: GenericException<String>, @unchecked Sendable {
   override var reason: String { "Couldn't save the rendered page (\(param))." }
 }
 
@@ -92,10 +92,10 @@ public class KissPdfRenderModule: Module {
         ctx.fill(CGRect(origin: .zero, size: pixel))
         let cg = ctx.cgContext
         cg.saveGState()
-        // PDF space is bottom-left origin; flip, scale, then let PDFKit apply the page's own rotation.
+        // PDF space is bottom-left origin: flip and scale. draw(with:to:) applies the page's
+        // own rotation and crop-box offset itself (adding page.transform here rotated twice).
         cg.translateBy(x: 0, y: pixel.height)
         cg.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
-        page.transform(cg, for: .cropBox)
         page.draw(with: .cropBox, to: cg)
         cg.restoreGState()
       }

@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { ChevronRight, Globe } from "lucide-react-native";
 import { getCategory, isPorted, type Tool } from "@/registry/catalog";
@@ -21,8 +21,8 @@ export function ToolRow({ tool }: { tool: Tool }) {
   const cat = getCategory(tool.category);
   const ported = isPorted(tool);
   return (
-    <Link href={{ pathname: "/tool/[id]", params: { id: tool.id } }} asChild>
-      <Pressable
+    <Pressable
+        onPress={() => router.push({ pathname: "/tool/[id]", params: { id: tool.id } })}
         accessibilityRole="button"
         accessibilityLabel={`${tool.name}. ${tool.description}${ported ? "" : " Not in the app yet."}`}
         style={({ pressed }) => ({
@@ -48,6 +48,5 @@ export function ToolRow({ tool }: { tool: Tool }) {
         </View>
         {ported ? <ChevronRight size={18} color={c.inkMuted} /> : <Globe size={16} color={c.inkMuted} />}
       </Pressable>
-    </Link>
   );
 }

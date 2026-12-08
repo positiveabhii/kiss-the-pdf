@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Component, useEffect, useMemo } from "react";
+import { Component, createElement, useEffect, useMemo } from "react";
 import { Pressable, View } from "react-native";
 import { ExternalLink, Star } from "lucide-react-native";
 import { getCategory, getTool, webUrl } from "@/registry/catalog";
@@ -29,6 +29,8 @@ export default function ToolScreen() {
   const tool = getTool(id);
   const { favorites } = usePrefs();
   const def = tool ? SCREENS[tool.id as keyof typeof SCREENS] : undefined;
+  // def.load() returns a module's exported component (require is cached), so its identity is stable
+  // across renders; createElement below mounts it without remounting on each render.
   const Body = useMemo(() => (def ? def.load() : null), [def]);
   const fav = !!tool && favorites.includes(tool.id);
 
@@ -81,7 +83,7 @@ export default function ToolScreen() {
       <>
         {header}
         <Boundary>
-          <Body />
+          {createElement(Body)}
         </Boundary>
       </>
     );
@@ -92,7 +94,7 @@ export default function ToolScreen() {
       {header}
       <T variant="small">{tool.description}</T>
       <Boundary>
-        <Body />
+        {createElement(Body)}
       </Boundary>
     </Screen>
   );

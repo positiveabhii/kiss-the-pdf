@@ -128,7 +128,7 @@ export function writeResult(name: string, data: Uint8Array | string, mimeType: s
   const f = new File(outputDir(), fileName);
   if (f.exists) f.delete();
   f.create();
-  f.write(data);
+  f.writeSync(data);
   return { uri: f.uri, name: fileName, size: f.size ?? (typeof data === "string" ? data.length : data.byteLength), mimeType };
 }
 

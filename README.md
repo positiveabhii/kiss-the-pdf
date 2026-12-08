@@ -141,6 +141,10 @@ npm run dev          # http://localhost:3000
 | `npm run a11y` | Accessibility checks |
 | `npm run proof` | Regenerates the measured benchmarks and screenshots shown on tool pages |
 
+### Mobile app
+
+The Android and iOS app lives in [`kissthepdf-mobile/`](kissthepdf-mobile). It's a separate Expo (React Native) package with its own `package.json`. It runs as a development build (`npm run ios` or `npm run android`), because its PDF renderer and document scanner aren't in Expo Go. It reuses the website's tool logic through a copy script rather than imports. See [kissthepdf-mobile/README.md](kissthepdf-mobile/README.md) for setup, the privacy rules, and which tools are in the app.
+
 ## Contributing
 
 KissThePDF is built in the open and needs more hands. Ways to help, from a five-minute fix to a whole tool:

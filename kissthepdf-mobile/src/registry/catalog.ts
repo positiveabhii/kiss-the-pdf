@@ -66,8 +66,26 @@ const statusFor = statusOf;
 
 export const CATEGORIES: Category[] = webIndex.categories;
 
+/**
+ * Where the app version does less than the website, its description says so
+ * instead of repeating the website's (descriptions shouldn't promise features
+ * the app doesn't have).
+ */
+const MOBILE_DESCRIPTIONS: Record<string, string> = {
+  "qr-code-generator": "QR codes for links, Wi-Fi, contacts, UPI payments, messages and places, with colours and PNG/SVG download.",
+  "draw-signature": "Draw your signature with your finger and place it on a PDF page as sharp vector lines.",
+  "jwt-decoder": "Decode a JSON Web Token's header and claims and check its expiry. (Signature checks are on the website.)",
+  "fill-pdf-forms": "Fill in a PDF's interactive form fields on your phone, and optionally lock the answers in.",
+  "pdf-reader": "Open a PDF full screen with your phone's built-in viewer, with a page overview.",
+  "compress-pdf": "Make a PDF with photos or scans smaller: pick a strength or a target size in KB.",
+  "base64-encoder": "Encode and decode Base64 text, with URL-safe and MIME options; decoded files can be saved.",
+  "morse-code-translator": "Translate text to Morse code and back, and save it as a WAV sound file.",
+  "diff-checker": "Compare two texts by line, word or character, with ignore options and stats.",
+  "resume-maker": "Build an ATS-friendly resume from the website's templates and examples, check it, and save a real-text PDF.",
+};
+
 export const TOOLS: Tool[] = [
-  ...webIndex.tools.map((t) => ({ ...t, status: statusFor(t.id) })),
+  ...webIndex.tools.map((t) => ({ ...t, description: MOBILE_DESCRIPTIONS[t.id] ?? t.description, status: statusFor(t.id) })),
   ...MOBILE_ONLY.map((t) => ({ ...t, status: statusFor(t.id) })),
 ];
 
