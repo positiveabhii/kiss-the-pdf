@@ -2,12 +2,16 @@
 
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
+import { emi, tenureMax, tenureMonths } from "./emi";
+
+// Re-exported so existing imports of `emi` from this file keep working.
+export { emi };
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: "Currency", kind: "currency" },
   { key: "principal", label: "Loan amount", kind: "number", default: 500000, min: 0, step: 1000 },
   { key: "rate", label: "Interest rate (yearly)", kind: "number", default: 9.5, min: 0, max: 60, step: 0.05, suffix: "% p.a." },
-  { key: "tenure", label: "Tenure", kind: "number", default: 5, min: 1, max: 40, step: 1 },
+  { key: "tenure", label: "Tenure", kind: "number", default: 5, min: 1, max: (v) => tenureMax(v.s("unit")), step: 1 },
   {
     key: "unit",
     label: "Tenure in",
@@ -20,19 +24,11 @@ const FIELDS: CalcField[] = [
   },
 ];
 
-/** Monthly EMI for a reducing-balance loan: P·r·(1+r)^n / ((1+r)^n − 1). */
-export function emi(principal: number, annualRatePct: number, months: number): number {
-  const r = annualRatePct / 12 / 100;
-  if (r === 0) return principal / months;
-  const f = Math.pow(1 + r, months);
-  return (principal * r * f) / (f - 1);
-}
-
 function compute(v: CalcValues) {
   const cur = v.s("currency");
   const p = v.n("principal");
   const rate = v.n("rate");
-  const months = Math.round(v.s("unit") === "years" ? v.n("tenure") * 12 : v.n("tenure"));
+  const months = tenureMonths(v.n("tenure"), v.s("unit"));
   if (!(p > 0)) return { error: "Enter a loan amount above zero." };
   if (!(rate >= 0)) return { error: "Enter an interest rate (0 or more)." };
   if (!(months >= 1) || months > 600) return { error: "Tenure must be between 1 month and 50 years." };

@@ -14,7 +14,7 @@ import { BreakdownBar, DataTable, ResultHero, StatGrid } from "./ui";
  * values, an optional proportion bar and an optional table with CSV export.
  */
 export type CalcField =
-  | { key: string; label: string; kind: "number"; default: number; min?: number; max?: number; step?: number; suffix?: string; prefix?: string; hint?: string }
+  | { key: string; label: string; kind: "number"; default: number; min?: number; max?: number | ((values: CalcValues) => number); step?: number; suffix?: string; prefix?: string; hint?: string }
   | { key: string; label: string; kind: "select"; default: string; options: { value: string; label: string }[]; hint?: string }
   | { key: string; label: string; kind: "segmented"; default: string; options: { value: string; label: string }[] }
   | { key: string; label: string; kind: "date"; /** "today" or yyyy-mm-dd */ default: string; hint?: string }
@@ -71,21 +71,21 @@ export function CalculatorTool({
   const [raw, setRaw] = useState<Raw>(() => initial(fields));
   const set = (k: string, v: string | boolean) => setRaw((r) => ({ ...r, [k]: v }));
 
+  const values: CalcValues = {
+    n: (k) => {
+      const x = raw[k];
+      return typeof x === "string" && x.trim() !== "" ? Number(x) : NaN;
+    },
+    s: (k) => String(raw[k] ?? ""),
+    b: (k) => raw[k] === true,
+  };
   const result = useMemo(() => {
-    const v: CalcValues = {
-      n: (k) => {
-        const x = raw[k];
-        return typeof x === "string" && x.trim() !== "" ? Number(x) : NaN;
-      },
-      s: (k) => String(raw[k] ?? ""),
-      b: (k) => raw[k] === true,
-    };
     try {
-      return compute(v);
+      return compute(values);
     } catch (e) {
       return { error: e instanceof Error ? e.message : "Check the values." } as CalcResult;
     }
-  }, [raw, compute]);
+  }, [raw, compute, values]);
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -111,7 +111,7 @@ export function CalculatorTool({
                         inputMode="decimal"
                         value={raw[f.key] as string}
                         min={f.min}
-                        max={f.max}
+                        max={typeof f.max === "function" ? f.max(values) : f.max}
                         step={f.step ?? "any"}
                         onChange={(e) => set(f.key, e.target.value)}
                         className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
