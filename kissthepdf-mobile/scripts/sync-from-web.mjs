@@ -106,6 +106,8 @@ const FILES = [
   "features/tools/utilities/other.test.ts",
   ...["date-core", "tz-core", "qr-core", "random-core", "text-core"].flatMap((n) => [`features/tools/everyday/${n}.ts`, `features/tools/everyday/${n}.test.ts`]),
   "features/tools/everyday/timer-core.ts",
+  "features/tools/everyday/audio-core.ts",
+  "features/tools/everyday/audio-core.test.ts",
   "features/tools/everyday/time-core.ts",
   "features/tools/everyday/barcode-core.ts",
   "features/tools/everyday/barcode-core.test.ts",

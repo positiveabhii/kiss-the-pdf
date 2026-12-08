@@ -6,6 +6,7 @@
  */
 
 import { formatClock, parseDuration } from "@web/features/tools/everyday/time-core";
+import { nextPhase, phaseMinutes, type Phase, type PomodoroSettings } from "@web/features/tools/everyday/timer-core";
 import { zonedToEpoch } from "./safe-tz";
 
 /* ---------------------------------------------------------------- stopwatch */
@@ -138,3 +139,29 @@ export function countdownPresets(nowMs: number): { label: string; title: string;
 
 /** Milliseconds left until `endAt`, never negative. */
 export const remaining = (endAt: number, now: number) => Math.max(0, endAt - now);
+
+/* ----------------------------------------------------------- pomodoro alerts */
+
+export type PhaseEnd = { at: number; next: Phase; minutes: number };
+
+/**
+ * When the coming phases end, for scheduling notifications ahead: the current
+ * phase ends at `endAt`; with auto-start the cycle carries on (the same rules
+ * as the screen's advance(): a finished focus session counts, and every
+ * `longEvery`-th one earns a long break), up to `limit` phase ends.
+ */
+export function upcomingPhaseEnds(phase: Phase, done: number, settings: PomodoroSettings, endAt: number, autoStart: boolean, limit = 8): PhaseEnd[] {
+  const out: PhaseEnd[] = [];
+  let p = phase;
+  let d = done;
+  let t = endAt;
+  for (let i = 0; i < (autoStart ? limit : 1); i++) {
+    if (p === "focus") d += 1;
+    const next = nextPhase(p, d, settings);
+    const minutes = phaseMinutes(next, settings);
+    out.push({ at: t, next, minutes });
+    t += minutes * 60_000;
+    p = next;
+  }
+  return out;
+}

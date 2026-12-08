@@ -1,26 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { BellRing, Flag, Pause, Play, Plus, RotateCcw, SkipForward } from "lucide-react-native";
+import { BellRing, Flag, Pause, Play, Plus, RotateCcw, SkipForward, Volume2 } from "lucide-react-native";
 import { formatClock } from "@web/features/tools/everyday/time-core";
 import { countdownLabel, hmsToMs, nextPhase, phaseMinutes, type Phase, type PomodoroSettings } from "@web/features/tools/everyday/timer-core";
 import { CopyButton, ShareTextButton } from "@/kit/results";
 import { useTheme } from "@/theme/theme";
 import { PASTEL } from "@/theme/tokens";
+import { cancelAlerts, scheduleAlerts } from "@/lib/timer-alerts";
+import { LabeledStepper } from "@/tools/misc/LabeledStepper";
 import { Button, Card, Chip, Field, Notice, NumberField, Row, T, TextField, Toggle } from "@/ui/primitives";
-import { addLap, lapExtremes, lapsCsv, lapsText, type Lap } from "./time-utils";
+import { useAlarmSound, useAlertSwitch } from "./alerts-ui";
+import { addLap, lapExtremes, lapsCsv, lapsText, upcomingPhaseEnds, type Lap } from "./time-utils";
 import { alarm, BigTime, stopAlarm, tap, useForeground } from "./time-ui";
 
 /*
  * Mobile versions of the website's Stopwatch, Countdown Timer and Pomodoro
  * Timer (kissthepdf-web/src/features/tools/everyday/*.tsx). All times are
  * computed from Date.now() timestamps, so they stay right while the phone is
- * locked or the app is in the background. There is no notification or sound
- * (expo-notifications / expo-audio aren't in the app): when time is up the
- * phone vibrates and the screen shows it, if the app is open.
+ * locked or the app is in the background. When time is up with the app open,
+ * the alarm sound (the website's beeps, played with expo-audio) plays and the
+ * phone vibrates. With alerts switched on, a local notification is scheduled
+ * for the end time (src/lib/timer-alerts.ts), so the alert also comes while
+ * the app is in the background or closed. Pausing, resetting or leaving the
+ * timer cancels it.
  */
 
-const BACKGROUND_NOTE = "Times stay correct while the app is in the background, but the alarm (vibration) only goes off while the app is open on screen. Phone notifications aren't available in the app yet.";
+const BACKGROUND_NOTE = "Times stay correct while the app is in the background. The alarm sound and vibration play while the app is open; switch on notifications to be alerted when it's in the background or closed. Leaving this screen stops the timer and cancels its notification.";
+
+/** An end that passed more than this long ago happened while the app was away: show it, but don't start ringing late. */
+const LATE_MS = 5000;
 
 /* --------------------------------------------------------------- Stopwatch */
 
@@ -168,6 +177,10 @@ export function CountdownTimer() {
   const [left, setLeft] = useState(5 * 60_000);
   const [endAt, setEndAt] = useState<number | null>(null);
   const [ringing, setRinging] = useState(false);
+  const [late, setLate] = useState(false);
+  const [volume, setVolume] = useState(70);
+  const sound = useAlarmSound();
+  const alerts = useAlertSwitch("countdown-timer");
   const running = endAt !== null;
 
   useEffect(() => {
@@ -177,6 +190,7 @@ export function CountdownTimer() {
       if (l <= 0) {
         setLeft(0);
         setEndAt(null);
+        setLate(-l > LATE_MS);
         setRinging(true);
       } else setLeft(l);
     };
@@ -185,17 +199,33 @@ export function CountdownTimer() {
     return () => clearInterval(id);
   }, [endAt]);
 
+  // The notification follows the end time: scheduled while running, cancelled on pause, reset or close.
+  useEffect(() => {
+    if (endAt !== null && alerts.on) void scheduleAlerts("countdown-timer", "timer", [{ at: endAt, title: "Time's up", body: "Your KissThePDF timer has finished." }]);
+    else void cancelAlerts("countdown-timer");
+  }, [endAt, alerts.on]);
+  useEffect(() => () => void cancelAlerts("countdown-timer"), []);
+
+  const volumeRef = useRef(volume);
+  useEffect(() => {
+    volumeRef.current = volume;
+  });
   useEffect(() => {
     if (!ringing) return;
+    // If it ended while the app was away, the notification already alerted: show "Time's up" without ringing now.
+    if (late) return;
     alarm("Time's up");
+    sound.play(volumeRef.current / 100, 4, true);
     const again = setInterval(() => alarm("Time's up"), 5000);
     const auto = setTimeout(() => setRinging(false), 60_000);
     return () => {
       clearInterval(again);
       clearTimeout(auto);
       stopAlarm();
+      sound.stop();
     };
-  }, [ringing]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ringing, late]);
 
   const setDuration = (ms: number) => {
     setTotal(ms);
@@ -286,6 +316,11 @@ export function CountdownTimer() {
           ))}
         </Row>
       </Card>
+      <Card>
+        <LabeledStepper label="Alarm volume (%)" value={volume} onChange={setVolume} min={0} max={100} step={10} />
+        <Button small kind="secondary" icon={Volume2} title="Test the alarm sound" onPress={() => sound.play(volume / 100, 1)} style={{ alignSelf: "flex-start" }} />
+        {alerts.view}
+      </Card>
       <Notice>{BACKGROUND_NOTE}</Notice>
     </View>
   );
@@ -313,12 +348,15 @@ export function PomodoroTimer() {
   const [done, setDone] = useState(0);
   const [autoStart, setAutoStart] = useState(true);
   const [vibrate, setVibrate] = useState(true);
+  const [soundOn, setSoundOn] = useState(true);
   const [task, setTask] = useState("");
   const [log, setLog] = useState<{ task: string; at: string }[]>([]);
   const [banner, setBanner] = useState<string | null>(null);
-  const state = useRef({ phase, done, settings, autoStart, vibrate, task, endAt });
+  const sound = useAlarmSound();
+  const alerts = useAlertSwitch("pomodoro-timer", "Notify me when a phase ends, even if the app is closed");
+  const state = useRef({ phase, done, settings, autoStart, vibrate, soundOn, task, endAt });
   useEffect(() => {
-    state.current = { phase, done, settings, autoStart, vibrate, task, endAt };
+    state.current = { phase, done, settings, autoStart, vibrate, soundOn, task, endAt };
   });
   const running = endAt !== null;
   const total = phaseMinutes(phase, settings) * 60_000;
@@ -338,7 +376,10 @@ export function PomodoroTimer() {
     if (!manual) {
       const msg = next === "focus" ? "Break's over. Start your next focus session." : `Time for a break: ${PHASE_UI[next].label.toLowerCase()}, ${phaseMinutes(next, st.settings)} minutes.`;
       setBanner(msg);
-      if (st.vibrate) alarm(msg, false);
+      // Phases that ended while the app was away were already announced by notification.
+      const late = st.endAt !== null && Date.now() - st.endAt > LATE_MS;
+      if (st.vibrate && !late) alarm(msg, false);
+      if (st.soundOn && !late) sound.play(0.5, 2);
     }
     // If the app was in the background through the end, start the next phase from when it actually ended.
     const endedAt = !manual && st.endAt ? Math.min(st.endAt, Date.now()) : Date.now();
@@ -360,6 +401,25 @@ export function PomodoroTimer() {
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
   }, [endAt]);
+
+  // Notifications for the coming phase ends (the whole cycle ahead with auto-start), replaced whenever the plan changes.
+  useEffect(() => {
+    if (endAt === null || !alerts.on) {
+      void cancelAlerts("pomodoro-timer");
+      return;
+    }
+    const ends = upcomingPhaseEnds(phase, done, settings, endAt, autoStart);
+    void scheduleAlerts(
+      "pomodoro-timer",
+      "timer",
+      ends.map((e) => ({
+        at: e.at,
+        title: e.next === "focus" ? "Break's over" : "Time for a break",
+        body: e.next === "focus" ? "Start your next focus session." : `${PHASE_UI[e.next].label}: ${e.minutes} minutes.`,
+      }))
+    );
+  }, [endAt, alerts.on, phase, done, settings, autoStart]);
+  useEffect(() => () => void cancelAlerts("pomodoro-timer"), []);
 
   const updateSetting = (k: keyof PomodoroSettings, v: number) => {
     if (!Number.isFinite(v)) return;
@@ -468,7 +528,9 @@ export function PomodoroTimer() {
           </View>
         </Row>
         <Toggle label="Start the next phase automatically" checked={autoStart} onChange={setAutoStart} />
+        <Toggle label="Sound when a phase ends" checked={soundOn} onChange={setSoundOn} />
         <Toggle label="Vibrate when a phase ends" checked={vibrate} onChange={setVibrate} />
+        {alerts.view}
       </Card>
       <Card>
         <T variant="label">Completed sessions</T>

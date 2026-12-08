@@ -3,7 +3,7 @@ import { CITIES, wallTime as webWallTime, zoneOffset as webZoneOffset } from "@w
 import { formatTokens } from "@web/features/tools/everyday/time-core";
 import { ZONES, availableZones } from "./zones";
 import { clockText, dateText, isValidZone, nextTransition, parseEnUs, wallTime, zoneOffset, zonedParts, zonedToEpoch, zoneTag } from "./safe-tz";
-import { addLap, clockPlusDuration, countdownPresets, lapExtremes, lapsCsv, parseInstant, parseLocalInput, shiftDate, stripNotes } from "./time-utils";
+import { addLap, clockPlusDuration, countdownPresets, lapExtremes, lapsCsv, parseInstant, parseLocalInput, shiftDate, stripNotes, upcomingPhaseEnds } from "./time-utils";
 
 describe("static zone list", () => {
   it("has no duplicates, includes UTC and every city zone the website searches", () => {
@@ -120,5 +120,21 @@ describe("date and time inputs", () => {
     expect(p.length).toBeGreaterThanOrEqual(3);
     for (const x of p) expect(x.at).toBeGreaterThan(now);
     expect(p.find((x) => x.label === "New Year")?.title).toBe("New Year 2027");
+  });
+});
+
+describe("pomodoro alert schedule", () => {
+  const s = { focus: 25, short: 5, long: 15, longEvery: 4 };
+  it("lists only the current phase end without auto-start", () => {
+    expect(upcomingPhaseEnds("focus", 0, s, 1000, false)).toEqual([{ at: 1000, next: "short", minutes: 5 }]);
+  });
+  it("follows focus, break and long-break rules with auto-start", () => {
+    const ends = upcomingPhaseEnds("focus", 2, s, 0, true, 6);
+    expect(ends.map((e) => e.next)).toEqual(["short", "focus", "long", "focus", "short", "focus"]);
+    const min = 60_000;
+    expect(ends.map((e) => e.at)).toEqual([0, 5 * min, 30 * min, 45 * min, 70 * min, 75 * min]);
+  });
+  it("starts from a break", () => {
+    expect(upcomingPhaseEnds("long", 4, s, 0, true, 2).map((e) => e.next)).toEqual(["focus", "short"]);
   });
 });

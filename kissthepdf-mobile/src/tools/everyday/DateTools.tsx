@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { PartyPopper } from "lucide-react-native";
 import { countWorkingDays, parseDateList, parseYMD, toUTCDate, WEEKENDS, ymdToString } from "@web/features/tools/everyday/date-core";
@@ -11,7 +11,9 @@ import { Button, Card, Chip, Field, Notice, NumberField, Row, Segmented, Select,
 import { formatRelativeEn } from "@/tools/dev/intl-shims";
 import { dateText, deviceZone, wallTime } from "./safe-tz";
 import { clockPlusDuration, countdownPresets, localInput, parseLocalInput, shiftDate, stripNotes } from "./time-utils";
-import { usePersisted, useNow } from "./time-ui";
+import { cancelAlerts, scheduleAlerts } from "@/lib/timer-alerts";
+import { useAlarmSound, useAlertSwitch } from "./alerts-ui";
+import { alarm, usePersisted, useNow } from "./time-ui";
 
 /*
  * Mobile versions of the website's Relative Time Calculator, Countdown to
@@ -203,6 +205,34 @@ export function CountdownToDate() {
     { k: "Minutes", v: String(s.minutes).padStart(2, "0") },
     { k: "Seconds", v: String(s.seconds).padStart(2, "0") },
   ];
+  const sound = useAlarmSound();
+  const alerts = useAlertSwitch("countdown-to-date", "Notify me when it's here, even if the app is closed");
+
+  // The notification follows the target: rescheduled when the date or title changes, cancelled when switched off.
+  // It is kept when you leave this screen, because the countdown is remembered.
+  useEffect(() => {
+    if (!alerts.on || !valid || target <= Date.now()) {
+      if (!alerts.on) void cancelAlerts("countdown-to-date");
+      return;
+    }
+    const id = setTimeout(() => {
+      void scheduleAlerts("countdown-to-date", "date", [{ at: target, title: `${saved.title || "Your countdown"} is here!`, body: "The countdown you set in KissThePDF has reached zero." }]);
+    }, 600);
+    return () => clearTimeout(id);
+  }, [alerts.on, valid, target, saved.title]);
+
+  // Ring once if it reaches zero while this screen is open.
+  const wasDone = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!now || !valid) return;
+    if (wasDone.current === false && done && now - target < 5000) {
+      alarm(`${saved.title || "It"} is here!`, false);
+      sound.play(0.6, 2);
+    }
+    wasDone.current = done;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done, now]);
+
   const summary = valid ? (done ? `${saved.title || "It"} is here!` : `${saved.title || "Countdown"}: ${s.days} days, ${s.hours} hours, ${s.minutes} minutes to go (${saved.at})`) : "";
   const targetW = valid ? wallTime(target, deviceZone()) : null;
 
@@ -249,6 +279,7 @@ export function CountdownToDate() {
         <CopyButton text={summary} label="Copy countdown" />
         <T variant="small">The countdown is remembered on this phone. It counts in your phone&apos;s time zone.</T>
       </Card>
+      <Card>{alerts.view}</Card>
     </View>
   );
 }
