@@ -1,4 +1,4 @@
-import { PDFDocument } from "@cantoo/pdf-lib";
+import { PDFDict, PDFDocument, PDFInvalidObject, PDFName, PDFRawStream } from "@cantoo/pdf-lib";
 import { UserFacingError } from "@web/features/tools/core/pdf-io";
 
 /**
@@ -58,9 +58,28 @@ export async function encryptPdf(bytes: Uint8Array, o: ProtectOptions): Promise<
   return doc.save({ useObjectStreams: true });
 }
 
+/**
+ * After a password load, @cantoo/pdf-lib drops /Encrypt from the trailer but
+ * keeps the old encryption dictionary and the original (still-encrypted)
+ * object/xref streams as objects. Saved as-is, they make the output look
+ * encrypted again, so remove them. Their contents were already parsed.
+ */
+function stripEncryptionLeftovers(doc: PDFDocument) {
+  const ctx = doc.context;
+  for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
+    if (obj instanceof PDFInvalidObject) ctx.delete(ref);
+    else if (obj instanceof PDFDict && obj.get(PDFName.of("Filter")) === PDFName.of("Standard")) ctx.delete(ref);
+    else if (obj instanceof PDFRawStream) {
+      const type = obj.dict.get(PDFName.of("Type"));
+      if (type === PDFName.of("ObjStm") || type === PDFName.of("XRef")) ctx.delete(ref);
+    }
+  }
+}
+
 export async function decryptPdf(bytes: Uint8Array, password: string): Promise<Uint8Array> {
   if (!(await isEncrypted(bytes))) throw new UserFacingError("This PDF isn't password-protected, so there's nothing to remove.");
   const doc = await openWithPassword(bytes, password);
+  stripEncryptionLeftovers(doc);
   const out = await doc.save({ useObjectStreams: true });
   if (await isEncrypted(out)) throw new UserFacingError("The password was accepted but the protection couldn't be removed from this file.");
   return out;
