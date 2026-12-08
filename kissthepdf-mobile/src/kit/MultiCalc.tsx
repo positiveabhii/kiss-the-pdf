@@ -12,7 +12,7 @@ export type CalcMode = {
   footer?: React.ReactNode;
 };
 
-export function ModeSwitch({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+export function ModeSwitch<V extends string>({ label, value, onChange, options }: { label: string; value: V; onChange: (v: V) => void; options: { value: V; label: string }[] }) {
   if (options.length > 3 || options.some((o) => o.label.length > 16)) {
     return (
       <Field label={label}>

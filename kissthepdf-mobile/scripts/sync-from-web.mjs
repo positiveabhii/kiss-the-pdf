@@ -10,6 +10,7 @@
  *
  *   node scripts/sync-from-web.mjs            # copy files + regenerate index
  *   node scripts/sync-from-web.mjs --check    # report files that differ, change nothing
+ *   node scripts/sync-from-web.mjs --only=reading/ops,pixels   # copy only matching files, keep the index
  *
  * Every copied file starts with a provenance header. A file with a line that
  * starts with "// @mobile-adapted" was changed by hand for React Native and is never
@@ -27,6 +28,8 @@ const WEB = resolve(MOBILE, "../kissthepdf-web");
 const WEB_SRC = join(WEB, "src");
 const OUT = join(MOBILE, "src/web");
 const CHECK = process.argv.includes("--check");
+/** --only=a,b copies just the listed files (substring match) and skips the tool index, e.g. when other copies would need adapting first. */
+const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",").filter(Boolean) ?? null;
 
 /** Files copied verbatim (plus the import rewrites below), relative to kissthepdf-web/src. */
 const FILES = [
@@ -46,6 +49,30 @@ const FILES = [
   ...dir("features/tools/forms/ops"),
   "features/tools/convert/ops/layout.ts",
   "features/tools/convert/ops/images-pdf.ts",
+  // more PDF tools: pages (pixel analysis), convert, enhance, reading, security
+  "features/tools/pages/analysis/pixels.ts",
+  "features/tools/convert/ops/zlib.ts", // @mobile-adapted (Hermes has no CompressionStream)
+  "features/tools/convert/ops/png-encode.ts",
+  "features/tools/convert/ops/extract-images.ts",
+  "features/tools/convert/ops/sniff.ts",
+  "features/tools/convert/ops/album.ts",
+  "features/tools/convert/ops/album-style.ts",
+  "features/tools/convert/ops/album-templates.test.ts",
+  "features/tools/convert/templates/album-templates.ts",
+  "features/tools/convert/templates/contact-templates.ts",
+  "features/tools/convert/ops/pdf-text.ts", // @mobile-adapted (pdf.js parts removed)
+  "features/tools/enhancement/ops/outline.ts",
+  "features/tools/enhancement/ops/remove-watermark.ts",
+  "features/tools/enhancement/ops/links.ts",
+  "features/tools/enhancement/ops/toc.ts",
+  "features/tools/enhancement/ops/toc.test.ts",
+  "features/tools/enhancement/ops/extract-links.ts", // @mobile-adapted (pdf.js parts removed)
+  "features/tools/reading/ops/qr.ts",
+  "features/tools/reading/ops/search.ts",
+  "features/tools/reading/qr-templates.ts",
+  "features/tools/reading/qr-templates.test.ts",
+  "features/tools/security/ops/permissions.ts",
+  "features/tools/security/ops/repair.ts", // @mobile-adapted (no qpdf)
   // business documents + calculators
   "features/tools/business/words/words.ts",
   "features/tools/business/words/words.test.ts",
@@ -80,6 +107,8 @@ const FILES = [
   ...["date-core", "tz-core", "qr-core", "random-core", "text-core"].flatMap((n) => [`features/tools/everyday/${n}.ts`, `features/tools/everyday/${n}.test.ts`]),
   "features/tools/everyday/timer-core.ts",
   "features/tools/everyday/time-core.ts",
+  "features/tools/everyday/barcode-core.ts",
+  "features/tools/everyday/barcode-core.test.ts",
   // text
   ...["clean-core", "extract-core", "flip-core", "lines-core", "plain-core", "readability-core", "repeat-core", "replace-core", "sort-core"].map((n) => `features/tools/text/${n}.ts`),
   "features/tools/text/lines.test.ts",
@@ -98,6 +127,36 @@ const FILES = [
   "features/tools/secure/strength.ts",
   "features/tools/secure/strength-dict.ts",
   "features/tools/secure/strength.test.ts",
+  // file & privacy (checksum: pure-TS SHA + js-md5; file type: magic bytes; vault/totp are @mobile-adapted to @noble)
+  "features/tools/secure/sha.ts",
+  "features/tools/secure/checksum.ts",
+  "features/tools/secure/checksum.test.ts",
+  "features/tools/secure/filetype.ts",
+  "features/tools/secure/filetype.test.ts",
+  "features/tools/secure/vault-sample.ts",
+  "features/tools/secure/vault.ts",
+  "features/tools/secure/vault.test.ts",
+  "features/tools/secure/totp.ts",
+  "features/tools/secure/totp.test.ts",
+  // photo privacy: EXIF summary, lossless JPEG/PNG/WebP metadata stripping, redaction helpers
+  "features/tools/secure/exif-info.ts",
+  "features/tools/secure/exif-info.test.ts",
+  "features/tools/secure/image-metadata.ts",
+  "features/tools/secure/image-redact.ts",
+  "features/tools/secure/image-redact.test.ts",
+  "features/tools/secure/text-redact.ts",
+  "features/tools/secure/text-redact.test.ts",
+  // social: platform data, text cores, templates, and the canvas template drawers (drawn on mobile through src/tools/social/svg-canvas.ts)
+  ...[
+    "platforms", "image-core", "caption-core", "hashtag-core", "thread-core", "youtube-core", "bio-core", "template-core",
+    "caption-templates", "hashtag-templates", "thread-templates", "youtube-templates", "bio-templates", "linkinbio-templates",
+    "post-templates", "meme-templates", "avatar-templates", "tpl-visual-post", "tpl-visual-meme", "tpl-visual-patterns",
+    "tpl-visual-fonts", // @mobile-adapted (bundled app fonts instead of FontFace)
+    "tpl-visual-avatar", // @mobile-adapted (photo looks as an SVG colour matrix instead of getImageData)
+    "image-core.test", "posts-core.test", "profiles-core.test",
+  ].map((n) => `features/tools/social/${n}.ts`),
+  "features/tools/design/img-og.ts",
+  "features/tools/design/img-placeholder.ts",
   // data
   "features/tools/data/stats/stats-core.ts",
   "features/tools/data/stats/stats-core.test.ts",
@@ -127,6 +186,7 @@ const FILES = [
     "business/finance/SimpleInterestCalculator", "business/finance/CompoundInterestCalculator", "business/finance/PpfCalculator", "business/finance/TipCalculator",
     "business/finance/FdCalculator", "business/finance/MortgageCalculator", "business/finance/InflationCalculator", "business/finance/RdCalculator",
     "business/finance/SipCalculator", "business/finance/SavingsGoalCalculator", "business/finance/CagrCalculator", "business/finance/LumpsumCalculator",
+    "business/finance/DiscountCalculator", "business/finance/RuleOf72Calculator",
     "design/GoldenRatioCalculator", "design/ImageResolutionCalculator", "design/AspectRatioCalculator",
   ].map((n) => `features/tools/${n}.tsx`),
 ];
@@ -138,9 +198,11 @@ const REWRITES = [
   [/"@\/features\/tools\/kit\/CalculatorTool"/g, '"@/kit/CalculatorTool"'],
   [/"@\/features\/tools\/kit\/format"/g, '"@/kit/format"'],
   [/"@\/features\/tools\/kit\/templates\/TemplateGallery"/g, '"@/kit/template-types"'],
+  [/"(?:\.\.\/)+kit\/templates\/TemplateGallery"/g, '"@/kit/template-types"'],
   [/"@\/features\/pdf\/components\/shared\/SegmentedControl"/g, '"@/ui/SegmentedControl"'],
   [/"\.\/MultiCalc"/g, '"@/kit/MultiCalc"'],
   [/"\.\/ModeCalculator"/g, '"@/kit/ModeCalculator"'],
+  [/"\.\/ModeSwitch"/g, '"@/kit/MultiCalc"'],
   [/"@\/features\//g, '"@web/features/'],
   [/"@\/content\//g, '"@web/content/'],
 ];
@@ -158,6 +220,7 @@ function header(rel, source) {
 
 let copied = 0, unchanged = 0, adaptedStale = 0, missing = 0;
 for (const rel of FILES) {
+  if (ONLY && !ONLY.some((o) => rel.includes(o))) continue;
   const src = join(WEB_SRC, rel);
   if (!existsSync(src)) {
     console.warn(`missing in web: ${rel}`);
@@ -197,7 +260,7 @@ for (const rel of FILES) {
 console.log(`${CHECK ? "would copy" : "copied"} ${copied}, unchanged ${unchanged}, adapted+stale ${adaptedStale}, missing ${missing}`);
 
 // Tool index snapshot: id, name, description, category, keywords for all web tools + prompt titles.
-if (!CHECK) {
+if (!CHECK && !ONLY) {
   const dump = join(MOBILE, "scripts/dump-web-tool-index.mts");
   const out = join(MOBILE, "src/registry/web-tools.json");
   execFileSync("npx", ["-y", "tsx", "--tsconfig", "./tsconfig.json", dump, out], { cwd: WEB, stdio: "inherit" });
