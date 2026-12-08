@@ -144,7 +144,8 @@
       ],
       "expo-dev-client",
       "expo-localization",
-      "expo-asset"
+      "expo-asset",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

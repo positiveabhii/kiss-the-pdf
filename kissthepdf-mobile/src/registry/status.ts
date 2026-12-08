@@ -272,6 +272,24 @@ export const PORTED = [
   "aspect-ratio-calculator",
   "color-converter",
   "statistics-calculator",
+  // Social
+  "social-media-image-resizer",
+  "social-media-post-maker",
+  "meme-generator",
+  "profile-picture-maker",
+  "social-media-image-sizes",
+  "caption-formatter",
+  "hashtag-generator",
+  "thread-splitter",
+  "social-post-preview",
+  "youtube-tag-generator",
+  "bio-generator",
+  "link-in-bio-builder",
+  // Photo privacy
+  "exif-viewer",
+  "exif-remover",
+  "image-redact",
+  "text-redactor",
 ] as const;
 
 export type PortedId = (typeof PORTED)[number];
