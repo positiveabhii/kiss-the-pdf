@@ -156,17 +156,6 @@ Everything you need is in **[CONTRIBUTING.md](CONTRIBUTING.md)**: setup in three
 
 KissThePDF is better because of the people who have given their time to it. Thank you! 💛
 
-<table>
-  <tr>
-    <td align="center" width="25%"><a href="https://github.com/positiveabhii"><img src="https://github.com/positiveabhii.png?size=100" width="80" alt="Abhi Jain" /><br /><sub><b>Abhi Jain</b></sub></a><br /><sub>Creator and maintainer</sub></td>
-    <td align="center" width="25%"><a href="https://github.com/zer0sh"><img src="https://github.com/zer0sh.png?size=100" width="80" alt="zer0sh" /><br /><sub><b>zer0sh</b></sub></a><br /><sub>Built the JPG to PDF and PDF to JPG tools</sub></td>
-    <td align="center" width="25%"><a href="https://github.com/TariQMah"><img src="https://github.com/TariQMah.png?size=100" width="80" alt="Tariq Mahmood" /><br /><sub><b>Tariq Mahmood</b></sub></a><br /><sub>Fixed the EMI calculator's tenure limit, with tests</sub></td>
-    <td align="center" width="25%"><a href="https://github.com/AmmarBasha2011"><img src="https://github.com/AmmarBasha2011.png?size=100" width="80" alt="AmmarBasha2011" /><br /><sub><b>AmmarBasha2011</b></sub></a><br /><sub>Clear message for password-protected PDFs</sub></td>
-  </tr>
-</table>
-
-Everyone who has contributed code, updated automatically:
-
 <a href="https://github.com/positiveabhii/kiss-the-pdf/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=positiveabhii/kiss-the-pdf" alt="Contributors to KissThePDF" />
 </a>

@@ -79,7 +79,10 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
             className="inline-flex max-w-full items-center gap-2 rounded-full border-2 border-ink bg-white py-1 pl-1 pr-3 text-[12.5px] font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px"
           >
             <span className="shrink-0 rounded-full border-2 border-ink bg-mint px-2 font-mono text-[10.5px] uppercase tracking-[0.12em]">{"Open source"}</span>
-            <span className="truncate">{`${toolCountLabel} tools · ${repo.contributors} contributors · still building`}</span>
+            <span className="truncate">
+              {`${toolCountLabel} tools · ${repo.contributors} contributors`}
+              <span className="hidden sm:inline">{" · still building"}</span>
+            </span>
           </a>
           <h1 id="home-title" className="mt-5 font-display text-[clamp(2.1rem,5vw,3.75rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
             {"Free, open-source PDF & file tools that"}{" "}

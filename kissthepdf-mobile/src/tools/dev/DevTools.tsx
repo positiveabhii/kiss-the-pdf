@@ -79,7 +79,6 @@ export function Base64Encoder() {
   const [padding, setPadding] = useState(true);
   const [wrap, setWrap] = useState<"0" | "76" | "64">("0");
   const [asDataUrl, setAsDataUrl] = useState(false);
-  const [binary, setBinary] = useState<{ bytes: Uint8Array; mime: string; ext: string; label: string } | null>(null);
 
   const transform = useCallback(
     (text: string) => {
@@ -105,16 +104,16 @@ export function Base64Encoder() {
   );
 
   const deferred = useDeferredValue(input.text);
-  useEffect(() => {
-    if (dir !== "decode" || !deferred.trim()) return setBinary(null);
+  const binary = useMemo((): { bytes: Uint8Array; mime: string; ext: string; label: string } | null => {
+    if (dir !== "decode" || !deferred.trim()) return null;
     try {
       const d = parseDataUrl(deferred);
       const bytes = d ? dataUrlBytes(d) : base64ToBytes(deferred);
-      if (utf8Text(bytes).valid) return setBinary(null);
-      const s = sniffFileType(bytes);
-      setBinary({ bytes, mime: s?.mime ?? d?.mime ?? "application/octet-stream", ext: s?.ext ?? "bin", label: s?.label ?? "Unknown binary data" });
+      if (utf8Text(bytes).valid) return null;
+      const sn = sniffFileType(bytes);
+      return { bytes, mime: sn?.mime ?? d?.mime ?? "application/octet-stream", ext: sn?.ext ?? "bin", label: sn?.label ?? "Unknown binary data" };
     } catch {
-      setBinary(null);
+      return null;
     }
   }, [dir, deferred]);
 
@@ -776,12 +775,13 @@ function localZone(): string {
 }
 
 export function TimestampConverter() {
+  const theme = useTheme();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
-  const local = useMemo(localZone, []);
+  const local = useMemo(() => localZone(), []);
   const zones = useMemo(() => {
     const all = timeZones();
     return (all.includes(local) ? all : [local, ...all]).map((z) => ({ value: z, label: z.replace(/_/g, " ") }));
@@ -835,7 +835,7 @@ export function TimestampConverter() {
     <View style={{ gap: 16 }}>
       <Card>
         <Row>
-          <Clock size={16} color={useTheme().ink} />
+          <Clock size={16} color={theme.ink} />
           <T variant="label">Current Unix time</T>
         </Row>
         <T selectable variant="title" style={{ fontFamily: "Menlo" }}>

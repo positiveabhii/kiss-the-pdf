@@ -109,8 +109,9 @@ export function Toolbox() {
     <section id="categories" aria-labelledby="categories-heading" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h2 id="categories-heading" className="font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-ink sm:text-4xl">
-            {`The toolbox: ${tools.length} free PDF & web tools`}
+          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{"The toolbox"}</p>
+          <h2 id="categories-heading" className="mt-2 font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink">
+            {`${tools.length} free PDF & web tools, by category`}
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{"Pick a PDF or web tool below. Every tool opens instantly in your browser with no sign-up, no upload and no watermark."}</p>
         </div>

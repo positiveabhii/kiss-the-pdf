@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, BookOpen, CircleDot, GitFork, Lightbulb, Plus, Star, Users, Wrench } from "lucide-react";
+import { ArrowRight, BookOpen, CircleDot, GitCommitHorizontal, GitFork, Lightbulb, Plus, Star, Users, Wrench } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { CONTRIBUTORS, REPO, REPO_LINKS, SNAPSHOT_DATE, displayName, shortDate, weekStreak, type Contributor } from "./repo-snapshot";
@@ -48,6 +48,7 @@ export function OpenSource() {
     { icon: GitFork, value: String(REPO.forks), label: "Forks", href: `${REPO_LINKS.repo}/forks` },
     { icon: CircleDot, value: String(REPO.goodFirstIssues), label: "Good first issues", href: REPO_LINKS.goodFirstIssues },
     { icon: BookOpen, value: REPO.license ?? "MIT", label: "Licence", href: REPO_LINKS.licence },
+    ...(REPO.lastCommit ? [{ icon: GitCommitHorizontal, value: shortDate(REPO.lastCommit), label: "Latest commit", href: `${REPO_LINKS.repo}/commits` }] : []),
   ];
 
   return (
@@ -70,7 +71,7 @@ export function OpenSource() {
         </div>
 
         {/* Repo stats */}
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           {stats.map(({ icon: Icon, value, label, href }) => (
             <li key={label}>
               <a href={href} {...EXTERNAL} className="kp-card kp-card-hover flex h-full items-center gap-3 p-3.5">

@@ -22,6 +22,8 @@ const RANDOM_NOTE = "Generated with your phone's secure random generator. Nothin
 
 /** The website's GeneratorTool: a list of generated values with Copy / Share / Generate again. */
 function GeneratedList({ make, title, fileName, deps }: { make: () => string[]; title: string; fileName: string; deps: unknown[] }) {
+  // Regenerate when the settings change (compared by value) or when asked.
+  const depsKey = JSON.stringify(deps);
   const [seed, setSeed] = useState(0);
   const result = useMemo(() => {
     try {
@@ -30,7 +32,7 @@ function GeneratedList({ make, title, fileName, deps }: { make: () => string[]; 
       return { items: [] as string[], error: e instanceof Error ? e.message : String(e) };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seed, ...deps]);
+  }, [seed, depsKey]);
   const all = result.items.join("\n");
   return (
     <Card>
