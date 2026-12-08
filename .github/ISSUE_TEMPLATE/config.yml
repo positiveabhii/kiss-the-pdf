@@ -7,5 +7,5 @@ contact_links:
     url: https://www.kissthepdf.space/tools
     about: Every tool page has an "About & FAQ" panel explaining how it works. Check it before opening an issue.
   - name: 🛡️ Report a security vulnerability
-    url: https://github.com/positiveabhii/kiss-the-pdf/security/advisories/new
-    about: Report vulnerabilities privately through GitHub security advisories, never in a public issue.
+    url: https://github.com/positiveabhii/kiss-the-pdf/blob/main/SECURITY.md
+    about: Email vulnerabilities privately as SECURITY.md explains, never in a public issue.

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        KissThePDF has 400 tools that run entirely in the browser. Propose one that is missing! Check the [tools directory](https://www.kissthepdf.space/tools) first, and say if you would like to build it yourself.
+        KissThePDF has 400+ tools that run entirely in the browser, and it is still growing. Propose one that is missing! Check the [tools directory](https://www.kissthepdf.space/tools) first, and say if you would like to build it yourself.
 
   - type: input
     id: tool-name

@@ -9,7 +9,8 @@ import { Bullets, InlineLink, LegalSection, Para, PolicyMeta } from "@/component
 import { BreadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
-import { ORG_ID, PERSON_ID } from "@/lib/schema";
+import { ORG_ID, PERSON_ID, sourceCodeJsonLd } from "@/lib/schema";
+import { CONTRIBUTORS, REPO_LINKS } from "@/components/home/repo-snapshot";
 import { AI_TOOL_COUNT, CATEGORY_COUNT, CONTENT_REVIEWED, PDF_TOOL_COUNT, TOOL_COUNT, formatDate } from "@/lib/site-facts";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.about, path: "/about" });
@@ -74,6 +75,8 @@ export default function AboutPage() {
     // The full Organization and Person entities are in the root layout's graph.
     mainEntity: { "@id": ORG_ID },
     about: [{ "@id": ORG_ID }, { "@id": PERSON_ID }],
+    // The site's public source code (MIT).
+    mentions: sourceCodeJsonLd(),
     author: { "@id": PERSON_ID },
   };
 
@@ -178,9 +181,14 @@ export default function AboutPage() {
             while a tool runs, or run a tool in airplane mode, and you can see for yourself that your file never leaves your device.
           </Para>
           <Para>
-            Contributions are welcome, from fixing a typo to building a whole new tool. Report a bug or suggest a tool in the{" "}
+            Contributions are welcome, from fixing a typo to building a whole new tool. Pick a{" "}
+            <InlineLink href={REPO_LINKS.goodFirstIssues}>good first issue</InlineLink>, report a bug or suggest an idea in the{" "}
             <InlineLink href={`${siteConfig.contact.github}/issues`}>issue tracker</InlineLink>, or read the{" "}
-            <InlineLink href={`${siteConfig.contact.github}/blob/main/CONTRIBUTING.md`}>contributing guide</InlineLink> to send your first pull request.
+            <InlineLink href={REPO_LINKS.contributing}>contributing guide</InlineLink> to send your first pull request.
+          </Para>
+          <Para>
+            {`${CONTRIBUTORS.length} people have shipped code so far: ${CONTRIBUTORS.map((c) => c.name ?? c.login).join(", ")}. Everyone who contributes is on the `}
+            <InlineLink href="/#open-source">contributor wall</InlineLink> on the home page.
           </Para>
         </LegalSection>
 

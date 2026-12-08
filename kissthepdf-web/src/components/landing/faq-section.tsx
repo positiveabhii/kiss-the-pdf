@@ -24,6 +24,10 @@ const BASE_FAQ = [
     answer: "No. Every tool processes files and text in your browser, and nothing is uploaded to a KissThePDF server. Optional AI features are the one exception by design: when you click one, it sends what that action needs from your browser straight to the AI provider you choose, using your own API key.",
   },
   {
+    question: "Is KissThePDF open source?",
+    answer: "Yes. The whole site is open source under the MIT licence on GitHub, so you can read how each tool handles your file, run it yourself or contribute. Issues labelled \"good first issue\" are a good place to start, and new tool ideas are welcome.",
+  },
+  {
     question: "What can I do besides PDFs?",
     answer: "Plenty. Make GST invoices, quotations and receipts as PDFs, download free fonts and find free alternatives to paid ones, format JSON and test regex, clean CSV files, encrypt files, remove photo location data, and use calculators, unit converters, QR codes and timers.",
   },
@@ -49,14 +53,14 @@ const BASE_FAQ = [
   },
   {
     question: "Who makes KissThePDF?",
-    answer: `${author.name}, a developer in ${author.locality}, ${author.country}, builds and maintains KissThePDF. The About page explains how the tools are built and tested, and the contact page reaches him directly.`,
+    answer: `${author.name}, a developer in ${author.locality}, ${author.country}, started KissThePDF and maintains it, with fixes and features from open-source contributors on GitHub. The About page explains how the tools are built and tested, and the contact page reaches him directly.`,
   },
 ];
 
 /** `fileSizeAnswer` comes from the server (src/lib/site-facts.ts) so the limit stated here matches the tools. */
 export function FaqSection({ fileSizeAnswer }: { fileSizeAnswer: string }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const FAQ_ITEMS = [...BASE_FAQ.slice(0, 8), { question: "Is there a file-size limit?", answer: fileSizeAnswer }, ...BASE_FAQ.slice(8)];
+  const FAQ_ITEMS = [...BASE_FAQ.slice(0, 9), { question: "Is there a file-size limit?", answer: fileSizeAnswer }, ...BASE_FAQ.slice(9)];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -81,11 +85,15 @@ export function FaqSection({ fileSizeAnswer }: { fileSizeAnswer: string }) {
               <Link href={"/privacy"} className="kp-btn-secondary !px-4 !py-2 text-sm">{"Privacy model"}</Link>
             </div>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ink-soft">
-              {"Built and maintained by "}
+              {"Started and maintained by "}
               <Link href="/about" className="font-bold text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
                 {author.name}
               </Link>
-              {`, a developer in ${author.locality}, ${author.country}.`}
+              {`, a developer in ${author.locality}, ${author.country}, and `}
+              <a href={siteConfig.contact.github} target="_blank" rel="noopener noreferrer" className="font-bold text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
+                {"open to contributors"}
+              </a>
+              {"."}
             </p>
           </div>
         </Reveal>

@@ -6,8 +6,8 @@ export type PageCopy = { title: string; description: string };
 
 export const PAGE_SEO = {
   "home": {
-    title: "KissThePDF – Free Online PDF Editor & PDF Tools, No Upload",
-    description: "Free online PDF editor & browser PDF tools: merge, compress, edit, sign, convert & view PDFs free. No upload, no sign-up, no watermark.",
+    title: "KissThePDF – Free Open-Source PDF Editor & Tools, No Upload",
+    description: "Free, open-source online PDF editor & browser tools: merge, compress, edit, sign & convert PDFs. No upload, no sign-up, no watermark.",
   },
   "tools": {
     title: "All 400 Free Online PDF, Business & Dev Tools",

@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { CONTRIBUTORS, REPO_LINKS, SNAPSHOT_DATE } from "@/components/home/repo-snapshot";
 import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
@@ -49,6 +50,7 @@ This document provides a comprehensive, machine-readable specification of the Ki
 - **Execution Model**: Client-side, in the browser tab. No backend processing or storage of user files.
 - **Core Libraries**: pdf-lib, PDF.js (pdfjs-dist), qpdf (WebAssembly), Tesseract.js, Web Crypto, Papa Parse, Canvas API, Web Workers.
 - **Source**: Open source under the MIT licence: ${siteConfig.contact.github}. Contributions welcome.
+- **Contributors**: ${CONTRIBUTORS.length} as of ${SNAPSHOT_DATE} (${CONTRIBUTORS.map((c) => c.login).join(", ")}); contributing guide: ${REPO_LINKS.contributing}; good first issues: ${REPO_LINKS.goodFirstIssues}
 
 ---
 

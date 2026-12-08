@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Coffee, GitPullRequest, Mail } from "lucide-react";
+import { ArrowRight, Coffee, GitPullRequest, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { CONTRIBUTORS, REPO_LINKS, SNAPSHOT_DATE, displayName } from "@/components/home/repo-snapshot";
 import { Wordmark } from "./landing-header";
 
 type FooterLink = { href: string; label: string };
@@ -40,6 +42,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "About KissThePDF", href: "/about" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "Verify it yourself", href: "/#verify" },
+      { label: "Contribute", href: "/#open-source" },
       { label: "AI tools (your own key)", href: "/ai-tools" },
       { label: "Contact", href: "/contact" },
     ],
@@ -58,7 +61,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Email", href: `mailto:${siteConfig.contact.email}` },
       { label: "LinkedIn", href: siteConfig.contact.linkedin },
       { label: "Instagram", href: siteConfig.contact.instagram },
-      { label: "GitHub (open source)", href: siteConfig.contact.github },
+      { label: "GitHub (MIT licence)", href: siteConfig.contact.github },
       { label: "Buy me a coffee", href: siteConfig.contact.buyMeACoffee },
     ],
   },
@@ -74,7 +77,7 @@ export function LandingFooter() {
             <Link href={"/"} aria-label={"KissThePDF home"}>
               <Wordmark dark />
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-white/65">{"Free PDF, business, design, developer and everyday tools that run entirely in your browser. No uploads, no accounts, no watermarks."}</p>
+            <p className="mt-4 text-sm leading-relaxed text-white/65">{"Free, open-source PDF, business, design, developer and everyday tools that run entirely in your browser. No uploads, no accounts, no watermarks."}</p>
             <a href={`mailto:${siteConfig.contact.email}`} className="kp-btn-butter mt-6 !px-4 !py-2 text-sm">
               <Mail size={15} /> {siteConfig.contact.email}
             </a>
@@ -120,8 +123,40 @@ export function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t-2 border-white/15 pt-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>{"© 2026 KissThePDF · All rights reserved"}</p>
+        {/* Everyone who has shipped code, from the GitHub snapshot (src/content/contributors.json). */}
+        <div className="mt-14 flex flex-col gap-4 rounded-2xl border-2 border-white/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex min-w-0 items-center gap-4">
+            <ul className="flex shrink-0 -space-x-2">
+              {CONTRIBUTORS.map((c) => (
+                <li key={c.login}>
+                  <a href={c.profile} target="_blank" rel="noopener noreferrer" title={`${displayName(c)} (@${c.login}): ${c.contributions} commits`}>
+                    <Image src={c.avatar} alt={displayName(c)} width={36} height={36} unoptimized className="h-9 w-9 rounded-full border-2 border-ink bg-white ring-2 ring-white/80" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm leading-snug text-white/75">
+              <span className="font-semibold text-white">{`Built in the open by ${CONTRIBUTORS.length} contributors.`}</span>{" "}
+              {`You could be next. (Updated ${SNAPSHOT_DATE}.)`}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a href={REPO_LINKS.goodFirstIssues} target="_blank" rel="noopener noreferrer" className="kp-btn-butter !px-3.5 !py-1.5 text-sm">
+              {"Good first issues"} <ArrowRight size={14} aria-hidden="true" />
+            </a>
+            <Link href={"/#open-source"} className="inline-flex items-center gap-1.5 rounded-xl border-2 border-white/40 px-3.5 py-1.5 text-sm font-bold text-white hover:border-white">
+              {"All contributors"}
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 border-t-2 border-white/15 pt-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {"© 2026 KissThePDF · Code under the "}
+            <a href={REPO_LINKS.licence} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-4 hover:text-white">
+              {"MIT licence"}
+            </a>
+          </p>
           <p>
             {"Made by "}
             <Link href="/about" className="font-semibold text-white/80 underline decoration-butter decoration-2 underline-offset-4 hover:text-white">

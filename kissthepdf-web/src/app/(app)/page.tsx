@@ -1,20 +1,19 @@
 /** Home: the dashboard, inside the app shell (sidebar + top bar). */
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { PrivacySection } from "@/components/landing/privacy-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { HomeStart } from "@/components/home/home-start";
 import { UniversalDrop } from "@/components/home/universal-drop";
 import { Toolbox, homeAreas } from "@/components/home/home-sections";
-import { UseCases } from "@/components/home/use-cases";
-import { GovtExamCallout } from "@/components/use-cases/govt-exam-callout";
-import { SendFileCallout } from "@/components/home/send-file-callout";
+import { ValueProps } from "@/components/home/value-props";
+import { OpenSource } from "@/components/home/open-source";
+import { CONTRIBUTORS, REPO, REPO_LINKS } from "@/components/home/repo-snapshot";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd } from "@/lib/json-ld";
-import { authorRef, publisherRef } from "@/lib/schema";
-import { FILE_SIZE_STATEMENT, PDF_TOOL_COUNT, TOOL_COUNT } from "@/lib/site-facts";
+import { authorRef, publisherRef, sourceCodeJsonLd } from "@/lib/schema";
+import { FILE_SIZE_STATEMENT, PDF_TOOL_COUNT, TOOL_COUNT, TOOL_COUNT_LABEL } from "@/lib/site-facts";
 import { HOME_UPDATED } from "@/lib/tool-dates";
 
 export const metadata: Metadata = pageMetadata({
@@ -41,10 +40,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * Section order: H1 with search, a chip per kind of tool and the file drop
- * strip → most-used tools across categories (then recent and favorites) → the
- * toolbox (PDF as one tile, then every other category) → use cases by job →
- * how no-upload works and "verify it yourself" → exam-form callout → FAQ → footer.
+ * Section order: hero (H1, promise, file drop as the main action; search,
+ * GitHub and contribute as secondary) → most-used tools (then recent and
+ * favorites) → four value props with a way to check each (#how-it-works,
+ * #verify) → the toolbox (PDF as one tile, then every other category) → open
+ * source and contributors (#open-source) → FAQ → footer.
  */
 export default function Home() {
   // Organization and WebSite are emitted once for every page by the root layout.
@@ -66,7 +66,10 @@ export default function Home() {
       "Free fonts, design, developer, data, text and everyday tools",
       "Files and text are processed in the browser and never uploaded",
       "Optional AI features with your own API key",
+      "Open source under the MIT licence",
     ],
+    "license": "https://opensource.org/licenses/MIT",
+    "isBasedOn": sourceCodeJsonLd(),
     // The last real change to the home page's own components (git history, see scripts/gen-tool-dates.mjs).
     ...(HOME_UPDATED ? { "dateModified": HOME_UPDATED } : {}),
     "author": authorRef(),
@@ -80,12 +83,15 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdApp) }}
       />
-      <HomeStart toolCount={TOOL_COUNT} areas={homeAreas()} drop={<UniversalDrop />} />
-      <SendFileCallout />
+      <HomeStart
+        toolCount={TOOL_COUNT}
+        toolCountLabel={TOOL_COUNT_LABEL}
+        repo={{ url: REPO_LINKS.repo, stars: REPO.stars, contributors: CONTRIBUTORS.length }}
+        drop={<UniversalDrop />}
+      />
+      <ValueProps toolCountLabel={TOOL_COUNT_LABEL} areas={homeAreas()} />
       <Toolbox />
-      <UseCases />
-      <PrivacySection />
-      <GovtExamCallout />
+      <OpenSource />
       <FaqSection fileSizeAnswer={FILE_SIZE_STATEMENT} />
       <LandingFooter />
     </>

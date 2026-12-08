@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { CONTRIBUTORS, REPO_LINKS, SNAPSHOT_DATE } from "@/components/home/repo-snapshot";
 import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
 import { AI_TOOL_COUNT, CATEGORY_COUNT, FILE_SIZE_STATEMENT, PDF_TOOL_COUNT, TOOL_COUNT } from "@/lib/site-facts";
@@ -29,7 +30,7 @@ ${list.map((v) => `- ${v.definition.name}: ${siteConfig.url}/${v.slug}`).join("\
 export async function GET() {
   const content = `# KissThePDF
 
-Free tools that run entirely in your browser: a full PDF toolkit plus business documents (GST invoices, quotations, receipts), free fonts, design, developer, data, security and everyday utilities. Files and text are processed on the user's device with JavaScript (and WebAssembly for the password, permission and OCR tools); nothing is uploaded and no account is needed.
+Free, open-source (MIT) tools that run entirely in your browser: a full PDF toolkit plus business documents (GST invoices, quotations, receipts), free fonts, design, developer, data, security and everyday utilities. Files and text are processed on the user's device with JavaScript (and WebAssembly for the password, permission and OCR tools); nothing is uploaded and no account is needed.
 
 ## About
 - **Name**: ${siteConfig.name} (also written ${siteConfig.alternateNames.join(", ")}; not affiliated with "KissPDF" at kisspdf.net)
@@ -38,6 +39,7 @@ Free tools that run entirely in your browser: a full PDF toolkit plus business d
 - **Description**: ${siteConfig.description}
 - **Architecture**: Client-side browser execution (pdf-lib, PDF.js, qpdf WebAssembly, Web Crypto)
 - **Source**: Open source (MIT licence): ${siteConfig.contact.github}; the privacy claim can also be checked in the browser's Network tab
+- **Contributors**: ${CONTRIBUTORS.length} as of ${SNAPSHOT_DATE}; contributing guide: ${REPO_LINKS.contributing}; good first issues: ${REPO_LINKS.goodFirstIssues}
 - **Price**: Free to use, no account required
 - **File size**: ${FILE_SIZE_STATEMENT}
 

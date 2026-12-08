@@ -141,6 +141,10 @@ export default function PrivacyPage() {
           <ul className="list-inside list-disc space-y-1 text-[15px] leading-relaxed text-ink-soft">
             <li>Watch the browser&apos;s Network tab while a tool processes a file: no request contains it.</li>
             <li>Load a tool, switch to airplane mode, and run it: it still works.</li>
+            <li>
+              Read the code: KissThePDF is open source under the MIT licence{" "}
+              <a href={siteConfig.contact.github} className="font-semibold text-violet underline">on GitHub</a>, so you can see exactly what each tool does with a file.
+            </li>
           </ul>
         </section>
 

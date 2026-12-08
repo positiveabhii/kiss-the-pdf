@@ -6,10 +6,10 @@ export const siteConfig = {
    */
   alternateNames: ["Kiss The PDF"],
 
-  tagline: "Free Online PDF Editor & Browser PDF Tools (No Upload)",
+  tagline: "Free Open-Source PDF Tools, No Upload",
 
   description:
-    "Free online PDF editor & browser PDF tools: merge, compress, edit, sign, convert & view PDFs free. No upload, no sign-up, no watermark.",
+    "Free, open-source online PDF editor & browser tools: merge, compress, edit, sign & convert PDFs. No upload, no sign-up, no watermark.",
 
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.kissthepdf.space",
 

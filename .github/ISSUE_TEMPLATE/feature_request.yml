@@ -1,12 +1,12 @@
-name: "✨ Feature Request"
-description: Propose an enhancement or new feature for KissThePDF
+name: "✨ Feature Request / Idea"
+description: Suggest an idea, an enhancement or a new feature for KissThePDF
 title: "[Feature]: "
 labels: ["feature"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve KissThePDF! Please describe your proposed feature or enhancement.
+        Thanks for helping improve KissThePDF! Rough ideas are welcome: fill in what you can, and say if you'd like to build it yourself. For a whole new tool, the **New Tool Proposal** form asks the right questions.
 
   - type: input
     id: feature-title

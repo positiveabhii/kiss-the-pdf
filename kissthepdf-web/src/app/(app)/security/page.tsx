@@ -91,6 +91,10 @@ export default function SecurityPage() {
                 the provider you picked. See the <InlineLink href="/privacy#ai-tools">privacy model</InlineLink>.
               </>,
               <>
+                <strong className="text-ink">The code is public.</strong> KissThePDF is open source under the MIT licence, so anyone can audit what runs in
+                their browser on <InlineLink href={siteConfig.contact.github}>GitHub</InlineLink>. Please still report vulnerabilities privately, as above.
+              </>,
+              <>
                 <strong className="text-ink">Dependencies are kept current.</strong> Libraries are updated regularly, and every push runs type checks, linting, unit
                 tests and a production build in continuous integration.
               </>,

@@ -69,3 +69,14 @@ export function webSiteJsonLd() {
 export const publisherRef = () => ({ "@type": "Organization", "@id": ORG_ID, name: siteConfig.name, url: siteConfig.url });
 /** Reference to the maker (full entity is in the root layout, under the Organization's founder). */
 export const authorRef = () => ({ "@type": "Person", "@id": PERSON_ID, name: siteConfig.author.name, url: siteConfig.author.url });
+
+/** The site's public source code, for `isBasedOn` / `subjectOf` on pages that describe the app. */
+export const sourceCodeJsonLd = () => ({
+  "@type": "SoftwareSourceCode",
+  name: `${siteConfig.name} source code`,
+  codeRepository: siteConfig.contact.github,
+  license: "https://opensource.org/licenses/MIT",
+  programmingLanguage: ["TypeScript", "JavaScript"],
+  runtimePlatform: "Web browser",
+  author: { "@id": PERSON_ID },
+});
