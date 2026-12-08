@@ -1,6 +1,7 @@
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from "pdfjs-dist";
 
 import { renderIntent } from "@/features/tools/core/pdfjs";
+import { toUserFacingPdfError } from "../engine/pdf-open-error";
 
 let workerConfigured = false;
 
@@ -25,7 +26,11 @@ export class PdfRenderer {
   async load(data: Uint8Array): Promise<number> {
     ensureWorker();
     await this.cleanup();
-    this.doc = await getDocument({ data: data.slice() }).promise;
+    try {
+      this.doc = await getDocument({ data: data.slice() }).promise;
+    } catch (err) {
+      throw toUserFacingPdfError(err);
+    }
     return this.doc.numPages;
   }
 

@@ -11,6 +11,9 @@ import { sanitizeFilename } from "@/features/pdf/utils/sanitize-filename";
 
 /** Thrown for problems the user can fix (wrong file, locked PDF, bad input).
  *  Tool shells show `message` verbatim, so write it for the user. */
+export const PDF_PASSWORD_MESSAGE =
+  "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.";
+
 export class UserFacingError extends Error {
   constructor(message: string) {
     super(message);
@@ -36,9 +39,7 @@ export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/encrypt/i.test(msg)) {
-      throw new UserFacingError(
-        "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again."
-      );
+      throw new UserFacingError(PDF_PASSWORD_MESSAGE);
     }
     throw new UserFacingError(
       "This file couldn't be read as a PDF. It may be damaged or not a real PDF."
