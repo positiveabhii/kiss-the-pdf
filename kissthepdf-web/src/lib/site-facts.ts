@@ -43,3 +43,6 @@ export const CONTENT_REVIEWED = "2026-12-04";
 export function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+/** The tool count as the site's headlines say it: "400+" style once there are 400 or more, the exact number below that. */
+export const TOOL_COUNT_LABEL = TOOL_COUNT >= 400 ? `${Math.floor(TOOL_COUNT / 100) * 100}+` : String(TOOL_COUNT);

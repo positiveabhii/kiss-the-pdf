@@ -1,0 +1,61 @@
+{
+  "fetchedAt": "2026-12-08T04:33:11.205Z",
+  "repo": {
+    "fullName": "positiveabhii/kiss-the-pdf",
+    "url": "https://github.com/positiveabhii/kiss-the-pdf",
+    "defaultBranch": "main",
+    "license": "MIT",
+    "stars": 3,
+    "forks": 2,
+    "watchers": 0,
+    "openIssues": 8,
+    "goodFirstIssues": 1,
+    "lastCommit": "2026-12-08T04:31:59Z",
+    "createdAt": "2026-09-02T10:04:25Z"
+  },
+  "activity": {
+    "weeks": 26,
+    "start": "2026-06-14",
+    "end": "2026-12-08",
+    "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 11, 1, 5, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 6, 0, 0, 2, 0, 0, 0, 0, 77, 15, 22, 0, 0, 13, 7],
+    "total": 197
+  },
+  "contributors": [
+    {
+      "login": "positiveabhii",
+      "name": "Abhi Jain",
+      "profile": "https://github.com/positiveabhii",
+      "contributions": 180,
+      "lastActive": "2026-12-08",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 21, 2, 2, 0, 12, 0, 0, 0, 6, 0, 0, 8, 114, 15],
+      "avatar": "/contributors/positiveabhii.png"
+    },
+    {
+      "login": "zer0sh",
+      "name": "Steven ML",
+      "profile": "https://github.com/zer0sh",
+      "contributions": 7,
+      "lastActive": "2026-09-12",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "avatar": "/contributors/zer0sh.png"
+    },
+    {
+      "login": "TariQMah",
+      "name": "Tariq Mahmood",
+      "profile": "https://github.com/TariQMah",
+      "contributions": 4,
+      "lastActive": "2026-12-07",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4],
+      "avatar": "/contributors/tariqmah.png"
+    },
+    {
+      "login": "AmmarBasha2011",
+      "name": "Ammar Elkhateeb",
+      "profile": "https://github.com/AmmarBasha2011",
+      "contributions": 1,
+      "lastActive": "2026-12-07",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "avatar": "/contributors/ammarbasha2011.png"
+    }
+  ]
+}
