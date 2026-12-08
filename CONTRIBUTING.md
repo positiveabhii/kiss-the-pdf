@@ -17,10 +17,10 @@ You don't need to be an expert. Good first contributions include fixing a wrong 
 
 These are what make KissThePDF different, so pull requests that break them can't be merged:
 
-1. **Files never leave the browser.** No uploads, no server-side processing, no analytics on what people type or open. `fetch` is only for the site's own static assets. The only exception is the optional AI feature, which runs when the user clicks it and goes from the browser straight to the provider they chose, through `src/features/tools/ai-kit/`.
+1. **Files never leave the browser.** No uploads, no server-side processing, no analytics on what people type or open. `fetch` is only for the site's own static assets. The only exception is the optional AI feature, which runs when the user clicks it and goes from the browser straight to the provider they chose, through `kissthepdf-web/src/features/tools/ai-kit/`.
 2. **No accounts, no paywalls, no watermarks.**
 3. **Never fake a result.** If a tool can't do something for a given file (for example a scanned page has no text), say so clearly rather than returning an unchanged file that looks done.
-4. **No new UI or icon libraries.** Use the shared components in `src/features/tools/core/` and `src/features/tools/kit/`, Tailwind and `lucide-react`.
+4. **No new UI or icon libraries.** Use the shared components in `kissthepdf-web/src/features/tools/core/` and `kissthepdf-web/src/features/tools/kit/`, Tailwind and `lucide-react`.
 5. **Never invent official requirements.** Government exam and ID pages must quote a verified official source (see [Exam and ID pages](#exam-and-id-pages)).
 
 ## Getting set up
@@ -29,14 +29,14 @@ You need Node.js 22 (what CI uses; 20.9 or newer works) and npm.
 
 ```bash
 git clone https://github.com/positiveabhii/kiss-the-pdf.git
-cd kiss-the-pdf
+cd kiss-the-pdf/kissthepdf-web
 npm install
 npm run dev        # http://localhost:3000
 ```
 
 There are no environment variables or services to configure: no database, no API keys. To try the AI features, open **AI settings** in the app and add your own key; it stays in your browser.
 
-A map of the code is in the [README](README.md#project-structure), and the architecture is described in [ARCHITECTURE.md](ARCHITECTURE.md).
+A map of the code is in the [README](README.md#project-structure), and the architecture is described in [ARCHITECTURE.md](kissthepdf-web/ARCHITECTURE.md).
 
 ## Making a change
 
@@ -61,20 +61,20 @@ The maintainer reviews pull requests as time allows. Small, well-described pull 
 
 A tool has three parts:
 
-1. **Component:** `src/features/tools/<area>/<Name>.tsx`, a client component with a default export.
+1. **Component:** `kissthepdf-web/src/features/tools/<area>/<Name>.tsx`, a client component with a default export.
 2. **Registry entry:** `"tool-id": () => import("./Name")` in that folder's `registry.ts`. Each tool loads as its own chunk.
-3. **Definition:** a `ToolDefinition` in `src/config/toolsets/<area>.ts` with the page copy: name, description, title, meta description, intro, steps and FAQs.
+3. **Definition:** a `ToolDefinition` in `kissthepdf-web/src/config/toolsets/<area>.ts` with the page copy: name, description, title, meta description, intro, steps and FAQs.
 
-Then add the tool to the two coverage lists the tests check: AI (`src/features/tools/ai-kit/coverage.ts`, either the AI actions it offers or one line on why it has none) and templates (`src/features/tools/kit/templates/coverage/`). The tests tell you if anything is missing.
+Then add the tool to the two coverage lists the tests check: AI (`kissthepdf-web/src/features/tools/ai-kit/coverage.ts`, either the AI actions it offers or one line on why it has none) and templates (`kissthepdf-web/src/features/tools/kit/templates/coverage/`). The tests tell you if anything is missing.
 
 The full guides, with the copy rules and quality bar:
 
-- PDF tools: [src/features/tools/README.md](src/features/tools/README.md)
-- Everything else: [src/features/tools/kit/README.md](src/features/tools/kit/README.md)
+- PDF tools: [kissthepdf-web/src/features/tools/README.md](kissthepdf-web/src/features/tools/README.md)
+- Everything else: [kissthepdf-web/src/features/tools/kit/README.md](kissthepdf-web/src/features/tools/kit/README.md)
 
 ## Adding a prompt
 
-Prompts live in [`src/features/tools/prompts/prompt-library-data.ts`](src/features/tools/prompts/prompt-library-data.ts). A good prompt:
+Prompts live in [`kissthepdf-web/src/features/tools/prompts/prompt-library-data.ts`](kissthepdf-web/src/features/tools/prompts/prompt-library-data.ts). A good prompt:
 
 - gives Claude a role and the context it needs;
 - marks the parts the user fills in as `[UPPER CASE BLANKS]` (blanks starting with `PASTE` get a large text box), with pasted material wrapped in tags like `<notes>…</notes>`;
@@ -85,7 +85,7 @@ Run `npx vitest run src/features/tools/prompts` to check it.
 
 ## Exam and ID pages
 
-The pages under the [government exam hub](https://www.kissthepdf.space/government-exam-pdf-tools) are generated from [`src/content/use-cases/use-cases.json`](src/content/use-cases/use-cases.json). Each record must quote its requirement word for word from an official source (`source_url`, on an official domain) with the date you checked it (`last_verified`). Never add a record whose rule you haven't read on the official portal or notice. `npm run check:use-cases` validates the records.
+The pages under the [government exam hub](https://www.kissthepdf.space/government-exam-pdf-tools) are generated from [`kissthepdf-web/src/content/use-cases/use-cases.json`](kissthepdf-web/src/content/use-cases/use-cases.json). Each record must quote its requirement word for word from an official source (`source_url`, on an official domain) with the date you checked it (`last_verified`). Never add a record whose rule you haven't read on the official portal or notice. `npm run check:use-cases` validates the records.
 
 ## Reporting security issues
 
@@ -97,4 +97,4 @@ Be respectful and patient in issues and reviews. Assume good intent, critique co
 
 ## Licence
 
-KissThePDF is released under the [MIT licence](LICENSE). By submitting a contribution you agree that it is licensed under the same terms. Third-party files bundled in the repo, such as the fonts in `public/fonts/` (each with its own licence file), and the npm dependencies keep their own licences.
+KissThePDF is released under the [MIT licence](LICENSE). By submitting a contribution you agree that it is licensed under the same terms. Third-party files bundled in the repo, such as the fonts in `kissthepdf-web/public/fonts/` (each with its own licence file), and the npm dependencies keep their own licences.

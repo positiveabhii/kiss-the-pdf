@@ -5,7 +5,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/positiveabhii/kiss-the-pdf.git"
+    "url": "https://github.com/positiveabhii/kiss-the-pdf.git",
+    "directory": "kissthepdf-web"
   },
   "homepage": "https://www.kissthepdf.space",
   "scripts": {

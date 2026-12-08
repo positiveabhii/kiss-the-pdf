@@ -47,6 +47,13 @@ const check = process.argv.includes("--check");
 const jiti = createJiti(root + "/", { alias: { "@": join(root, "src") } });
 const load = (p) => jiti.import(join(root, p));
 const git = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+// The app lives in a folder of the repo (kissthepdf-web/), and before that it lived at the repo
+// root. Git prints repo-root paths, so read history under both places and strip the folder, so
+// "src/…" means the same file before and after the move. The move commit itself is a "chore:"
+// commit, which IGNORE_SUBJECT skips, so it never counts as an update.
+const PREFIX = git(["rev-parse", "--show-prefix"]).trim();
+const unprefix = (p) => (PREFIX && p.startsWith(PREFIX) ? p.slice(PREFIX.length) : p);
+const SRC_SPECS = [":(top)src", ...(PREFIX ? [`:(top)${PREFIX}src`] : [])];
 
 /** Hashes of purely mechanical commits (reformatting) that must not move a date. */
 const IGNORE = new Set([]);
@@ -195,7 +202,7 @@ function resolveSpec(spec, fromDir) {
 const commits = new Map(); // hash → { date, subject }
 const fileLog = new Map(); // path → [hash, …] newest first
 {
-  const out = git(["log", "--no-renames", "--name-only", "--format=@@%H\t%cs\t%s", "--", "src"]);
+  const out = git(["log", "--no-renames", "--name-only", "--format=@@%H\t%cs\t%s", "--", ...SRC_SPECS]);
   let current = null;
   for (const line of out.split("\n")) {
     if (line.startsWith("@@")) {
@@ -203,8 +210,9 @@ const fileLog = new Map(); // path → [hash, …] newest first
       current = hash;
       commits.set(hash, { date, subject: rest.join("\t") });
     } else if (line && current) {
-      if (!fileLog.has(line)) fileLog.set(line, []);
-      fileLog.get(line).push(current);
+      const file = unprefix(line);
+      if (!fileLog.has(file)) fileLog.set(file, []);
+      if (fileLog.get(file).at(-1) !== current) fileLog.get(file).push(current);
     }
   }
 }
@@ -213,7 +221,7 @@ const dirty = new Set(
   git(["status", "--porcelain", "--untracked-files=all", "--", "src"])
     .split("\n")
     .filter(Boolean)
-    .map((l) => l.slice(3).replace(/^.* -> /, "")),
+    .map((l) => unprefix(l.slice(3).replace(/^.* -> /, ""))),
 );
 
 /** Commits (newest first) that last touched a file or any file under a folder. */
