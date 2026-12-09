@@ -1,0 +1,60 @@
+KissThePDF puts 271 tools for PDFs, photos and everyday jobs in one app, including exam photo resizing to a KB limit, GST invoices and amounts in lakh and crore. Every tool runs on your phone: your files are not uploaded, because there is no server to upload them to. There is no account, no ads, no paywall and no watermark.
+
+EXAM AND APPLICATION FORMS
+- Compress a photo to a size limit such as 50 KB or 200 KB
+- Resize to exact pixels or centimetres, with passport-style crops for photo and signature uploads
+- Upload rules for NEET, JEE, CUET, GATE, IBPS, RRB and scholarships, with links to the official notices
+- KissThePDF is not affiliated with any exam body or government agency
+- Remove a photo's location and other metadata, or blur parts of it
+
+GST INVOICES, BUSINESS DOCUMENTS AND MONEY
+- GST invoice (with GSTIN), receipt, quotation, bill, proforma, purchase order, credit note and more, saved as real PDFs
+- GST calculator, and EMI, SIP, FD, RD, PPF, loan and compound interest calculators
+- Amount in words in rupees and paise, lakh and crore, for cheques and invoices
+- Resume maker with a text-based PDF
+The calculators only calculate. The app makes no payments and gives no financial advice.
+
+SCAN AND CONVERT
+- Scan paper pages with the camera, with edge detection and cropping, into one PDF
+- Photos (JPG, PNG, WebP, HEIC and more) to PDF, and PDF pages to JPG, PNG or WebP
+- Extract the images or the text from a PDF
+- OCR: read text from scanned pages or photos, on the device (Latin script, plain text)
+
+ORGANISE AND EDIT PDFS
+- Merge, split, extract, delete, reorder, rotate and duplicate pages
+- Crop, resize, add margins, change page size, remove blank pages
+- Add text, images, shapes, highlights, drawings and sticky notes
+- Page numbers, header and footer, watermark, bookmarks, links
+- Compress a PDF that contains photos or scans, by strength or to a size in KB
+
+SIGN, FILL AND PROTECT
+- Draw your signature or use a photo of it, and add initials
+- Fill in PDF forms, or add your own text fields, checkboxes and dropdowns
+- Protect a PDF with a password (AES-256), remove or change a password, set permissions
+- Redact: black boxes are burned into the page, then checked for leftover text
+
+EVERYDAY TOOLS
+- UPI payment QR codes, and QR codes for links, Wi-Fi and contacts; QR scanner and QR scanner, barcode generator
+- Scientific calculator, unit converter, age, BMI and percentage calculators
+- Stopwatch, countdown timer and Pomodoro with optional alerts
+- Metronome, tone generator and white noise
+- World clock, date calculators, dice and random pickers
+
+TEXT, SOCIAL AND SECURITY
+- Word counter, text cleaner, find and replace, sort lines, text to PDF
+- Social image resizer, post maker, meme maker, profile picture maker, caption and hashtag helpers
+- Password, passphrase and PIN generators, file and text encryption, checksums, two-factor codes
+
+YOUR FILES STAY ON YOUR PHONE
+Files you open are processed on the device and kept in the app's private cache until you save or share the result. KissThePDF has no server and sends your files nowhere. It opens a web page only when you tap a link, such as an official exam notice or the website. Timer alerts are local notifications set on your phone. The camera is used only when you scan, read a QR code or take a photo for a tool. On Android, the scanner, text recognition and QR scanner use Google's on-device ML Kit.
+
+HONEST LIMITS
+- Compress PDF shrinks photos and scans. It cannot shrink a text-only PDF, and says so instead of handing back the same file.
+- If a KB target is too small for a readable photo, the app tells you.
+- Forms made with XFA are not supported.
+- Some tools from the website are not in the app yet. The app lists them with a link to the website.
+
+FREE AND OPEN SOURCE
+KissThePDF is open source under the MIT licence. The code for the app and the website is on GitHub, and contributions are welcome: github.com/positiveabhii/kiss-the-pdf
+
+Website: www.kissthepdf.space

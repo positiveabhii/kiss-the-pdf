@@ -67,7 +67,7 @@ Nothing here is tied to an Expo account yet. When you're ready:
 1. Create the store listings and sign in: an Apple Developer account and a Google Play Console account.
 2. Pick the final app id. `space.kissthepdf.app` is a placeholder in `app.json` (`ios.bundleIdentifier`, `android.package`).
 3. `npx eas-cli login`, then `npx eas-cli build:configure` (creates `eas.json` and links an EAS project id), then `npx eas-cli build -p all`.
-4. Store privacy forms: the app collects no data. It has no analytics, crash reporting, ads or accounts.
+4. Store privacy forms: the app's own code collects no data and has no analytics, crash reporting, ads or accounts. On Android, Google's ML Kit (scanner, OCR, QR scanner) sends Google basic diagnostics, so the Data safety form declares that. See `store/google-play/play-console-answers.md`.
 
 ## Privacy rules (please keep them)
 
@@ -75,7 +75,7 @@ Nothing here is tied to an Expo account yet. When you're ready:
 - **No network calls**, except:
   - links the person taps (official exam notices, "Open in Claude", "Open on kissthepdf.space"), which open in the browser or another app;
   - the optional bring-your-own-key AI requests, if they're ever added: straight from the phone to the provider, with the key in `expo-secure-store`.
-- No analytics, ads, accounts, usage limits or watermarks.
+- No analytics of its own, no ads, accounts, usage limits or watermarks. (On Android, Google's ML Kit, used by the scanner, OCR and QR scanner, sends Google basic diagnostics.)
 - **Never fake a result.** If a tool can't do something for a given file, it says so instead of returning an unchanged file. For example:
   - Compress PDF refuses a text-only PDF that won't shrink.
   - Compress Image refuses a KB target it can't reach legibly.

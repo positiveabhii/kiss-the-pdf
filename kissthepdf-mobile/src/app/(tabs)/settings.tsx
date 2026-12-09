@@ -32,7 +32,7 @@ export default function Settings() {
         <Card>
           <T variant="heading">Your files stay on your phone</T>
           <T variant="small">
-            Every tool runs on this device. Files you open are read into the app, processed here, and the result is saved to the app&apos;s private cache until you share or save it. Nothing is uploaded: there is no server, no account, no analytics, no tracking and no ads.
+            Every tool runs on this device. Files you open are read into the app, processed here, and the result is saved to the app&apos;s private cache until you share or save it. Nothing is uploaded: there is no server, no account, no analytics of our own, no tracking and no ads. On Android, the scanner, OCR and QR scanner use Google&apos;s ML Kit, which sends Google basic diagnostics (never your files).
           </T>
           <T variant="small">
             The app only goes online when you ask it to: opening a page on kissthepdf.space or claude.ai in your browser. Old results are cleared from the cache each time the app starts.

@@ -1,0 +1,7 @@
+First release of KissThePDF for Android.
+- 271 tools for PDFs, photos, business documents and everyday jobs
+- Document scanner, OCR, PDF editor, signatures and form filling
+- Compress photos to a KB limit for exam and application forms
+- Invoices, receipts and GST, loan and SIP calculators
+- Open PDFs and images shared from other apps
+Everything runs on your phone. No account, no ads, no paywall. Open source under MIT.

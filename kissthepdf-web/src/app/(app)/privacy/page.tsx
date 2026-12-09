@@ -21,6 +21,7 @@ const headings = [
   { id: "stored-locally", text: "What is kept in your browser", level: 2 },
   { id: "ai-tools", text: "AI features and your API key", level: 2 },
   { id: "p2p-transfer", text: "Sending a file to another device", level: 2 },
+  { id: "mobile-app", text: "Android and iOS app", level: 2 },
   { id: "zero-uploads", text: "Verify it yourself", level: 2 },
   { id: "third-parties", text: "Hosting and third parties", level: 2 },
   { id: "cookies-analytics", text: "Cookies and analytics", level: 2 },
@@ -133,6 +134,34 @@ export default function PrivacyPage() {
           <p className="text-[16px] leading-[1.75] text-ink-soft">
             <Link href="/p2p-file-transfer" className="font-semibold text-violet underline">P2P File Transfer</Link> is the one tool built to send a file off your device, and only to the other browser you share the link with. The file travels directly between the two browsers over WebRTC, and every piece is encrypted with AES-256-GCM using a key that exists only in the link after the #, which browsers never send to any server. To find each other, the two browsers exchange encrypted connection details through a few public Nostr relays that KissThePDF doesn&apos;t run: a relay can see that two IP addresses are connecting, never the file, its name or the key. Each browser also asks Google&apos;s public STUN server for its own public address, and the two devices see each other&apos;s IP address. There is no TURN server, so the file is never routed through anyone; if a direct connection isn&apos;t possible, the transfer fails. Nothing is stored online, and both tabs must stay open until it finishes. The QR / codes option connects without the relays.
           </p>
+        </section>
+
+        <section id="mobile-app" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Android and iOS app</h2>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            The KissThePDF app for Android and iOS follows the same rule as the website: every tool runs on your phone, and there is no KissThePDF server for your files to go to. The app has no account, no ads, no analytics and no crash reporting of its own. This is what it does with your data:
+          </p>
+          <ul className="list-inside list-disc space-y-1.5 text-[15px] leading-relaxed text-ink-soft">
+            <li>
+              <strong className="text-ink">Files stay on the phone.</strong> A file you open or share into the app is processed on the device. The result is kept in the app&apos;s private cache until you save or share it yourself, and old results are cleared each time the app starts.
+            </li>
+            <li>
+              <strong className="text-ink">What is kept on the phone:</strong> favourites, recent tools, theme, calculator history, timer settings, document drafts and the business details you choose to save. Two-factor (TOTP) accounts are saved only if you turn on &quot;Remember&quot;, in the phone&apos;s secure storage (Keychain on iOS, Keystore-encrypted on Android). Uninstalling the app removes all of it. If Android backup is on, Android may include the app&apos;s settings in your own device backup.
+            </li>
+            <li>
+              <strong className="text-ink">Permissions are asked for only when you use the feature:</strong> the camera for the document scanner, QR scanning and taking a photo for a tool; your photos when you pick one or tap Save to Photos; and notifications when you switch on timer alerts. The alerts are local notifications set on the phone; there is no push service. The app does not ask for the microphone, location or contacts.
+            </li>
+            <li>
+              <strong className="text-ink">Scanning and text recognition run on the device.</strong> On Android, the document scanner, OCR and QR scanner use Google&apos;s ML Kit through Google Play services. Google states that ML Kit may send Google diagnostic and usage information, such as the device model, OS version, app version, performance metrics and an installation identifier, but not your images or text (see{" "}
+              <a href="https://developers.google.com/ml-kit/android-data-disclosure" className="font-semibold text-violet underline">ML Kit&apos;s data disclosure</a>). On iOS, the app uses Apple&apos;s built-in scanner and text recognition.
+            </li>
+            <li>
+              <strong className="text-ink">The app goes online only when you tap a link</strong>, such as this website, an official exam notice, a map link in the EXIF viewer, or &quot;Open in Claude&quot;, which opens claude.ai with the prompt you filled in. These open in your browser or another app, under that site&apos;s own policy.
+            </li>
+            <li>
+              <strong className="text-ink">No AI requests.</strong> The app has none of the website&apos;s bring-your-own-key AI features, so it never sends your files or text to an AI provider.
+            </li>
+          </ul>
         </section>
 
         <section id="zero-uploads" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">

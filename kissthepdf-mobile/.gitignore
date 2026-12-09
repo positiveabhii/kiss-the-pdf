@@ -41,3 +41,6 @@ yarn-error.*
 
 # test output
 coverage/
+
+# Signed release outputs (AAB, APK, R8 mapping, native symbols); never commit
+release/
