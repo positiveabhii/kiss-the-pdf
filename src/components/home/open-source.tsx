@@ -29,7 +29,7 @@ const CTAS = [
     icon: Wrench,
     tone: "bg-sky",
     title: "Start building",
-    text: "Clone the repo, then npm install and npm run dev in kissthepdf-web. The guide covers setup, checks and the rules every tool keeps.",
+    text: "Clone the repo, then npm install and npm run dev. The guide covers setup, checks and the rules every tool keeps.",
     action: "Read CONTRIBUTING.md",
     href: REPO_LINKS.contributing,
   },

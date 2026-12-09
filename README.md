@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="kissthepdf-web/public/PDF.png" alt="KissThePDF logo" width="96" />
+  <img src="public/PDF.png" alt="KissThePDF logo" width="96" />
   <h1>KissThePDF</h1>
   <p><strong>400 free PDF, business, developer and everyday tools that run in your browser.</strong><br/>
   Your files never leave your device: no upload, no sign-up, no watermark.</p>
@@ -98,13 +98,6 @@ Every tool processes files and text **in your browser** with JavaScript, Web Wor
 
 ## Project structure
 
-The repo holds two apps:
-
-- **[`kissthepdf-web/`](kissthepdf-web)**: the website, built with Next.js.
-- **[`kissthepdf-mobile/`](kissthepdf-mobile)**: the Android and iOS app, built with React Native (Expo). Same rules: free, no account, files stay on the device.
-
-Inside `kissthepdf-web/`:
-
 ```text
 src/
   app/                  Routes: home, /[tool], /tools/[category], /ai-tools, legal pages, sitemap
@@ -118,14 +111,14 @@ src/
 scripts/                SEO and data validators, tool dates, a11y check, proof harness
 ```
 
-A tool is a definition in `kissthepdf-web/src/config/toolsets/*.ts` plus a lazily loaded component registered in `kissthepdf-web/src/features/tools/<area>/registry.ts`. See [ARCHITECTURE.md](kissthepdf-web/ARCHITECTURE.md) and [DEVELOPMENT.md](kissthepdf-web/DEVELOPMENT.md).
+A tool is a definition in `src/config/toolsets/*.ts` plus a lazily loaded component registered in `src/features/tools/<area>/registry.ts`. See [ARCHITECTURE.md](ARCHITECTURE.md) and [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Local development
 
-Requires Node.js 20 or newer. Run these from the `kissthepdf-web/` folder.
+Requires Node.js 20 or newer. Run these from the repo root.
 
 ```bash
-cd kissthepdf-web
+cd kiss-the-pdf
 npm install
 npm run dev          # http://localhost:3000
 ```
@@ -140,10 +133,6 @@ npm run dev          # http://localhost:3000
 | `npm run check:use-cases` | The exam and ID page records: official sources, duplicate titles, presets |
 | `npm run a11y` | Accessibility checks |
 | `npm run proof` | Regenerates the measured benchmarks and screenshots shown on tool pages |
-
-### Mobile app
-
-The Android and iOS app lives in [`kissthepdf-mobile/`](kissthepdf-mobile). It's a separate Expo (React Native) package with its own `package.json`. It runs as a development build (`npm run ios` or `npm run android`), because its PDF renderer and document scanner aren't in Expo Go. It reuses the website's tool logic through a copy script rather than imports. See [kissthepdf-mobile/README.md](kissthepdf-mobile/README.md) for setup, the privacy rules, and which tools are in the app.
 
 ## Contributing
 
@@ -181,4 +170,4 @@ Built and maintained by **Abhi Jain**.
 
 ## License
 
-[MIT](LICENSE) © 2024–2026 Abhi Jain. You're free to use, change and share the code, as long as you keep the copyright notice. Bundled third-party files keep their own licences: each font in `kissthepdf-web/public/fonts/` comes with its licence file (mostly the SIL Open Font License). The KissThePDF name and logo identify this project; please don't use them for a fork in a way that suggests it is the official app.
+[MIT](LICENSE) © 2024–2026 Abhi Jain. You're free to use, change and share the code, as long as you keep the copyright notice. Bundled third-party files keep their own licences: each font in `public/fonts/` comes with its licence file (mostly the SIL Open Font License). The KissThePDF name and logo identify this project; please don't use them for a fork in a way that suggests it is the official app.

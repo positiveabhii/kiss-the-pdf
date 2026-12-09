@@ -47,13 +47,17 @@ const check = process.argv.includes("--check");
 const jiti = createJiti(root + "/", { alias: { "@": join(root, "src") } });
 const load = (p) => jiti.import(join(root, p));
 const git = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-// The app lives in a folder of the repo (kissthepdf-web/), and before that it lived at the repo
-// root. Git prints repo-root paths, so read history under both places and strip the folder, so
-// "src/…" means the same file before and after the move. The move commit itself is a "chore:"
-// commit, which IGNORE_SUBJECT skips, so it never counts as an update.
+// The app has lived at the repo root, then in a kissthepdf-web/ folder, then at the root again.
+// Git prints repo-root paths, so read history under every place it has lived and strip the folder,
+// so "src/…" means the same file before and after each move. The move commits are "chore:"
+// commits, which IGNORE_SUBJECT skips, so they never count as an update.
 const PREFIX = git(["rev-parse", "--show-prefix"]).trim();
-const unprefix = (p) => (PREFIX && p.startsWith(PREFIX) ? p.slice(PREFIX.length) : p);
-const SRC_SPECS = [":(top)src", ...(PREFIX ? [`:(top)${PREFIX}src`] : [])];
+const PREFIXES = [...new Set([PREFIX, "kissthepdf-web/"].filter(Boolean))];
+const unprefix = (p) => {
+  const hit = PREFIXES.find((pre) => p.startsWith(pre));
+  return hit ? p.slice(hit.length) : p;
+};
+const SRC_SPECS = [":(top)src", ...PREFIXES.map((pre) => `:(top)${pre}src`)];
 
 /** Hashes of purely mechanical commits (reformatting) that must not move a date. */
 const IGNORE = new Set([]);
