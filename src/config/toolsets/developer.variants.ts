@@ -872,7 +872,7 @@ export const developerVariants: ToolVariant[] = [
     definition: {
       name: "Binary to Decimal Converter",
       description: "Convert binary numbers to decimal exactly, of any length, with two's complement for signed values.",
-      seoTitle: "Binary to Decimal Converter",
+      seoTitle: "Binary to Decimal Converter Online Free – Exact",
       seoDescription:
         "Convert binary to decimal for numbers of any length, with signed two's complement readings plus hex and octal. Exact and private.",
       seoH1: "Binary to Decimal Converter",
@@ -903,7 +903,7 @@ export const developerVariants: ToolVariant[] = [
     definition: {
       name: "Decimal to Binary Converter",
       description: "Convert decimal numbers to binary, including negatives as two's complement at 8–128 bits.",
-      seoTitle: "Decimal to Binary Converter",
+      seoTitle: "Decimal to Binary Converter Online Free – Exact",
       seoDescription:
         "Convert decimal to binary, including big numbers and negatives in two's complement at 8, 16, 32 or 64 bits. Exact, in-browser.",
       seoH1: "Decimal to Binary Converter",
@@ -934,7 +934,7 @@ export const developerVariants: ToolVariant[] = [
     definition: {
       name: "Hex to Decimal Converter",
       description: "Convert hexadecimal to decimal exactly, with signed readings for 8–128-bit values.",
-      seoTitle: "Hex to Decimal Converter",
+      seoTitle: "Hex to Decimal Converter Online Free – Any Size",
       seoDescription:
         "Convert hex to decimal exactly, with 0x prefixes, any length and signed two's complement values from 8 to 128 bits. Free, private.",
       seoH1: "Hex to Decimal Converter",
@@ -965,7 +965,7 @@ export const developerVariants: ToolVariant[] = [
     definition: {
       name: "Decimal to Hex Converter",
       description: "Convert decimal numbers to hexadecimal, including negatives as fixed-width two's complement.",
-      seoTitle: "Decimal to Hex Converter",
+      seoTitle: "Decimal to Hex Converter Online Free – Any Size",
       seoDescription:
         "Convert decimal to hexadecimal for huge numbers, and negatives as 8 to 128-bit two's complement, in upper or lower case. Free.",
       seoH1: "Decimal to Hex Converter",
@@ -1028,7 +1028,7 @@ export const developerVariants: ToolVariant[] = [
     definition: {
       name: "MD5 Hash Generator",
       description: "Generate the MD5 hash of any text, with HMAC-MD5 and a checksum comparison.",
-      seoTitle: "MD5 Hash Generator Online",
+      seoTitle: "MD5 Hash Generator Online Free – Text to MD5",
       seoDescription:
         "Generate an MD5 hash of any text as hex or Base64, with HMAC-MD5 and a check against an expected checksum. Free, runs in-browser.",
       seoH1: "MD5 Hash Generator",
@@ -1060,7 +1060,7 @@ export const developerVariants: ToolVariant[] = [
     definition: {
       name: "SHA-256 Hash Generator",
       description: "Generate the SHA-256 hash of any text, with HMAC-SHA256 and expected-hash comparison.",
-      seoTitle: "SHA-256 Hash Generator Online",
+      seoTitle: "SHA-256 Hash Generator Online Free – Text to SHA256",
       seoDescription:
         "Generate a SHA-256 hash of text as hex or Base64, with HMAC-SHA256 for webhooks and an expected-hash check. Free, in-browser.",
       seoH1: "SHA-256 Hash Generator",

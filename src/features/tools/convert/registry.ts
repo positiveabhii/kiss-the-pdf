@@ -34,4 +34,7 @@ export const convertTools: ToolLoaders = {
   "pdf-to-txt": () => import("./PdfToTxt"),
   "pdf-to-word": () => import("./PdfToWord"),
   "ocr-pdf": () => import("./OcrPdf"),
+  "word-to-pdf": () => import("./WordToPdf"),
+  "csv-to-pdf": () => import("./CsvToPdf"),
+  "pdf-to-excel": () => import("./PdfToExcel"),
 };

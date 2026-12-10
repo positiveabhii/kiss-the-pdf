@@ -146,6 +146,10 @@ export default function PrivacyPage() {
               <a href={siteConfig.contact.github} className="font-semibold text-violet underline">on GitHub</a>, so you can see exactly what each tool does with a file.
             </li>
           </ul>
+          <p className="text-[16px] leading-[1.75] text-ink-soft">
+            The full steps, for this site or any other PDF tool, are in{" "}
+            <Link href="/check-if-pdf-tool-uploads-files" className="font-semibold text-violet underline">how to check whether a PDF tool uploads your file</Link>.
+          </p>
         </section>
 
         <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">

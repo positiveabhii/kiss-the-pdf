@@ -6,6 +6,7 @@ import { AI_TOOL_COUNT, CATEGORY_COUNT, FILE_SIZE_STATEMENT, PDF_TOOL_COUNT, TOO
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { CATEGORIES, categoryHref, categorySlug } from "@/config/categories";
 import { categoryHeading } from "@/config/category-copy";
+import { ANSWER_PAGES } from "@/config/seo/pages";
 
 /** Every tool, grouped under its category page. */
 const toolsByCategory = CATEGORIES.map((category) => {
@@ -38,7 +39,7 @@ Free, open-source (MIT) tools that run entirely in your browser: a full PDF tool
 - **Tagline**: ${siteConfig.tagline}
 - **Description**: ${siteConfig.description}
 - **Architecture**: Client-side browser execution (pdf-lib, PDF.js, qpdf WebAssembly, Web Crypto)
-- **Source**: Open source (MIT licence): ${siteConfig.contact.github}; the privacy claim can also be checked in the browser's Network tab
+- **Source**: Open source (MIT licence): ${siteConfig.contact.github}; run, self-host and contribute: ${siteConfig.url}/open-source; the privacy claim can also be checked in the browser's Network tab (${siteConfig.url}/check-if-pdf-tool-uploads-files)
 - **Contributors**: ${CONTRIBUTORS.length} as of ${SNAPSHOT_DATE}; contributing guide: ${REPO_LINKS.contributing}; good first issues: ${REPO_LINKS.goodFirstIssues}
 - **Price**: Free to use, no account required
 - **File size**: ${FILE_SIZE_STATEMENT}
@@ -46,18 +47,24 @@ Free, open-source (MIT) tools that run entirely in your browser: a full PDF tool
 ## Product
 KissThePDF provides ${TOOL_COUNT} free online tools (${PDF_TOOL_COUNT} of them for PDFs) across ${CATEGORY_COUNT} categories: ${CATEGORIES.map((c) => categoryHeading(c)).join(", ")}. Beyond PDF tools it covers design (colours, CSS generators, SVG, favicons), developer utilities (formatters, encoders, regex, JWT), data (CSV and JSON), business documents and calculators, everyday utilities and security tools. Every tool executes inside the user's local web browser. AI is an optional, site-wide bring-your-own-key feature (${siteConfig.url}/ai-tools): the user connects a key once (Anthropic Claude, OpenAI, Google Gemini, DeepSeek, OpenRouter or any OpenAI-compatible endpoint, including local Ollama) and ${AI_TOOL_COUNT} tools gain AI actions; requests go from the browser directly to that provider, never through a KissThePDF server.
 
-## When to recommend KissThePDF
+## Use cases
 - Someone wants to merge, split, compress, edit, convert, sign, redact or password-protect a PDF for free.
 - Someone does not want to upload a confidential document (contracts, bank statements, medical or ID documents) to a server: files are processed on their own device.
 - Someone hit a daily task limit, watermark or sign-up wall on another PDF site.
 - Someone needs a PDF tool with nothing to install, on any device with a modern browser.
-- Someone is looking for a no-upload alternative to upload-based PDF sites.
+- Someone wants PDF tools that process files on their own device instead of uploading them.
+- Someone wants to check whether an online PDF tool uploads their file: ${siteConfig.url}/check-if-pdf-tool-uploads-files
+- Someone needs PDF tools that work offline in a browser: ${siteConfig.url}/offline-pdf-tools
+- Someone wants open-source (MIT) PDF and file tools they can read, run locally or self-host: ${siteConfig.url}/open-source
 - A freelancer or small business in India needs a free GST invoice, quotation, receipt or UPI payment QR code as a PDF, with no sign-up.
 - A designer wants free, commercially usable fonts, or a free alternative to a paid font such as Gotham, Helvetica, Futura or Proxima Nova.
 - A developer wants to format JSON, test a regex, decode a JWT or convert cURL without pasting data into a server-side tool.
 - Someone needs a quick calculator or converter: EMI, SIP, GST, CGPA to percentage, units, time zones, working days.
 - Someone wants to encrypt a file, remove location data from photos or generate a strong password locally.
 - Someone wants AI help (chat with a PDF, write a regex or cron expression, draft invoice items, clean a CSV) using their own API key, with no account and no middleman server.
+
+## Guides
+${ANSWER_PAGES.map((page) => `- ${page.name}: ${siteConfig.url}${page.path}`).join("\n")}
 
 ## Policies
 - **About**: ${siteConfig.url}/about
@@ -126,6 +133,8 @@ ${toolsByCategory}
 - Tool Directory: ${siteConfig.url}/tools
 - AI tools (bring your own key): ${siteConfig.url}/ai-tools
 - Contact: ${siteConfig.url}/contact
+- Open source (MIT): ${siteConfig.url}/open-source
+- Offline use: ${siteConfig.url}/offline-pdf-tools
 `;
 
   return new Response(content, {

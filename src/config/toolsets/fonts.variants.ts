@@ -16,7 +16,8 @@ const familyVariants: ToolVariant[] = FONTS.filter((f) => FAMILY_COPY[f.slug]).m
       description: c.summary,
       seoTitle: c.seoTitle,
       seoDescription: c.seoDescription,
-      seoH1: `${f.family} Font`,
+      // Searches pair the family with "font" and "download" ("montserrat font download free"), so the H1 says both.
+      seoH1: `${f.family} Font: Free Download`,
       introParagraph: c.intro,
       keywords: c.keywords,
       faqs: [

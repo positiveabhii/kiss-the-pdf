@@ -134,6 +134,18 @@ npm run dev          # http://localhost:3000
 | `npm run a11y` | Accessibility checks |
 | `npm run proof` | Regenerates the measured benchmarks and screenshots shown on tool pages |
 
+### Self-hosting
+
+The site is not a static export: it runs as a Node server, which applies the security headers, redirects and the IndexNow route. Node.js 20.9 or newer, no database, no API keys.
+
+```bash
+npm install
+npm run build
+npm run start        # http://localhost:3000
+```
+
+Set `NEXT_PUBLIC_SITE_URL` to your own domain. The post-build SEO check expects the kissthepdf.space canonical, so on another domain build with `SEO_CHECK=warn npm run build`. Offline mode (the service worker) is only active in production builds. More at [kissthepdf.space/open-source](https://www.kissthepdf.space/open-source).
+
 ## Contributing
 
 KissThePDF is built in the open and needs more hands. Ways to help, from a five-minute fix to a whole tool:

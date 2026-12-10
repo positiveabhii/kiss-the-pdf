@@ -74,6 +74,9 @@ export const AI_COVERAGE: Record<string, AiCoverage> = {
   "pdf-to-txt": { ai: ["Tidy the extracted text: rejoin broken lines and remove headers, footers and page numbers", "Summarize the extracted text"] },
   "ocr-pdf": { ai: ["Clean up recognised text: fix OCR misreads and broken lines without changing the meaning"] },
   "pdf-to-word": { none: "A layout conversion; rewriting the text with AI would change your document." },
+  "word-to-pdf": { none: "A faithful layout conversion of your own document; AI would only risk changing its words." },
+  "csv-to-pdf": { none: "Lays out your own data exactly as it is; a model could alter values in a report people rely on." },
+  "pdf-to-excel": { none: "Cell values must be copied exactly from the PDF; a model could invent or change numbers." },
 
   // --- PDF: Edit --------------------------------------------------------------
   "edit-pdf": { ai: ["Rewrite a text box: shorter, clearer, more formal or friendlier, or fix grammar"] },

@@ -178,7 +178,9 @@ export default function AboutPage() {
           <Para>
             KissThePDF is open source under the MIT licence. The full code is on <InlineLink href={siteConfig.contact.github}>GitHub</InlineLink>, so you can
             read exactly what every tool does with your file. You can also check the main promise without reading any code: open your browser&apos;s Network tab
-            while a tool runs, or run a tool in airplane mode, and you can see for yourself that your file never leaves your device.
+            while a tool runs, or run a tool in airplane mode, and you can see for yourself that your file never leaves your device (
+            <InlineLink href="/check-if-pdf-tool-uploads-files">step-by-step check</InlineLink>). To run or self-host your own copy, see{" "}
+            <InlineLink href="/open-source">Open source</InlineLink>.
           </Para>
           <Para>
             Contributions are welcome, from fixing a typo to building a whole new tool. Pick a{" "}

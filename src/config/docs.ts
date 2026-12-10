@@ -5,6 +5,10 @@
  * counts come from `useToolIndex()` on the client or from server pages.
  */
 
+/** "Which tool do I need?": one job, the tool that does it. */
+export type ToolChoice = { need: string; tool: string; href: string };
+export type CategoryFaq = { question: string; answer: string };
+
 export const CATEGORY_DETAILS: Record<
   string,
   {
@@ -13,6 +17,10 @@ export const CATEGORY_DETAILS: Record<
     slug: string;
     workflows: string[];
     summary: string;
+    /** Optional "Which tool do I need?" table on the hub. */
+    chooser?: ToolChoice[];
+    /** Optional questions on the hub, also emitted as FAQPage JSON-LD. */
+    faqs?: CategoryFaq[];
   }
 > = {
   organization: {
@@ -26,6 +34,35 @@ export const CATEGORY_DETAILS: Record<
       "Split a long report into chapters or single pages.",
       "Extract the two pages a colleague needs from a large manual.",
       "Delete a cover page and reorder the rest before sending.",
+    ],
+    chooser: [
+      { need: "Combine several PDFs into one file", tool: "Merge PDF", href: "/merge-pdf" },
+      { need: "Cut one PDF into separate files or page ranges", tool: "Split PDF", href: "/split-pdf" },
+      { need: "Keep only a few pages as a new PDF", tool: "Extract Pages", href: "/extract-pdf-pages" },
+      { need: "Remove pages you don't need", tool: "Delete Pages", href: "/delete-pdf-pages" },
+      { need: "Reorder, rotate, duplicate and delete pages in one view", tool: "Organize PDF", href: "/organize-pdf" },
+      { need: "Add pages from another PDF into this one", tool: "Insert PDF Pages", href: "/insert-pdf-pages" },
+    ],
+    faqs: [
+      {
+        question: "Does merging or splitting a PDF reduce quality?",
+        answer:
+          "No. Pages are copied into the new file rather than re-rendered, so text, images and fonts are unchanged. Rotating in Organize PDF is saved as a page setting, so nothing is recompressed either.",
+      },
+      {
+        question: "What is the difference between Split PDF and Extract Pages?",
+        answer:
+          "Split PDF turns one PDF into several files, for example every page on its own or ranges such as 1-3 and 4-6. Extract Pages makes one new PDF that contains only the pages you choose.",
+      },
+      {
+        question: "Are bookmarks kept when I merge or reorder pages?",
+        answer:
+          "Yes. Merge PDF and Organize PDF rebuild bookmarks against the new page numbers, and drop bookmarks that pointed at pages you removed. Fillable form fields may stop working, so complete any forms first.",
+      },
+      {
+        question: "Are my PDFs uploaded to organize them?",
+        answer: "No. Pages are read, rearranged and saved in your browser tab, and the new PDF is built on your device and downloaded from it.",
+      },
     ],
   },
   pages: {
@@ -66,6 +103,36 @@ export const CATEGORY_DETAILS: Record<
       "Add a logo or a stamp image to every copy of a letter.",
       "Sketch arrows and notes on a technical drawing.",
     ],
+    chooser: [
+      { need: "Make several kinds of edits in one session", tool: "Edit PDF", href: "/edit-pdf" },
+      { need: "Type text onto a PDF that has no form fields", tool: "Add Text", href: "/add-text" },
+      { need: "Highlight key passages", tool: "Highlight PDF", href: "/highlight-pdf" },
+      { need: "Draw freehand with a mouse, finger or stylus", tool: "Draw on PDF", href: "/draw-on-pdf" },
+      { need: "Cover a mistake and type over it", tool: "Whiteout PDF", href: "/whiteout-pdf" },
+      { need: "Leave comments a reader can open or delete", tool: "Sticky Notes", href: "/sticky-notes" },
+    ],
+    faqs: [
+      {
+        question: "Can I change the existing text in a PDF?",
+        answer:
+          "Not directly: the editing tools add content on top of the page. To change a word, cover it with Whiteout and type the new text in the same session in Edit PDF. New text uses Helvetica, Times or Courier, so it may not match the original font exactly.",
+      },
+      {
+        question: "Does whiteout delete the text underneath?",
+        answer:
+          "No. Whiteout draws an opaque box; the original text is still in the file and can be selected or found by search. To remove content permanently, use Redact PDF.",
+      },
+      {
+        question: "Will my edits show in other PDF readers?",
+        answer:
+          "Yes. Text, images, shapes, drawings, highlights and whiteout are drawn into the page content, so they look the same in every reader and in print. Sticky notes and comments are saved as real PDF comments that readers can open, hide or delete.",
+      },
+      {
+        question: "Is my PDF uploaded while I edit it?",
+        answer:
+          "No. The PDF is opened, edited and saved in your browser tab. The one exception is the optional AI text button in Edit PDF, which sends only that text box's words to the AI provider whose key you entered.",
+      },
+    ],
   },
   security: {
     name: "PDF security",
@@ -78,6 +145,35 @@ export const CATEGORY_DETAILS: Record<
       "Black out an account number so it can't be copied from the PDF.",
       "Stop a shared PDF from being printed or edited.",
       "Unlock a PDF you have the password for so it can be merged.",
+    ],
+    chooser: [
+      { need: "Stop anyone opening the PDF without a password", tool: "Protect PDF", href: "/protect-pdf" },
+      { need: "Remove a password you know", tool: "Remove PDF Password", href: "/remove-pdf-password" },
+      { need: "Replace a PDF's password with a new one", tool: "Change PDF Password", href: "/change-pdf-password" },
+      { need: "Restrict printing, copying or editing", tool: "PDF Permissions", href: "/pdf-permissions" },
+      { need: "Remove names, numbers or areas for good", tool: "Redact PDF", href: "/redact-pdf" },
+      { need: "Fix a PDF that won't open", tool: "Repair PDF", href: "/repair-pdf" },
+    ],
+    faqs: [
+      {
+        question: "What encryption does Protect PDF use?",
+        answer:
+          "AES-256, the strongest encryption in the PDF standard, applied by qpdf compiled to WebAssembly in your browser. Neither the file nor the password is sent anywhere. Encrypt PDF lets you choose AES-128 for very old software.",
+      },
+      {
+        question: "Can I unlock a PDF if I forgot the password?",
+        answer: "No. Remove PDF Password needs the password, and AES-256 has no back door for anyone. Keep PDF passwords in a password manager.",
+      },
+      {
+        question: "Is redaction different from drawing a black box?",
+        answer:
+          "Yes. Redact PDF removes the text and areas you mark from the file, so they can't be copied or searched afterwards. A box drawn on top, such as Whiteout, leaves the original content in the file.",
+      },
+      {
+        question: "Do permissions really stop printing or copying?",
+        answer:
+          "Permissions are honoured by compliant PDF readers, not enforced by encryption, so treat them as a request rather than a lock. To keep a document private, add an open password with Protect PDF.",
+      },
     ],
   },
   privacy: {
@@ -105,6 +201,36 @@ export const CATEGORY_DETAILS: Record<
       "Flatten a completed form before archiving it.",
       "Remove author and software metadata before sharing.",
     ],
+    chooser: [
+      { need: "Type answers into a PDF that already has fields", tool: "Fill PDF Forms", href: "/fill-pdf-forms" },
+      { need: "Turn a plain PDF into a fillable form", tool: "Add Text Field", href: "/add-text-field" },
+      { need: "Sign by drawing or typing your name", tool: "Draw Signature", href: "/draw-signature" },
+      { need: "Place a photo of your handwritten signature", tool: "Upload Signature", href: "/upload-signature" },
+      { need: "Lock the answers so they can't be changed", tool: "Flatten PDF Form", href: "/flatten-pdf-form" },
+      { need: "Remove author and software details before sharing", tool: "Remove PDF Metadata", href: "/remove-pdf-metadata" },
+    ],
+    faqs: [
+      {
+        question: "Is a drawn signature legally valid?",
+        answer:
+          "In many countries a visible electronic signature is accepted for everyday agreements, but some documents need a certified digital signature or a wet signature. Check what the other party or the law requires. These tools add a visible signature, not a cryptographic one.",
+      },
+      {
+        question: "Why does my PDF say it has no form fields?",
+        answer:
+          "It looks like a form but has no interactive fields, only text and lines on the page. Add fields with Add Text Field, Add Checkbox or Add Dropdown, or type straight onto the page with Add Text.",
+      },
+      {
+        question: "What does flattening a form do?",
+        answer:
+          "It draws each field's current value into the page and removes the field, so the answers look the same in every reader but can't be changed. Keep the original if you may need to edit an answer later.",
+      },
+      {
+        question: "Is my form data uploaded?",
+        answer:
+          "No. Forms are read, filled, signed and saved in your browser. The one exception is optional AI form filling in Fill PDF Forms, which sends the field names and the details you type to the AI provider whose key you connected.",
+      },
+    ],
   },
   enhancement: {
     name: "Enhancement",
@@ -117,6 +243,33 @@ export const CATEGORY_DETAILS: Record<
       "Stamp CONFIDENTIAL or DRAFT across every page.",
       "Add bookmarks so readers can jump between chapters.",
       "Generate a linked table of contents for a long PDF.",
+    ],
+    chooser: [
+      { need: "Number pages, including Page X of Y or roman numerals", tool: "Page Numbers", href: "/page-numbers" },
+      { need: "Repeat a title, date or note on every page", tool: "Header & Footer", href: "/header-footer" },
+      { need: "Stamp CONFIDENTIAL, DRAFT or a logo across pages", tool: "Watermark PDF", href: "/watermark-pdf" },
+      { need: "Take off a watermark layer", tool: "Remove Watermark", href: "/remove-watermark" },
+      { need: "Let readers jump between chapters", tool: "Bookmarks", href: "/bookmarks" },
+      { need: "Add a linked contents page", tool: "Table of Contents", href: "/table-of-contents" },
+    ],
+    faqs: [
+      {
+        question: "Can I skip the cover page when numbering pages?",
+        answer: "Yes. In Page Numbers set Skip first pages to 1, and set First number to 2 if the second page should show 2 rather than 1.",
+      },
+      {
+        question: "Can any watermark be removed?",
+        answer:
+          "Only watermarks stored as a watermark annotation, content tagged as a watermark, or a layer named \"watermark\". A stamp drawn as ordinary text, or one that is part of a scanned image, can't be told apart from the page, so Remove Watermark leaves it alone rather than guess.",
+      },
+      {
+        question: "Can a watermark added here be removed later?",
+        answer: "Yes. Watermark PDF tags its watermark as a watermark artifact, so Remove Watermark can find it and take it off again.",
+      },
+      {
+        question: "Is my PDF uploaded to add page numbers or a watermark?",
+        answer: "No. Numbers, headers, watermarks and bookmarks are added by code running in your browser, and the file never leaves your device.",
+      },
     ],
   },
   reading: {
@@ -150,7 +303,7 @@ export const CATEGORY_DETAILS: Record<
     slug: "developer",
     description: "Formatters, encoders and decoders, regex, JWT, timestamps, hashes, IDs, HTTP and cURL helpers, Git and network calculators.",
     summary:
-      "Developer tools handle the small, frequent tasks of writing software: formatting JSON, YAML, XML, SQL, HTML, CSS and JavaScript; encoding and decoding Base64, URL, HTML entities, hex, binary and Unicode; testing and explaining regular expressions; decoding and signing JWTs; converting timestamps and number bases; generating UUIDs, Nano IDs and hashes; turning cURL into fetch, Axios or Python; building cron expressions and commit messages; and calculating subnets and chmod values. Tokens, keys and payloads stay on your device.",
+      "Free, open-source (MIT) developer tools that run in your browser, so tokens, keys and payloads are never uploaded. They handle the small, frequent tasks of writing software: formatting JSON, YAML, XML, SQL, HTML, CSS and JavaScript; encoding and decoding Base64, URL, HTML entities, hex, binary and Unicode; testing and explaining regular expressions; decoding and signing JWTs; converting timestamps and number bases; generating UUIDs, Nano IDs and hashes; turning cURL into fetch, Axios or Python; building cron expressions and commit messages; and calculating subnets and chmod values.",
     workflows: [
       "Format and validate an API response before debugging it.",
       "Decode a JWT to check its claims and expiry without pasting it into a server.",
@@ -163,7 +316,7 @@ export const CATEGORY_DETAILS: Record<
     slug: "data",
     description: "View, clean, analyse, chart and convert CSV and JSON, and generate SQL, TypeScript types and mock data.",
     summary:
-      "Data tools open spreadsheets and JSON files directly in your browser. Sort and filter rows, remove duplicates, split and merge columns, find missing values, validate and reformat CSV, chart a column, and compute statistics. Convert between CSV, TSV, JSON and SQL, flatten or diff JSON, query it with JSONPath, generate TypeScript types or a JSON Schema, and create mock data for testing. Customer lists and exports never leave your device.",
+      "Free, open-source (MIT) CSV and JSON tools that open spreadsheets and JSON files directly in your browser, with nothing uploaded. Sort and filter rows, remove duplicates, split and merge columns, find missing values, validate and reformat CSV, chart a column, and compute statistics. Convert between CSV, TSV, JSON and SQL, flatten or diff JSON, query it with JSONPath, generate TypeScript types or a JSON Schema, and create mock data for testing. Customer lists and exports never leave your device.",
     workflows: [
       "Clean a CSV export: trim cells, remove duplicate rows and fix delimiters.",
       "Turn a CSV into JSON or SQL INSERT statements.",

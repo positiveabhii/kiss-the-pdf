@@ -65,6 +65,7 @@ export const designTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "What is a HEX color code?", answer: "A HEX color code is a # followed by six hexadecimal digits: two each for red, green and blue, from 00 (none) to FF (full). #FF0000 is pure red, and #5B3DF5 is rgb(91, 61, 245). Two more digits, as in #5B3DF580, set the opacity. Paste any code above to see it in RGB, HSL, OKLCH and CMYK, or use [HEX to RGB](/hex-to-rgb) for that one conversion." },
       { question: "How do I convert HEX to RGB?", answer: "Split the six hex digits into three pairs and convert each from base 16 to base 10. For #5B3DF5: 5B = 91, 3D = 61, F5 = 245, so the colour is rgb(91, 61, 245). Paste any hex code above to do it instantly." },
       { question: "What is OKLCH and why use it?", answer: "OKLCH describes a colour by perceived lightness (L), chroma (C) and hue (H). Unlike HSL, equal steps in L look equally different to the eye, which makes it ideal for building palettes and adjusting colours in CSS with oklch()." },
       { question: "Is the CMYK value accurate for print?", answer: "It's the standard mathematical conversion, which is fine as a starting point. Real print colour depends on the paper, ink and ICC profile, so ask your printer for a proofed value for brand-critical work." },
@@ -100,6 +101,7 @@ export const designTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I make a color palette from one color?", answer: "Enter your brand colour, pick a harmony such as complementary, analogous or triadic for colours that work beside it, and use the 50–950 scale for lighter and darker steps of the same hue. Click any swatch to make it the new base. Then export the palette as CSS variables, Tailwind, SCSS, JSON or a labelled PNG. To start from a photo instead, use the [Color Extractor](/color-extractor)." },
       { question: "What are complementary colours?", answer: "Complementary colours sit opposite each other on the colour wheel, 180° apart, such as blue and orange. They give the strongest contrast, so use one as the main colour and the other sparingly for accents." },
       { question: "How is the 50–950 scale calculated?", answer: "Each step has a target lightness in OKLCH (from about 97% at 50 to 26% at 950), with chroma that peaks in the middle and tapers at the ends, keeping your hue. Your own colour sits on the step whose lightness is closest, or on the step you choose, and the other steps are stretched so the ramp stays smooth." },
       { question: "How do I use the palette in Tailwind CSS?", answer: "For Tailwind v4, paste the @theme block into your main CSS file and use classes like bg-brand-500. For Tailwind v3, merge the colors object into theme.extend in tailwind.config.js." },
@@ -135,6 +137,7 @@ export const designTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I fix colours that fail a contrast check?", answer: "Darken the text or lighten the background (the reverse on dark themes) until the ratio reaches at least 4.5:1 for body text, the WCAG AA minimum. This checker finds the change for you: when a pair fails, it suggests the nearest text or background colour that passes each level, changing only lightness so the hue stays on brand. Click a suggestion to apply it, then rebuild your scale in the [Color Palette Generator](/color-palette-generator)." },
       { question: "What contrast ratio does WCAG require?", answer: "WCAG 2.2 AA needs at least 4.5:1 for normal text and 3:1 for large text and for UI components and graphics. AAA needs 7:1 for normal text and 4.5:1 for large text." },
       { question: "What counts as large text?", answer: "Text that is at least 24 CSS pixels (18pt) regular, or at least 18.66 CSS pixels (14pt) bold. Everything smaller is normal text." },
       { question: "How is the contrast ratio calculated?", answer: "Ratio = (L1 + 0.05) / (L2 + 0.05), where L1 and L2 are the relative luminances of the lighter and darker colour. Luminance is 0.2126 R + 0.7152 G + 0.0722 B using linearised sRGB channels. The result runs from 1:1 to 21:1." },
@@ -969,6 +972,7 @@ export const designTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "Does converting SVG to PNG lose quality?", answer: "Not if you export at the size you need. A PNG stores a fixed grid of pixels, so it stays sharp only up to the size it was rendered at, while the SVG scales without limit. Choose 2× or 4× for retina screens, or type the exact width, up to 16,384 px per side. Keep the SVG as your master file and shrink it for the web with the [SVG Optimizer](/svg-optimizer)." },
       { question: "How do I convert SVG to PNG with a transparent background?", answer: "Keep PNG selected and leave Transparent background ticked. Areas the SVG doesn't paint stay transparent in the PNG. JPG doesn't support transparency, so it always gets a background colour." },
       { question: "How do I get a high-resolution PNG from an SVG?", answer: "Because SVG is vector, you can render it at any size without blur. Choose a scale of 4× or 8×, or enter the exact width you need, for example 3000 px." },
       { question: "Why does the text in my PNG look different?", answer: "If the SVG uses a web font that isn't embedded or installed on your device, the browser substitutes a fallback font. Convert text to outlines in your design app, or install the font, before converting." },
@@ -1187,6 +1191,11 @@ export const designTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      {
+        question: "How do I make a favicon from my logo?",
+        answer:
+          "Choose your logo as a PNG, JPG, WebP or SVG, set the background, shape and padding, and check the 16 px browser-tab preview. Click Download ZIP, upload the files to your site's root folder and paste the generated tags into the head of every page. A square logo of at least 512 px gives the sharpest results. For a favicon made of letters only, try the [Text Favicon Generator](/text-favicon-generator).",
+      },
       {
         question: "What size should a favicon be?",
         answer:

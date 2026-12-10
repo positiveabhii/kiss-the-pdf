@@ -84,14 +84,14 @@ export const playDefinitions: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I make a PDF from a web page without plugins?", answer: "Use your browser's built-in print: open the page, press Ctrl+P (Cmd+P on a Mac) and choose Save as PDF as the destination. Chrome, Edge, Firefox and Safari all have it. This tool doesn't fetch web addresses; if you have the page's HTML, paste it or open the .html file here to set page size, margins and page breaks, then save it as a PDF. Nothing is uploaded." },
       { question: "How do I convert an HTML file to PDF for free?", answer: "Open the .html file here (or paste its code), choose a page size and margins, click Save as PDF and pick Save as PDF as the printer. The PDF is created by your browser on your device, with no upload and no watermark. Afterwards you can [Merge PDF](/merge-pdf), add [Page Numbers](/page-numbers) or [Compress PDF](/compress-pdf)." },
       { question: "Are there ready-made templates?", answer: "Yes. Click Templates for 27 original, print-ready documents with live thumbnails: resumes, a cover letter, letterhead, GST tax invoice, quotation, receipts, certificates, tickets, a wedding invitation, menu, newsletter, lesson plan and more. Picking one sets the page size and margins too. Replace the sample text, then Save as PDF; Undo restores your own HTML." },
-      { question: "Why are my images missing?", answer: "Remote images are blocked by default so the page makes no network requests. Turn on Load remote images and CSS, or embed images as data URLs, then save again." },
       { question: "How do I control page breaks?", answer: "Use CSS in your HTML: break-before: page on an element starts a new page, and break-inside: avoid keeps tables, figures and code blocks together. The tool already avoids splitting images, tables and headings where it can." },
       { question: "Will JavaScript in my HTML run?", answer: "No. Scripts and event handlers are removed and the preview runs with scripting disabled, so content built by JavaScript will not appear. Browsers can't write PDFs from a web page directly, so Save as PDF uses your browser's own print engine, which keeps text selectable." },
       { question: "Can AI write the HTML for my document?", answer: "Yes, optionally. Connect your own AI key in AI settings, click AI and describe the document, such as a one-page CV or a rent receipt. Your description and the current HTML are sent to your provider; the print-ready page it returns replaces the HTML box when you choose." },
     ],
-    relatedTools: ["merge-pdf", "compress-pdf", "page-numbers", "html-formatter", "html-css-js-playground"],
+    relatedTools: ["word-to-pdf", "merge-pdf", "compress-pdf", "page-numbers", "html-formatter", "html-css-js-playground"],
   },
   {
     id: "hex-viewer",

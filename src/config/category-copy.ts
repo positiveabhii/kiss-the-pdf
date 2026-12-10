@@ -27,6 +27,32 @@ export const CATEGORY_HEADING: Record<string, string> = {
   "Prompts": "Claude prompts",
 };
 
+/**
+ * The H1 of each category hub (/tools/<slug>), written to match what people
+ * search for ("pdf converter", "edit pdf online", "free online calculators").
+ * Only the hub's H1 uses it; everywhere else keeps the short CATEGORY_HEADING.
+ */
+export const CATEGORY_H1: Record<string, string> = {
+  "Organization": "Organize PDF Pages Free – Merge, Split, Reorder & Extract",
+  "Pages": "PDF Page Tools – Rotate, Crop, Resize to A4 & Remove Blanks",
+  "Convert": "Convert PDF Online Free – PDF to Word, JPG & More",
+  "Edit": "Edit PDF Online Free – Annotate, Highlight, Draw & Add Text",
+  "Security": "PDF Security Tools – Password Protect, Unlock & Redact",
+  "Forms": "Fill & Sign PDF Forms Free – Add Fields, Sign & Flatten",
+  "Enhancement": "Add Page Numbers, Watermarks & Bookmarks to PDFs Free",
+  "Reading": "PDF Reader, Viewer & Compressor – Read, Compare & Shrink",
+  "Privacy": "File & Privacy Tools – Passwords, Encryption & EXIF Removal",
+  "Design": "Free Design Tools Online – Colours, Gradients, CSS & SVG",
+  "Developer": "Free Developer Tools Online – JSON, Regex, JWT & Encoders",
+  "Data": "Free CSV & JSON Tools Online – View, Clean & Convert Data",
+  "Business": "Free Invoice Generator, GST & Business Calculators",
+  "Utilities": "Free Online Calculators, Unit Converters & Everyday Utilities",
+  "Fonts": "Font Tools – Free Fonts, Premium Alternatives & Pairing",
+  "Text": "Free Text Tools Online – Clean, Sort, Count & Convert Text",
+  "Social": "Free Social Media Tools – Image Sizes, Captions & Bios",
+  "Prompts": "Claude Prompts by Category – Work, Study, Coding & More",
+};
+
 /** One-line description on the home page category grid. */
 export const CATEGORY_BLURB: Record<string, string> = {
   "Organization": "Merge, split, reorder and extract pages across documents.",
@@ -56,3 +82,5 @@ export const categoryHeading = (id: string) => or(CATEGORY_HEADING, id);
 export const categoryName = categoryHeading;
 export const categoryLabel = categoryHeading;
 export const categoryBlurb = (id: string) => CATEGORY_BLURB[id] ?? "";
+/** The hub page's search-matched H1; falls back to the category name. */
+export const categoryH1 = (id: string) => CATEGORY_H1[id] ?? categoryHeading(id);

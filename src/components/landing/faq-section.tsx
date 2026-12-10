@@ -45,7 +45,7 @@ const BASE_FAQ = [
   },
   {
     question: "Can I use it offline?",
-    answer: "Once a tool's page has loaded, many tools keep working without a connection because the work happens on your device. Full offline support is not guaranteed for every tool.",
+    answer: "Yes, for most tools. A tool page you have opened keeps working without a connection, because the work happens on your device. To prepare, open All tools and choose \"Make all tools available offline\". AI actions, P2P File Transfer and the first OCR run in each language need a connection. The Offline PDF tools page has the steps.",
   },
   {
     question: "Do you track what I do?",

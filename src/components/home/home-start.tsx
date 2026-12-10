@@ -164,7 +164,7 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
             <span className="kp-tile h-16 w-16 rounded-2xl bg-white shadow-chunky-sm transition-transform group-hover:-translate-y-1 sm:h-[76px] sm:w-[76px]">
               <LayoutGrid size={28} strokeWidth={2} aria-hidden="true" />
             </span>
-            <span className="text-[13px] font-bold leading-tight text-ink">{"More"}</span>
+            <span className="line-clamp-2 text-[13px] font-bold leading-tight text-ink">{`See all ${toolCountLabel} tools`}</span>
           </Link>
         </div>
       </section>

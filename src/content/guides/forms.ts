@@ -328,6 +328,10 @@ export const formsGuides: Guide[] = [
     ],
     faqs: [
       {
+        question: "How do I remove metadata from a PDF before sharing it?",
+        answer: "Open the PDF in [Remove PDF Metadata](/remove-pdf-metadata), check the Found in this PDF list, keep the page-level option ticked and click Remove metadata. The author, title, creator app, dates and the hidden XMP stream are deleted, and the saved file is re-read to show a Before and After table. Pages and text are unchanged, and the file is cleaned in your browser, so it is never uploaded.",
+      },
+      {
         question: "Does removing metadata change how the PDF looks?",
         answer: "No. Only hidden properties are removed. Pages, text, images, links and form fields are unchanged.",
       },

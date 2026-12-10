@@ -175,6 +175,11 @@ export const imagesToolDefs: ToolDefinition[] = [
     },
     faqs: [
       {
+        question: "How do I make a circular profile picture?",
+        answer:
+          "Choose a photo, pick the Circle shape, then drag or zoom until your face sits in the middle. Tick Transparent corners and download a PNG to keep the area outside the circle clear, or download a JPG if the app crops to a circle itself, as most do. Export at the size each platform recommends; the [Social Media Image Sizes](/social-media-image-sizes) guide lists them.",
+      },
+      {
         question: "What size should a profile picture be?",
         answer:
           "Use a square at least 400×400 px. At the time of writing, larger is safer: about 1080 px for Instagram, 800 px for YouTube and 720 px for Facebook and TikTok, because the image is shown on high-density screens.",
@@ -229,6 +234,11 @@ export const imagesToolDefs: ToolDefinition[] = [
     },
     faqs: [
       {
+        question: "How do I make a meme for free?",
+        answer:
+          "Pick a layout such as Classic outline, add your own picture or screenshot, type the top and bottom text, then press Download PNG or JPG. It is free, needs no account and adds no watermark: the download contains only your pictures and your text, and the picture never leaves your browser. For text in a bar above the photo instead, use [Add Caption to Image](/add-caption-to-image).",
+      },
+      {
         question: "What meme layouts are included?",
         answer:
           "26 original layouts in groups: Classic, Caption, Compare, Four panels, Post card, Poster, Video frame and No picture needed. None uses a famous meme photo; every one is a frame for your own picture, with an original pattern drawn when a slot is empty.",
@@ -237,10 +247,6 @@ export const imagesToolDefs: ToolDefinition[] = [
         question: "What font do memes use?",
         answer:
           "Classic memes use Impact in white with a black outline. The generator uses Impact where your device has it and falls back to Anton, bundled with the site, elsewhere. Other layouts use fonts such as Inter, Caveat and Playfair Display.",
-      },
-      {
-        question: "Is there a watermark?",
-        answer: "No. The download contains only your pictures and your text.",
       },
       {
         question: "Can I use any image for a meme?",
@@ -294,6 +300,11 @@ export const imagesToolDefs: ToolDefinition[] = [
       ],
     },
     faqs: [
+      {
+        question: "What size is a YouTube thumbnail?",
+        answer:
+          "1280×720 px (16:9), at least 640 px wide, saved as a JPG or PNG under 2 MB, which is the cap YouTube Studio has long applied. The video length badge covers the lower right corner, so keep faces and text away from it. The [YouTube Thumbnail Maker](/youtube-thumbnail-maker) designs one at that size, and the [YouTube Thumbnail Resizer](/youtube-thumbnail-resizer) crops a photo to fit.",
+      },
       {
         question: "What is the most common social media image size?",
         answer:

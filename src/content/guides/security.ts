@@ -222,6 +222,10 @@ export const securityGuides: Guide[] = [
     ],
     faqs: [
       {
+        question: "How do I remove a password from a PDF online?",
+        answer: "Add the PDF to [Remove PDF Password](/remove-pdf-password), type the password it opens with (or its owner password), click Remove password and download the unlocked copy. You need to know the password: nothing is guessed or cracked. If the file opens freely and only blocks printing or copying, no password is needed. It runs in your browser with qpdf compiled to WebAssembly, so the file and password are never uploaded.",
+      },
+      {
         question: "Can this tool unlock a PDF if I forgot the password?",
         answer: "No. It needs the open password or the owner password for any file that asks for one. It has no password-guessing feature.",
       },
@@ -338,6 +342,10 @@ export const securityGuides: Guide[] = [
       },
     ],
     faqs: [
+      {
+        question: "How do I encrypt a PDF without uploading it?",
+        answer: "Add the PDF to [Encrypt PDF](/encrypt-pdf), set and confirm an open password, pick AES-256 (or AES-128 for older readers), optionally restrict printing or copying, then click Encrypt PDF and download. Encryption runs in your browser with qpdf compiled to WebAssembly, so neither the document nor the password leaves your device. For a password with sensible defaults and nothing to choose, use [Protect PDF](/protect-pdf).",
+      },
       {
         question: "Is AES-256 PDF encryption secure?",
         answer: "The cipher is sound. In practice, security depends on the password. A long, unique password makes offline guessing impractical; a short dictionary word does not.",

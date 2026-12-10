@@ -10,6 +10,9 @@
  *   /_next/static/*           cache-first. These files are content-hashed and
  *                             immutable, so a cached copy can never be stale.
  *   /vendor/*                 stale-while-revalidate (not hashed).
+ *   /fonts/*                  stale-while-revalidate, including fonts that tools
+ *                             fetch() to embed in a PDF (those have no "font"
+ *                             request destination, so the rule below misses them).
  *   other same-origin images, stale-while-revalidate, small bounded cache.
  *   fonts, styles, scripts
  *
@@ -30,10 +33,12 @@ const PAGES = `${PREFIX}pages-${VERSION}`;
 const STATIC = `${PREFIX}static-${VERSION}`;
 const VENDOR = `${PREFIX}vendor-${VERSION}`;
 const RUNTIME = `${PREFIX}runtime-${VERSION}`;
-const CURRENT = [PAGES, STATIC, VENDOR, RUNTIME];
+const FONTS = `${PREFIX}fonts-${VERSION}`;
+const CURRENT = [PAGES, STATIC, VENDOR, RUNTIME, FONTS];
 
 /** Oldest entries are dropped first; hashed files of old deploys go before current ones. */
-const LIMITS = { [PAGES]: 400, [STATIC]: 1500, [VENDOR]: 60, [RUNTIME]: 80 };
+// PAGES must hold every tool and preset page: "Make all tools available offline" saves about 750.
+const LIMITS = { [PAGES]: 1000, [STATIC]: 1500, [VENDOR]: 60, [RUNTIME]: 80, [FONTS]: 300 };
 
 const MATCH = { ignoreVary: true };
 const MATCH_PATH = { ignoreVary: true, ignoreSearch: true };
@@ -113,18 +118,21 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request));
   } else if (kind === "vendor") {
     event.respondWith(staleWhileRevalidate(event, request, VENDOR));
+  } else if (kind === "fonts") {
+    event.respondWith(staleWhileRevalidate(event, request, FONTS));
   } else if (kind !== "next-internal" && RUNTIME_DESTINATIONS.includes(request.destination)) {
     event.respondWith(staleWhileRevalidate(event, request, RUNTIME));
   }
 });
 
-/** "skip" | "static" | "vendor" | "next-internal" | "other" */
+/** "skip" | "static" | "vendor" | "fonts" | "next-internal" | "other" */
 function kindOf(url) {
   const path = url.pathname;
   if (path.startsWith("/api/") || path === "/sw.js" || path === "/precache-manifest.json") return "skip";
   if (path.startsWith("/_next/static/")) return "static";
   if (path.startsWith("/_next/")) return "next-internal";
   if (path.startsWith("/vendor/")) return "vendor";
+  if (path.startsWith("/fonts/")) return "fonts";
   return "other";
 }
 
@@ -234,8 +242,8 @@ async function cacheUrl(input, options) {
   }
 
   const looksLikeFile = /\.[a-z0-9]{2,5}$/i.test(url.pathname);
-  if (kind === "vendor" || looksLikeFile) {
-    const cacheName = kind === "vendor" ? VENDOR : RUNTIME;
+  if (kind === "vendor" || kind === "fonts" || looksLikeFile) {
+    const cacheName = kind === "vendor" ? VENDOR : kind === "fonts" ? FONTS : RUNTIME;
     const cache = await caches.open(cacheName);
     if (!refresh && (await cache.match(url.href, MATCH))) return { ok: true, cached: true };
     const response = await fetch(url.href, { credentials: "same-origin", cache: "no-cache" });

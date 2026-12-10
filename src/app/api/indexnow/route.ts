@@ -1,8 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { tools } from "@/config/tools";
-import { toolVariants } from "@/config/tool-variants";
-import { CATEGORIES, categoryHref } from "@/config/categories";
-import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
+import { SITEMAP_SECTIONS, sitemapEntries } from "@/lib/sitemap";
 
 // Matches public/52cd2bb4794c448188d14b5d5da48fcc.txt
 const INDEXNOW_KEY = "52cd2bb4794c448188d14b5d5da48fcc";
@@ -16,22 +13,9 @@ export async function POST(request: Request) {
     if (Array.isArray(body.urls) && body.urls.length > 0) {
       urlList = body.urls;
     } else {
-      // Submit every indexable route: core pages, category hubs, tools, presets and use-case pages.
-      urlList = [
-        `${siteConfig.url}/`,
-        `${siteConfig.url}/tools`,
-        `${siteConfig.url}/ai-tools`,
-        `${siteConfig.url}${casePath(HUB_SLUG)}`,
-        `${siteConfig.url}/about`,
-        `${siteConfig.url}/privacy`,
-        `${siteConfig.url}/security`,
-        `${siteConfig.url}/terms`,
-        `${siteConfig.url}/contact`,
-        ...CATEGORIES.map((c) => `${siteConfig.url}${categoryHref(c)}`),
-        ...tools.map((t) => `${siteConfig.url}${t.href}`),
-        ...toolVariants.map((v) => `${siteConfig.url}/${v.slug}`),
-        ...useCases.map((u) => `${siteConfig.url}${casePath(u.slug)}`),
-      ];
+      // Submit every indexable route: exactly the URLs the sitemap lists, so pages
+      // kept out of the index (src/config/seo/index-policy.ts) are never pinged.
+      urlList = SITEMAP_SECTIONS.flatMap((section) => sitemapEntries(section).map((e) => e.url));
     }
 
     const payload = {

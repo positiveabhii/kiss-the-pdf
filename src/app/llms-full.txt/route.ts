@@ -4,6 +4,7 @@ import { tools } from "@/config/tools";
 import { CATEGORY_DETAILS } from "@/config/docs";
 import { toolVariants } from "@/config/tool-variants";
 import { FILE_SIZE_STATEMENT } from "@/lib/site-facts";
+import { ANSWER_PAGES } from "@/config/seo/pages";
 
 export async function GET() {
   const toolEntries = tools
@@ -60,6 +61,10 @@ This document provides a comprehensive, machine-readable specification of the Ki
 - **Privacy Policy**: ${siteConfig.url}/privacy
 - **Security Policy & Vulnerability Reporting**: ${siteConfig.url}/security
 - **Terms of Use**: ${siteConfig.url}/terms
+
+## Guides
+
+${ANSWER_PAGES.map((page) => `- **${page.name}**: ${siteConfig.url}${page.path}`).join("\n")}
 
 ## Tool Categories
 

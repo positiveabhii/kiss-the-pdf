@@ -12,7 +12,8 @@ export const resumeTools: ToolDefinition[] = [
     status: "implemented",
     seoTitle: "Free Resume Maker, No Watermark or Sign-Up",
     seoDescription: "Free resume maker: 24 templates (5 ATS-safe), PDF and Word download. No account, no watermark, and your data never leaves the browser.",
-    keywords: ["resume maker", "resume builder free", "cv maker", "ats resume", "resume format for freshers", "resume templates", "resume maker online free", "free resume builder no sign up", "resume pdf download"],
+    // Near-synonyms (builder, CV, ATS, fresher, templates) belong to the preset pages in resume.variants.ts, so they aren't repeated here.
+    keywords: ["resume maker", "resume maker online free", "make a resume", "free resume maker no watermark", "resume maker no sign up", "resume pdf download", "resume in word format"],
     seoH1: "Free Resume Maker",
     seoH2s: ["How to make a resume", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
@@ -28,6 +29,11 @@ export const resumeTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      {
+        question: "How do I make a resume for free?",
+        answer:
+          "Pick a template, fill in the guided form for contact details, summary, experience, education and skills, and click Download PDF or save a Word file. It costs nothing, with no account and no watermark, and the resume is built in your browser. Use the built-in Check to fix weak bullets before you send it. To browse designs first, see the [Resume Templates](/resume-templates).",
+      },
       {
         question: "Will my resume pass an ATS (applicant tracking system)?",
         answer:

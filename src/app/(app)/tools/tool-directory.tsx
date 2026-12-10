@@ -58,6 +58,11 @@ export function ToolDirectory() {
         </h1>
         <p className="max-w-2xl text-sm text-ink-soft sm:text-base">
           Browse all {tools.length} free browser-local PDF editors, converters, invoice makers, font tools and developer utilities. No uploads, no sign-up, no watermarks.
+          They can work offline too:{" "}
+          <Link href="/offline-pdf-tools" className="font-semibold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
+            save them for offline use
+          </Link>
+          .
         </p>
       </div>
 

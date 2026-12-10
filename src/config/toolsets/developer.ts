@@ -44,6 +44,7 @@ export const developerTools: ToolDefinition[] = [
       { question: "Does sorting keys change my data?", answer: "No values change and arrays keep their order. Sort keys A–Z only changes the order keys are written in, at every level. Repeated keys stay next to each other in their original order." },
       { question: "Is it safe to paste API keys or customer data?", answer: "Parsing and formatting happen entirely in your browser; nothing you paste is sent to a server, stored or logged, which you can confirm in your browser's Network tab. The only exception is an AI action you choose yourself, which sends the JSON to your own AI provider." },
       { question: "Can it handle large JSON files?", answer: "There is no fixed limit. Files of a few megabytes format quickly; very large files depend on your device's memory, because the whole text is held in the browser tab. To browse a big file as a collapsible tree, use [JSON Viewer](/json-viewer)." },
+      { question: "Is there a free, open-source tool for JSON, CSV and PDF in one place?", answer: "Yes. KissThePDF is free, open source under the MIT License and runs in your browser, so files are not uploaded. Besides this JSON Formatter it has a [JSON Validator](/json-validator), [JSON Viewer](/json-viewer), [JSON to CSV](/json-to-csv), [CSV Viewer & Editor](/csv-viewer) and PDF tools such as [Merge PDF](/merge-pdf) and [Compress PDF](/compress-pdf). The code is on [GitHub](https://github.com/positiveabhii/kiss-the-pdf)." },
     ],
     relatedTools: ["json-validator", "json-viewer", "json-diff", "json-to-csv", "json-sort-keys", "json-to-typescript"],
   },
@@ -74,6 +75,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I decode a Base64 string?", answer: "Choose Decode and paste the Base64 string: the original text appears at once. URL-safe Base64 (with - and _), missing = padding and line breaks are all accepted, and an invalid character is reported with its position. If the data is a file such as an image or PDF, switch Output to File and download it; the tool detects common file types from the first bytes." },
       { question: "What is Base64 used for?", answer: "Base64 represents binary data with 64 printable ASCII characters so it can travel through systems built for text: email attachments (MIME), data: URLs in HTML and CSS, JSON fields, HTTP Basic auth headers, JWTs and PEM certificates." },
       { question: "Is Base64 encryption?", answer: "No. Base64 is an encoding, not encryption. Anyone can decode it without a key, so never use it to hide passwords or secrets. Use the [Hash Generator](/hash-generator) for checksums and real encryption for secrets." },
       { question: "Why is Base64 about 33% bigger than the original?", answer: "Every 3 bytes (24 bits) become 4 characters of 6 bits each, so the output is 4/3 of the input, plus up to two = padding characters. Line breaks add a little more." },
@@ -142,6 +144,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "What is URL encoding?", answer: "URL encoding, also called percent-encoding, replaces characters that are unsafe or reserved in a URL with % followed by two hex digits for each UTF-8 byte. A space becomes %20 (or + in form data), & becomes %26 and é becomes %C3%A9, so a value can't break the structure of the link. Choose Component for a single query value and Full URL for a whole link." },
       { question: "What is the difference between encodeURI and encodeURIComponent?", answer: "encodeURI is for a complete URL and leaves reserved characters like : / ? # & = alone. encodeURIComponent is for one piece of a URL, such as a query value, and escapes those characters too, so an & inside a value can't split it into two parameters." },
       { question: "Should a space be %20 or +?", answer: "Both are common. %20 is correct anywhere in a URL. + means a space only in the query string of HTML form submissions (application/x-www-form-urlencoded). Use Form mode when you need +." },
       { question: "Why do I see %2520 in my URL?", answer: "The text was encoded twice: % became %25, so %20 turned into %2520. Decode with Decode repeatedly turned on to remove every layer, then encode once." },
@@ -721,6 +724,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I convert text to camelCase?", answer: "Paste the text and copy the camelCase result. Words are split on spaces, underscores, hyphens and capital letters; the first word is lowercased and each later word starts with a capital, so user_first_name and User First Name both become userFirstName. camelCase is selected by default, and Each line separately converts a whole list of names at once." },
       { question: "What is the difference between camelCase and PascalCase?", answer: "Both join words without spaces and capitalise each word, but camelCase starts with a lowercase letter (userName) and PascalCase starts with a capital (UserName). JavaScript and Java use camelCase for variables and PascalCase for classes and React components." },
       { question: "When should I use snake_case or kebab-case?", answer: "snake_case is the convention for Python variables and functions, Ruby, and most SQL column names. kebab-case is used for URLs, CSS class names, HTML attributes and command-line flags, where underscores are awkward or invisible when underlined." },
       { question: "How does the tool split words in XMLHttpRequest?", answer: "It breaks between a lowercase letter or digit and a capital (userName → user, Name) and before the last capital of an acronym followed by lowercase letters (XMLHttp → XML, Http), plus at every space, underscore, hyphen and punctuation mark." },
@@ -790,12 +794,14 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I test a regular expression?", answer: "Type the pattern in the regex box, set flags such as g, i or m, and paste sample text below it: every match is highlighted as you type and listed in a table with its position and capture groups. Because the tester uses your browser's JavaScript engine, results match JavaScript code; other flavours such as PCRE or Python can differ on some syntax." },
       { question: "Which regex flavour does this tester use?", answer: "JavaScript (ECMAScript), using the regex engine built into your browser. Patterns behave as they will in browser code and in current Node.js versions; very new syntax such as the v flag may be missing from older engines. Most syntax is shared with PCRE, Python and Java, but some features differ: JavaScript has no possessive quantifiers, atomic groups or inline flags such as (?i)." },
       { question: "Why does my regex only find the first match?", answer: "Without the g (global) flag, JavaScript stops after the first match. Turn on g to find every match. The status line under the panels tells you when only the first match is shown." },
       { question: "How do named capture groups work in JavaScript?", answer: "Write (?<name>…) to name a group, for example (?<year>\\d{4}). In a replacement, use $<year> to insert it, and refer back to it inside the pattern with \\k<year>. The match table shows each group under its name." },
       { question: "What is catastrophic backtracking?", answer: "Patterns with nested quantifiers like (a+)+ or (.*)*$ can try an exponential number of ways to match before failing. On a long string that can take minutes. This tester runs matching in a worker and stops it after two seconds, then explains the likely cause so you can rewrite it, for example (a+)+ as a+." },
       { question: "What do the m and s flags change?", answer: "With m (multiline), ^ and $ match at the start and end of every line instead of the whole text. With s (dotAll), the dot also matches line breaks. They are independent, so you can use both." },
       { question: "Can AI write or explain a regex for me?", answer: "Yes, optionally. Click AI and describe what to match, for example Indian mobile numbers, and the suggested pattern is checked to compile before you apply it; or ask for a step-by-step explanation of the pattern in the box. It uses your own AI key and sends only your description, the pattern and up to 4,000 characters of the test text, directly to your provider. Without AI, nothing leaves your browser tab." },
+      { question: "Is this regex tester free and open source?", answer: "Yes. It is free, needs no account, and the whole KissThePDF site is open source under the MIT License, with the code on [GitHub](https://github.com/positiveabhii/kiss-the-pdf). Patterns and test text stay in your browser. Related tools on the same site include the [Regex Library](/regex-library), [Regex Match Extractor](/regex-match-extractor), [JSON Formatter](/json-formatter) and [CSV Viewer & Editor](/csv-viewer)." },
     ],
     relatedTools: ["regex-library", "regex-match-extractor", "regex-escape", "diff-checker", "json-formatter"],
   },
@@ -971,6 +977,7 @@ export const developerTools: ToolDefinition[] = [
       { question: "Can I apply the downloaded .diff file?", answer: "Yes. It is a standard unified diff of the exact texts with three lines of context. The header uses the names of the files you opened (or original.txt and changed.txt for pasted text), so check they match your file paths before running patch or git apply. Ignore options only change what you see, never the patch." },
       { question: "How does the diff work?", answer: "It uses the Myers difference algorithm (via the open-source diff library), which finds the smallest set of insertions and deletions that turns one text into the other, then pairs removed and added lines to show word-level changes." },
       { question: "Can AI summarize the differences?", answer: "Yes, optionally. Click AI to get a plain-English summary of what changed, grouped by theme, with old and new values. It uses your own AI key, and only the differences (a unified diff, not the unchanged text) are sent, straight from your browser to your provider. The comparison itself never needs a key." },
+      { question: "Is this diff checker free and open source?", answer: "Yes. The Diff Checker is free with no sign-up, and the whole KissThePDF site is open source under the MIT License, with the code on [GitHub](https://github.com/positiveabhii/kiss-the-pdf). Both texts are compared in your browser and never uploaded. For structured data use [JSON Diff](/json-diff), for documents [Compare PDF Text](/diff-pdf), and to tidy JSON before comparing, the [JSON Formatter](/json-formatter)." },
     ],
     relatedTools: ["diff-pdf", "compare-pdf", "json-formatter", "whitespace-visualizer", "regex-tester"],
   },
@@ -1000,6 +1007,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I decode a JWT token?", answer: "Paste the token into the box and its header and payload appear at once as formatted JSON, with exp, iat and nbf shown as readable dates. A JWT is three Base64URL parts separated by dots, so decoding needs no key. To prove the token is genuine, add the secret or public key and the signature is verified in your browser." },
       { question: "Can anyone read the contents of a JWT?", answer: "Yes. A normal JWT (JWS) is only Base64URL-encoded, not encrypted, so anyone holding it can read the header and payload. The signature stops people changing it, not reading it. Never put passwords or secrets in a JWT payload." },
       { question: "Does decoding a JWT mean it is valid?", answer: "No. Decoding only reads the data. A token is trustworthy only if its signature verifies with the right key, its exp is in the future, its nbf is in the past, and its iss and aud match what your service expects." },
       { question: "What do exp, iat and nbf mean?", answer: "They are NumericDate claims from RFC 7519, counted in seconds since 1 January 1970 UTC. exp is when the token expires, iat is when it was issued and nbf is the time before which it must be rejected. Convert any of them with the [Timestamp Converter](/timestamp-converter)." },
@@ -1070,6 +1078,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I convert a Unix timestamp to a date?", answer: "Paste the number and the converter shows the date in UTC and in your chosen time zone, plus ISO 8601 and RFC 2822 forms. It works out from the length whether the value is in seconds, milliseconds, microseconds or nanoseconds. For example, 1700000000 is 14 November 2023, 22:13:20 UTC. In JavaScript, multiply seconds by 1000 before passing them to new Date()." },
       { question: "What is a Unix timestamp?", answer: "It is the number of seconds since 00:00:00 UTC on 1 January 1970 (the Unix epoch), not counting leap seconds. It is the same everywhere in the world at a given moment, which is why systems store it instead of local times." },
       { question: "How do I tell seconds from milliseconds?", answer: "By length. A current timestamp in seconds has 10 digits (for example 1700000000), in milliseconds 13, in microseconds 16 and in nanoseconds 19. JavaScript's Date.now() returns milliseconds; most Unix tools and JWTs use seconds." },
       { question: "What happens in 2038?", answer: "Signed 32-bit timestamps run out at 03:14:07 UTC on 19 January 2038 (2147483647). Systems that still store time in 32 bits will wrap to 1901. 64-bit timestamps, used by modern systems and this converter, last for billions of years." },
@@ -1139,6 +1148,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "What is a UUID?", answer: "A UUID (universally unique identifier) is a 128-bit ID written as 32 hex digits in five groups, such as 3f2b8c1e-9a4d-4e7b-b1c2-5d6e7f8a9b0c. Version 4 has 122 random bits, so two clashing is extremely unlikely; version 7 starts with a millisecond timestamp, so IDs sort by creation time. A GUID is Microsoft's name for the same thing." },
       { question: "What is the difference between UUID v4 and v7?", answer: "v4 is 122 random bits with no meaning. v7 (RFC 9562, 2024) starts with a 48-bit Unix millisecond timestamp followed by random bits, so v7 IDs sort by creation time. That makes them better primary keys, because new rows land at the end of the index." },
       { question: "Can two UUIDs ever be the same?", answer: "In theory yes, in practice no. With 122 random bits, you would need to generate about 2.7 quintillion v4 UUIDs for a 50% chance of a single duplicate. A bad random number generator is a far bigger risk than the maths." },
       { question: "Is a GUID the same as a UUID?", answer: "Yes. GUID is Microsoft's name for the same 128-bit format. Windows tools often show GUIDs in uppercase and inside braces, which you can match with the format options." },
@@ -1207,6 +1217,7 @@ export const developerTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I generate a SHA-256 hash of text?", answer: "Type or paste the text and its SHA-256 hash appears at once as 64 hex characters, next to MD5, SHA-1, SHA-384 and SHA-512. The text is hashed as UTF-8, so the result matches echo -n 'text' | sha256sum, Python's hashlib and Node's crypto. An extra space or a trailing newline changes the hash completely, which is the usual reason two tools disagree." },
       { question: "Why doesn't my hash match the one from another tool?", answer: "Almost always the input bytes differ. Common causes are a trailing newline (echo adds one unless you use echo -n), a different text encoding than UTF-8, Windows CRLF line endings, or a hex string being hashed as text instead of as bytes." },
       { question: "Can a hash be reversed to get the text back?", answer: "No. Hash functions are one-way. Short or common inputs can be found by guessing and comparing (lookup tables), which is why passwords must be stored with a slow, salted hash such as bcrypt or Argon2, not plain SHA-256 or MD5." },
       { question: "Is MD5 still safe to use?", answer: "Not for security. Practical collision attacks on MD5 have existed since 2004 and on SHA-1 since 2017. They are still fine for non-adversarial checksums and cache keys. Use SHA-256 or stronger for signatures, integrity checks against attackers and new designs." },

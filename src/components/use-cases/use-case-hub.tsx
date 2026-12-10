@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { jsonLd as serializeJsonLd } from "@/lib/json-ld";
 import { Breadcrumbs, SectionHeading } from "@/components/article/article-parts";
 import { formatVerified, UC_TEXT as text, casePath, useCases as pages, type UseCaseKind } from "@/content/use-cases";
 
@@ -10,6 +11,18 @@ const KIND_ORDER: UseCaseKind[] = ["exam", "document", "format"];
 /** /government-exam-pdf-tools: every use-case page, grouped by kind. */
 export function UseCaseHub() {
   const url = `${siteConfig.url}${casePath()}`;
+  const unique = (values: (string | undefined)[]) => [...new Set(values.filter((v): v is string => !!v))];
+  const exams = unique(pages.filter((u) => u.kind === "exam").map((u) => u.exam));
+  const documents = unique(pages.filter((u) => u.kind === "document").map((u) => u.document));
+  // Built from the records themselves, so it can never name an exam or document that has no verified page.
+  const coverage = [
+    exams.length ? `${text.groups.exam}: ${exams.join(", ")}.` : "",
+    documents.length ? `${text.groups.document}: ${documents.join(", ")}.` : "",
+    "Each page covers one requirement, quoted from its official source.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const faqs = [{ question: text.hubCoverageQuestion, answer: coverage }, ...text.hubFaqs];
 
   const jsonLd = [
     {
@@ -23,6 +36,11 @@ export function UseCaseHub() {
     },
     {
       "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: text.home, item: siteConfig.url },
@@ -33,7 +51,7 @@ export function UseCaseHub() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-12 pb-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <header className="space-y-4">
         <Breadcrumbs items={[{ label: text.home, href: "/" }, { label: text.hub }]} />
         <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-ink sm:text-5xl">{text.hubH1}</h1>
@@ -70,6 +88,20 @@ export function UseCaseHub() {
           </section>
         );
       })}
+
+      <section className="space-y-4" aria-labelledby="hub-faq">
+        <h2 id="hub-faq" className="font-display text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
+          {text.hubFaqHeading}
+        </h2>
+        <div className="space-y-3">
+          {faqs.map((f) => (
+            <div key={f.question} className="kp-card space-y-1.5 px-6 py-5">
+              <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">{f.question}</h3>
+              <p className="leading-relaxed text-ink-soft">{f.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

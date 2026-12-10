@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import type { ToolCategory } from "@/types";
 import { pageMetadata, pickDescription } from "@/lib/seo";
 import { CATEGORY_SEO } from "@/config/seo/pages";
-import { categoryHeading } from "@/config/category-copy";
+import { categoryH1, categoryHeading } from "@/config/category-copy";
 import { publisherRef } from "@/lib/schema";
 import { FONTS } from "@/features/tools/fonts/catalog";
 import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
@@ -45,6 +45,11 @@ function presetsIn(category: ToolCategory) {
 }
 
 const heading = (category: ToolCategory) => categoryHeading(category);
+/** The heading in running text: lower case, but "PDF" and "PDFs" keep their capitals. */
+const inline = (category: ToolCategory) =>
+  heading(category)
+    .toLowerCase()
+    .replace(/\bpdfs?\b/g, (m) => (m === "pdfs" ? "PDFs" : "PDF"));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = categoryFromSlug((await params).category);
@@ -104,6 +109,14 @@ export default async function CategoryPage({ params }: Props) {
           })),
         },
       },
+      ...(details.faqs?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: details.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+            },
+          ]
+        : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -133,9 +146,9 @@ export default async function CategoryPage({ params }: Props) {
         <div className="relative">
           <p className="flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
             <span className={cn("rounded-md border-2 px-1.5", "border-ink bg-white text-ink")}>{number(index + 1)}</span>
-            Category
+            Category · {heading(category)}
           </p>
-          <h1 className="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-[-0.045em] sm:text-7xl">{heading(category)}</h1>
+          <h1 className="mt-3 max-w-4xl font-display text-4xl font-extrabold leading-[1] tracking-[-0.04em] sm:text-6xl">{categoryH1(category)}</h1>
           <p className={cn("mt-4 max-w-2xl text-[17px] font-medium leading-snug", "text-ink")}>{details.description}</p>
           <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink">{details.summary}</p>
           <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
@@ -158,6 +171,20 @@ export default async function CategoryPage({ params }: Props) {
           </span>
           <span className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm">
             Browse free fonts <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </Link>
+      )}
+
+      {category === "Prompts" && (
+        <Link href="/claude-prompts" className="kp-card kp-card-hover group flex flex-wrap items-center justify-between gap-3 bg-lilac p-5 sm:p-6">
+          <span>
+            <span className="block font-display text-xl font-extrabold tracking-tight text-ink">Want to fill in a prompt and copy it?</span>
+            <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
+              This page lists the prompts by area. The Claude Prompt Library lets you search them, fill in the blanks and copy the finished prompt or open it in Claude.
+            </span>
+          </span>
+          <span className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm">
+            Open the Claude Prompt Library <ArrowRight size={15} aria-hidden="true" />
           </span>
         </Link>
       )}
@@ -222,9 +249,37 @@ export default async function CategoryPage({ params }: Props) {
         </section>
       )}
 
+      {details.chooser && details.chooser.length > 0 && (
+        <section aria-labelledby="which-tool">
+          <SectionTitle id="which-tool">Which {inline(category).replace(/ tools$/, "")} tool do I need?</SectionTitle>
+          <div className="kp-card overflow-x-auto">
+            <table className="w-full min-w-[480px] text-left text-sm">
+              <thead className="border-b-2 border-ink bg-cream font-mono text-[11px] uppercase tracking-wider text-ink">
+                <tr>
+                  <th scope="col" className="px-4 py-2.5">If you want to</th>
+                  <th scope="col" className="px-4 py-2.5">Use</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink/10">
+                {details.chooser.map((row) => (
+                  <tr key={row.href} className="align-top">
+                    <td className="px-4 py-3 text-ink-soft">{row.need}</td>
+                    <td className="px-4 py-3">
+                      <Link href={row.href} className="font-bold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
+                        {row.tool}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="about" className="kp-card p-6 sm:p-8">
         <h2 id="about" className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          What people use {heading(category).toLowerCase()} for
+          What people use {inline(category)} for
         </h2>
         <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
           {details.workflows.map((workflow) => (
@@ -237,6 +292,20 @@ export default async function CategoryPage({ params }: Props) {
           ))}
         </ul>
       </section>
+
+      {details.faqs && details.faqs.length > 0 && (
+        <section aria-labelledby="hub-faq">
+          <SectionTitle id="hub-faq">Questions about {inline(category).replace(/ tools$/, "")} tools</SectionTitle>
+          <div className="space-y-3">
+            {details.faqs.map((faq) => (
+              <div key={faq.question} className="kp-card p-5">
+                <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">{faq.question}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="more-categories">
         <SectionTitle id="more-categories">More categories</SectionTitle>

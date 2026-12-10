@@ -41,8 +41,9 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "About KissThePDF", href: "/about" },
       { label: "How it works", href: "/#how-it-works" },
-      { label: "Verify it yourself", href: "/#verify" },
-      { label: "Contribute", href: "/#open-source" },
+      { label: "Check a tool doesn't upload", href: "/check-if-pdf-tool-uploads-files" },
+      { label: "Open source (MIT)", href: "/open-source" },
+      { label: "Use the tools offline", href: "/offline-pdf-tools" },
       { label: "AI tools (your own key)", href: "/ai-tools" },
       { label: "Contact", href: "/contact" },
     ],
@@ -53,6 +54,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Privacy", href: "/privacy" },
       { label: "Security", href: "/security" },
       { label: "Terms of use", href: "/terms" },
+      { label: "Are online PDF tools safe?", href: "/are-online-pdf-tools-safe" },
     ],
   },
   {

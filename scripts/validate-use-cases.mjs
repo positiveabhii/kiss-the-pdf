@@ -52,7 +52,7 @@ for (const m of read("src/config/tool-variants.ts").matchAll(/kb: (\d+),/g)) {
   variantSlugs.add(`compress-pdf-to-${kb >= 1024 ? `${kb / 1024}mb` : `${kb}kb`}`);
 }
 const existingTitles = new Set([...configSrc.matchAll(/seoTitle: "([^"]+)"/g)].map((m) => m[1]));
-const takenRoutes = new Set([...toolIds, ...variantSlugs, HUB_SLUG, "tools", "guides", "blog", "docs", "contact", "privacy", "security"]);
+const takenRoutes = new Set([...toolIds, ...variantSlugs, HUB_SLUG, "tools", "guides", "blog", "docs", "contact", "privacy", "security", "about", "terms", "ai-tools", "open-source", "offline-pdf-tools", "check-if-pdf-tool-uploads-files", "are-online-pdf-tools-safe"]);
 
 const today = new Date().toISOString().slice(0, 10);
 const slugs = new Set(records.map((r) => r.slug));

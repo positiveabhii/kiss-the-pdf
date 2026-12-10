@@ -139,9 +139,14 @@ export function ToolAbout({
                 <span>Or load this page, switch on airplane mode, and run it. It still works.</span>
               </li>
             </ol>
-            <Link href="/privacy" className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-violet-deep underline-offset-4 hover:underline">
-              How your data is handled <ArrowRight size={13} aria-hidden="true" />
-            </Link>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/check-if-pdf-tool-uploads-files" className="inline-flex items-center gap-1 text-[13px] font-bold text-violet-deep underline-offset-4 hover:underline">
+                How to check any tool for uploads <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+              <Link href="/privacy" className="inline-flex items-center gap-1 text-[13px] font-bold text-violet-deep underline-offset-4 hover:underline">
+                How your data is handled <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            </div>
           </aside>
         </div>
 

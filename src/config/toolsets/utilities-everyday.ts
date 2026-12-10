@@ -29,6 +29,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I make a QR code for free?", answer: "Pick the type, such as URL, Wi-Fi or UPI payment, fill in the fields and download the code as a PNG or SVG. It is free with no sign-up, and the codes are static, so they never expire or stop working after a trial. You can add colours, a frame or your logo before downloading. To read a code from a screenshot, use the [QR Code Scanner](/qr-code-scanner)." },
       { question: "Do these QR codes expire?", answer: "No. They are static codes: the link or data is stored in the pattern itself, not behind a redirect service, so they keep working for as long as the link or data does." },
       { question: "How do I make a QR code for my Wi-Fi?", answer: "Choose Wi-Fi, type the network name and password and pick the security type (WPA for almost all modern routers). Guests point their phone camera at the code and tap to join, without typing the password." },
       { question: "Can I put my logo in the middle of a QR code?", answer: "Yes. Use Add logo. The tool clears the centre and switches to error correction level H, which can recover up to 30% of the code, so a logo covering around a fifth of the width still scans. Test it with a couple of phones before printing." },
@@ -64,6 +65,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How many words is a 5-minute speech?", answer: "About 700 words. The word counter estimates speaking time at 140 words per minute, a typical pace for a talk, so 10 minutes is roughly 1,400 words. Paste your script and the Speaking time box shows how long it takes to read aloud. If you speak more slowly, scale it down: at 120 words per minute, 5 minutes is 600 words. For tweets and SMS limits, use the [Character Counter](/character-counter)." },
       { question: "How are words counted?", answer: "A word is a run of letters or numbers. Hyphenated words such as “well-known” and contractions such as “don't” count as one word, matching Microsoft Word and Google Docs. Punctuation and emoji on their own are not words." },
       { question: "How long does it take to read 1,000 words?", answer: "About 4 minutes at an average adult silent reading speed of 238 words per minute, and about 7 minutes to say aloud at 140 words per minute." },
       { question: "How many pages is 1,000 words?", answer: "Roughly 2 pages single-spaced or 4 pages double-spaced in a 12 pt font with standard margins. Headings, images and font choice change this." },
@@ -535,6 +537,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I use the online stopwatch?", answer: "Press Start or the Space bar to begin, press Lap or L to record a lap without stopping, and press Stop or Space again to pause. Reset or R clears it. Each lap shows its own time and the total split, with the fastest lap in green and the slowest in red, and you can download the laps as CSV. To count down instead, use the [Online Timer](/countdown-timer)." },
       { question: "What is the difference between a lap and a split?", answer: "A lap time is how long that one lap took. A split is the total elapsed time when the lap ended. Both are shown for every lap." },
       { question: "How accurate is it?", answer: "It reads performance.now(), the browser's high-resolution clock (browsers round it to between a few microseconds and about a millisecond), so it doesn't drift when the tab is busy. The display shows hundredths of a second and updates every screen refresh." },
       { question: "Does it keep running in a background tab?", answer: "Yes. The time is calculated from the start moment, so it is correct when you come back, and it can show in the tab title." },
@@ -568,6 +571,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I set a timer for 10 minutes?", answer: "Tap the 10 min preset and press Start. The ring counts down, and when it reaches zero an alarm sounds and repeats until you stop it. There are also presets from 1 minute to 1 hour, or you can type any hours, minutes and seconds. Tick Desktop notification when done to get a system alert as well. For study sessions with breaks, use the [Pomodoro Timer](/pomodoro-timer)." },
       { question: "Will the alarm play if I switch tabs?", answer: "Yes, as long as the page stays open. Press Start once so the browser allows sound; the tab title shows the time left. Some phones suspend pages when the screen locks, so keep it on screen for important alarms." },
       { question: "Can I get a notification?", answer: "Tick Desktop notification when done and allow notifications when your browser asks. You get a system notification as well as the sound." },
       { question: "How long can the timer run?", answer: "Up to 99 hours, 59 minutes and 59 seconds." },
@@ -602,6 +606,7 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "Does the Pomodoro timer work offline?", answer: "Yes, once the page has loaded. The timer, its sounds and its notifications all run on your device, and the site saves pages you have opened so they reopen without a connection. To prepare every tool in advance, open [All tools](/tools) and choose Make all tools available offline, or install the site as an app. See [offline tools](/offline-pdf-tools) for what else works without internet." },
       { question: "What is the Pomodoro Technique?", answer: "A time-management method created by Francesco Cirillo: 25 minutes of focused work, a 5-minute break, and a 15–30 minute break after four sessions. Named after his tomato-shaped kitchen timer." },
       { question: "Can I change the 25-minute length?", answer: "Yes. Set any focus, short break and long break length, and how many sessions come before a long break. Many people prefer 50/10 for deep work." },
       { question: "Will I get notified during a break?", answer: "A sound plays at the end of each phase. Turn on desktop notifications to also get a system notification when you're in another app." },

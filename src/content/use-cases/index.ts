@@ -94,9 +94,35 @@ export const UC_TEXT = {
   hubDescription:
     "Tools set to official Indian exam and ID upload rules: compress certificates to the KB limit, mask Aadhaar, JPG to PDF. Nothing uploaded.",
   hubH1: "Government exam & ID PDF tools",
+  /** Answer-first: what to do when an exam or ID portal rejects a file. */
   hubIntro:
-    "Each page below opens an existing KissThePDF tool already set for one official upload rule, quotes that rule word for word from the portal or notice, and says when it was last checked. Files are processed in your browser and never uploaded.",
+    "To make a certificate or ID document meet an Indian exam or government portal's upload rule, open its page below. Each page sets an existing KissThePDF tool, such as Compress PDF, JPG to PDF, Merge PDF or Redact PDF, to one official rule, quotes that rule word for word from the portal or notice, and shows when it was last checked. Files are processed in your browser and never uploaded.",
   hubEmpty: "No pages yet.",
+  hubFaqHeading: "Questions about exam and ID uploads",
+  /** Shown before these: a generated answer listing the exams and documents covered (see use-case-hub.tsx). */
+  hubCoverageQuestion: "Which exams and documents have a page?",
+  hubFaqs: [
+    {
+      question: "Where do the size limits on these pages come from?",
+      answer:
+        "Each page quotes its rule word for word from an official source, such as an information bulletin, a recruitment notification, a regulation or a portal's FAQ, links to that source and shows the date it was last checked. Nothing is paraphrased or estimated, and a page is added only after the rule has been read on the official source.",
+    },
+    {
+      question: "What if my exam or document isn't listed?",
+      answer:
+        "Read the limit in your own notice or on the portal, then use the tool directly: Compress PDF can aim for an exact size in KB, JPG to PDF turns photos of a document into one PDF, and Merge PDF combines several pages into one file.",
+    },
+    {
+      question: "Do the official rules change?",
+      answer:
+        "Yes. Portals can change formats and size limits between application cycles. Each page shows when its rule was last verified; check the latest notice for your cycle before you submit.",
+    },
+    {
+      question: "Are my certificates and ID documents uploaded to KissThePDF?",
+      answer:
+        "No. The file is opened and processed in your browser, and nothing is uploaded, stored or seen by anyone. Once the page has loaded it keeps working even if you switch off your internet.",
+    },
+  ],
 } as const;
 
 export function formatVerified(iso: string): string {

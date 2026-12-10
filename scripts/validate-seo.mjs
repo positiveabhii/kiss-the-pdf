@@ -180,10 +180,20 @@ for (const r of indexable) {
 dup("title");
 dup("description");
 
-// Sitemap: every entry is an indexable prerendered page, and every indexable page is listed.
+// Sitemap: /sitemap.xml is an index of the per-section sitemaps (/sitemap/<section>.xml).
+// Every entry is an indexable prerendered page, every indexable page is listed, and
+// every section the index names was prerendered.
 const sitemapFile = join(appDir, "sitemap.xml.body");
 if (existsSync(sitemapFile)) {
-  const xml = readFileSync(sitemapFile, "utf8");
+  const index = readFileSync(sitemapFile, "utf8");
+  const parts = [...index.matchAll(/<sitemap>\s*<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
+  let xml = parts.length ? "" : index;
+  for (const part of parts) {
+    const rel = part.replace(ORIGIN, "").replace(/^\//, "");
+    const file = join(appDir, `${rel}.body`);
+    if (existsSync(file)) xml += readFileSync(file, "utf8");
+    else problems.push(`sitemap: index lists ${part}, which was not prerendered`);
+  }
   const locs = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]).replace(/\/$/, "")));
   const byUrl = new Map(rows.map((r) => [r.url.replace(/\/$/, ""), r]));
   for (const loc of locs) {

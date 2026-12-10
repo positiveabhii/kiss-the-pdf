@@ -2,16 +2,24 @@
  * Titles are given without the site name; pageMetadata() appends it when the result fits in 60 characters.
  * Descriptions are 110–140 characters (DESCRIPTION_MIN/MAX in src/lib/seo.ts, enforced by scripts/check-seo-data.mjs and scripts/validate-seo.mjs).
  */
+import { PDF_TOOL_COUNT, TOOL_COUNT_LABEL } from "@/lib/site-facts";
+
 export type PageCopy = { title: string; description: string };
 
+/**
+ * Keys are site paths without the leading slash ("home" is "/"). Counts come
+ * from src/lib/site-facts.ts so the copy can never fall behind the tool list.
+ * New static pages must be added here, to src/lib/sitemap.ts (pages()) and to
+ * src/app/llms.txt/route.ts.
+ */
 export const PAGE_SEO = {
   "home": {
-    title: "KissThePDF – Free Open-Source PDF Editor & Tools, No Upload",
-    description: "Free, open-source online PDF editor & browser tools: merge, compress, edit, sign & convert PDFs. No upload, no sign-up, no watermark.",
+    title: "Free Open-Source PDF Tools Online, No Upload | KissThePDF",
+    description: `Free online PDF tools in your browser: merge, compress, edit, sign & convert PDFs. ${TOOL_COUNT_LABEL} open-source tools, no upload or sign-up.`,
   },
   "tools": {
-    title: "All 400 Free Online PDF, Business & Dev Tools",
-    description: "Browse 400 free browser tools: 111+ PDF editors and converters plus GST invoices, free fonts, code & data tools. No upload, no sign-up.",
+    title: `All ${TOOL_COUNT_LABEL} Free Tools – PDF, Developer & Business`,
+    description: `Browse ${TOOL_COUNT_LABEL} free browser tools: ${PDF_TOOL_COUNT} PDF editors and converters plus GST invoices, fonts, code & data tools. No upload, no sign-up.`,
   },
   "ai-tools": {
     title: "Free AI Tools with Your Own API Key",
@@ -19,15 +27,15 @@ export const PAGE_SEO = {
     description: "Use AI in free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go straight to that provider.",
   },
   "contact": {
-    title: "Contact the Maker of KissThePDF",
+    title: "Contact KissThePDF – Bug Reports, Tool Ideas & Security",
     description: "Contact Abhi Jain, the maker of KissThePDF, by email for bug reports, feature requests and security issues, or on LinkedIn.",
   },
   "about": {
-    title: "About KissThePDF and Its Maker",
+    title: "About KissThePDF: Who Builds It and How It Works",
     description: "Who makes KissThePDF, how its free browser tools work without uploading your files, and how each tool is tested before it ships.",
   },
   "terms": {
-    title: "Terms of Use",
+    title: "Terms of Use for Free Browser PDF Tools",
     description: "KissThePDF terms of use: free browser tools with no account, provided as is. You check the results; AI uses your own key and terms.",
   },
   "privacy": {
@@ -37,6 +45,22 @@ export const PAGE_SEO = {
   "security": {
     title: "Security Policy & Vulnerability Reporting",
     description: "KissThePDF security policy: what in-browser processing protects, how untrusted PDFs are handled and how to report a vulnerability.",
+  },
+  "check-if-pdf-tool-uploads-files": {
+    title: "How to Check If a PDF Tool Uploads Your File",
+    description: "Test whether an online PDF tool uploads your file in two minutes: the browser Network tab, airplane mode and reading the source code.",
+  },
+  "are-online-pdf-tools-safe": {
+    title: "Are Online PDF Tools Safe? What Happens to Files",
+    description: "Is it safe to upload PDFs to online tools? What happens to an uploaded file, five questions to ask, and when an in-browser tool is better.",
+  },
+  "open-source": {
+    title: "Open-Source PDF & File Tools in Your Browser (MIT)",
+    description: `KissThePDF is open source under MIT: ${TOOL_COUNT_LABEL} browser tools. Read the code on GitHub, run your own copy with Node.js, or contribute a fix.`,
+  },
+  "offline-pdf-tools": {
+    title: "Use PDF Tools Offline in Your Browser, No Install",
+    description: "Save the PDF tools for offline use in your browser, then merge, split, compress, sign or protect PDFs with no connection and no upload.",
   },
 } satisfies Record<string, PageCopy>;
 
@@ -51,7 +75,7 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Resize PDFs to A4, A3, Letter or Legal, crop margins, rotate sideways scans & remove blank pages free in your browser. No upload.",
   },
   "convert": {
-    title: "PDF Converter Online Free – JPG, PNG, TIFF, Word",
+    title: "PDF Converter Online Free – PDF to Word, JPG, PNG",
     description: "Free PDF converter in your browser: convert PDF to Word, JPG, PNG, TIFF & text, or JPG, PNG, TIFF, GIF & SVG to PDF with OCR.",
   },
   "edit": {
@@ -59,15 +83,15 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Free online PDF editor with no sign-up: highlight text, add text, images, shapes, pen drawings, strikethrough & sticky notes. No upload.",
   },
   "security": {
-    title: "PDF Security – Unlock, Protect & Redact PDF Free",
+    title: "Password Protect, Unlock & Redact PDF Free",
     description: "Unlock PDF passwords, password-protect with AES-256, redact sensitive text, set permissions and repair broken PDFs free. No upload.",
   },
   "forms": {
-    title: "PDF Form Editor & Signer – Checkboxes & Sign Free",
-    description: "Fill PDF forms, add checkboxes, signature fields, text boxes & date fields, sign by drawing and flatten forms free. No upload.",
+    title: "Fill & Sign PDF Forms Free – Add Fields & Flatten",
+    description: "Fill and sign PDF forms free: add checkboxes, signature, text and date fields, draw your signature and flatten the form. No upload.",
   },
   "enhancement": {
-    title: "PDF Page Numbers, Watermarks & Headers Free",
+    title: "Add Page Numbers & Watermarks to PDF Free",
     description: "Add page numbers, headers, footers, watermarks, clickable links, bookmarks & a table of contents to PDFs free in browser. No upload.",
   },
   "reading": {
@@ -91,15 +115,15 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Resize images for every platform, format captions, split threads, preview posts and write bios and hashtags. Free, nothing is uploaded.",
   },
   "prompts": {
-    title: "Free Claude Prompts \u2013 Copy, Fill In, Paste",
-    description: "Detailed, ready-to-use Claude prompts for resumes, emails, study, code review, contracts and budgets. Fill in the blanks and copy. Free.",
+    title: "Claude Prompts by Category: Work, Study, Code",
+    description: "Browse Claude prompt cards by area: work, writing, study, business, coding and documents. Open any card in the fill-in library to copy.",
   },
   "developer": {
-    title: "Free Developer Tools Online – No Sign-Up",
-    description: "Formatters, validators, encoders, decoders and converters for everyday developer work, free in your browser. No sign-up, no upload.",
+    title: "Free Online Developer Tools – JSON, Regex, JWT",
+    description: "Free, open-source developer tools in your browser: format JSON, test regex, decode JWTs, encode Base64 and convert cURL. No upload.",
   },
   "data": {
-    title: "Free CSV & JSON Data Tools – No Upload",
+    title: "Free CSV & JSON Tools Online – View, Clean, Convert",
     description: "View, clean, analyse, chart and convert CSV and JSON data with free tools in your browser. Your data is not uploaded; no sign-up.",
   },
   "business": {
@@ -107,8 +131,8 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Make invoices, GST invoices, quotations and receipts as PDFs, and run margin, GST, EMI and SIP calculators. Free, no sign-up or watermark.",
   },
   "utilities": {
-    title: "Free Online Utilities – Calculators & More",
-    description: "Calculators, unit converters, date and time tools, QR codes, barcodes and timers: free everyday utilities in your browser, no install.",
+    title: "Free Online Calculators & Unit Converters",
+    description: "Free online calculators for EMI, percentage, CGPA and BMI, plus unit converters, date tools, QR codes and timers. No install, no sign-up.",
   },
   // "Free fonts for commercial use" belongs to /free-fonts; this hub is the index of font tools.
   "fonts": {
@@ -116,3 +140,22 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     description: "Pair fonts for a brand, find free alternatives to Gotham, Helvetica and other paid fonts, make fancy text and convert font files.",
   },
 };
+
+/**
+ * The answer pages: root-level static guides that answer one question each.
+ * Listed once here so the sitemap, llms.txt and the IndexNow ping stay in step.
+ * `reviewed` is the visible "Last updated" date and the sitemap lastModified.
+ */
+export const ANSWER_PAGES = [
+  { path: "/check-if-pdf-tool-uploads-files", name: "How to check whether a PDF tool uploads your file", reviewed: "2026-12-10" },
+  { path: "/are-online-pdf-tools-safe", name: "Is it safe to upload PDFs to online tools?", reviewed: "2026-12-10" },
+  { path: "/open-source", name: "KissThePDF is open source (MIT): run, self-host or contribute", reviewed: "2026-12-10" },
+  { path: "/offline-pdf-tools", name: "Use the PDF tools offline in your browser", reviewed: "2026-12-10" },
+] as const;
+
+export type AnswerPagePath = (typeof ANSWER_PAGES)[number]["path"];
+
+/** The page's entry in ANSWER_PAGES. */
+export function answerPage(path: AnswerPagePath) {
+  return ANSWER_PAGES.find((p) => p.path === path)!;
+}

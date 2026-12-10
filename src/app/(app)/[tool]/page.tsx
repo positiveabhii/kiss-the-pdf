@@ -9,6 +9,7 @@ import { ToolPageView } from "@/components/tools/tool-page-view";
 import { getUseCase, useCases } from "@/content/use-cases";
 import { UseCasePage } from "@/components/use-cases/use-case-page";
 import { caseMetadata } from "@/components/use-cases/metadata";
+import { isIndexable } from "@/config/seo/index-policy";
 
 interface Props {
   params: Promise<{
@@ -29,7 +30,7 @@ function resolve(slug: string):
   const base = variant && tools.find((t) => t.id === variant.baseToolId);
   if (!variant || !base) return undefined;
   return {
-    toolConfig: { ...base, ...variant.definition, id: variant.slug, href: `/${variant.slug}`, seoH2s: undefined },
+    toolConfig: { ...base, ...variant.definition, id: variant.slug, href: `/${variant.slug}`, seoH2s: undefined, seoSubtitle: undefined, seoAboutHeading: undefined },
     baseId: base.id,
     variant,
   };
@@ -40,12 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Use-case landing pages (/compress-neet-…-pdf) share this single-segment route.
   const useCaseMeta = caseMetadata(resolvedParams.tool);
   if (useCaseMeta) return useCaseMeta;
-  const toolConfig = resolve(resolvedParams.tool)?.toolConfig;
-  if (!toolConfig) {
+  const resolved = resolve(resolvedParams.tool);
+  if (!resolved) {
     return {
       title: { absolute: `Page Not Found (404) | ${siteConfig.name}` },
     };
   }
+  const { toolConfig, variant } = resolved;
 
   return pageMetadata({
     title: toolConfig.seoTitle,
@@ -54,6 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // The tool's own search phrases only (see the note on siteConfig.keywords).
     keywords: toolConfig.keywords,
     image: toolOgImage(toolConfig.id, toolConfig.name),
+    // Kept out of the index and the sitemap by src/config/seo/index-policy.ts.
+    noindex: !isIndexable(resolvedParams.tool, variant?.baseToolId),
   });
 }
 

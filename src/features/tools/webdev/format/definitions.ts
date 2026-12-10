@@ -29,10 +29,10 @@ export const formatDefinitions: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I format a SQL query online?", answer: "Paste the query, or a whole script with statements separated by semicolons, and pick your database dialect, such as MySQL, PostgreSQL or SQL Server: the formatted SQL appears with each clause on its own line and conditions indented. Choose upper, lower or as-typed keywords and 2 spaces, 4 spaces or tabs, then copy the result. Nothing is uploaded." },
       { question: "Why does the formatter say it could not parse my query?", answer: "Each database has its own syntax. Backtick identifiers need MySQL, MariaDB or BigQuery, square brackets need SQL Server, and $$ function bodies need PostgreSQL. Pick the dialect your database uses and check the line and column in the message for a typo." },
       { question: "Should SQL keywords be upper case?", answer: "SQL is case-insensitive for keywords, so it is a style choice. Upper-case keywords are the most common convention because they separate SELECT, FROM and WHERE from table and column names at a glance. Many teams use lower case for a calmer look; pick one and stay consistent." },
       { question: "Does formatting change what my query does?", answer: "No. Only whitespace, line breaks and, if you choose, the case of keywords change. Table names, column names and string values are kept exactly as written, so the query returns the same result." },
-      { question: "Can I format several queries at once?", answer: "Yes. Paste a whole script; statements separated by semicolons are formatted one after another with a blank line between them." },
       { question: "Is it safe to paste production queries?", answer: "Yes. The formatter runs entirely in your browser. Queries, table names and any values in them are never sent to a server." },
       { question: "Can AI explain or fix my SQL?", answer: "Yes, optionally. Connect your own Claude, OpenAI, Gemini, DeepSeek, OpenRouter or compatible key in AI settings, then use the AI button to explain a query or fix syntax errors. Only the SQL in the input (and the formatter's error) is sent, directly from your browser to your provider; formatting itself never needs AI." },
     ],

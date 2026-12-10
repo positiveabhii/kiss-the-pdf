@@ -102,6 +102,7 @@ export const gitDefinitions: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "What does * * * * * mean in cron?", answer: "It means every minute. Each asterisk is a wildcard for one of the five fields (minute, hour, day of month, month and day of week), so * * * * * fires 1,440 times a day. Replace fields to narrow it: 0 * * * * runs hourly, 0 0 * * * runs daily at midnight, and 0 9 * * 1-5 runs at 09:00 on weekdays." },
       {
         question: "What are the five fields of a cron expression?",
         answer:
@@ -120,11 +121,6 @@ export const gitDefinitions: ToolDefinition[] = [
         question: "What happens if I set both day of month and day of week?",
         answer:
           "Standard (Vixie) cron runs the job when either one matches, not both. 0 0 1 * 1 runs on the 1st of each month and on every Monday. The next-runs list follows this rule so you can see the effect.",
-      },
-      {
-        question: "Which cron schedule templates are there?",
-        answer:
-          "28 templates grouped by job: monitoring (every minute, every 2 or 5 minutes, a 10-second six-field probe, a daily certificate check), backups (nightly, hourly incremental, weekly full, weekend batch), data and sync, reports (weekday 09:00, Monday digest, Friday timesheets, last Friday of the month), billing (1st, 7th and 15th of the month, month-end, quarterly, 1 April) and housekeeping such as log rotation. Templates using L or # need a scheduler that supports them, such as Quartz or cron-parser; classic crontab does not.",
       },
       { question: "Can AI help me write a cron expression?", answer: "Yes, optionally. Click AI next to the expression, describe the schedule in plain words (\"every weekday at 9:30 and 17:30\"), and the suggested expression is checked by the tool's own cron parser and described in English before you apply it. Only your description, the current expression and your time zone name are sent. It uses the AI provider and key you connect in AI settings (Claude, OpenAI, Gemini, DeepSeek, OpenRouter or a compatible endpoint), and the request goes straight from your browser to that provider; KissThePDF has no server in between." },
     ],

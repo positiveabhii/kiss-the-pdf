@@ -13,6 +13,7 @@ import { textTools } from "./toolsets/text";
 import { socialTools } from "./toolsets/social";
 import { resumeTools } from "./toolsets/resume";
 import { promptTools } from "./toolsets/prompts";
+import { convertMoreTools } from "./toolsets/convert-more";
 
 /** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
 const pdfTools: ToolDefinition[] = [
@@ -50,6 +51,7 @@ const pdfTools: ToolDefinition[] = [
       ]
     },
     faqs: [
+      { question: "How do I merge multiple PDFs for free?", answer: "Add your PDFs here, drag them into order, optionally type a page range such as 1-3, 5 next to each file, and click Merge to download one combined PDF. It is free, with no sign-up, no watermark, no cap on the number of files and no daily quota; each PDF can be up to 40 MB. The files are merged in your browser by the open-source pdf-lib library, so nothing is uploaded." },
       { question: "Can I merge only some pages of each PDF?", answer: "Yes. Type a range next to each file: 1-3 for pages 1 to 3, 5 for a single page, 8- for page 8 to the end, or a mix such as 1-2, 9. Leave it blank to include the whole file. The page count updates as you type, and a wrong range is highlighted before you merge." },
       { question: "Are bookmarks, links and forms kept?", answer: "Text, fonts, images, web links and each page's size and rotation are copied unchanged. Bookmarks from every file are rebuilt against the merged page numbers; any that pointed at a page you left out are removed. Two things are lost: the source files' title and author (add new ones in [Edit PDF Metadata](/edit-pdf-metadata)) and the ability to type into form fields, so complete any forms first." },
       { question: "Will merging break a digital signature?", answer: "Yes. A signature is a seal over the exact bytes of the signed file, and a merged PDF is a new file, so the signature no longer validates. Merge first and sign the combined document, or send the signed file separately." },
@@ -88,6 +90,7 @@ const pdfTools: ToolDefinition[] = [
       ]
     },
     faqs: [
+      { question: "How do I split a PDF into separate pages without installing software?", answer: "Open the PDF on this page in any modern browser, choose Every page under Mode and click Split PDF: each page becomes its own PDF, and Download all (ZIP) saves them together. Nothing is installed and the file isn't uploaded, because the splitting runs in your browser tab. To split into larger parts instead, choose Custom ranges and type ranges such as 1-3, 4-6." },
       { question: "How do I format custom page ranges?", answer: "Separate ranges with commas: 1-3, 4-6, 7- gives three files, and 7- means page 7 to the end. With Custom ranges each range becomes its own PDF; with Ranges into one file they are joined, in the order typed, into one PDF. Pages not in any range are left out, and the tool warns you about them." },
       { question: "Can I split every page into its own separate PDF?", answer: "Yes. Choose Every page. Each page becomes its own PDF named after the original with its page number, and Download all (ZIP) saves them in one archive." },
       { question: "Does splitting a PDF reduce document quality?", answer: "No. Pages are copied without re-rendering, so text stays selectable and images are not recompressed." },
@@ -904,6 +907,7 @@ const pdfTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I convert JPG images to PDF for free?", answer: "Add up to 20 JPG or JPEG photos here, put them in order, choose A4, Letter or Fit to image, and download one PDF with one photo per page. It is free, with no account and no watermark, and the photos are converted in your browser rather than uploaded, which suits ID cards, certificates and receipts. For PNG, WebP and other formats, use [Images to PDF](/images-to-pdf)." },
       { question: "Are my photos uploaded when I convert JPG to PDF?", answer: "No. The images are read and the PDF is built in your browser, on your own device. Nothing is sent to a server, so the tool also works for private documents such as ID cards and bank slips." },
       { question: "Does converting JPG to PDF reduce image quality?", answer: "Not for ordinary JPEGs: their original bytes are placed in the PDF unchanged. Photos with an EXIF rotation tag are rotated upright and re-encoded at high quality (95%), which is visually the same but not byte-identical." },
       { question: "How many JPG files can I combine into one PDF?", answer: "Up to 20 images, each up to 25 MB and 300 MB in total. For more pictures, or for PNG, WebP, GIF, BMP, TIFF and SVG files, use [Images to PDF](/images-to-pdf), which takes up to 100 images and adds margin and fit or fill options." },
@@ -1042,6 +1046,7 @@ const pdfTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I convert a PDF to an image in the browser?", answer: "Open the PDF here, choose all pages, the pages you tick or a range, set the resolution from 72 to 600 DPI and the quality, then convert. One page downloads as a .jpg; several come as a ZIP. Pages are rendered in your browser with pdf.js, so the file is not uploaded. For sharp text or transparency use [PDF to PNG](/pdf-to-png), and for small web images [PDF to WebP](/pdf-to-webp)." },
       { question: "Is my PDF uploaded to convert it to JPG?", answer: "No. The pages are rendered in your browser and encoded as JPG on your device. The file is never sent to a server." },
       { question: "Which DPI should I choose?", answer: "150 DPI is enough for screens, email and WhatsApp. 300 DPI is the usual choice for printing or for reading small text. 600 DPI gives very large images and can be slow or run out of memory on long documents or phones, so use it only for a few pages." },
       { question: "Can I convert just one page of a PDF to JPG?", answer: "Yes. Choose Selected and click that page's thumbnail, or choose Page range and type its number. One page downloads as a single JPG; more than one comes as a ZIP." },
@@ -1266,7 +1271,10 @@ const pdfTools: ToolDefinition[] = [
       ]
     },
     faqs: [
-      { question: "Is the PDF editor free, and is there a file size limit?", answer: "It is free with no account, no daily quota and no watermark. PDFs up to 40 MB can be opened, so the browser doesn't run out of memory, and images you add can be up to 25 MB each. Password-protected PDFs must be unlocked first with [Remove PDF Password](/remove-pdf-password)." },
+      { question: "How do I edit a PDF without uploading it to a server?", answer: "Open the PDF on this page and it is edited inside your browser tab: add text, images, shapes, highlights, whiteout, drawings and sticky notes, then click Save PDF to download the result. The file is never sent to a server, and there is no account or watermark. To confirm it, open your browser's developer tools and watch the Network tab while you edit: no request carries your file." },
+      { question: "Is there a free PDF editor that works entirely in the browser?", answer: "Yes, this one. The PDF is opened, edited and saved by JavaScript in your browser tab on Windows, Mac or Chromebook, so nothing is installed or uploaded, and it is free with no daily quota or watermark. The only feature that sends anything is the optional AI text button, and only to the AI provider you choose. KissThePDF is open source under the MIT licence, so you can read the code on [GitHub](https://github.com/positiveabhii/kiss-the-pdf)." },
+      { question: "How do I edit a PDF without sending it to the cloud?", answer: "Use an editor that does the work on your device. This one does: the PDF is read, edited and saved in your browser, with no cloud storage, no account and no server copy to delete later. Close the tab and nothing remains. For sensitive files, [Redact PDF](/redact-pdf) and [Remove PDF Metadata](/remove-pdf-metadata) also run locally, so you can clean a document before you share it." },
+      { question: "Is this PDF editor free with no account required? Is there a size limit?", answer: "It is free with no account, no daily quota and no watermark. PDFs up to 40 MB can be opened, so the browser doesn't run out of memory, and images you add can be up to 25 MB each. Password-protected PDFs must be unlocked first with [Remove PDF Password](/remove-pdf-password)." },
       { question: "Can I add new text and customize the font?", answer: "Yes. Text boxes use Helvetica, Times or Courier in regular, bold or italic, at 4 to 400 points, with any colour, left, centre or right alignment and opacity. Existing text in the PDF can't be edited directly; cover it with Whiteout and type over it." },
       { question: "Can I add my signature to PDF documents?", answer: "You can write it with the Pen tool or place a signature image with the Image tool. For a reusable signature, use [Draw Signature](/draw-signature) or [Upload Signature](/upload-signature)." },
       { question: "Is my PDF sent to a server?", answer: "No. The PDF is opened, edited and saved in your browser tab with JavaScript, and the result is downloaded from your device. The only exception is the optional AI text button, which sends just that text box's words to the AI provider whose key you entered." },
@@ -2147,6 +2155,7 @@ const pdfTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How can I add a signature to a PDF for free?", answer: "Open the PDF here, draw your signature with a mouse, finger or stylus, or type your name and pick one of 24 handwriting styles, then click the page preview to place it and download. It is free, with no account and no watermark, and the PDF and your signature stay in your browser. To use a photo or scan of your handwritten signature, use [Upload Signature](/upload-signature)." },
       { question: "Is a drawn signature legally valid?", answer: "In many countries a visible electronic signature is accepted for everyday agreements, but some documents need a certified digital signature or a wet signature. Check what the other party or the law requires. This tool adds a visible signature, not a cryptographic one." },
       { question: "What are the typed signature styles?", answer: "Type mode turns your name into a signature in one of 24 styles: elegant scripts, confident connected hands, everyday handwriting and bold marker looks, some with an underline or flourish. The fonts are open-licence and load from this site; picking a style also sets its ink, which you can change." },
       { question: "Can I sign every page at once?", answer: "Yes. After placing the signature, choose all pages or a page range. It goes in the same spot, measured from the top-left corner, on each chosen page." },
@@ -2786,6 +2795,7 @@ const pdfTools: ToolDefinition[] = [
       ]
     },
     faqs: [
+      { question: "How do I compress a PDF without losing quality?", answer: "Choose Best quality. It rewrites the PDF's internal structure more compactly and leaves every image untouched, so nothing looks different, though the saving is usually smaller. Text and vector graphics are never re-encoded in any mode. If the file is still too large, Balanced re-encodes JPEG photos at high quality and full resolution. The PDF is processed in your browser and never uploaded." },
       { question: "Why is my PDF so big?", answer: "Almost always because of pictures. A phone photo or a page scanned at 300 dpi can weigh more than a hundred pages of text, and many PDFs store photos at a much higher resolution than a screen or printer needs. Embedded fonts, duplicated images and unused leftover objects add a little more. Text itself is tiny, which is why Compress PDF works on the photos and the file structure and leaves text alone." },
       { question: "How do I compress a scanned PDF?", answer: "It depends on how the scanner saved the pages. Phone-scanner apps usually store each page as a JPEG, which Balanced, Smaller and Target size can shrink a lot. Office scanners often use black-and-white formats such as CCITT or JBIG2 that are already compact and that this tool doesn't re-encode, so the file may barely change. Then remove pages you don't need with [Delete PDF Pages](/delete-pdf-pages) or split the file with [Split PDF](/split-pdf)." },
       { question: "How much smaller will my PDF get?", answer: "It depends on what is inside. PDFs made of photos or JPEG scans usually shrink the most; text-only PDFs may barely change, because text is already compact. The tool shows the size before and after, and if the result isn't smaller you get your original file back." },
@@ -2831,7 +2841,7 @@ const pdfTools: ToolDefinition[] = [
       { question: "Is my PDF uploaded?", answer: "No. Text is extracted in your browser and the file never leaves your device." },
       { question: "Can AI help clean up the extracted text?", answer: "Optionally. Connect your own Claude, OpenAI, Gemini, DeepSeek, OpenRouter or compatible key in AI settings, then use the AI button on the result to rejoin broken lines and drop repeated headers, or to summarize it. Only the extracted text is sent, straight from your browser to that provider; the original stays available and the tool works fully without AI." },
     ],
-    relatedTools: ["pdf-to-word", "ocr-pdf", "pdf-search", "extract-pdf-pages", "chat-with-pdf", "pdf-to-png"],
+    relatedTools: ["pdf-to-word", "pdf-to-excel", "ocr-pdf", "pdf-search", "extract-pdf-pages", "chat-with-pdf"],
   },
   {
     id: "ocr-pdf",
@@ -2857,6 +2867,7 @@ const pdfTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How can I OCR a scanned PDF for free?", answer: "Open the scanned PDF here, pick its languages (English, Hindi, Spanish, French, German, Portuguese, Indonesian or Italian) and run OCR. You get a PDF that looks the same but whose text can be searched, selected and copied, plus the recognised text as a .txt file. It is free, and recognition runs in your browser with the Tesseract engine, so the document is not uploaded." },
       { question: "Is my scanned document uploaded?", answer: "No. The pages are read in your browser and the PDF never leaves your device. The only downloads are the OCR engine and the language files you select, which your browser stores for later runs." },
       { question: "Which languages can it read?", answer: "English, Hindi, Spanish, French, German, Portuguese, Indonesian and Italian. You can select more than one for mixed documents. The searchable layer works for Hindi (Devanagari) as well as Latin scripts." },
       { question: "Does OCR change how my PDF looks?", answer: "No. The original pages are kept as they are. The recognised words are added as invisible text over the same positions, which is what makes search, selection and copy work." },
@@ -2865,7 +2876,7 @@ const pdfTools: ToolDefinition[] = [
       { question: "How long does it take?", answer: "Usually a few seconds per page on a laptop, and longer for dense pages or on a phone. Progress is shown page by page and you can cancel at any time." },
       { question: "Can AI fix OCR mistakes?", answer: "It can help, optionally. After OCR, the AI button sends the recognised text (not the PDF) from your browser to the provider of your own AI key, which fixes obvious misreads and broken lines without guessing names or numbers. You see the cleaned text next to a Show original button; the searchable PDF keeps the original OCR layer." },
     ],
-    relatedTools: ["pdf-to-txt", "pdf-search", "chat-with-pdf", "jpg-to-pdf", "redact-pdf"],
+    relatedTools: ["pdf-to-txt", "pdf-to-excel", "pdf-search", "chat-with-pdf", "jpg-to-pdf", "redact-pdf"],
   },
   {
     id: "pdf-to-word",
@@ -2899,6 +2910,7 @@ const pdfTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I convert a PDF to Word for free online?", answer: "Open the PDF here, choose all pages or a range, tick Include images if you want the pictures, and click Convert to Word to download an editable .docx. It is free with no sign-up or watermark, and the conversion runs in your browser, so the PDF is never uploaded. Text, headings, lists and images are rebuilt; tables and columns become plain paragraphs. Scanned PDFs need [OCR PDF](/ocr-pdf) first." },
       { question: "What converts and what doesn't?", answer: "Kept: text, headings, bold and italic, bulleted and numbered lists (with their numbers) and images. Approximated: multi-column pages, tables and forms become plain paragraphs, fonts are replaced with a standard one, and headers, footers and page numbers become ordinary text. Not converted: scanned pages, which have no text layer." },
       { question: "Does it work on scanned PDFs?", answer: "Not directly. Scanned pages are pictures with no text layer, so the tool tells you which pages had no text instead of giving you an empty document. Run the file through [OCR PDF](/ocr-pdf) first, then convert the searchable PDF it produces." },
       { question: "Are tables converted to Word tables?", answer: "No. The text of each table row is kept, but it comes out as paragraphs rather than a Word table. If you only need the words, [PDF to TXT](/pdf-to-txt) with Keep layout keeps columns aligned with spaces." },
@@ -2910,7 +2922,7 @@ const pdfTools: ToolDefinition[] = [
       { question: "Can I edit the Word file normally after converting?", answer: "Yes. It is an ordinary .docx with real paragraphs, heading styles and lists, so track changes, comments, styles and find and replace all work. Check tables and multi-column pages, which arrive as plain paragraphs, and tidy them by hand if you need them as a grid." },
       { question: "Is my PDF uploaded?", answer: "No. The PDF is read and the Word file is built in your browser, so the document never leaves your device. You can confirm it in your browser's Network tab while converting." },
     ],
-    relatedTools: ["ocr-pdf", "pdf-to-txt", "remove-pdf-password", "extract-images-from-pdf", "edit-pdf", "merge-pdf"],
+    relatedTools: ["word-to-pdf", "pdf-to-excel", "ocr-pdf", "pdf-to-txt", "remove-pdf-password", "edit-pdf"],
   },
   {
     id: "diff-pdf",
@@ -2968,6 +2980,7 @@ const pdfTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How can I redact a PDF for free?", answer: "Open the PDF here, drag boxes over what must go or use Find & redact to mark words, email addresses and phone numbers, then click Redact PDF. Each marked page is redrawn as an image with the boxes burned in, so the text underneath is deleted rather than covered, and the result is checked for leftover text. It is free with no account, and unless you choose the optional AI pass, the document never leaves your browser." },
       { question: "Is this real redaction or just a black box?", answer: "Real redaction. Each marked page is re-created as an image with the boxes burned in, so nothing under them survives, and the result is checked for leftover text. This is different from [Whiteout](/whiteout-pdf), which only covers content." },
       { question: "Why can't I select text on redacted pages anymore?", answer: "Because those pages are now images, which is what guarantees removal. Pages without marks keep their text." },
       { question: "Does it remove metadata?", answer: "Yes, by default. Title, author, keywords and XMP metadata are removed, since they can leak information too." },
@@ -3146,6 +3159,7 @@ export const pdfToolIds: ReadonlySet<string> = new Set(pdfTools.map((t) => t.id)
 /** Every tool, with its search copy from src/config/seo/tool-metadata.ts applied. */
 export const tools: ToolDefinition[] = [
   ...pdfTools,
+  ...convertMoreTools,
   ...securityKitTools,
   ...designTools,
   ...developerTools,

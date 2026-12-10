@@ -110,9 +110,8 @@ const nextConfig: NextConfig = {
         destination: "https://www.kissthepdf.space/:path*",
         permanent: true,
       },
-      // Pages retired when the project stopped being open source.
-      { source: "/open-source", destination: "/contact", permanent: true },
-      { source: "/docs/contributing", destination: "/contact", permanent: true },
+      // The old contributing doc now lives on /open-source (how to run, self-host and contribute).
+      { source: "/docs/contributing", destination: "/open-source", permanent: true },
       // AI stopped being a category and became a site-wide feature with its own hub.
       { source: "/tools/ai", destination: "/ai-tools", permanent: true },
       { source: "/docs/tools/ai", destination: "/ai-tools", permanent: true },

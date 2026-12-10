@@ -13,7 +13,7 @@ export const resumeVariants: ToolVariant[] = [
       seoTitle: "Resume Builder: Tailor a Version for Every Job",
       seoDescription: "Resume builder for job-by-job versions: duplicate a master resume, reorder or hide sections, preview live, export PDF or Word. Free.",
       seoH1: "Online Resume Builder for Job-by-Job Versions",
-      keywords: ["resume builder", "resume builder online", "free resume builder", "resume builder no sign up", "build a resume", "online cv builder", "resume builder pdf"],
+      keywords: ["resume builder", "resume builder online", "free resume builder", "resume builder no sign up", "build a resume", "tailor resume to job", "multiple resume versions"],
       introParagraph:
         "This resume builder walks you through a resume section by section instead of leaving you to fight a word processor. Contact details, summary, jobs, education, skills, projects and certifications each have their own fields; dates are picked from month and year boxes, and each achievement goes on its own line. The page on the right redraws as you type, so spacing, alignment and the exact point where page two starts are visible before you download anything. Sections can be dragged into a new order, moved with arrow buttons from the keyboard, or hidden without being deleted, which makes it easy to keep one master resume and trim a version for each application. When you are done, download a PDF whose text can be selected and parsed, a Word file you can keep editing, or plain text for application forms. There is no account to create: your resumes autosave in this browser only, and you can keep several side by side and duplicate them.",
       howTo: {
@@ -77,9 +77,9 @@ export const resumeVariants: ToolVariant[] = [
     definition: {
       name: "ATS Resume Builder",
       description: "Build an ATS-friendly resume with single-column templates, a resume check and job description keyword matching.",
-      seoTitle: "ATS Resume Builder: Free ATS-Friendly Templates",
+      seoTitle: "ATS Resume Builder with a Free Resume Check",
       seoDescription: "ATS resume builder with single-column templates, real-text PDF, a resume check and keyword matching against a job description. Free.",
-      seoH1: "ATS-Friendly Resume Builder",
+      seoH1: "ATS-Friendly Resume Builder with Built-In Check",
       keywords: ["ats resume builder", "ats friendly resume", "ats resume template", "ats resume checker", "ats resume format", "resume keywords", "applicant tracking system resume"],
       introParagraph:
         "Applicant tracking systems turn your resume into fields: name, contact details, job titles, dates, skills. They struggle with text in images, layout tables, columns read in the wrong order and creative headings. The five ATS-friendly templates here avoid all of that: one column, standard section names, dates in a consistent format and every word drawn as real text. The exported PDF embeds its fonts with a Unicode map and is tested by extracting its text, so what a parser reads matches what you wrote. The Check panel scores your resume and lists fixes: missing email or phone, bullets that are too long, achievements without numbers, inconsistent or impossible dates, non-standard headings and a photo where it may hurt. Paste a job description and it shows which of its key terms you already mention, so you can add the ones you genuinely have. Everything runs in your browser.",
@@ -110,9 +110,9 @@ export const resumeVariants: ToolVariant[] = [
     definition: {
       name: "Fresher Resume Maker",
       description: "Make a fresher resume with education first, CGPA, projects and internships, starting from a complete B.Tech example.",
-      seoTitle: "Fresher Resume Maker With Sample Format",
-      seoDescription: "Fresher resume maker: education first with CGPA, projects, internships and achievements, starting from a full B.Tech example. PDF.",
-      seoH1: "Resume Maker for Freshers",
+      seoTitle: "Resume Format for Freshers: Edit and Get PDF",
+      seoDescription: "Resume format for freshers: education first with CGPA, then projects, internships and achievements, from a full B.Tech example. PDF.",
+      seoH1: "Resume Format for Freshers, Ready to Edit",
       keywords: ["fresher resume", "resume format for freshers", "fresher resume maker", "resume for freshers pdf", "b tech fresher resume", "student resume", "first job resume", "campus placement resume"],
       introParagraph:
         "A first resume has a different job from an experienced one: it has to prove potential with education, projects and evidence of initiative. This page opens a complete example for a final-year computer science student so you can see the structure campus recruiters expect and overwrite it with your own details. Education comes first, with CGPA or percentage for your degree, Class XII and Class X. A one-line objective says what role you want. Internships go under their own heading, each project names the tools used and the result, and positions of responsibility, hackathons and coding ratings fill the space experience would take. The Campus template is ATS-safe for placement portals; First Job and Placement offer a little more design. The resume check warns about long bullets, missing numbers and date slips, and Fit to page keeps it to one page. It all runs in your browser, with nothing uploaded.",

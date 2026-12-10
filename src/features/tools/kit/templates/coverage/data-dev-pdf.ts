@@ -181,6 +181,9 @@ export const coverage: Record<string, TemplateCoverage> = {
   "pdf-to-txt": convert,
   "pdf-to-word": convert,
   "ocr-pdf": convert,
+  "word-to-pdf": convert,
+  "csv-to-pdf": t(24, "src/features/tools/convert/templates/csv-report-templates.ts"),
+  "pdf-to-excel": convert,
 
   // ── PDF: edit ─────────────────────────────────────────────────────────
   "edit-pdf": t(31, STAMPS),

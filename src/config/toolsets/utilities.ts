@@ -63,6 +63,7 @@ export const utilitiesTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I convert kg to lbs?", answer: "Multiply the kilograms by 2.20462 to get pounds, because a pound is defined as exactly 0.45359237 kg. So 70 kg is about 154.3 lb, and to go back you multiply pounds by 0.453592. In the converter, pick Weight / mass, type the value and choose kg and lb, or open the [Weight Converter](/weight-converter) for stones and ounces as well." },
       { question: "How many feet are in a metre?", answer: "1 metre = 3.28084 feet, because a foot is defined as exactly 0.3048 m. To go from feet to metres, multiply by 0.3048." },
       { question: "How do you convert Celsius to Fahrenheit?", answer: "°F = °C × 9/5 + 32. So 37 °C is 98.6 °F, and −40 is the same on both scales. Kelvin is °C + 273.15." },
       { question: "Why does my 1 TB drive show about 931 GB?", answer: "Drive makers use decimal units (1 TB = 10¹² bytes), while Windows counts in binary units (1 GiB = 1,073,741,824 bytes) but labels them GB. 10¹² ÷ 1024³ ≈ 931." },
@@ -132,6 +133,7 @@ export const utilitiesTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "What is a normal BMI for my age?", answer: "For adults aged 18 and over, the BMI cut-offs are the same at every age: 18.5 to 24.9 is healthy on the WHO scale, and 18.5 to 22.9 on the Asian scale used in India. Children and teenagers are different, because their BMI is compared with age and sex percentile charts, which this calculator does not use. For a target weight, try the [Ideal Weight Calculator](/ideal-weight-calculator)." },
       { question: "How is BMI calculated?", answer: "BMI = weight in kilograms ÷ (height in metres)². For example, 70 kg at 1.75 m gives 70 ÷ 3.0625 = 22.9. In US units the formula is 703 × pounds ÷ inches²." },
       { question: "What is a healthy BMI?", answer: "For adults the WHO range is 18.5 to 24.9. Below 18.5 is underweight, 25 to 29.9 overweight and 30 or more obese." },
       { question: "Why are the cut-offs lower for Asians?", answer: "Studies show that Asian adults tend to have more body fat and higher diabetes and heart risk at the same BMI. A WHO expert consultation suggested action points from 23, and Indian guidelines treat 23–24.9 as overweight and 25 or more as obese." },
@@ -303,6 +305,7 @@ export const utilitiesTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I calculate age from date of birth?", answer: "Count the full years from your date of birth to today, then the full months since your last birthday, then the days left over. Enter your date of birth above and the calculator does this for you, with month lengths and leap years handled. For an exam or job cut-off, change Age on this date to the cut-off. To count the days between any two dates, use [Days Between Dates](/date-difference-calculator)." },
       { question: "How is exact age calculated?", answer: "Count the whole years since birth, then the whole months after the last birthday, then the remaining days. A month is counted from a date to the same date in the next month; if that date does not exist (31 January to February), the last day of the month is used." },
       { question: "How do I find my age on a specific date?", answer: "Change Age on this date to the date you need, for example an exam's age cut-off. The age shown is what you were, or will be, on that day." },
       { question: "When does someone born on 29 February have a birthday?", answer: "In leap years on 29 February. In other years many countries, including the UK, treat it legally as 1 March, while others and most people use 28 February. Choose the rule you follow." },
@@ -442,6 +445,7 @@ export const utilitiesTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "What is 8 CGPA in percentage?", answer: "8 CGPA is 76% under the CBSE rule, because 8 × 9.5 = 76. A university that multiplies by 10 would give 80%, and the (CGPA − 0.75) × 10 rule used by VTU and some other universities gives 72.5%. Choose the formula printed on your mark sheet or set by your university, and the calculator shows the working for it. To go the other way, use [Percentage to CGPA](/percentage-to-cgpa-calculator)." },
       { question: "How do I convert CGPA to percentage for CBSE?", answer: "Multiply the CGPA by 9.5. A CGPA of 8.6 equals 8.6 × 9.5 = 81.7%. CBSE describes this as an indicative equivalent based on average marks in the 90–100 band." },
       { question: "Why 9.5 and not 10?", answer: "CBSE found that students in the top grade band averaged about 95 marks, so a perfect 10 CGPA maps to roughly 95%, not 100%. Other boards and universities chose different rules." },
       { question: "Does my university use the same formula?", answer: "Not necessarily. Many universities use ×10, some use (CGPA − 0.75) × 10, and some publish their own table or refuse to give a percentage. Check your grade card, ordinance or exam department." },
@@ -579,6 +583,7 @@ export const utilitiesTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I calculate the percentage of marks?", answer: "Divide the marks you scored by the total marks and multiply by 100. For example, 450 out of 500 is 450 ÷ 500 × 100 = 90%. In the calculator, choose X is what % of Y, enter your marks as X and the total as Y, and the percentage appears with the working. If your mark sheet shows a CGPA instead, use the [CGPA to Percentage Calculator](/cgpa-to-percentage-calculator)." },
       { question: "How do I calculate a percentage of a number?", answer: "Divide the percentage by 100 and multiply by the number. 15% of 2,400 = 15 ÷ 100 × 2,400 = 360." },
       { question: "How do I find what percent one number is of another?", answer: "Divide the part by the total and multiply by 100. 45 out of 60 = 45 ÷ 60 × 100 = 75%." },
       { question: "How is percentage change calculated?", answer: "Percentage change = (new − old) ÷ |old| × 100. Going from 80 to 100 is (100 − 80) ÷ 80 × 100 = +25%." },
@@ -1022,6 +1027,7 @@ export const utilitiesTools: ToolDefinition[] = [
       ],
     },
     faqs: [
+      { question: "How do I calculate sin 30 on this calculator?", answer: "Check that the angle mode is DEG, which is the default, then type sin(30) or tap sin, 3, 0 and press =. The answer is 0.5. In RAD mode the same input gives about −0.988, because 30 is then read as 30 radians. To go the other way, press Inv and then sin⁻¹: asin(0.5) is 30 in degree mode." },
       { question: "Should I use degrees or radians?", answer: "Use degrees for everyday geometry and most school trigonometry, and radians for calculus, physics and programming. sin(30) is 0.5 in degrees but about −0.988 in radians." },
       { question: "What order does the calculator follow?", answer: "Brackets first, then factorials and percentages, then powers (right to left), then a leading minus sign, then multiplication and division, and finally addition and subtraction. So 2 + 3 × 4 = 14 and −2^2 = −4." },
       { question: "Can I type expressions with the keyboard?", answer: "Yes. Type into the display and press Enter to calculate or Esc to clear. * and / work as × and ÷, and ^ is power. Functions include sqrt, cbrt, ln, log, log2, asin, sinh, abs, nCr and nPr." },

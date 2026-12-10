@@ -1,5 +1,11 @@
 import type { ToolDefinition } from "@/types";
 import { TOOL_SEO_DATA } from "./tool-metadata.data";
+import { TOOL_SEO_DATATEXT } from "./tool-metadata.datatext.data";
+import { TOOL_SEO_DESIGN } from "./tool-metadata.design.data";
+import { TOOL_SEO_DEV } from "./tool-metadata.dev.data";
+import { TOOL_SEO_EVERYDAY } from "./tool-metadata.everyday.data";
+import { TOOL_SEO_NEWTOOLS } from "./tool-metadata.newtools.data";
+import { TOOL_SEO_UTILITIES } from "./tool-metadata.utilities.data";
 
 /**
  * Search copy for one tool page.
@@ -27,7 +33,16 @@ export type ToolSeo = {
   lead: string;
 };
 
-export const TOOL_SEO: Record<string, ToolSeo> = TOOL_SEO_DATA;
+// One data file per group of categories (PDF in tool-metadata.data.ts), merged here.
+export const TOOL_SEO: Record<string, ToolSeo> = {
+  ...TOOL_SEO_DATA,
+  ...TOOL_SEO_DEV,
+  ...TOOL_SEO_DATATEXT,
+  ...TOOL_SEO_DESIGN,
+  ...TOOL_SEO_EVERYDAY,
+  ...TOOL_SEO_UTILITIES,
+  ...TOOL_SEO_NEWTOOLS,
+};
 
 const includesPhrase = (text: string | undefined, phrase: string) => !!text && text.toLowerCase().includes(phrase.toLowerCase());
 
