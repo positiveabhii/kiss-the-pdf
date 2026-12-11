@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Clock, Coffee, Home, Info, Mail, Search, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { Clock, Coffee, FileSpreadsheet, FolderArchive, Home, Info, Mail, Search, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -149,6 +149,46 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
             </span>
             <span className="rounded-full border-2 border-ink bg-butter px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-wider">New</span>
           </Link>
+        )}
+
+        {/* Templates & Free Assets hub shortcuts directly in sidebar */}
+        {isCollapsed ? (
+          <Link
+            href="/templates"
+            onClick={onNavigate}
+            title="Excel & Sheets Templates"
+            aria-label="Excel & Sheets Templates"
+            className={cn("kp-tile mx-auto my-1 flex h-10 w-10 bg-butter", pathname?.startsWith("/templates") && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
+          >
+            <FileSpreadsheet size={17} />
+          </Link>
+        ) : (
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            <Link
+              href="/templates"
+              onClick={onNavigate}
+              aria-current={pathname?.startsWith("/templates") ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-1.5 rounded-xl border-2 border-ink px-2 py-1.5 text-[12px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px",
+                pathname?.startsWith("/templates") ? "bg-butter" : "bg-white hover:bg-butter-soft"
+              )}
+            >
+              <FileSpreadsheet size={14} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">Templates</span>
+            </Link>
+            <Link
+              href="/assets"
+              onClick={onNavigate}
+              aria-current={pathname === "/assets" ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-1.5 rounded-xl border-2 border-ink px-2 py-1.5 text-[12px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px",
+                pathname === "/assets" ? "bg-mint" : "bg-white hover:bg-mint/40"
+              )}
+            >
+              <FolderArchive size={14} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">Free Assets</span>
+            </Link>
+          </div>
         )}
       </div>
 

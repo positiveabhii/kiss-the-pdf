@@ -35,6 +35,8 @@ const START_TILES = [
 
 const TABS = [
   { key: "Browse all tools", href: "/tools" },
+  { key: "Excel & Sheets Templates", href: "/templates" },
+  { key: "All Free Assets", href: "/assets" },
   { key: "Send a file (P2P)", href: "/p2p-file-transfer" },
   { key: "AI tools", href: "/ai-tools" },
   { key: "Exam & ID PDFs", href: "/government-exam-pdf-tools" },

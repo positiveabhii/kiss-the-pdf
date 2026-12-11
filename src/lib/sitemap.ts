@@ -5,6 +5,7 @@ import { toolVariants } from "@/config/tool-variants";
 import { ANSWER_PAGES } from "@/config/seo/pages";
 import { isIndexable } from "@/config/seo/index-policy";
 import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
+import { getAllTemplates, templatePath } from "@/lib/templates";
 import { CONTENT_REVIEWED } from "@/lib/site-facts";
 import { HOME_UPDATED, toolDates } from "@/lib/tool-dates";
 
@@ -19,7 +20,7 @@ import { HOME_UPDATED, toolDates } from "@/lib/tool-dates";
  *
  * Pages kept out of the index by src/config/seo/index-policy.ts are left out.
  */
-export const SITEMAP_SECTIONS = ["pages", "pdf", "tools", "presets", "fonts"] as const;
+export const SITEMAP_SECTIONS = ["pages", "pdf", "tools", "presets", "fonts", "templates"] as const;
 export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
 
 export type SitemapEntry = { url: string; lastModified?: string };
@@ -84,6 +85,12 @@ function caseEntries(): SitemapEntry[] {
   return [entry(casePath(HUB_SLUG), CONTENT_REVIEWED), ...useCases.map((u) => entry(casePath(u.slug), u.last_verified ?? CONTENT_REVIEWED))];
 }
 
+function templateEntries(): SitemapEntry[] {
+  const all = getAllTemplates();
+  const latest = all[0]?.updated ?? CONTENT_REVIEWED;
+  return [entry(templatePath(), latest), entry("/assets", latest), ...all.map((t) => entry(templatePath(t.slug), t.updated || CONTENT_REVIEWED))];
+}
+
 export function sitemapEntries(section: SitemapSection): SitemapEntry[] {
   switch (section) {
     case "pages":
@@ -96,6 +103,8 @@ export function sitemapEntries(section: SitemapSection): SitemapEntry[] {
       return presetEntries("presets");
     case "fonts":
       return [...toolEntries("fonts"), ...presetEntries("fonts")];
+    case "templates":
+      return templateEntries();
   }
 }
 

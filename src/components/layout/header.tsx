@@ -12,6 +12,8 @@ interface HeaderProps {
 
 const SECTION: [prefix: string, label: string][] = [
   ["/tools", "All tools"],
+  ["/templates", "Templates"],
+  ["/assets", "Free Assets"],
   ["/ai-tools", "AI tools"],
   ["/government-exam-pdf-tools", "Exam & ID PDFs"],
   ["/about", "About"],

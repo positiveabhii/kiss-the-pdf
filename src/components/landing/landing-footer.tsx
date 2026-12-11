@@ -27,6 +27,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Beyond PDF",
     links: [
       { label: "GST Invoice Generator", href: "/gst-invoice-generator" },
+      { label: "Excel & Sheets Templates", href: "/templates" },
+      { label: "All Free Assets", href: "/assets" },
       { label: "Free Fonts", href: "/free-fonts" },
       { label: "JSON Formatter", href: "/json-formatter" },
       { label: "QR Code Generator", href: "/qr-code-generator" },

@@ -1,0 +1,312 @@
+[
+  {
+    "slug": "monthly-budget",
+    "title": "Monthly Budget Spreadsheet Template",
+    "seoTitle": "Monthly Budget Template (Excel & Sheets)",
+    "description": "Free Indian monthly budget Excel and Google Sheets template with 50/30/20 allocation, INR SUMIFS expense log, variance alerts, and chart.",
+    "category": "Money",
+    "keywords": [
+      "monthly budget template india",
+      "monthly budget excel template free",
+      "50 30 20 budget google sheets",
+      "household expense budget inr"
+    ],
+    "size": "14.7 KB",
+    "sizeBytes": 15079,
+    "google_sheet_id": "",
+    "primarySheet": "Monthly Budget",
+    "hasDisclaimer": false,
+    "disclaimerText": "",
+    "relatedTools": [
+      {
+        "label": "Savings Goal Calculator",
+        "href": "/savings-goal-calculator"
+      },
+      {
+        "label": "EMI Calculator",
+        "href": "/emi-calculator"
+      },
+      {
+        "label": "Expense Report Generator",
+        "href": "/expense-report-generator"
+      },
+      {
+        "label": "Split Bill Calculator",
+        "href": "/split-bill-calculator"
+      }
+    ],
+    "steps": [
+      "Open Monthly Budget and update the month start date, monthly take-home income, other income, and opening balance in the light-yellow input cells.",
+      "Adjust the 12 default categories, Needs/Wants/Savings buckets, and planned monthly amounts on the Settings tab to match your household.",
+      "Overwrite or clear Row 31 (the marked sample transaction) and log each UPI, card, or cash spend with its category dropdown.",
+      "Review live SUMIFS category totals, remaining budget, 50/30/20 actual ratios, and the Planned vs Actual chart."
+    ],
+    "faqs": [
+      {
+        "question": "Does this monthly budget template work in both Microsoft Excel and Google Sheets?",
+        "answer": "Yes. Every calculation uses standard SUM, SUMIFS, IFERROR, and INDEX/MATCH formulas with zero macros or Google-only functions, so you can download the .xlsx file or open it in Google Sheets."
+      },
+      {
+        "question": "How is Indian currency formatted in the budget sheet?",
+        "answer": "All rupee cells use an Indian lakh and crore number format alongside DD/MM/YYYY transaction dates, displaying figures cleanly as ₹1,00,000 in both desktop Excel and Google Sheets."
+      },
+      {
+        "question": "Can I change the budget categories or 50/30/20 buckets?",
+        "answer": "Yes. Edit any category name, bucket assignment (Needs, Wants, or Savings), or default planned budget on the Settings tab and every dropdown and summary formula updates automatically."
+      },
+      {
+        "question": "What should I do with the sample transaction row?",
+        "answer": "Row 31 in the Transaction Log is clearly labeled as a sample entry so you can verify live totals on first open. Clear or overwrite cells A31 to F31 before tracking your own month."
+      }
+    ],
+    "updated": "2026-12-11"
+  },
+  {
+    "slug": "gst-invoice",
+    "title": "GST Invoice Spreadsheet Template",
+    "seoTitle": "GST Invoice Template India (Excel & Sheets)",
+    "description": "Free GST tax invoice Excel and Google Sheets template with automatic CGST/SGST and IGST split, HSN column, INR format, and Settings slabs.",
+    "category": "Business",
+    "keywords": [
+      "gst invoice format excel free download",
+      "gst billing template google sheets",
+      "cgst sgst igst invoice excel india",
+      "tax invoice spreadsheet with hsn"
+    ],
+    "size": "11.9 KB",
+    "sizeBytes": 12206,
+    "google_sheet_id": "",
+    "primarySheet": "GST Invoice",
+    "hasDisclaimer": true,
+    "disclaimerText": "Disclaimer: GST calculations are billing estimates only. Always verify applicable HSN/SAC codes, GST slabs, place-of-supply rules, and e-invoicing limits on https://taxinformation.cbic.gov.in or with a Chartered Accountant.",
+    "relatedTools": [
+      {
+        "label": "GST Calculator",
+        "href": "/gst-calculator"
+      },
+      {
+        "label": "Online Invoice Generator",
+        "href": "/invoice-generator"
+      },
+      {
+        "label": "Amount in Words Converter",
+        "href": "/amount-in-words"
+      },
+      {
+        "label": "Quotation Generator",
+        "href": "/quotation-generator"
+      }
+    ],
+    "steps": [
+      "Fill in Seller GSTIN, legal name, address, Buyer details, Invoice Number, and Invoice Date (DD/MM/YYYY) in the light-yellow inputs.",
+      "Check Settings to confirm current CBIC GST slabs (0%, 5%, 12%, 18%, 28%, 40%) and state supply labels before generating your bill.",
+      "Select Intra-State (CGST + SGST) or Inter-State (IGST) in the Supply Type dropdown at L9.",
+      "Replace Row 16 (marked SAMPLE) with your line items, HSN/SAC codes, quantities, discounts, and GST slab dropdowns."
+    ],
+    "faqs": [
+      {
+        "question": "How does the template switch between CGST + SGST and IGST automatically?",
+        "answer": "Pick Intra-State (CGST + SGST) or Inter-State (IGST) in cell L9. Every row formula checks that dropdown and splits the GST slab from Settings evenly between CGST and SGST or assigns the full rate to IGST."
+      },
+      {
+        "question": "Are the GST tax rates hardcoded inside the formulas?",
+        "answer": "No. All GST percentages live on the Settings sheet with a rate-check date and CBIC reference link, and line items pull rates via dropdown validation."
+      },
+      {
+        "question": "Can I use this GST invoice spreadsheet in Google Sheets?",
+        "answer": "Yes. All line-item taxes, discounts, shipping round-offs, and totals rely only on standard IF, OR, AND, ROUND, and SUM functions supported identically by Excel and Google Sheets."
+      },
+      {
+        "question": "Does this replace official GST portal e-invoicing?",
+        "answer": "No. Treat this sheet as an offline billing aid and verify HSN codes, composition rules, and IRN e-invoice applicability on CBIC or with your tax professional."
+      }
+    ],
+    "updated": "2026-12-11"
+  },
+  {
+    "slug": "emi-loan-amortization",
+    "title": "EMI & Loan Amortization Spreadsheet Template",
+    "seoTitle": "EMI Amortization Template (Excel & Sheets)",
+    "description": "Free Indian home and car EMI loan amortization Excel and Google Sheets schedule with INR format, prepayment savings, and yearly chart.",
+    "category": "Money",
+    "keywords": [
+      "emi calculator excel sheet with prepayment",
+      "loan amortization schedule india inr",
+      "home loan emi tracker google sheets",
+      "reducing balance emi spreadsheet"
+    ],
+    "size": "44.4 KB",
+    "sizeBytes": 45475,
+    "google_sheet_id": "",
+    "primarySheet": "EMI Schedule",
+    "hasDisclaimer": false,
+    "disclaimerText": "",
+    "relatedTools": [
+      {
+        "label": "Online EMI Calculator",
+        "href": "/emi-calculator"
+      },
+      {
+        "label": "Loan Calculator",
+        "href": "/loan-calculator"
+      },
+      {
+        "label": "Mortgage Calculator",
+        "href": "/mortgage-calculator"
+      },
+      {
+        "label": "Compound Interest Calculator",
+        "href": "/compound-interest-calculator"
+      }
+    ],
+    "steps": [
+      "Select your Loan Type and enter Loan Principal (₹), Annual Interest Rate, Tenure in Months (up to 360), Start Date, and Extra Monthly Prepayment.",
+      "Review Standard EMI vs Actual Months Paid, Interest Saved, and Tenure Reduction in the live KPI dashboard.",
+      "Optionally type one-time lump-sum prepayments into Column H (Row 16 has a marked ₹10,000 sample lump sum — clear it to model zero lump sums).",
+      "Check the Year-by-Year Interest vs Principal chart and table on the right to plan refinancing or foreclosure."
+    ],
+    "faqs": [
+      {
+        "question": "How does this EMI template model prepayments without circular references?",
+        "answer": "Each monthly row computes interest on the prior month's closing balance, adds both your regular monthly extra prepayment and any row-level lump sum in Column H, and caps principal payoff at the remaining balance."
+      },
+      {
+        "question": "How many loan months can the amortization schedule handle?",
+        "answer": "The table supports up to 360 monthly installments (30 years) out of the box, which covers standard home, car, education, and personal loans across India."
+      },
+      {
+        "question": "Are PMT and EDATE supported in both Excel and Google Sheets?",
+        "answer": "Yes. PMT, EDATE, COUNTIFS, SUMIFS, MAX, MIN, and ROUND behave identically in Microsoft Excel, LibreOffice Calc, and Google Sheets."
+      },
+      {
+        "question": "How do I remove the sample one-time prepayment?",
+        "answer": "Simply select cell H16 (the yellow Extra Lump Sum input in Month 1) and press Delete or enter 0. All 360 rows and KPIs update immediately."
+      }
+    ],
+    "updated": "2026-12-11"
+  },
+  {
+    "slug": "31-day-habit-tracker",
+    "title": "31-Day Habit Tracker Spreadsheet Template",
+    "seoTitle": "31-Day Habit Tracker (Excel & Sheets)",
+    "description": "Free 31-day daily habit tracker Excel and Google Sheets template with dynamic calendar headers, COUNTIFS streaks, and trend chart.",
+    "category": "Work",
+    "keywords": [
+      "31 day habit tracker excel free",
+      "habit tracker google sheets template",
+      "daily routine consistency tracker",
+      "monthly habit tracker spreadsheet"
+    ],
+    "size": "14.7 KB",
+    "sizeBytes": 15018,
+    "google_sheet_id": "",
+    "primarySheet": "Habit Tracker",
+    "hasDisclaimer": false,
+    "disclaimerText": "",
+    "relatedTools": [
+      {
+        "label": "Pomodoro Timer",
+        "href": "/pomodoro-timer"
+      },
+      {
+        "label": "Working Days Calculator",
+        "href": "/working-days-calculator"
+      },
+      {
+        "label": "Countdown to Date",
+        "href": "/countdown-to-date"
+      },
+      {
+        "label": "Date Difference Calculator",
+        "href": "/date-difference-calculator"
+      }
+    ],
+    "steps": [
+      "Set the Month number (1–12), Year, and Target Pass % on the Settings tab — all 31 calendar dates and weekday abbreviations update automatically.",
+      "Overwrite or clear Row 12 (the marked SAMPLE habit) and list up to 15 daily habits with Category dropdowns and monthly day targets.",
+      "Mark each completed day with 1 (or 0 for skipped) using the cell dropdowns across columns E through AI.",
+      "Monitor Done Days, Target %, Status badges, and the Daily Consistency Trend line chart at the bottom of the sheet."
+    ],
+    "faqs": [
+      {
+        "question": "What happens in months with fewer than 31 days like February or April?",
+        "answer": "Calendar header formulas use DATE and MONTH checks so any extra columns beyond the month's last day automatically display blank instead of rolling into the next month."
+      },
+      {
+        "question": "Why does the tracker use 1 and 0 instead of checkboxes?",
+        "answer": "Numeric 1/0 dropdowns work identically in Microsoft Excel, Google Sheets, LibreOffice Calc, and mobile spreadsheet apps while cleanly driving COUNTIFS sums and percentage trend charts."
+      },
+      {
+        "question": "Can I add more than 15 habits to the tracker?",
+        "answer": "Yes. Unprotect the sheet from Review or Format menus, insert rows above row 27, and copy down formulas in Done Days, Target %, and Status."
+      },
+      {
+        "question": "How do I reset the marked sample habit row?",
+        "answer": "Select Row 12 (the sample Deep Work row) across Habit Name through Day 31, clear those light-yellow input cells, and enter your own first habit."
+      }
+    ],
+    "updated": "2026-12-11"
+  },
+  {
+    "slug": "study-timetable",
+    "title": "Weekly Study Timetable Spreadsheet Template",
+    "seoTitle": "Study Timetable Template (Excel & Sheets)",
+    "description": "Free weekly study timetable Excel and Google Sheets template with subject dropdowns, COUNTIFS weekly hour goals, and study balance chart.",
+    "category": "Students",
+    "keywords": [
+      "study timetable excel template",
+      "weekly study planner google sheets",
+      "exam preparation schedule spreadsheet",
+      "subject hours tracker students"
+    ],
+    "size": "12.3 KB",
+    "sizeBytes": 12622,
+    "google_sheet_id": "",
+    "primarySheet": "Study Timetable",
+    "hasDisclaimer": false,
+    "disclaimerText": "",
+    "relatedTools": [
+      {
+        "label": "CGPA to Percentage Calculator",
+        "href": "/cgpa-to-percentage-calculator"
+      },
+      {
+        "label": "GPA Calculator",
+        "href": "/gpa-calculator"
+      },
+      {
+        "label": "Pomodoro Timer",
+        "href": "/pomodoro-timer"
+      },
+      {
+        "label": "Countdown to Date",
+        "href": "/countdown-to-date"
+      }
+    ],
+    "steps": [
+      "Open Settings and enter your Exam / Term Goal, Slot Length (hours per block), and your customizable subject list with target weekly hours.",
+      "Return to Study Timetable and select subjects from the dropdown across Monday through Sunday time blocks.",
+      "Overwrite or clear Row 11 (the marked SAMPLE morning slot row) to start with an empty personalized weekly grid.",
+      "Check Scheduled vs Target Hours per subject in Columns K–N and review the Subject Balance Bar Chart on the right."
+    ],
+    "faqs": [
+      {
+        "question": "Can I enter my own exam subjects instead of the sample list?",
+        "answer": "Yes. Edit column A on the Settings tab with your own UPSC, JEE, NEET, CA, or semester subjects—every timetable dropdown and COUNTIFS formula updates immediately."
+      },
+      {
+        "question": "How are weekly study hours calculated automatically?",
+        "answer": "The summary table counts each subject's appearances across all 70 Monday–Sunday blocks using COUNTIFS and multiplies by the configurable Slot Hours cell in Settings."
+      },
+      {
+        "question": "Do Breaks count toward my scheduled study hours?",
+        "answer": "No. The bottom daily totals exclude cells labeled Break so your daily and weekly study totals reflect genuine study hours."
+      },
+      {
+        "question": "Does this timetable work offline in Excel and online in Google Sheets?",
+        "answer": "Yes. Only standard COUNTIFS, SUM, IF, and IFERROR formulas plus dropdown lists are used, ensuring clean compatibility across Excel, LibreOffice, and Google Sheets."
+      }
+    ],
+    "updated": "2026-12-11"
+  }
+]

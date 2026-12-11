@@ -45,3 +45,4 @@ next-env.d.ts
 
 # Screenshots written by local QA scripts
 /shots/
+/.gdrive-tokens.json

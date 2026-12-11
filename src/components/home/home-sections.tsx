@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { tools } from "@/config/tools";
 import { categoryStyle } from "@/config/category-style";
 import { CATEGORIES, PDF_CATEGORIES, categoryHref, isPdfCategory } from "@/config/categories";
@@ -10,6 +10,7 @@ import type { ToolCategory, ToolDefinition } from "@/types";
 import { categoryBlurb, categoryHeading, categoryLabel } from "@/config/category-copy";
 import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
 import { NEW_TAB } from "@/lib/new-tab";
+import { getAllTemplates, templatePath } from "@/lib/templates";
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -95,6 +96,7 @@ export function homeAreas(): { label: string; count: number; href: string; tile:
   return [
     { label: "PDF", count: PDF_COUNT, href: "#pdf-tools", tile: "bg-sky", icon: "FileText" },
     ...GENERAL.map((cat) => ({ label: AREA_LABEL[cat] ?? categoryLabel(cat), count: itemCount(cat), href: categoryHref(cat), tile: categoryStyle(cat).tile, icon: categoryStyle(cat).icon })),
+    { label: "Templates", count: getAllTemplates().length, href: "#templates-assets", tile: "bg-butter", icon: "FileSpreadsheet" },
   ];
 }
 
@@ -105,6 +107,7 @@ export function homeAreas(): { label: string; count: number; href: string; tile:
  */
 export function Toolbox() {
   const pdfPopular = PDF_POPULAR.map((id) => byId.get(id)).filter((tool): tool is ToolDefinition => !!tool);
+  const templates = getAllTemplates();
   return (
     <section id="categories" aria-labelledby="categories-heading" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -193,6 +196,70 @@ export function Toolbox() {
           );
         })}
       </ul>
+
+      {/* Free Downloadable Assets & Templates category tile + preview strip */}
+      <div id="templates-assets" className="kp-card mt-6 scroll-mt-20 overflow-hidden">
+        <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink bg-butter p-4">
+          <span className="kp-tile h-11 w-11 shrink-0 bg-white">
+            <ToolIcon name="FileSpreadsheet" size={19} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-xl font-extrabold uppercase leading-none tracking-tight text-ink">
+              {"Templates & Free Downloadable Assets"}
+            </h3>
+            <p className="mt-1 text-sm font-medium text-ink">
+              {"Excel & Google Sheets (.xlsx) templates with Indian ₹ formats, open-source fonts, AI prompt packs, and official exam presets."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href={templatePath()} className="inline-flex items-center gap-1 rounded-xl border-2 border-ink bg-violet px-3.5 py-1.5 font-display text-xs font-extrabold text-white shadow-chunky-sm hover:-translate-y-px">
+              {`All Templates (${templates.length})`} <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+            <Link href={"/assets"} className="inline-flex items-center gap-1 rounded-xl border-2 border-ink bg-white px-3.5 py-1.5 font-display text-xs font-extrabold text-ink shadow-chunky-sm hover:-translate-y-px">
+              {"All Free Assets"} <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          {templates.map((t) => (
+            <div key={t.slug} className="flex flex-col justify-between gap-3 rounded-xl border-2 border-ink bg-cream/40 p-3.5">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] font-bold">
+                  <span className="rounded-full border border-ink bg-white px-2 py-0.5 text-ink">{t.category}</span>
+                  <span className="font-mono text-ink-muted">{t.size} · .xlsx</span>
+                </div>
+                <h4 className="font-display text-base font-extrabold leading-tight text-ink">
+                  <Link href={templatePath(t.slug)} className="hover:underline">
+                    {t.title}
+                  </Link>
+                </h4>
+                <p className="line-clamp-2 text-xs leading-relaxed text-ink-soft">{t.description}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Link href={templatePath(t.slug)} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink hover:bg-butter">
+                  Preview &amp; Open <ArrowRight size={12} aria-hidden="true" />
+                </Link>
+                <a href={`/templates/${t.slug}.xlsx`} download className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-mint px-2.5 py-1 text-xs font-bold text-ink hover:-translate-y-px">
+                  <Download size={12} aria-hidden="true" /> .xlsx
+                </a>
+              </div>
+            </div>
+          ))}
+          <Link href={"/assets"} className="flex flex-col justify-between gap-2 rounded-xl border-2 border-dashed border-ink bg-white p-3.5 transition-colors hover:bg-butter-soft">
+            <div className="space-y-1">
+              <span className="inline-block rounded-full border border-ink bg-lilac-soft px-2 py-0.5 text-[11px] font-bold text-ink">
+                Full Inventory
+              </span>
+              <h4 className="font-display text-base font-extrabold text-ink">Browse Every Free Asset →</h4>
+              <p className="text-xs leading-relaxed text-ink-soft">
+                Open-source fonts, Claude prompt packs, GST invoice &amp; resume builders, plus all spreadsheet downloads in one view.
+              </p>
+            </div>
+            <span className="font-mono text-xs font-bold text-ink underline">/assets →</span>
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
