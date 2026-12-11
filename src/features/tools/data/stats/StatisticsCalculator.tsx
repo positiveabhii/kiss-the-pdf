@@ -42,6 +42,7 @@ export default function StatisticsCalculator() {
             { label: "Std dev (population)", value: stat(s.sdPopulation), hint: "σ, divides by n" },
             { label: "Variance (sample)", value: stat(s.varianceSample) },
             { label: "Variance (population)", value: stat(s.variancePopulation) },
+            { label: "Mean abs. deviation", value: stat(s.mad), hint: "MAD from mean" },
             { label: "Standard error", value: stat(s.standardError), hint: "s / √n" },
             { label: "Coeff. of variation", value: Number.isFinite(s.cv) ? `${num(s.cv * 100, 2)}%` : "—", hint: "s / |mean|" },
           ],

@@ -1,4 +1,5 @@
 import type { ToolVariant } from "@/config/tool-variants";
+import { extraDevVariants } from "@/features/tools/everyday/extra-definitions";
 
 /**
  * Preset pages of this category's tools: a distinct search phrase that opens a
@@ -1116,4 +1117,5 @@ export const developerVariants: ToolVariant[] = [
       keywords: ["hmac generator", "hmac sha256 generator", "hmac online", "hmac sha512", "generate hmac", "hmac calculator", "verify hmac signature"],
     },
   },
+  ...extraDevVariants,
 ];

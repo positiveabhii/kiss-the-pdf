@@ -1,4 +1,6 @@
 import type { ToolDefinition } from "@/types";
+import { extraMathCalcDefinitions } from "@/features/tools/utilities/extra-definitions";
+import { filesUtilityDefinitions } from "@/features/tools/files/definitions";
 
 /** Tool definitions (SEO copy included) for this category. See src/features/tools/kit/README.md. */
 export const utilitiesTools: ToolDefinition[] = [
@@ -1036,4 +1038,6 @@ export const utilitiesTools: ToolDefinition[] = [
     ],
     relatedTools: ["percentage-calculator", "fraction-calculator", "quadratic-equation-solver", "unit-converter", "logarithm-calculator"],
   },
+  ...extraMathCalcDefinitions,
+  ...filesUtilityDefinitions,
 ];

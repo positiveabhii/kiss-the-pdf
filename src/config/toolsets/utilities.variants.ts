@@ -1,4 +1,5 @@
 import type { ToolVariant } from "@/config/tool-variants";
+import { extraMathVariants } from "@/features/tools/utilities/extra-definitions";
 
 /**
  * Preset pages of this category's tools: a distinct search phrase that opens a
@@ -304,4 +305,5 @@ export const utilitiesVariants: ToolVariant[] = [
       ],
     },
   },
+  ...extraMathVariants,
 ];

@@ -196,9 +196,11 @@ function computeSales(v: CalcValues): CalcResult {
 }
 
 /** GST calculator; `mode` "vat" or "sales" turns it into the VAT or US sales tax calculator. */
-export default function GstCalculator({ mode = "gst" }: { mode?: string }) {
+export default function GstCalculator({ mode = "gst", direction = "add" }: { mode?: string; direction?: "add" | "remove" }) {
   const m: Mode = mode === "vat" || mode === "sales" ? mode : "gst";
-  if (m === "vat") return <CalculatorTool fields={VAT_FIELDS} compute={computeVat} />;
-  if (m === "sales") return <CalculatorTool fields={SALES_FIELDS} compute={computeSales} />;
-  return <CalculatorTool fields={GST_FIELDS} compute={computeGst} footer={<GstRatesSource />} />;
+  const applyDir = (fields: CalcField[]): CalcField[] =>
+    fields.map((f) => (f.key === "direction" && f.kind === "segmented" ? { ...f, default: direction } : f));
+  if (m === "vat") return <CalculatorTool fields={applyDir(VAT_FIELDS)} compute={computeVat} />;
+  if (m === "sales") return <CalculatorTool fields={applyDir(SALES_FIELDS)} compute={computeSales} />;
+  return <CalculatorTool fields={applyDir(GST_FIELDS)} compute={computeGst} footer={<GstRatesSource />} />;
 }

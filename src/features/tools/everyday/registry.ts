@@ -30,4 +30,9 @@ export const everydayTools: ToolLoaders = {
   "qr-code-scanner": () => import("./QrCodeScanner"),
   "barcode-generator": () => import("./BarcodeGenerator"),
   "lorem-ipsum-generator": () => import("./LoremIpsumGenerator"),
+  "leap-year-checker": () => import("./LeapYearChecker"),
+  "days-until-calculator": () => import("./DaysUntilCalculator"),
+  "excel-date-converter": () => import("./ExcelDateConverter"),
+  "julian-date-converter": () => import("./JulianDateConverter"),
+  "random-date-generator": () => import("./RandomDateGenerator"),
 };

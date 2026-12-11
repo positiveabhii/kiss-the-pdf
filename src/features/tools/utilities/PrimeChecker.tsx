@@ -1,13 +1,39 @@
 "use client";
 
-import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
+import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { divisorInfo, factorString, factorize, isPrime, nextPrime, parseBigInt, prevPrime, PRIME_LIMIT } from "./math";
+import { primeSieveRange } from "./math-extra";
+import { MultiCalc, type CalcMode } from "./MultiCalc";
 
-const FIELDS: CalcField[] = [{ key: "n", label: "Number", kind: "text", default: "1001", placeholder: "e.g. 97 or 600851475143", hint: "Whole numbers up to 10^24 (25 digits)." }];
+const CHECK_FIELDS: CalcField[] = [
+  { key: "n", label: "Number", kind: "text", default: "1001", placeholder: "e.g. 97 or 600851475143", hint: "Whole numbers up to 10^24 (25 digits)." },
+];
+
+const SIEVE_FIELDS: CalcField[] = [
+  { key: "start", label: "From", kind: "number", default: 1, min: 0, max: 1000000, step: 1 },
+  { key: "end", label: "To", kind: "number", default: 100, min: 2, max: 1000000, step: 1, hint: "Span up to 100,000 values." },
+];
 
 const group = (x: bigint) => x.toLocaleString("en-US");
 
-function compute(v: CalcValues): CalcResult {
+function listSmallDivisors(factors: [bigint, number][], limit = 256): string | null {
+  let divs = [BigInt(1)];
+  for (const [p, e] of factors) {
+    const next: bigint[] = [];
+    let mul = BigInt(1);
+    for (let i = 0; i <= e; i++) {
+      for (const d of divs) {
+        next.push(d * mul);
+        if (next.length > limit) return null;
+      }
+      mul *= p;
+    }
+    divs = next;
+  }
+  return divs.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map(group).join(", ");
+}
+
+function checkCompute(v: CalcValues): CalcResult {
   const t = v.s("n");
   if (!t.trim()) return { error: "Enter a whole number." };
   const n = parseBigInt(t);
@@ -26,6 +52,7 @@ function compute(v: CalcValues): CalcResult {
   const f = prime ? null : factorize(n);
   const info = f ? divisorInfo(f) : { count: BigInt(2), sum: n + BigInt(1) };
   const smallest = f?.factors[0]?.[0];
+  const allDivs = prime ? `1, ${group(n)}` : f && !f.unfactored ? listSmallDivisors(f.factors) : null;
   return {
     primary: {
       label: `${group(n)} is`,
@@ -39,6 +66,7 @@ function compute(v: CalcValues): CalcResult {
       { label: "Next prime", value: group(next) },
       { label: "Sum of divisors", value: info ? group(info.sum) : "—" },
       { label: "Even or odd", value: n % BigInt(2) === BigInt(0) ? "Even" : "Odd" },
+      ...(allDivs ? [{ label: "All factors (divisors)", value: allDivs }] : []),
     ],
     notes: [
       ...(f?.unfactored ? [`A large composite part (${f.unfactored}) could not be split quickly in the browser. Its smaller factors above are correct.`] : []),
@@ -47,6 +75,38 @@ function compute(v: CalcValues): CalcResult {
   };
 }
 
-export default function PrimeChecker() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+function sieveCompute(v: CalcValues): CalcResult {
+  const start = Math.floor(v.n("start"));
+  const end = Math.floor(v.n("end"));
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return { error: "Enter valid start and end integers." };
+  const primes = primeSieveRange(start, end);
+  return {
+    primary: {
+      label: `Primes from ${Math.min(start, end)} to ${Math.max(start, end)}`,
+      value: `${primes.length.toLocaleString("en-US")} primes`,
+      sub: primes.length ? `First: ${primes[0]} · Last: ${primes[primes.length - 1]}` : "No primes in this range.",
+    },
+    items: [
+      { label: "List", value: primes.slice(0, 60).join(", ") + (primes.length > 60 ? ` … (+${primes.length - 60} more)` : "") || "—" },
+      { label: "Density", value: `${((primes.length / Math.max(1, Math.abs(end - start) + 1)) * 100).toFixed(2)}%` },
+    ],
+    table: primes.length
+      ? {
+          caption: "Generated prime numbers",
+          columns: ["#", "Prime"],
+          rows: primes.slice(0, 500).map((p, i) => [i + 1, p]),
+          csvName: "prime-numbers.csv",
+        }
+      : undefined,
+    notes: ["Generated using the Sieve of Eratosthenes locally in your browser."],
+  };
+}
+
+const MODES: CalcMode[] = [
+  { id: "check", label: "Check & factorize", fields: CHECK_FIELDS, compute: checkCompute },
+  { id: "sieve", label: "Generate primes in range", fields: SIEVE_FIELDS, compute: sieveCompute },
+];
+
+export default function PrimeChecker({ mode }: { mode?: string }) {
+  return <MultiCalc modes={MODES} initial={mode} />;
 }

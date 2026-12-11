@@ -82,6 +82,13 @@ export function stdev(xs: number[], kind: "sample" | "population"): number {
   return Math.sqrt(variance(xs, kind));
 }
 
+/** Mean absolute deviation (MAD) around the sample mean: (1/n) Σ |xᵢ − x̄|. */
+export function meanAbsoluteDeviation(xs: number[]): number {
+  if (!xs.length) return NaN;
+  const m = mean(xs);
+  return sum(xs.map((x) => Math.abs(x - m))) / xs.length;
+}
+
 /** Adjusted Fisher–Pearson skewness, same as Excel SKEW (needs n ≥ 3). */
 export function skewness(xs: number[]): number {
   const n = xs.length;
@@ -184,6 +191,7 @@ export type Summary = {
   variancePopulation: number;
   sdSample: number;
   sdPopulation: number;
+  mad: number;
   standardError: number;
   cv: number;
   q1: number;
@@ -223,6 +231,7 @@ export function summarize(xs: number[], method: QuartileMethod = "inclusive"): S
     variancePopulation: variance(s, "population"),
     sdSample: sdS,
     sdPopulation: stdev(s, "population"),
+    mad: meanAbsoluteDeviation(s),
     standardError: n > 1 ? sdS / Math.sqrt(n) : NaN,
     cv: m !== 0 && n > 1 ? sdS / Math.abs(m) : NaN,
     q1,

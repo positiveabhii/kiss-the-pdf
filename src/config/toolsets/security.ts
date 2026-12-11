@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "@/types";
+import { filesPrivacyDefinitions } from "@/features/tools/files/definitions";
 
 /**
  * General security & privacy tools (password generators, hashes, encryption,
@@ -751,4 +752,5 @@ export const securityKitTools: ToolDefinition[] = [
     relatedTools: ["encrypt-file", "file-checksum-calculator", "qr-code-generator", "compress-pdf"],
   },
   // </files>
+  ...filesPrivacyDefinitions,
 ];

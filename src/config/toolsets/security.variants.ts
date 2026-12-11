@@ -1,4 +1,5 @@
 import type { ToolVariant } from "@/config/tool-variants";
+import { filesVariants } from "@/features/tools/files/definitions";
 
 /**
  * Preset pages of this category's tools: a distinct search phrase that opens a
@@ -243,4 +244,5 @@ export const securityVariants: ToolVariant[] = [
     },
   },
   // </files>
+  ...filesVariants,
 ];

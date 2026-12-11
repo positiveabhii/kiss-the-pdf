@@ -46,6 +46,7 @@ function compute(v: CalcValues) {
   };
 }
 
-export default function SalaryCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} columns={2} />;
+export default function SalaryCalculator({ period = "month" }: { period?: PayPeriod }) {
+  const fields: CalcField[] = FIELDS.map((f) => (f.key === "period" && f.kind === "select" ? { ...f, default: period } : f));
+  return <CalculatorTool fields={fields} compute={compute} columns={2} />;
 }

@@ -19,4 +19,9 @@ export const financeTools: ToolLoaders = {
   "tip-calculator": () => import("./TipCalculator"),
   "split-bill-calculator": () => import("./SplitBillCalculator"),
   "unit-price-calculator": () => import("./UnitPriceCalculator"),
+  "loan-payoff-calculator": () => import("./LoanPayoffCalculator"),
+  "credit-card-payoff-calculator": () => import("./CreditCardPayoffCalculator"),
+  "depreciation-calculator": () => import("./DepreciationCalculator"),
+  "overtime-calculator": () => import("./OvertimeCalculator"),
+  "work-hours-calculator": () => import("./WorkHoursCalculator"),
 };

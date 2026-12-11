@@ -21,6 +21,8 @@ import { textTools } from "./text/registry";
 import { socialTools } from "./social/registry";
 import { resumeTools } from "./resume/registry";
 import { promptTools } from "./prompts/registry";
+import { filesTools } from "./files/registry";
+import { deviceTools } from "./device/registry";
 
 /** Every implemented tool, by id. A tool id with no entry renders the "coming soon" panel. */
 export const toolLoaders: ToolLoaders = {
@@ -46,6 +48,8 @@ export const toolLoaders: ToolLoaders = {
   ...socialTools,
   ...resumeTools,
   ...promptTools,
+  ...filesTools,
+  ...deviceTools,
 };
 
 export function getToolLoader(id: string): ToolLoader | undefined {

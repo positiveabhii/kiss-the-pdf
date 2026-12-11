@@ -4,6 +4,7 @@ import { playDefinitions } from "@/features/tools/webdev/play/definitions";
 import { httpDefinitions } from "@/features/tools/webdev/http/definitions";
 import { gitDefinitions } from "@/features/tools/webdev/git/definitions";
 import { netDefinitions } from "@/features/tools/webdev/net/definitions";
+import { seoDefinitions } from "@/features/tools/webdev/seo/definitions";
 
 /**
  * Tool definitions (SEO copy included), category "Developer": formatters, web,
@@ -16,4 +17,5 @@ export const developerWebTools: ToolDefinition[] = [
   ...httpDefinitions,
   ...gitDefinitions,
   ...netDefinitions,
+  ...seoDefinitions,
 ];

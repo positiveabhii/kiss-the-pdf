@@ -13,7 +13,8 @@ const calculators = [
   "savings-goal-calculator", "rule-of-72-calculator", "tip-calculator", "split-bill-calculator", "unit-price-calculator", "gst-calculator",
   "profit-margin-calculator", "markup-calculator", "break-even-calculator", "revenue-projection-calculator", "commission-calculator",
   "salary-calculator", "freelance-rate-calculator", "roi-calculator", "roas-calculator", "conversion-rate-calculator", "ctr-calculator",
-  "cpm-calculator", "cpc-calculator",
+  "cpm-calculator", "cpc-calculator", "loan-payoff-calculator", "credit-card-payoff-calculator", "depreciation-calculator",
+  "overtime-calculator", "work-hours-calculator",
 ];
 
 export const coverage: Record<string, TemplateCoverage> = {

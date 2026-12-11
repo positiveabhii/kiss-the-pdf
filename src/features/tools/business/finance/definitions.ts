@@ -1,5 +1,6 @@
 import type { ToolDefinition } from "@/types";
 import type { ToolVariant } from "@/config/tool-variants";
+import { extraFinanceDefinitions, extraFinanceVariants } from "./extra-definitions";
 
 const H2 = (how: string) => [how, "Frequently Asked Questions", "Related Tools"];
 
@@ -590,7 +591,8 @@ export const financeDefinitions: ToolDefinition[] = [
     ],
     relatedTools: ["discount-calculator", "split-bill-calculator", "tip-calculator", "gst-calculator"],
   },
+  ...extraFinanceDefinitions,
 ];
 
 /** Variant pages for this group (spread into src/config/toolsets/business.variants.ts). */
-export const financeVariants: ToolVariant[] = [];
+export const financeVariants: ToolVariant[] = [...extraFinanceVariants];

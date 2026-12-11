@@ -1,4 +1,5 @@
 import type { ToolVariant } from "@/config/tool-variants";
+import { extraDateVariants } from "@/features/tools/everyday/extra-definitions";
 
 /**
  * Preset pages of this category's tools: a distinct search phrase that opens a
@@ -355,4 +356,5 @@ export const utilitiesEverydayVariants: ToolVariant[] = [
       ],
     },
   },
+  ...extraDateVariants,
 ];

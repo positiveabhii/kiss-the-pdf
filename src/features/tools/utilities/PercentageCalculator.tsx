@@ -1,6 +1,6 @@
 "use client";
 
-import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
+import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import { percentChange, percentDifference, percentOf, whatPercent } from "./math";
@@ -61,6 +61,25 @@ function changeCompute(v: CalcValues): CalcResult {
       { label: "Reverse change", value: b === 0 ? "—" : `${n(percentChange(b, a))}%`, hint: `From ${n(b)} back to ${n(a)}` },
     ],
     notes: [`Formula: (${n(b)} − ${n(a)}) ÷ |${n(a)}| × 100 = ${n(c)}%`, "Percentage change is not symmetric: going from 100 to 50 is −50%, but from 50 back to 100 is +100%."],
+  };
+}
+
+function diffCompute(v: CalcValues): CalcResult {
+  const a = v.n("a");
+  const b = v.n("b");
+  if (!need(a, b)) return { error: "Enter both values A and B." };
+  const avg = (a + b) / 2;
+  if (avg === 0) return { error: "Average of A and B is 0 — symmetric percentage difference is undefined when A = −B." };
+  const pct = percentDifference(a, b);
+  return {
+    primary: { label: "Percentage difference", value: `${n(pct)}%`, sub: `Absolute difference = ${n(Math.abs(a - b))}` },
+    items: [
+      { label: "Average of A and B", value: n(avg) },
+      { label: "Absolute difference", value: n(Math.abs(a - b)) },
+      { label: "% change (A → B)", value: a === 0 ? "—" : `${percentChange(a, b) > 0 ? "+" : ""}${n(percentChange(a, b))}%` },
+      { label: "% change (B → A)", value: b === 0 ? "—" : `${percentChange(b, a) > 0 ? "+" : ""}${n(percentChange(b, a))}%` },
+    ],
+    notes: ["Percentage difference is symmetric: |A − B| ÷ ((A + B) ÷ 2) × 100. Use it when comparing two values equally with no fixed baseline."],
   };
 }
 
@@ -144,8 +163,27 @@ const MODES: CalcMode[] = [
     ],
     compute: reverseCompute,
   },
+  {
+    id: "diff",
+    label: "% difference",
+    fields: [
+      { key: "a", label: "First value (A)", kind: "number", default: 120 },
+      { key: "b", label: "Second value (B)", kind: "number", default: 150 },
+    ],
+    compute: diffCompute,
+  },
 ];
 
-export default function PercentageCalculator({ mode }: { mode?: string }) {
-  return <MultiCalc modes={MODES} initial={mode} />;
+export default function PercentageCalculator({ mode, dir }: { mode?: string; dir?: "up" | "down" }) {
+  const modes: CalcMode[] = dir
+    ? MODES.map((m) =>
+        m.id === "adjust"
+          ? {
+              ...m,
+              fields: m.fields.map((f): CalcField => (f.key === "dir" && f.kind === "segmented" ? { ...f, default: dir } : f)),
+            }
+          : m
+      )
+    : MODES;
+  return <MultiCalc modes={modes} initial={mode} />;
 }

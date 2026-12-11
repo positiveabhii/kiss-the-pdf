@@ -16,8 +16,8 @@ const SAMPLE = `1:45:00
 type Mode = "list" | "clock";
 
 /** Add and subtract times (h:mm:ss), sum a list of durations, or add a duration to a time of day. */
-export default function TimeCalculator() {
-  const [mode, setMode] = useState<Mode>("list");
+export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode === "clock" ? "clock" : "list");
   const [text, setText] = useState(SAMPLE);
   const [bare, setBare] = useState<"m" | "h">("m");
   const [clock, setClock] = useState("09:00:00");

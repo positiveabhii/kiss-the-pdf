@@ -1,0 +1,41 @@
+"use client";
+
+import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
+import { fibonacciSequence } from "./math-extra";
+
+const FIELDS: CalcField[] = [
+  { key: "n", label: "Terms to generate (or Nth index)", kind: "number", default: 20, min: 1, max: 200, step: 1, hint: "Generates F(0) … F(N−1) up to 200 terms using exact BigInt." },
+];
+
+function compute(v: CalcValues): CalcResult {
+  const count = Math.floor(v.n("n"));
+  if (!(count >= 1 && count <= 200)) return { error: "Enter between 1 and 200 terms." };
+  const seq = fibonacciSequence(count);
+  const last = seq[seq.length - 1];
+  const prev = seq.length >= 2 ? seq[seq.length - 2] : BigInt(0);
+  const ratio = prev > BigInt(0) ? (Number(last) / Number(prev)).toFixed(10) : "—";
+  const sumAll = seq.reduce((a, b) => a + b, BigInt(0));
+
+  return {
+    primary: {
+      label: `F(${count - 1}) (${count}th term starting at F₀=0)`,
+      value: last.toLocaleString("en-US"),
+      sub: `Ratio F(${count - 1}) / F(${count - 2}) = ${ratio} (φ ≈ 1.6180339887)`,
+    },
+    items: [
+      { label: "Sequence preview", value: seq.slice(0, 15).map((x) => x.toString()).join(", ") + (seq.length > 15 ? "…" : "") },
+      { label: `Sum of first ${count} terms`, value: sumAll.toLocaleString("en-US") },
+      { label: "Digits in last term", value: String(last.toString().length) },
+    ],
+    table: {
+      caption: `Fibonacci sequence (first ${count} terms)`,
+      columns: ["Index n", "F(n)"],
+      rows: seq.map((val, i) => [i, val.toLocaleString("en-US")]),
+      csvName: "fibonacci-sequence.csv",
+    },
+  };
+}
+
+export default function FibonacciGenerator() {
+  return <CalculatorTool fields={FIELDS} compute={compute} />;
+}

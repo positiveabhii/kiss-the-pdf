@@ -4,6 +4,7 @@ import { playLoaders } from "./play/registry";
 import { httpLoaders } from "./http/registry";
 import { gitLoaders } from "./git/registry";
 import { netLoaders } from "./net/registry";
+import { seoLoaders } from "./seo/registry";
 
 /** Tool id (from src/config/toolsets/developer-web.ts) → lazy component import. One chunk per tool. */
 export const webdevTools: ToolLoaders = {
@@ -12,4 +13,5 @@ export const webdevTools: ToolLoaders = {
   ...httpLoaders,
   ...gitLoaders,
   ...netLoaders,
+  ...seoLoaders,
 };

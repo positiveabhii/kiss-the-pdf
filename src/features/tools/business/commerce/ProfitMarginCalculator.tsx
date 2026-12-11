@@ -94,6 +94,6 @@ const MODES: CalcMode[] = [
   },
 ];
 
-export default function ProfitMarginCalculator() {
-  return <ModeCalculator modes={MODES} />;
+export default function ProfitMarginCalculator({ mode }: { mode?: string }) {
+  return <ModeCalculator modes={MODES} initial={mode} />;
 }

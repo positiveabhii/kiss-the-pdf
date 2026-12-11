@@ -1,4 +1,5 @@
 import type { ToolVariant } from "@/config/tool-variants";
+import { extraStatsVariants } from "@/features/tools/data/stats/extra-variants";
 
 /**
  * Preset pages of this category's tools: a distinct search phrase that opens a
@@ -397,4 +398,5 @@ export const dataVariants: ToolVariant[] = [
       ],
     },
   },
+  ...extraStatsVariants,
 ];

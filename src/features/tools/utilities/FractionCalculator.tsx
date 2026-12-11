@@ -84,6 +84,6 @@ const MODES: CalcMode[] = [
   },
 ];
 
-export default function FractionCalculator() {
-  return <MultiCalc modes={MODES} />;
+export default function FractionCalculator({ mode }: { mode?: string }) {
+  return <MultiCalc modes={MODES} initial={mode} />;
 }

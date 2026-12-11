@@ -1,0 +1,66 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Notice, SecondaryButton, TextArea } from "@/features/tools/core/ui";
+import { Panel, StatGrid } from "@/features/tools/kit/ui";
+import { extractHeadings } from "./seo-core";
+
+const SAMPLE = `<h1>Complete Guide to Browser PDF Tools</h1>
+<h2>1. Merging & Splitting PDFs</h2>
+<h3>Preserve Bookmarks Safely</h3>
+<h2>2. Compressing Scanned Documents</h2>
+<h4>Lossless Stream Optimization</h4>
+<h2>Frequently Asked Questions</h2>`;
+
+export default function HeadingStructureChecker() {
+  const [html, setHtml] = useState(SAMPLE);
+  const { headings, warnings } = useMemo(() => extractHeadings(html), [html]);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Panel title="HTML markup" actions={<SecondaryButton onClick={() => setHtml(SAMPLE)}>Sample</SecondaryButton>}>
+        <TextArea rows={14} value={html} onChange={(e) => setHtml(e.target.value)} className="kp-scroll font-mono text-xs" spellCheck={false} />
+      </Panel>
+
+      <div className="space-y-3">
+        <StatGrid
+          columns={3}
+          items={[
+            { label: "Total headings", value: String(headings.length) },
+            { label: "H1 count", value: String(headings.filter((h) => h.level === 1).length) },
+            { label: "Hierarchy warnings", value: String(warnings.length) },
+          ]}
+        />
+
+        {warnings.length > 0 ? (
+          <div className="space-y-2">
+            {warnings.map((w, i) => (
+              <Notice key={i} tone="warning">{w}</Notice>
+            ))}
+          </div>
+        ) : (
+          headings.length > 0 && <Notice tone="info">Heading hierarchy follows sequential H1 → H2 → H3 nesting with no skipped levels.</Notice>
+        )}
+
+        <Panel title="Document outline">
+          {headings.length === 0 ? (
+            <p className="text-sm text-ink-muted">No &lt;h1&gt;–&lt;h6&gt; tags detected yet.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {headings.map((h, i) => (
+                <li
+                  key={i}
+                  style={{ paddingLeft: `${(h.level - 1) * 16 + 8}px` }}
+                  className="flex items-center gap-2 rounded border border-ink/15 bg-cream py-1.5 pr-3 text-sm"
+                >
+                  <span className="rounded bg-ink px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">H{h.level}</span>
+                  <span className="font-medium text-ink">{h.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </div>
+  );
+}

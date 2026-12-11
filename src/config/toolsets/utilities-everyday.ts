@@ -1,4 +1,6 @@
 import type { ToolDefinition } from "@/types";
+import { extraDateDefinitions } from "@/features/tools/everyday/extra-definitions";
+import { deviceDefinitions } from "@/features/tools/device/definitions";
 
 /** Tool definitions (SEO copy included), category "Utilities". See src/features/tools/kit/README.md. */
 export const utilitiesEverydayTools: ToolDefinition[] = [
@@ -947,4 +949,6 @@ export const utilitiesEverydayTools: ToolDefinition[] = [
     ],
     relatedTools: ["word-counter", "random-name-generator", "placeholder-image-generator", "mock-data-generator"],
   },
+  ...extraDateDefinitions,
+  ...deviceDefinitions,
 ];

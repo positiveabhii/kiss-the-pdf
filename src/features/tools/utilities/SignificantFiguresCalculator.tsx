@@ -1,0 +1,38 @@
+"use client";
+
+import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
+import { countSignificantFigures, roundToSigFigs, toScientificNotation } from "./math-extra";
+
+const FIELDS: CalcField[] = [
+  { key: "raw", label: "Number", kind: "text", default: "0.004520", placeholder: "e.g. 0.004520, 1200, 3.1400e5" },
+  { key: "sig", label: "Round to significant figures", kind: "number", default: 3, min: 1, max: 15, step: 1 },
+];
+
+function compute(v: CalcValues): CalcResult {
+  const raw = v.s("raw").trim();
+  const sig = Math.floor(v.n("sig"));
+  if (!raw) return { error: "Enter a number." };
+  if (!(sig >= 1 && sig <= 15)) return { error: "Significant figures target must be between 1 and 15." };
+
+  const counted = countSignificantFigures(raw);
+  const parsed = Number(raw.replace(/,/g, ""));
+  if (!Number.isFinite(parsed) || counted.count === 0) return { error: "Enter a valid decimal or E-notation number." };
+
+  const rounded = roundToSigFigs(parsed, sig);
+  const sci = toScientificNotation(Number(rounded));
+  return {
+    primary: { label: "Significant figures", value: String(counted.count), sub: `Rounded to ${sig} sig figs: ${rounded}` },
+    items: [
+      { label: `Rounded (${sig} sig figs)`, value: rounded },
+      { label: "In scientific notation", value: sci.scientific },
+      { label: "Input digits counted", value: counted.normalized },
+    ],
+    notes: [
+      "Rules: non-zero digits and zeros between them are significant; leading zeros are not; trailing zeros after a decimal point are significant; trailing zeros in a whole number without a decimal point are ambiguous (treated as non-significant).",
+    ],
+  };
+}
+
+export default function SignificantFiguresCalculator() {
+  return <CalculatorTool fields={FIELDS} compute={compute} />;
+}

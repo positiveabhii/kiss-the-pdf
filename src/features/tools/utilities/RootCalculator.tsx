@@ -1,0 +1,49 @@
+"use client";
+
+import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
+import { num } from "@/features/tools/kit/format";
+import { simplifyNthRoot } from "./math-extra";
+
+const n = (v: number) => num(v, 8);
+
+const FIELDS: CalcField[] = [
+  { key: "radicand", label: "Number (x)", kind: "number", default: 72, step: 1 },
+  { key: "index", label: "Root degree (n)", kind: "number", default: 2, min: 2, max: 100, step: 1, hint: "2 = square root (√x), 3 = cube root (∛x), etc." },
+];
+
+function compute(v: CalcValues): CalcResult {
+  const x = v.n("radicand");
+  const idx = Math.floor(v.n("index"));
+  if (!Number.isFinite(x)) return { error: "Enter a valid number." };
+  if (!(idx >= 2 && idx <= 100)) return { error: "Root degree n must be an integer between 2 and 100." };
+  if (x < 0 && idx % 2 === 0) return { error: "Even roots of negative numbers are complex (imaginary): try an odd root degree or a positive number." };
+
+  const res = simplifyNthRoot(x, idx);
+  const radicalSymbol = idx === 2 ? "√" : idx === 3 ? "∛" : idx === 4 ? "∜" : `${idx}√`;
+  const simplifiedText = Number.isInteger(x) && Math.abs(x) <= 1e9
+    ? res.inside === 1
+      ? String(res.outside)
+      : res.outside === 1
+        ? `${radicalSymbol}${res.inside}`
+        : `${res.outside}${radicalSymbol}${res.inside}`
+    : "Decimal input (exact form for integers)";
+
+  return {
+    primary: {
+      label: `${idx === 2 ? "Square root" : idx === 3 ? "Cube root" : `${idx}th root`} (${radicalSymbol}${x})`,
+      value: n(res.value),
+      sub: Number.isInteger(x) && Math.abs(x) <= 1e9 ? `Simplified radical: ${simplifiedText}` : undefined,
+    },
+    items: [
+      { label: "Simplified radical form", value: simplifiedText },
+      { label: "Coefficient outside", value: String(res.outside) },
+      { label: "Radicand remaining inside", value: String(res.inside) },
+      { label: "Principal & opposite (even root)", value: idx % 2 === 0 && x > 0 ? `± ${n(res.value)}` : n(res.value) },
+      { label: "Reciprocal (1 / root)", value: res.value !== 0 ? n(1 / res.value) : "Undefined" },
+    ],
+  };
+}
+
+export default function RootCalculator() {
+  return <CalculatorTool fields={FIELDS} compute={compute} />;
+}
