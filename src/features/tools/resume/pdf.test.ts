@@ -54,6 +54,18 @@ describe("PDF export", () => {
     expect(text.indexOf("SKILLS")).toBeLessThan(text.indexOf("Elasticsearch"));
   });
 
+  it.each(["modern-minimal", "exec-boardroom", "academic-research", "exec-serif"])(
+    "extracts complete section headings before their content in %s",
+    async (id) => {
+      const r = EXAMPLE_BY_ID.get("software-engineer")!.build();
+      const t = TEMPLATES.find((template) => template.id === id)!;
+      const { bytes } = await pdfFor({ ...r, settings: { ...r.settings, template: t.id, font: t.font, headingFont: "" } });
+      const lines = (await extract(bytes)).join("\n").split("\n").map((line) => line.trim());
+      for (const heading of ["SUMMARY", "EXPERIENCE", "CERTIFICATIONS"]) expect(lines).toContain(heading);
+      expect(lines.indexOf("EXPERIENCE")).toBeLessThan(lines.findIndex((line) => line.includes("Kestrel Commerce")));
+    },
+  );
+
   it("sets metadata and clickable links", async () => {
     const r = EXAMPLE_BY_ID.get("data-analyst")!.build();
     const { bytes } = await pdfFor(r);
