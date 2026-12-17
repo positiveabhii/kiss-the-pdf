@@ -12,6 +12,7 @@ import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd as toJsonLd } from "@/lib/json-ld";
 import { publisherRef } from "@/lib/schema";
 import { ToolDirectory } from "./tool-directory";
+import { buildToolSearchData } from "@/config/tool-index";
 import { NEW_TAB } from "@/lib/new-tab";
 
 export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.tools, path: "/tools" });
@@ -45,7 +46,7 @@ export default function AllToolsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <BreadcrumbJsonLd trail={[{ name: "All tools", path: "/tools" }]} />
-      <ToolDirectory />
+      <ToolDirectory searchData={buildToolSearchData()} />
 
       <section aria-labelledby="directory-index" className="mx-auto mt-12 w-full max-w-6xl space-y-8 border-t-2 border-ink pt-10">
         <div>

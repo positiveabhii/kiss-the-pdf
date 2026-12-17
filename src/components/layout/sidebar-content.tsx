@@ -51,7 +51,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
   // The Prompts category lists the prompts themselves; each opens its card on the category page.
   const promptEntries = useMemo<ToolIndexEntry[]>(
     () =>
-      prompts.map((p) => ({ id: p.id, name: p.title, description: "", category: "Prompts", href: `${categoryHref("Prompts")}#${p.id}`, icon: "MessageSquareText" })),
+      prompts.map((p) => ({ id: p.id, name: p.title, category: "Prompts", href: `${categoryHref("Prompts")}#${p.id}`, icon: "MessageSquareText" })),
     [prompts]
   );
   const pathname = usePathname();

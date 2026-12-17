@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import * as LucideIcons from "lucide-react";
+import { ToolIcon } from "@/components/layout/tool-icon";
 import { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { categoryStyle } from "@/config/category-style";
@@ -12,7 +12,6 @@ interface ToolCardProps {
 }
 
 export function ToolCard({ tool }: ToolCardProps) {
-  const Icon = tool.icon ? (LucideIcons[tool.icon as keyof typeof LucideIcons] as React.ElementType) : LucideIcons.File;
   const isPlanned = tool.status === "planned";
 
   return (
@@ -27,7 +26,7 @@ export function ToolCard({ tool }: ToolCardProps) {
     >
       <div className="flex items-center justify-between mb-4">
         <div className={cn("kp-tile h-12 w-12 rounded-xl", categoryStyle(tool.category).tile)}>
-          {Icon && <Icon size={22} strokeWidth={2} aria-hidden="true" />}
+          <ToolIcon name={tool.icon} size={22} strokeWidth={2} aria-hidden="true" />
         </div>
         {isPlanned && (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-paper text-ink-soft">

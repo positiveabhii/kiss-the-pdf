@@ -12,14 +12,44 @@
  */
 
 /** Single pages by slug, e.g. "lobster-font" or "compress-pdf-to-20kb". */
-const NOINDEX_SLUGS: ReadonlySet<string> = new Set<string>([]);
+const NOINDEX_SLUGS: ReadonlySet<string> = new Set<string>([
+  // Same job as another indexed page; the other page is the one that ranks.
+  "sha256-checksum", // sha256-generator
+  "image-metadata-viewer", // exif-viewer
+  "date-format-converter", // date-formatter
+  "time-duration-calculator", // time-calculator
+  "svg-inspector", // svg-viewer
+  "sort-and-filter-csv", // csv-viewer
+  // Very little search demand on their own.
+  "dot-case-converter",
+  "path-case-converter",
+  "constant-case-converter",
+  "decimal-to-octal",
+  "octal-to-decimal",
+  "octal-to-text",
+  "httpie-command-generator",
+  "css-noise-generator",
+  "css-pattern-generator",
+  "smart-quotes-to-straight-quotes",
+  "random-base64-generator",
+  "random-hex-generator",
+  "targz-create",
+  "missing-value-finder",
+  "merge-csv-columns",
+  "split-csv-column",
+  "semver-parser",
+]);
 
 /**
  * Every preset page built on one of these base tools, e.g. "free-fonts" holds
  * the per-font pages (/lobster-font, /roboto-font, ...). The base tool's own
  * page is not affected; list its slug in NOINDEX_SLUGS for that.
  */
-const NOINDEX_PRESETS_OF: ReadonlySet<string> = new Set<string>([]);
+const NOINDEX_PRESETS_OF: ReadonlySet<string> = new Set<string>([
+  // 41 "<paid font> alternative" pages built from one template. The hub
+  // /premium-font-alternatives stays indexed and links to every one of them.
+  "premium-font-alternatives",
+]);
 
 /** Whether the page at /<slug> should be indexed. `baseToolId` is set for preset pages. */
 export function isIndexable(slug: string, baseToolId?: string): boolean {

@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext } from "react";
-import type { ToolIndex } from "@/config/tool-index";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { ToolIndex, ToolSearchData } from "@/config/tool-index";
 
 const EMPTY: ToolIndex = { tools: [], variantPaths: [], prompts: [] };
 const ToolIndexContext = createContext<ToolIndex>(EMPTY);
@@ -11,7 +11,33 @@ export function ToolIndexProvider({ value, children }: { value: ToolIndex; child
   return <ToolIndexContext.Provider value={value}>{children}</ToolIndexContext.Provider>;
 }
 
-/** Every tool's id, name, description, category, href, icon and a few keywords. */
+/** Every tool's id, name, category, href and icon. Descriptions and keywords: useToolSearchData(). */
 export function useToolIndex(): ToolIndex {
   return useContext(ToolIndexContext);
+}
+
+let searchDataPromise: Promise<ToolSearchData> | undefined;
+
+/**
+ * Tool descriptions and keywords for search, fetched from /tool-search.json the
+ * first time `enabled` is true and shared afterwards. Empty until loaded (and
+ * if the fetch fails, so search still works on names and categories).
+ */
+export function useToolSearchData(enabled: boolean): ToolSearchData {
+  const [data, setData] = useState<ToolSearchData>({});
+  useEffect(() => {
+    if (!enabled) return;
+    searchDataPromise ??= fetch("/tool-search.json")
+      .then((r) => (r.ok ? (r.json() as Promise<ToolSearchData>) : {}))
+      .catch(() => {
+        searchDataPromise = undefined;
+        return {};
+      });
+    let live = true;
+    searchDataPromise.then((d) => live && setData(d));
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return data;
 }

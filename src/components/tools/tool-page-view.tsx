@@ -1,4 +1,5 @@
-import * as LucideIcons from "lucide-react";
+import { Info } from "lucide-react";
+import { ToolIcon } from "@/components/layout/tool-icon";
 import { siteConfig } from "@/config/site";
 import { pdfToolIds } from "@/config/tools";
 import { toolVariants, type ToolVariant } from "@/config/tool-variants";
@@ -173,8 +174,6 @@ export function ToolPageView({
   } : null;
 
   const style = categoryStyle(toolConfig.category);
-  const ToolIcon = ((toolConfig.icon && (LucideIcons[toolConfig.icon as keyof typeof LucideIcons] as React.ElementType)) ||
-    LucideIcons.File) as React.ElementType;
 
   return (
     <>
@@ -200,7 +199,7 @@ export function ToolPageView({
       <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">
         <MobileNavButton />
         <span className={`kp-tile hidden h-11 w-11 shrink-0 rounded-xl sm:inline-flex ${style.tile}`}>
-          <ToolIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+          <ToolIcon name={toolConfig.icon} size={20} strokeWidth={2.2} aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{categoryLabel(toolConfig.category)}</p>
@@ -217,7 +216,7 @@ export function ToolPageView({
             href="#about-tool"
             className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-sm font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
           >
-            <LucideIcons.Info size={16} aria-hidden="true" />
+            <Info size={16} aria-hidden="true" />
             <span className="sm:hidden">About</span>
             <span className="hidden sm:inline">About &amp; FAQ</span>
           </a>
@@ -244,7 +243,7 @@ export function ToolPageView({
         </p>
         {notice && (
           <p className="mx-auto mt-2 flex max-w-6xl items-start gap-1.5 text-[13px] font-medium leading-snug text-ink-soft">
-            <LucideIcons.Info size={14} className="mt-0.5 shrink-0 text-ink" aria-hidden="true" />
+            <Info size={14} className="mt-0.5 shrink-0 text-ink" aria-hidden="true" />
             <span>
               <GuideText text={notice} />
             </span>

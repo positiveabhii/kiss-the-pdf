@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { useToolIndex } from "@/components/tool-index-provider";
+import { useToolIndex, useToolSearchData } from "@/components/tool-index-provider";
+import { matchesToolQuery } from "@/lib/tool-search";
 import { categoryStyle } from "@/config/category-style";
 import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
@@ -20,6 +21,7 @@ export function openSearch() {
 export function SearchModal() {
   const { tools } = useToolIndex();
   const [open, setOpen] = useState(false);
+  const searchData = useToolSearchData(open);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,13 +60,7 @@ export function SearchModal() {
 
   const q = query.trim().toLowerCase();
   const results = (q
-    ? tools.filter(
-        (tool) =>
-          tool.name.toLowerCase().includes(q) ||
-          tool.description.toLowerCase().includes(q) ||
-          tool.category.toLowerCase().includes(q) ||
-          tool.keywords?.some((k) => k.toLowerCase().includes(q))
-      )
+    ? tools.filter((tool) => matchesToolQuery(tool, q, searchData[tool.id]))
     : tools
   ).slice(0, 60);
 
@@ -125,7 +121,7 @@ export function SearchModal() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-display text-sm font-extrabold text-ink">{tool.name}</span>
-                      <span className="block truncate text-xs text-ink-muted">{tool.description}</span>
+                      <span className="block truncate text-xs text-ink-muted">{searchData[tool.id]?.description ?? ""}</span>
                     </span>
                     <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{categoryLabel(tool.category)}</span>
                   </button>

@@ -2,8 +2,10 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import * as LucideIcons from "lucide-react";
+import { toolIcon } from "@/components/layout/tool-icon";
 import { useToolIndex } from "@/components/tool-index-provider";
+import type { ToolSearchData } from "@/config/tool-index";
+import { matchesToolQuery } from "@/lib/tool-search";
 import { ToolCategory } from "@/types";
 import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
@@ -15,10 +17,9 @@ import { NEW_TAB } from "@/lib/new-tab";
 
 const CATEGORY_IDS: ToolCategory[] = CATEGORIES;
 
-const iconFor = (name?: string) =>
-  ((name && (LucideIcons[name as keyof typeof LucideIcons] as React.ElementType)) || LucideIcons.File) as React.ElementType;
+const iconFor = toolIcon;
 
-export function ToolDirectory() {
+export function ToolDirectory({ searchData }: { searchData: ToolSearchData }) {
   const { tools } = useToolIndex();
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | "All">("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,14 +35,9 @@ export function ToolDirectory() {
     return tools.filter((tool) => {
       if (selectedCategory !== "All" && tool.category !== selectedCategory) return false;
       if (!q) return true;
-      return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.category.toLowerCase().includes(q) ||
-        tool.keywords?.some((k) => k.toLowerCase().includes(q))
-      );
+      return matchesToolQuery(tool, q, searchData[tool.id]);
     });
-  }, [tools, selectedCategory, searchQuery]);
+  }, [tools, selectedCategory, searchQuery, searchData]);
 
   const countIn = (c: ToolCategory) => tools.filter((t) => t.category === c).length;
 
@@ -147,7 +143,7 @@ export function ToolDirectory() {
                     <h3 className="truncate font-display text-[15px] font-extrabold tracking-tight text-ink">{tool.name}</h3>
                     <ArrowUpRight size={16} className="shrink-0 text-ink-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                   </div>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft">{tool.description}</p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft">{searchData[tool.id]?.description}</p>
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between border-t-2 border-ink/10 pt-2.5">

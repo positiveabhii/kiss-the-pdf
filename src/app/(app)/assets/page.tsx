@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Download, FileSpreadsheet, FolderArchive, Layers, ShieldCheck, Sparkles, Type } from "lucide-react";
+import { ArrowRight, Download, FileSpreadsheet, Layers, ShieldCheck, Sparkles, Type } from "lucide-react";
 
 import { Breadcrumbs, SectionHeading, TagChip } from "@/components/article/article-parts";
 import { JsonLd } from "@/components/seo/json-ld";

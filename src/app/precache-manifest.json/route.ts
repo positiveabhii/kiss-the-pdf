@@ -31,6 +31,8 @@ export function GET() {
   const assets = [
     ...walk(path.join(root, ".next", "static"), "/_next/static"),
     ...walk(path.join(root, "public", "vendor"), "/vendor"),
+    // Descriptions and keywords for the ⌘K search, so it searches them offline too.
+    "/tool-search.json",
   ].sort();
   return Response.json({ assets });
 }
