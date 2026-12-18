@@ -14,6 +14,7 @@ import { Inspect, useInspection, type Inspection } from "./components/inspect";
 import {
   detectXfa,
   fillForm,
+  formatMissingChars,
   hasAcroFields,
   listFields,
   type FieldInfo,
@@ -440,8 +441,9 @@ export default function FillPdfForms() {
         const parts = [`${result.changed} field${result.changed === 1 ? "" : "s"} filled`];
         if (result.flattened) parts.push(`${result.flattened.fields} flattened into the page`);
         if (result.viewerRendered) {
+          const chars = result.missingChars?.length ? ` (${formatMissingChars(result.missingChars)})` : "";
           parts.push(
-            "some values use characters the built-in font can't draw, so readers will render them (most do)"
+            `some values use characters${chars} the PDF font can't draw, so readers will render them (most do)`
           );
         }
         return {
