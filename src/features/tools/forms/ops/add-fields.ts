@@ -12,7 +12,14 @@ import {
 } from "pdf-lib";
 
 import { loadPdf, UserFacingError } from "../../core/pdf-io";
-import { detectXfa, ensureDefaultFontResource, multilineFitSize } from "./form-fields";
+import {
+  assertFontSupports,
+  detectXfa,
+  embedNotoFont,
+  ensureDefaultFontResource,
+  multilineFitSize,
+  type FontLoader,
+} from "./form-fields";
 import { pageFrame, uprightPlacement, visualRectToUser, type VisualRect } from "./geometry";
 
 /**
@@ -175,7 +182,11 @@ export interface AddFieldsResult {
   xfaRemoved: boolean;
 }
 
-export async function addFormFields(bytes: Uint8Array, fields: DesignField[]): Promise<AddFieldsResult> {
+export async function addFormFields(
+  bytes: Uint8Array,
+  fields: DesignField[],
+  loadFont?: FontLoader
+): Promise<AddFieldsResult> {
   if (fields.length === 0) throw new UserFacingError("Place at least one field on the page first.");
   const doc = await loadPdf(bytes);
   const xfa = detectXfa(doc);
@@ -189,6 +200,24 @@ export async function addFormFields(bytes: Uint8Array, fields: DesignField[]): P
   const problems = designProblems(fields, existing);
   if (problems.length) throw new UserFacingError(problems[0]);
 
+  const needsTextFont = fields.some((f) => f.type === "text" || f.type === "date" || f.type === "dropdown");
+  const textFont = needsTextFont ? await embedNotoFont(doc, loadFont) : undefined;
+  if (textFont) {
+    const entries: { label: string; text: string }[] = [];
+    for (const f of fields) {
+      if (f.type === "text" || f.type === "date") {
+        if (f.defaultValue) entries.push({ label: f.name, text: f.defaultValue });
+      } else if (f.type === "dropdown") {
+        for (const opt of f.options) {
+          const trimmed = opt.trim();
+          if (trimmed) entries.push({ label: f.name, text: trimmed });
+        }
+        if (f.defaultValue) entries.push({ label: f.name, text: f.defaultValue });
+      }
+    }
+    assertFontSupports(entries, textFont);
+  }
+
   const pages = doc.getPages();
   const created: AddFieldsResult["created"] = [];
   // Fields whose /DA should say "auto size" (0 Tf) in the saved file.
@@ -199,6 +228,7 @@ export async function addFormFields(bytes: Uint8Array, fields: DesignField[]): P
     const page = pages[f.pageIndex];
     if (!page) throw new UserFacingError(`Page ${f.pageIndex + 1} doesn't exist.`);
     const opts = widgetOptions(page, f.rect);
+    const textOpts = textFont ? { ...opts, font: textFont } : opts;
     switch (f.type) {
       case "text":
       case "date": {
@@ -206,7 +236,7 @@ export async function addFormFields(bytes: Uint8Array, fields: DesignField[]): P
         if (f.multiline && f.type === "text") tf.enableMultiline();
         if (f.defaultValue) tf.setText(f.defaultValue);
         if (f.required) tf.enableRequired();
-        tf.addToPage(page, opts);
+        tf.addToPage(page, textOpts);
         snapLastWidget(tf, page, f.rect);
         if (f.fontSize > 0) tf.setFontSize(f.fontSize);
         else {
@@ -243,7 +273,7 @@ export async function addFormFields(bytes: Uint8Array, fields: DesignField[]): P
         dd.addOptions(options);
         if (f.defaultValue && options.includes(f.defaultValue)) dd.select(f.defaultValue);
         if (f.required) dd.enableRequired();
-        dd.addToPage(page, opts);
+        dd.addToPage(page, textOpts);
         snapLastWidget(dd, page, f.rect);
         if (f.fontSize > 0) dd.setFontSize(f.fontSize);
         else {
@@ -272,12 +302,12 @@ export async function addFormFields(bytes: Uint8Array, fields: DesignField[]): P
   }
 
   try {
-    form.updateFieldAppearances();
+    form.updateFieldAppearances(textFont);
     for (const af of autoSized) {
       const da = af.getDefaultAppearance();
       if (da) af.setDefaultAppearance(da.replace(/(\d+(?:\.\d+)?)\s+Tf/, "0 Tf"));
     }
-    ensureDefaultFontResource(doc, form);
+    ensureDefaultFontResource(doc, form, textFont ?? form.getDefaultFont());
   } catch (e) {
     if (e instanceof Error && /cannot encode|WinAnsi/i.test(e.message)) {
       throw new UserFacingError(

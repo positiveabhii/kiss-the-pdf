@@ -17,6 +17,7 @@ import {
   drawObject,
   popGraphicsState,
   pushGraphicsState,
+  type PDFFont,
   type PDFForm,
 } from "pdf-lib";
 
@@ -156,7 +157,133 @@ function isEncodingError(e: unknown): boolean {
   return e instanceof Error && /cannot encode|WinAnsi/i.test(e.message);
 }
 
-function charsError(): UserFacingError {
+/** Reads a bundled font by its public path ("/fonts/…"). Tests pass one that reads from disk. */
+export type FontLoader = (path: string) => Promise<ArrayBuffer | Uint8Array>;
+
+const NOTO_FONT_PATH = "/fonts/NotoSans-Regular.ttf";
+const fontCache = new Map<string, Promise<ArrayBuffer>>();
+
+function fetchFont(path: string): Promise<ArrayBuffer> {
+  let p = fontCache.get(path);
+  if (!p) {
+    p = fetch(path).then((r) => {
+      if (!r.ok) throw new Error("Couldn't load the PDF font. Check your connection and try again.");
+      return r.arrayBuffer();
+    });
+    p.catch(() => fontCache.delete(path));
+    fontCache.set(path, p);
+  }
+  return p;
+}
+
+/**
+ * `@pdf-lib/fontkit`'s OpenType shaper (`StateMachine.match`, used for Indic
+ * scripts) calls `regeneratorRuntime.mark/wrap`. `regenerator-runtime` uses
+ * `Function(...)`, which violates the site's CSP, so install a small CSP-safe
+ * shim when absent.
+ */
+function ensureFontkitRegenerator(): void {
+  const g = globalThis as { regeneratorRuntime?: unknown };
+  if (g.regeneratorRuntime) return;
+  g.regeneratorRuntime = {
+    mark: <T>(fn: T): T => fn,
+    wrap(
+      innerFn: (ctx: { prev: number; next: number | string; done: boolean; stop(): undefined }) => unknown
+    ) {
+      const ctx = {
+        prev: 0,
+        next: 0 as number | string,
+        done: false,
+        stop(): undefined {
+          this.done = true;
+          return undefined;
+        },
+      };
+      return {
+        next() {
+          if (ctx.done) return { value: undefined, done: true };
+          ctx.prev = typeof ctx.next === "number" ? ctx.next : 0;
+          const value = innerFn(ctx);
+          return ctx.done ? { value: undefined, done: true } : { value, done: false };
+        },
+      };
+    },
+  };
+}
+
+export async function embedNotoFont(doc: PDFDocument, loadFont: FontLoader = fetchFont): Promise<PDFFont> {
+  ensureFontkitRegenerator();
+  const [fontkit, fontBytes] = await Promise.all([
+    import("@pdf-lib/fontkit").then((m) => m.default),
+    loadFont(NOTO_FONT_PATH),
+  ]);
+  doc.registerFontkit(fontkit);
+  // Full font, not a subset: pdf-lib subsetting drops glyphs in Apple Preview and needs regeneratorRuntime.
+  return doc.embedFont(fontBytes, { subset: false });
+}
+
+function findMissingChars(text: string, supported: Set<number>, seen = new Set<string>()): string[] {
+  const missing: string[] = [];
+  for (const ch of text) {
+    const cp = ch.codePointAt(0)!;
+    if (cp <= 32 || /\s/.test(ch)) continue;
+    if (!supported.has(cp) && !seen.has(ch)) {
+      seen.add(ch);
+      missing.push(ch);
+    }
+  }
+  return missing;
+}
+
+export function formatMissingChars(chars: string[]): string {
+  const shown = chars.slice(0, 5).map((c) => `"${c}"`).join(", ");
+  return chars.length > 5 ? `${shown}, …` : shown;
+}
+
+export function assertFontSupports(entries: { label: string; text: string }[], font: PDFFont): void {
+  const supported = new Set(font.getCharacterSet());
+  for (const { label, text } of entries) {
+    if (!text) continue;
+    const missing = findMissingChars(text, supported);
+    if (missing.length > 0) {
+      throw new UserFacingError(
+        `The PDF font can't draw ${formatMissingChars(missing)} in "${label}". Remove or replace ${missing.length === 1 ? "that character" : "those characters"}.`
+      );
+    }
+  }
+}
+
+function dirtyFieldTextEntries(form: PDFForm): { label: string; text: string }[] {
+  const entries: { label: string; text: string }[] = [];
+  for (const f of form.getFields()) {
+    if (!f.needsAppearancesUpdate()) continue;
+    if (f instanceof PDFTextField) {
+      const text = safe(() => f.getText() ?? "", "");
+      if (text) entries.push({ label: f.getName(), text });
+    } else if (f instanceof PDFDropdown || f instanceof PDFOptionList) {
+      const text = safe(() => f.getSelected().join(""), "");
+      if (text) entries.push({ label: f.getName(), text });
+    }
+  }
+  return entries;
+}
+
+function missingFieldChars(form: PDFForm, font: PDFFont): string[] {
+  const supported = new Set(font.getCharacterSet());
+  const seen = new Set<string>();
+  const missing: string[] = [];
+  for (const { text } of dirtyFieldTextEntries(form)) {
+    missing.push(...findMissingChars(text, supported, seen));
+  }
+  return missing;
+}
+
+function charsError(missing: string[] = []): UserFacingError {
+  if (missing.length > 0) {
+    return new UserFacingError(
+      `Some values use characters the PDF font can't draw (${formatMissingChars(missing)}), so they can't be flattened into the page. Fill without flattening, or remove ${missing.length === 1 ? "that character" : "those characters"}.`
+    );
+  }
   return new UserFacingError(
     "Some values use characters the built-in PDF font can't draw (for example non-Latin scripts or emoji), so they can't be flattened into the page. Fill without flattening, or use Latin characters."
   );
@@ -189,8 +316,11 @@ export function fitMultilineFontSize(f: PDFTextField, text: string): void {
  * into a field) look the /DA font up in the AcroForm's /DR. pdf-lib only puts
  * its font into each appearance stream, so register it in /DR too.
  */
-export function ensureDefaultFontResource(doc: PDFDocument, form: PDFForm): void {
-  const font = form.getDefaultFont();
+export function ensureDefaultFontResource(
+  doc: PDFDocument,
+  form: PDFForm,
+  font: PDFFont = form.getDefaultFont()
+): void {
   const af = form.acroForm.dict;
   let dr = af.lookup(PDFName.of("DR"));
   if (!(dr instanceof PDFDict)) {
@@ -213,14 +343,20 @@ export function ensureDefaultFontResource(doc: PDFDocument, form: PDFForm): void
  * forever (and multi-line auto into a huge single line). Take the snapshot
  * before changing values; the generated appearances keep the computed size.
  */
-export function snapshotDA(form: PDFForm): () => void {
+export function snapshotDA(form: PDFForm): (keepNewFont?: boolean) => void {
   const saved = form.getFields().map((f) => [f.acroField, f.acroField.getDefaultAppearance()] as const);
-  return () => {
+  return (keepNewFont = false) => {
     const TF = /(\/[^\s/]+)\s+(\d+(?:\.\d+)?)\s+Tf/;
     for (const [af, before] of saved) {
       const after = af.getDefaultAppearance();
-      if (before !== undefined && TF.test(before)) af.setDefaultAppearance(before);
-      else if (after && TF.test(after)) {
+      if (before !== undefined && TF.test(before)) {
+        if (keepNewFont && after && TF.test(after)) {
+          const size = before.match(TF)![2];
+          af.setDefaultAppearance(after.replace(TF, `$1 ${size} Tf`));
+        } else {
+          af.setDefaultAppearance(before);
+        }
+      } else if (after && TF.test(after)) {
         // Field had no font yet: keep pdf-lib's font, size auto.
         af.setDefaultAppearance(after.replace(TF, "$1 0 Tf"));
       }
@@ -319,14 +455,20 @@ export interface FlattenStats {
  * Bake every field's current appearance into its page and remove the field.
  * Appearances are regenerated first (pdf-lib) so typed values show.
  */
-export function flattenFormInPlace(doc: PDFDocument, form: PDFForm = doc.getForm()): FlattenStats {
+export function flattenFormInPlace(
+  doc: PDFDocument,
+  form: PDFForm = doc.getForm(),
+  font?: PDFFont
+): FlattenStats {
   const restoreDA = snapshotDA(form);
-  try {
+  if (font) {
+    const missing = missingFieldChars(form, font);
+    if (missing.length > 0) throw charsError(missing);
+    form.updateFieldAppearances(font);
+    restoreDA(true);
+  } else {
     form.updateFieldAppearances();
     restoreDA();
-  } catch (e) {
-    if (isEncodingError(e)) throw charsError();
-    throw e;
   }
   const annotMap = annotationPageMap(doc);
   const pages = doc.getPages();
@@ -375,14 +517,26 @@ export function flattenFormInPlace(doc: PDFDocument, form: PDFForm = doc.getForm
   return stats;
 }
 
-export async function flattenForm(bytes: Uint8Array): Promise<{ data: Uint8Array; stats: FlattenStats; xfaOnly: boolean }> {
+export async function flattenForm(
+  bytes: Uint8Array,
+  loadFont?: FontLoader
+): Promise<{ data: Uint8Array; stats: FlattenStats; xfaOnly: boolean }> {
   const doc = await loadPdf(bytes);
   const xfa = detectXfa(doc);
   if (xfa.xfaOnly) return { data: bytes, stats: { fields: 0, drawn: 0, removedWithoutDrawing: 0 }, xfaOnly: true };
   if (!hasAcroFields(doc)) return { data: bytes, stats: { fields: 0, drawn: 0, removedWithoutDrawing: 0 }, xfaOnly: false };
-  const stats = flattenFormInPlace(doc);
-  const data = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
-  return { data, stats, xfaOnly: false };
+  try {
+    const stats = flattenFormInPlace(doc);
+    const data = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+    return { data, stats, xfaOnly: false };
+  } catch (e) {
+    if (!isEncodingError(e)) throw e;
+    const retry = await loadPdf(bytes);
+    const font = await embedNotoFont(retry, loadFont);
+    const stats = flattenFormInPlace(retry, retry.getForm(), font);
+    const data = await retry.save({ useObjectStreams: true, updateFieldAppearances: false });
+    return { data, stats, xfaOnly: false };
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -394,13 +548,16 @@ export interface FillResult {
   flattened: FlattenStats | null;
   /** Appearances couldn't be generated for some values; viewers will render them. */
   viewerRendered: boolean;
+  /** Characters that couldn't be drawn even with the bundled Noto font. */
+  missingChars?: string[];
   xfaRemoved: boolean;
 }
 
 export async function fillForm(
   bytes: Uint8Array,
   values: Record<string, FieldValue>,
-  { flatten }: { flatten: boolean }
+  { flatten }: { flatten: boolean },
+  loadFont?: FontLoader
 ): Promise<FillResult> {
   const apply = async () => {
     const doc = await loadPdf(bytes);
@@ -428,9 +585,18 @@ export async function fillForm(
 
   const { doc, form, changed, restoreDA, xfaRemoved } = await apply();
   if (flatten) {
-    const stats = flattenFormInPlace(doc, form);
-    const data = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
-    return { data, changed, flattened: stats, viewerRendered: false, xfaRemoved };
+    try {
+      const stats = flattenFormInPlace(doc, form);
+      const data = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+      return { data, changed, flattened: stats, viewerRendered: false, xfaRemoved };
+    } catch (e) {
+      if (!isEncodingError(e)) throw e;
+      const again = await apply();
+      const font = await embedNotoFont(again.doc, loadFont);
+      const stats = flattenFormInPlace(again.doc, again.form, font);
+      const data = await again.doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+      return { data, changed: again.changed, flattened: stats, viewerRendered: false, xfaRemoved };
+    }
   }
   try {
     form.updateFieldAppearances();
@@ -443,13 +609,23 @@ export async function fillForm(
     return { data, changed, flattened: null, viewerRendered: false, xfaRemoved };
   } catch (e) {
     if (!isEncodingError(e)) throw e;
-    // Values pdf-lib's standard font can't draw: store them and let the
-    // viewer render (NeedAppearances). Start from a clean copy, since the
-    // failed attempt may have half-updated appearances.
     const again = await apply();
-    again.restoreDA();
-    again.form.acroForm.dict.set(PDFName.of("NeedAppearances"), again.doc.context.obj(true));
-    const data = await again.doc.save({ useObjectStreams: true, updateFieldAppearances: false });
-    return { data, changed: again.changed, flattened: null, viewerRendered: true, xfaRemoved };
+    const font = await embedNotoFont(again.doc, loadFont);
+    const missing = missingFieldChars(again.form, font);
+    if (missing.length === 0) {
+      again.form.updateFieldAppearances(font);
+      again.restoreDA(true);
+      ensureDefaultFontResource(again.doc, again.form, font);
+      again.form.acroForm.dict.set(PDFName.of("NeedAppearances"), again.doc.context.obj(true));
+      const data = await again.doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+      return { data, changed: again.changed, flattened: null, viewerRendered: false, xfaRemoved };
+    }
+    // Characters even the bundled font can't draw: store values and let the
+    // viewer render (NeedAppearances). Start from a clean copy without embedding the unused font.
+    const clean = await apply();
+    clean.restoreDA();
+    clean.form.acroForm.dict.set(PDFName.of("NeedAppearances"), clean.doc.context.obj(true));
+    const data = await clean.doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+    return { data, changed: clean.changed, flattened: null, viewerRendered: true, missingChars: missing, xfaRemoved };
   }
 }
