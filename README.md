@@ -165,6 +165,12 @@ KissThePDF is better because of the people who have given their time to it. Than
   <img src="https://contrib.rocks/image?repo=positiveabhii/kiss-the-pdf" alt="Contributors to KissThePDF" />
 </a>
 
+- [Abhi Jain (@positiveabhii)](https://github.com/positiveabhii), maintainer
+- [Steven ML (@zer0sh)](https://github.com/zer0sh)
+- [Tariq Mahmood (@TariQMah)](https://github.com/TariQMah)
+- [Ammar Elkhateeb (@AmmarBasha2011)](https://github.com/AmmarBasha2011)
+- [@Valexander7](https://github.com/Valexander7): non-Latin text in PDF form defaults and options ([#63](https://github.com/positiveabhii/kiss-the-pdf/pull/63))
+
 Want to see your face here? Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick up an issue. Every merged pull request counts, from a typo fix to a whole new tool.
 
 ## Security

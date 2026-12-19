@@ -1,33 +1,33 @@
 {
-  "fetchedAt": "2026-12-08T04:44:03.815Z",
+  "fetchedAt": "2026-12-19T17:47:54.208Z",
   "repo": {
     "fullName": "positiveabhii/kiss-the-pdf",
     "url": "https://github.com/positiveabhii/kiss-the-pdf",
     "defaultBranch": "main",
     "license": "MIT",
-    "stars": 3,
-    "forks": 2,
+    "stars": 4,
+    "forks": 3,
     "watchers": 0,
-    "openIssues": 8,
-    "goodFirstIssues": 1,
-    "lastCommit": "2026-12-08T04:43:28Z",
+    "openIssues": 12,
+    "goodFirstIssues": 2,
+    "lastCommit": "2026-12-19T13:02:57Z",
     "createdAt": "2026-09-02T10:04:25Z"
   },
   "activity": {
     "weeks": 26,
-    "start": "2026-06-14",
-    "end": "2026-12-08",
-    "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 11, 1, 5, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 6, 0, 0, 2, 0, 0, 0, 0, 77, 15, 22, 0, 0, 13, 10],
-    "total": 200
+    "start": "2026-06-21",
+    "end": "2026-12-19",
+    "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 11, 1, 5, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 6, 0, 0, 2, 0, 0, 0, 0, 77, 15, 22, 0, 0, 13, 17, 4, 1, 2, 0, 0, 0, 0, 0, 1, 1, 1],
+    "total": 217
   },
   "contributors": [
     {
       "login": "positiveabhii",
       "name": "Abhi Jain",
       "profile": "https://github.com/positiveabhii",
-      "contributions": 180,
-      "lastActive": "2026-12-08",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 21, 2, 2, 0, 12, 0, 0, 0, 6, 0, 0, 8, 114, 18],
+      "contributions": 200,
+      "lastActive": "2026-12-19",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 21, 2, 2, 0, 12, 0, 0, 0, 6, 0, 0, 8, 114, 32, 2],
       "avatar": "/contributors/positiveabhii.png"
     },
     {
@@ -36,7 +36,7 @@
       "profile": "https://github.com/zer0sh",
       "contributions": 7,
       "lastActive": "2026-09-12",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       "avatar": "/contributors/zer0sh.png"
     },
     {
@@ -45,7 +45,7 @@
       "profile": "https://github.com/TariQMah",
       "contributions": 4,
       "lastActive": "2026-12-07",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4],
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0],
       "avatar": "/contributors/tariqmah.png"
     },
     {
@@ -54,8 +54,17 @@
       "profile": "https://github.com/AmmarBasha2011",
       "contributions": 1,
       "lastActive": "2026-12-07",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
       "avatar": "/contributors/ammarbasha2011.png"
+    },
+    {
+      "login": "Valexander7",
+      "name": null,
+      "profile": "https://github.com/Valexander7",
+      "contributions": 1,
+      "lastActive": "2026-12-18",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "avatar": "/contributors/valexander7.png"
     }
   ]
 }
