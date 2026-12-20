@@ -148,7 +148,7 @@ export default function AudioMerger() {
     <Workbench>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel
-          title={`Files · ${items.length}`}
+          title={`Files · ${items.length} · drag to reorder`}
           actions={
             <SecondaryButton onClick={() => (player.stop(), files.reset(), setLufs(new Map()))}>
               <RotateCcw size={13} /> Start over
@@ -156,7 +156,7 @@ export default function AudioMerger() {
           }
         >
           <div className="space-y-3">
-            <ol ref={listRef} className="kp-scroll max-h-[46vh] space-y-2 overflow-y-auto pr-1 lg:max-h-[360px]" aria-label="Files in merge order">
+            <ol ref={listRef} className="kp-scroll max-h-[46vh] space-y-2 overflow-y-auto pr-1 lg:max-h-[236px]" aria-label="Files in merge order">
               {items.map((it, i) => (
                 <li
                   key={idOf(it)}
@@ -209,25 +209,12 @@ export default function AudioMerger() {
                   <PlayToggle size="sm" playing={player.playing === `f${i}`} onPlay={() => void player.play(`f${i}`, it.buffer)} onStop={player.stop} label={it.name} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-ink">{it.name}</p>
-                    <p className="truncate font-mono text-[11px] text-ink-muted">
-                      {audioDetail(it)}
-                      {match && (
-                        <>
-                          {" · "}
-                          {lufs.has(it) ? (
-                            Number.isFinite(lufs.get(it)) ? (
-                              <span className="text-ink">
-                                {lufs.get(it)!.toFixed(1)} LUFS → {fmtDb(gains[i])} dB
-                              </span>
-                            ) : (
-                              "silent, left as is"
-                            )
-                          ) : (
-                            "measuring…"
-                          )}
-                        </>
-                      )}
-                    </p>
+                    <p className="truncate font-mono text-[11px] text-ink-muted">{audioDetail(it)}</p>
+                    {match && (
+                      <p className="truncate font-mono text-[11px] text-ink-soft">
+                        {lufs.has(it) ? (Number.isFinite(lufs.get(it)) ? <span className="text-ink">{fmtDb(lufs.get(it)!)} LUFS → gain {fmtDb(gains[i])} dB</span> : "silent, left as is") : "measuring…"}
+                      </p>
+                    )}
                   </div>
                   <div className="flex shrink-0 items-center">
                     <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move ${it.name} up`} className="rounded-md p-1 text-ink hover:bg-cream disabled:opacity-30">
@@ -261,6 +248,28 @@ export default function AudioMerger() {
                 {e}
               </Notice>
             ))}
+            <div className="grid gap-3 rounded-xl border-2 border-ink bg-cream p-3 sm:grid-cols-2">
+              <Field label="Crossfade" htmlFor="mg-xf" hint="Equal-power fade from one file into the next.">
+                <RangeInput id="mg-xf" min={0} max={10} step={0.1} value={crossfade} onChange={setCrossfade} format={(v) => `${v.toFixed(1)} s`} />
+              </Field>
+              <Field label="Gap" htmlFor="mg-gap" hint={crossfade > 0 ? "Off while a crossfade is set." : "Silence between files."}>
+                <div className={crossfade > 0 ? "opacity-45" : ""} inert={crossfade > 0}>
+                  <RangeInput id="mg-gap" min={0} max={10} step={0.1} value={crossfade > 0 ? 0 : gap} onChange={setGap} format={(v) => `${v.toFixed(1)} s`} />
+                </div>
+              </Field>
+              <div className="space-y-1 sm:col-span-2">
+                <Checkbox id="mg-match" checked={match} onChange={setMatch} label="Match loudness" />
+                <p className="text-[11px] leading-snug text-ink-muted">
+                  {measuring ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Loader2 size={11} className="animate-spin" aria-hidden="true" /> Measuring each file (LUFS)…
+                    </span>
+                  ) : (
+                    "Measures each file’s loudness (LUFS) and sets them all to the middle one. Gain only; a −1 dBTP limiter catches any peaks."
+                  )}
+                </p>
+              </div>
+            </div>
             <div className="flex flex-wrap items-center gap-3">
               <SecondaryButton onClick={() => void preview()} disabled={items.length < 2 || previewBusy}>
                 {previewBusy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null}
@@ -269,32 +278,12 @@ export default function AudioMerger() {
               <span className="font-mono text-[12px] font-bold text-ink">
                 {fmtTime(player.playing === "merged" ? player.pos : 0)} <span className="text-ink-muted">/ {fmtTime(total)}</span>
               </span>
+              <span className="text-[11px] text-ink-muted">Space plays it.</span>
             </div>
-            <p className="text-[11px] text-ink-muted">Drag the handles or use the arrows to set the order. Space plays the merged result.</p>
           </div>
         </Panel>
         <Panel title="Merge">
           <div className="space-y-4">
-            <Field label="Crossfade" htmlFor="mg-xf" hint="Equal-power: the outgoing file fades out while the next fades in.">
-              <RangeInput id="mg-xf" min={0} max={10} step={0.1} value={crossfade} onChange={setCrossfade} format={(v) => `${v.toFixed(1)} s`} />
-            </Field>
-            <Field label="Gap" htmlFor="mg-gap" hint={crossfade > 0 ? "Off while a crossfade is set." : "Silence between files."}>
-              <div className={crossfade > 0 ? "opacity-45" : ""} inert={crossfade > 0}>
-                <RangeInput id="mg-gap" min={0} max={10} step={0.1} value={crossfade > 0 ? 0 : gap} onChange={setGap} format={(v) => `${v.toFixed(1)} s`} />
-              </div>
-            </Field>
-            <div className="space-y-1">
-              <Checkbox id="mg-match" checked={match} onChange={setMatch} label="Match loudness" />
-              <p className="text-[11px] leading-snug text-ink-muted">
-                {measuring ? (
-                  <span className="inline-flex items-center gap-1">
-                    <Loader2 size={11} className="animate-spin" aria-hidden="true" /> Measuring each file (LUFS)…
-                  </span>
-                ) : (
-                  "Measures each file’s loudness and sets them all to the middle one. Gain only; a −1 dBTP limiter catches any peaks."
-                )}
-              </p>
-            </div>
             <Meta>
               Total: <strong>{fmtTime(total)}</strong>
               {plan && plan.fades.some((f) => f > 0) ? ` (${fmtTime(sumLen)} minus crossfades)` : ""}
@@ -304,6 +293,7 @@ export default function AudioMerger() {
             {items.length < 2 && <Notice>Add at least one more file to merge.</Notice>}
             {new Set(items.map((it) => it.buffer.sampleRate)).size > 1 && <Notice>The files have different sample rates; they are converted to {(rate / 1000).toFixed(1)} kHz.</Notice>}
             <ExportBlock
+              key={`${rate}-${outCh}`}
               duration={total}
               sourceRate={rate}
               sourceChannels={outCh}

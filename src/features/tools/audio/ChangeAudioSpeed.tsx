@@ -204,12 +204,12 @@ export default function ChangeAudioSpeed({ mode = "speed" }: { mode?: "speed" | 
       </Field>
       <div className="flex flex-wrap items-center gap-1.5">
         {speedPresets}
-        <label htmlFor="sp-speed" className="sr-only">
-          Speed (0.5 to 2)
+      </div>
+      <div className="flex items-center gap-2">
+        <label htmlFor="sp-speed" className="text-[11px] font-semibold text-ink-soft">
+          Exact speed
         </label>
-        <div className="ml-auto w-[104px]">
-          <NumberInput id="sp-speed" min={0.5} max={2} step={0.05} value={tempoIn} onChange={setTempoIn} suffix="×" />
-        </div>
+        <NumberInput id="sp-speed" min={0.5} max={2} step={0.05} value={tempoIn} onChange={setTempoIn} suffix="×" />
       </div>
     </div>
   );
@@ -222,24 +222,19 @@ export default function ChangeAudioSpeed({ mode = "speed" }: { mode?: "speed" | 
         </div>
       </Field>
       <div className="flex flex-wrap items-center gap-1.5">
-        {PITCHES.map((p) => (
-          <button
-            key={p}
-            type="button"
-            disabled={!keepPitch}
-            onClick={() => setSemisIn(p)}
-            aria-pressed={keepPitch && Math.abs(semis - p) < 1e-3}
-            className={`rounded-full border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-40 ${keepPitch && Math.abs(semis - p) < 1e-3 ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft"}`}
-          >
-            {p === 0 ? "0" : fmtSemis(p)}
-          </button>
-        ))}
-        <label htmlFor="sp-pitch" className="sr-only">
-          Pitch in semitones (−12 to 12)
-        </label>
-        <div className="ml-auto w-[104px]">
-          <NumberInput id="sp-pitch" min={-12} max={12} step={0.5} value={keepPitch ? semisIn : Math.round(semis * 10) / 10} onChange={setSemisIn} disabled={!keepPitch} suffix="st" />
+        <div className={`flex flex-wrap gap-1.5 ${keepPitch ? "" : "opacity-40"}`} inert={!keepPitch}>
+          {PITCHES.map((p) => (
+            <Chip key={p} active={keepPitch && Math.abs(semis - p) < 1e-3} onClick={() => setSemisIn(p)}>
+              {p === 0 ? "0" : fmtSemis(p)}
+            </Chip>
+          ))}
         </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <label htmlFor="sp-pitch" className="text-[11px] font-semibold text-ink-soft">
+          Exact pitch
+        </label>
+        <NumberInput id="sp-pitch" min={-12} max={12} step={0.5} value={keepPitch ? semisIn : Math.round(semis * 10) / 10} onChange={setSemisIn} disabled={!keepPitch} suffix="semitones" />
       </div>
     </div>
   );
@@ -249,9 +244,9 @@ export default function ChangeAudioSpeed({ mode = "speed" }: { mode?: "speed" | 
 
   return (
     <Workbench>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel
-          title="Listen"
+          title={mode === "pitch" ? "Pitch and speed" : "Speed and pitch"}
           actions={
             <SecondaryButton onClick={() => (player.stop(), files.reset())}>
               <RotateCcw size={13} /> New file
@@ -262,7 +257,7 @@ export default function ChangeAudioSpeed({ mode = "speed" }: { mode?: "speed" | 
             <FileChip name={audio.name} detail={audioDetail(audio)} />
             <Waveform
               audio={audio}
-              height={140}
+              height={110}
               playhead={playhead}
               onSeek={(t) => startPreview(t)}
               label={`Waveform of ${audio.name}. Click to preview from that point`}
@@ -284,24 +279,26 @@ export default function ChangeAudioSpeed({ mode = "speed" }: { mode?: "speed" | 
                 {fmtTime(playhead ?? 0)} <span className="text-ink-muted">/ {fmtTime(duration)}</span>
               </span>
             </div>
+            <div className="grid gap-4 rounded-xl border-2 border-ink bg-cream p-3 md:grid-cols-2">
+              {mode === "pitch" ? [pitchField, speedField] : [speedField, pitchField]}
+              <div className="space-y-1 md:col-span-2">
+                <Checkbox id="sp-keep" checked={keepPitch} onChange={setKeepPitch} label="Keep pitch" />
+                <p className="text-[11px] leading-snug text-ink-muted">
+                  {keepPitch ? "Time-stretch (WSOLA): the speed changes and the pitch only moves if you set it." : "Tape-style: pitch follows speed (2× is an octave up), with no stretch artefacts."}
+                </p>
+              </div>
+            </div>
             <p className="text-[11px] leading-snug text-ink-muted">
               {keepPitch
-                ? `Keep pitch: the preview plays ${EXCERPT} s at a time, processed with the same time-stretch as Apply, and re-renders a moment after you move a slider. Click the waveform to preview from there.`
-                : "Tape mode: the preview follows the slider instantly, exactly as Apply will sound. Click the waveform to preview from there."}{" "}
-              Space starts and stops it.
+                ? `The preview plays ${EXCERPT} s at a time, processed with the same time-stretch as Apply, and re-renders a moment after you change a setting.`
+                : "Tape mode: the preview follows the slider instantly, exactly as Apply will sound."}{" "}
+              Click the waveform to preview from there; Space starts and stops it.
             </p>
             {notice && <Notice tone="error">{notice}</Notice>}
           </div>
         </Panel>
-        <Panel title={mode === "pitch" ? "Pitch and speed" : "Speed and pitch"}>
+        <Panel title="Apply and save">
           <div className="space-y-4">
-            {mode === "pitch" ? [pitchField, speedField] : [speedField, pitchField]}
-            <div className="space-y-1">
-              <Checkbox id="sp-keep" checked={keepPitch} onChange={setKeepPitch} label="Keep pitch" />
-              <p className="text-[11px] leading-snug text-ink-muted">
-                {keepPitch ? "Time-stretch (WSOLA): the speed changes and the pitch only moves if you set it." : "Tape-style: pitch follows speed (2× is an octave up), with no stretch artefacts."}
-              </p>
-            </div>
             <Meta>
               Length: <strong>{fmtTime(duration)}</strong> → <strong>{fmtTime(outDuration)}</strong>
             </Meta>
@@ -311,7 +308,7 @@ export default function ChangeAudioSpeed({ mode = "speed" }: { mode?: "speed" | 
               sourceRate={audio.sampleRate}
               sourceChannels={audio.buffer.numberOfChannels}
               baseName={baseName(audio.name)}
-              suffix={Math.abs(tempo - 1) > 1e-4 ? `${Number(tempo.toFixed(2))}x` : `${semis > 0 ? "+" : ""}${Number(semis.toFixed(1))}st`}
+              suffix={Math.abs(tempo - 1) > 1e-4 ? `${Number(tempo.toFixed(2))}x` : `${Number(Math.abs(semis).toFixed(1))}st-${semis > 0 ? "up" : "down"}`}
               actionLabel="Apply"
               disabled={unchanged}
               initial={initialFormat(audio.name)}

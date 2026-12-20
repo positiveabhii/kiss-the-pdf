@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Ear, RotateCcw, Sparkles } from "lucide-react";
 import { Checkbox, Field, Notice, PrimaryButton, RangeInput, SecondaryButton, Select } from "@/features/tools/core/ui";
@@ -85,6 +85,7 @@ export default function AudioEnhancer({ preset = "full" }: { preset?: Preset }) 
   const [view, setView] = useState<"a" | "b">("a");
   const player = useBufferPlayer();
   const task = useTask();
+  const exportRef = useRef<HTMLDivElement>(null);
 
   const key = JSON.stringify(s);
   const stale = !!enhanced && enhanced.key !== key;
@@ -154,6 +155,8 @@ export default function AudioEnhancer({ preset = "full" }: { preset?: Preset }) 
       onP(1, "Done");
       setEnhanced({ of: audio, audio: toStored(channelsToBuffer(ch, sr)), key: JSON.stringify(settings), segs, notes, summary });
       setView("b");
+      // Bring the export options into view inside the (scrolling) settings panel.
+      requestAnimationFrame(() => exportRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     });
 
   if (!audio) {
@@ -249,7 +252,7 @@ export default function AudioEnhancer({ preset = "full" }: { preset?: Preset }) 
             <p className="text-[11px] text-ink-muted">Space plays or stops. Switching Original/Enhanced while playing continues from the same moment{enhanced?.segs ? " (mapped across the removed pauses)" : ""}.</p>
           </div>
         </Panel>
-        <Panel title={preset === "silence" ? "Remove silence" : preset === "noise" ? "Remove noise" : "Enhance"} bodyClassName="kp-scroll lg:max-h-[calc(100vh-215px)] lg:overflow-y-auto">
+        <Panel title={preset === "silence" ? "Remove silence" : preset === "noise" ? "Remove noise" : "Enhance"} bodyClassName="kp-scroll lg:max-h-[calc(100vh-250px)] lg:overflow-y-auto">
           <div className="space-y-4">
             {show.noise && (
               <div className="space-y-2">
@@ -327,6 +330,7 @@ export default function AudioEnhancer({ preset = "full" }: { preset?: Preset }) 
             {nothing && <p className="text-[11px] text-ink-muted">Everything is switched off: turn on at least one step.</p>}
             {task.error && <Notice tone="error">{task.error}</Notice>}
             {enhanced && !stale && (
+              <div ref={exportRef}>
               <ExportBlock
                 duration={enhanced.audio.buffer.duration}
                 sourceRate={enhanced.audio.buffer.sampleRate}
@@ -337,6 +341,7 @@ export default function AudioEnhancer({ preset = "full" }: { preset?: Preset }) 
                 initial={initialFormat(audio.name)}
                 run={async () => ({ channels: bufferChannels(enhanced.audio.buffer), sampleRate: enhanced.audio.buffer.sampleRate })}
               />
+              </div>
             )}
             <Notice>
               {preset === "silence"
