@@ -58,6 +58,7 @@ const BY_CATEGORY: Record<string, ValueKind> = {
   Enhancement: "enhance",
   Reading: "read",
   Images: "image",
+  Video: "image",
   Design: "edit",
   Developer: "read",
   Data: "convert",

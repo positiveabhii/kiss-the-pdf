@@ -114,11 +114,13 @@ export async function renderFrames(
       // Decode no larger than needed: about the output size (times the layer's scale).
       const need = Math.max(job.width, job.height) * Math.max(1, l.transform.scale);
       const long = Math.max(l.asset.width, l.asset.height);
-      const opts: { poolSize: number; width?: number; height?: number } = { poolSize: 3 };
+      const opts: { poolSize: number; width?: number; height?: number; fit?: "fill" } = { poolSize: 3 };
       if (long > need * 1.25) {
         const k = need / long;
         opts.width = Math.max(2, Math.round((l.asset.width * k) / 2) * 2);
         opts.height = Math.max(2, Math.round((l.asset.height * k) / 2) * 2);
+        // Same aspect as the source, so "fill" doesn't distort.
+        opts.fit = "fill";
       }
       const sink = new mb.CanvasSink(track, opts);
       return sink.canvasesAtTimestamps(stamps.get(l.clip.id) ?? []) as CanvasIter;
