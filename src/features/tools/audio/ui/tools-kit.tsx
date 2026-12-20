@@ -248,6 +248,17 @@ export function ABSwitch<T extends string>({ value, onChange, options, label }: 
   );
 }
 
+/**
+ * A selection that belongs to one loaded file: a new file starts with the
+ * whole length selected (no effect needed, so no extra render).
+ */
+export function useSelectionFor(audio: { buffer: AudioBuffer } | undefined | null) {
+  const [state, setState] = useState<{ of: unknown; sel: { start: number; end: number } } | null>(null);
+  const sel = audio ? (state && state.of === audio ? state.sel : { start: 0, end: audio.buffer.duration }) : null;
+  const setSel = useCallback((s: { start: number; end: number }) => setState({ of: audio, sel: s }), [audio]);
+  return [sel, setSel] as const;
+}
+
 /** Small mono label + value pair. */
 export function Meta({ children }: { children: React.ReactNode }) {
   return <p className="font-mono text-[12px] text-ink-soft [&_strong]:text-ink">{children}</p>;

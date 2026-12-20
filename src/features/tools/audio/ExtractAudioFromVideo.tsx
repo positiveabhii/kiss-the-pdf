@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Notice, SecondaryButton } from "@/features/tools/core/ui";
 import { Panel, Workbench } from "@/features/tools/kit/ui";
 import { VIDEO_ACCEPT, baseName } from "./engine/decode";
 import type { ExportFormat } from "./formats/types";
 import { ExportBlock, FileChip, MiniTransport, audioDetail, useAudioFiles, useBufferPlayer } from "./ui/kit";
-import { EmptyDrop, Meta, TimeField, useSpaceKey } from "./ui/tools-kit";
+import { EmptyDrop, Meta, TimeField, useSelectionFor, useSpaceKey } from "./ui/tools-kit";
 import { Waveform } from "./ui/Waveform";
 import { fmtBytes, fmtTime } from "./ui/time";
 
@@ -15,12 +14,8 @@ import { fmtBytes, fmtTime } from "./ui/time";
 export default function ExtractAudioFromVideo({ to = "mp3" }: { to?: ExportFormat }) {
   const files = useAudioFiles();
   const audio = files.items[0];
-  const [sel, setSel] = useState<{ start: number; end: number } | null>(null);
+  const [sel, setSel] = useSelectionFor(audio);
   const player = useBufferPlayer();
-
-  useEffect(() => {
-    if (audio) setSel({ start: 0, end: audio.buffer.duration });
-  }, [audio]);
 
   const duration = audio?.buffer.duration ?? 0;
   const whole = !!sel && sel.start <= 0.001 && sel.end >= duration - 0.001;
