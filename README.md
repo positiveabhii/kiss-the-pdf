@@ -161,9 +161,12 @@ Everything you need is in **[CONTRIBUTING.md](CONTRIBUTING.md)**: setup in three
 
 KissThePDF is better because of the people who have given their time to it. Thank you! 💛
 
-<a href="https://github.com/positiveabhii/kiss-the-pdf/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=positiveabhii/kiss-the-pdf" alt="Contributors to KissThePDF" />
-</a>
+<!-- Avatars are the local copies written by `npm run contributors` (public/contributors/). Add a new contributor here and in the list below. -->
+<a href="https://github.com/positiveabhii"><img src="public/contributors/positiveabhii.png" width="64" height="64" alt="Abhi Jain" /></a>
+<a href="https://github.com/zer0sh"><img src="public/contributors/zer0sh.png" width="64" height="64" alt="Steven ML" /></a>
+<a href="https://github.com/TariQMah"><img src="public/contributors/tariqmah.png" width="64" height="64" alt="Tariq Mahmood" /></a>
+<a href="https://github.com/AmmarBasha2011"><img src="public/contributors/ammarbasha2011.png" width="64" height="64" alt="Ammar Elkhateeb" /></a>
+<a href="https://github.com/Valexander7"><img src="public/contributors/valexander7.png" width="64" height="64" alt="Valexander7" /></a>
 
 - [Abhi Jain (@positiveabhii)](https://github.com/positiveabhii), maintainer
 - [Steven ML (@zer0sh)](https://github.com/zer0sh)
