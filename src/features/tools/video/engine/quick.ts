@@ -147,3 +147,11 @@ export function cutOutProject(asset: MediaAsset, cut: { start: number; end: numb
   }
   return packMain(p);
 }
+
+export type Angle = 0 | 90 | 180 | 270;
+
+/** Turn + mirror as one clockwise rotation and a horizontal flip (a vertical flip is a half turn plus a horizontal one). */
+export function orientation(angle: Angle, flipH: boolean, flipV: boolean): { rotate: Angle; flip: boolean } {
+  if (!flipV) return { rotate: angle, flip: flipH };
+  return { rotate: ((angle + 180) % 360) as Angle, flip: !flipH };
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MediaAsset, MediaClip } from "./model";
 import { projectDuration } from "./model";
-import { cropBox, cutOutProject, evenCanvas, keepSpans, mergeProject, musicProject, speedProject } from "./quick";
+import { orientation, cropBox, cutOutProject, evenCanvas, keepSpans, mergeProject, musicProject, speedProject } from "./quick";
 
 const vid = (id: string, duration: number, width = 1280, height = 720, fps = 30): MediaAsset => ({ id, kind: "video", name: `${id}.mp4`, duration, width, height, hasAudio: true, size: 1000, fps });
 const music: MediaAsset = { id: "m", kind: "audio", name: "m.mp3", duration: 8, width: 0, height: 0, hasAudio: true, size: 10 };
@@ -65,5 +65,11 @@ describe("quick projects", () => {
     const p = cutOutProject(vid("a", 10), { start: 3, end: 5 });
     expect(projectDuration(p)).toBeCloseTo(8);
     expect((p.clips[1] as MediaClip).in).toBe(5);
+  });
+
+  it("folds a vertical flip into a half turn and a mirror", () => {
+    expect(orientation(90, false, false)).toEqual({ rotate: 90, flip: false });
+    expect(orientation(0, false, true)).toEqual({ rotate: 180, flip: true });
+    expect(orientation(270, true, true)).toEqual({ rotate: 90, flip: false });
   });
 });
