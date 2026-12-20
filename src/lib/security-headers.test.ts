@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tools } from "@/config/tools";
 import { toolVariants } from "@/config/tool-variants";
-import { CONTENT_SECURITY_POLICY, USER_CODE_CONTENT_SECURITY_POLICY, USER_CODE_PATHS } from "./security-headers";
+import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, USER_CODE_CONTENT_SECURITY_POLICY, USER_CODE_PATHS } from "./security-headers";
 
 /** Tools whose preview loads code or remote assets the visitor writes. */
 const USER_CODE_TOOLS = ["html-css-js-playground", "html-to-pdf"];
@@ -38,5 +38,15 @@ describe("security headers", () => {
     const user = parse(USER_CODE_CONTENT_SECURITY_POLICY);
     const changed = [...base.keys()].filter((k) => base.get(k) !== user.get(k)).sort();
     expect(changed).toEqual(["font-src", "script-src", "style-src"]);
+  });
+
+  it("lets this site (only) use the microphone, and workers, blob media and WebAssembly that the audio tools need", () => {
+    const policy = SECURITY_HEADERS.find((h) => h.key === "Permissions-Policy")!.value;
+    expect(policy).toContain("microphone=(self)");
+    const d = (name: string) => CONTENT_SECURITY_POLICY.split("; ").find((x) => x.startsWith(name))!.split(" ");
+    expect(d("worker-src")).toEqual(expect.arrayContaining(["'self'", "blob:"]));
+    expect(d("media-src")).toEqual(expect.arrayContaining(["'self'", "blob:"]));
+    // The MP3 encoder is a same-origin classic worker that importScripts() /vendor/lame/lame.min.js: no blob: or eval needed.
+    expect(d("script-src")).not.toContain("blob:");
   });
 });

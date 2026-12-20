@@ -11,6 +11,8 @@ import { fontsVariants } from "./toolsets/fonts.variants";
 import { textVariants } from "./toolsets/text.variants";
 import { socialVariants } from "./toolsets/social.variants";
 import { resumeVariants } from "./toolsets/resume.variants";
+import { imagesVariants } from "./toolsets/images.variants";
+import { audioVariants } from "./toolsets/audio.variants";
 
 
 /**
@@ -265,6 +267,8 @@ export const toolVariants: ToolVariant[] = [
   ...textVariants,
   ...socialVariants,
   ...resumeVariants,
+  ...imagesVariants,
+  ...audioVariants,
 ];
 
 export function getToolVariant(slug: string): ToolVariant | undefined {

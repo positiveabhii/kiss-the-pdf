@@ -23,6 +23,8 @@ import { resumeTools } from "./resume/registry";
 import { promptTools } from "./prompts/registry";
 import { filesTools } from "./files/registry";
 import { deviceTools } from "./device/registry";
+import { imageTools } from "./image/registry";
+import { audioTools } from "./audio/registry";
 
 /** Every implemented tool, by id. A tool id with no entry renders the "coming soon" panel. */
 export const toolLoaders: ToolLoaders = {
@@ -50,6 +52,8 @@ export const toolLoaders: ToolLoaders = {
   ...promptTools,
   ...filesTools,
   ...deviceTools,
+  ...imageTools,
+  ...audioTools,
 };
 
 export function getToolLoader(id: string): ToolLoader | undefined {

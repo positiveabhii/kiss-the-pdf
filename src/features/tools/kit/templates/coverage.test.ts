@@ -9,9 +9,11 @@ import { coverage as socialTextEveryday } from "./coverage/social-text-everyday"
 import { coverage as dataDevPdf } from "./coverage/data-dev-pdf";
 import { coverage as resume } from "./coverage/resume";
 import { coverage as prompts } from "./coverage/prompts";
+import { coverage as images } from "./coverage/images";
+import { coverage as audio } from "./coverage/audio";
 
 const ROOT = resolve(__dirname, "../../../../..");
-const AREAS: Record<string, Record<string, TemplateCoverage>> = { business, designFonts, socialTextEveryday, dataDevPdf, resume, prompts };
+const AREAS: Record<string, Record<string, TemplateCoverage>> = { business, designFonts, socialTextEveryday, dataDevPdf, resume, prompts, images, audio };
 const MIN_TEMPLATES = 20;
 
 describe("template coverage", () => {

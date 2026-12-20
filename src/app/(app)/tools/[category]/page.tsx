@@ -141,17 +141,12 @@ export default async function CategoryPage({ params }: Props) {
         </span>
       </nav>
 
-      <header className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-6 shadow-chunky sm:p-10", style.band)}>
+      <header className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-5 shadow-chunky sm:p-8", style.band)}>
         <div className={cn("pointer-events-none absolute inset-0", "kp-dot-grid")} aria-hidden="true" />
         <div className="relative">
-          <p className="flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
-            <span className={cn("rounded-md border-2 px-1.5", "border-ink bg-white text-ink")}>{number(index + 1)}</span>
-            Category · {heading(category)}
-          </p>
-          <h1 className="mt-3 max-w-4xl font-display text-4xl font-extrabold leading-[1] tracking-[-0.04em] sm:text-6xl">{categoryH1(category)}</h1>
-          <p className={cn("mt-4 max-w-2xl text-[17px] font-medium leading-snug", "text-ink")}>{details.description}</p>
-          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink">{details.summary}</p>
-          <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
+          <h1 className="max-w-3xl text-balance font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">{categoryH1(category)}</h1>
+          <p className={cn("mt-3 max-w-2xl text-[16px] font-medium leading-snug", "text-ink")}>{details.description}</p>
+          <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
             <span className={cn("rounded-lg px-3 py-2", "bg-ink text-white")}>{category === "Prompts" ? `${PROMPTS.length} prompts` : `${list.length} tools`}</span>
             <span className="flex items-center gap-2">
               <span className={cn("h-2.5 w-2.5 rounded-full border-2 bg-mint", "border-ink")} aria-hidden="true" />
@@ -281,6 +276,7 @@ export default async function CategoryPage({ params }: Props) {
         <h2 id="about" className="font-display text-2xl font-extrabold tracking-tight text-ink">
           What people use {inline(category)} for
         </h2>
+        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{details.summary}</p>
         <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
           {details.workflows.map((workflow) => (
             <li key={workflow} className="flex items-start gap-2.5 text-sm font-medium text-ink">
@@ -333,7 +329,7 @@ export default async function CategoryPage({ params }: Props) {
 function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <div className="mb-5 flex items-center gap-4">
-      <h2 id={id} className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink sm:text-3xl">
+      <h2 id={id} className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
         {children}
       </h2>
       <span className="h-0.5 flex-1 bg-ink" aria-hidden="true" />

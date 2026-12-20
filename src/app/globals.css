@@ -23,8 +23,8 @@
 }
 
 /*
- * KissThePDF design system — "chunky" neo-brutalist.
- * Cream paper, ink outlines, hard offset shadows, violet actions, butter
+ * KissThePDF design system: calm and flat.
+ * Cool lavender paper, hairline ink-tinted outlines, soft shadows, violet actions, butter
  * highlights and one pastel per tool category. Display type is Bricolage
  * Grotesque, body is Plus Jakarta Sans (both loaded in src/app/layout.tsx).
  *
@@ -34,15 +34,15 @@
  */
 
 :root {
-  --background: #fffbf2;
+  --background: #f8f7fc;
   --foreground: #15112e;
 
   /* Legacy token names, remapped to the new palette so older components follow. */
-  --kp-bg: #fffbf2;
-  --kp-bg-alt: #fff4dc;
-  --kp-app-bg: #fffbf2;
-  --kp-sidebar-bg: #fffbf2;
-  --kp-header-bg: #fffbf2;
+  --kp-bg: #f8f7fc;
+  --kp-bg-alt: #f0eef9;
+  --kp-app-bg: #f8f7fc;
+  --kp-sidebar-bg: #f8f7fc;
+  --kp-header-bg: #f8f7fc;
   --kp-surface: #ffffff;
   --kp-text: #15112e;
   --kp-text-primary: #15112e;
@@ -50,16 +50,16 @@
   --kp-text-muted: #6b6790;
   --kp-border: #15112e;
   --kp-border-hover: #15112e;
-  --kp-border-subtle: #e9e3d3;
+  --kp-border-subtle: #e4e1f0;
   --kp-accent: #5b3df5;
   --kp-accent-hover: #3e22d6;
   --kp-accent-soft: #f1eeff;
   --kp-accent-border: #c8bcff;
   --kp-accent-glow: #e3ddff;
-  --kp-shadow-xs: 2px 2px 0 0 var(--kp-shadow);
-  --kp-shadow-sm: 3px 3px 0 0 var(--kp-shadow);
-  --kp-shadow-md: 4px 4px 0 0 var(--kp-shadow);
-  --kp-shadow-lg: 8px 8px 0 0 var(--kp-shadow);
+  --kp-shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent);
+  --kp-shadow-sm: 0 1px 3px 0 color-mix(in srgb, var(--kp-shadow) 10%, transparent);
+  --kp-shadow-md: 0 6px 16px -8px color-mix(in srgb, var(--kp-shadow) 14%, transparent);
+  --kp-shadow-lg: 0 14px 30px -12px color-mix(in srgb, var(--kp-shadow) 18%, transparent);
   --kp-duration-fast: 150ms;
   --kp-duration: 500ms;
   --kp-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -77,8 +77,8 @@
   --color-ink: #15112e;
   --color-ink-soft: #3b3660;
   --color-ink-muted: #6b6790;
-  --color-cream: #fffbf2;
-  --color-paper: #fff4dc;
+  --color-cream: #f8f7fc;
+  --color-paper: #f0eef9;
   --color-violet: #5b3df5;
   --color-violet-deep: #3e22d6;
   --color-violet-night: #1b1146;
@@ -119,11 +119,15 @@
   --color-mist-soft: #eaeef9;
   --color-clay: #f2b49a;
   --color-clay-soft: #fdeee6;
+  --color-azure: #6fc3ff;
+  --color-azure-soft: #e3f3ff;
+  --color-aqua: #4fe3c1;
+  --color-aqua-soft: #dcfaf2;
 
-  --shadow-chunky-sm: 2px 2px 0 0 var(--kp-shadow);
-  --shadow-chunky: 4px 4px 0 0 var(--kp-shadow);
-  --shadow-chunky-lg: 8px 8px 0 0 var(--kp-shadow);
-  --shadow-chunky-xl: 12px 12px 0 0 var(--kp-shadow);
+  --shadow-chunky-sm: 0 1px 2px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent);
+  --shadow-chunky: 0 1px 3px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent), 0 6px 16px -8px color-mix(in srgb, var(--kp-shadow) 12%, transparent);
+  --shadow-chunky-lg: 0 2px 4px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--kp-shadow) 18%, transparent);
+  --shadow-chunky-xl: 0 2px 6px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent), 0 24px 48px -16px color-mix(in srgb, var(--kp-shadow) 22%, transparent);
 
   --animate-marquee: kp-marquee 45s linear infinite;
   --animate-float: kp-float 5s ease-in-out infinite;
@@ -251,17 +255,17 @@ html {
 /* --------------------------------------------------------------- surfaces */
 
 .kp-card {
-  border: 2px solid var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 1rem;
   background: var(--color-white);
-  box-shadow: 4px 4px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 7%, transparent);
 }
 .kp-card-hover {
   transition: transform 150ms var(--kp-ease-out), box-shadow 150ms var(--kp-ease-out);
 }
 .kp-card-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 22%, transparent);
 }
 
 /* Square icon tile with an ink outline; set the fill with a bg-* class. */
@@ -269,9 +273,9 @@ html {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 0.65rem;
-  box-shadow: 2px 2px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 8%, transparent);
   color: var(--color-ink);
 }
 
@@ -279,7 +283,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: 2px solid var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 9999px;
   background: var(--color-white);
   padding: 0.3rem 0.85rem;
@@ -289,7 +293,7 @@ html {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink);
-  box-shadow: 2px 2px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 8%, transparent);
 }
 
 .kp-kbd {
@@ -297,13 +301,13 @@ html {
   min-width: 1.4rem;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 0.35rem;
   background: var(--color-white);
   padding: 0 0.3rem;
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  box-shadow: 1px 1px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  box-shadow: none;
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -318,13 +322,13 @@ html {
   justify-content: center;
   gap: 0.5rem;
   white-space: nowrap;
-  border: 2px solid var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 9999px;
   padding: 0.7rem 1.4rem;
   font-family: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: 4px 4px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 7%, transparent);
   transition: transform 150ms var(--kp-ease-out), box-shadow 150ms var(--kp-ease-out), background 150ms var(--kp-ease-out);
 }
 .kp-btn:hover,
@@ -332,16 +336,16 @@ html {
 .kp-btn-ink:hover,
 .kp-btn-secondary:hover,
 .kp-btn-butter:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 22%, transparent);
 }
 .kp-btn:active,
 .kp-btn-primary:active,
 .kp-btn-ink:active,
 .kp-btn-secondary:active,
 .kp-btn-butter:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  transform: none;
+  box-shadow: none;
 }
 .kp-btn:focus-visible,
 .kp-btn-primary:focus-visible,
@@ -351,8 +355,8 @@ html {
   outline: 3px solid #c8bcff;
   outline-offset: 2px;
 }
-.kp-btn-primary { background: var(--color-violet); color: var(--color-white); }
-.kp-btn-ink { background: var(--color-ink); color: var(--color-white); }
+.kp-btn-primary { background: var(--color-violet); color: var(--color-white); border-color: var(--color-violet); }
+.kp-btn-ink { background: var(--color-ink); color: var(--color-white); border-color: var(--color-ink); }
 .kp-btn-secondary { background: var(--color-white); color: var(--color-ink); }
 .kp-btn-butter { background: var(--color-butter); color: var(--color-ink); }
 
@@ -361,7 +365,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 9999px;
   background: var(--color-butter);
   text-align: center;
@@ -369,7 +373,7 @@ html {
   font-weight: 800;
   text-transform: uppercase;
   line-height: 1.05;
-  box-shadow: 2px 2px 0 0 var(--kp-own-shadow, var(--kp-shadow));
+  box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--kp-own-shadow, var(--kp-shadow)) 8%, transparent);
 }
 
 }
@@ -524,8 +528,8 @@ html {
     --color-ink: #15112e;
     --color-ink-soft: #3b3660;
     --color-ink-muted: #6b6790;
-    --color-cream: #fffbf2;
-    --color-paper: #fff4dc;
+    --color-cream: #f8f7fc;
+    --color-paper: #f0eef9;
     --color-white: #ffffff;
     --color-violet: #5b3df5;
     --color-violet-deep: #3e22d6;
@@ -639,7 +643,7 @@ pre.bg-ink,
   @variant dark {
     background-color: #08061a;
     --color-white: #ffffff;
-    --color-cream: #fffbf2;
+    --color-cream: #f8f7fc;
   }
 }
 
@@ -864,3 +868,29 @@ pre.bg-ink,
     overflow-wrap: anywhere;
   }
 }
+
+/* ============================================================ flat outlines
+ *
+ * The site used 2px solid ink outlines with hard offset shadows. These rules
+ * turn every such outline into a hairline tinted with the ink colour, so the
+ * whole site follows without editing each component. They sit outside any
+ * layer on purpose: unlayered rules win over Tailwind's utilities.
+ * Names such as shadow-chunky are kept; the tokens above now hold soft shadows.
+ * `hover:border-ink` and `border-ink/NN` are separate classes and are unaffected.
+ */
+.border-ink {
+  border-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+.bg-ink.border-ink {
+  border-color: var(--color-ink);
+}
+.border-2.border-ink, .border-\[3px\].border-ink { border-width: 1px; }
+.border-t-2.border-ink { border-top-width: 1px; }
+.border-b-2.border-ink { border-bottom-width: 1px; }
+.border-l-2.border-ink { border-left-width: 1px; }
+.border-r-2.border-ink { border-right-width: 1px; }
+.border-x-2.border-ink { border-inline-width: 1px; }
+.border-y-2.border-ink { border-block-width: 1px; }
+/* Rule lines drawn as thin ink bars (section titles, top-bar separators). */
+.h-0\.5.bg-ink { height: 1px; background-color: color-mix(in srgb, var(--color-ink) 20%, transparent); }
+.w-0\.5.bg-ink { width: 1px; background-color: color-mix(in srgb, var(--color-ink) 20%, transparent); }

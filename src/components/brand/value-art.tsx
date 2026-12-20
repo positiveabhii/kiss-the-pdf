@@ -22,7 +22,8 @@ export type ValueKind =
   | "pages"
   | "forms"
   | "read"
-  | "enhance";
+  | "enhance"
+  | "image";
 
 /** Which illustration fits which tool (by id), falling back to its category. */
 const BY_TOOL: Record<string, ValueKind> = {
@@ -56,6 +57,7 @@ const BY_CATEGORY: Record<string, ValueKind> = {
   Forms: "forms",
   Enhancement: "enhance",
   Reading: "read",
+  Images: "image",
   Design: "edit",
   Developer: "read",
   Data: "convert",
@@ -87,6 +89,25 @@ function Sheet({ className, lines = 5, children, label }: { className?: string; 
   );
 }
 
+/** A small framed photo (sky, sun and hills), for the image tools. */
+function Photo({ className, label }: { className?: string; label?: string }) {
+  return (
+    <div className={cn("relative", className)}>
+      <div className="absolute inset-0 overflow-hidden rounded-md border-2 border-ink bg-sky-soft shadow-chunky-sm">
+        <svg viewBox="0 0 60 44" className="h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <circle cx="44" cy="13" r="5" className="fill-butter stroke-ink" strokeWidth="1.5" />
+          <path d="M0 44 L18 22 L30 34 L40 26 L60 44 Z" className="fill-mint stroke-ink" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      </div>
+      {label && (
+        <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border-2 border-ink bg-white px-1.5 font-display text-[10px] font-extrabold text-ink">
+          {label}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function Arrow() {
   return (
     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-butter shadow-chunky-sm">
@@ -107,6 +128,20 @@ function Badge({ children, className }: { children: React.ReactNode; className?:
 
 function Scene({ kind }: { kind: ValueKind }) {
   switch (kind) {
+    case "image":
+      return (
+        <div className="flex items-end gap-3">
+          <Photo className="h-24 w-28" label="3.1 MB" />
+          <Arrow />
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex gap-1">
+              <Badge className="bg-coral-soft">JPG</Badge>
+              <Badge className="bg-mint">WebP</Badge>
+            </div>
+            <Photo className="h-14 w-[4.5rem]" label="96 KB" />
+          </div>
+        </div>
+      );
     case "compress":
       return (
         <div className="flex items-end gap-3">

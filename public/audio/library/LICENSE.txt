@@ -1,0 +1,18 @@
+KissThePDF sound library - CC0 1.0 Universal (public domain dedication)
+=======================================================================
+
+Every sound effect and music loop in this folder (sfx/*.mp3 and music/*.mp3) is original.
+Each one was synthesised from scratch by code in the KissThePDF repository
+(scripts/audio-library/generate.mjs): oscillators, FM, filtered noise, Karplus-Strong
+strings, envelopes and simple effects. No samples, recordings or third-party sounds
+were used, and none of the sounds contain real voices, animals, instruments or places.
+
+To the extent possible under law, the KissThePDF authors have waived all copyright and
+related or neighbouring rights to these sounds under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+That means you can copy, modify, distribute and use them, including for commercial
+purposes (YouTube videos, podcasts, games, apps, ads, films), without asking permission
+and without attribution. Credit to KissThePDF is welcome but not required.
+
+The sounds are provided "as is", without warranty of any kind.

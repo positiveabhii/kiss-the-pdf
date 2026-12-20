@@ -28,21 +28,6 @@ function sectionLabel(pathname: string): string | undefined {
   return SECTION.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1];
 }
 
-function Hint({ keys, label }: { keys: string[]; label: string }) {
-  return (
-    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-      <span className="flex gap-0.5">
-        {keys.map((k) => (
-          <kbd key={k} className="kp-kbd">
-            {k}
-          </kbd>
-        ))}
-      </span>
-      {label}
-    </span>
-  );
-}
-
 /** Top bar for the dashboard and other non-tool pages (tool pages render their own). */
 export function Header({ onOpenMobile }: HeaderProps) {
   const pathname = usePathname();
@@ -55,12 +40,6 @@ export function Header({ onOpenMobile }: HeaderProps) {
       </button>
 
       <span className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-ink">{section ? section : "KissThePDF"}</span>
-      <span className="hidden h-5 w-0.5 bg-ink lg:block" aria-hidden="true" />
-      <div className="hidden items-center gap-5 lg:flex">
-        <Hint keys={["⌘", "K"]} label={"search"} />
-        <Hint keys={["⌘", "O"]} label={"open a file"} />
-        <Hint keys={["⌘", "V"]} label={"paste"} />
-      </div>
 
       <div className="ml-auto flex items-center gap-2">
         <AiButton />

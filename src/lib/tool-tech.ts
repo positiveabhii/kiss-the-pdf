@@ -21,6 +21,7 @@ export const WASM_TOOL_IDS: ReadonlySet<string> = new Set([
   "repair-pdf",
   // Tesseract OCR (WebAssembly), loaded from /vendor/tesseract
   "ocr-pdf",
+  "image-to-text",
 ]);
 
 /** `browserRequirements` for a tool's SoftwareApplication schema. */

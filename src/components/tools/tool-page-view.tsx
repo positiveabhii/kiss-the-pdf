@@ -31,6 +31,8 @@ import { categoryLabel, categoryName } from "@/config/category-copy";
  */
 /** schema.org applicationCategory per tool category (Google's documented values). */
 const APP_CATEGORY: Partial<Record<string, string>> = {
+  Images: "MultimediaApplication",
+  Audio: "MultimediaApplication",
   Design: "DesignApplication",
   Fonts: "DesignApplication",
   Text: "UtilitiesApplication",
@@ -267,9 +269,8 @@ export function ToolPageView({
       <div className="sticky bottom-0 z-10 flex h-9 shrink-0 items-center justify-between gap-4 border-t-2 border-ink bg-white px-4 font-mono text-[12px] text-ink">
         <span className="flex min-w-0 items-center gap-2">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ink bg-mint" aria-hidden="true" />
-          <span className="truncate">{toolConfig.description}</span>
+          <span className="truncate">{"Runs in this browser · nothing uploaded"}</span>
         </span>
-        <span className="hidden shrink-0 text-ink-muted sm:block">{"Runs in this browser · nothing uploaded"}</span>
       </div>
       </div>
 

@@ -42,3 +42,14 @@ for (const f of [
 cpSync(join(tessDist, "..", "LICENSE.md"), join(tessOut, "LICENSE.tesseract.js.md"));
 cpSync(join(tessCore, "LICENSE"), join(tessOut, "LICENSE.tesseract.js-core.txt"));
 console.log("[copy-vendor] tesseract.js → public/vendor/tesseract");
+
+// lamejs (MP3 export) is LGPL-3.0. It is kept as a separate, unmodified and
+// replaceable file, loaded with importScripts() only by the MP3 export worker
+// (public/audio/mp3-worker.js) and never bundled into the app, so the rest
+// of KissThePDF stays MIT. Its licence text ships next to it.
+const lameOut = join(root, "public", "vendor", "lame");
+mkdirSync(lameOut, { recursive: true });
+const lameDir = dirname(require.resolve("lamejs/package.json"));
+cpSync(join(lameDir, "lame.min.js"), join(lameOut, "lame.min.js"));
+cpSync(join(lameDir, "LICENSE"), join(lameOut, "LICENSE"));
+console.log("[copy-vendor] lamejs → public/vendor/lame");

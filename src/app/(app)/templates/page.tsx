@@ -82,10 +82,10 @@ export default function TemplatesHubPage() {
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Spreadsheet Templates" }]} />
 
         <div className="space-y-3">
-          <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-ink sm:text-5xl">
+          <h1 className="max-w-3xl text-balance font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[40px]">
             Free Excel &amp; Google Sheets Templates
           </h1>
-          <p className="max-w-3xl text-lg leading-relaxed text-ink-soft">
+          <p className="max-w-2xl text-[16px] leading-relaxed text-ink-soft">
             Original, formula-driven <code className="rounded bg-white px-1.5 py-0.5 text-sm">.xlsx</code> workbooks formatted for Indian Rupees (₹) and{" "}
             <code className="rounded bg-white px-1.5 py-0.5 text-sm">DD/MM/YYYY</code> dates. Every template includes an Instructions tab, a dedicated Settings tab, locked formulas, and LibreOffice verification.
           </p>

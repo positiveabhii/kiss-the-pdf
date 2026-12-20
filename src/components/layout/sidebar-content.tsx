@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Clock, Coffee, FileSpreadsheet, FolderArchive, Home, Info, Mail, Search, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { Clock, Coffee, Home, Info, Mail, Search, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryHref } from "@/config/categories";
 import type { ToolIndexEntry } from "@/config/tool-index";
@@ -136,59 +136,14 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
             onClick={onNavigate}
             aria-current={pathname === SEND_FILE_HREF ? "page" : undefined}
             className={cn(
-              "mt-2 flex items-center gap-2.5 rounded-xl border-2 border-ink px-2.5 py-1.5 text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px",
-              pathname === SEND_FILE_HREF ? "bg-lilac" : "bg-lilac-soft"
+              "mt-1.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-bold text-ink transition-colors",
+              pathname === SEND_FILE_HREF ? "bg-lilac" : "hover:bg-white"
             )}
           >
-            <span className="kp-tile h-7 w-7 shrink-0 !rounded-md !shadow-none bg-lilac">
-              <Send size={14} strokeWidth={2.2} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block font-display text-[13.5px] font-extrabold tracking-tight">Send a file</span>
-              <span className="block truncate text-[11px] font-semibold text-ink-soft">Device to device, no upload</span>
-            </span>
+            <Send size={15} strokeWidth={2.2} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">Send a file, no upload</span>
             <span className="rounded-full border-2 border-ink bg-butter px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-wider">New</span>
           </Link>
-        )}
-
-        {/* Templates & Free Assets hub shortcuts directly in sidebar */}
-        {isCollapsed ? (
-          <Link
-            href="/templates"
-            onClick={onNavigate}
-            title="Excel & Sheets Templates"
-            aria-label="Excel & Sheets Templates"
-            className={cn("kp-tile mx-auto my-1 flex h-10 w-10 bg-butter", pathname?.startsWith("/templates") && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
-          >
-            <FileSpreadsheet size={17} />
-          </Link>
-        ) : (
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-            <Link
-              href="/templates"
-              onClick={onNavigate}
-              aria-current={pathname?.startsWith("/templates") ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-1.5 rounded-xl border-2 border-ink px-2 py-1.5 text-[12px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px",
-                pathname?.startsWith("/templates") ? "bg-butter" : "bg-white hover:bg-butter-soft"
-              )}
-            >
-              <FileSpreadsheet size={14} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">Templates</span>
-            </Link>
-            <Link
-              href="/assets"
-              onClick={onNavigate}
-              aria-current={pathname === "/assets" ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-1.5 rounded-xl border-2 border-ink px-2 py-1.5 text-[12px] font-extrabold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px",
-                pathname === "/assets" ? "bg-mint" : "bg-white hover:bg-mint/40"
-              )}
-            >
-              <FolderArchive size={14} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">Free Assets</span>
-            </Link>
-          </div>
         )}
       </div>
 
@@ -230,15 +185,8 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: { isCollapse
               <Coffee size={17} aria-hidden="true" /> {"Buy me a coffee"}
             </a>
             <AiButton variant="row" className="mt-1.5" />
-            <div className="mt-0.5 grid grid-cols-2 gap-x-1">
-              {FOOTER.map(({ label, href, icon: Icon }) => (
-                <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-2 rounded-lg px-2 py-1 text-[12.5px] font-bold text-ink hover:bg-white">
-                  <Icon size={14} aria-hidden="true" /> {label}
-                </Link>
-              ))}
-            </div>
-            <p className="flex items-center gap-1.5 px-2 pt-0.5 text-[11.5px] font-semibold text-ink-muted">
-              {LEGAL.map(({ label, href }, i) => (
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-2 pt-1.5 text-[11.5px] font-semibold text-ink-muted">
+              {[...FOOTER, ...LEGAL].map(({ label, href }, i) => (
                 <span key={href} className="flex items-center gap-1.5">
                   {i > 0 && <span aria-hidden="true">·</span>}
                   <Link href={href} onClick={onNavigate} className="hover:text-ink hover:underline">

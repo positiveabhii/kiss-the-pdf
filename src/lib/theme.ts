@@ -10,7 +10,7 @@ export type ThemeChoice = "light" | "dark" | "system";
 export const THEME_STORAGE_KEY = "kp-theme";
 
 /** Page colours behind the browser chrome (`theme-color`); match --color-cream. */
-export const THEME_COLOR = { light: "#fffbf2", dark: "#110e26" } as const;
+export const THEME_COLOR = { light: "#f8f7fc", dark: "#110e26" } as const;
 
 /**
  * Runs inline in <head> before first paint so a stored choice never flashes

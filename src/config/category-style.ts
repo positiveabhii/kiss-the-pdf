@@ -30,6 +30,8 @@ export const CATEGORY_STYLE: Record<ActiveCategory, CategoryStyle> = {
   Enhancement: { tile: "bg-peach", band: "bg-peach", soft: "bg-peach-soft", hex: "#FFBF7A", icon: "Sparkles" },
   Reading: { tile: "bg-teal", band: "bg-teal", soft: "bg-teal-soft", hex: "#7FDBE0", icon: "MonitorPlay" },
   Privacy: { tile: "bg-mist", band: "bg-mist", soft: "bg-mist-soft", hex: "#B7C3E6", icon: "Fingerprint" },
+  Images: { tile: "bg-azure", band: "bg-azure", soft: "bg-azure-soft", hex: "#6FC3FF", icon: "Images" },
+  Audio: { tile: "bg-aqua", band: "bg-aqua", soft: "bg-aqua-soft", hex: "#4FE3C1", icon: "AudioLines" },
   Design: { tile: "bg-lime", band: "bg-lime", soft: "bg-lime-soft", hex: "#C6F07E", icon: "Palette" },
   Developer: { tile: "bg-stone", band: "bg-stone", soft: "bg-stone-soft", hex: "#D9D2C5", icon: "Code2" },
   Data: { tile: "bg-rose", band: "bg-rose", soft: "bg-rose-soft", hex: "#FF8FA3", icon: "Sheet" },

@@ -50,7 +50,7 @@ export default function AllToolsPage() {
 
       <section aria-labelledby="directory-index" className="mx-auto mt-12 w-full max-w-6xl space-y-8 border-t-2 border-ink pt-10">
         <div>
-          <h2 id="directory-index" className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink sm:text-3xl">
+          <h2 id="directory-index" className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
             Browse by Category, Exam Rules &amp; Presets
           </h2>
           <p className="mt-1 text-sm text-ink-soft">

@@ -37,8 +37,6 @@ const TABS = [
   { key: "Browse all tools", href: "/tools" },
   { key: "Excel & Sheets Templates", href: "/templates" },
   { key: "All Free Assets", href: "/assets" },
-  { key: "Send a file (P2P)", href: "/p2p-file-transfer" },
-  { key: "AI tools", href: "/ai-tools" },
   { key: "Exam & ID PDFs", href: "/government-exam-pdf-tools" },
 ] as const;
 
@@ -71,7 +69,7 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
   return (
     <div className="space-y-10 px-4 pb-4 pt-6 sm:px-8 sm:pt-8">
       {/* Headline, promise, file drop, secondary actions */}
-      <section aria-labelledby="home-title" className="relative rounded-3xl border-2 border-ink bg-[linear-gradient(120deg,var(--color-sky-soft),var(--color-lilac-soft)_45%,var(--color-butter-soft))] px-4 py-9 shadow-chunky sm:px-10 sm:py-14">
+      <section aria-labelledby="home-title" className="relative rounded-3xl border-2 border-ink bg-[linear-gradient(120deg,var(--color-sky-soft),var(--color-lilac-soft)_45%,var(--color-butter-soft))] px-4 py-8 shadow-chunky sm:px-10 sm:py-10">
         <div className="kp-dot-grid pointer-events-none absolute inset-0 rounded-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-3xl text-center">
           <a
@@ -91,8 +89,8 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
             <span className="inline-block -rotate-1 border-[3px] border-ink bg-butter px-2 shadow-chunky">{"never upload"}</span>{" "}
             {"your files"}
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-soft sm:text-[18px]">
-            {`${toolCountLabel} tools, free forever, open source (MIT) and still growing. Merge, compress, edit, sign and convert PDFs, plus invoices, fonts, design, code and data tools, all on your own device.`}
+          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-ink-soft sm:text-[18px]">
+            {"PDFs, invoices, fonts, design, code and data tools that run on your own device."}
           </p>
           <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">
             {PROMISES.map((promise) => (
@@ -104,7 +102,7 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
           </ul>
 
           {/* Main action: drop a file and pick a tool. */}
-          {drop && <div className="mx-auto mt-8 max-w-2xl text-left">{drop}</div>}
+          {drop && <div className="mx-auto mt-6 max-w-2xl text-left">{drop}</div>}
 
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={openSearch} className="kp-btn-secondary !rounded-xl !px-4 !py-2.5 text-sm">
@@ -124,7 +122,7 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
 
           <nav className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-bold" aria-label={"More ways in"}>
             {TABS.map((tab, i) => (
-              <Link key={tab.href} href={tab.href} {...(tab.href === "/p2p-file-transfer" ? NEW_TAB : {})} className="inline-flex items-center gap-1.5 text-ink underline decoration-2 decoration-ink/30 underline-offset-4 hover:decoration-violet">
+              <Link key={tab.href} href={tab.href} className="inline-flex items-center gap-1.5 text-ink underline decoration-2 decoration-ink/30 underline-offset-4 hover:decoration-violet">
                 {i === 0 && <LayoutGrid size={14} aria-hidden="true" />}
                 {tab.key}
               </Link>

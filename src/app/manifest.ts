@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 
 // Colours mirror the design tokens in globals.css (--color-cream).
-const CREAM = "#fffbf2";
+const CREAM = "#f8f7fc";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

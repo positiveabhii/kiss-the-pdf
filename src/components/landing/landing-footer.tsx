@@ -47,6 +47,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Open source (MIT)", href: "/open-source" },
       { label: "Use the tools offline", href: "/offline-pdf-tools" },
       { label: "AI tools (your own key)", href: "/ai-tools" },
+      { label: "MCP server for AI apps", href: "/mcp" },
       { label: "Contact", href: "/contact" },
     ],
   },

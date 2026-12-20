@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party engines copied in by scripts/copy-vendor.mjs.
     "public/vendor/**",
+    // Built output and dependencies of the MCP server package.
+    "packages/*/dist/**",
+    "packages/*/node_modules/**",
   ]),
 ]);
 

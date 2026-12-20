@@ -14,6 +14,8 @@ import { socialTools } from "./toolsets/social";
 import { resumeTools } from "./toolsets/resume";
 import { promptTools } from "./toolsets/prompts";
 import { convertMoreTools } from "./toolsets/convert-more";
+import { imagesTools } from "./toolsets/images";
+import { audioTools } from "./toolsets/audio";
 
 /** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
 const pdfTools: ToolDefinition[] = [
@@ -3161,6 +3163,8 @@ export const tools: ToolDefinition[] = [
   ...pdfTools,
   ...convertMoreTools,
   ...securityKitTools,
+  ...imagesTools,
+  ...audioTools,
   ...designTools,
   ...developerTools,
   ...developerWebTools,

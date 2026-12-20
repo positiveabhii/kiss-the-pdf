@@ -8,6 +8,8 @@ export type ToolCategory =
   | "Enhancement"
   | "Reading"
   | "Privacy"
+  | "Images"
+  | "Audio"
   | "Design"
   | "Developer"
   | "Data"

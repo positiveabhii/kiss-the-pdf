@@ -285,6 +285,71 @@ export const CATEGORY_DETAILS: Record<
       "Ask questions about a long report with your own AI key.",
     ],
   },
+  images: {
+    name: "Images",
+    slug: "images",
+    description: "Compress, resize, convert, crop and edit JPG, PNG and WebP images in your browser, one or many at once.",
+    summary:
+      "Image tools handle the everyday photo jobs without an app or an upload: shrinking a photo to a size limit such as 50 KB for a form, resizing and cropping, converting between JPG, PNG and WebP, rotating, adjusting and annotating, and putting several pictures together. Every image is decoded and re-encoded on your device, so private photos never leave it, and re-encoding drops hidden metadata such as GPS location.",
+    workflows: [
+      "Compress a photo to under 50 KB for an online application form.",
+      "Convert a batch of PNG screenshots to WebP or JPG.",
+      "Resize and crop a photo to exact pixel dimensions.",
+      "Rotate, adjust or watermark a picture before sharing it.",
+    ],
+    chooser: [
+      { need: "Get a photo under a size limit such as 50 KB", tool: "Compress Image", href: "/compress-image" },
+      { need: "Change width and height in pixels", tool: "Resize Image", href: "/resize-image" },
+      { need: "Turn PNG, WebP or AVIF into JPG (or back)", tool: "Image Converter", href: "/image-converter" },
+      { need: "Cut out part of a picture or fix its aspect ratio", tool: "Crop Image", href: "/crop-image" },
+      { need: "Make a passport or visa photo and a print sheet", tool: "Passport Photo Maker", href: "/passport-photo-maker" },
+      { need: "Brighten, recolour or add a filter", tool: "Photo Editor", href: "/photo-editor" },
+      { need: "Make a logo's white background transparent", tool: "Remove White Background", href: "/remove-white-background" },
+      { need: "Copy the text out of a screenshot or photo", tool: "Image to Text", href: "/image-to-text" },
+      { need: "Put several photos into one picture", tool: "Collage Maker", href: "/collage-maker" },
+      { need: "Check a photo meets a form's KB and pixel rules", tool: "Image Size Checker", href: "/image-size-checker" },
+    ],
+    faqs: [
+      {
+        question: "Are my photos uploaded when I use these image tools?",
+        answer:
+          "No. Every image tool opens the file in your browser, does the work on your device and gives you the result as a download. Nothing is sent to a server, so private photos and ID documents stay with you.",
+      },
+      {
+        question: "How do I reduce a photo to under 50 KB or 100 KB for a form?",
+        answer:
+          "Open [Compress Image](/compress-image), set Target size to the limit and press Compress. It keeps the best quality that fits and lowers the pixel size only if it has to. If the form also asks for exact pixels, use [Resize Image](/resize-image) first.",
+      },
+      {
+        question: "What is the difference between resizing and compressing an image?",
+        answer:
+          "Resizing changes the width and height in pixels. Compressing changes how the pixels are stored, so the file gets smaller while the dimensions stay the same, unless you allow them to shrink to reach a target size.",
+      },
+      {
+        question: "Which image formats do these tools support?",
+        answer:
+          "They open JPG, PNG, WebP, AVIF, GIF and BMP, and save JPG, PNG or WebP. HEIC photos from iPhones open only in Safari; elsewhere, convert them on the phone or set the camera to Most Compatible.",
+      },
+      {
+        question: "Can these tools remove the background from a photo of a person?",
+        answer:
+          "Not reliably. [Remove White Background](/remove-white-background) removes a plain colour, which works for logos, signatures and product shots on white. Cutting a person out of a busy photo needs an AI model, and these tools don't send your photos to one.",
+      },
+    ],
+  },
+  audio: {
+    name: "Audio",
+    slug: "audio",
+    description: "Edit, cut, merge, compress, convert and clean up audio, record your voice and measure loudness, all in your browser.",
+    summary:
+      "Audio tools edit, clean up and convert sound without an app or an upload. Cut a song for a ringtone, join voice notes, shrink a WAV to fit an email, pull the soundtrack out of a video, take fan hum out of a recording, set a podcast to -16 LUFS or record your voice. Files are decoded and encoded on your device with the Web Audio API, and AI transcription is optional, with your own key.",
+    workflows: [
+      "Cut a 30-second ringtone from a song and save it as MP3.",
+      "Remove background noise from a lecture or interview recording.",
+      "Merge podcast segments with a crossfade and matched loudness.",
+      "Extract the audio from an MP4 video as MP3.",
+    ],
+  },
   design: {
     name: "Design",
     slug: "design",

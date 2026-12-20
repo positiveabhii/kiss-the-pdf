@@ -146,10 +146,7 @@ export function ToolDirectory({ searchData }: { searchData: ToolSearchData }) {
                   <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft">{searchData[tool.id]?.description}</p>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t-2 border-ink/10 pt-2.5">
-                <span className="font-display text-[10px] font-bold uppercase tracking-wider text-ink-muted">{categoryName(tool.category)}</span>
-                <span className="font-display text-xs font-bold text-violet">Open tool →</span>
-              </div>
+              <p className="mt-2.5 pl-[52px] font-display text-[10px] font-bold uppercase tracking-wider text-ink-muted">{categoryName(tool.category)}</p>
             </Link>
           );
         })}

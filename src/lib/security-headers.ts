@@ -75,6 +75,7 @@ export const SECURITY_HEADERS: { key: string; value: string }[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  // Camera for the QR scanner and location for the QR generator's "current location"; everything else off.
-  { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()" },
+  // Camera for the QR scanner, location for the QR generator's "current location", microphone for the
+  // mic test, voice recorder and audio editor (recordings stay in the page); everything else off.
+  { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()" },
 ];

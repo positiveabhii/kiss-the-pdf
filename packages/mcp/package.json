@@ -1,0 +1,60 @@
+{
+  "name": "kissthepdf-mcp",
+  "version": "0.1.0",
+  "description": "Local MCP server for KissThePDF: merge, split, compress, protect, unlock and convert PDFs and images on your own computer from Claude, ChatGPT, Gemini, Cursor and other AI apps. No upload, no account, no API key.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kissthepdf-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/positiveabhii/kiss-the-pdf.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://www.kissthepdf.space/mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "pdf",
+    "pdf-tools",
+    "image-compression",
+    "claude",
+    "chatgpt",
+    "gemini",
+    "cursor",
+    "local",
+    "privacy"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "6.3.289",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

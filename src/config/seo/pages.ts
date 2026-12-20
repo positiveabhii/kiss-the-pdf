@@ -58,6 +58,10 @@ export const PAGE_SEO = {
     title: "Open-Source PDF & File Tools in Your Browser (MIT)",
     description: `KissThePDF is open source under MIT: ${TOOL_COUNT_LABEL} browser tools. Read the code on GitHub, run your own copy with Node.js, or contribute a fix.`,
   },
+  "mcp": {
+    title: "KissThePDF MCP Server for Claude, ChatGPT & Gemini",
+    description: "Use KissThePDF tools inside Claude, ChatGPT, Gemini, Cursor or VS Code: a free MCP server that edits PDFs and images on your own computer.",
+  },
   "offline-pdf-tools": {
     title: "Use PDF Tools Offline in Your Browser, No Install",
     description: "Save the PDF tools for offline use in your browser, then merge, split, compress, sign or protect PDFs with no connection and no upload.",
@@ -101,6 +105,14 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
   "privacy": {
     title: "File & Privacy Tools – Passwords, Encryption, EXIF",
     description: "Make passwords and 2FA codes, encrypt files and text, verify checksums and strip photo location data, free in your browser. No upload.",
+  },
+  "images": {
+    title: "Free Image Tools \u2013 Compress, Resize & Convert",
+    description: "Compress, resize, convert, crop and edit JPG, PNG and WebP images free in your browser. Nothing is uploaded, no sign-up, no watermark.",
+  },
+  "audio": {
+    title: "Free Audio Tools Online – Edit, Cut, Merge, Convert",
+    description: "Edit, cut, merge, compress and convert audio, remove background noise and record your voice, free in your browser. Nothing is uploaded.",
   },
   "design": {
     title: "Free Design Tools Online \u2013 Colours, CSS & Icons",
@@ -151,6 +163,7 @@ export const ANSWER_PAGES = [
   { path: "/are-online-pdf-tools-safe", name: "Is it safe to upload PDFs to online tools?", reviewed: "2026-12-10" },
   { path: "/open-source", name: "KissThePDF is open source (MIT): run, self-host or contribute", reviewed: "2026-12-10" },
   { path: "/offline-pdf-tools", name: "Use the PDF tools offline in your browser", reviewed: "2026-12-10" },
+  { path: "/mcp", name: "KissThePDF MCP server: PDF and image tools for Claude, ChatGPT, Gemini and other AI apps", reviewed: "2026-12-20" },
 ] as const;
 
 export type AnswerPagePath = (typeof ANSWER_PAGES)[number]["path"];

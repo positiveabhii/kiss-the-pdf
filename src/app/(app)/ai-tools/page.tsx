@@ -128,20 +128,18 @@ export default function AiToolsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ name: "AI tools", path: PATH }])) }} />
 
-      <header className="relative overflow-hidden rounded-2xl border-2 border-ink bg-lilac p-6 shadow-chunky sm:p-10">
+      <header className="relative overflow-hidden rounded-2xl border-2 border-ink bg-lilac p-5 shadow-chunky sm:p-8">
         <div className="pointer-events-none absolute inset-0 kp-dot-grid" aria-hidden="true" />
         <div className="relative">
           <p className="flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">
             <Sparkles size={14} aria-hidden="true" /> Bring your own key
           </p>
-          <h1 className="mt-3 font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-6xl">Free AI tools with your own API key</h1>
+          <h1 className="mt-3 font-display max-w-3xl text-balance text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[40px]">Free AI tools with your own API key</h1>
           <p className="mt-4 max-w-3xl text-[16px] font-medium leading-relaxed text-ink">
             AI on KissThePDF is an option inside the tools you already use, not a separate app. Connect a key from Anthropic Claude, OpenAI, Google Gemini, DeepSeek or
             OpenRouter once, or point it at any OpenAI-compatible endpoint such as Groq or a local Ollama server, and {aiCount} tools gain an AI button: chat with a PDF and get
             page citations, turn a plain-English description into a regex, cron schedule or SQL fix, draft invoice line items, clean a CSV by describing the step, or pick a
-            font pairing for a brief. You see what will be sent and roughly how many tokens it costs before anything goes out, results stream in, and you decide whether to
-            apply them. There is no KissThePDF server in the loop: your browser talks to the provider directly with your key, which stays in the tab unless you ask it to be
-            remembered. Tools that handle secrets, such as password and key generators, deliberately have no AI, and every tool still works fully without a key.
+            font pairing for a brief.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <ConnectAiButton />
@@ -154,6 +152,11 @@ export default function AiToolsPage() {
 
       <section aria-labelledby="how" className="space-y-4">
         <SectionTitle id="how">How bring-your-own-key AI works</SectionTitle>
+        <p className="max-w-3xl text-[15px] leading-relaxed text-ink-soft">
+          You see what will be sent and roughly how many tokens it costs before anything goes out, results stream in, and you decide whether to apply them. There is no
+          KissThePDF server in the loop: your browser talks to the provider directly with your key, which stays in the tab unless you ask it to be remembered. Tools that
+          handle secrets, such as password and key generators, deliberately have no AI, and every tool still works fully without a key.
+        </p>
         <ol className="grid gap-3 md:grid-cols-3">
           {STEPS.map((step, i) => (
             <li key={step.title} className="kp-card flex gap-3 p-4">
@@ -277,7 +280,7 @@ export default function AiToolsPage() {
 function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-4">
-      <h2 id={id} className="font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink sm:text-3xl">
+      <h2 id={id} className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
         {children}
       </h2>
       <span className="h-0.5 flex-1 bg-ink" aria-hidden="true" />
