@@ -15,4 +15,5 @@ export const audioAiCoverage: Record<string, AiCoverage> = {
   "change-audio-speed": { none: AUDIO_OP },
   "normalize-audio": { none: "Measures and sets loudness to a standard (ITU-R BS.1770); a number, not something AI improves." },
   "lufs-meter": { none: "A meter: the readings follow ITU-R BS.1770 exactly; AI would add nothing." },
+  "free-sound-effects": { none: "A library of ready-made sounds: you search, preview and download; there is no content of yours for AI to process." },
 };

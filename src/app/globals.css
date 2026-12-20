@@ -123,6 +123,8 @@
   --color-azure-soft: #e3f3ff;
   --color-aqua: #4fe3c1;
   --color-aqua-soft: #dcfaf2;
+  --color-ruby: #ff5c7a;
+  --color-ruby-soft: #ffe0e6;
 
   --shadow-chunky-sm: 0 1px 2px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent);
   --shadow-chunky: 0 1px 3px 0 color-mix(in srgb, var(--kp-shadow) 8%, transparent), 0 6px 16px -8px color-mix(in srgb, var(--kp-shadow) 12%, transparent);

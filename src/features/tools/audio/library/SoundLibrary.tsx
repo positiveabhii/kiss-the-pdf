@@ -240,7 +240,7 @@ export function SoundLibrary({ onAdd, compact = false, addLabel = "Add", audioCo
         )}
       </div>
 
-      <ul className={cn("kp-scroll min-h-0 space-y-1.5 overflow-y-auto pr-1", compact ? "flex-1" : "max-h-[min(62vh,620px)]")} aria-label={`${SOUND_KIND_LABELS[kind]} list`}>
+      <ul className={cn("kp-scroll min-h-0 space-y-1.5 overflow-y-auto pr-1", compact ? "flex-1" : "max-h-[max(320px,calc(100dvh-400px))]")} aria-label={`${SOUND_KIND_LABELS[kind]} list`}>
         {results.map((s) => {
           const isPlaying = playing === s.id;
           const isBusy = busy === s.id;
@@ -286,8 +286,11 @@ export function SoundLibrary({ onAdd, compact = false, addLabel = "Add", audioCo
                     </span>
                   ) : (
                     <>
+                      <span className="md:hidden" title={LICENSE_NOTE}>
+                        CC0<span className="sr-only"> – {LICENSE_NOTE}</span>
+                      </span>
                       <span className="hidden md:inline">{LICENSE_NOTE}</span>
-                      <span className="flex flex-wrap gap-1">
+                      <span className="flex h-[20px] min-w-0 flex-1 flex-wrap gap-1 overflow-hidden">
                         {s.tags.slice(0, 4).map((t) => (
                           <button
                             key={t}

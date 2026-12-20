@@ -3,7 +3,7 @@
  * generate.mjs removes DC, fades the edges and normalises (peak or LUFS) afterwards.
  */
 import { SR, TAU, Osc, SVF, mono, stereo, ns, white, pink, brown, svf, eq, eqAll, mixIn, mixStereo, reverb, pingPong, saturate, mtof, note, clamp, wrapLoop, loopWindow, scale } from "./dsp.mjs";
-import { bell, marimba, chip, brassStab, kick, tom, synth, piano, pluck } from "./instruments.mjs";
+import { bell, marimba, chip, brassStab, kick, synth, piano } from "./instruments.mjs";
 
 // ---------------------------------------------------------------- helpers
 
@@ -491,7 +491,7 @@ const tech = [
   },
   {
     id: "power-up", name: "Power up", tags: ["power up", "charge", "start", "boot", "sci-fi", "tech"],
-    render: (rng) => {
+    render: () => {
       const dur = 1.6;
       const len = ns(dur);
       const o1 = new Osc(0), o2 = new Osc(0.3);
@@ -508,7 +508,7 @@ const tech = [
   },
   {
     id: "power-down", name: "Power down", tags: ["power down", "shut down", "off", "tape stop", "tech"],
-    render: (rng) => {
+    render: () => {
       const dur = 1.6;
       const len = ns(dur);
       const o1 = new Osc(0), o2 = new Osc(0.3);

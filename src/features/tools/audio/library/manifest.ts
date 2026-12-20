@@ -119,8 +119,9 @@ export function searchSounds(query: string, { category, kind }: { category?: Sou
   return scored.sort((a, b) => b.score - a.score || a.i - b.i).map((x) => x.s);
 }
 
-/** "0:04", "1:05" or "0.3 s" for very short sounds. */
+/** "0:04", "1:05", or "0.3 s" / "0.04 s" for very short sounds. */
 export function formatSoundDuration(sec: number): string {
+  if (sec < 0.1) return `${sec.toFixed(2)} s`;
   if (sec < 1) return `${sec.toFixed(1)} s`;
   const r = Math.round(sec);
   return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`;

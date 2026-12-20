@@ -4,18 +4,13 @@
  * exactly the same compositor and encoder as the Video Editor.
  */
 
-import { centreCrop, fitSize } from "./layout";
+import { centreCrop, fitSize, scaledSize } from "./layout";
 import type { Captions, CaptionCue, MediaAsset, Project, TransitionType } from "./model";
-import { addClip, createProject, MAX_SPEED, MIN_SPEED, packMain, updateClip } from "./model";
+import { addClip, createProject, IDENTITY_TRANSFORM, MAX_SPEED, MIN_SPEED, packMain, updateClip } from "./model";
 import { clamp } from "./time";
 
 /** Even canvas size no larger than `maxShort` on its short side. */
-export function evenCanvas(width: number, height: number, maxShort = Infinity): { width: number; height: number } {
-  const short = Math.min(width, height);
-  const k = short > maxShort ? maxShort / short : 1;
-  const even = (v: number) => Math.max(2, Math.round((v * k) / 2) * 2);
-  return { width: even(width), height: even(height) };
-}
+export const evenCanvas = (width: number, height: number, maxShort = Infinity) => scaledSize(width, height, maxShort);
 
 export interface MergeOptions {
   /** Output canvas; default: the first video's size. */
@@ -34,14 +29,12 @@ export function mergeProject(assets: MediaAsset[], o: MergeOptions = {}): Projec
   const fps = o.canvas?.fps ?? Math.round(clamp(first?.fps ?? 30, 12, 60));
   let p = createProject({ width: size.width, height: size.height, fps, background: o.background ?? "#000000" }, first?.name.replace(/\.[^.]+$/, "") ?? "merged");
   assets.forEach((a, i) => {
-    const r = addClip(p, a, { trackId: "t-main", clip: { transform: { ...newTransform(), fit: o.fit ?? "contain" } } });
+    const r = addClip(p, a, { trackId: "t-main", clip: { transform: { ...IDENTITY_TRANSFORM, crop: { ...IDENTITY_TRANSFORM.crop }, fit: o.fit ?? "contain" } } });
     p = r.project;
     if (i > 0 && o.transition) p = updateClip(p, r.clip.id, { transition: { type: o.transition, duration: o.transitionDuration ?? 0.5 } });
   });
   return packMain(p);
 }
-
-const newTransform = () => ({ x: 0.5, y: 0.5, scale: 1, rotation: 0, fit: "contain" as const, flipH: false, flipV: false, opacity: 1, crop: { left: 0, top: 0, right: 0, bottom: 0 } });
 
 /** One clip played at `speed` (0.1–8), sound pitch-corrected unless `keepPitch` is false. */
 export function speedProject(asset: MediaAsset, speed: number, keepPitch = true, range?: { start: number; end: number }): Project {
@@ -148,8 +141,7 @@ export function keepSpans(duration: number, cut: { start: number; end: number })
 
 /** One video with `cut` removed (the two remaining parts joined). */
 export function cutOutProject(asset: MediaAsset, cut: { start: number; end: number }): Project {
-  let p = mergeProject([]);
-  p = { ...p, ...{ canvas: { ...p.canvas, ...evenCanvas(asset.width || 1920, asset.height || 1080), fps: Math.round(clamp(asset.fps ?? 30, 12, 60)) } }, name: asset.name.replace(/\.[^.]+$/, "") };
+  let p = createProject({ ...evenCanvas(asset.width || 1920, asset.height || 1080), fps: Math.round(clamp(asset.fps ?? 30, 12, 60)) }, asset.name.replace(/\.[^.]+$/, ""));
   for (const s of keepSpans(asset.duration, cut)) {
     p = addClip(p, asset, { trackId: "t-main", clip: { in: s.start, duration: s.end - s.start } }).project;
   }

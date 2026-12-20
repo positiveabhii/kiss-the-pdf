@@ -761,4 +761,75 @@ export const audioTools: ToolDefinition[] = [
       "Loudness-over-time graph",
     ],
   },
+  {
+    id: "free-sound-effects",
+    name: "Free Sound Effects & Music",
+    description: "Original sound effects and music loops, free for any use under CC0: whooshes, UI sounds, ambience, game sounds and music beds as MP3.",
+    category: "Audio",
+    href: "/free-sound-effects",
+    icon: "Music",
+    status: "implemented",
+    seoTitle: "Free Sound Effects & Music – CC0, No Sign-Up",
+    seoDescription: "Free sound effects and music loops you can use anywhere: original CC0 whooshes, clicks, ambience and music beds. Preview and download MP3.",
+    keywords: [
+      "free sound effects",
+      "royalty free sound effects",
+      "cc0 sound effects",
+      "free background music",
+      "no copyright music",
+      "royalty free music for videos",
+      "sound effects download mp3",
+      "free sfx",
+      "whoosh sound effect",
+    ],
+    seoH1: "Free Sound Effects and Music Loops (CC0)",
+    seoH2s: ["How to Download Free Sound Effects", "Frequently Asked Questions", "Related Tools"],
+    introParagraph:
+      "This library of free sound effects and music loops was made from scratch for KissThePDF, so every file is yours to use under CC0. The sound effects come in six groups: clicks, toggles and notification chimes for interfaces; whooshes, risers, downlifters, impacts and a braam for transitions; cartoon boings and slide whistles; tech beeps, glitches and keyboard typing; 8-bit game sounds such as a coin, a jump and a level-up; and seamless ambience loops of rain, wind, ocean waves, room tone, crickets and a fireplace. The music covers lo-fi, upbeat pop, corporate, funk, ukulele, cinematic, ambient, piano, tech and chiptune beds that loop cleanly at a stated tempo, plus a podcast intro, an outro and a logo sting. Search by word, filter by category, press play to preview and download the MP3. Every sound was synthesised by code in this open-source project, not recorded or sampled, so there is nothing to clear: use them in YouTube videos, podcasts, games, apps and ads without credit. To trim, mix or loop one, open it in the [Audio Editor](/audio-editor).",
+    howTo: {
+      name: "How to Download Free Sound Effects",
+      description: "Find, preview and save a sound in three steps.",
+      steps: [
+        { name: "Find a sound", text: "Type in the search box, or choose Sound effects or Music and then a category such as Transitions & impacts or Lo-fi & chill." },
+        { name: "Preview it", text: "Press the play button on a row to listen and press it again to stop. Loops keep repeating, so you can hear that the join is seamless." },
+        { name: "Download or edit", text: "Click Download MP3 to save the file, or Open in Audio Editor to trim it, fade it and mix it with your own recordings." },
+      ],
+    },
+    faqs: [
+      {
+        question: "Can I use these sounds in commercial projects?",
+        answer:
+          "Yes. Every sound is released under CC0 1.0, a public-domain dedication, so you can use it in monetised YouTube videos, podcasts, games, apps, ads and client work, change it and redistribute it. No attribution is required, although a credit is welcome. KissThePDF does not register the sounds with Content ID or any other claiming service.",
+      },
+      {
+        question: "Where do the sounds come from?",
+        answer:
+          "They were synthesised by a generator script in the KissThePDF repository using oscillators, FM synthesis, filtered noise, plucked-string models, envelopes and simple reverb. No samples, recordings or other sound libraries were used, and anyone can read the script and render the files again.",
+      },
+      {
+        question: "Are there real recordings, such as voices, animals or cars?",
+        answer:
+          "No. Because everything is synthesised, the library has no real voices, animals, vehicles, crowds or acoustic instruments. Rain, wind, waves, fire and crickets are imitations built from shaped noise and tones, which work well as background beds; for an authentic field recording you need a recorded library.",
+      },
+      {
+        question: "What format and quality are the files?",
+        answer:
+          "All files are MP3 at 44.1 kHz, which every browser and editor can open. Music is 160 kbps stereo, normalised to −16 LUFS; one-shot effects peak at −1 dBTP. Music loops are a whole number of bars at the stated BPM, so they repeat without a gap. Use the [Audio Converter](/audio-converter) for WAV or another format.",
+      },
+      {
+        question: "Can I change the length or speed of a sound?",
+        answer:
+          "Yes. Open it in the [Audio Editor](/audio-editor) to trim, fade, loop or mix it with your voice track, where the same library is also available while you edit. To make a music bed faster or slower without changing its pitch, use [Change Audio Speed](/change-audio-speed).",
+      },
+    ],
+    relatedTools: ["audio-editor", "audio-trimmer", "audio-merger", "audio-converter", "normalize-audio"],
+    features: [
+      "Over 60 original sound effects in six categories",
+      "15 music beds and stingers with BPM and key",
+      "Seamless loops for ambience and music",
+      "Search, category filters and instant preview",
+      "MP3 download under CC0: commercial use, no credit needed",
+      "Open any sound in the Audio Editor",
+    ],
+  },
 ];

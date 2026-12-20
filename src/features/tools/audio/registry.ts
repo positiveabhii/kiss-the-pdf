@@ -13,4 +13,5 @@ export const audioTools: ToolLoaders = {
   "normalize-audio": () => import("./NormalizeAudio"),
   "voice-recorder": () => import("./VoiceRecorder"),
   "lufs-meter": () => import("./LufsMeter"),
+  "free-sound-effects": () => import("./library/FreeSoundEffects"),
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Captions, Film, Image as ImageIcon, Layers, Loader2, Music, Pause, Play, Plus, Trash2, Type, Upload } from "lucide-react";
+import { AudioLines, Captions, Film, Image as ImageIcon, Layers, Loader2, Music, Plus, Trash2, Type, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Notice } from "@/features/tools/core/ui";
@@ -10,7 +10,8 @@ import type { MediaAsset, TextStyle } from "../../engine/model";
 import { addClip, addTextClip, DEFAULT_TEXT_STYLE, projectDuration } from "../../engine/model";
 import { formatTime } from "../../engine/time";
 import { MEDIA_ACCEPT } from "../../media/probe";
-import { STOCK_SOUNDS, stockSoundFile } from "../../media/sounds";
+import type { LibrarySound } from "../../media/library";
+import { SoundPicker } from "../SoundPicker";
 import { SectionLabel } from "../common";
 import { CaptionsPanel } from "./CaptionsPanel";
 import type { Editor } from "./useEditor";
@@ -162,81 +163,19 @@ function TextTab({ ed, time }: { ed: Editor; time: number }) {
 }
 
 function AudioTab({ ed, time }: { ed: Editor; time: number }) {
-  const [busy, setBusy] = useState<string | null>(null);
-  const [playing, setPlaying] = useState<string | null>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => () => audio.current?.pause(), []);
-  const preview = async (id: string) => {
-    if (playing === id) {
-      audio.current?.pause();
-      setPlaying(null);
-      return;
-    }
-    setBusy(id);
-    try {
-      const f = await stockSoundFile(id);
-      audio.current?.pause();
-      const url = URL.createObjectURL(f);
-      const a = new Audio(url);
-      a.onended = () => {
-        setPlaying(null);
-        URL.revokeObjectURL(url);
-      };
-      audio.current = a;
-      await a.play();
-      setPlaying(id);
-    } finally {
-      setBusy(null);
-    }
-  };
-  return <StockList busy={busy} playing={playing} onPreview={preview} ed={ed} time={time} setBusy={setBusy} />;
-}
-
-function StockList({ busy, playing, onPreview, ed, time, setBusy }: { busy: string | null; playing: string | null; onPreview: (id: string) => void; ed: Editor; time: number; setBusy: (id: string | null) => void }) {
-  const add = async (id: string) => {
-    setBusy(id);
-    try {
-      const s = STOCK_SOUNDS.find((x) => x.id === id)!;
-      const f = await stockSoundFile(id);
-      if (s.kind === "music") {
-        // Music goes under the whole edit: looped, at a background level, with a fade out.
-        const total = Math.max(projectDuration(ed.latest()), 5);
-        await ed.importFiles([f], { at: 0, clip: { loop: true, duration: total, volume: 0.35, fadeOut: Math.min(3, total / 4) }, select: true });
-      } else await ed.importFiles([f], { at: time, select: true });
-    } finally {
-      setBusy(null);
-    }
+  const add = async (f: File, s: LibrarySound) => {
+    if (s.kind === "music") {
+      // Music goes under the whole edit: looped, at a background level, with a fade out.
+      const total = Math.max(projectDuration(ed.latest()), 5);
+      await ed.importFiles([f], { at: 0, clip: { loop: true, duration: total, volume: 0.35, fadeOut: Math.min(3, total / 4) }, select: true });
+    } else await ed.importFiles([f], { at: time, select: true });
   };
   return (
-    <div className="space-y-3">
-      {(["music", "sfx"] as const).map((kind) => (
-        <div key={kind} className="space-y-1.5">
-          <SectionLabel>{kind === "music" ? "Music beds" : "Sound effects"}</SectionLabel>
-          <ul className="space-y-1">
-            {STOCK_SOUNDS.filter((s) => s.kind === kind).map((s) => (
-              <li key={s.id} className="flex items-center gap-2 rounded-lg border-2 border-ink/15 bg-white p-1.5">
-                <button type="button" onClick={() => onPreview(s.id)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mint text-ink" aria-label={`${playing === s.id ? "Stop" : "Play"} ${s.name}`}>
-                  {busy === s.id ? <Loader2 size={13} className="animate-spin" /> : playing === s.id ? <Pause size={13} /> : <Play size={13} className="translate-x-px" />}
-                </button>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold text-ink">
-                    {s.name} <span className="font-mono text-[10px] font-normal text-ink-muted">{formatTime(s.duration, 1)}</span>
-                  </p>
-                  <p className="truncate text-[10.5px] text-ink-muted" title={s.description}>
-                    {s.description}
-                  </p>
-                </div>
-                <button type="button" onClick={() => void add(s.id)} className="rounded-md p-1 text-ink hover:bg-lilac-soft" aria-label={`Add ${s.name} ${kind === "music" ? "under the whole video" : "at the playhead"}`} title={kind === "music" ? "Add under the whole video (loops)" : "Add at the playhead"}>
-                  <Plus size={15} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      <p className="text-[11.5px] leading-snug text-ink-muted">
+    <div className="space-y-2">
+      <SoundPicker onPick={add} pickLabel={(s) => (s.kind === "music" ? `Add ${s.name} under the whole video (loops)` : `Add ${s.name} at the playhead`)} maxHeight="max-h-none" />
+      <p className="text-[11px] leading-snug text-ink-muted">
         <Music size={12} className="mr-1 inline" aria-hidden="true" />
-        These sounds are generated in your browser by this page, so they are original and free to use in any video, with no licence or credit needed. Import your own music from the Media tab.
+        Music is added under the whole video at a background level; sound effects at the playhead. Import your own music from the Media tab.
       </p>
     </div>
   );

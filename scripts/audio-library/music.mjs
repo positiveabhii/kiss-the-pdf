@@ -448,7 +448,7 @@ function pixelAdventure(rng) {
   ];
   for (let bar = 0; bar < 16; bar++) {
     const p = prog[bar % 4];
-    for (let e = 0; e < 8; e++) s.add("bass", chip(rng, mtof(note(p.r) + (e % 2 ? 12 : 0)), s.spb * 0.4, { pw: 0.5, vel: 0.35, release: 0.01 }).map((v, i, a) => v), s.at(bar, e / 2));
+    for (let e = 0; e < 8; e++) s.add("bass", chip(rng, mtof(note(p.r) + (e % 2 ? 12 : 0)), s.spb * 0.4, { pw: 0.5, vel: 0.35, release: 0.01 }), s.at(bar, e / 2));
     for (let six = 0; six < 16; six++) s.add("arp", chip(rng, mtof(p.arp[six % 3]), s.spb * 0.2, { pw: 0.125, vel: 0.18, release: 0.01 }), s.at(bar, 0, six), 1, 0.3);
   }
   // triangle-ish bass smoothing

@@ -314,10 +314,12 @@ import {
   Clapperboard,
   FastForward,
   Volume2,
+  Music,
   type LucideIcon,
 } from "lucide-react";
 
 export const TOOL_ICONS: Record<string, LucideIcon> = {
+  Music,
   Volume2,
   FastForward,
   Clapperboard,

@@ -48,6 +48,12 @@ export interface ConvertResult {
 
 export const CONTAINER_EXT: Record<OutContainer, string> = { mp4: "mp4", webm: "webm", mov: "mov", mkv: "mkv" };
 
+/** The container a file came in, when the converter can write it back (else MP4). */
+export function sameContainer(name: string): OutContainer {
+  const ext = name.split(".").pop()?.toLowerCase();
+  return ext === "webm" ? "webm" : ext === "mov" ? "mov" : ext === "mkv" ? "mkv" : "mp4";
+}
+
 export async function convertFile(file: Blob, job: ConvertJob, onProgress: (fraction: number) => void, signal?: AbortSignal): Promise<ConvertResult> {
   const mb = await mediabunny();
   const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });

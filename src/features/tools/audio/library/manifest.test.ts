@@ -92,6 +92,7 @@ describe("searchSounds", () => {
   it("looks up by id and formats durations", () => {
     expect(getSound("coin")?.kind).toBe("sfx");
     expect(getSound("missing")).toBeUndefined();
+    expect(formatSoundDuration(0.04)).toBe("0.04 s");
     expect(formatSoundDuration(0.25)).toBe("0.3 s");
     expect(formatSoundDuration(24.6)).toBe("0:25");
     expect(formatSoundDuration(65)).toBe("1:05");

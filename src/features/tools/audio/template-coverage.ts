@@ -15,4 +15,5 @@ export const audioTemplateCoverage: Record<string, TemplateCoverage> = {
   "normalize-audio": { none: AUDIO },
   "voice-recorder": { none: NO_TEMPLATES.timer },
   "lufs-meter": { none: NO_TEMPLATES.validator },
+  "free-sound-effects": { none: "The library itself is the set of ready-made assets; each sound is a finished file, not a design to template." },
 };
