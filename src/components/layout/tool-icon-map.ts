@@ -315,10 +315,16 @@ import {
   FastForward,
   Volume2,
   Music,
+  VolumeX,
+  Captions,
+  FileVideo,
   type LucideIcon,
 } from "lucide-react";
 
 export const TOOL_ICONS: Record<string, LucideIcon> = {
+  VolumeX,
+  Captions,
+  FileVideo,
   Music,
   Volume2,
   FastForward,

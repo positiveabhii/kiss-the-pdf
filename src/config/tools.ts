@@ -16,6 +16,7 @@ import { promptTools } from "./toolsets/prompts";
 import { convertMoreTools } from "./toolsets/convert-more";
 import { imagesTools } from "./toolsets/images";
 import { audioTools } from "./toolsets/audio";
+import { videoTools } from "./toolsets/video";
 
 /** The PDF tools (the original toolkit). Other categories live in ./toolsets/*. */
 const pdfTools: ToolDefinition[] = [
@@ -3165,6 +3166,7 @@ export const tools: ToolDefinition[] = [
   ...securityKitTools,
   ...imagesTools,
   ...audioTools,
+  ...videoTools,
   ...designTools,
   ...developerTools,
   ...developerWebTools,

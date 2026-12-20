@@ -8,14 +8,13 @@ import { AiAssist } from "../../../ai-kit/AiAssist";
 import { openAiSettings, useAiSettings } from "../../../ai-kit/settings";
 import { buildCues, parseSubtitles, toSrt, toVtt } from "../../engine/captions";
 import type { CaptionCue, Captions, Project } from "../../engine/model";
-import { addMarker, uid } from "../../engine/model";
+import { uid } from "../../engine/model";
 import { formatTime } from "../../engine/time";
 import { projectSpeech } from "../../ai/speech";
 import { STT_RATE, sttRoute, transcribeSamples } from "../../ai/transcribe";
-import { chapterLine, polishCaptions, suggestChapters, suggestMeta } from "../../ai/video-ai";
-import { CopyButton } from "@/features/tools/kit/ui";
 import { SectionLabel, Slider, TimeInput } from "../common";
 import { TextStyleFields } from "./Inspector";
+import { editorAiActions } from "./ai-actions";
 import type { Editor } from "./useEditor";
 
 const LANGS = [
@@ -92,31 +91,7 @@ export function CaptionsPanel({ ed, time }: { ed: Editor; time: number }) {
   };
 
   const base = (ed.project.name || "captions").replace(/[\\/:*?"<>|]+/g, "-");
-  const aiActions = [
-    suggestMeta(() => ed.latest().captions.cues, (r) => (
-      <div className="space-y-2 text-xs text-ink">
-        <p className="font-bold">Titles</p>
-        <ul className="list-disc space-y-0.5 pl-4">{r.titles.map((t) => <li key={t}>{t}</li>)}</ul>
-        <p className="font-bold">Description</p>
-        <p className="whitespace-pre-wrap">{r.description}</p>
-        <p className="font-bold">Tags</p>
-        <p>{r.tags.join(", ")}</p>
-        <CopyButton text={`${r.titles[0]}\n\n${r.description}\n\n${r.tags.join(", ")}`} label="Copy all" />
-      </div>
-    )),
-    suggestChapters(
-      () => ed.latest().captions.cues,
-      () => ed.duration,
-      (chapters) => ed.update((p) => chapters.reduce<Project>((acc, c) => addMarker(acc, c.time, c.title), { ...p, markers: [] })),
-      (r) => (
-        <div className="space-y-2">
-          <pre className="whitespace-pre-wrap rounded-md bg-cream p-2 font-mono text-[11.5px] text-ink">{r.map(chapterLine).join("\n")}</pre>
-          <CopyButton text={r.map(chapterLine).join("\n")} label="Copy for YouTube" />
-        </div>
-      )
-    ),
-    polishCaptions(() => ed.latest().captions.cues, (lines) => ed.update((p) => ({ ...p, captions: { ...p.captions, cues: p.captions.cues.map((c, i) => ({ ...c, text: lines[i] ?? c.text })) } }))),
-  ];
+  const aiActions = editorAiActions(ed);
 
   return (
     <div className="space-y-3">

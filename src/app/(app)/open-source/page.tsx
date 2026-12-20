@@ -82,6 +82,7 @@ const FAQS: Faq[] = [
 export default function OpenSourcePage() {
   const included: { category: ToolCategory; text: string }[] = [
     { category: "Images", text: "compress, resize, convert, crop and edit photos, collages and passport photos" },
+    { category: "Video", text: "a timeline video editor, trimming, merging, compressing, cropping and captions" },
     { category: "Developer", text: "formatters, encoders, regex, JWT, hashes, cURL conversion" },
     { category: "Data", text: "CSV and JSON viewers, cleaners, charts and converters" },
     { category: "Business", text: "invoices, GST invoices, quotations, receipts and calculators" },
@@ -119,6 +120,7 @@ export default function OpenSourcePage() {
               "[pdf.js](https://github.com/mozilla/pdf.js) renders pages and extracts text;",
               "[qpdf](https://github.com/qpdf/qpdf), compiled to WebAssembly, handles passwords, AES-256 encryption and permissions;",
               "[Tesseract.js](https://github.com/naptha/tesseract.js) recognises text in scanned pages (OCR);",
+              "[Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0) reads and writes MP4, WebM, MOV and MKV files with the browser's WebCodecs video encoders;",
               "[gifenc](https://github.com/mattdesl/gifenc) encodes animated GIFs, and [ImageTracer](https://github.com/jankovicsandras/imagetracerjs) traces images into SVG;",
               "[Papa Parse](https://github.com/mholt/PapaParse) reads CSV files, and the browser's built-in Web Crypto API generates keys and encrypts files.",
             ]}

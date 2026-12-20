@@ -33,6 +33,7 @@ import { categoryLabel, categoryName } from "@/config/category-copy";
 const APP_CATEGORY: Partial<Record<string, string>> = {
   Images: "MultimediaApplication",
   Audio: "MultimediaApplication",
+  Video: "MultimediaApplication",
   Design: "DesignApplication",
   Fonts: "DesignApplication",
   Text: "UtilitiesApplication",

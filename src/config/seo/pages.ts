@@ -114,6 +114,10 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
     title: "Free Audio Tools Online – Edit, Cut, Merge, Convert",
     description: "Edit, cut, merge, compress and convert audio, remove background noise and record your voice, free in your browser. Nothing is uploaded.",
   },
+  "video": {
+    title: "Free Video Tools Online – Edit, Trim, Merge, Compress",
+    description: "Edit, trim, merge, compress, crop and caption video free in your browser, with no watermark and no sign-up. Nothing is uploaded.",
+  },
   "design": {
     title: "Free Design Tools Online \u2013 Colours, CSS & Icons",
     description: "Colour converters and palettes, contrast checks, CSS gradients and effects, SVG tools and favicon sets, with copy-ready code. Free.",

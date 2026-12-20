@@ -350,6 +350,45 @@ export const CATEGORY_DETAILS: Record<
       "Extract the audio from an MP4 video as MP3.",
     ],
   },
+  video: {
+    name: "Video",
+    slug: "video",
+    description: "Edit, trim, merge, compress, crop, rotate, caption and convert video, all in your browser with no upload and no watermark.",
+    summary:
+      "Video tools edit and convert video without an app, an account or an upload. Cut a long recording down, join clips with crossfades, add titles, music and captions in a timeline editor, shrink a file for WhatsApp or email, reframe a landscape video to 9:16 for Reels and Shorts, fix a sideways phone video or turn a moment into a GIF. Video is decoded and encoded on your device with WebCodecs; trimming, muting, rotating and many conversions copy the video without re-encoding, so they take seconds and lose nothing. AI captions are optional and use your own key. Long or 4K videos need a computer with plenty of memory.",
+    workflows: [
+      "Edit a YouTube video with titles, music and a crossfade, and export it as MP4.",
+      "Reframe a landscape clip to 9:16 for Reels, Shorts or TikTok.",
+      "Compress a video under 25 MB so it can be sent by email.",
+      "Add burnt-in captions to a talking-head video.",
+    ],
+    chooser: [
+      { need: "Cut, arrange and add titles, music or captions", tool: "Video Editor", href: "/video-editor" },
+      { need: "Keep only part of a video, or cut a part out", tool: "Video Trimmer", href: "/video-trimmer" },
+      { need: "Join several clips into one video", tool: "Video Merger", href: "/video-merger" },
+      { need: "Make a video file smaller", tool: "Compress Video", href: "/compress-video" },
+      { need: "Change the shape to 9:16, 1:1 or 4:5", tool: "Crop Video", href: "/crop-video" },
+      { need: "Fix a sideways or mirrored video", tool: "Rotate Video", href: "/rotate-video" },
+      { need: "Put captions on a video", tool: "Add Subtitles to Video", href: "/add-subtitles-to-video" },
+      { need: "Change MOV, MKV or WebM to MP4", tool: "Video Converter", href: "/video-converter" },
+    ],
+    faqs: [
+      {
+        question: "Are my videos uploaded?",
+        answer:
+          "No. Every video tool reads, edits and encodes the file inside your browser tab with WebCodecs, and saves the result to your device. The only exception is optional AI captions: then the sound (not the picture) goes from your browser to the AI provider you chose, with your own key, when you click.",
+      },
+      {
+        question: "Which browsers work, and how long can a video be?",
+        answer:
+          "Current Chrome, Edge and Opera, Firefox 130 or newer on a computer, and Safari 17 or newer. The finished file is built in memory, so on a typical laptop 20–30 minutes of 1080p is comfortable and 4K suits short videos; phones are best kept to 1080p and a few minutes. Trimming, muting and rotating copy the video, so they handle long files easily.",
+      },
+      {
+        question: "Is there a watermark?",
+        answer: "No. There is no watermark, no sign-up and no export limit on any video tool.",
+      },
+    ],
+  },
   design: {
     name: "Design",
     slug: "design",

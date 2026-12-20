@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Captions as CaptionsIcon, Download, FileUp, Loader2, Plus, Settings2, Sparkles, Trash2 } from "lucide-react";
 import { Notice, PrimaryButton } from "@/features/tools/core/ui";
 import { downloadFile, Workbench } from "@/features/tools/kit/ui";
+import { AiAssist } from "../ai-kit/AiAssist";
 import { openAiSettings, useAiSettings } from "../ai-kit/settings";
 import { projectSpeech } from "./ai/speech";
 import { STT_RATE, sttRoute, transcribeSamples } from "./ai/transcribe";
@@ -16,6 +17,7 @@ import { captionProject, mergeProject } from "./engine/quick";
 import { ensureFont } from "./media/fonts";
 import { renderLayers } from "./media/render";
 import { JobView, Pills, SectionLabel, Slider, TimeInput, useJob, useObjectUrl } from "./ui/common";
+import { captionAiActions } from "./ui/editor/ai-actions";
 import { renderProject } from "./ui/tools/run";
 import { EditorLink, LimitsNote, OutputPicker, ToolColumns, useProbedFile, VideoSource } from "./ui/tools/shell";
 
@@ -133,6 +135,10 @@ export default function AddSubtitlesToVideo() {
     const start = Math.round(t * 10) / 10;
     setCues((list) => [...list, { id: uid("q"), start, end: Math.min(a?.duration ?? start + 2, start + 2), text: "New caption" }].sort((x, z) => x.start - z.start));
   };
+  const aiActions = captionAiActions(
+    () => cues,
+    (lines) => setCues((list) => list.map((c, i) => ({ ...c, text: lines[i] ?? c.text })))
+  );
   const baseName = (a?.name ?? "captions").replace(/\.[^.]+$/, "");
   const wavMb = a ? (a.duration * STT_RATE * 2) / 1024 / 1024 : 0;
 
@@ -166,6 +172,12 @@ export default function AddSubtitlesToVideo() {
                 >
                   Captions ({cues.length})
                 </SectionLabel>
+                {cues.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <AiAssist actions={aiActions} title="AI for these captions" label="AI" />
+                    <span className="text-[11px] text-ink-muted">Fix spelling and punctuation, or get a title and description. Sends the caption text only.</span>
+                  </div>
+                )}
                 {!cues.length && <p className="text-xs text-ink-muted">No captions yet. Import a subtitle file, generate them with AI, or add them one by one.</p>}
                 <ul className="max-h-[340px] space-y-1.5 overflow-y-auto pr-1">
                   {cues.map((c) => (

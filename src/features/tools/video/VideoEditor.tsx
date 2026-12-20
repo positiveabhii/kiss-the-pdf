@@ -11,6 +11,8 @@ import { snapToFrame } from "./engine/time";
 import { PreviewPlayer } from "./media/player";
 import { hasWebCodecs } from "./media/support";
 import { IconBtn } from "./ui/common";
+import { AiAssist } from "../ai-kit/AiAssist";
+import { editorAiActions } from "./ui/editor/ai-actions";
 import { ExportDialog } from "./ui/editor/ExportDialog";
 import { Inspector, type MediaTab } from "./ui/editor/Inspector";
 import { SidePanel, type SideTab } from "./ui/editor/SidePanel";
@@ -328,6 +330,7 @@ export default function VideoEditor() {
           <span className="hidden max-w-[200px] truncate text-xs font-bold text-ink-soft lg:inline" title={ed.project.name}>
             {ed.project.name}
           </span>
+          <AiAssist actions={editorAiActions(ed)} title="AI for this video" label="AI" />
           <button
             type="button"
             onClick={() => {

@@ -11,9 +11,10 @@ import { coverage as resume } from "./coverage/resume";
 import { coverage as prompts } from "./coverage/prompts";
 import { coverage as images } from "./coverage/images";
 import { coverage as audio } from "./coverage/audio";
+import { coverage as video } from "./coverage/video";
 
 const ROOT = resolve(__dirname, "../../../../..");
-const AREAS: Record<string, Record<string, TemplateCoverage>> = { business, designFonts, socialTextEveryday, dataDevPdf, resume, prompts, images, audio };
+const AREAS: Record<string, Record<string, TemplateCoverage>> = { business, designFonts, socialTextEveryday, dataDevPdf, resume, prompts, images, audio, video };
 const MIN_TEMPLATES = 20;
 
 describe("template coverage", () => {

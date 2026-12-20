@@ -10,6 +10,7 @@ export type ToolCategory =
   | "Privacy"
   | "Images"
   | "Audio"
+  | "Video"
   | "Design"
   | "Developer"
   | "Data"

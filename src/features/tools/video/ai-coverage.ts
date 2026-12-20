@@ -5,7 +5,7 @@ const VIDEO_OP = "Processes the picture and sound themselves on your device; the
 /** AI coverage for the Video category (merged into AI_COVERAGE). Transcription runs only when you click, with your own key. */
 export const videoAiCoverage: Record<string, AiCoverage> = {
   "video-editor": { ai: ["Auto-captions from speech with word timing", "Title, description and tags from the captions", "YouTube chapters as timeline markers", "Fix caption spelling and punctuation"] },
-  "add-subtitles-to-video": { ai: ["Transcribe speech into timed captions"] },
+  "add-subtitles-to-video": { ai: ["Transcribe speech into timed captions", "Fix caption spelling and punctuation", "Title, description and tags from the captions"] },
   "video-trimmer": { none: VIDEO_OP },
   "video-merger": { none: VIDEO_OP },
   "compress-video": { none: VIDEO_OP },

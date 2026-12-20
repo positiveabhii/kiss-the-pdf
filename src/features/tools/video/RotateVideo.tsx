@@ -100,7 +100,7 @@ export default function RotateVideo() {
                     />
                   </>
                 ) : (
-                  <p className="text-[11px] text-ink-muted">{container.toUpperCase()} files can't store a rotation flag, so every frame is re-encoded.</p>
+                  <p className="text-[11px] text-ink-muted">{container.toUpperCase()} files can&apos;t store a rotation flag, so every frame is re-encoded.</p>
                 )}
                 <PrimaryButton onClick={run} disabled={job.busy || nothing}>
                   <RotateCw size={16} aria-hidden="true" /> Save rotated video

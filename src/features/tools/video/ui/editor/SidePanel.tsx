@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AudioLines, Captions, Film, Image as ImageIcon, Layers, Loader2, Music, Plus, Trash2, Type, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";

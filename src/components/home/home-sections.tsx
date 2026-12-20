@@ -27,6 +27,7 @@ export const FEATURED: Partial<Record<ToolCategory, string[]>> = {
   Enhancement: ["page-numbers", "watermark-pdf", "header-footer"],
   Reading: ["compress-pdf", "fullscreen-pdf", "diff-pdf"],
   Images: ["compress-image", "resize-image", "image-converter"],
+  Video: ["video-editor", "video-trimmer", "compress-video"],
   Privacy: ["password-generator", "exif-remover", "encrypt-file"],
   Design: ["gradient-generator", "color-palette-generator", "favicon-generator"],
   Developer: ["json-formatter", "regex-tester", "jwt-decoder"],
@@ -83,7 +84,7 @@ const PDF_POPULAR = [
   "ocr-pdf",
 ];
 /** Short chip labels for the hero; the full names are on the tiles below. */
-const AREA_LABEL: Partial<Record<ToolCategory, string>> = { Privacy: "Privacy", Images: "Images", Audio: "Audio", Design: "Design", Developer: "Developer", Data: "Data", Business: "Business", Fonts: "Fonts", Text: "Text", Social: "Social", Utilities: "Utilities" };
+const AREA_LABEL: Partial<Record<ToolCategory, string>> = { Privacy: "Privacy", Images: "Images", Audio: "Audio", Video: "Video", Design: "Design", Developer: "Developer", Data: "Data", Business: "Business", Fonts: "Fonts", Text: "Text", Social: "Social", Utilities: "Utilities" };
 
 const countIn = (cat: ToolCategory) => tools.filter((t) => t.category === cat).length;
 /** What a category's count shows: the Prompts category counts its prompts, not its one library tool. */
