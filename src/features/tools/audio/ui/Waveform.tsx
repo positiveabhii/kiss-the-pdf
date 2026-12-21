@@ -187,8 +187,14 @@ export function Waveform({
         aria-valuetext={fmtTime(t)}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 1 : 0.1;
-          if (e.key === "ArrowLeft") (e.preventDefault(), move(-step));
-          if (e.key === "ArrowRight") (e.preventDefault(), move(step));
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            move(-step);
+          }
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            move(step);
+          }
         }}
         onPointerDown={(e) => {
           e.stopPropagation();

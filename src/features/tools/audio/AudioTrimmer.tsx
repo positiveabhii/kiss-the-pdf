@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Field, Notice, RangeInput, SecondaryButton, TextInput } from "@/features/tools/core/ui";
@@ -10,21 +10,18 @@ import { AUDIO_ACCEPT, baseName } from "./engine/decode";
 import { fadeGain } from "./engine/fades";
 import { ExportBlock, FileChip, MiniTransport, audioDetail, useAudioFiles, useBufferPlayer, type OutputChoice } from "./ui/kit";
 import { Waveform } from "./ui/Waveform";
+import { useSelectionFor } from "./ui/tools-kit";
 import { fmtTime, parseTime } from "./ui/time";
 
 /** Cut out a part of a file (or cut a part away), with fades, previewed before export. */
 export default function AudioTrimmer() {
   const files = useAudioFiles();
   const audio = files.items[0];
-  const [sel, setSel] = useState<{ start: number; end: number } | null>(null);
+  const [sel, setSel] = useSelectionFor(audio);
   const [mode, setMode] = useState<"keep" | "remove">("keep");
   const [fadeIn, setFadeIn] = useState(0);
   const [fadeOut, setFadeOut] = useState(0);
   const player = useBufferPlayer();
-
-  useEffect(() => {
-    if (audio) setSel({ start: 0, end: audio.buffer.duration });
-  }, [audio]);
 
   const duration = audio?.buffer.duration ?? 0;
   const outDuration = sel ? (mode === "keep" ? sel.end - sel.start : duration - (sel.end - sel.start)) : 0;

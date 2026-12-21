@@ -16,6 +16,7 @@ import { resumeAiCoverage } from "@/features/tools/resume/ai-coverage";
 import { imageAiCoverage } from "@/features/tools/image/ai-coverage";
 import { audioAiCoverage } from "@/features/tools/audio/ai-coverage";
 import { videoAiCoverage } from "@/features/tools/video/ai-coverage";
+import { focusAiCoverage } from "@/features/tools/focus/ai-coverage";
 
 export type AiCoverage = { ai: string[] } | { none: string };
 
@@ -499,6 +500,7 @@ export const AI_COVERAGE: Record<string, AiCoverage> = {
   ...imageAiCoverage,
   ...audioAiCoverage,
   ...videoAiCoverage,
+  ...focusAiCoverage,
 };
 
 /** Tool ids that offer AI, in coverage order. */

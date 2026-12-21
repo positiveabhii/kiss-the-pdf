@@ -14,6 +14,14 @@ import { cn } from "@/lib/utils";
 
 /** One AudioContext per page for previews (created on first use, after a user gesture). */
 let previewCtx: AudioContext | null = null;
+/** True on the render where any of `deps` changed (React's "adjust state on prop change" pattern, no effect). */
+export function useChanged(deps: unknown[]): boolean {
+  const [prev, setPrev] = useState(deps);
+  const changed = prev.length !== deps.length || deps.some((d, i) => !Object.is(d, prev[i]));
+  if (changed) setPrev(deps);
+  return changed;
+}
+
 export function getPreviewContext(): AudioContext {
   if (!previewCtx || previewCtx.state === "closed") {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -370,7 +378,7 @@ export function ExportBlock({
   const player = useBufferPlayer();
   const [preview, setPreview] = useState<AudioBuffer | null>(null);
 
-  useEffect(() => setResult(null), [choice, duration]);
+  if (useChanged([choice, duration]) && result) setResult(null);
 
   const go = async () => {
     setError(null);

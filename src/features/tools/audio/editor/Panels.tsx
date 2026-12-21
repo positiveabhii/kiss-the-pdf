@@ -15,7 +15,7 @@ import * as ops from "../engine/project";
 import type { ClipFx, FadeCurve, TrackFx } from "../engine/types";
 import { silencesInWorker } from "../worker/client";
 import { fileExtension } from "../formats/encode";
-import { OutputOptions, ProgressBar, defaultOutput, type OutputChoice } from "../ui/kit";
+import { OutputOptions, ProgressBar, defaultOutput, useChanged, type OutputChoice } from "../ui/kit";
 import { fmtBytes, fmtDb, fmtTime } from "../ui/time";
 import { themeColor, useThemeVersion } from "../ui/Waveform";
 import type { Editor } from "./useEditor";
@@ -104,7 +104,7 @@ export function ClipPanel({ ed }: { ed: Editor }) {
         <Field label="Clip gain" htmlFor="clip-gain">
           <RangeInput id="clip-gain" min={-24} max={24} step={0.5} value={clip.gainDb} onChange={(v) => set({ gainDb: v }, "Clip gain", `gain-${clip.id}`)} format={(v) => `${fmtDb(v)} dB`} />
         </Field>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2.5">
           <Field label="Fade in" htmlFor="fade-in">
             <RangeInput id="fade-in" min={0} max={Math.min(30, clip.duration)} step={0.05} value={clip.fadeIn.duration} onChange={(v) => set({ fadeIn: { ...clip.fadeIn, duration: v } }, "Fade in", `fi-${clip.id}`)} format={(v) => `${v.toFixed(1)}s`} />
           </Field>
@@ -251,7 +251,7 @@ function EqEditor({ bands, onChange, sampleRate }: { bands: EqBand[]; onChange: 
 
 function CompressorEditor({ c, onChange }: { c: NonNullable<ClipFx["compressor"]>; onChange: (c: NonNullable<ClipFx["compressor"]>) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-1 gap-2.5">
       <Field label="Threshold" htmlFor="cp-th">
         <RangeInput id="cp-th" min={-50} max={0} step={1} value={c.thresholdDb} onChange={(v) => onChange({ ...c, thresholdDb: v })} format={(v) => `${v}`} />
       </Field>
@@ -461,7 +461,7 @@ export function LoudnessPanel({ ed }: { ed: Editor }) {
       setBusy(null);
     }
   };
-  useEffect(() => setRes(null), [ed.project]);
+  if (useChanged([ed.project]) && res) setRes(null);
   return (
     <div className="space-y-3">
       <div ref={meterRef} className="space-y-1.5" aria-label="Output level" role="group">
@@ -515,10 +515,7 @@ export function LoudnessPanel({ ed }: { ed: Editor }) {
 function useLiveMeter(ed: Editor): [number, number] {
   const [lv, setLv] = useState<[number, number]>([-Infinity, -Infinity]);
   useEffect(() => {
-    if (!ed.playing) {
-      setLv([-Infinity, -Infinity]);
-      return;
-    }
+    if (!ed.playing) return;
     let raf = 0;
     let last = 0;
     const step = (now: number) => {
@@ -532,7 +529,7 @@ function useLiveMeter(ed: Editor): [number, number] {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [ed.playing, ed]);
-  return lv;
+  return ed.playing ? lv : [-Infinity, -Infinity];
 }
 
 export function ExportPanel({ ed }: { ed: Editor }) {
@@ -546,7 +543,7 @@ export function ExportPanel({ ed }: { ed: Editor }) {
   const ctl = useRef<AbortController | null>(null);
   const range = what === "range" && ed.range ? ed.range : null;
   const dur = range ? range.end - range.start : ed.duration;
-  useEffect(() => setResult(null), [ed.project, choice, what, norm, limiter]);
+  if (useChanged([ed.project, choice, what, norm, limiter]) && result) setResult(null);
   const go = async () => {
     setErr(null);
     setResult(null);

@@ -9,6 +9,7 @@ import { TOOL_SEO_UTILITIES } from "./tool-metadata.utilities.data";
 import { TOOL_SEO_IMAGES } from "./tool-metadata.images.data";
 import { TOOL_SEO_AUDIO } from "./tool-metadata.audio.data";
 import { TOOL_SEO_VIDEO } from "./tool-metadata.video.data";
+import { TOOL_SEO_FOCUS } from "./tool-metadata.focus.data";
 
 /**
  * Search copy for one tool page.
@@ -48,6 +49,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   ...TOOL_SEO_IMAGES,
   ...TOOL_SEO_AUDIO,
   ...TOOL_SEO_VIDEO,
+  ...TOOL_SEO_FOCUS,
 };
 
 const includesPhrase = (text: string | undefined, phrase: string) => !!text && text.toLowerCase().includes(phrase.toLowerCase());

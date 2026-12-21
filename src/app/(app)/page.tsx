@@ -7,6 +7,7 @@ import { HomeStart } from "@/components/home/home-start";
 import { UniversalDrop } from "@/components/home/universal-drop";
 import { Toolbox, homeAreas } from "@/components/home/home-sections";
 import { ValueProps } from "@/components/home/value-props";
+import { FocusRooms } from "@/components/home/focus-rooms";
 import { OpenSource } from "@/components/home/open-source";
 import { CONTRIBUTORS, REPO, REPO_LINKS } from "@/components/home/repo-snapshot";
 import { pageMetadata } from "@/lib/seo";
@@ -43,7 +44,7 @@ export const metadata: Metadata = pageMetadata({
  * Section order: hero (H1, promise, file drop as the main action; search,
  * GitHub and contribute as secondary) → most-used tools (then recent and
  * favorites) → four value props with a way to check each (#how-it-works,
- * #verify) → the toolbox (PDF as one tile, then every other category) → open
+ * #verify) → the focus rooms (Book Reader, Video Player; #focus) → the toolbox (PDF as one tile, then every other category) → open
  * source and contributors (#open-source) → FAQ → footer.
  */
 export default function Home() {
@@ -90,6 +91,7 @@ export default function Home() {
         drop={<UniversalDrop />}
       />
       <ValueProps toolCountLabel={TOOL_COUNT_LABEL} areas={homeAreas()} />
+      <FocusRooms />
       <Toolbox />
       <OpenSource />
       <FaqSection fileSizeAnswer={FILE_SIZE_STATEMENT} />

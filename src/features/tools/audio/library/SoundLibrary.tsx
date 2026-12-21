@@ -213,7 +213,7 @@ export function SoundLibrary({ onAdd, compact = false, addLabel = "Add", audioCo
         </div>
       </div>
 
-      <div className={cn("flex gap-1.5", compact ? "kp-scroll -mx-0.5 overflow-x-auto px-0.5 pb-1" : "flex-wrap")} role="group" aria-label="Category">
+      <div className={cn("flex gap-1.5", compact ? "kp-scroll -mx-0.5 overflow-x-auto px-0.5 pb-1 [&>button]:shrink-0 [&>button]:whitespace-nowrap" : "flex-wrap")} role="group" aria-label="Category">
         <Chip active={category === "all"} onClick={() => setCategory("all")}>
           All
         </Chip>

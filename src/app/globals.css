@@ -817,8 +817,36 @@ pre.bg-ink,
   left: 0;
 }
 
+/* Home "focus rooms" showcase: a page that turns, and a sound that circles the listener. */
+@keyframes kp-page-turn {
+  0%, 30% { transform: rotateY(0deg); }
+  55%, 85% { transform: rotateY(-180deg); }
+  100% { transform: rotateY(-180deg); }
+}
+@keyframes kp-orbit {
+  from { transform: rotate(0deg) translateX(var(--kp-orbit-r, 38px)) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(var(--kp-orbit-r, 38px)) rotate(-360deg); }
+}
+@keyframes kp-ripple {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.kp-page-turn {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: kp-page-turn 5.5s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+}
+.kp-orbit { animation: kp-orbit 4s linear infinite; }
+.kp-ripple { animation: kp-ripple 1.8s ease-out infinite; }
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .kp-page-turn,
+  .kp-orbit,
+  .kp-ripple {
+    animation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

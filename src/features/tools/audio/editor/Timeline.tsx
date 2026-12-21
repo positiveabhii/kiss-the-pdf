@@ -53,6 +53,34 @@ export function Timeline({ ed, mode, compact }: { ed: Editor; mode: "wave" | "sp
   const xAt = useCallback((t: number) => (t - view.scroll) * pps, [view.scroll, pps]);
   const lanesHeight = Math.max(trackH, project.tracks.length * trackH);
 
+  const pendingSpec = useRef(new Set<string>());
+  const scheduleSpectrogram = (key: string, buffer: AudioBuffer, fromSample: number, spp: number, cols: number, rows: number) => {
+    if (pendingSpec.current.has(key)) return;
+    pendingSpec.current.add(key);
+    setTimeout(() => {
+      const ch = buffer.getChannelData(0);
+      const start = Math.max(0, Math.floor(fromSample));
+      const end = Math.min(ch.length, Math.ceil(fromSample + cols * spp));
+      if (end - start < 64) return;
+      const fftSize = spp < 64 ? 512 : spp < 256 ? 1024 : 2048;
+      const s = spectrogramColumns(ch, buffer.sampleRate, { fftSize, startSample: start, endSample: end, columns: Math.min(cols, 1600), rows, minDb: -100, maxDb: -10, scale: "log" });
+      const img = new ImageData(s.columns, s.rows);
+      for (let x = 0; x < s.columns; x++)
+        for (let r = 0; r < s.rows; r++) {
+          const v = s.data[x * s.rows + r];
+          const o = ((s.rows - 1 - r) * s.columns + x) * 4;
+          img.data[o] = SPECTROGRAM_LUT[v * 3];
+          img.data[o + 1] = SPECTROGRAM_LUT[v * 3 + 1];
+          img.data[o + 2] = SPECTROGRAM_LUT[v * 3 + 2];
+          img.data[o + 3] = 255;
+        }
+      if (specCache.current.size > 60) specCache.current.clear();
+      specCache.current.set(key, img);
+      pendingSpec.current.delete(key);
+      setSpecVersion((v) => v + 1);
+    }, 30);
+  };
+
   // ---- drawing
 
   const colorOf = useCallback((el: Element, name: string) => themeColor(el, `--color-${name}`, "#5b3df5"), []);
@@ -210,33 +238,6 @@ export function Timeline({ ed, mode, compact }: { ed: Editor; mode: "wave" | "sp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project, view, width, theme, ed.selectedClips, ed.storeVersion, mode, specVersion, trackH, lanesHeight]);
 
-  const pendingSpec = useRef(new Set<string>());
-  const scheduleSpectrogram = (key: string, buffer: AudioBuffer, fromSample: number, spp: number, cols: number, rows: number) => {
-    if (pendingSpec.current.has(key)) return;
-    pendingSpec.current.add(key);
-    setTimeout(() => {
-      const ch = buffer.getChannelData(0);
-      const start = Math.max(0, Math.floor(fromSample));
-      const end = Math.min(ch.length, Math.ceil(fromSample + cols * spp));
-      if (end - start < 64) return;
-      const fftSize = spp < 64 ? 512 : spp < 256 ? 1024 : 2048;
-      const s = spectrogramColumns(ch, buffer.sampleRate, { fftSize, startSample: start, endSample: end, columns: Math.min(cols, 1600), rows, minDb: -100, maxDb: -10, scale: "log" });
-      const img = new ImageData(s.columns, s.rows);
-      for (let x = 0; x < s.columns; x++)
-        for (let r = 0; r < s.rows; r++) {
-          const v = s.data[x * s.rows + r];
-          const o = ((s.rows - 1 - r) * s.columns + x) * 4;
-          img.data[o] = SPECTROGRAM_LUT[v * 3];
-          img.data[o + 1] = SPECTROGRAM_LUT[v * 3 + 1];
-          img.data[o + 2] = SPECTROGRAM_LUT[v * 3 + 2];
-          img.data[o + 3] = 255;
-        }
-      if (specCache.current.size > 60) specCache.current.clear();
-      specCache.current.set(key, img);
-      pendingSpec.current.delete(key);
-      setSpecVersion((v) => v + 1);
-    }, 30);
-  };
 
   // Ruler
   useEffect(() => {
