@@ -100,7 +100,7 @@ export const focusTools: ToolDefinition[] = [
     seoH1: "Free Online Video Player – 8D Audio, Speed Control & Captions",
     seoH2s: ["How to Play a Video in the Browser", "Frequently Asked Questions", "Related Tools"],
     introParagraph:
-      "This video player plays the MP4, WebM and MOV files on your device in your browser, with no feed of other videos and no upload. It has the gestures and shortcuts people already know: double-tap the left or right side to skip back or forward by 10 or 30 seconds, press and hold for double speed, and use K, J and L, the arrow keys and F. Then it goes further. Speed runs from 0.1× up to 16× where the browser allows it, volume can be boosted up to 300%, and the sound panel adds an 8D headphone effect that circles the listener, bass boost, clearer voices, a night mode that evens out loud and quiet parts, and an equalizer. The picture can fill the screen, zoom, rotate or mirror, with brightness and contrast controls and a soft ambient glow, and the real resolution of your file is shown, from 720p to 4K. Load SRT or VTT captions, restyle them and fix their timing, or, with your own AI key, generate captions from speech, translate them and show two languages at once. Lock the controls before handing the phone to a child, set a sleep timer, and pick up where you left off next time.",
+      "This video player plays the MP4, WebM and MOV files on your device in your browser, with no feed of other videos and no upload. It has the gestures and shortcuts people already know: double-tap the left or right side to skip back or forward by 10 or 30 seconds, press and hold for double speed, and use K, J and L, the arrow keys and F. Then it goes further. Speed runs from 0.1× up to 16× where the browser allows it, volume can be boosted up to 300%, and the sound panel adds an 8D headphone effect that circles the listener, bass boost, clearer voices, a night mode that evens out loud and quiet parts, and an equalizer. The picture can fill the screen, zoom, rotate or mirror, with brightness and contrast controls and a soft ambient glow, and the real resolution of your file is shown, from 720p to 4K. Load SRT or VTT captions, restyle them and fix their timing, or, with your own AI key, generate captions from speech, translate them and show two languages at once. Lock the controls before handing the phone to a child, set a sleep timer, and pick up where you left off next time. You can also paste a YouTube link to watch it in focus mode, with skip buttons, an A–B loop, a sleep timer, timestamped notes and no suggested videos at the end.",
     howTo: {
       name: "How to Play a Video in the Browser",
       description: "Play a video with captions and sound effects in three steps.",
@@ -137,6 +137,11 @@ export const focusTools: ToolDefinition[] = [
           "Whatever your browser can decode: MP4 (H.264), WebM (VP8, VP9, AV1) and most MOV files everywhere; HEVC (H.265) files from iPhones play in Safari and in Chrome or Edge on devices with HEVC support. MKV plays in Chromium browsers when its codecs are supported. To convert an unsupported file, use [Video Converter](/video-converter).",
       },
       {
+        question: "Can I watch YouTube videos here?",
+        answer:
+          "Yes. Paste a YouTube link and, once you agree, the video plays in YouTube's own player from its privacy-enhanced domain, youtube-nocookie.com, with this page's focus layout around it: skip buttons and keys, speeds YouTube offers (up to 2×), an A–B loop, a sleep timer, a queue of links, timestamped notes you can download, and an end screen with no suggestions. YouTube receives your IP address and what you watch, and may show ads. Sound effects, 16× speed and AI captions only work on videos stored on your device, because other sites can't change YouTube's player.",
+      },
+      {
         question: "What does the screen lock do?",
         answer:
           "It ignores taps, swipes and clicks on the video so a child or a pocket can't pause, skip or close it. Press and hold the lock icon for a second to unlock.",
@@ -150,6 +155,7 @@ export const focusTools: ToolDefinition[] = [
       "Fill, zoom, rotate, mirror, picture adjustments and ambient glow",
       "SRT/VTT captions with styles and timing; AI captions, translation and dual subtitles",
       "Screen lock, sleep timer, playlist, Picture-in-Picture and resume",
+      "YouTube links in focus mode: notes, A–B loop, queue and no suggestions",
     ],
   },
 ];

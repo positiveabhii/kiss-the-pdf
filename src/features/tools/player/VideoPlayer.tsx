@@ -61,6 +61,8 @@ import {
 } from "./logic";
 import { AiPanel, CaptionsPanel, DEFAULT_PICTURE, PicturePanel, PlaylistPanel, SoundPanel, type CaptionStyle, type Item, type Picture, type Track } from "./panels";
 import { CaptionOverlay, DarkPills, MenuLabel, PBtn, PMenu, Range, SeekBar, type Marker } from "./parts";
+import YouTubeWatch, { YouTubeLinkForm } from "./YouTubeWatch";
+import type { YouTubeRef } from "./youtube";
 
 const VIDEO_ACCEPT = "video/*,.mp4,.m4v,.mov,.webm,.mkv,.ogv,.3gp,.avi";
 const SUB_RE = /\.(srt|vtt)$/i;
@@ -116,6 +118,7 @@ type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
 
 export default function VideoPlayer() {
   const filterId = useId().replace(/:/g, "");
+  const [yt, setYt] = useState<YouTubeRef | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [index, setIndex] = useState(0);
   const [meta, setMeta] = useState<Record<string, ItemMeta>>({});
@@ -967,6 +970,7 @@ export default function VideoPlayer() {
   const VolIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   // ---------------------------------------------------------------- render
+  if (yt) return <YouTubeWatch initial={yt} onClose={() => setYt(null)} />;
   if (!items.length) {
     return (
       <Workbench>
@@ -979,6 +983,7 @@ export default function VideoPlayer() {
           formatsLabel="MP4 · WebM · MOV · MKV (if your browser can decode it) · Local playback"
         />
         <p className="text-center text-[12.5px] text-ink-muted">No feeds, no recommendations, no ads: just your video. Press ? in the player for keyboard shortcuts.</p>
+        <YouTubeLinkForm onOpen={setYt} />
       </Workbench>
     );
   }

@@ -19,6 +19,9 @@
  *   server by the tools themselves: that tool's file data goes directly
  *   between the two browsers over WebRTC (which CSP doesn't govern),
  *   end-to-end encrypted.
+ * - frame-src allows YouTube's privacy-enhanced player, which the Video
+ *   Player loads only after a person pastes a YouTube link and agrees. It is
+ *   an iframe on YouTube's own origin; no YouTube script runs in our pages.
  * - Workers and downloads use blob: URLs.
  */
 
@@ -34,7 +37,7 @@ const BASE: Directives = {
   "font-src": ["'self'", "data:"],
   "connect-src": ["'self'", "https:", "wss:", "http://localhost:*", "http://127.0.0.1:*", "data:", "blob:", ...(isDev ? ["ws:"] : [])],
   "worker-src": ["'self'", "blob:"],
-  "frame-src": ["'self'", "blob:", "data:"],
+  "frame-src": ["'self'", "blob:", "data:", "https://www.youtube-nocookie.com"],
   "media-src": ["'self'", "data:", "blob:"],
   "manifest-src": ["'self'"],
   "object-src": ["'none'"],

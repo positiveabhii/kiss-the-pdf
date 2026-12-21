@@ -155,7 +155,7 @@ export default function PrivacyPage() {
         <section id="third-parties" className="kp-card scroll-mt-24 space-y-4 p-5 sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hosting and third parties</h2>
           <p className="text-[16px] leading-[1.75] text-ink-soft">
-            The site&apos;s pages, scripts, WebAssembly engines and the font library are served over HTTPS by a static hosting provider; they deliver code and assets, not your files. The fonts are self-hosted rather than loaded from a third-party font CDN. Two downloads come from elsewhere: the OCR tool fetches its language model from a public CDN the first time you run it (the model, never your pages), and the optional AI features talk directly to the provider you pick.
+            The site&apos;s pages, scripts, WebAssembly engines and the font library are served over HTTPS by a static hosting provider; they deliver code and assets, not your files. The fonts are self-hosted rather than loaded from a third-party font CDN. Two downloads come from elsewhere: the OCR tool fetches its language model from a public CDN the first time you run it (the model, never your pages), and the optional AI features talk directly to the provider you pick. One embed is opt-in: if you paste a YouTube link into the <Link href="/video-player" className="font-semibold text-ink underline underline-offset-2">Video Player</Link> and agree, YouTube&apos;s own player loads from youtube-nocookie.com (its privacy-enhanced mode), and YouTube receives your IP address and what you watch under its privacy policy. Videos on your device never involve YouTube.
           </p>
         </section>
 

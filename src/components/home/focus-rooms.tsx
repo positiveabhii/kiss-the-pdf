@@ -20,6 +20,7 @@ const VIDEO_POINTS = [
   "Speed from 0.1× up to 16×, volume boost and 8D headphone sound",
   "Load or generate captions, translate them, read two languages at once",
   "Lock the screen, sleep timer, and no feed of other videos",
+  "Paste a YouTube link to watch it the same quiet way, with notes",
 ];
 
 function Points({ items, dark }: { items: string[]; dark?: boolean }) {
