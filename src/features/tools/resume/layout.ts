@@ -781,9 +781,12 @@ function sectionChunks(ctx: Ctx, col0: Col, s: Section, first: boolean): Chunk[]
     // Draw the section name in the label column beside the first block.
     const size = ctx.t.headingSize * ctx.scale;
     const first0 = body[0];
-    const lines = wrap(ctx, toWords([{ t: headingText(ctx, s.title || info.title), f: "h", c: col0.pal.heading, ls: ctx.t.tracking * size }]), size, labelW - 12);
-    const y0 = base(ctx, info.text ? ctx.body : ctx.body * 1.04);
-    lines.forEach((ln, i) => emitLine(ctx, first0.ops, ln, col0.x, y0 + i * size * 1.25, size));
+    const lines = wrap(ctx, toWords([{ t: headingText(ctx, s.title || info.title), f: "h", c: col0.pal.heading, ls: ctx.t.tracking * size }]), size, labelW - 5);
+    const y0 = base(ctx, info.text ? ctx.body : ctx.body * 1.04) - size * 0.35;
+    // Emit the label first on a distinct baseline so PDF readers separate it from the body.
+    const labelOps: Op[] = [];
+    lines.forEach((ln, i) => emitLine(ctx, labelOps, ln, col0.x, y0 + i * size * 1.25, size));
+    first0.ops.unshift(...labelOps);
     // The label may be taller than the first block: keep the blocks it spans together and pad the last one if needed.
     let need = y0 + (lines.length - 1) * size * 1.25 + size * 0.45;
     for (let i = 0; i < body.length && need > 0; i++) {
