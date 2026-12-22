@@ -172,8 +172,8 @@ export function profileColumn(table: Table, col: number): ColumnProfile {
 /** Pearson correlation of two numeric columns over rows where both have numbers. */
 export function correlation(table: Table, a: number, b: number): { r: number; n: number } {
   let n = 0;
-  let sx = 0;
-  let sy = 0;
+  let meanX = 0;
+  let meanY = 0;
   let sxx = 0;
   let syy = 0;
   let sxy = 0;
@@ -181,14 +181,17 @@ export function correlation(table: Table, a: number, b: number): { r: number; n:
     const x = toNumber(row[a] ?? "");
     const y = toNumber(row[b] ?? "");
     if (Number.isNaN(x) || Number.isNaN(y)) continue;
+    // Welford's update avoids subtracting nearly equal sums for large offsets.
+    const dx = x - meanX;
+    const dy = y - meanY;
     n++;
-    sx += x;
-    sy += y;
-    sxx += x * x;
-    syy += y * y;
-    sxy += x * y;
+    meanX += dx / n;
+    meanY += dy / n;
+    const weight = (n - 1) / n;
+    sxx += dx * dx * weight;
+    syy += dy * dy * weight;
+    sxy += dx * dy * weight;
   }
-  const cov = sxy - (sx * sy) / n;
-  const den = Math.sqrt((sxx - (sx * sx) / n) * (syy - (sy * sy) / n));
-  return { r: n > 2 && den > 0 ? cov / den : NaN, n };
+  const den = Math.sqrt(sxx * syy);
+  return { r: n > 2 && den > 0 ? sxy / den : NaN, n };
 }
