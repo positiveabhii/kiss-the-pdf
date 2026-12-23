@@ -307,11 +307,13 @@ export function Editor({ resume, update, commit, focus, onError }: { resume: Res
     <div className="space-y-2.5 p-3">
       {/* Contact */}
       <section className="rounded-xl border-2 border-ink bg-white">
-        <button type="button" onClick={() => toggle("contact")} aria-expanded={open.has("contact")} className="flex w-full items-center gap-2 px-3 py-2.5 text-left">
-          <ChevronDown size={15} className={cn("shrink-0 transition-transform", !open.has("contact") && "-rotate-90")} aria-hidden="true" />
-          <h3 className="min-w-0 flex-1 truncate font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Contact details</h3>
-          <span className="truncate text-[11px] text-ink-muted">{resume.contact.name || "Name, email, phone, links"}</span>
-        </button>
+        <h2>
+          <button type="button" onClick={() => toggle("contact")} aria-expanded={open.has("contact")} className="flex w-full items-center gap-2 px-3 py-2.5 text-left">
+            <ChevronDown size={15} className={cn("shrink-0 transition-transform", !open.has("contact") && "-rotate-90")} aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Contact details</span>
+            <span className="truncate text-[11px] text-ink-muted">{resume.contact.name || "Name, email, phone, links"}</span>
+          </button>
+        </h2>
         {open.has("contact") && (
           <div className="border-t-2 border-ink/10 p-3">
             <ContactFields c={resume.contact} set={setContact} onError={onError} />
@@ -358,11 +360,13 @@ export function Editor({ resume, update, commit, focus, onError }: { resume: Res
               >
                 <GripVertical size={15} />
               </span>
-              <button type="button" onClick={() => toggle(s.id)} aria-expanded={isOpen} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left">
-                <ChevronDown size={15} className={cn("shrink-0 transition-transform", !isOpen && "-rotate-90")} aria-hidden="true" />
-                <h3 className={cn("truncate font-display text-[12px] font-bold uppercase tracking-[0.1em]", s.hidden ? "text-ink-muted line-through" : "text-ink")}>{s.title || info.title}</h3>
-                <span className="hidden shrink-0 text-[11px] text-ink-muted sm:inline">{filled}</span>
-              </button>
+              <h2 className="min-w-0 flex-1">
+                <button type="button" onClick={() => toggle(s.id)} aria-expanded={isOpen} className="flex w-full min-w-0 items-center gap-2 py-1 text-left">
+                  <ChevronDown size={15} className={cn("shrink-0 transition-transform", !isOpen && "-rotate-90")} aria-hidden="true" />
+                  <span className={cn("truncate font-display text-[12px] font-bold uppercase tracking-[0.1em]", s.hidden ? "text-ink-muted line-through" : "text-ink")}>{s.title || info.title}</span>
+                  <span className="hidden shrink-0 text-[11px] text-ink-muted sm:inline">{filled}</span>
+                </button>
+              </h2>
               <button type="button" className={iconBtn} aria-label={s.hidden ? `Show ${s.title} on the resume` : `Hide ${s.title} from the resume`} aria-pressed={s.hidden} title={s.hidden ? "Hidden: click to show" : "Hide section"} onClick={() => commit((r) => ({ ...r, sections: r.sections.map((x) => (x.id === s.id ? { ...x, hidden: !x.hidden } : x)) }), s.hidden ? "Showed section" : "Hid section")}>
                 {s.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>

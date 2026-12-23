@@ -293,7 +293,7 @@ export function DataTable({
     [columns, ...rows].map((r) => r.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\n");
   return (
     <Panel title={caption ?? `${rows.length} rows`} bodyClassName="p-0" actions={csvName ? <DownloadButton data={csv} fileName={csvName} mime="text/csv;charset=utf-8" label="CSV" /> : undefined}>
-      <div className="kp-scroll overflow-auto" style={{ maxHeight }}>
+      <div role="region" aria-label={caption || "Results table"} tabIndex={0} className="kp-scroll overflow-auto" style={{ maxHeight }}>
         <table className="w-full border-collapse text-left text-[12.5px]">
           <thead className="sticky top-0 z-10 bg-butter-soft">
             <tr>

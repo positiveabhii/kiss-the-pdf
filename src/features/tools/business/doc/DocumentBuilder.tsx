@@ -899,7 +899,12 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
           <p className="mt-3 text-[11px] text-ink-muted">Switching keeps everything you typed. Fill sample shows each template with data for its use case.</p>
         </div>
       )}
-      <div className={cn("kp-scroll relative min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3", gallery && "hidden")}>
+      <div
+        role="region"
+        aria-label={`${cfg.title} preview`}
+        tabIndex={0}
+        className={cn("kp-scroll relative min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3", gallery && "hidden")}
+      >
         {rendering && (
           <span className="absolute right-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink">
             <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Updating

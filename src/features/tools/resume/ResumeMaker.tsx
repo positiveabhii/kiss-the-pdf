@@ -476,7 +476,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
           </button>
         )}
       </div>
-      <div className="kp-scroll min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3 sm:p-4">
+      <div role="region" aria-label="Resume preview" tabIndex={0} className="kp-scroll min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3 sm:p-4">
         {fontError && <Notice tone="error">{fontError}</Notice>}
         {!layout && !fontError && (
           <div className="mx-auto flex aspect-[1/1.414] w-full max-w-[680px] items-center justify-center border-2 border-ink/20 bg-white">

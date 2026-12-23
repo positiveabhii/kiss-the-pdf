@@ -195,6 +195,7 @@ export function TextTransformTool({
         <input
           ref={fileRef}
           type="file"
+          aria-label={`Open ${inputLabel} file`}
           accept={acceptFile}
           className="sr-only"
           tabIndex={-1}
