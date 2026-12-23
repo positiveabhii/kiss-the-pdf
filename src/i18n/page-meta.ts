@@ -3,13 +3,14 @@ import { pageMetadata, type PageSeo } from "@/lib/seo";
 import { PREFIXED_LOCALES, type Locale } from "./locales";
 import { loadCatalog } from "./catalogs";
 import { getLocale, getT } from "./server";
+import { hasCopy, translateCopy } from "./copy";
 
 /** Languages whose catalog translates every one of these strings (English always). */
 export async function translatedLocales(strings: string[]): Promise<Locale[]> {
   const out: Locale[] = ["en"];
   for (const l of PREFIXED_LOCALES) {
     const cat = await loadCatalog(l);
-    if (strings.every((s) => !!cat[s])) out.push(l);
+    if (strings.every((s) => hasCopy(cat, s))) out.push(l);
   }
   return out;
 }
@@ -24,5 +25,5 @@ export async function localizedMetadata(page: PageSeo, extra: string[] = []): Pr
   const locale = await getLocale();
   const t = await getT(locale);
   const languages = await translatedLocales([page.title, page.description, ...extra]);
-  return pageMetadata({ ...page, title: t(page.title), description: t(page.description), locale, languages });
+  return pageMetadata({ ...page, title: translateCopy(t, page.title), description: translateCopy(t, page.description), locale, languages });
 }

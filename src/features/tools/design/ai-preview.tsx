@@ -3,13 +3,15 @@
 import type { ReactNode } from "react";
 import { AiAssist } from "../ai-kit/AiAssist";
 import type { AnyAiAction } from "../ai-kit/core";
+import { useT } from "@/i18n/client";
 
 /** The AI assist button at the top of a design tool's controls, with a one-line hint. */
 export function DesignAiRow({ actions, title, hint }: { actions: AnyAiAction[]; title: string; hint: string }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <AiAssist actions={actions} title={title} />
-      <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">{hint}</span>
+      <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">{t(hint)}</span>
     </div>
   );
 }

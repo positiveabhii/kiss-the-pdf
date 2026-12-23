@@ -12,6 +12,8 @@ import { parseJsonLoc } from "./validate";
 import { HeaderButton, JsonInput, PANE_HEIGHT } from "./JsonInput";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { explainJsonAction } from "./json-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = JSON.stringify(
   {
@@ -90,6 +92,7 @@ const TreeNode = memo(function TreeNode({
   depth: number;
   ctx: Ctx;
 }) {
+  const t = useT();
   const container = isContainer(value);
   const open = container && ctx.isOpen(path, depth);
   const isArr = Array.isArray(value);
@@ -115,7 +118,7 @@ const TreeNode = memo(function TreeNode({
               e.stopPropagation();
               ctx.toggle(path, depth);
             }}
-            aria-label={open ? `Collapse ${path}` : `Expand ${path}`}
+            aria-label={open ? t("Collapse {path}", { path }) : t("Expand {path}", { path })}
             className="mt-[1px] shrink-0 rounded text-ink-soft hover:bg-butter"
           >
             {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -137,7 +140,7 @@ const TreeNode = memo(function TreeNode({
               {isArr ? "[" : "{"}
               {!open && (
                 <>
-                  <span className="px-1 text-[11px] italic">{summary(value)}</span>
+                  <span className="px-1 text-[11px] italic">{summary(value, t)}</span>
                   {isArr ? "]" : "}"}
                 </>
               )}
@@ -159,7 +162,7 @@ const TreeNode = memo(function TreeNode({
               className="my-0.5 rounded-md border-2 border-dashed border-ink/40 px-2 py-0.5 text-xs font-bold text-ink-soft hover:border-ink hover:text-ink"
               style={{ marginLeft: (depth + 1) * 14 + 22 }}
             >
-              Show {num(Math.min(PAGE * 5, entries.length - limit), 0)} more of {num(entries.length - limit, 0)}
+              {t("Show {count} more of {total}", { count: num(Math.min(PAGE * 5, entries.length - limit), 0), total: num(entries.length - limit, 0) })}
             </button>
           )}
           <div className="text-ink-muted" style={{ paddingLeft: depth * 14 + 22 }}>
@@ -172,6 +175,7 @@ const TreeNode = memo(function TreeNode({
 });
 
 export default function JsonViewer() {
+  const t = useT();
   const [text, setText] = useState("");
   const [big, setBig] = useState<{ name: string; size: number; text: string } | null>(null);
   const source = big ? big.text : text;
@@ -180,11 +184,11 @@ export default function JsonViewer() {
   const parsed = useMemo(() => {
     if (!deferred.trim()) return null;
     try {
-      return { value: parseJsonLoc(deferred) as unknown };
+      return { value: parseJsonLoc(deferred, t) as unknown };
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-  }, [deferred]);
+  }, [deferred, t]);
 
   const [depthOpen, setDepthOpen] = useState(2);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
@@ -262,18 +266,18 @@ export default function JsonViewer() {
     <div className="grid w-full gap-3 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       {big ? (
         <Panel
-          title="JSON file"
+          title={msg("JSON file")}
           className={PANE_HEIGHT}
           actions={
-            <HeaderButton onClick={() => setBig(null)} label="Close file">
-              <X size={13} /> Close
+            <HeaderButton onClick={() => setBig(null)} label={t("Close file")}>
+              <X size={13} /> {t("Close")}
             </HeaderButton>
           }
         >
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <FileJson size={32} className="text-violet" aria-hidden="true" />
             <p className="break-all font-display text-sm font-bold text-ink">{big.name}</p>
-            <p className="text-xs text-ink-muted">{bytes(big.size)} · kept out of the text box so the viewer stays fast.</p>
+            <p className="text-xs text-ink-muted">{t("{size} · kept out of the text box so the viewer stays fast.", { size: bytes(big.size) })}</p>
           </div>
         </Panel>
       ) : (
@@ -285,7 +289,7 @@ export default function JsonViewer() {
             setCursor(0);
           }}
           sample={SAMPLE}
-          placeholder="Paste JSON or drop a .json file (large files welcome)."
+          placeholder={msg("Paste JSON or drop a .json file (large files welcome).")}
           invalid={!!parsed && "error" in parsed}
           onFile={async (f) => {
             if (f.size <= BIG) return false;
@@ -297,17 +301,17 @@ export default function JsonViewer() {
       )}
 
       <Panel
-        title="Tree"
+        title={msg("Tree")}
         className={PANE_HEIGHT}
         bodyClassName="flex min-h-0 flex-col p-0"
         actions={
           <>
-            <AiAssist className="px-2.5 py-1 text-xs shadow-none" title="AI: explain this JSON" actions={[explainJsonAction(deferred)]} />
-            <HeaderButton onClick={() => resetView(deferred.length > 2_000_000 ? 4 : Infinity)} disabled={value === undefined} label="Expand all">
-              <ChevronsUpDown size={13} /> <span className="hidden sm:inline">Expand all</span>
+            <AiAssist className="px-2.5 py-1 text-xs shadow-none" title={msg("AI: explain this JSON")} actions={[explainJsonAction(deferred)]} />
+            <HeaderButton onClick={() => resetView(deferred.length > 2_000_000 ? 4 : Infinity)} disabled={value === undefined} label={t("Expand all")}>
+              <ChevronsUpDown size={13} /> <span className="hidden sm:inline">{t("Expand all")}</span>
             </HeaderButton>
-            <HeaderButton onClick={() => resetView(1)} disabled={value === undefined} label="Collapse all">
-              <ChevronsDownUp size={13} /> <span className="hidden sm:inline">Collapse</span>
+            <HeaderButton onClick={() => resetView(1)} disabled={value === undefined} label={t("Collapse all")}>
+              <ChevronsDownUp size={13} /> <span className="hidden sm:inline">{t("Collapse")}</span>
             </HeaderButton>
           </>
         }
@@ -327,25 +331,25 @@ export default function JsonViewer() {
                 step(e.shiftKey ? -1 : 1);
               }
             }}
-            placeholder="Search keys and values"
-            aria-label="Search keys and values"
+            placeholder={t("Search keys and values")}
+            aria-label={t("Search keys and values")}
             className="min-w-0 flex-1 bg-transparent py-1 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
           />
           {search && (
             <span className="shrink-0 font-mono text-[11px] font-bold text-ink-soft" aria-live="polite">
-              {search.matches.length ? `${Math.min(cursor, search.matches.length - 1) + 1} / ${num(search.matches.length, 0)}${search.truncated ? "+" : ""}` : "No matches"}
+              {search.matches.length ? `${Math.min(cursor, search.matches.length - 1) + 1} / ${num(search.matches.length, 0)}${search.truncated ? "+" : ""}` : t("No matches")}
             </span>
           )}
-          <button type="button" onClick={() => step(-1)} disabled={!search?.matches.length} aria-label="Previous match" className="rounded p-1 text-ink hover:bg-butter-soft disabled:opacity-30">
+          <button type="button" onClick={() => step(-1)} disabled={!search?.matches.length} aria-label={t("Previous match")} className="rounded p-1 text-ink hover:bg-butter-soft disabled:opacity-30">
             <ChevronUp size={14} />
           </button>
-          <button type="button" onClick={() => step(1)} disabled={!search?.matches.length} aria-label="Next match" className="rounded p-1 text-ink hover:bg-butter-soft disabled:opacity-30">
+          <button type="button" onClick={() => step(1)} disabled={!search?.matches.length} aria-label={t("Next match")} className="rounded p-1 text-ink hover:bg-butter-soft disabled:opacity-30">
             <ChevronDown size={14} />
           </button>
         </div>
 
-        <div ref={treeRef} role="tree" aria-label="JSON tree" className="kp-scroll min-h-0 flex-1 overflow-auto p-2 font-mono text-[12.5px] leading-relaxed text-ink">
-          {!parsed && <p className="p-2 font-sans text-sm text-ink-muted">Paste JSON or open a file to explore it as a tree. Click any line to get its path.</p>}
+        <div ref={treeRef} role="tree" aria-label={t("JSON tree")} className="kp-scroll min-h-0 flex-1 overflow-auto p-2 font-mono text-[12.5px] leading-relaxed text-ink">
+          {!parsed && <p className="p-2 font-sans text-sm text-ink-muted">{t("Paste JSON or open a file to explore it as a tree. Click any line to get its path.")}</p>}
           {parsed && "error" in parsed && (
             <div className="p-1 font-sans">
               <Notice tone="error">{parsed.error}</Notice>
@@ -360,9 +364,9 @@ export default function JsonViewer() {
               <code className="min-w-0 flex-1 truncate font-mono text-[12px] font-bold text-ink" title={selected.path}>
                 {selected.path}
               </code>
-              <CopyButton text={selected.path} label="Path" />
-              <CopyButton text={toPointer(selected.keys) || "/"} label="Pointer" />
-              <CopyButton text={selValue} label="Value" />
+              <CopyButton text={selected.path} label={msg("Path")} />
+              <CopyButton text={toPointer(selected.keys) || "/"} label={msg("Pointer")} />
+              <CopyButton text={selValue} label={msg("Value")} />
             </div>
           </div>
         )}

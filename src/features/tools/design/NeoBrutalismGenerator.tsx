@@ -7,10 +7,13 @@ import { ColorField, GroupLabel } from "./design-ui";
 import { brutalCss, brutalShadow, brutalTailwind, type BrutalOptions } from "./css-core";
 import { BRUTAL_TEMPLATES, type BrutalTemplate } from "./templates/surfaces";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SWATCHES = ["#ffd45c", "#ff9ccf", "#9bebc2", "#a9c8ff", "#c8bcff", "#ff8a6b", "#ffffff", "#b8f35a"];
 
 export default function NeoBrutalismGenerator() {
+  const t = useT();
   const [o, setO] = useState<BrutalOptions>(BRUTAL_TEMPLATES[0].o);
   const [stage, setStage] = useState(BRUTAL_TEMPLATES[0].stage);
   const [templateId, setTemplateId] = useState<string | undefined>(BRUTAL_TEMPLATES[0].id);
@@ -30,7 +33,7 @@ export default function NeoBrutalismGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Neo-brutal templates"
+            title={msg("Neo-brutal templates")}
             templates={BRUTAL_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -47,20 +50,20 @@ export default function NeoBrutalismGenerator() {
                     boxShadow: brutalShadow({ offsetX: Math.round(t.o.offsetX / 2), offsetY: Math.round(t.o.offsetY / 2), shadow: t.o.shadow }),
                   }}
                 >
-                  <span className="block font-display text-[11px] font-extrabold leading-tight">Aa Bold</span>
+                  <span className="block font-display text-[11px] font-extrabold leading-tight">{t("Aa Bold")}</span>
                   <span className="mt-1 block h-1 w-3/4 rounded-full" style={{ background: t.o.text, opacity: 0.5 }} />
                 </div>
               </div>
             )}
           />
           <div className="space-y-2">
-            <GroupLabel>Fill swatches</GroupLabel>
+            <GroupLabel>{t("Fill swatches")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
               {SWATCHES.map((c) => (
                 <button
                   key={c}
                   type="button"
-                  aria-label={`Use fill ${c}`}
+                  aria-label={t("Use fill {color}", { color: c })}
                   aria-pressed={o.bg === c}
                   onClick={() => set("bg", c)}
                   className="h-8 w-8 rounded-md border-2 border-ink shadow-chunky-sm aria-pressed:ring-2 aria-pressed:ring-violet aria-pressed:ring-offset-1"
@@ -70,37 +73,37 @@ export default function NeoBrutalismGenerator() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <ColorField id="nb-bg" label="Fill" value={o.bg} onChange={(c) => set("bg", c)} />
-            <ColorField id="nb-text" label="Text" value={o.text} onChange={(c) => set("text", c)} />
-            <ColorField id="nb-border" label="Border" value={o.border} onChange={(c) => set("border", c)} />
-            <ColorField id="nb-shadow" label="Shadow" value={o.shadow} onChange={(c) => set("shadow", c)} />
+            <ColorField id="nb-bg" label={msg("Fill")} value={o.bg} onChange={(c) => set("bg", c)} />
+            <ColorField id="nb-text" label={msg("Text")} value={o.text} onChange={(c) => set("text", c)} />
+            <ColorField id="nb-border" label={msg("Border")} value={o.border} onChange={(c) => set("border", c)} />
+            <ColorField id="nb-shadow" label={msg("Shadow")} value={o.shadow} onChange={(c) => set("shadow", c)} />
           </div>
-          <Field label="Border width" htmlFor="nb-bw">
+          <Field label={msg("Border width")} htmlFor="nb-bw">
             <RangeInput id="nb-bw" min={0} max={8} value={o.borderWidth} onChange={(v) => set("borderWidth", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Shadow offset X" htmlFor="nb-x">
+          <Field label={msg("Shadow offset X")} htmlFor="nb-x">
             <RangeInput id="nb-x" min={-16} max={16} value={o.offsetX} onChange={(v) => set("offsetX", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Shadow offset Y" htmlFor="nb-y">
+          <Field label={msg("Shadow offset Y")} htmlFor="nb-y">
             <RangeInput id="nb-y" min={-16} max={16} value={o.offsetY} onChange={(v) => set("offsetY", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Corner radius" htmlFor="nb-r">
+          <Field label={msg("Corner radius")} htmlFor="nb-r">
             <RangeInput id="nb-r" min={0} max={32} value={o.radius} onChange={(v) => set("radius", v)} format={(v) => `${v}px`} />
           </Field>
-          <Checkbox id="nb-hover" label="Hover lift and press effect" checked={o.hoverLift} onChange={(v) => set("hoverLift", v)} />
-          <ColorField id="nb-stage" label="Page background (preview only)" value={stage} onChange={setStage} />
+          <Checkbox id="nb-hover" label={msg("Hover lift and press effect")} checked={o.hoverLift} onChange={(v) => set("hoverLift", v)} />
+          <ColorField id="nb-stage" label={msg("Page background (preview only)")} value={stage} onChange={setStage} />
         </>
       }
       preview={
         <div className="flex h-full w-full flex-col items-center justify-center gap-5 rounded-lg p-4" style={{ background: stage }}>
           <style>{previewCss}</style>
           <div className="nb-preview w-full max-w-xs p-4">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">New</p>
-            <p className="mt-1 font-display text-xl font-extrabold">Bold, flat, honest</p>
-            <p className="mt-1 text-sm">Thick borders and hard shadows. Hover me.</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{t("New")}</p>
+            <p className="mt-1 font-display text-xl font-extrabold">{t("Bold, flat, honest")}</p>
+            <p className="mt-1 text-sm">{t("Thick borders and hard shadows. Hover me.")}</p>
           </div>
           <button type="button" className="nb-preview px-5 py-2 font-display text-sm font-extrabold">
-            Get started
+            {t("Get started")}
           </button>
         </div>
       }

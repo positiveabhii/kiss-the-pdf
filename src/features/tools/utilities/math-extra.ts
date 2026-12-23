@@ -5,6 +5,8 @@
  * 2D/3D geometry, scientific notation, significant figures, rounding modes,
  * Fibonacci (BigInt), percent error, prime range sieve and simplified radicals.
  */
+import { msg } from "@/i18n/msg";
+import { UserError } from "./user-error";
 
 const ZERO = BigInt(0);
 const ONE = BigInt(1);
@@ -35,7 +37,7 @@ export function normalCdf(z: number): number {
 
 /** Inverse standard normal CDF Φ⁻¹(p) via Acklam's rational approximation. */
 export function normalInv(p: number): number {
-  if (!(p > 0 && p < 1)) throw new Error("Probability p must be strictly between 0 and 1.");
+  if (!(p > 0 && p < 1)) throw new Error(msg("Probability p must be strictly between 0 and 1."));
   const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
   const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
   const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
@@ -61,7 +63,7 @@ export function normalInv(p: number): number {
 /* ------------------------------------------------------------------ */
 
 export function independentEvents(pA: number, pB: number) {
-  if (pA < 0 || pA > 1 || pB < 0 || pB > 1) throw new Error("Probabilities must be between 0 and 1 (or 0% and 100%).");
+  if (pA < 0 || pA > 1 || pB < 0 || pB > 1) throw new Error(msg("Probabilities must be between 0 and 1 (or 0% and 100%)."));
   const notA = 1 - pA;
   const notB = 1 - pB;
   const both = pA * pB;
@@ -76,8 +78,8 @@ export function independentEvents(pA: number, pB: number) {
 /* ------------------------------------------------------------------ */
 
 export function npr(n: number, r: number, withRepetition = false): bigint {
-  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0) throw new Error("n and r must be non-negative whole numbers.");
-  if (n > 2000) throw new Error("Keep n at 2,000 or less.");
+  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0) throw new Error(msg("n and r must be non-negative whole numbers."));
+  if (n > 2000) throw new Error(msg("Keep n at 2,000 or less."));
   if (withRepetition) return BigInt(n) ** BigInt(r);
   if (r > n) return ZERO;
   let res = ONE;
@@ -86,12 +88,12 @@ export function npr(n: number, r: number, withRepetition = false): bigint {
 }
 
 export function ncr(n: number, r: number, withRepetition = false): bigint {
-  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0) throw new Error("n and r must be non-negative whole numbers.");
+  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0) throw new Error(msg("n and r must be non-negative whole numbers."));
   if (withRepetition) {
     if (n === 0) return r === 0 ? ONE : ZERO;
     return ncr(n + r - 1, r, false);
   }
-  if (n > 2000) throw new Error("Keep n at 2,000 or less.");
+  if (n > 2000) throw new Error(msg("Keep n at 2,000 or less."));
   if (r > n) return ZERO;
   const k = Math.min(r, n - r);
   let res = ONE;
@@ -117,14 +119,14 @@ export function parseMatrix(text: string): Matrix {
         .filter(Boolean)
         .map((c) => {
           const v = Number(c);
-          if (!Number.isFinite(v)) throw new Error(`"${c}" is not a valid number.`);
+          if (!Number.isFinite(v)) throw new UserError(msg('"{input}" is not a valid number.'), { input: c });
           return v;
         })
     );
-  if (!rows.length) throw new Error("Enter at least one row of numbers.");
+  if (!rows.length) throw new Error(msg("Enter at least one row of numbers."));
   const cols = rows[0].length;
-  if (!cols || rows.some((r) => r.length !== cols)) throw new Error("Every row in a matrix must have the same number of columns.");
-  if (rows.length > 8 || cols > 8) throw new Error("Matrices up to 8×8 are supported.");
+  if (!cols || rows.some((r) => r.length !== cols)) throw new Error(msg("Every row in a matrix must have the same number of columns."));
+  if (rows.length > 8 || cols > 8) throw new Error(msg("Matrices up to 8×8 are supported."));
   return rows;
 }
 
@@ -136,14 +138,14 @@ export function matrixTranspose(m: Matrix): Matrix {
 
 export function matrixAdd(a: Matrix, b: Matrix, sign: 1 | -1 = 1): Matrix {
   if (a.length !== b.length || a[0].length !== b[0].length) {
-    throw new Error(`Matrices must be the same size (${a.length}×${a[0].length} vs ${b.length}×${b[0].length}).`);
+    throw new UserError(msg("Matrices must be the same size ({a} vs {b})."), { a: `${a.length}×${a[0].length}`, b: `${b.length}×${b[0].length}` });
   }
   return a.map((row, r) => row.map((v, c) => v + sign * b[r][c]));
 }
 
 export function matrixMultiply(a: Matrix, b: Matrix): Matrix {
   if (a[0].length !== b.length) {
-    throw new Error(`Columns of A (${a[0].length}) must match rows of B (${b.length}).`);
+    throw new UserError(msg("Columns of A ({columns}) must match rows of B ({rows})."), { columns: a[0].length, rows: b.length });
   }
   return a.map((row) =>
     Array.from({ length: b[0].length }, (_, c) => row.reduce((sum, v, k) => sum + v * b[k][c], 0))
@@ -153,7 +155,7 @@ export function matrixMultiply(a: Matrix, b: Matrix): Matrix {
 /** Gauss-Jordan elimination returning determinant and (when invertible) inverse. */
 export function matrixEliminate(m: Matrix): { determinant: number; inverse: Matrix | null } {
   const n = m.length;
-  if (m[0].length !== n) throw new Error(`Matrix must be square (got ${n}×${m[0].length}).`);
+  if (m[0].length !== n) throw new UserError(msg("Matrix must be square (got {size})."), { size: `${n}×${m[0].length}` });
   const aug = m.map((row, r) => [
     ...row.map((v) => v),
     ...Array.from({ length: n }, (_, c) => (r === c ? 1 : 0)),
@@ -210,13 +212,13 @@ export function solveLinear3x3(rows: [number, number, number, number][]) {
 /* ------------------------------------------------------------------ */
 
 export function circleFromRadius(r: number) {
-  if (!(r > 0)) throw new Error("Radius must be greater than 0.");
+  if (!(r > 0)) throw new Error(msg("Radius must be greater than 0."));
   return { radius: r, diameter: 2 * r, circumference: 2 * Math.PI * r, area: Math.PI * r * r };
 }
 
 export function triangleFromSides(a: number, b: number, c: number) {
-  if (!(a > 0 && b > 0 && c > 0)) throw new Error("All three side lengths must be greater than 0.");
-  if (a + b <= c || a + c <= b || b + c <= a) throw new Error("Those sides do not form a triangle (any two sides must sum to more than the third).");
+  if (!(a > 0 && b > 0 && c > 0)) throw new Error(msg("All three side lengths must be greater than 0."));
+  if (a + b <= c || a + c <= b || b + c <= a) throw new Error(msg("Those sides do not form a triangle (any two sides must sum to more than the third)."));
   const perimeter = a + b + c;
   const s = perimeter / 2;
   const area = Math.sqrt(s * (s - a) * (s - b) * (s - c));
@@ -228,28 +230,28 @@ export function triangleFromSides(a: number, b: number, c: number) {
   const eps = 1e-6;
   const sideKind =
     Math.abs(a - b) < eps && Math.abs(b - c) < eps
-      ? "Equilateral"
+      ? msg("Equilateral")
       : Math.abs(a - b) < eps || Math.abs(b - c) < eps || Math.abs(a - c) < eps
-        ? "Isosceles"
-        : "Scalene";
+        ? msg("Isosceles")
+        : msg("Scalene");
   const maxAng = Math.max(A, B, C);
-  const angleKind = Math.abs(maxAng - 90) < 1e-4 ? "Right" : maxAng > 90 ? "Obtuse" : "Acute";
+  const angleKind = Math.abs(maxAng - 90) < 1e-4 ? msg("Right") : maxAng > 90 ? msg("Obtuse") : msg("Acute");
   return { area, perimeter, semiperimeter: s, angles: [A, B, C] as [number, number, number], sideKind, angleKind };
 }
 
 export function rectangleMetrics(w: number, h: number) {
-  if (!(w > 0 && h > 0)) throw new Error("Width and height must be greater than 0.");
+  if (!(w > 0 && h > 0)) throw new Error(msg("Width and height must be greater than 0."));
   return { area: w * h, perimeter: 2 * (w + h), diagonal: Math.hypot(w, h) };
 }
 
 export function pythagoreanSolve(known: "c" | "a", side1: number, side2: number) {
-  if (!(side1 > 0 && side2 > 0)) throw new Error("Side lengths must be greater than 0.");
+  if (!(side1 > 0 && side2 > 0)) throw new Error(msg("Side lengths must be greater than 0."));
   if (known === "c") {
     const c = Math.hypot(side1, side2);
     const angleA = (Math.atan2(side1, side2) * 180) / Math.PI;
     return { a: side1, b: side2, c, area: 0.5 * side1 * side2, perimeter: side1 + side2 + c, angleA, angleB: 90 - angleA };
   }
-  if (side2 <= side1) throw new Error("The hypotenuse (c) must be longer than the known leg (a).");
+  if (side2 <= side1) throw new Error(msg("The hypotenuse (c) must be longer than the known leg (a)."));
   const b = Math.sqrt(side2 * side2 - side1 * side1);
   const angleA = (Math.asin(side1 / side2) * 180) / Math.PI;
   return { a: side1, b, c: side2, area: 0.5 * side1 * b, perimeter: side1 + b + side2, angleA, angleB: 90 - angleA };
@@ -259,27 +261,27 @@ export type Shape3D = "cube" | "box" | "sphere" | "cylinder" | "cone" | "pyramid
 
 export function solidMetrics(shape: Shape3D, dims: { a: number; b?: number; c?: number }) {
   const { a, b = 0, c = 0 } = dims;
-  if (!(a > 0)) throw new Error("Dimensions must be greater than 0.");
+  if (!(a > 0)) throw new Error(msg("Dimensions must be greater than 0."));
   switch (shape) {
     case "cube":
       return { volume: a ** 3, surfaceArea: 6 * a * a, lateralArea: 4 * a * a };
     case "box": {
-      if (!(b > 0 && c > 0)) throw new Error("Width, height and depth must be greater than 0.");
+      if (!(b > 0 && c > 0)) throw new Error(msg("Width, height and depth must be greater than 0."));
       return { volume: a * b * c, surfaceArea: 2 * (a * b + b * c + a * c), lateralArea: 2 * c * (a + b) };
     }
     case "sphere":
       return { volume: (4 / 3) * Math.PI * a ** 3, surfaceArea: 4 * Math.PI * a * a, lateralArea: 4 * Math.PI * a * a };
     case "cylinder": {
-      if (!(b > 0)) throw new Error("Radius and height must be greater than 0.");
+      if (!(b > 0)) throw new Error(msg("Radius and height must be greater than 0."));
       return { volume: Math.PI * a * a * b, surfaceArea: 2 * Math.PI * a * (a + b), lateralArea: 2 * Math.PI * a * b };
     }
     case "cone": {
-      if (!(b > 0)) throw new Error("Radius and height must be greater than 0.");
+      if (!(b > 0)) throw new Error(msg("Radius and height must be greater than 0."));
       const slant = Math.hypot(a, b);
       return { volume: (Math.PI * a * a * b) / 3, surfaceArea: Math.PI * a * (a + slant), lateralArea: Math.PI * a * slant };
     }
     case "pyramid": {
-      if (!(b > 0)) throw new Error("Base side and height must be greater than 0.");
+      if (!(b > 0)) throw new Error(msg("Base side and height must be greater than 0."));
       const slant = Math.hypot(a / 2, b);
       const lateralArea = 2 * a * slant;
       return { volume: (a * a * b) / 3, surfaceArea: a * a + lateralArea, lateralArea };
@@ -292,7 +294,7 @@ export function solidMetrics(shape: Shape3D, dims: { a: number; b?: number; c?: 
 /* ------------------------------------------------------------------ */
 
 export function toScientificNotation(x: number) {
-  if (!Number.isFinite(x)) throw new Error("Enter a finite number.");
+  if (!Number.isFinite(x)) throw new Error(msg("Enter a finite number."));
   if (x === 0) return { mantissa: 0, exponent: 0, eNotation: "0e+0", scientific: "0 × 10⁰", engineering: "0 × 10⁰" };
   const exp = Math.floor(Math.log10(Math.abs(x)));
   const mantissa = x / 10 ** exp;
@@ -311,7 +313,7 @@ export function toScientificNotation(x: number) {
 export function countSignificantFigures(raw: string): { count: number; normalized: string } {
   const s = raw.trim().replace(/,/g, "");
   if (!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(s)) {
-    throw new Error("Enter a valid number such as 0.00450, 1200 or 3.40e5.");
+    throw new Error(msg("Enter a valid number such as 0.00450, 1200 or 3.40e5."));
   }
   const [coeff] = s.replace(/^[-+]/, "").split(/[eE]/);
   const hasDot = coeff.includes(".");
@@ -323,8 +325,8 @@ export function countSignificantFigures(raw: string): { count: number; normalize
 }
 
 export function roundToSigFigs(x: number, sig: number): string {
-  if (!Number.isFinite(x)) throw new Error("Enter a finite number.");
-  if (!Number.isInteger(sig) || sig < 1 || sig > 15) throw new Error("Significant figures must be between 1 and 15.");
+  if (!Number.isFinite(x)) throw new Error(msg("Enter a finite number."));
+  if (!Number.isInteger(sig) || sig < 1 || sig > 15) throw new Error(msg("Significant figures must be between 1 and 15."));
   if (x === 0) return sig === 1 ? "0" : `0.${"0".repeat(sig - 1)}`;
   return Number(x.toPrecision(sig)).toPrecision(sig).replace(/e\+?/, "e");
 }
@@ -332,8 +334,8 @@ export function roundToSigFigs(x: number, sig: number): string {
 export type RoundMode = "half-up" | "half-even" | "half-down" | "ceil" | "floor" | "trunc";
 
 export function roundWithMode(value: number, decimals: number, mode: RoundMode): number {
-  if (!Number.isFinite(value)) throw new Error("Enter a finite number.");
-  if (!Number.isInteger(decimals) || decimals < -6 || decimals > 12) throw new Error("Decimal places must be between -6 and 12.");
+  if (!Number.isFinite(value)) throw new Error(msg("Enter a finite number."));
+  if (!Number.isInteger(decimals) || decimals < -6 || decimals > 12) throw new Error(msg("Decimal places must be between -6 and 12."));
   const factor = 10 ** decimals;
   const scaled = value * factor;
   const sign = scaled < 0 ? -1 : 1;
@@ -372,7 +374,7 @@ export function roundWithMode(value: number, decimals: number, mode: RoundMode):
 }
 
 export function fibonacciSequence(count: number): bigint[] {
-  if (!Number.isInteger(count) || count < 1 || count > 1000) throw new Error("Count must be between 1 and 1,000.");
+  if (!Number.isInteger(count) || count < 1 || count > 1000) throw new Error(msg("Count must be between 1 and 1,000."));
   const seq: bigint[] = [ZERO];
   if (count === 1) return seq;
   seq.push(ONE);
@@ -381,8 +383,8 @@ export function fibonacciSequence(count: number): bigint[] {
 }
 
 export function percentError(measured: number, trueVal: number) {
-  if (!Number.isFinite(measured) || !Number.isFinite(trueVal)) throw new Error("Enter both numbers.");
-  if (trueVal === 0) throw new Error("True value cannot be 0.");
+  if (!Number.isFinite(measured) || !Number.isFinite(trueVal)) throw new Error(msg("Enter both numbers."));
+  if (trueVal === 0) throw new Error(msg("True value cannot be 0."));
   const absError = Math.abs(measured - trueVal);
   const signedError = measured - trueVal;
   const pctError = (absError / Math.abs(trueVal)) * 100;
@@ -392,10 +394,10 @@ export function percentError(measured: number, trueVal: number) {
 
 export function primeSieveRange(start: number, end: number): number[] {
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start) {
-    throw new Error("Enter valid whole numbers with End >= Start.");
+    throw new Error(msg("Enter valid whole numbers with End >= Start."));
   }
   if (end > 10_000_000 || end - start > 500_000) {
-    throw new Error("Keep End <= 10,000,000 and the span <= 500,000.");
+    throw new Error(msg("Keep End <= 10,000,000 and the span <= 500,000."));
   }
   if (end < 2) return [];
   const limit = Math.floor(Math.sqrt(end));
@@ -420,9 +422,9 @@ export function primeSieveRange(start: number, end: number): number[] {
 
 export function simplifyNthRoot(radicand: number, index: number): { outside: number; inside: number; value: number } {
   if (!Number.isFinite(radicand) || !Number.isInteger(index) || index < 2 || index > 20) {
-    throw new Error("Root index must be a whole number from 2 to 20.");
+    throw new Error(msg("Root index must be a whole number from 2 to 20."));
   }
-  if (radicand < 0 && index % 2 === 0) throw new Error("Even roots of negative numbers are not real numbers.");
+  if (radicand < 0 && index % 2 === 0) throw new Error(msg("Even roots of negative numbers are not real numbers."));
   const value = radicand < 0 ? -Math.pow(-radicand, 1 / index) : Math.pow(radicand, 1 / index);
   if (!Number.isInteger(radicand) || Math.abs(radicand) > 1_000_000_000) {
     return { outside: 1, inside: radicand, value };

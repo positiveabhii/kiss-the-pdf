@@ -7,6 +7,8 @@
 import { canvasFits, canvasToBlob, drawScaled, hasTransparency, loadImage, makeCanvas, type LoadedImage } from "../shared/image-io";
 import { isLossy, type OutputFormat } from "../compress/compress-core";
 import { normalizeAngle, rotatedSize, type Rect, type RotateFit } from "./convert-core";
+import { msg } from "@/i18n/msg";
+import { UserError } from "../shared/user-error";
 
 export type ImageMeta = { width: number; height: number; type: string; alpha: boolean };
 
@@ -31,12 +33,12 @@ export async function withImage<T>(file: File, fn: (img: LoadedImage) => Promise
 }
 
 /** The error shown when an output would be bigger than a browser canvas allows. */
-export function tooLargeMessage(name: string, width: number, height: number): string {
-  return `${name}: the result would be ${width}×${height} px, more than this browser can draw (16,384 px on a side, 160 megapixels in all). Choose a smaller size.`;
+export function tooLargeError(name: string, width: number, height: number): UserError {
+  return new UserError(msg("{name}: the result would be {width}×{height} px, more than this browser can draw (16,384 px on a side, 160 megapixels in all). Choose a smaller size."), { name, width: String(width), height: String(height) });
 }
 
 export function assertFits(name: string, width: number, height: number) {
-  if (!canvasFits(width, height)) throw new Error(tooLargeMessage(name, width, height));
+  if (!canvasFits(width, height)) throw tooLargeError(name, width, height);
 }
 
 /** Encode with the quality applied only to lossy formats. `quality` is 1–100. */

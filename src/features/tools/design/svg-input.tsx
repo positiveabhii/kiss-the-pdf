@@ -7,6 +7,8 @@ import { Notice } from "@/features/tools/core/ui";
 import { Panel } from "@/features/tools/kit/ui";
 import { bytes } from "@/features/tools/kit/format";
 import { SAMPLE_SVG } from "./svg-inspect";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export type SvgFile = { name: string; markup: string };
 
@@ -17,7 +19,8 @@ async function readSvgFiles(files: File[]): Promise<SvgFile[]> {
 }
 
 /** Empty state for SVG tools: drop/open files, or paste code, or load a sample. */
-export function SvgDrop({ onFiles, multiple = false, title = "Drop an SVG" }: { onFiles: (files: SvgFile[]) => void; multiple?: boolean; title?: string }) {
+export function SvgDrop({ onFiles, multiple = false, title = msg("Drop an SVG") }: { onFiles: (files: SvgFile[]) => void; multiple?: boolean; title?: string }) {
+  const t = useT();
   const [paste, setPaste] = useState("");
   const [error, setError] = useState<string | null>(null);
   return (
@@ -26,20 +29,20 @@ export function SvgDrop({ onFiles, multiple = false, title = "Drop an SVG" }: { 
         accept={ACCEPT}
         multiple={multiple}
         title={title}
-        formatsLabel="SVG · Stays on your device"
+        formatsLabel={msg("SVG · Stays on your device")}
         onFiles={async (files) => {
           setError(null);
           onFiles(await readSvgFiles(files));
         }}
-        onRejected={() => setError("Only .svg files can be opened here.")}
+        onRejected={() => setError(msg("Only .svg files can be opened here."))}
       />
-      {error && <Notice tone="error">{error}</Notice>}
+      {error && <Notice tone="error">{t(error)}</Notice>}
       <Panel
-        title="Or paste SVG code"
+        title={msg("Or paste SVG code")}
         actions={
           <>
             <button type="button" onClick={() => onFiles([{ name: "sample.svg", markup: SAMPLE_SVG }])} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <Sparkles size={13} /> Sample
+              <Sparkles size={13} />{" "}{t("Sample")}
             </button>
             <button
               type="button"
@@ -47,13 +50,13 @@ export function SvgDrop({ onFiles, multiple = false, title = "Drop an SVG" }: { 
               onClick={() => onFiles([{ name: "pasted.svg", markup: paste }])}
               className="rounded-lg border-2 border-ink bg-violet px-2.5 py-1 text-xs font-bold text-white disabled:opacity-40"
             >
-              Use code
+              {t("Use code")}
             </button>
           </>
         }
       >
         <label htmlFor="svg-paste" className="sr-only">
-          SVG code
+          {t("SVG code")}
         </label>
         <textarea
           id="svg-paste"
@@ -88,6 +91,7 @@ export function SvgSource({
   onClear: () => void;
   height?: string;
 }) {
+  const t = useT();
   const ref = useRef<HTMLInputElement>(null);
   return (
     <Panel
@@ -100,9 +104,9 @@ export function SvgSource({
       actions={
         <>
           <button type="button" onClick={() => ref.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-            <FileUp size={13} /> Open
+            <FileUp size={13} />{" "}{t("Open")}
           </button>
-          <button type="button" onClick={onClear} aria-label="Close file" className="rounded-md p-1 text-ink hover:bg-coral-soft">
+          <button type="button" onClick={onClear} aria-label={t("Close file")} className="rounded-md p-1 text-ink hover:bg-coral-soft">
             <X size={15} />
           </button>
           <input
@@ -121,7 +125,7 @@ export function SvgSource({
       }
     >
       <label htmlFor="svg-source" className="sr-only">
-        SVG source code
+        {t("SVG source code")}
       </label>
       <textarea
         id="svg-source"

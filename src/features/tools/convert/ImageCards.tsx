@@ -6,10 +6,12 @@ import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 
 import { FORMAT_LABEL } from "./ops/sniff";
 import type { ImageItem } from "./useImageList";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 
-function frameBadge(item: ImageItem): string | null {
+function frameBadge(item: ImageItem, t: Translate): string | null {
   if (item.probe.frames <= 1) return null;
-  return item.probe.format === "gif" ? `${item.probe.frames} frames` : `${item.probe.frames} pages`;
+  return item.probe.format === "gif" ? t("{count} frames", { count: item.probe.frames }) : t("{count} pages", { count: item.probe.frames });
 }
 
 function Preview({ item, className }: { item: ImageItem; className: string }) {
@@ -37,10 +39,11 @@ export function ImageCards({
   /** Show an editable caption field per image. */
   onCaption?: (id: string, caption: string) => void;
 }) {
+  const t = useT();
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
       {items.map((img, index) => {
-        const badge = frameBadge(img);
+        const badge = frameBadge(img, t);
         return (
           <div
             key={img.id}
@@ -70,8 +73,8 @@ export function ImageCards({
                   type="text"
                   value={img.caption}
                   onChange={(e) => onCaption(img.id, e.target.value)}
-                  placeholder="Caption"
-                  aria-label={`Caption for ${img.file.name}`}
+                  placeholder={t("Caption")}
+                  aria-label={t("Caption for {name}", { name: img.file.name })}
                   className="mt-1.5 w-full px-2 py-1 text-[11px] text-slate-800 bg-white border border-slate-200 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                 />
               )}
@@ -81,24 +84,24 @@ export function ImageCards({
                 type="button"
                 onClick={() => onMove(index, -1)}
                 disabled={index === 0}
-                aria-label={`Move ${img.file.name} up`}
+                aria-label={t("Move {name} up", { name: img.file.name })}
                 className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-600 bg-white border border-slate-200 rounded hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
-                <ArrowUp size={12} /> Up
+                <ArrowUp size={12} /> {t("Up")}
               </button>
               <button
                 type="button"
                 onClick={() => onMove(index, 1)}
                 disabled={index === items.length - 1}
-                aria-label={`Move ${img.file.name} down`}
+                aria-label={t("Move {name} down", { name: img.file.name })}
                 className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-600 bg-white border border-slate-200 rounded hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
-                <ArrowDown size={12} /> Down
+                <ArrowDown size={12} /> {t("Down")}
               </button>
               <button
                 type="button"
                 onClick={() => onRemove(img.id)}
-                aria-label={`Remove ${img.file.name}`}
+                aria-label={t("Remove {name}", { name: img.file.name })}
                 className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
               >
                 <Trash2 size={14} />
@@ -121,6 +124,7 @@ export function ImageRows({
   onMove: (index: number, dir: -1 | 1) => void;
   onRemove: (id: string) => void;
 }) {
+  const t = useT();
   return (
     <ul className="max-h-96 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-md bg-white">
       {items.map((img, index) => (
@@ -139,7 +143,7 @@ export function ImageRows({
             type="button"
             onClick={() => onMove(index, -1)}
             disabled={index === 0}
-            aria-label={`Move ${img.file.name} up`}
+            aria-label={t("Move {name} up", { name: img.file.name })}
             className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded disabled:opacity-30"
           >
             <ArrowUp size={13} />
@@ -148,7 +152,7 @@ export function ImageRows({
             type="button"
             onClick={() => onMove(index, 1)}
             disabled={index === items.length - 1}
-            aria-label={`Move ${img.file.name} down`}
+            aria-label={t("Move {name} down", { name: img.file.name })}
             className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded disabled:opacity-30"
           >
             <ArrowDown size={13} />
@@ -156,7 +160,7 @@ export function ImageRows({
           <button
             type="button"
             onClick={() => onRemove(img.id)}
-            aria-label={`Remove ${img.file.name}`}
+            aria-label={t("Remove {name}", { name: img.file.name })}
             className="p-1 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded"
           >
             <Trash2 size={13} />

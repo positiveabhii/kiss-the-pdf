@@ -7,6 +7,9 @@ import { Notice } from "@/features/tools/core/ui";
 import { Panel, downloadFile } from "@/features/tools/kit/ui";
 import { bytes } from "@/features/tools/kit/format";
 import { downloadZip } from "./convert-browser";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 /** One finished file. `key` is the settings it was made with, so a stale result is never downloaded by mistake. */
 export type Output = { blob: Blob; name: string; width: number; height: number; note?: string; key: string };
@@ -31,6 +34,7 @@ let nextId = 0;
 export function useBatch<M>(probe: (file: File) => Promise<M>) {
   const [items, setItems] = useState<Item<M>[]>([]);
   const [running, setRunning] = useState(false);
+  const t = useT();
 
   const patch = useCallback((id: string, p: Partial<Item<M>>) => setItems((list) => list.map((it) => (it.id === id ? { ...it, ...p } : it))), []);
 
@@ -42,11 +46,11 @@ export function useBatch<M>(probe: (file: File) => Promise<M>) {
         try {
           patch(it.id, { meta: await probe(it.file) });
         } catch (e) {
-          patch(it.id, { error: e instanceof Error ? e.message : `${it.file.name} couldn't be opened.` });
+          patch(it.id, { error: e instanceof Error ? errorText(e, t) : t("{name} couldn't be opened.", { name: it.file.name }) });
         }
       }
     },
-    [patch, probe]
+    [patch, probe, t]
   );
 
   const remove = useCallback((id: string) => setItems((list) => list.filter((it) => it.id !== id)), []);
@@ -65,14 +69,14 @@ export function useBatch<M>(probe: (file: File) => Promise<M>) {
             const out = await make(it, taken);
             patch(it.id, { busy: false, out: { ...out, key }, error: undefined });
           } catch (e) {
-            patch(it.id, { busy: false, out: undefined, error: e instanceof Error ? e.message : "This file couldn't be processed." });
+            patch(it.id, { busy: false, out: undefined, error: errorText(e, t, msg("This file couldn't be processed.")) });
           }
         }
       } finally {
         setRunning(false);
       }
     },
-    [patch]
+    [patch, t]
   );
 
   return { items, add, remove, clear, run, running };
@@ -106,7 +110,7 @@ export function BatchList<M>({
   onRemove,
   onClear,
   zipName,
-  title = "Images",
+  title = msg("Images"),
 }: {
   items: Item<M>[];
   currentKey: string;
@@ -117,6 +121,7 @@ export function BatchList<M>({
   zipName: string;
   title?: string;
 }) {
+  const t = useT();
   const [zipping, setZipping] = useState(false);
   const ready = items.filter((it) => it.out && it.out.key === currentKey);
   const total = ready.reduce((n, it) => n + it.out!.blob.size, 0);
@@ -135,7 +140,7 @@ export function BatchList<M>({
 
   return (
     <Panel
-      title={`${title} (${items.length})`}
+      title={`${t(title)} (${items.length})`}
       bodyClassName="p-0"
       actions={
         <>
@@ -150,7 +155,7 @@ export function BatchList<M>({
               ZIP ({ready.length}, {bytes(total)})
             </button>
           )}
-          <button type="button" onClick={onClear} aria-label="Remove all images" className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
+          <button type="button" onClick={onClear} aria-label={t("Remove all images")} className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
             <Trash2 size={15} />
           </button>
         </>
@@ -169,7 +174,7 @@ export function BatchList<M>({
                 {it.error ? (
                   <p className="text-[11px] leading-snug text-coral">{it.error}</p>
                 ) : it.meta === undefined ? (
-                  <p className="text-[11px] text-ink-muted">Reading…</p>
+                  <p className="text-[11px] text-ink-muted">{t("Reading…")}</p>
                 ) : (
                   <p className="text-[11px] leading-snug text-ink-soft">{describe(it)}</p>
                 )}
@@ -181,19 +186,19 @@ export function BatchList<M>({
                 )}
               </div>
               {it.busy ? (
-                <Loader2 size={16} className="shrink-0 animate-spin text-ink-muted" aria-label="Working" />
+                <Loader2 size={16} className="shrink-0 animate-spin text-ink-muted" aria-label={t("Working")} />
               ) : fresh ? (
                 <button
                   type="button"
                   onClick={() => downloadFile(fresh.blob, fresh.name, fresh.blob.type)}
-                  aria-label={`Download ${fresh.name}`}
+                  aria-label={t("Download {name}", { name: fresh.name })}
                   className="inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-white px-2 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-mint-soft"
                 >
                   <Download size={13} aria-hidden="true" />
-                  <span className="hidden sm:inline">Save</span>
+                  <span className="hidden sm:inline">{t("Save")}</span>
                 </button>
               ) : null}
-              <button type="button" onClick={() => onRemove(it.id)} aria-label={`Remove ${it.file.name}`} className="shrink-0 rounded-md p-1 text-ink-muted hover:bg-coral-soft hover:text-ink">
+              <button type="button" onClick={() => onRemove(it.id)} aria-label={t("Remove {name}", { name: it.file.name })} className="shrink-0 rounded-md p-1 text-ink-muted hover:bg-coral-soft hover:text-ink">
                 <X size={15} />
               </button>
             </li>
@@ -229,6 +234,7 @@ export function BatchFrame({
   children: React.ReactNode;
   multiple?: boolean;
 }) {
+  const t = useT();
   const [rejected, setRejected] = useState("");
   const drop = (compact: boolean) => (
     <FileDropZone
@@ -236,13 +242,17 @@ export function BatchFrame({
       multiple={multiple}
       directories={multiple}
       accept={accept}
-      title={compact ? "Add more images" : title}
+      title={compact ? msg("Add more images") : title}
       formatsLabel={formatsLabel}
       onFiles={(files) => {
         setRejected("");
         onFiles(files);
       }}
-      onRejected={(files) => setRejected(files.length ? `${files.map((f) => f.name).slice(0, 3).join(", ")}${files.length > 3 ? ` and ${files.length - 3} more` : ""}: ${rejectedMessage}` : "")}
+      onRejected={(files) => {
+        const first = files.map((f) => f.name).slice(0, 3).join(", ");
+        const names = files.length > 3 ? t("{names} and {count} more", { names: first, count: files.length - 3 }) : first;
+        setRejected(files.length ? `${names}: ${t(rejectedMessage)}` : "");
+      }}
     />
   );
   return (

@@ -7,6 +7,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { cn } from "@/lib/utils";
 import { defaultAccents, tapTempo, tempoName, type BeatAccent } from "./audio-core";
 import { ActionButton, audioContext } from "./shared";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Sound = "click" | "beep" | "wood";
 type Sub = 1 | 2 | 3 | 4;
@@ -32,6 +34,7 @@ function scheduleClick(ctx: AudioContext, out: AudioNode, time: number, level: "
 
 /** Metronome with sample-accurate Web Audio scheduling, tap tempo, accents, subdivisions and time signatures. */
 export default function Metronome() {
+  const t = useT();
   const [bpm, setBpm] = useState(100);
   const [sig, setSig] = useState("4/4");
   const [accents, setAccents] = useState<BeatAccent[]>(defaultAccents(4, 4));
@@ -134,7 +137,7 @@ export default function Metronome() {
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <div className="flex min-w-0 flex-col items-center gap-5 rounded-xl border-2 border-ink bg-white p-6 shadow-chunky-sm">
         <div className="flex items-center gap-4">
-          <button type="button" aria-label="Slower" onClick={() => setBpm((b) => Math.max(20, b - 1))} className="rounded-full border-2 border-ink bg-white p-2 shadow-chunky-sm hover:bg-butter-soft">
+          <button type="button" aria-label={t("Slower")} onClick={() => setBpm((b) => Math.max(20, b - 1))} className="rounded-full border-2 border-ink bg-white p-2 shadow-chunky-sm hover:bg-butter-soft">
             <Minus size={20} />
           </button>
           <div className="text-center">
@@ -143,12 +146,12 @@ export default function Metronome() {
             </p>
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">BPM · {tempoName(bpm)}</p>
           </div>
-          <button type="button" aria-label="Faster" onClick={() => setBpm((b) => Math.min(300, b + 1))} className="rounded-full border-2 border-ink bg-white p-2 shadow-chunky-sm hover:bg-butter-soft">
+          <button type="button" aria-label={t("Faster")} onClick={() => setBpm((b) => Math.min(300, b + 1))} className="rounded-full border-2 border-ink bg-white p-2 shadow-chunky-sm hover:bg-butter-soft">
             <Plus size={20} />
           </button>
         </div>
-        <input type="range" min={20} max={300} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} aria-label="Tempo in BPM" className="w-full max-w-md accent-violet" />
-        <div className="flex flex-wrap justify-center gap-2" aria-label="Beats; click to change accent">
+        <input type="range" min={20} max={300} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} aria-label={t("Tempo in BPM")} className="w-full max-w-md accent-violet" />
+        <div className="flex flex-wrap justify-center gap-2" aria-label={t("Beats; click to change accent")}>
           {accents.map((a, i) => (
             <button
               key={i}
@@ -168,50 +171,50 @@ export default function Metronome() {
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-ink-muted">Click a beat to cycle accent, normal and muted.</p>
+        <p className="text-[11px] text-ink-muted">{t("Click a beat to cycle accent, normal and muted.")}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <ActionButton onClick={toggle} tone={running ? "coral" : "violet"} className="min-w-36">
-            {running ? <Pause size={18} /> : <Play size={18} />} {running ? "Stop" : "Start"}
+            {running ? <Pause size={18} /> : <Play size={18} />} {running ? t("Stop") : t("Start")}
           </ActionButton>
           <ActionButton onClick={tap} tone="butter" className="min-w-28">
-            Tap tempo
+            {t("Tap tempo")}
           </ActionButton>
         </div>
-        <p className="text-xs text-ink-muted">Keys: Space start/stop · T tap · arrows ±1 BPM</p>
+        <p className="text-xs text-ink-muted">{t("Keys: Space start/stop · T tap · arrows ±1 BPM")}</p>
       </div>
 
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-        <Field label="Time signature" htmlFor="mt-sig">
+        <Field label={msg("Time signature")} htmlFor="mt-sig">
           <Select id="mt-sig" value={sig} onChange={chooseSig} options={SIGS.map((s) => ({ value: s, label: s }))} />
         </Field>
         <SegmentedControl
           size="sm"
-          label="Subdivision"
+          label={msg("Subdivision")}
           value={sub}
           onChange={setSub}
           options={[
-            { value: 1, label: "None" },
-            { value: 2, label: "2 per beat" },
-            { value: 3, label: "Triplets" },
-            { value: 4, label: "4 per beat" },
+            { value: 1, label: msg("None") },
+            { value: 2, label: msg("2 per beat") },
+            { value: 3, label: msg("Triplets") },
+            { value: 4, label: msg("4 per beat") },
           ]}
         />
         <SegmentedControl
           size="sm"
-          label="Sound"
+          label={msg("Sound")}
           value={sound}
           onChange={setSound}
           options={[
-            { value: "click", label: "Click" },
-            { value: "wood", label: "Wood" },
-            { value: "beep", label: "Beep" },
+            { value: "click", label: msg("Click") },
+            { value: "wood", label: msg("Wood") },
+            { value: "beep", label: msg("Beep") },
           ]}
         />
-        <Field label="Volume" htmlFor="mt-vol">
+        <Field label={msg("Volume")} htmlFor="mt-vol">
           <RangeInput id="mt-vol" min={0} max={100} value={volume} onChange={setVolume} format={(v) => `${v}%`} />
         </Field>
         <p className="text-[11px] leading-relaxed text-ink-muted">
-          Tempo is in beats of the bottom number ({beats} × {noteValue === 8 ? "eighth" : "quarter"} notes per bar). Clicks are scheduled on the audio clock ahead of time, so the beat stays steady even if the page is busy.
+          Tempo is in beats of the bottom number ({beats} × {noteValue === 8 ? t("eighth") : t("quarter")} notes per bar). Clicks are scheduled on the audio clock ahead of time, so the beat stays steady even if the page is busy.
         </p>
       </div>
     </div>

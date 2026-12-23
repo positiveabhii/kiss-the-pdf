@@ -1,4 +1,6 @@
 import { md5 } from "js-md5";
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
 
 /** Text hashing and HMAC: MD5 (js-md5) and SHA-1/256/384/512 (Web Crypto). */
 
@@ -11,16 +13,16 @@ export type OutputEncoding = "hex" | "HEX" | "base64" | "base64url";
 const utf8 = new TextEncoder();
 
 /** Bytes of `text` in the chosen input encoding. */
-export function inputBytes(text: string, enc: InputEncoding, what = "The input"): Uint8Array {
+export function inputBytes(text: string, enc: InputEncoding, what: string = msg("The input")): Uint8Array {
   if (enc === "utf8") return utf8.encode(text);
   const s = text.replace(/\s+/g, "");
   if (enc === "hex") {
     const h = s.replace(/^0x/i, "");
-    if (!/^[0-9a-f]*$/i.test(h)) throw new Error(`${what} is not hex: only 0–9 and a–f are allowed.`);
-    if (h.length % 2) throw new Error(`${what} has an odd number of hex digits (${h.length}); each byte needs two.`);
+    if (!/^[0-9a-f]*$/i.test(h)) throw new UiError(msg("{what} is not hex: only 0–9 and a–f are allowed."), { what });
+    if (h.length % 2) throw new UiError(msg("{what} has an odd number of hex digits ({count}); each byte needs two."), { what, count: String(h.length) });
     return Uint8Array.from(h.match(/../g) ?? [], (b) => parseInt(b, 16));
   }
-  if (!/^[A-Za-z0-9+/_-]*=*$/.test(s) || s.replace(/=+$/, "").length % 4 === 1) throw new Error(`${what} is not valid Base64.`);
+  if (!/^[A-Za-z0-9+/_-]*=*$/.test(s) || s.replace(/=+$/, "").length % 4 === 1) throw new UiError(msg("{what} is not valid Base64."), { what });
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "");
   const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));

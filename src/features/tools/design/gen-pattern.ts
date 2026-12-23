@@ -1,19 +1,20 @@
 /** Seamless SVG patterns (pure). */
 import { svgDataUri } from "./gen-noise";
+import { msg } from "@/i18n/msg";
 
 export const PATTERN_KINDS = [
-  { value: "dots", label: "Dots" },
-  { value: "grid", label: "Grid" },
-  { value: "stripes", label: "Stripes" },
-  { value: "diagonal", label: "Diagonal" },
-  { value: "checks", label: "Checks" },
-  { value: "waves", label: "Waves" },
-  { value: "zigzag", label: "Zigzag" },
-  { value: "triangles", label: "Triangles" },
-  { value: "crosses", label: "Crosses" },
-  { value: "hexagons", label: "Hexagons" },
-  { value: "diamonds", label: "Diamonds" },
-  { value: "circles", label: "Rings" },
+  { value: "dots", label: msg("Dots") },
+  { value: "grid", label: msg("Grid") },
+  { value: "stripes", label: msg("Stripes") },
+  { value: "diagonal", label: msg("Diagonal") },
+  { value: "checks", label: msg("Checks") },
+  { value: "waves", label: msg("Waves") },
+  { value: "zigzag", label: msg("Zigzag") },
+  { value: "triangles", label: msg("Triangles") },
+  { value: "crosses", label: msg("Crosses") },
+  { value: "hexagons", label: msg("Hexagons") },
+  { value: "diamonds", label: msg("Diamonds") },
+  { value: "circles", label: msg("Rings") },
 ] as const;
 
 export type PatternKind = (typeof PATTERN_KINDS)[number]["value"];

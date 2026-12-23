@@ -2,6 +2,7 @@
 
 import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 import { UserFacingError } from "../../core/pdf-io";
 import type { ImageAsset } from "../model";
@@ -12,10 +13,10 @@ import type { ImageAsset } from "../model";
  * rotation: browsers display those turned, PDF viewers don't, so they're
  * re-encoded upright. Other formats (WebP, GIF…) are converted to PNG.
  */
-export async function readImageFile(file: File): Promise<ImageAsset> {
+export async function readImageFile(file: File, t: Translate = makeTranslate(undefined)): Promise<ImageAsset> {
   if (file.size > UPLOAD_LIMITS.maxImageSizeBytes) {
     throw new UserFacingError(
-      `"${file.name}" is ${formatFileSize(file.size)}. Images are limited to ${formatFileSize(UPLOAD_LIMITS.maxImageSizeBytes)}.`
+      t("\"{name}\" is {size}. Images are limited to {limit}.", { name: file.name, size: formatFileSize(file.size), limit: formatFileSize(UPLOAD_LIMITS.maxImageSizeBytes) })
     );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -26,7 +27,7 @@ export async function readImageFile(file: File): Promise<ImageAsset> {
   try {
     bitmap = await createImageBitmap(new Blob([bytes as unknown as BlobPart], { type: file.type || undefined }));
   } catch {
-    throw new UserFacingError(`"${file.name}" couldn't be read as an image.`);
+    throw new UserFacingError(t("\"{name}\" couldn't be read as an image.", { name: file.name }));
   }
   try {
     const width = bitmap.width;

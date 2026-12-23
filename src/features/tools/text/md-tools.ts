@@ -1,6 +1,7 @@
 /** Markdown table of contents, link report and formatter. */
 
 import { markdownToHtml, slugify, type MdHeading, type MdLink } from "./md-core";
+import { msg } from "@/i18n/msg";
 
 // --- Table of contents -------------------------------------------------------------
 
@@ -101,13 +102,13 @@ export function linkReport(md: string): { rows: LinkRow[]; headings: MdHeading[]
 }
 
 export const ISSUE_LABEL: Record<LinkIssue, string> = {
-  empty: "Empty URL",
-  "broken-anchor": "No heading with this anchor",
-  unsafe: "Unsafe scheme",
-  "duplicate-definition": "Defined more than once",
-  "unused-definition": "Defined but never used",
-  insecure: "Uses http, not https",
-  "no-alt": "Image has no alt text",
+  empty: msg("Empty URL"),
+  "broken-anchor": msg("No heading with this anchor"),
+  unsafe: msg("Unsafe scheme"),
+  "duplicate-definition": msg("Defined more than once"),
+  "unused-definition": msg("Defined but never used"),
+  insecure: msg("Uses http, not https"),
+  "no-alt": msg("Image has no alt text"),
 };
 
 // --- Formatter ----------------------------------------------------------------------

@@ -11,6 +11,8 @@ import { CODE_THEMES, LANGS, detectLang, expandTabs, tokenizeLines, type CodeThe
 import { ErrorText, ExportButton } from "./icon-ui";
 import { CODE_FRAMES, CODE_TEMPLATES, type CodeTemplate } from "./templates/code";
 import { LazyCanvas, TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `// Debounce: wait until calls stop for \`ms\` milliseconds
 export function debounce(fn, ms = 250) {
@@ -157,6 +159,7 @@ function drawCode(o: Opts, scale: number): HTMLCanvasElement {
 
 /** Turns code into a polished, syntax-highlighted PNG. */
 export default function CodeToImage() {
+  const t = useT();
   const [code, setCode] = useState(SAMPLE);
   const [lang, setLang] = useState<Lang | "auto">("auto");
   const [themeName, setThemeName] = useState(CODE_THEMES[0].name);
@@ -226,7 +229,7 @@ export default function CodeToImage() {
       controls={
         <>
           <TemplatePicker
-            title="Code card templates"
+            title={msg("Code card templates")}
             columns="grid-cols-2"
             templates={CODE_TEMPLATES}
             selectedId={templateId}
@@ -262,19 +265,19 @@ export default function CodeToImage() {
               </div>
             )}
           />
-          <Field label="Code" htmlFor="cti-code">
+          <Field label={msg("Code")} htmlFor="cti-code">
             <TextArea id="cti-code" rows={8} spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} className="kp-scroll min-h-[150px] font-mono text-[12px] leading-snug" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Language" htmlFor="cti-lang" hint={lang === "auto" ? `Detected: ${LANGS.find((l) => l.value === effectiveLang)?.label}` : undefined}>
-              <Select id="cti-lang" value={lang} onChange={setLang} options={[{ value: "auto", label: "Auto-detect" }, ...LANGS]} />
+            <Field label={msg("Language")} htmlFor="cti-lang" hint={lang === "auto" ? t("Detected: {language}", { language: LANGS.find((l) => l.value === effectiveLang)?.label ?? "" }) : undefined}>
+              <Select id="cti-lang" value={lang} onChange={setLang} options={[{ value: "auto", label: msg("Auto-detect") }, ...LANGS]} />
             </Field>
-            <Field label="Theme" htmlFor="cti-theme">
+            <Field label={msg("Theme")} htmlFor="cti-theme">
               <Select id="cti-theme" value={themeName} onChange={setThemeName} options={CODE_THEMES.map((t) => ({ value: t.name, label: t.name }))} />
             </Field>
           </div>
           <div className="space-y-1.5">
-            <GroupLabel>Background</GroupLabel>
+            <GroupLabel>{t("Background")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
               {FRAMES.map((f) => (
                 <SmallButton key={f.name} active={frameName === f.name} onClick={() => setFrameName(f.name)}>
@@ -284,67 +287,67 @@ export default function CodeToImage() {
               ))}
             </div>
           </div>
-          <Field label="Padding" htmlFor="cti-pad">
+          <Field label={msg("Padding")} htmlFor="cti-pad">
             <RangeInput id="cti-pad" min={0} max={128} step={4} value={padding} onChange={setPadding} format={(v) => `${v}px`} />
           </Field>
           <SegmentedControl
-            label="Window"
+            label={msg("Window")}
             size="sm"
             value={chrome}
             onChange={setChrome}
             options={[
               { value: "mac", label: "macOS" },
               { value: "windows", label: "Windows" },
-              { value: "none", label: "None" },
+              { value: "none", label: msg("None") },
             ]}
           />
           {chrome !== "none" && (
-            <Field label="Title" htmlFor="cti-title">
+            <Field label={msg("Title")} htmlFor="cti-title">
               <TextInput id="cti-title" value={title} onChange={(e) => setTitle(e.target.value)} />
             </Field>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Font size" htmlFor="cti-fs">
+            <Field label={msg("Font size")} htmlFor="cti-fs">
               <RangeInput id="cti-fs" min={11} max={24} value={fontSize} onChange={setFontSize} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Tab width" htmlFor="cti-tab">
+            <Field label={msg("Tab width")} htmlFor="cti-tab">
               <Select
                 id="cti-tab"
                 value={tabSize}
                 onChange={setTabSize}
                 options={[
-                  { value: "2", label: "2 spaces" },
-                  { value: "4", label: "4 spaces" },
+                  { value: "2", label: msg("2 spaces") },
+                  { value: "4", label: msg("4 spaces") },
                 ]}
               />
             </Field>
           </div>
           <div className="flex flex-wrap gap-4">
-            <Checkbox id="cti-ln" label="Line numbers" checked={lineNumbers} onChange={setLineNumbers} />
-            <Checkbox id="cti-shadow" label="Shadow" checked={shadow} onChange={setShadow} />
+            <Checkbox id="cti-ln" label={msg("Line numbers")} checked={lineNumbers} onChange={setLineNumbers} />
+            <Checkbox id="cti-shadow" label={msg("Shadow")} checked={shadow} onChange={setShadow} />
           </div>
         </>
       }
     >
-      <Panel title="Preview" bodyClassName="p-0">
+      <Panel title={msg("Preview")} bodyClassName="p-0">
         <div className="kp-checker kp-scroll flex h-[clamp(240px,52dvh,560px)] items-start justify-center overflow-auto p-4">
           {code.trim() ? (
-            <canvas ref={ref} role="img" aria-label="Code image preview" className="max-w-full" style={{ height: "auto" }} />
+            <canvas ref={ref} role="img" aria-label={t("Code image preview")} className="max-w-full" style={{ height: "auto" }} />
           ) : (
-            <p className="self-center rounded-lg bg-white px-3 py-2 text-sm text-ink-muted">Paste some code to make an image.</p>
+            <p className="self-center rounded-lg bg-white px-3 py-2 text-sm text-ink-muted">{t("Paste some code to make an image.")}</p>
           )}
         </div>
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download PNG" fileName={fileName} disabled={!code.trim()} onError={setError} make={() => canvasToBlob(drawCode({ ...opts, code }, Number(scale)))} />
+        <ExportButton primary label={msg("Download PNG")} fileName={fileName} disabled={!code.trim()} onError={setError} make={() => canvasToBlob(drawCode({ ...opts, code }, Number(scale)))} />
         <Select
           id="cti-scale"
           value={scale}
           onChange={setScale}
           options={[
-            { value: "1", label: "1× size" },
-            { value: "2", label: "2× (sharp)" },
-            { value: "3", label: "3× (print)" },
+            { value: "1", label: msg("1× size") },
+            { value: "2", label: msg("2× (sharp)") },
+            { value: "3", label: msg("3× (print)") },
           ]}
         />
         {canCopy && (
@@ -354,15 +357,15 @@ export default function CodeToImage() {
               try {
                 const blob = await canvasToBlob(drawCode({ ...opts, code }, Number(scale)));
                 await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-                setCopied("Image copied");
+                setCopied(msg("Image copied"));
                 setError("");
                 setTimeout(() => setCopied(""), 1500);
               } catch {
-                setError("Your browser blocked copying images. Download the PNG instead.");
+                setError(msg("Your browser blocked copying images. Download the PNG instead."));
               }
             }}
           >
-            <ClipboardCopy size={13} /> {copied || "Copy image"}
+            <ClipboardCopy size={13} /> {copied ? t(copied) : t("Copy image")}
           </SmallButton>
         )}
       </div>

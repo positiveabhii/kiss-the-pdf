@@ -5,6 +5,8 @@ import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui
 import { cn } from "@/lib/utils";
 import { ISSUE_LABEL, linkReport, type LinkRow } from "./md-tools";
 import { InputPanel, OptionsBar, StatusLine, paneHeight, useUndoableText } from "./shell";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `# Docs
 
@@ -25,12 +27,12 @@ Download from [the releases page](https://github.com/example/app/releases "Relea
 
 type Filter = "all" | "web" | "image" | "anchor" | "relative" | "issues";
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "web", label: "Web" },
-  { value: "image", label: "Images" },
-  { value: "anchor", label: "Anchors" },
-  { value: "relative", label: "Relative" },
-  { value: "issues", label: "Problems" },
+  { value: "all", label: msg("All") },
+  { value: "web", label: msg("Web") },
+  { value: "image", label: msg("Images") },
+  { value: "anchor", label: msg("Anchors") },
+  { value: "relative", label: msg("Relative") },
+  { value: "issues", label: msg("Problems") },
 ];
 
 const KIND: Record<LinkRow["kind"], string> = { link: "Link", image: "Image", autolink: "Autolink", reference: "Ref link", definition: "Definition" };
@@ -39,6 +41,7 @@ const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v
 
 /** List every link, image and reference in a Markdown file and flag broken anchors and other problems. */
 export default function MarkdownLinkExtractor() {
+  const t = useT();
   const input = useUndoableText();
   const [filter, setFilter] = useState<Filter>("all");
   const deferred = useDeferredValue(input.text);
@@ -51,7 +54,7 @@ export default function MarkdownLinkExtractor() {
   return (
     <div className="w-full space-y-3 text-left">
       <OptionsBar className="items-center">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter links">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Filter links")}>
           {FILTERS.map((f) => {
             const n = f.value === "all" ? rows.length : f.value === "issues" ? problems : rows.filter((r) => r.type === f.value).length;
             return (
@@ -71,12 +74,12 @@ export default function MarkdownLinkExtractor() {
           actions={
             <>
               <DownloadButton data={csv} fileName="links.csv" mime="text/csv;charset=utf-8" label="CSV" />
-              <CopyButton text={urls} label="Copy URLs" />
+              <CopyButton text={urls} label={msg("Copy URLs")} />
             </>
           }
         >
           {shown.length ? (
-            <ul className="kp-scroll h-full divide-y-2 divide-ink/10 overflow-auto" aria-label="Links found">
+            <ul className="kp-scroll h-full divide-y-2 divide-ink/10 overflow-auto" aria-label={t("Links found")}>
               {shown.map((r, i) => (
                 <li key={`${r.line}-${i}`} className={cn("px-3 py-2", r.issues.length && "bg-coral-soft/50")}>
                   <div className="flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
@@ -84,14 +87,14 @@ export default function MarkdownLinkExtractor() {
                     <span>{KIND[r.kind]}</span>
                     <span>{r.type}</span>
                   </div>
-                  <p className="truncate text-sm font-semibold text-ink">{r.text || <span className="italic text-ink-muted">(no text)</span>}</p>
+                  <p className="truncate text-sm font-semibold text-ink">{r.text || <span className="italic text-ink-muted">{t("(no text)")}</span>}</p>
                   <p className="break-all font-mono text-[12px] text-ink-soft">{r.url || "(empty)"}</p>
                   {r.issues.length > 0 && <p className="mt-0.5 text-xs font-bold text-ink">{r.issues.map((x) => ISSUE_LABEL[x]).join(" · ")}</p>}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="p-3 text-sm text-ink-muted">{deferred ? "No links match this filter." : "Links, images and reference definitions appear here."}</p>
+            <p className="p-3 text-sm text-ink-muted">{deferred ? t("No links match this filter.") : t("Links, images and reference definitions appear here.")}</p>
           )}
         </Panel>
       </div>

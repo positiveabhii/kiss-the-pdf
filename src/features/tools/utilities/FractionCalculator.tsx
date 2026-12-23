@@ -9,10 +9,10 @@ const describe = (f: Frac, label: string): CalcResult => {
   return {
     primary: { label, value: fracString(f), sub: f.d !== BigInt(1) && (f.n < BigInt(0) ? -f.n : f.n) > f.d ? `Mixed number: ${mixedString(f)}` : undefined },
     items: [
-      { label: "Mixed number", value: mixedString(f) },
-      { label: "Decimal", value: dec.text, hint: dec.repeating && !dec.truncated ? "Digits in brackets repeat forever" : dec.truncated ? "Repeating; cut at 60 digits" : undefined },
-      { label: "Percentage", value: `${fracToDecimal({ n: f.n * BigInt(100), d: f.d }).text.replace(/\((\d+)\)$/, "($1)")}%` },
-      { label: "Reciprocal", value: f.n === BigInt(0) ? "—" : fracString({ n: f.n < BigInt(0) ? -f.d : f.d, d: f.n < BigInt(0) ? -f.n : f.n }) },
+      { label: msg("Mixed number"), value: mixedString(f) },
+      { label: msg("Decimal"), value: dec.text, hint: dec.repeating && !dec.truncated ? "Digits in brackets repeat forever" : dec.truncated ? "Repeating; cut at 60 digits" : undefined },
+      { label: msg("Percentage"), value: `${fracToDecimal({ n: f.n * BigInt(100), d: f.d }).text.replace(/\((\d+)\)$/, "($1)")}%` },
+      { label: msg("Reciprocal"), value: f.n === BigInt(0) ? "—" : fracString({ n: f.n < BigInt(0) ? -f.d : f.d, d: f.n < BigInt(0) ? -f.n : f.n }) },
     ],
   };
 };
@@ -51,12 +51,12 @@ function simplifyCompute(v: CalcValues): CalcResult {
 function approxCompute(v: CalcValues): CalcResult {
   const x = Number(v.s("x").replace(/,/g, ""));
   const maxDen = v.n("max");
-  if (!Number.isFinite(x)) return { error: "Enter a decimal number, for example 3.14159 or 0.4545." };
-  if (!(maxDen >= 1) || maxDen > 1e9) return { error: "The largest denominator must be between 1 and 1,000,000,000." };
+  if (!Number.isFinite(x)) return { error: msg("Enter a decimal number, for example 3.14159 or 0.4545.") };
+  if (!(maxDen >= 1) || maxDen > 1e9) return { error: msg("The largest denominator must be between 1 and 1,000,000,000.") };
   const f = approximate(x, Math.floor(maxDen));
   const err = Number(f.n) / Number(f.d) - x;
   const res = describe(f, `Closest fraction to ${x} (denominator ≤ ${Math.floor(maxDen)})`);
-  res.items = [{ label: "Error", value: err === 0 ? "0 (exact)" : err.toExponential(3) }, ...(res.items ?? [])];
+  res.items = [{ label: msg("Error"), value: err === 0 ? "0 (exact)" : err.toExponential(3) }, ...(res.items ?? [])];
   res.notes = ["Found with continued fractions, which give the best possible fraction for any denominator limit (π with a limit of 1000 gives 355/113). Use Simplify instead if you want the exact fraction of a terminating decimal."];
   return res;
 }
@@ -64,21 +64,21 @@ function approxCompute(v: CalcValues): CalcResult {
 const MODES: CalcMode[] = [
   {
     id: "arith",
-    label: "Add / subtract / multiply / divide",
+    label: msg("Add / subtract / multiply / divide"),
     fields: [
-      { key: "a", label: "First fraction", kind: "text", default: "1 1/2", placeholder: "e.g. 3/4, 1 1/2, 0.25" },
-      { key: "op", label: "Operation", kind: "segmented", default: "add", options: [{ value: "add", label: "+" }, { value: "sub", label: "−" }, { value: "mul", label: "×" }, { value: "div", label: "÷" }] },
-      { key: "b", label: "Second fraction", kind: "text", default: "2/3", placeholder: "e.g. 2/3" },
+      { key: "a", label: msg("First fraction"), kind: "text", default: "1 1/2", placeholder: "e.g. 3/4, 1 1/2, 0.25" },
+      { key: "op", label: msg("Operation"), kind: "segmented", default: "add", options: [{ value: "add", label: "+" }, { value: "sub", label: "−" }, { value: "mul", label: "×" }, { value: "div", label: "÷" }] },
+      { key: "b", label: msg("Second fraction"), kind: "text", default: "2/3", placeholder: "e.g. 2/3" },
     ],
     compute: arithCompute,
   },
-  { id: "simplify", label: "Simplify / to decimal", fields: [{ key: "x", label: "Fraction or decimal", kind: "text", default: "42/56", placeholder: "e.g. 42/56, 0.375, 0.1(6)" }], compute: simplifyCompute },
+  { id: "simplify", label: msg("Simplify / to decimal"), fields: [{ key: "x", label: msg("Fraction or decimal"), kind: "text", default: "42/56", placeholder: "e.g. 42/56, 0.375, 0.1(6)" }], compute: simplifyCompute },
   {
     id: "approx",
-    label: "Decimal to fraction",
+    label: msg("Decimal to fraction"),
     fields: [
-      { key: "x", label: "Decimal", kind: "text", default: "3.14159265", placeholder: "e.g. 0.4545" },
-      { key: "max", label: "Largest denominator", kind: "number", default: 1000, min: 1, step: 1 },
+      { key: "x", label: msg("Decimal"), kind: "text", default: "3.14159265", placeholder: "e.g. 0.4545" },
+      { key: "max", label: msg("Largest denominator"), kind: "number", default: 1000, min: 1, step: 1 },
     ],
     compute: approxCompute,
   },

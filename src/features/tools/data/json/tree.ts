@@ -1,4 +1,7 @@
 import { childPath, isContainer } from "./path";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const EN: Translate = makeTranslate(undefined);
 
 /**
  * Search over a JSON document for the tree viewer: every key or scalar value
@@ -41,11 +44,11 @@ export function searchJson(root: unknown, query: string, limit = 2000): TreeSear
 }
 
 /** Short summary of a container: "{3 keys}" / "[12 items]". */
-export function summary(v: unknown): string {
-  if (Array.isArray(v)) return `${v.length} item${v.length === 1 ? "" : "s"}`;
+export function summary(v: unknown, t: Translate = EN): string {
+  if (Array.isArray(v)) return v.length === 1 ? t("1 item") : t("{count} items", { count: v.length });
   if (isContainer(v)) {
     const n = Object.keys(v).length;
-    return `${n} key${n === 1 ? "" : "s"}`;
+    return n === 1 ? t("1 key") : t("{count} keys", { count: n });
   }
   return "";
 }

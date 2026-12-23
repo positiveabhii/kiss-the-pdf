@@ -4,6 +4,7 @@
  * components convert imperial input first. These are population estimates,
  * not medical advice.
  */
+import { msg } from "@/i18n/msg";
 
 export const LB_KG = 0.45359237;
 export const IN_CM = 2.54;
@@ -32,13 +33,13 @@ export type BmiBand = { label: string; min: number; max: number };
 
 /** WHO adult classification. */
 export const WHO_BANDS: BmiBand[] = [
-  { label: "Severely underweight", min: 0, max: 16 },
-  { label: "Underweight", min: 16, max: 18.5 },
-  { label: "Healthy weight", min: 18.5, max: 25 },
-  { label: "Overweight", min: 25, max: 30 },
-  { label: "Obesity class I", min: 30, max: 35 },
-  { label: "Obesity class II", min: 35, max: 40 },
-  { label: "Obesity class III", min: 40, max: Infinity },
+  { label: msg("Severely underweight"), min: 0, max: 16 },
+  { label: msg("Underweight"), min: 16, max: 18.5 },
+  { label: msg("Healthy weight"), min: 18.5, max: 25 },
+  { label: msg("Overweight"), min: 25, max: 30 },
+  { label: msg("Obesity class I"), min: 30, max: 35 },
+  { label: msg("Obesity class II"), min: 35, max: 40 },
+  { label: msg("Obesity class III"), min: 40, max: Infinity },
 ];
 
 /**
@@ -46,10 +47,10 @@ export const WHO_BANDS: BmiBand[] = [
  * consultation 2004; India's 2009 consensus guideline uses 23 and 25).
  */
 export const ASIAN_BANDS: BmiBand[] = [
-  { label: "Underweight", min: 0, max: 18.5 },
-  { label: "Healthy weight", min: 18.5, max: 23 },
-  { label: "Overweight", min: 23, max: 25 },
-  { label: "Obesity", min: 25, max: Infinity },
+  { label: msg("Underweight"), min: 0, max: 18.5 },
+  { label: msg("Healthy weight"), min: 18.5, max: 23 },
+  { label: msg("Overweight"), min: 23, max: 25 },
+  { label: msg("Obesity"), min: 25, max: Infinity },
 ];
 
 export const bmiBand = (value: number, bands: BmiBand[]) => bands.find((b) => value >= b.min && value < b.max) ?? bands[bands.length - 1];
@@ -68,11 +69,11 @@ export function bmrMifflin(sex: Sex, kg: number, cm: number, age: number): numbe
 export const bmrKatch = (kg: number, bodyFatPct: number) => 370 + 21.6 * kg * (1 - bodyFatPct / 100);
 
 export const ACTIVITY = [
-  { value: "1.2", label: "Sedentary (little or no exercise)" },
-  { value: "1.375", label: "Light (exercise 1–3 days/week)" },
-  { value: "1.55", label: "Moderate (exercise 3–5 days/week)" },
-  { value: "1.725", label: "Active (hard exercise 6–7 days/week)" },
-  { value: "1.9", label: "Very active (physical job or twice-daily training)" },
+  { value: "1.2", label: msg("Sedentary (little or no exercise)") },
+  { value: "1.375", label: msg("Light (exercise 1–3 days/week)") },
+  { value: "1.55", label: msg("Moderate (exercise 3–5 days/week)") },
+  { value: "1.725", label: msg("Active (hard exercise 6–7 days/week)") },
+  { value: "1.9", label: msg("Very active (physical job or twice-daily training)") },
 ];
 
 /* ---------------------------- Body fat ---------------------------- */
@@ -84,23 +85,23 @@ export const ACTIVITY = [
  */
 export function navyBodyFat(sex: Sex, heightCm: number, neckCm: number, waistCm: number, hipCm = 0): number {
   if (sex === "male") {
-    if (waistCm <= neckCm) throw new Error("Waist must be larger than neck for this formula.");
+    if (waistCm <= neckCm) throw new Error(msg("Waist must be larger than neck for this formula."));
     return 495 / (1.0324 - 0.19077 * Math.log10(waistCm - neckCm) + 0.15456 * Math.log10(heightCm)) - 450;
   }
-  if (!(hipCm > 0)) throw new Error("Enter your hip measurement (needed for women).");
-  if (waistCm + hipCm <= neckCm) throw new Error("Waist plus hip must be larger than neck.");
+  if (!(hipCm > 0)) throw new Error(msg("Enter your hip measurement (needed for women)."));
+  if (waistCm + hipCm <= neckCm) throw new Error(msg("Waist plus hip must be larger than neck."));
   return 495 / (1.29579 - 0.35004 * Math.log10(waistCm + hipCm - neckCm) + 0.221 * Math.log10(heightCm)) - 450;
 }
 
 /** American Council on Exercise categories. */
 export function bodyFatCategory(sex: Sex, pct: number): string {
   const t = sex === "male" ? [2, 6, 14, 18, 25] : [10, 14, 21, 25, 32];
-  if (pct < t[0]) return "Below essential fat";
-  if (pct < t[1]) return "Essential fat";
-  if (pct < t[2]) return "Athletes";
-  if (pct < t[3]) return "Fitness";
-  if (pct < t[4]) return "Average";
-  return "Obese";
+  if (pct < t[0]) return msg("Below essential fat");
+  if (pct < t[1]) return msg("Essential fat");
+  if (pct < t[2]) return msg("Athletes");
+  if (pct < t[3]) return msg("Fitness");
+  if (pct < t[4]) return msg("Average");
+  return msg("Obese");
 }
 
 /* ---------------------------- Ideal weight ---------------------------- */

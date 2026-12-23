@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useEffect, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Loader2 } from "lucide-react";
@@ -64,16 +66,17 @@ function BlankReview({
   overrides: Map<number, boolean>;
   onOverrides: (m: Map<number, boolean>) => void;
 }) {
+  const t = useT();
   const { thumbnails, loadThumbnail } = useThumbnails(doc.pdfjs);
   if (!doc.pdfjs || !scan || !scan.coverage) {
     return (
-      <OptionsPanel title="Scanning pages">
+      <OptionsPanel title={msg("Scanning pages")}>
         {scan?.error ? (
-          <Notice tone="error">{scan.error}</Notice>
+          <Notice tone="error">{t("Couldn't check the pages: {message}", { message: scan.error })}</Notice>
         ) : (
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <Loader2 className="w-4 h-4 animate-spin" />
-            Checking each page for content… {scan ? `${scan.progress} / ${doc.pageCount}` : ""}
+            {t("Checking each page for content…")} {scan ? `${scan.progress} / ${doc.pageCount}` : ""}
           </div>
         )}
       </OptionsPanel>
@@ -83,10 +86,10 @@ function BlankReview({
   const toRemove = marked(coverage, thresholdPct, overrides);
   return (
     <>
-      <OptionsPanel title="Blank page detection">
+      <OptionsPanel title={msg("Blank page detection")}>
         <Field
-          label="Counts as blank up to"
-          hint="The share of a page that may have ink and still count as blank. Raise it to catch pages with scanner dust or a stray page number; lower it if pages with a little content get marked."
+          label={msg("Counts as blank up to")}
+          hint={msg("The share of a page that may have ink and still count as blank. Raise it to catch pages with scanner dust or a stray page number; lower it if pages with a little content get marked.")}
         >
           <RangeInput
             value={step}
@@ -98,16 +101,18 @@ function BlankReview({
           />
         </Field>
       </OptionsPanel>
-      <OptionsPanel title="Pages">
+      <OptionsPanel title={msg("Pages")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-slate-700">
             {toRemove.size === 0
-              ? "No blank pages found at this setting."
-              : `${toRemove.size} of ${doc.pageCount} page${toRemove.size === 1 ? "" : "s"} marked for removal (highlighted).`}{" "}
-            Click a page to mark or unmark it.
+              ? t("No blank pages found at this setting.")
+              : toRemove.size === 1
+                ? t("1 of {total} pages marked for removal (highlighted).", { total: doc.pageCount })
+                : t("{count} of {total} pages marked for removal (highlighted).", { count: toRemove.size, total: doc.pageCount })}{" "}
+            {t("Click a page to mark or unmark it.")}
           </p>
           {overrides.size > 0 && (
-            <SecondaryButton onClick={() => onOverrides(new Map())}>Undo my changes</SecondaryButton>
+            <SecondaryButton onClick={() => onOverrides(new Map())}>{t("Undo my changes")}</SecondaryButton>
           )}
         </div>
         <PdfPageGrid
@@ -126,7 +131,7 @@ function BlankReview({
           onLoadThumbnail={loadThumbnail}
         />
         {toRemove.size === doc.pageCount && (
-          <Notice tone="warning">Every page is marked. Unmark at least one page to keep.</Notice>
+          <Notice tone="warning">{t("Every page is marked. Unmark at least one page to keep.")}</Notice>
         )}
       </OptionsPanel>
     </>
@@ -157,7 +162,7 @@ function Scanner({
           doc: pdfjs,
           coverage: null,
           progress: 0,
-          error: `Couldn't check the pages: ${e instanceof Error ? e.message : String(e)}`,
+          error: e instanceof Error ? e.message : String(e),
         });
       });
     return () => controller.abort();
@@ -166,6 +171,7 @@ function Scanner({
 }
 
 export default function RemoveBlankPages() {
+  const t = useT();
   const [step, setStep] = useState(DEFAULT_STEP);
   const [overrides, setOverrides] = useState<Overrides>({ file: null, map: new Map() });
   const [scan, setScan] = useState<Scan | null>(null);
@@ -181,17 +187,17 @@ export default function RemoveBlankPages() {
   return (
     <SimplePdfTool
       preview
-      actionLabel="Remove marked pages"
-      processingMessage="Removing pages…"
+      actionLabel={msg("Remove marked pages")}
+      processingMessage={msg("Removing pages…")}
       onReset={() => {
         setOverrides({ file: null, map: new Map() });
         setStep(DEFAULT_STEP);
       }}
       validate={(doc) => {
         const r = toRemove(doc);
-        if (!r) return "Checking pages for content…";
-        if (r.size === 0) return "No pages are marked for removal.";
-        if (r.size >= doc.pageCount) return "At least one page has to stay.";
+        if (!r) return msg("Checking pages for content…");
+        if (r.size === 0) return msg("No pages are marked for removal.");
+        if (r.size >= doc.pageCount) return msg("At least one page has to stay.");
         return null;
       }}
       options={(doc) => (
@@ -207,15 +213,13 @@ export default function RemoveBlankPages() {
             onOverrides={(map) => setOverrides({ file: doc.file, map })}
           />
           <Notice>
-            Each page is rendered in your browser and checked for ink. Pages that are only light grey
-            (e.g. some scans) or have content in white won&apos;t look blank — check the marked pages
-            before removing.
+            {t("Each page is rendered in your browser and checked for ink. Pages that are only light grey (e.g. some scans) or have content in white won't look blank — check the marked pages before removing.")}
           </Notice>
         </>
       )}
       run={async ({ file, bytes, pageCount, pdfjs, onProgress }) => {
         const s = scan && scan.doc === pdfjs ? scan : null;
-        if (!s?.coverage) throw new Error("Pages haven't been checked yet.");
+        if (!s?.coverage) throw new Error(msg("Pages haven't been checked yet."));
         const remove = marked(s.coverage, thresholdPct, overrides.file === file ? overrides.map : new Map());
         onProgress(0, 1);
         const data = await removePages(bytes, pageCount, [...remove].map((p) => p - 1));
@@ -225,8 +229,14 @@ export default function RemoveBlankPages() {
           kind: "file",
           data,
           fileName: outputName(file, "no-blank-pages"),
-          title: "Blank pages removed",
-          summary: `Removed ${remove.size} page${remove.size === 1 ? "" : "s"} (${sorted.slice(0, 12).join(", ")}${sorted.length > 12 ? ", …" : ""}); ${pageCount - remove.size} remain.`,
+          title: msg("Blank pages removed"),
+          summary: (() => {
+            const list = sorted.slice(0, 12).join(", ") + (sorted.length > 12 ? ", …" : "");
+            const remain = pageCount - remove.size;
+            return remove.size === 1
+              ? t("Removed 1 page ({list}); {remain} remain.", { list, remain })
+              : t("Removed {count} pages ({list}); {remain} remain.", { count: remove.size, list, remain });
+          })(),
         };
       }}
     />

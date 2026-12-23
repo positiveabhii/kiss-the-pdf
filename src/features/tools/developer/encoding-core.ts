@@ -1,4 +1,6 @@
 /**
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
  * Pure encoding logic for the Developer "encoders" tools: Base64 (RFC 4648),
  * data URLs, file-type sniffing, percent-encoding, HTML entities and the
  * shared text ⇄ hex / binary / decimal / octal engine. No DOM access, so
@@ -83,17 +85,17 @@ export function base64ToBytes(input: string): Uint8Array {
     end--;
     pad++;
   }
-  if (pad > 2) throw new Error("Too much padding: Base64 ends with at most two = signs.");
+  if (pad > 2) throw new Error(msg("Too much padding: Base64 ends with at most two = signs."));
   const body = clean.slice(0, end);
   for (let i = 0; i < body.length; i++) {
     const code = body.charCodeAt(i);
     if (code >= 128 || B64_LOOKUP[code] < 0) {
-      const ch = body[i] === "=" ? "= (padding in the middle)" : `"${body[i]}"`;
-      throw new Error(`Not valid Base64: character ${ch} at position ${i + 1}. Base64 uses only A–Z, a–z, 0–9, + and / (or - and _ in the URL-safe variant).`);
+      if (body[i] === "=") throw new UiError(msg("Not valid Base64: character = (padding in the middle) at position {position}. Base64 uses only A–Z, a–z, 0–9, + and / (or - and _ in the URL-safe variant)."), { position: String(i + 1) });
+      throw new UiError(msg("Not valid Base64: character \"{char}\" at position {position}. Base64 uses only A–Z, a–z, 0–9, + and / (or - and _ in the URL-safe variant)."), { char: body[i], position: String(i + 1) });
     }
   }
-  if (body.length % 4 === 1) throw new Error("Not valid Base64: the length is off by one character, so the data is probably truncated or has a stray character.");
-  if (pad && (body.length + pad) % 4 !== 0) throw new Error("Not valid Base64: the = padding doesn't match the length. Remove the padding or check the data was copied completely.");
+  if (body.length % 4 === 1) throw new Error(msg("Not valid Base64: the length is off by one character, so the data is probably truncated or has a stray character."));
+  if (pad && (body.length + pad) % 4 !== 0) throw new Error(msg("Not valid Base64: the = padding doesn't match the length. Remove the padding or check the data was copied completely."));
   const outLen = Math.floor((body.length * 3) / 4);
   const out = new Uint8Array(outLen);
   let o = 0;
@@ -147,33 +149,33 @@ const ascii = (b: Uint8Array, from: number, len: number) => String.fromCharCode(
 
 /** Identifies common formats from their leading "magic" bytes. */
 export function sniffFileType(b: Uint8Array): FileType | null {
-  if (startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { mime: "image/png", ext: "png", label: "PNG image" };
-  if (startsWith(b, [0xff, 0xd8, 0xff])) return { mime: "image/jpeg", ext: "jpg", label: "JPEG image" };
-  if (ascii(b, 0, 6) === "GIF87a" || ascii(b, 0, 6) === "GIF89a") return { mime: "image/gif", ext: "gif", label: "GIF image" };
-  if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP") return { mime: "image/webp", ext: "webp", label: "WebP image" };
-  if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WAVE") return { mime: "audio/wav", ext: "wav", label: "WAV audio" };
-  if (ascii(b, 0, 2) === "BM" && b.length > 14) return { mime: "image/bmp", ext: "bmp", label: "BMP image" };
-  if (startsWith(b, [0x00, 0x00, 0x01, 0x00])) return { mime: "image/x-icon", ext: "ico", label: "ICO icon" };
-  if (startsWith(b, [0x49, 0x49, 0x2a, 0x00]) || startsWith(b, [0x4d, 0x4d, 0x00, 0x2a])) return { mime: "image/tiff", ext: "tif", label: "TIFF image" };
+  if (startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { mime: "image/png", ext: "png", label: msg("PNG image") };
+  if (startsWith(b, [0xff, 0xd8, 0xff])) return { mime: "image/jpeg", ext: "jpg", label: msg("JPEG image") };
+  if (ascii(b, 0, 6) === "GIF87a" || ascii(b, 0, 6) === "GIF89a") return { mime: "image/gif", ext: "gif", label: msg("GIF image") };
+  if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP") return { mime: "image/webp", ext: "webp", label: msg("WebP image") };
+  if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WAVE") return { mime: "audio/wav", ext: "wav", label: msg("WAV audio") };
+  if (ascii(b, 0, 2) === "BM" && b.length > 14) return { mime: "image/bmp", ext: "bmp", label: msg("BMP image") };
+  if (startsWith(b, [0x00, 0x00, 0x01, 0x00])) return { mime: "image/x-icon", ext: "ico", label: msg("ICO icon") };
+  if (startsWith(b, [0x49, 0x49, 0x2a, 0x00]) || startsWith(b, [0x4d, 0x4d, 0x00, 0x2a])) return { mime: "image/tiff", ext: "tif", label: msg("TIFF image") };
   if (ascii(b, 4, 4) === "ftyp") {
     const brand = ascii(b, 8, 4);
-    if (brand === "avif" || brand === "avis") return { mime: "image/avif", ext: "avif", label: "AVIF image" };
-    if (/^hei[cx]|^mif1|^msf1/.test(brand)) return { mime: "image/heic", ext: "heic", label: "HEIC image" };
-    if (/^qt/.test(brand)) return { mime: "video/quicktime", ext: "mov", label: "QuickTime video" };
-    return { mime: "video/mp4", ext: "mp4", label: "MP4 media" };
+    if (brand === "avif" || brand === "avis") return { mime: "image/avif", ext: "avif", label: msg("AVIF image") };
+    if (/^hei[cx]|^mif1|^msf1/.test(brand)) return { mime: "image/heic", ext: "heic", label: msg("HEIC image") };
+    if (/^qt/.test(brand)) return { mime: "video/quicktime", ext: "mov", label: msg("QuickTime video") };
+    return { mime: "video/mp4", ext: "mp4", label: msg("MP4 media") };
   }
-  if (ascii(b, 0, 5) === "%PDF-") return { mime: "application/pdf", ext: "pdf", label: "PDF document" };
-  if (startsWith(b, [0x50, 0x4b, 0x03, 0x04])) return { mime: "application/zip", ext: "zip", label: "ZIP archive (or DOCX/XLSX)" };
-  if (startsWith(b, [0x1f, 0x8b])) return { mime: "application/gzip", ext: "gz", label: "Gzip archive" };
-  if (ascii(b, 0, 3) === "ID3" || startsWith(b, [0xff, 0xfb])) return { mime: "audio/mpeg", ext: "mp3", label: "MP3 audio" };
-  if (ascii(b, 0, 4) === "OggS") return { mime: "audio/ogg", ext: "ogg", label: "Ogg media" };
-  if (ascii(b, 0, 4) === "wOFF") return { mime: "font/woff", ext: "woff", label: "WOFF font" };
-  if (ascii(b, 0, 4) === "wOF2") return { mime: "font/woff2", ext: "woff2", label: "WOFF2 font" };
+  if (ascii(b, 0, 5) === "%PDF-") return { mime: "application/pdf", ext: "pdf", label: msg("PDF document") };
+  if (startsWith(b, [0x50, 0x4b, 0x03, 0x04])) return { mime: "application/zip", ext: "zip", label: msg("ZIP archive (or DOCX/XLSX)") };
+  if (startsWith(b, [0x1f, 0x8b])) return { mime: "application/gzip", ext: "gz", label: msg("Gzip archive") };
+  if (ascii(b, 0, 3) === "ID3" || startsWith(b, [0xff, 0xfb])) return { mime: "audio/mpeg", ext: "mp3", label: msg("MP3 audio") };
+  if (ascii(b, 0, 4) === "OggS") return { mime: "audio/ogg", ext: "ogg", label: msg("Ogg media") };
+  if (ascii(b, 0, 4) === "wOFF") return { mime: "font/woff", ext: "woff", label: msg("WOFF font") };
+  if (ascii(b, 0, 4) === "wOF2") return { mime: "font/woff2", ext: "woff2", label: msg("WOFF2 font") };
   // Text formats: look at the first non-blank characters.
   const head = utf8Text(b.subarray(0, 512)).text.replace(/^\uFEFF/, "").trimStart().slice(0, 256).toLowerCase();
-  if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return { mime: "image/svg+xml", ext: "svg", label: "SVG image" };
-  if (head.startsWith("<!doctype html") || head.startsWith("<html")) return { mime: "text/html", ext: "html", label: "HTML document" };
-  if (head.startsWith("<?xml")) return { mime: "application/xml", ext: "xml", label: "XML document" };
+  if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return { mime: "image/svg+xml", ext: "svg", label: msg("SVG image") };
+  if (head.startsWith("<!doctype html") || head.startsWith("<html")) return { mime: "text/html", ext: "html", label: msg("HTML document") };
+  if (head.startsWith("<?xml")) return { mime: "application/xml", ext: "xml", label: msg("XML document") };
   if ((head.startsWith("{") || head.startsWith("[")) && utf8Text(b).valid) {
     try {
       JSON.parse(utf8Text(b).text);
@@ -205,7 +207,7 @@ export function urlEncode(text: string, mode: UrlMode): string {
     if (mode === "component") return c;
     return c.replace(/[!'()~]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g, "+");
   } catch {
-    throw new Error("The text contains an unpaired surrogate (half of an emoji), which can't be encoded as UTF-8. Remove the broken character and try again.");
+    throw new Error(msg("The text contains an unpaired surrogate (half of an emoji), which can't be encoded as UTF-8. Remove the broken character and try again."));
   }
 }
 
@@ -217,7 +219,7 @@ export function percentDecodeBytes(text: string, plusAsSpace: boolean): Uint8Arr
     if (ch === "%") {
       const hex = text.slice(i + 1, i + 3);
       if (!/^[0-9a-fA-F]{2}$/.test(hex)) {
-        throw new Error(`Malformed escape at position ${i + 1}: "%" must be followed by two hex digits, found "%${hex}". A literal percent sign is written %25.`);
+        throw new UiError(msg("Malformed escape at position {position}: \"%\" must be followed by two hex digits, found \"%{hex}\". A literal percent sign is written %25."), { position: String(i + 1), hex });
       }
       out.push(parseInt(hex, 16));
       i += 2;
@@ -239,12 +241,12 @@ export function urlDecode(text: string, mode: UrlMode): string {
     try {
       return decodeURI(text);
     } catch {
-      throw new Error("The escapes don't form valid UTF-8 text. The data may be in another encoding (such as Latin-1) or cut in the middle of a character.");
+      throw new Error(msg("The escapes don't form valid UTF-8 text. The data may be in another encoding (such as Latin-1) or cut in the middle of a character."));
     }
   }
   const bytes = percentDecodeBytes(text, mode === "form");
   const { text: out, valid } = utf8Text(bytes);
-  if (!valid) throw new Error("The escapes don't form valid UTF-8 text. The data may be in another encoding (such as Latin-1) or cut in the middle of a character.");
+  if (!valid) throw new Error(msg("The escapes don't form valid UTF-8 text. The data may be in another encoding (such as Latin-1) or cut in the middle of a character."));
   return out;
 }
 
@@ -418,7 +420,7 @@ export function encodeTextTo(text: string, o: CodecOptions): string {
 }
 
 const DIGITS: Record<Radix, RegExp> = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9a-fA-F]+$/ };
-const RADIX_NAME: Record<Radix, string> = { 2: "binary", 8: "octal", 10: "decimal", 16: "hex" };
+const RADIX_NAME: Record<Radix, string> = { 2: msg("binary"), 8: msg("octal"), 10: msg("decimal"), 16: msg("hex") };
 
 /**
  * Splits encoded input into numbers. Separators (spaces, commas, colons,
@@ -440,23 +442,23 @@ export function parseCodes(input: string, radix: Radix, unit: CodeUnit): number[
   tokens.forEach((tok, idx) => {
     if (!DIGITS[radix].test(tok)) {
       const bad = [...tok].find((c) => !DIGITS[radix].test(c));
-      throw new Error(`"${tok}" (value ${idx + 1}) isn't ${RADIX_NAME[radix]}: "${bad}" is not a ${RADIX_NAME[radix]} digit.`);
+      throw new UiError(msg("\"{token}\" (value {index}) isn't {what}: \"{char}\" is not a {what} digit."), { token: tok, index: String(idx + 1), what: RADIX_NAME[radix], char: String(bad) });
     }
     const max = unit === "utf8" ? 255 : 0x10ffff;
     const single = parseInt(tok, radix);
     if (tokens.length === 1 && natural && tok.length > natural && single > max) {
       if (tok.length % natural !== 0) {
-        throw new Error(`${tok.length} ${radix === 2 ? "bits" : "digits"} can't be split into whole bytes of ${natural}. Check for a missing or extra digit, or separate the values with spaces.`);
+        const vars = { count: String(tok.length), size: String(natural) };
+        if (radix === 2) throw new UiError(msg("{count} bits can't be split into whole bytes of {size}. Check for a missing or extra digit, or separate the values with spaces."), vars);
+        throw new UiError(msg("{count} digits can't be split into whole bytes of {size}. Check for a missing or extra digit, or separate the values with spaces."), vars);
       }
       for (let i = 0; i < tok.length; i += natural) out.push(parseInt(tok.slice(i, i + natural), radix));
       return;
     }
     if (single > max) {
-      throw new Error(
-        unit === "utf8"
-          ? `"${tok}" (value ${idx + 1}) is ${single}, but a byte only goes up to 255. Switch to Code points if these are Unicode values, or separate the bytes.`
-          : `"${tok}" (value ${idx + 1}) is beyond the last Unicode code point (U+10FFFF).`
-      );
+      const vars = { token: tok, index: String(idx + 1), value: String(single) };
+      if (unit === "utf8") throw new UiError(msg("\"{token}\" (value {index}) is {value}, but a byte only goes up to 255. Switch to Code points if these are Unicode values, or separate the bytes."), vars);
+      throw new UiError(msg("\"{token}\" (value {index}) is beyond the last Unicode code point (U+10FFFF)."), vars);
     }
     out.push(single);
   });

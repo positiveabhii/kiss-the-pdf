@@ -76,17 +76,17 @@ export default function ResistorColorCode() {
       <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <div className="flex flex-wrap gap-3">
           <SegmentedControl
-            label="Direction"
+            label={msg("Direction")}
             value={mode}
             onChange={setMode}
             size="sm"
             options={[
-              { value: "decode", label: "Colours → value" },
-              { value: "encode", label: "Value → colours" },
+              { value: "decode", label: msg("Colours → value") },
+              { value: "encode", label: msg("Value → colours") },
             ]}
           />
           <SegmentedControl
-            label="Bands"
+            label={msg("Bands")}
             value={String(count)}
             onChange={(v) => {
               const c = Number(v) as Count;
@@ -125,14 +125,14 @@ export default function ResistorColorCode() {
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Resistance" htmlFor="rv" hint="e.g. 470, 4.7k, 4k7, 2.2M, 1R5">
+            <Field label={msg("Resistance")} htmlFor="rv" hint="e.g. 470, 4.7k, 4k7, 2.2M, 1R5">
               <input id="rv" value={value} onChange={(e) => setValue(e.target.value)} className="w-full rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" />
             </Field>
-            <Field label="Tolerance" htmlFor="rt">
+            <Field label={msg("Tolerance")} htmlFor="rt">
               <Select id="rt" value={tol} onChange={setTol} options={optionsFor("tolerance", false).map((c) => ({ value: c.id, label: optionLabel("tolerance", c.id) }))} />
             </Field>
             {count === 6 && (
-              <Field label="Temperature coefficient" htmlFor="rtc">
+              <Field label={msg("Temperature coefficient")} htmlFor="rtc">
                 <Select id="rtc" value={tempco} onChange={setTempco} options={optionsFor("tempco", false).map((c) => ({ value: c.id, label: optionLabel("tempco", c.id) }))} />
               </Field>
             )}
@@ -178,15 +178,15 @@ export default function ResistorColorCode() {
         {info && (
           <>
             {mode === "encode" && shownBands && (
-              <ResultHero label="Colour bands" value={<span className="text-[0.7em]">{shownBands.map((b) => colour(b).name).join(" · ")}</span>} sub={`${formatOhms(info.ohms)} ±${info.tolerance}%`} />
+              <ResultHero label={msg("Colour bands")} value={<span className="text-[0.7em]">{shownBands.map((b) => colour(b).name).join(" · ")}</span>} sub={`${formatOhms(info.ohms)} ±${info.tolerance}%`} />
             )}
-            {mode === "decode" && <ResultHero label="Resistance" value={`${formatOhms(info.ohms)} ±${info.tolerance}%`} sub={`${info.ohms.toLocaleString("en-US")} Ω`} />}
+            {mode === "decode" && <ResultHero label={msg("Resistance")} value={`${formatOhms(info.ohms)} ±${info.tolerance}%`} sub={`${info.ohms.toLocaleString("en-US")} Ω`} />}
             <StatGrid
               items={[
-                { label: "Minimum", value: formatOhms(info.ohms * (1 - info.tolerance / 100)) },
-                { label: "Maximum", value: formatOhms(info.ohms * (1 + info.tolerance / 100)) },
-                { label: "Standard series", value: eSeries(info.ohms) ?? "Not E12/E24", hint: eSeries(info.ohms) ? "A common stock value" : "May be E48/E96 or non-standard" },
-                ...(info.tempco !== undefined ? [{ label: "Temp. coefficient", value: `${info.tempco} ppm/K` }] : []),
+                { label: msg("Minimum"), value: formatOhms(info.ohms * (1 - info.tolerance / 100)) },
+                { label: msg("Maximum"), value: formatOhms(info.ohms * (1 + info.tolerance / 100)) },
+                { label: msg("Standard series"), value: eSeries(info.ohms) ?? "Not E12/E24", hint: eSeries(info.ohms) ? "A common stock value" : "May be E48/E96 or non-standard" },
+                ...(info.tempco !== undefined ? [{ label: msg("Temp. coefficient"), value: `${info.tempco} ppm/K` }] : []),
               ]}
             />
           </>

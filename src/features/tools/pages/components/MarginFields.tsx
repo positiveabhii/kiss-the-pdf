@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { Link2, Link2Off } from "lucide-react";
 
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -14,10 +16,10 @@ export const UNIT_OPTIONS: { value: Unit; label: string }[] = [
 ];
 
 const SIDES: { key: keyof Margins; label: string }[] = [
-  { key: "top", label: "Top" },
-  { key: "right", label: "Right" },
-  { key: "bottom", label: "Bottom" },
-  { key: "left", label: "Left" },
+  { key: "top", label: msg("Top") },
+  { key: "right", label: msg("Right") },
+  { key: "bottom", label: msg("Bottom") },
+  { key: "left", label: msg("Left") },
 ];
 
 /** Four margin inputs (values held in points) with a unit switch and an optional link-all toggle. */
@@ -39,6 +41,7 @@ export function MarginFields({
   /** Largest value per side, in points. */
   max?: number;
 }) {
+  const t = useT();
   const step = unit === "in" ? 0.05 : unit === "mm" ? 1 : 1;
   const set = (key: keyof Margins, display: number) => {
     const pt = Math.max(0, Math.min(max ?? Infinity, toPt(display, unit)));
@@ -47,7 +50,7 @@ export function MarginFields({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-3">
-        <SegmentedControl label="Units" options={UNIT_OPTIONS} value={unit} onChange={onUnitChange} size="sm" />
+        <SegmentedControl label={msg("Units")} options={UNIT_OPTIONS} value={unit} onChange={onUnitChange} size="sm" />
         {onLinkedChange && (
           <button
             type="button"
@@ -56,7 +59,7 @@ export function MarginFields({
             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream"
           >
             {linked ? <Link2 size={13} /> : <Link2Off size={13} />}
-            {linked ? "Same on all sides" : "Each side separately"}
+            {linked ? t("Same on all sides") : t("Each side separately")}
           </button>
         )}
       </div>
@@ -67,7 +70,7 @@ export function MarginFields({
               htmlFor={`margin-${s.key}`}
               className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
             >
-              {s.label}
+              {t(s.label)}
             </label>
             <NumberInput
               id={`margin-${s.key}`}

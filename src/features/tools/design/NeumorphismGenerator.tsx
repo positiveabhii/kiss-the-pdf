@@ -9,6 +9,8 @@ import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { neumorphismCss, twArbitrary, type LightSource, type NeuOptions, type NeuShape } from "./css-core";
 import { NEU_TEMPLATES, type NeuTemplate } from "./templates/surfaces";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 function neuStyle(o: NeuOptions) {
   const lines = neumorphismCss(o);
@@ -17,13 +19,14 @@ function neuStyle(o: NeuOptions) {
 }
 
 const LIGHTS: { value: LightSource; label: string; Icon: typeof ArrowUpLeft }[] = [
-  { value: "top-left", label: "Light from top left", Icon: ArrowUpLeft },
-  { value: "top-right", label: "Light from top right", Icon: ArrowUpRight },
-  { value: "bottom-left", label: "Light from bottom left", Icon: ArrowDownLeft },
-  { value: "bottom-right", label: "Light from bottom right", Icon: ArrowDownRight },
+  { value: "top-left", label: msg("Light from top left"), Icon: ArrowUpLeft },
+  { value: "top-right", label: msg("Light from top right"), Icon: ArrowUpRight },
+  { value: "bottom-left", label: msg("Light from bottom left"), Icon: ArrowDownLeft },
+  { value: "bottom-right", label: msg("Light from bottom right"), Icon: ArrowDownRight },
 ];
 
 export default function NeumorphismGenerator() {
+  const t = useT();
   const [size, setSize] = useState(NEU_TEMPLATES[0].size);
   const [o, setO] = useState<NeuOptions>(NEU_TEMPLATES[0].o);
   const [templateId, setTemplateId] = useState<string | undefined>(NEU_TEMPLATES[0].id);
@@ -45,7 +48,7 @@ export default function NeumorphismGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Soft UI templates"
+            title={msg("Soft UI templates")}
             templates={NEU_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -60,21 +63,21 @@ export default function NeumorphismGenerator() {
               );
             }}
           />
-          <ColorField id="neu-color" label="Surface colour" value={o.color} onChange={(c) => set("color", c)} />
+          <ColorField id="neu-color" label={msg("Surface colour")} value={o.color} onChange={(c) => set("color", c)} />
           <SegmentedControl<NeuShape>
-            label="Shape"
+            label={msg("Shape")}
             size="sm"
             value={o.shape}
             onChange={(v) => set("shape", v)}
             options={[
-              { value: "flat", label: "Flat" },
-              { value: "concave", label: "Concave" },
-              { value: "convex", label: "Convex" },
-              { value: "pressed", label: "Pressed" },
+              { value: "flat", label: msg("Flat") },
+              { value: "concave", label: msg("Concave") },
+              { value: "convex", label: msg("Convex") },
+              { value: "pressed", label: msg("Pressed") },
             ]}
           />
           <div className="space-y-1.5">
-            <GroupLabel>Light source</GroupLabel>
+            <GroupLabel>{t("Light source")}</GroupLabel>
             <div className="flex gap-1.5">
               {LIGHTS.map(({ value: v, label, Icon }) => (
                 <SmallButton key={v} active={o.light === v} ariaLabel={label} title={label} onClick={() => set("light", v)}>
@@ -83,27 +86,27 @@ export default function NeumorphismGenerator() {
               ))}
             </div>
           </div>
-          <Field label="Size" htmlFor="neu-size">
+          <Field label={msg("Size")} htmlFor="neu-size">
             <RangeInput id="neu-size" min={60} max={300} value={size} onChange={setSize} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Corner radius" htmlFor="neu-radius">
+          <Field label={msg("Corner radius")} htmlFor="neu-radius">
             <RangeInput id="neu-radius" min={0} max={150} value={o.radius} onChange={(v) => set("radius", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Distance" htmlFor="neu-dist">
+          <Field label={msg("Distance")} htmlFor="neu-dist">
             <RangeInput id="neu-dist" min={1} max={50} value={o.distance} onChange={(v) => set("distance", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Blur" htmlFor="neu-blur">
+          <Field label={msg("Blur")} htmlFor="neu-blur">
             <RangeInput id="neu-blur" min={0} max={100} value={o.blur} onChange={(v) => set("blur", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Intensity" htmlFor="neu-int">
+          <Field label={msg("Intensity")} htmlFor="neu-int">
             <RangeInput id="neu-int" min={0.01} max={0.6} step={0.01} value={o.intensity} onChange={(v) => set("intensity", v)} format={(v) => `${Math.round(v * 100)}%`} />
           </Field>
-          <Notice>Neumorphic shapes have low contrast by design. Give buttons a clear label or icon and a visible focus style so they stay usable.</Notice>
+          <Notice>{t("Neumorphic shapes have low contrast by design. Give buttons a clear label or icon and a visible focus style so they stay usable.")}</Notice>
         </>
       }
       preview={
         <div className="flex h-full w-full items-center justify-center rounded-lg" style={{ background: o.color }}>
-          <div className="max-h-[85%] max-w-[85%]" style={{ width: size, height: size, ...style }} role="img" aria-label={`${o.shape} neumorphic shape`} />
+          <div className="max-h-[85%] max-w-[85%]" style={{ width: size, height: size, ...style }} role="img" aria-label={t("Neumorphic shape preview")} />
         </div>
       }
       outputs={[

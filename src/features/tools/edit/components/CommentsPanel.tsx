@@ -2,6 +2,7 @@
 
 import { Loader2, MessageSquare, StickyNote, Trash2 } from "lucide-react";
 
+import { useT } from "@/i18n/client";
 import type { NoteObj } from "../model";
 
 /** An annotation already in the loaded PDF, as read by pdf.js. */
@@ -37,14 +38,15 @@ export function CommentsPanel({
   onDeleteNote: (id: string) => void;
   onGoto: (page: number) => void;
 }) {
+  const t = useT();
   return (
     <div className="p-4 bg-white border-2 border-ink rounded-lg space-y-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Comments</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t("Comments")}</h3>
 
       <section className="space-y-1.5">
-        <h4 className="text-[11px] font-semibold text-ink-soft">Added now ({notes.length})</h4>
+        <h4 className="text-[11px] font-semibold text-ink-soft">{t("Added now ({count})", { count: notes.length })}</h4>
         {notes.length === 0 ? (
-          <p className="text-[11px] text-ink-muted">Pick the Comment or Sticky note tool and click on the page.</p>
+          <p className="text-[11px] text-ink-muted">{t("Pick the Comment or Sticky note tool and click on the page.")}</p>
         ) : (
           <ul className="space-y-1">
             {notes.map((n) => {
@@ -57,15 +59,15 @@ export function CommentsPanel({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[10px] font-mono text-ink-muted">
-                        p. {n.page + 1} · {n.author || "Anonymous"}
+                        {t("p. {page}", { page: n.page + 1 })} · {n.author || t("Anonymous")}
                       </span>
-                      <span className={`block truncate text-xs ${n.contents ? "text-ink" : "italic text-ink-muted"}`}>{n.contents || "(empty)"}</span>
+                      <span className={`block truncate text-xs ${n.contents ? "text-ink" : "italic text-ink-muted"}`}>{n.contents || t("(empty)")}</span>
                     </span>
                   </button>
                   <button
                     type="button"
-                    aria-label={`Delete ${n.kind === "sticky" ? "sticky note" : "comment"} on page ${n.page + 1}`}
-                    title="Delete"
+                    aria-label={n.kind === "sticky" ? t("Delete sticky note on page {page}", { page: n.page + 1 }) : t("Delete comment on page {page}", { page: n.page + 1 })}
+                    title={t("Delete")}
                     onClick={() => onDeleteNote(n.id)}
                     className="shrink-0 rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                   >
@@ -80,14 +82,14 @@ export function CommentsPanel({
 
       <section className="space-y-1.5 border-t border-ink/20 pt-3">
         <h4 className="text-[11px] font-semibold text-ink-soft">
-          Already in this PDF{existing ? ` (${existing.length})` : ""}
+          {t("Already in this PDF")}{existing ? ` (${existing.length})` : ""}
         </h4>
         {existing === null ? (
           <p className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-            <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Reading annotations…
+            <Loader2 size={12} className="animate-spin" aria-hidden="true" /> {t("Reading annotations…")}
           </p>
         ) : existing.length === 0 ? (
-          <p className="text-[11px] text-ink-muted">This PDF has no comments or annotations.</p>
+          <p className="text-[11px] text-ink-muted">{t("This PDF has no comments or annotations.")}</p>
         ) : (
           <ul className="max-h-72 space-y-1 overflow-y-auto">
             {existing.map((a, i) => (
@@ -98,19 +100,19 @@ export function CommentsPanel({
                   className="w-full rounded-md border-2 border-ink p-2 text-left hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 >
                   <span className="block text-[10px] font-mono text-ink-muted">
-                    #{i + 1} · p. {a.page + 1} · {a.subtype}
+                    #{i + 1} · {t("p. {page}", { page: a.page + 1 })} · {a.subtype}
                     {a.author ? ` · ${a.author}` : ""}
                     {a.modified ? ` · ${formatPdfDate(a.modified)}` : ""}
                   </span>
                   <span className={`block text-xs whitespace-pre-wrap break-words ${a.contents ? "text-ink" : "italic text-ink-muted"}`}>
-                    {a.contents || "(no text)"}
+                    {a.contents || t("(no text)")}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <p className="text-[10px] text-ink-muted">Existing annotations are listed read-only and are kept as they are.</p>
+        <p className="text-[10px] text-ink-muted">{t("Existing annotations are listed read-only and are kept as they are.")}</p>
       </section>
     </div>
   );

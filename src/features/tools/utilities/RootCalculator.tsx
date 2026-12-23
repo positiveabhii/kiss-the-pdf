@@ -7,16 +7,16 @@ import { simplifyNthRoot } from "./math-extra";
 const n = (v: number) => num(v, 8);
 
 const FIELDS: CalcField[] = [
-  { key: "radicand", label: "Number (x)", kind: "number", default: 72, step: 1 },
-  { key: "index", label: "Root degree (n)", kind: "number", default: 2, min: 2, max: 100, step: 1, hint: "2 = square root (√x), 3 = cube root (∛x), etc." },
+  { key: "radicand", label: msg("Number (x)"), kind: "number", default: 72, step: 1 },
+  { key: "index", label: msg("Root degree (n)"), kind: "number", default: 2, min: 2, max: 100, step: 1, hint: msg("2 = square root (√x), 3 = cube root (∛x), etc.") },
 ];
 
 function compute(v: CalcValues): CalcResult {
   const x = v.n("radicand");
   const idx = Math.floor(v.n("index"));
-  if (!Number.isFinite(x)) return { error: "Enter a valid number." };
-  if (!(idx >= 2 && idx <= 100)) return { error: "Root degree n must be an integer between 2 and 100." };
-  if (x < 0 && idx % 2 === 0) return { error: "Even roots of negative numbers are complex (imaginary): try an odd root degree or a positive number." };
+  if (!Number.isFinite(x)) return { error: msg("Enter a valid number.") };
+  if (!(idx >= 2 && idx <= 100)) return { error: msg("Root degree n must be an integer between 2 and 100.") };
+  if (x < 0 && idx % 2 === 0) return { error: msg("Even roots of negative numbers are complex (imaginary): try an odd root degree or a positive number.") };
 
   const res = simplifyNthRoot(x, idx);
   const radicalSymbol = idx === 2 ? "√" : idx === 3 ? "∛" : idx === 4 ? "∜" : `${idx}√`;
@@ -35,11 +35,11 @@ function compute(v: CalcValues): CalcResult {
       sub: Number.isInteger(x) && Math.abs(x) <= 1e9 ? `Simplified radical: ${simplifiedText}` : undefined,
     },
     items: [
-      { label: "Simplified radical form", value: simplifiedText },
-      { label: "Coefficient outside", value: String(res.outside) },
-      { label: "Radicand remaining inside", value: String(res.inside) },
-      { label: "Principal & opposite (even root)", value: idx % 2 === 0 && x > 0 ? `± ${n(res.value)}` : n(res.value) },
-      { label: "Reciprocal (1 / root)", value: res.value !== 0 ? n(1 / res.value) : "Undefined" },
+      { label: msg("Simplified radical form"), value: simplifiedText },
+      { label: msg("Coefficient outside"), value: String(res.outside) },
+      { label: msg("Radicand remaining inside"), value: String(res.inside) },
+      { label: msg("Principal & opposite (even root)"), value: idx % 2 === 0 && x > 0 ? `± ${n(res.value)}` : n(res.value) },
+      { label: msg("Reciprocal (1 / root)"), value: res.value !== 0 ? n(1 / res.value) : "Undefined" },
     ],
   };
 }

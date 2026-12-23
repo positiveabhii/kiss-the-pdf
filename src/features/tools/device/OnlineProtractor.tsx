@@ -45,7 +45,7 @@ export default function OnlineProtractor() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
       <Panel
-        title="Interactive 180° protractor (drag either handle)"
+        title={msg("Interactive 180° protractor (drag either handle)")}
         actions={
           <div className="flex gap-2">
             <SecondaryButton onClick={() => setSnap((s) => !s)}>{snap ? "Snap: 1°" : "Snap: 0.1°"}</SecondaryButton>
@@ -114,17 +114,17 @@ export default function OnlineProtractor() {
 
       <div className="space-y-3">
         <ResultHero
-          label="Measured angle"
+          label={msg("Measured angle")}
           value={`${acuteOrObtuse.toFixed(snap ? 0 : 1)}°`}
           sub={`${((acuteOrObtuse * Math.PI) / 180).toFixed(4)} radians`}
         />
         <StatGrid
           columns={2}
           items={[
-            { label: "Arm A (green)", value: `${angle1}°` },
-            { label: "Arm B (violet)", value: `${angle2}°` },
-            { label: "Supplementary (180° − θ)", value: `${Math.max(0, 180 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` },
-            { label: "Complementary (90° − θ)", value: acuteOrObtuse <= 90 ? `${(90 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` : "N/A (> 90°)" },
+            { label: msg("Arm A (green)"), value: `${angle1}°` },
+            { label: msg("Arm B (violet)"), value: `${angle2}°` },
+            { label: msg("Supplementary (180° − θ)"), value: `${Math.max(0, 180 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` },
+            { label: msg("Complementary (90° − θ)"), value: acuteOrObtuse <= 90 ? `${(90 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` : "N/A (> 90°)" },
           ]}
         />
       </div>

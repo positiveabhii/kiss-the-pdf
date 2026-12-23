@@ -13,11 +13,14 @@ import { InputPanel, OpenFileButton, OptionsBar, StatusLine, paneHeight, smallBt
 import { draftMarkdownAction, fillTemplateAction, improveMarkdownAction } from "./text-ai";
 import { DOC_TEMPLATES, DOC_TEMPLATE_BY_ID, hasOwnWriting, placeholderCount, type DocTemplate } from "./doc-templates";
 import { DocThumb, TemplateDrawer, TemplateGallery } from "./template-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type View = "split" | "preview" | "html";
 
 /** Write Markdown with a live, sanitised preview; export Markdown or HTML. */
 export default function MarkdownEditor({ view: initialView = "split" }: { view?: string }) {
+  const t = useT();
   const doc = useUndoableText(MD_SAMPLE);
   const [view, setView] = useState<View>(initialView === "preview" || initialView === "html" ? initialView : "split");
   const [breaks, setBreaks] = useState(false);
@@ -41,7 +44,7 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
 
   const preview = (
     <iframe
-      title="Markdown preview"
+      title={t("Markdown preview")}
       sandbox=""
       srcDoc={page}
       className="h-full w-full border-0 bg-white"
@@ -50,9 +53,9 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
 
   return (
     <div className="w-full space-y-3 text-left">
-      <TemplateDrawer label="Document templates" current={templateId ? DOC_TEMPLATE_BY_ID[templateId] : undefined} hint={`${DOC_TEMPLATES.length} ready-made documents: README, resume, PRD, meeting notes…`}>
+      <TemplateDrawer label={msg("Document templates")} current={templateId ? DOC_TEMPLATE_BY_ID[templateId] : undefined} hint={`${DOC_TEMPLATES.length} ready-made documents: README, resume, PRD, meeting notes…`}>
         <TemplateGallery
-          title="Start from a template"
+          title={msg("Start from a template")}
           templates={DOC_TEMPLATES}
           selectedId={templateId}
           onSelect={pickTemplate}
@@ -67,34 +70,34 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
             Use <strong>{pending.name}</strong>? Your current text can be replaced (Undo brings it back) or kept with the template added below.
           </p>
           <button type="button" onClick={() => applyTemplate(pending)} className="rounded-lg border-2 border-ink bg-violet px-3 py-1 text-xs font-bold text-white">
-            Replace
+            {t("Replace")}
           </button>
           <button type="button" onClick={() => applyTemplate(pending, "append")} className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-ink">
-            Add below
+            {t("Add below")}
           </button>
           <button type="button" onClick={() => setPending(null)} className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-white">
-            Cancel
+            {t("Cancel")}
           </button>
         </div>
       )}
       <OptionsBar className="items-center">
         <SegmentedControl
           size="sm"
-          label="View"
+          label={msg("View")}
           value={view}
           onChange={setView}
           options={[
-            { value: "split", label: "Edit + preview" },
-            { value: "preview", label: "Preview" },
+            { value: "split", label: msg("Edit + preview") },
+            { value: "preview", label: msg("Preview") },
             { value: "html", label: "HTML" },
           ]}
         />
         <div className="flex flex-wrap gap-x-4 gap-y-2 pt-4">
-          <Checkbox id="md-breaks" label="Line breaks as <br>" checked={breaks} onChange={setBreaks} />
-          {view === "html" && <Checkbox id="md-full" label="Full HTML page" checked={fullPage} onChange={setFullPage} />}
+          <Checkbox id="md-breaks" label={msg("Line breaks as <br>")} checked={breaks} onChange={setBreaks} />
+          {view === "html" && <Checkbox id="md-full" label={msg("Full HTML page")} checked={fullPage} onChange={setFullPage} />}
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2 pt-4">
-          <AiAssist title="AI writing" actions={[draftMarkdownAction(doc.text, doc.replace), fillTemplateAction(doc.text, doc.replace), improveMarkdownAction(doc.text, doc.replace)]}
+          <AiAssist title={msg("AI writing")} actions={[draftMarkdownAction(doc.text, doc.replace), fillTemplateAction(doc.text, doc.replace), improveMarkdownAction(doc.text, doc.replace)]}
             initialAction={placeholders > 2 ? "fill" : doc.text.trim() ? "improve" : "draft"} />
           <DownloadButton data={doc.text} fileName={`${name}.md`} mime="text/markdown;charset=utf-8" label=".md" />
           <DownloadButton data={() => page} fileName={`${name}.html`} mime="text/html;charset=utf-8" label=".html" />
@@ -110,18 +113,18 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
           canUndo={doc.canUndo}
           onUndo={doc.undo}
           mono
-          placeholder="# Start typing Markdown…"
+          placeholder={msg("# Start typing Markdown…")}
           accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain"
           className={cn(view === "preview" && "hidden")}
           id="md-input"
         />
         {view === "html" ? (
-          <Panel title={fullPage ? "HTML page" : "HTML"} bodyClassName="p-0" className={paneHeight} actions={<CopyButton text={htmlOut} label="Copy HTML" />}>
-            <textarea readOnly value={htmlOut} aria-label="HTML output" placeholder="HTML appears here." className={cn(textAreaClass, "font-mono")} />
+          <Panel title={fullPage ? msg("HTML page") : "HTML"} bodyClassName="p-0" className={paneHeight} actions={<CopyButton text={htmlOut} label={msg("Copy HTML")} />}>
+            <textarea readOnly value={htmlOut} aria-label={t("HTML output")} placeholder={t("HTML appears here.")} className={cn(textAreaClass, "font-mono")} />
           </Panel>
         ) : (
           <Panel
-            title="Preview"
+            title={msg("Preview")}
             bodyClassName="p-0"
             className={cn(paneHeight, view === "preview" && "lg:h-[clamp(260px,calc(100dvh-320px),720px)]")}
             actions={
@@ -129,11 +132,11 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
                 <>
                   <OpenFileButton onText={doc.set} accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" />
                   <button type="button" onClick={() => setView("split")} className={smallBtn}>
-                    <Pencil size={13} aria-hidden="true" /> Edit
+                    <Pencil size={13} aria-hidden="true" />{" "}{t("Edit")}
                   </button>
                 </>
               ) : (
-                <CopyButton text={rendered.html} label="Copy HTML" />
+                <CopyButton text={rendered.html} label={msg("Copy HTML")} />
               )
             }
           >

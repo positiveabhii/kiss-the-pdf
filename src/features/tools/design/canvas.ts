@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Browser-only image helpers for the design tools: load files/SVG into
  * images, render to canvas, export Blobs. Everything stays on the device.
@@ -19,7 +20,7 @@ export function loadImage(src: Blob | string): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       if (typeof src !== "string") URL.revokeObjectURL(url);
-      reject(new Error("This file couldn't be read as an image. Try a PNG, JPG, WebP, GIF or SVG."));
+      reject(new Error(msg("This file couldn't be read as an image. Try a PNG, JPG, WebP, GIF or SVG.")));
     };
     img.src = url;
   });
@@ -38,7 +39,7 @@ export function makeCanvas(w: number, h: number): { canvas: HTMLCanvasElement; c
   canvas.width = Math.max(1, Math.round(w));
   canvas.height = Math.max(1, Math.round(h));
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Your browser couldn't create a drawing canvas.");
+  if (!ctx) throw new Error(msg("Your browser couldn't create a drawing canvas."));
   return { canvas, ctx };
 }
 
@@ -48,14 +49,14 @@ export const MAX_CANVAS_SIDE = 16384;
 export const MAX_CANVAS_PIXELS = 100_000_000;
 
 export function assertCanvasSize(w: number, h: number) {
-  if (!(w >= 1 && h >= 1)) throw new Error("Width and height must be at least 1 px.");
+  if (!(w >= 1 && h >= 1)) throw new Error(msg("Width and height must be at least 1 px."));
   if (w > MAX_CANVAS_SIDE || h > MAX_CANVAS_SIDE) throw new Error(`Each side must be ${MAX_CANVAS_SIDE.toLocaleString()} px or less (a browser limit).`);
-  if (w * h > MAX_CANVAS_PIXELS) throw new Error("That image is too large for the browser to draw. Reduce the size or scale.");
+  if (w * h > MAX_CANVAS_PIXELS) throw new Error(msg("That image is too large for the browser to draw. Reduce the size or scale."));
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement, type: RasterType = "image/png", quality = 0.92): Promise<Blob> {
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The image couldn't be exported. Try a smaller size."))), type, quality)
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(msg("The image couldn't be exported. Try a smaller size.")))), type, quality)
   );
 }
 

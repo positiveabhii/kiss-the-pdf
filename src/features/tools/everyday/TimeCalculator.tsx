@@ -6,6 +6,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { ResultHero, StatGrid } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { formatHMS, parseDuration, sumDurations } from "./time-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `1:45:00
 2h 15m
@@ -17,6 +19,7 @@ type Mode = "list" | "clock";
 
 /** Add and subtract times (h:mm:ss), sum a list of durations, or add a duration to a time of day. */
 export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: Mode }) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>(initialMode === "clock" ? "clock" : "list");
   const [text, setText] = useState(SAMPLE);
   const [bare, setBare] = useState<"m" | "h">("m");
@@ -35,9 +38,9 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
 
   const clockResult = useMemo(() => {
     const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(clock.trim());
-    if (!m) return { error: "Pick a start time." };
+    if (!m) return { error: msg("Pick a start time.") };
     const d = parseDuration(dur, bare);
-    if (d === null) return { error: "Type a duration like 7:45, 2h 30m or 90 (minutes)." };
+    if (d === null) return { error: msg("Type a duration like 7:45, 2h 30m or 90 (minutes).") };
     const start = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0);
     const total = start + (op === "add" ? d : -d);
     const dayShift = Math.floor(total / 86400);
@@ -54,35 +57,35 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <SegmentedControl
           size="sm"
-          label="Calculate"
+          label={msg("Calculate")}
           value={mode}
           onChange={setMode}
           options={[
-            { value: "list", label: "Add / subtract durations" },
-            { value: "clock", label: "Time of day ± duration" },
+            { value: "list", label: msg("Add / subtract durations") },
+            { value: "clock", label: msg("Time of day ± duration") },
           ]}
         />
         {mode === "list" ? (
-          <Field label="Durations, one per line (start a line with - to subtract)" htmlFor="tc-list" hint="Formats: 1:30:15, 1:30, 1h 30m, 2d 4h, 1.5h, 45 (bare numbers use the unit below). Notes in (brackets) are ignored.">
+          <Field label={msg("Durations, one per line (start a line with - to subtract)")} htmlFor="tc-list" hint={msg("Formats: 1:30:15, 1:30, 1h 30m, 2d 4h, 1.5h, 45 (bare numbers use the unit below). Notes in (brackets) are ignored.")}>
             <TextArea id="tc-list" rows={10} value={text} onChange={(e) => setText(e.target.value)} className="kp-scroll font-mono text-[13px]" />
           </Field>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Start time" htmlFor="tc-clock">
+            <Field label={msg("Start time")} htmlFor="tc-clock">
               <TextInput id="tc-clock" type="time" step={1} value={clock} onChange={(e) => setClock(e.target.value)} className="font-mono" />
             </Field>
             <SegmentedControl
               size="sm"
-              label="Operation"
+              label={msg("Operation")}
               value={op}
               onChange={setOp}
               options={[
-                { value: "add", label: "+ Add" },
-                { value: "sub", label: "− Subtract" },
+                { value: "add", label: msg("+ Add") },
+                { value: "sub", label: msg("− Subtract") },
               ]}
             />
             <div className="sm:col-span-2">
-              <Field label="Duration" htmlFor="tc-dur" hint="e.g. 7:45, 8h 30m, 90 (minutes)">
+              <Field label={msg("Duration")} htmlFor="tc-dur" hint={msg("e.g. 7:45, 8h 30m, 90 (minutes)")}>
                 <TextInput id="tc-dur" value={dur} onChange={(e) => setDur(e.target.value)} className="font-mono" />
               </Field>
             </div>
@@ -90,12 +93,12 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
         )}
         <SegmentedControl
           size="sm"
-          label="Bare numbers mean"
+          label={msg("Bare numbers mean")}
           value={bare}
           onChange={setBare}
           options={[
-            { value: "m", label: "Minutes" },
-            { value: "h", label: "Hours" },
+            { value: "m", label: msg("Minutes") },
+            { value: "h", label: msg("Hours") },
           ]}
         />
       </div>
@@ -106,28 +109,28 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
             <ResultHero label={`Total of ${list.count} entr${list.count === 1 ? "y" : "ies"}`} value={formatHMS(list.total)} sub={`${formatHMS(list.total, { days: true })} · h:mm:ss`} />
             <StatGrid
               items={[
-                { label: "Decimal hours", value: num(list.total / 3600, 4) },
-                { label: "Total minutes", value: num(list.total / 60, 2) },
-                { label: "Total seconds", value: num(list.total, 0) },
-                { label: "Average", value: list.count ? formatHMS(list.total / list.count) : "—" },
+                { label: msg("Decimal hours"), value: num(list.total / 3600, 4) },
+                { label: msg("Total minutes"), value: num(list.total / 60, 2) },
+                { label: msg("Total seconds"), value: num(list.total, 0) },
+                { label: msg("Average"), value: list.count ? formatHMS(list.total / list.count) : "—" },
               ]}
             />
             {list.invalid.length > 0 && <Notice tone="warning">Skipped lines that aren&apos;t durations: {list.invalid.slice(0, 6).join("; ")}</Notice>}
-            <Notice>Decimal hours are what most payroll and invoicing tools expect: 7:45 is 7.75 hours.</Notice>
+            <Notice>{t("Decimal hours are what most payroll and invoicing tools expect: 7:45 is 7.75 hours.")}</Notice>
           </>
         ) : "error" in clockResult ? (
           <Notice tone="warning">{clockResult.error}</Notice>
         ) : (
           <>
             <ResultHero
-              label="Resulting time"
+              label={msg("Resulting time")}
               value={clockResult.label}
               sub={`${clockResult.twelve}${clockResult.dayShift ? ` · ${clockResult.dayShift > 0 ? `+${clockResult.dayShift}` : clockResult.dayShift} day${Math.abs(clockResult.dayShift) === 1 ? "" : "s"}` : " · same day"}`}
             />
             <StatGrid
               items={[
-                { label: "Duration", value: formatHMS(clockResult.d) },
-                { label: "Duration in hours", value: num(clockResult.d / 3600, 4) },
+                { label: msg("Duration"), value: formatHMS(clockResult.d) },
+                { label: msg("Duration in hours"), value: num(clockResult.d / 3600, 4) },
               ]}
             />
           </>

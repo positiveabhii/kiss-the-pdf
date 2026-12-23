@@ -8,6 +8,7 @@
  * US liquid gallon = 231 in³, imperial gallon = 4.54609 L, standard
  * atmosphere = 101 325 Pa, thermochemical calorie = 4.184 J, IT BTU, …).
  */
+import { msg } from "@/i18n/msg";
 
 export type Unit = {
   id: string;
@@ -47,7 +48,7 @@ const lin = (id: string, name: string, symbol: string, factor: number, note?: st
 export const QUANTITIES: Quantity[] = [
   {
     id: "length",
-    name: "Length",
+    name: msg("Length"),
     defaults: ["m", "ft"],
     units: [
       lin("nm", "Nanometre", "nm", 1e-9),
@@ -73,7 +74,7 @@ export const QUANTITIES: Quantity[] = [
   },
   {
     id: "weight",
-    name: "Weight / mass",
+    name: msg("Weight / mass"),
     defaults: ["kg", "lb"],
     units: [
       lin("ug", "Microgram", "µg", 1e-9),
@@ -95,7 +96,7 @@ export const QUANTITIES: Quantity[] = [
   },
   {
     id: "temperature",
-    name: "Temperature",
+    name: msg("Temperature"),
     defaults: ["c", "f"],
     units: [
       { id: "c", name: "Celsius", symbol: "°C", toBase: (v) => v + 273.15, fromBase: (k) => k - 273.15 },
@@ -104,11 +105,11 @@ export const QUANTITIES: Quantity[] = [
       { id: "r", name: "Rankine", symbol: "°R", toBase: (v) => (v * 5) / 9, fromBase: (k) => (k * 9) / 5 },
       { id: "re", name: "Réaumur", symbol: "°Ré", toBase: (v) => (v * 5) / 4 + 273.15, fromBase: (k) => ((k - 273.15) * 4) / 5 },
     ],
-    notes: ["Temperature scales have different zero points, so they are converted with a formula, not a single factor: °F = °C × 9/5 + 32 and K = °C + 273.15."],
+    notes: [msg("Temperature scales have different zero points, so they are converted with a formula, not a single factor: °F = °C × 9/5 + 32 and K = °C + 273.15.")],
   },
   {
     id: "area",
-    name: "Area",
+    name: msg("Area"),
     defaults: ["ft2", "m2"],
     units: [
       lin("mm2", "Square millimetre", "mm²", 1e-6),
@@ -127,12 +128,12 @@ export const QUANTITIES: Quantity[] = [
       lin("ground", "Ground", "ground", 2400 * FT * FT, "1 ground = 2,400 sq ft (Chennai and Tamil Nadu)."),
     ],
     notes: [
-      "Bigha, biswa, kanal, marla, katha and similar land units are not included because their size changes from state to state, and sometimes from district to district (a bigha can be anywhere from about 1,300 to over 27,000 sq ft). Check the definition used by your local land records office, then convert from square feet or square metres here.",
+      msg("Bigha, biswa, kanal, marla, katha and similar land units are not included because their size changes from state to state, and sometimes from district to district (a bigha can be anywhere from about 1,300 to over 27,000 sq ft). Check the definition used by your local land records office, then convert from square feet or square metres here."),
     ],
   },
   {
     id: "volume",
-    name: "Volume",
+    name: msg("Volume"),
     defaults: ["l", "gal_us"],
     units: [
       lin("ml", "Millilitre", "mL", 1e-3),
@@ -158,11 +159,11 @@ export const QUANTITIES: Quantity[] = [
       lin("gal_uk", "Gallon (UK)", "gal", GAL_UK),
       lin("bbl", "Barrel (oil)", "bbl", 42 * GAL_US),
     ],
-    notes: ["US and UK (imperial) gallons, pints and fluid ounces are different sizes: 1 US gallon = 3.785 L, 1 imperial gallon = 4.546 L."],
+    notes: [msg("US and UK (imperial) gallons, pints and fluid ounces are different sizes: 1 US gallon = 3.785 L, 1 imperial gallon = 4.546 L.")],
   },
   {
     id: "speed",
-    name: "Speed",
+    name: msg("Speed"),
     defaults: ["kmh", "mph"],
     units: [
       lin("ms", "Metre per second", "m/s", 1),
@@ -172,11 +173,11 @@ export const QUANTITIES: Quantity[] = [
       lin("fts", "Foot per second", "ft/s", FT),
       lin("c", "Speed of light", "c", 299792458),
     ],
-    notes: ["Mach is not listed because the speed of sound depends on air temperature (about 1,225 km/h at 15 °C at sea level)."],
+    notes: [msg("Mach is not listed because the speed of sound depends on air temperature (about 1,225 km/h at 15 °C at sea level).")],
   },
   {
     id: "time",
-    name: "Time",
+    name: msg("Time"),
     defaults: ["h", "min"],
     units: [
       lin("ns", "Nanosecond", "ns", 1e-9),
@@ -196,7 +197,7 @@ export const QUANTITIES: Quantity[] = [
   },
   {
     id: "data",
-    name: "Data storage",
+    name: msg("Data storage"),
     defaults: ["gb", "gib"],
     units: [
       lin("bit", "Bit", "bit", 1),
@@ -217,12 +218,12 @@ export const QUANTITIES: Quantity[] = [
       lin("pib", "Pebibyte", "PiB", 8 * 1024 ** 5),
     ],
     notes: [
-      "kB, MB, GB and TB are decimal (SI): 1 GB = 1,000,000,000 bytes, which is how drive makers label capacity. KiB, MiB, GiB and TiB are binary: 1 GiB = 1,073,741,824 bytes, which is what Windows shows but labels as \"GB\". That is why a 1 TB drive shows about 931 GB.",
+      msg("kB, MB, GB and TB are decimal (SI): 1 GB = 1,000,000,000 bytes, which is how drive makers label capacity. KiB, MiB, GiB and TiB are binary: 1 GiB = 1,073,741,824 bytes, which is what Windows shows but labels as \"GB\". That is why a 1 TB drive shows about 931 GB."),
     ],
   },
   {
     id: "pressure",
-    name: "Pressure",
+    name: msg("Pressure"),
     defaults: ["bar", "psi"],
     units: [
       lin("pa", "Pascal", "Pa", 1),
@@ -240,11 +241,11 @@ export const QUANTITIES: Quantity[] = [
       lin("inhg", "Inch of mercury", "inHg", 133.322387415 * 25.4),
       lin("mmh2o", "Millimetre of water", "mmH₂O", G0),
     ],
-    notes: ["Tyre pressure gauges in India and the US use psi; 1 bar ≈ 14.5 psi. 1 kgf/cm² is sometimes written as \"kg\" on Indian air pumps and is close to, but not the same as, 1 bar."],
+    notes: [msg("Tyre pressure gauges in India and the US use psi; 1 bar ≈ 14.5 psi. 1 kgf/cm² is sometimes written as \"kg\" on Indian air pumps and is close to, but not the same as, 1 bar.")],
   },
   {
     id: "energy",
-    name: "Energy",
+    name: msg("Energy"),
     defaults: ["kcal", "kj"],
     units: [
       lin("j", "Joule", "J", 1),
@@ -260,11 +261,11 @@ export const QUANTITIES: Quantity[] = [
       lin("ev", "Electronvolt", "eV", 1.602176634e-19),
       lin("erg", "Erg", "erg", 1e-7),
     ],
-    notes: ["The Calorie on food labels is a kilocalorie (1 kcal = 4.184 kJ, thermochemical definition). One \"unit\" on an electricity bill is 1 kWh = 3.6 MJ."],
+    notes: [msg("The Calorie on food labels is a kilocalorie (1 kcal = 4.184 kJ, thermochemical definition). One \"unit\" on an electricity bill is 1 kWh = 3.6 MJ.")],
   },
   {
     id: "power",
-    name: "Power",
+    name: msg("Power"),
     defaults: ["kw", "hp"],
     units: [
       lin("mw_milli", "Milliwatt", "mW", 1e-3),
@@ -278,11 +279,11 @@ export const QUANTITIES: Quantity[] = [
       lin("kcalh", "Kilocalorie per hour", "kcal/h", 4184 / 3600),
       lin("ftlbfs", "Foot-pound per second", "ft·lbf/s", FT * LBF),
     ],
-    notes: ["Air conditioner \"tons\" are cooling capacity (1 TR = 12,000 BTU/h ≈ 3.517 kW of heat removed), not the electricity the unit draws."],
+    notes: [msg("Air conditioner \"tons\" are cooling capacity (1 TR = 12,000 BTU/h ≈ 3.517 kW of heat removed), not the electricity the unit draws.")],
   },
   {
     id: "fuel",
-    name: "Fuel economy",
+    name: msg("Fuel economy"),
     defaults: ["kml", "l100km"],
     units: [
       { id: "kml", name: "Kilometres per litre", symbol: "km/L", toBase: (v) => v, fromBase: (b) => b },
@@ -291,11 +292,11 @@ export const QUANTITIES: Quantity[] = [
       { id: "mpg_uk", name: "Miles per gallon (UK)", symbol: "mpg (UK)", toBase: (v) => (v * MI) / 1000 / GAL_UK, fromBase: (b) => (b * 1000 * GAL_UK) / MI },
       { id: "mpl", name: "Miles per litre", symbol: "mi/L", toBase: (v) => (v * MI) / 1000, fromBase: (b) => (b * 1000) / MI },
     ],
-    notes: ["L/100 km works the other way round from km/L and mpg: a lower number means a more efficient vehicle, so it is converted with a reciprocal, not a factor."],
+    notes: [msg("L/100 km works the other way round from km/L and mpg: a lower number means a more efficient vehicle, so it is converted with a reciprocal, not a factor.")],
   },
   {
     id: "angle",
-    name: "Angle",
+    name: msg("Angle"),
     defaults: ["deg", "rad"],
     units: [
       lin("deg", "Degree", "°", 1),

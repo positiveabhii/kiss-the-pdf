@@ -5,6 +5,8 @@ import { ArrowDownUp, Eraser, FileUp, Sparkles, Undo2 } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export const smallBtn = "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30";
 export const textAreaClass = "kp-scroll h-full w-full resize-none bg-white p-3 text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none";
@@ -25,11 +27,12 @@ export function useUndoableText(initial = "") {
 
 /** Hidden file input + button that loads a text file. */
 export function OpenFileButton({ onText, accept = ".txt,.md,.markdown,.csv,.html,.htm,.json,.log,text/*" }: { onText: (text: string) => void; accept?: string }) {
+  const t = useT();
   const ref = useRef<HTMLInputElement>(null);
   return (
     <>
       <button type="button" onClick={() => ref.current?.click()} className={smallBtn}>
-        <FileUp size={13} aria-hidden="true" /> Open
+        <FileUp size={13} aria-hidden="true" />{" "}{t("Open")}
       </button>
       <input
         ref={ref}
@@ -50,13 +53,13 @@ export function OpenFileButton({ onText, accept = ".txt,.md,.markdown,.csv,.html
 
 /** The input panel used by the text tools: textarea + Sample / Open / Undo / Clear. */
 export function InputPanel({
-  title = "Text",
+  title = msg("Text"),
   value,
   onChange,
   sample,
   canUndo,
   onUndo,
-  placeholder = "Paste or type your text here…",
+  placeholder = msg("Paste or type your text here…"),
   className,
   mono = false,
   accept,
@@ -74,6 +77,7 @@ export function InputPanel({
   accept?: string;
   id?: string;
 }) {
+  const t = useT();
   return (
     <Panel
       title={title}
@@ -83,16 +87,16 @@ export function InputPanel({
         <>
           {sample !== undefined && (
             <button type="button" onClick={() => onChange(sample)} className={smallBtn}>
-              <Sparkles size={13} aria-hidden="true" /> Sample
+              <Sparkles size={13} aria-hidden="true" />{" "}{t("Sample")}
             </button>
           )}
           <OpenFileButton onText={onChange} accept={accept} />
           {onUndo && canUndo && (
             <button type="button" onClick={onUndo} className={smallBtn}>
-              <Undo2 size={13} aria-hidden="true" /> Undo
+              <Undo2 size={13} aria-hidden="true" />{" "}{t("Undo")}
             </button>
           )}
-          <button type="button" onClick={() => onChange("")} disabled={!value} aria-label={`Clear ${title.toLowerCase()}`} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+          <button type="button" onClick={() => onChange("")} disabled={!value} aria-label={t("Clear {what}", { what: t(title).toLowerCase() })} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
             <Eraser size={14} aria-hidden="true" />
           </button>
         </>
@@ -110,9 +114,9 @@ export function InputPanel({
             onChange(await f.text());
           }
         }}
-        placeholder={placeholder}
+        placeholder={t(placeholder)}
         spellCheck={false}
-        aria-label={title}
+        aria-label={t(title)}
         className={cn(textAreaClass, mono && "font-mono")}
       />
     </Panel>
@@ -121,7 +125,7 @@ export function InputPanel({
 
 /** Read-only output panel with copy, download and "Use as input". */
 export function OutputPanel({
-  title = "Result",
+  title = msg("Result"),
   value,
   fileName = "text.txt",
   mime,
@@ -130,7 +134,7 @@ export function OutputPanel({
   className,
   mono = false,
   extraActions,
-  placeholder = "The result appears here as you type.",
+  placeholder = msg("The result appears here as you type."),
 }: {
   title?: string;
   value: string;
@@ -143,6 +147,7 @@ export function OutputPanel({
   extraActions?: React.ReactNode;
   placeholder?: string;
 }) {
+  const t = useT();
   return (
     <Panel
       title={title}
@@ -153,7 +158,7 @@ export function OutputPanel({
           {extraActions}
           {onUseAsInput && (
             <button type="button" onClick={onUseAsInput} disabled={!value} className={cn(smallBtn, "hidden sm:inline-flex")}>
-              <ArrowDownUp size={13} aria-hidden="true" /> Use as input
+              <ArrowDownUp size={13} aria-hidden="true" />{" "}{t("Use as input")}
             </button>
           )}
           <DownloadButton data={value} fileName={fileName} mime={mime} />
@@ -161,7 +166,7 @@ export function OutputPanel({
         </>
       }
     >
-      {children ?? <textarea readOnly value={value} placeholder={placeholder} aria-label={title} className={cn(textAreaClass, mono && "font-mono")} />}
+      {children ?? <textarea readOnly value={value} placeholder={t(placeholder)} aria-label={t(title)} className={cn(textAreaClass, mono && "font-mono")} />}
     </Panel>
   );
 }

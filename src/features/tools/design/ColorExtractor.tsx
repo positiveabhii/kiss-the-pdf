@@ -12,6 +12,8 @@ import { toCssVars, toJson, toTailwindV4 } from "./color-palette";
 import { dominantColors, type Cluster } from "./color-vision";
 import { loadImage, makeCanvas, slugName } from "./canvas";
 import { GroupLabel, SmallButton, SplitTool } from "./design-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const ANALYSIS_MAX = 220;
 const PREVIEW_MAX = 900;
@@ -41,6 +43,7 @@ function sampleScene(): HTMLCanvasElement {
 }
 
 export default function ColorExtractor({ count: count0 = 6 }: { count?: number }) {
+  const t = useT();
   const [source, setSource] = useState<CanvasImageSource & { width: number; height: number } | null>(null);
   const [name, setName] = useState("image");
   const [count, setCount] = useState(Math.min(16, Math.max(2, count0)));
@@ -106,27 +109,27 @@ export default function ColorExtractor({ count: count0 = 6 }: { count?: number }
   return (
     <SplitTool
       wide
-      title="Image"
+      title={msg("Image")}
       controls={
         <>
           {!source ? (
             <>
-              <FileDropZone accept="image/*" title="Drop an image" subtitle="Photo, logo, artwork or screenshot" onFiles={(f) => void open(f[0])} onRejected={() => setError("That file isn't an image.")} />
+              <FileDropZone accept="image/*" title={msg("Drop an image")} subtitle={msg("Photo, logo, artwork or screenshot")} onFiles={(f) => void open(f[0])} onRejected={() => setError(msg("That file isn't an image."))} />
               <SmallButton
                 onClick={() => {
                   setSource(sampleScene());
                   setName("sample");
                 }}
               >
-                <ImageIcon size={13} /> Try a sample image
+                <ImageIcon size={13} />{" "}{t("Try a sample image")}
               </SmallButton>
-              {error && <Notice tone="error">{error}</Notice>}
+              {error && <Notice tone="error">{t(error)}</Notice>}
             </>
           ) : (
             <>
               <div className="space-y-1.5">
-                <GroupLabel>Click the image to pick any pixel</GroupLabel>
-                <canvas ref={previewRef} onClick={pickAt} className="block h-auto max-h-[38dvh] w-full cursor-crosshair rounded-lg border-2 border-ink object-contain" aria-label="Uploaded image; click to pick a colour" />
+                <GroupLabel>{t("Click the image to pick any pixel")}</GroupLabel>
+                <canvas ref={previewRef} onClick={pickAt} className="block h-auto max-h-[38dvh] w-full cursor-crosshair rounded-lg border-2 border-ink object-contain" aria-label={t("Uploaded image; click to pick a colour")} />
               </div>
               {picked && (
                 <div className="flex items-center gap-2 rounded-lg border-2 border-ink bg-white p-2">
@@ -134,7 +137,7 @@ export default function ColorExtractor({ count: count0 = 6 }: { count?: number }
                   <span className="min-w-0 flex-1 font-mono text-xs">
                     {rgbToHex(picked, false).toUpperCase()} · {formatRgb(picked)}
                   </span>
-                  <CopyButton text={rgbToHex(picked, false)} size="icon" label="Copy picked HEX" />
+                  <CopyButton text={rgbToHex(picked, false)} size="icon" label={msg("Copy picked HEX")} />
                 </div>
               )}
               <SmallButton
@@ -143,30 +146,30 @@ export default function ColorExtractor({ count: count0 = 6 }: { count?: number }
                   setPicked(null);
                 }}
               >
-                <RotateCcw size={13} /> Another image
+                <RotateCcw size={13} />{" "}{t("Another image")}
               </SmallButton>
             </>
           )}
-          <Field label="Number of colours" htmlFor="ce-count">
+          <Field label={msg("Number of colours")} htmlFor="ce-count">
             <RangeInput id="ce-count" min={2} max={16} value={count} onChange={setCount} />
           </Field>
           <SegmentedControl
-            label="Sort by"
+            label={msg("Sort by")}
             size="sm"
             value={sort}
             onChange={setSort}
             options={[
-              { value: "share", label: "Most used" },
-              { value: "light", label: "Lightness" },
-              { value: "hue", label: "Hue" },
+              { value: "share", label: msg("Most used") },
+              { value: "light", label: msg("Lightness") },
+              { value: "hue", label: msg("Hue") },
             ]}
           />
         </>
       }
     >
       {!source ? (
-        <Panel title="Palette">
-          <p className="text-sm text-ink-muted">Add an image to extract its main colours. The image is analysed in your browser and never uploaded.</p>
+        <Panel title={msg("Palette")}>
+          <p className="text-sm text-ink-muted">{t("Add an image to extract its main colours. The image is analysed in your browser and never uploaded.")}</p>
         </Panel>
       ) : (
         <>
@@ -175,7 +178,7 @@ export default function ColorExtractor({ count: count0 = 6 }: { count?: number }
               <span key={i} style={{ background: rgbToHex(c.color, false), flexGrow: Math.max(c.share, 0.02) }} />
             ))}
           </div>
-          <Panel title={`${sorted.length} colours`} bodyClassName="p-0">
+          <Panel title={t("{count} colours", { count: sorted.length })} bodyClassName="p-0">
             <ul className="kp-scroll grid max-h-[34dvh] gap-px overflow-auto bg-ink/10 sm:grid-cols-2">
               {sorted.map((c, i) => {
                 const hex = rgbToHex(c.color, false);
@@ -188,8 +191,8 @@ export default function ColorExtractor({ count: count0 = 6 }: { count?: number }
                       <span className="block font-bold">{hex.toUpperCase()}</span>
                       <span className="block truncate text-ink-muted">{formatRgb(c.color)}</span>
                     </span>
-                    <CopyButton text={hex} size="icon" label={`Copy ${hex}`} />
-                    <CopyButton text={formatRgb(c.color)} size="icon" label={`Copy ${formatRgb(c.color)}`} />
+                    <CopyButton text={hex} size="icon" label={t("Copy {value}", { value: hex })} />
+                    <CopyButton text={formatRgb(c.color)} size="icon" label={t("Copy {value}", { value: formatRgb(c.color) })} />
                   </li>
                 );
               })}

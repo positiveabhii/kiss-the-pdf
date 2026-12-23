@@ -12,6 +12,7 @@ import { PAGE_SEO, CATEGORY_SEO } from "@/config/seo/pages";
 import { categorySlug } from "@/config/categories";
 import { PREFIXED_LOCALES, localizePath, type Locale } from "@/i18n/locales";
 import { loadCatalog } from "@/i18n/catalogs";
+import { hasCopy } from "@/i18n/copy";
 import { isFullyTranslated, loadToolTranslations } from "@/i18n/tool-content";
 
 /**
@@ -123,7 +124,7 @@ export function sitemapEntries(section: SitemapSection): SitemapEntry[] {
  */
 export async function localeSitemapEntries(locale: Locale): Promise<SitemapEntry[]> {
   const catalog = await loadCatalog(locale);
-  const has = (copy: { title: string; description: string } | undefined) => !!copy && !!catalog[copy.title] && !!catalog[copy.description];
+  const has = (copy: { title: string; description: string } | undefined) => !!copy && hasCopy(catalog, copy.title) && hasCopy(catalog, copy.description);
   const out: SitemapEntry[] = [];
   const add = (path: string, iso?: string) => out.push(entry(localizePath(path, locale), iso));
   const seo = PAGE_SEO as Record<string, { title: string; description: string }>;

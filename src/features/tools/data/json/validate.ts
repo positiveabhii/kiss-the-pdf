@@ -1,5 +1,7 @@
 import { JsonSyntaxError, lineCol, parseJson } from "@/features/tools/developer/json-core";
 import { isContainer } from "./path";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 /**
  * JSON validation with plain-language hints, and a repair pass that turns
@@ -19,16 +21,19 @@ export type Fix =
   | "bom";
 
 export const FIX_LABELS: Record<Fix, string> = {
-  comments: "Removed comments (// and /* */), which JSON does not allow.",
-  "trailing-commas": "Removed trailing commas before } or ].",
-  "single-quotes": "Changed single-quoted strings to double quotes.",
-  "unquoted-keys": "Put double quotes around unquoted object keys.",
-  "special-numbers": "Replaced NaN, Infinity and undefined with null (JSON has no such values).",
-  "python-literals": "Changed Python True / False / None to true / false / null.",
-  "hex-numbers": "Converted hexadecimal numbers to decimal.",
-  "number-format": "Fixed numbers JSON rejects, like +1, .5 or 5.",
-  bom: "Removed an invisible byte-order mark at the start.",
+  comments: msg("Removed comments (// and /* */), which JSON does not allow."),
+  "trailing-commas": msg("Removed trailing commas before } or ]."),
+  "single-quotes": msg("Changed single-quoted strings to double quotes."),
+  "unquoted-keys": msg("Put double quotes around unquoted object keys."),
+  "special-numbers": msg("Replaced NaN, Infinity and undefined with null (JSON has no such values)."),
+  "python-literals": msg("Changed Python True / False / None to true / false / null."),
+  "hex-numbers": msg("Converted hexadecimal numbers to decimal."),
+  "number-format": msg("Fixed numbers JSON rejects, like +1, .5 or 5."),
+  bom: msg("Removed an invisible byte-order mark at the start."),
 };
+
+
+const EN: Translate = makeTranslate(undefined);
 
 const IDENT_START = /[A-Za-z_$]/;
 const IDENT_PART = /[A-Za-z0-9_$]/;
@@ -151,7 +156,7 @@ export function repairJson(input: string): { text: string; fixes: Fix[] } {
  * description. Used when the browser's own message has no position (newer
  * V8 says only "Unexpected token"). Returns null for valid JSON.
  */
-export function locateJsonError(text: string): { offset: number; message: string } | null {
+export function locateJsonError(text: string, t: Translate = EN): { offset: number; message: string } | null {
   let i = 0;
   const n = text.length;
   const ws = () => {
@@ -160,29 +165,29 @@ export function locateJsonError(text: string): { offset: number; message: string
   class Stop {
     constructor(public offset: number, public message: string) {}
   }
-  const fail = (msg: string, at = i): never => {
-    throw new Stop(at, msg);
+  const fail = (reason: string, at = i): never => {
+    throw new Stop(at, reason);
   };
-  const describe = (at: number) => (at >= n ? "end of input" : `"${text[at]}"`);
+  const describe = (at: number) => (at >= n ? t("end of input") : `"${text[at]}"`);
   const str = () => {
     i++; // opening quote
     while (i < n && text[i] !== '"') {
       const c = text.charCodeAt(i);
-      if (c < 0x20) fail(c === 10 ? "Line break inside a string; write it as \\n" : "Control character inside a string; escape it");
+      if (c < 0x20) fail(c === 10 ? t("Line break inside a string; write it as \\n") : t("Control character inside a string; escape it"));
       if (text[i] === "\\") {
         const e = text[i + 1];
         if (e === "u") {
-          if (!/^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) fail("Invalid \\u escape: it needs four hex digits");
+          if (!/^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) fail(t("Invalid \\u escape: it needs four hex digits"));
           i += 6;
         } else if (e !== undefined && '"\\/bfnrt'.includes(e)) i += 2;
-        else fail(`Invalid escape "\\${e ?? ""}" in a string`);
+        else fail(t('Invalid escape "{escape}" in a string', { escape: `\\${e ?? ""}` }));
       } else i++;
     }
-    if (i >= n) fail("A string is never closed: missing closing double quote");
+    if (i >= n) fail(t("A string is never closed: missing closing double quote"));
     i++;
   };
   const value = (depth: number): void => {
-    if (depth > 5000) fail("Nesting is too deep");
+    if (depth > 5000) fail(t("Nesting is too deep"));
     ws();
     const c = text[i];
     if (c === "{") {
@@ -194,12 +199,12 @@ export function locateJsonError(text: string): { offset: number; message: string
       }
       for (;;) {
         ws();
-        if (text[i] === "}") fail("Trailing comma before }");
-        if (text[i] === "'") fail("Keys must use double quotes, not single quotes");
-        if (text[i] !== '"') fail(`Expected a double-quoted key but found ${describe(i)}`);
+        if (text[i] === "}") fail(t("Trailing comma before }"));
+        if (text[i] === "'") fail(t("Keys must use double quotes, not single quotes"));
+        if (text[i] !== '"') fail(t("Expected a double-quoted key but found {found}", { found: describe(i) }));
         str();
         ws();
-        if (text[i] !== ":") fail(`Expected ":" after the key but found ${describe(i)}`);
+        if (text[i] !== ":") fail(t('Expected ":" after the key but found {found}', { found: describe(i) }));
         i++;
         value(depth + 1);
         ws();
@@ -211,7 +216,7 @@ export function locateJsonError(text: string): { offset: number; message: string
           i++;
           return;
         }
-        fail(i >= n ? "Missing closing } at the end" : `Expected "," or "}" after a value but found ${describe(i)}`);
+        fail(i >= n ? t("Missing closing } at the end") : t('Expected "," or "{brace}" after a value but found {found}', { brace: "}", found: describe(i) }));
       }
     }
     if (c === "[") {
@@ -223,7 +228,7 @@ export function locateJsonError(text: string): { offset: number; message: string
       }
       for (;;) {
         ws();
-        if (text[i] === "]") fail("Trailing comma before ]");
+        if (text[i] === "]") fail(t("Trailing comma before ]"));
         value(depth + 1);
         ws();
         if (text[i] === ",") {
@@ -234,11 +239,11 @@ export function locateJsonError(text: string): { offset: number; message: string
           i++;
           return;
         }
-        fail(i >= n ? "Missing closing ] at the end" : `Expected "," or "]" after a value but found ${describe(i)}`);
+        fail(i >= n ? t("Missing closing ] at the end") : t('Expected "," or "{brace}" after a value but found {found}', { brace: "]", found: describe(i) }));
       }
     }
     if (c === '"') return str();
-    if (c === "'") fail("Strings must use double quotes, not single quotes");
+    if (c === "'") fail(t("Strings must use double quotes, not single quotes"));
     const m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?/.exec(text.slice(i, i + 400));
     if (m && m[0] && m[0] !== "-") {
       i += m[0].length;
@@ -250,20 +255,20 @@ export function locateJsonError(text: string): { offset: number; message: string
         return;
       }
     }
-    if (i >= n) fail("Unexpected end of input: a value is missing");
-    if (text.startsWith("//", i) || text.startsWith("/*", i)) fail("Comments are not allowed in JSON");
+    if (i >= n) fail(t("Unexpected end of input: a value is missing"));
+    if (text.startsWith("//", i) || text.startsWith("/*", i)) fail(t("Comments are not allowed in JSON"));
     const word = /^[A-Za-z_$][\w$]*/.exec(text.slice(i, i + 40))?.[0];
-    if (word) fail(`Unexpected word "${word}": text values need double quotes, and JSON only knows true, false and null`);
-    fail(`Unexpected ${describe(i)}: expected a value`);
+    if (word) fail(t('Unexpected word "{word}": text values need double quotes, and JSON only knows true, false and null', { word: String(word) }));
+    fail(t("Unexpected {found}: expected a value", { found: describe(i) }));
   };
   try {
     ws();
-    if (i >= n) return { offset: 0, message: "The input is empty" };
+    if (i >= n) return { offset: 0, message: t("The input is empty") };
     value(0);
     ws();
     if (i < n) {
-      if (text.startsWith("//", i) || text.startsWith("/*", i)) return { offset: i, message: "Comments are not allowed in JSON" };
-      return { offset: i, message: `Unexpected ${describe(i)} after the end of the JSON value (only one top-level value is allowed)` };
+      if (text.startsWith("//", i) || text.startsWith("/*", i)) return { offset: i, message: t("Comments are not allowed in JSON") };
+      return { offset: i, message: t("Unexpected {found} after the end of the JSON value (only one top-level value is allowed)", { found: describe(i) }) };
     }
     return null;
   } catch (e) {
@@ -273,14 +278,14 @@ export function locateJsonError(text: string): { offset: number; message: string
 }
 
 /** JSON.parse with a precise line/column and plain-language reason on failure. */
-export function parseJsonLoc(text: string): unknown {
+export function parseJsonLoc(text: string, t: Translate = EN): unknown {
   try {
     return JSON.parse(text);
   } catch {
-    const loc = locateJsonError(text);
+    const loc = locateJsonError(text, t);
     if (loc) {
       const { line, column } = lineCol(text, loc.offset);
-      throw new JsonSyntaxError(`Invalid JSON at line ${line}, column ${column}: ${loc.message}.`, line, column);
+      throw new JsonSyntaxError(t("Invalid JSON at line {line}, column {column}: {reason}.", { line: String(line), column: String(column), reason: loc.message }), line, column);
     }
     return parseJson(text);
   }
@@ -350,14 +355,16 @@ export function findDuplicateKeys(text: string, limit = 20): string[] {
   return dups;
 }
 
-export function validateJson(text: string): Validation {
-  if (!text.trim()) return { ok: false, message: "Paste or open some JSON to validate.", line: 0, column: 0, hints: [] };
+export function validateJson(text: string, t: Translate = EN): Validation {
+  if (!text.trim()) return { ok: false, message: t("Paste or open some JSON to validate."), line: 0, column: 0, hints: [] };
   try {
-    const value = parseJsonLoc(text);
+    const value = parseJsonLoc(text, t);
     const warnings: string[] = [];
     const dups = findDuplicateKeys(text);
-    if (dups.length) warnings.push(`Duplicate key${dups.length > 1 ? "s" : ""} in the same object: ${[...new Set(dups)].slice(0, 5).map((d) => `"${d}"`).join(", ")}. Most parsers keep only the last value.`);
-    if (text.charCodeAt(0) === 0xfeff) warnings.push("The text starts with a byte-order mark. Some parsers reject it.");
+    const keys = [...new Set(dups)].slice(0, 5).map((d) => `"${d}"`).join(", ");
+    if (dups.length === 1) warnings.push(t("Duplicate key in the same object: {keys}. Most parsers keep only the last value.", { keys }));
+    else if (dups.length) warnings.push(t("Duplicate keys in the same object: {keys}. Most parsers keep only the last value.", { keys }));
+    if (text.charCodeAt(0) === 0xfeff) warnings.push(t("The text starts with a byte-order mark. Some parsers reject it."));
     return { ok: true, value, stats: jsonStats(value), warnings };
   } catch (e) {
     const err = e as JsonSyntaxError;
@@ -374,25 +381,25 @@ export function validateJson(text: string): Validation {
     const hints: string[] = [];
     const lines = text.split(/\r?\n/).filter((l) => l.trim());
     if (lines.length > 1 && lines.every((l) => isJson(l))) {
-      hints.unshift("Each line is valid JSON on its own: this is JSON Lines (NDJSON), not one JSON document. Wrap the lines in [ ] with commas to make an array.");
+      hints.unshift(t("Each line is valid JSON on its own: this is JSON Lines (NDJSON), not one JSON document. Wrap the lines in [ ] with commas to make an array."));
     }
-    return { ok: false, message: err.message, line: err.line ?? 0, column: err.column ?? 0, hints: hintsFor(repaired.fixes, hints), repaired: fixable };
+    return { ok: false, message: err.message, line: err.line ?? 0, column: err.column ?? 0, hints: hintsFor(repaired.fixes, hints, t), repaired: fixable };
   }
 }
 
-function hintsFor(fixes: Fix[], base: string[]): string[] {
+function hintsFor(fixes: Fix[], base: string[], t: Translate): string[] {
   const map: Partial<Record<Fix, string>> = {
-    comments: "The text has comments. JSON does not allow // or /* */ comments.",
-    "trailing-commas": "There is a comma right before a closing } or ]. Remove it.",
-    "single-quotes": "Strings use single quotes. JSON needs double quotes.",
-    "unquoted-keys": "Some object keys are not in double quotes.",
-    "special-numbers": "NaN, Infinity or undefined appear. JSON only has null for missing values.",
-    "python-literals": "True, False or None appear (Python style). JSON uses true, false and null.",
-    "hex-numbers": "Hexadecimal numbers like 0xFF are not valid JSON.",
-    "number-format": "Numbers like +1, .5 or 5. are not valid JSON. Write 1, 0.5 and 5.",
+    comments: msg("The text has comments. JSON does not allow // or /* */ comments."),
+    "trailing-commas": msg("There is a comma right before a closing } or ]. Remove it."),
+    "single-quotes": msg("Strings use single quotes. JSON needs double quotes."),
+    "unquoted-keys": msg("Some object keys are not in double quotes."),
+    "special-numbers": msg("NaN, Infinity or undefined appear. JSON only has null for missing values."),
+    "python-literals": msg("True, False or None appear (Python style). JSON uses true, false and null."),
+    "hex-numbers": msg("Hexadecimal numbers like 0xFF are not valid JSON."),
+    "number-format": msg("Numbers like +1, .5 or 5. are not valid JSON. Write 1, 0.5 and 5."),
   };
   const out = [...base];
-  for (const f of fixes) if (map[f]) out.push(map[f]!);
+  for (const f of fixes) if (map[f]) out.push(t(map[f]!));
   return out;
 }
 

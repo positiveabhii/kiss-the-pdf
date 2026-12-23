@@ -12,7 +12,9 @@
  * - `tool` is an optional KissThePDF tool that helps before or after the prompt.
  */
 
-export const PROMPT_CATEGORIES = ["Work & career", "Writing", "Study", "Business", "Coding", "Documents & data", "Everyday"] as const;
+import { msg } from "@/i18n/msg";
+
+export const PROMPT_CATEGORIES = [msg("Work & career"), msg("Writing"), msg("Study"), msg("Business"), msg("Coding"), msg("Documents & data"), msg("Everyday")] as const;
 export type PromptCategory = (typeof PROMPT_CATEGORIES)[number];
 
 export type ClaudePrompt = {
@@ -58,7 +60,7 @@ Do the following, in order:
 
 Rules: use only facts from my resume. Never invent employers, dates, degrees, tools or results. Use the job description's exact wording for skills I really have, so the ATS matches them. Plain text, no tables.`,
     followUp: "Now write a 150-word cover letter opening paragraph using the strongest two matches.",
-    tool: { id: "resume-maker", label: "Resume Maker" },
+    tool: { id: "resume-maker", label: msg("Resume Maker") },
   },
   {
     id: "cover-letter-not-generic",
@@ -86,7 +88,7 @@ Requirements:
 - Use only facts I gave you. If something important is missing, write [add detail] rather than inventing it.
 
 After the letter, give me 3 subject lines for the email I will send it in.`,
-    tool: { id: "resume-maker", label: "Resume Maker" },
+    tool: { id: "resume-maker", label: msg("Resume Maker") },
   },
   {
     id: "mock-interview-coach",
@@ -160,7 +162,7 @@ Things that were raised but not resolved.
 A short email I can send to everyone who attended, with the decisions and action items. Friendly, under 200 words.
 
 Do not add tasks, names or dates that are not in the notes. If part of the notes is unclear, list it under "Unclear in the notes" at the end.`,
-    tool: { id: "word-counter", label: "Word Counter" },
+    tool: { id: "word-counter", label: msg("Word Counter") },
   },
   {
     id: "difficult-email",
@@ -206,7 +208,7 @@ Return:
 1. The edited text in full.
 2. A list of the 10 most important changes as "Before → After (reason)".
 3. Up to 3 bigger suggestions you did not apply (structure, missing argument, weak opening), so I can decide.`,
-    tool: { id: "diff-checker", label: "Diff Checker" },
+    tool: { id: "diff-checker", label: msg("Diff Checker") },
     followUp: "Paste the original and the edit into Diff Checker to see every change side by side.",
   },
   {
@@ -233,7 +235,7 @@ Rules for all drafts:
 - End with a genuine question or a clear takeaway.
 
 After the drafts, tell me which one you think is strongest for my audience and why, in one sentence.`,
-    tool: { id: "word-counter", label: "Word Counter" },
+    tool: { id: "word-counter", label: msg("Word Counter") },
   },
   {
     id: "article-brief-and-outline",
@@ -275,7 +277,7 @@ Make the plan:
 - The last 15–20% of the time for full practice tests and weak areas only.
 
 Also give me: the 5 most common mistakes people make preparing for this, and how I will know each week whether I am on track. If my deadline is unrealistic for my hours, say so plainly and suggest what to drop.`,
-    tool: { id: "pomodoro-timer", label: "Pomodoro Timer" },
+    tool: { id: "pomodoro-timer", label: msg("Pomodoro Timer") },
   },
   {
     id: "socratic-tutor",
@@ -316,7 +318,7 @@ Create:
 3. A list of anything in my notes that looks wrong, unclear or incomplete.
 
 Use only what is in my notes. If a card would need information that is not there, skip it.`,
-    tool: { id: "csv-viewer", label: "CSV Viewer" },
+    tool: { id: "csv-viewer", label: msg("CSV Viewer") },
     followUp: "Make the questions harder: focus on the topics I would most likely get wrong.",
   },
   {
@@ -428,7 +430,7 @@ Review for, in this priority order:
 For each issue give: Severity (Critical / High / Medium / Low), the line or snippet, why it is a problem with a concrete input that triggers it, and the fixed code.
 
 Rules: do not pad the review with style nitpicks if there are real bugs. If something looks wrong but you are not sure, say "Possible issue" and explain what you would check. End with the corrected full code only if you found Critical or High issues.`,
-    tool: { id: "diff-checker", label: "Diff Checker" },
+    tool: { id: "diff-checker", label: msg("Diff Checker") },
   },
   {
     id: "debug-an-error",
@@ -521,7 +523,7 @@ Please:
 5. Suggest an index that would make it faster if the tables are large.
 
 Use only the tables and columns in my schema. If you need a column that is not there, tell me instead of inventing it.`,
-    tool: { id: "csv-to-sql", label: "CSV to SQL" },
+    tool: { id: "csv-to-sql", label: msg("CSV to SQL") },
   },
 
   // --- Documents & data ---------------------------------------------------------
@@ -541,7 +543,7 @@ Give me:
 
 Rules: quote exactly when the wording matters. Use only what is in the document; if something is not covered, say "Not in the document". Do not soften or exaggerate what it says.`,
     attach: "Attach the PDF or paste the text. For a very large or scanned PDF, extract the text first.",
-    tool: { id: "pdf-to-txt", label: "PDF to Text" },
+    tool: { id: "pdf-to-txt", label: msg("PDF to Text") },
     followUp: "Which three sections should I read in full myself, and why?",
   },
   {
@@ -560,7 +562,7 @@ Explain it to me:
 
 Be clear that this is not legal advice and tell me which points are worth showing a lawyer. Do not state what the local law says unless you are confident; flag it as something to check instead.`,
     attach: "Attach the contract PDF. Black out ID numbers, bank details and signatures first if you prefer.",
-    tool: { id: "redact-pdf", label: "Redact PDF" },
+    tool: { id: "redact-pdf", label: msg("Redact PDF") },
   },
   {
     id: "extract-data-to-table",
@@ -578,7 +580,7 @@ Rules:
 - If a value is missing or unreadable, leave the cell empty. Never guess or calculate a value that is not printed.
 - After the CSV, list every cell you were unsure about (row and column) and why, and any totals you can check against the document, with whether they match.`,
     attach: "Attach the PDFs or photos. Merge several files into one PDF first if you have many.",
-    tool: { id: "csv-viewer", label: "CSV Viewer" },
+    tool: { id: "csv-viewer", label: msg("CSV Viewer") },
   },
   {
     id: "compare-two-versions",
@@ -603,7 +605,7 @@ Give me:
 
 Ignore pure formatting differences. Do not describe a change unless you can quote both versions.`,
     attach: "If you have two PDFs, you can attach both instead of pasting text.",
-    tool: { id: "compare-pdf", label: "Compare PDF" },
+    tool: { id: "compare-pdf", label: msg("Compare PDF") },
   },
   {
     id: "budget-from-bank-statement",
@@ -628,7 +630,7 @@ Please:
 
 Show your totals so I can check them. If a transaction is unclear, put it under "Unclear" instead of guessing. Do not judge, just be practical.`,
     attach: "Remove account numbers and your name before pasting. Paste a CSV export if your bank offers one.",
-    tool: { id: "text-redactor", label: "Text Redactor" },
+    tool: { id: "text-redactor", label: msg("Text Redactor") },
   },
 
   // --- Everyday ----------------------------------------------------------------
@@ -656,7 +658,7 @@ Give me:
 6. Things to book in advance and practical tips (local transport cards, closing days, dress codes).
 
 Do not invent specific opening hours, prices or ticket rules; tell me which ones to check before booking.`,
-    tool: { id: "time-zone-converter", label: "Time Zone Converter" },
+    tool: { id: "time-zone-converter", label: msg("Time Zone Converter") },
   },
   {
     id: "weekly-meal-plan",
@@ -680,7 +682,7 @@ Please give me:
 4. Simple recipes, in 5 steps or fewer, for the 3 dinners that are least common.
 
 If my budget looks too tight for my goal, tell me and suggest swaps. Give nutrition only as rough estimates and say they are estimates.`,
-    tool: { id: "calorie-calculator", label: "Calorie Calculator" },
+    tool: { id: "calorie-calculator", label: msg("Calorie Calculator") },
   },
   {
     id: "decision-helper",

@@ -3,6 +3,7 @@
  * neumorphism, neo-brutalism, buttons, clamp). No DOM; unit-tested.
  */
 import { mix, parseColor, rgbToHex, type RGB } from "./color";
+import { msg } from "@/i18n/msg";
 
 const r2 = (v: number, d = 2) => {
   const f = 10 ** d;
@@ -336,14 +337,14 @@ export type ClampInput = { minSize: number; maxSize: number; minVw: number; maxV
 
 /** Fluid value: linear between (minVw, minSize) and (maxVw, maxSize), all in px. */
 export function fluidParts(i: ClampInput): { slope: number; intercept: number } {
-  if (!(i.maxVw > i.minVw)) throw new Error("The maximum viewport must be wider than the minimum viewport.");
+  if (!(i.maxVw > i.minVw)) throw new Error(msg("The maximum viewport must be wider than the minimum viewport."));
   const slope = (i.maxSize - i.minSize) / (i.maxVw - i.minVw);
   return { slope, intercept: i.minSize - slope * i.minVw };
 }
 
 /** clamp(min, intercept + slope·100vw, max), with min ≤ max as CSS requires. */
 export function clampCss(i: ClampInput): string {
-  if (!(i.root > 0)) throw new Error("The root font size must be above zero.");
+  if (!(i.root > 0)) throw new Error(msg("The root font size must be above zero."));
   const { slope, intercept } = fluidParts(i);
   const u = (v: number) => (i.unit === "rem" ? `${r2(v / i.root, 4)}rem` : `${r2(v, 2)}px`);
   const lo = Math.min(i.minSize, i.maxSize);
@@ -369,7 +370,7 @@ export type FluidStep = { name: string; step: number; min: number; max: number; 
  * from `from` to `to` (0 = base).
  */
 export function fluidScale(o: { minBase: number; maxBase: number; minRatio: number; maxRatio: number; from: number; to: number; minVw: number; maxVw: number; root: number; unit: "rem" | "px" }): FluidStep[] {
-  if (!(o.minRatio > 0 && o.maxRatio > 0)) throw new Error("Ratios must be above zero.");
+  if (!(o.minRatio > 0 && o.maxRatio > 0)) throw new Error(msg("Ratios must be above zero."));
   const names: Record<number, string> = { [-3]: "2xs", [-2]: "xs", [-1]: "sm", 0: "base", 1: "lg", 2: "xl", 3: "2xl", 4: "3xl", 5: "4xl", 6: "5xl", 7: "6xl" };
   const out: FluidStep[] = [];
   for (let s = o.to; s >= o.from; s--) {

@@ -5,8 +5,11 @@ import { ArrowDown, ArrowUp, Merge, Trash2 } from "lucide-react";
 import { Field, Notice, PrimaryButton, SecondaryButton, TextInput } from "@/features/tools/core/ui";
 import { CopyButton, Panel, StatGrid, downloadFile } from "@/features/tools/kit/ui";
 import { FileDropArea, formatBytes, sha256Hex } from "./FileDropArea";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function FileJoiner() {
+  const t = useT();
   const [files, setFiles] = useState<File[]>([]);
   const [outName, setOutName] = useState("joined-file.bin");
   const [digest, setDigest] = useState<string | null>(null);
@@ -49,14 +52,14 @@ export default function FileJoiner() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <Panel
-        title="Parts in merge order"
-        actions={files.length > 0 ? <SecondaryButton onClick={() => { setFiles([]); setDigest(null); }}>Clear</SecondaryButton> : undefined}
+        title={msg("Parts in merge order")}
+        actions={files.length > 0 ? <SecondaryButton onClick={() => { setFiles([]); setDigest(null); }}>{t("Clear")}</SecondaryButton> : undefined}
       >
         <div className="space-y-3">
           <FileDropArea
             multiple
-            label="Drop .part001, .part002… or files to concatenate"
-            hint="Parts are naturally sorted by filename; reorder freely below."
+            label={msg("Drop .part001, .part002… or files to concatenate")}
+            hint={msg("Parts are naturally sorted by filename; reorder freely below.")}
             onFiles={addFiles}
           />
 
@@ -68,13 +71,13 @@ export default function FileJoiner() {
                   <span className="min-w-0 flex-1 truncate font-mono font-bold text-ink">{f.name}</span>
                   <span className="font-mono text-ink-muted">{formatBytes(f.size)}</span>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => move(idx, -1)} disabled={idx === 0} className="rounded p-1 hover:bg-cream disabled:opacity-30" aria-label="Move up">
+                    <button type="button" onClick={() => move(idx, -1)} disabled={idx === 0} className="rounded p-1 hover:bg-cream disabled:opacity-30" aria-label={t("Move up")}>
                       <ArrowUp size={13} />
                     </button>
-                    <button type="button" onClick={() => move(idx, 1)} disabled={idx === files.length - 1} className="rounded p-1 hover:bg-cream disabled:opacity-30" aria-label="Move down">
+                    <button type="button" onClick={() => move(idx, 1)} disabled={idx === files.length - 1} className="rounded p-1 hover:bg-cream disabled:opacity-30" aria-label={t("Move down")}>
                       <ArrowDown size={13} />
                     </button>
-                    <button type="button" onClick={() => setFiles((p) => p.filter((_, i) => i !== idx))} className="rounded p-1 hover:bg-coral/20" aria-label="Remove">
+                    <button type="button" onClick={() => setFiles((p) => p.filter((_, i) => i !== idx))} className="rounded p-1 hover:bg-coral/20" aria-label={t("Remove")}>
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -86,14 +89,14 @@ export default function FileJoiner() {
       </Panel>
 
       <div className="space-y-3">
-        <Panel title="Output file">
+        <Panel title={msg("Output file")}>
           <div className="space-y-3">
-            <Field label="Combined filename" htmlFor="fj-out">
+            <Field label={msg("Combined filename")} htmlFor="fj-out">
               <TextInput id="fj-out" value={outName} onChange={(e) => setOutName(e.target.value)} />
             </Field>
             <PrimaryButton onClick={() => void joinAndDownload()} disabled={files.length < 2 || busy} className="w-full justify-center">
               <Merge size={16} />
-              {busy ? "Joining files…" : "Join & Download File"}
+              {busy ? t("Joining files…") : t("Join & Download File")}
             </PrimaryButton>
           </div>
         </Panel>
@@ -101,16 +104,16 @@ export default function FileJoiner() {
         <StatGrid
           columns={2}
           items={[
-            { label: "Parts queued", value: String(files.length) },
-            { label: "Combined size", value: formatBytes(totalSize) },
+            { label: msg("Parts queued"), value: String(files.length) },
+            { label: msg("Combined size"), value: formatBytes(totalSize) },
           ]}
         />
 
         {digest && (
           <Notice tone="info">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-              <span className="break-all">SHA-256: {digest}</span>
-              <CopyButton text={digest} label="Copy SHA-256" />
+              <span className="break-all">SHA-256: {t(digest)}</span>
+              <CopyButton text={digest} label={msg("Copy SHA-256")} />
             </div>
           </Notice>
         )}

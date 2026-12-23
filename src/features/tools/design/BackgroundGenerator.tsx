@@ -13,21 +13,23 @@ import { drawGrain, drawLinear, drawMesh, drawPattern, drawRadial } from "./gen-
 import type { MeshPoint } from "./gen-mesh";
 import { BACKGROUND_TEMPLATES, type BackgroundState, type BackgroundTemplate } from "./templates/backgrounds";
 import { LazyCanvas, TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type State = BackgroundState;
 
 const PRESETS: { group: string; items: { label: string; w: number; h: number }[] }[] = [
-  { group: "Phone", items: [{ label: "iPhone", w: 1179, h: 2556 }, { label: "Android", w: 1080, h: 2400 }] },
-  { group: "Desktop", items: [{ label: "Full HD", w: 1920, h: 1080 }, { label: "QHD", w: 2560, h: 1440 }, { label: "MacBook", w: 2880, h: 1800 }, { label: "4K", w: 3840, h: 2160 }] },
+  { group: msg("Phone"), items: [{ label: "iPhone", w: 1179, h: 2556 }, { label: "Android", w: 1080, h: 2400 }] },
+  { group: msg("Desktop"), items: [{ label: msg("Full HD"), w: 1920, h: 1080 }, { label: "QHD", w: 2560, h: 1440 }, { label: "MacBook", w: 2880, h: 1800 }, { label: "4K", w: 3840, h: 2160 }] },
   {
-    group: "Social",
+    group: msg("Social"),
     items: [
-      { label: "Square post", w: 1080, h: 1080 },
-      { label: "Story / Reel", w: 1080, h: 1920 },
-      { label: "X header", w: 1500, h: 500 },
-      { label: "LinkedIn banner", w: 1584, h: 396 },
-      { label: "YouTube banner", w: 2560, h: 1440 },
-      { label: "Zoom / Meet", w: 1920, h: 1080 },
+      { label: msg("Square post"), w: 1080, h: 1080 },
+      { label: msg("Story / Reel"), w: 1080, h: 1920 },
+      { label: msg("X header"), w: 1500, h: 500 },
+      { label: msg("LinkedIn banner"), w: 1584, h: 396 },
+      { label: msg("YouTube banner"), w: 2560, h: 1440 },
+      { label: msg("Zoom / Meet"), w: 1920, h: 1080 },
     ],
   },
 ];
@@ -77,6 +79,7 @@ async function exportImage(s: State, w: number, h: number, type: "image/png" | "
 }
 
 export default function BackgroundGenerator() {
+  const t = useT();
   const first = BACKGROUND_TEMPLATES[0];
   const [s, setS] = useState<State>(first.state);
   const [w, setW] = useState(first.size.w);
@@ -118,11 +121,11 @@ export default function BackgroundGenerator() {
 
   return (
     <SplitTool
-      title="Background"
+      title={msg("Background")}
       controls={
         <>
           <TemplatePicker
-            title="Wallpaper templates"
+            title={msg("Wallpaper templates")}
             templates={BACKGROUND_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -141,41 +144,41 @@ export default function BackgroundGenerator() {
             )}
           />
           <div className="space-y-2">
-            <GroupLabel>Size</GroupLabel>
+            <GroupLabel>{t("Size")}</GroupLabel>
             {PRESETS.map((g) => (
               <div key={g.group} className="flex flex-wrap items-center gap-1.5">
                 <span className="w-16 font-mono text-[10px] font-bold uppercase text-ink-muted">{g.group}</span>
                 {g.items.map((p) => (
                   <SmallButton key={p.label} active={preset === p.label && w === p.w && h === p.h} title={`${p.w} × ${p.h}`} onClick={() => { setW(p.w); setH(p.h); setPreset(p.label); }}>
-                    {p.label}
+                    {t(p.label)}
                   </SmallButton>
                 ))}
               </div>
             ))}
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="bg-w" className="sr-only">Width</label>
+              <label htmlFor="bg-w" className="sr-only">{t("Width")}</label>
               <NumberInput id="bg-w" value={w} min={16} max={8192} onChange={(v) => setW(Math.round(v))} suffix="×" />
-              <label htmlFor="bg-h" className="sr-only">Height</label>
+              <label htmlFor="bg-h" className="sr-only">{t("Height")}</label>
               <NumberInput id="bg-h" value={h} min={16} max={8192} onChange={(v) => setH(Math.round(v))} suffix="px" />
             </div>
           </div>
           <SegmentedControl
-            label="Base"
+            label={msg("Base")}
             size="sm"
             value={s.base}
             onChange={(v) => set("base", v)}
             options={[
-              { value: "mesh", label: "Mesh" },
-              { value: "linear", label: "Linear" },
-              { value: "radial", label: "Radial" },
-              { value: "solid", label: "Solid" },
+              { value: "mesh", label: msg("Mesh") },
+              { value: "linear", label: msg("Linear") },
+              { value: "radial", label: msg("Radial") },
+              { value: "solid", label: msg("Solid") },
             ]}
           />
           <div className="space-y-2">
-            <GroupLabel>Themes</GroupLabel>
+            <GroupLabel>{t("Themes")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
               {THEMES.map((t, i) => (
-                <button key={i} type="button" aria-label={`Theme ${i + 1}`} onClick={() => set("colors", t)} className="h-8 w-12 rounded-lg border-2 border-ink" style={{ background: `linear-gradient(135deg, ${t.join(", ")})` }} />
+                <button key={i} type="button" aria-label={t("Theme {n}", { n: i + 1 })} onClick={() => set("colors", t)} className="h-8 w-12 rounded-lg border-2 border-ink" style={{ background: `linear-gradient(135deg, ${t.join(", ")})` }} />
               ))}
             </div>
           </div>
@@ -184,56 +187,56 @@ export default function BackgroundGenerator() {
               <ColorField
                 key={i}
                 id={`bg-c${i}`}
-                label={s.base === "solid" ? "Colour" : `Colour ${i + 1}`}
+                label={s.base === "solid" ? msg("Colour") : t("Colour {n}", { n: i + 1 })}
                 value={s.colors[i]}
                 onChange={(c) => set("colors", s.colors.map((x, j) => (j === i ? c : x)) as State["colors"])}
               />
             ))}
           </div>
           {s.base === "linear" && (
-            <Field label="Angle" htmlFor="bg-angle">
+            <Field label={msg("Angle")} htmlFor="bg-angle">
               <RangeInput id="bg-angle" min={0} max={360} value={s.angle} onChange={(v) => set("angle", v)} format={(v) => `${v}°`} />
             </Field>
           )}
           {s.base === "mesh" && (
             <>
               <SmallButton onClick={() => set("seed", Math.floor(Math.random() * 1e6))}>
-                <Shuffle size={13} /> Shuffle layout
+                <Shuffle size={13} />{" "}{t("Shuffle layout")}
               </SmallButton>
-              <Field label="Softness" htmlFor="bg-soft">
+              <Field label={msg("Softness")} htmlFor="bg-soft">
                 <RangeInput id="bg-soft" min={0.15} max={1.2} step={0.05} value={s.softness} onChange={(v) => set("softness", v)} format={(v) => `${Math.round(v * 100)}%`} />
               </Field>
             </>
           )}
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
-            <Field label="Pattern overlay" htmlFor="bg-pattern">
-              <Select id="bg-pattern" value={s.pattern} onChange={(v) => set("pattern", v)} options={[{ value: "none", label: "None" }, ...PATTERN_KINDS.map((k) => ({ value: k.value, label: k.label }))]} />
+            <Field label={msg("Pattern overlay")} htmlFor="bg-pattern">
+              <Select id="bg-pattern" value={s.pattern} onChange={(v) => set("pattern", v)} options={[{ value: "none", label: msg("None") }, ...PATTERN_KINDS.map((k) => ({ value: k.value, label: k.label }))]} />
             </Field>
             {s.pattern !== "none" && (
               <>
-                <ColorField id="bg-pc" label="Pattern colour" value={s.patternColor} onChange={(v) => set("patternColor", v)} />
-                <Field label="Pattern size" htmlFor="bg-ps">
+                <ColorField id="bg-pc" label={msg("Pattern colour")} value={s.patternColor} onChange={(v) => set("patternColor", v)} />
+                <Field label={msg("Pattern size")} htmlFor="bg-ps">
                   <RangeInput id="bg-ps" min={8} max={240} value={s.patternSize} onChange={(v) => set("patternSize", v)} format={(v) => `${v}px`} />
                 </Field>
-                <Field label="Pattern opacity" htmlFor="bg-po">
+                <Field label={msg("Pattern opacity")} htmlFor="bg-po">
                   <RangeInput id="bg-po" min={0.03} max={1} step={0.01} value={s.patternOpacity} onChange={(v) => set("patternOpacity", v)} format={(v) => `${Math.round(v * 100)}%`} />
                 </Field>
               </>
             )}
-            <Field label="Grain" htmlFor="bg-grain">
+            <Field label={msg("Grain")} htmlFor="bg-grain">
               <RangeInput id="bg-grain" min={0} max={0.6} step={0.02} value={s.grain} onChange={(v) => set("grain", v)} format={(v) => `${Math.round(v * 100)}%`} />
             </Field>
-            <Checkbox id="bg-vignette" label="Vignette (darker edges)" checked={s.vignette} onChange={(v) => set("vignette", v)} />
+            <Checkbox id="bg-vignette" label={msg("Vignette (darker edges)")} checked={s.vignette} onChange={(v) => set("vignette", v)} />
           </div>
         </>
       }
     >
-      <Panel title={`Preview · ${num(w, 0)} × ${num(h, 0)} px`} bodyClassName="p-0">
+      <Panel title={t("Preview · {width} × {height} px", { width: num(w, 0), height: num(h, 0) })} bodyClassName="p-0">
         <div className="kp-checker flex items-center justify-center p-4" style={{ height: previewH }}>
           <canvas
             ref={canvasRef}
             role="img"
-            aria-label="Background preview"
+            aria-label={t("Background preview")}
             className="block rounded-lg border-2 border-ink shadow-chunky-sm"
             style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc((${previewH} - 36px) * ${ratio}))` }}
           />
@@ -242,7 +245,7 @@ export default function BackgroundGenerator() {
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedControl
           size="sm"
-          label="Format"
+          label={msg("Format")}
           value={fmt}
           onChange={setFmt}
           options={[
@@ -250,7 +253,7 @@ export default function BackgroundGenerator() {
             { value: "jpg", label: "JPG" },
           ]}
         />
-        <DownloadButton primary data={() => exportImage(s, w, h, fmt === "png" ? "image/png" : "image/jpeg")} fileName={`background-${w}x${h}.${fmt}`} label={`Download ${fmt.toUpperCase()}`} className="self-end" />
+        <DownloadButton primary data={() => exportImage(s, w, h, fmt === "png" ? "image/png" : "image/jpeg")} fileName={`background-${w}x${h}.${fmt}`} label={t("Download {format}", { format: fmt.toUpperCase() })} className="self-end" />
       </div>
     </SplitTool>
   );

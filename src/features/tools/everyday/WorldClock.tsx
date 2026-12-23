@@ -7,20 +7,22 @@ import { CopyButton } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { Label, ZonePicker, localZone, useNow } from "./shared";
 import { wallTime, zoneAbbr, zoneLabel, zoneOffset, zoneTag } from "./tz-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type City = { zone: string; label: string };
 
 const STORE_KEY = "kp-world-clock";
 const DEFAULT: City[] = [
-  { zone: "America/Los_Angeles", label: "Los Angeles" },
-  { zone: "America/New_York", label: "New York" },
-  { zone: "Europe/London", label: "London" },
-  { zone: "Europe/Berlin", label: "Berlin" },
-  { zone: "Asia/Dubai", label: "Dubai" },
-  { zone: "Asia/Kolkata", label: "New Delhi" },
-  { zone: "Asia/Singapore", label: "Singapore" },
-  { zone: "Asia/Tokyo", label: "Tokyo" },
-  { zone: "Australia/Sydney", label: "Sydney" },
+  { zone: "America/Los_Angeles", label: msg("Los Angeles") },
+  { zone: "America/New_York", label: msg("New York") },
+  { zone: "Europe/London", label: msg("London") },
+  { zone: "Europe/Berlin", label: msg("Berlin") },
+  { zone: "Asia/Dubai", label: msg("Dubai") },
+  { zone: "Asia/Kolkata", label: msg("New Delhi") },
+  { zone: "Asia/Singapore", label: msg("Singapore") },
+  { zone: "Asia/Tokyo", label: msg("Tokyo") },
+  { zone: "Australia/Sydney", label: msg("Sydney") },
 ];
 
 function load(): City[] {
@@ -58,6 +60,7 @@ function Face({ h, m, s, night }: { h: number; m: number; s: number; night: bool
 
 /** Live clocks for any cities, with offsets from your own time. Pinned cities are remembered in this browser. */
 export default function WorldClock() {
+  const t = useT();
   const [cities, setCities] = useState<City[]>(() => load());
   const [h12, setH12] = useState(false);
   const [seconds, setSeconds] = useState(true);
@@ -83,15 +86,15 @@ export default function WorldClock() {
     <div className="w-full space-y-4 text-left">
       <div className="flex flex-wrap items-end gap-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <div className="min-w-[240px] flex-1">
-          <Label htmlFor="wc-add">Add a city</Label>
-          <ZonePicker id="wc-add" placeholder="City, country, PST, IST, Europe/Paris…" onPick={(zone, label) => setCities((l) => (l.some((c) => c.zone === zone && c.label === label) ? l : [...l, { zone, label }]))} />
+          <Label htmlFor="wc-add">{t("Add a city")}</Label>
+          <ZonePicker id="wc-add" placeholder={msg("City, country, PST, IST, Europe/Paris…")} onPick={(zone, label) => setCities((l) => (l.some((c) => c.zone === zone && c.label === label) ? l : [...l, { zone, label }]))} />
         </div>
         <div className="flex flex-wrap items-center gap-4 pb-2">
-          <Checkbox id="wc-12" label="12-hour" checked={h12} onChange={setH12} />
-          <Checkbox id="wc-sec" label="Seconds" checked={seconds} onChange={setSeconds} />
-          <CopyButton text={summary} label="Copy times" />
+          <Checkbox id="wc-12" label={msg("12-hour")} checked={h12} onChange={setH12} />
+          <Checkbox id="wc-sec" label={msg("Seconds")} checked={seconds} onChange={setSeconds} />
+          <CopyButton text={summary} label={msg("Copy times")} />
           <button type="button" onClick={() => setCities(DEFAULT)} className="text-xs font-bold text-ink-muted hover:text-ink">
-            Reset
+            {t("Reset")}
           </button>
         </div>
       </div>
@@ -107,14 +110,14 @@ export default function WorldClock() {
               <Face h={w.hour} m={w.minute} s={w.second} night={night} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 truncate font-bold text-ink">
-                  {night ? <Moon size={13} className="shrink-0 text-ink-soft" aria-label="Night" /> : <Sun size={13} className="shrink-0 text-ink-soft" aria-label="Day" />}
+                  {night ? <Moon size={13} className="shrink-0 text-ink-soft" aria-label={t("Night")} /> : <Sun size={13} className="shrink-0 text-ink-soft" aria-label={t("Day")} />}
                   <span className="truncate">{c.label}</span>
                 </p>
                 <p className="font-display text-2xl font-extrabold tabular-nums leading-tight text-ink">{timeFmt(c.zone).format(new Date(now))}</p>
                 <p className="truncate font-mono text-[10.5px] text-ink-soft">
                   {dateFmt(c.zone).format(new Date(now))} · {zoneTag(now, c.zone)}
                 </p>
-                {!c.home && <p className="font-mono text-[10.5px] font-bold text-ink-muted">{diff === 0 ? "Same time as you" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} h from you`}</p>}
+                {!c.home && <p className="font-mono text-[10.5px] font-bold text-ink-muted">{diff === 0 ? t("Same time as you") : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} h from you`}</p>}
               </div>
               {!c.home && (
                 <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setCities((l) => l.filter((x) => x !== c))} className="self-start rounded p-1 text-ink-muted opacity-60 hover:bg-coral-soft hover:text-ink group-hover:opacity-100">

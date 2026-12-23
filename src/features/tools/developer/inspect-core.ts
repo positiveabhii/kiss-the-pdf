@@ -1,4 +1,5 @@
 /**
+import { msg } from "@/i18n/msg";
  * Unicode character inspection: grapheme clusters, code points, general
  * category, script, encodings and names where they can be derived without a
  * full Unicode name database (ASCII, Latin-1, Greek, Cyrillic, spaces and
@@ -6,13 +7,13 @@
  */
 
 export const CATEGORIES: [string, string][] = [
-  ["Lu", "Uppercase letter"], ["Ll", "Lowercase letter"], ["Lt", "Titlecase letter"], ["Lm", "Modifier letter"], ["Lo", "Other letter"],
-  ["Mn", "Nonspacing mark"], ["Mc", "Spacing mark"], ["Me", "Enclosing mark"],
-  ["Nd", "Decimal digit"], ["Nl", "Letter number"], ["No", "Other number"],
-  ["Pc", "Connector punctuation"], ["Pd", "Dash punctuation"], ["Ps", "Open punctuation"], ["Pe", "Close punctuation"], ["Pi", "Initial quote"], ["Pf", "Final quote"], ["Po", "Other punctuation"],
-  ["Sm", "Math symbol"], ["Sc", "Currency symbol"], ["Sk", "Modifier symbol"], ["So", "Other symbol"],
-  ["Zs", "Space separator"], ["Zl", "Line separator"], ["Zp", "Paragraph separator"],
-  ["Cc", "Control"], ["Cf", "Format"], ["Cs", "Surrogate"], ["Co", "Private use"], ["Cn", "Unassigned"],
+  ["Lu", msg("Uppercase letter")], ["Ll", msg("Lowercase letter")], ["Lt", msg("Titlecase letter")], ["Lm", msg("Modifier letter")], ["Lo", msg("Other letter")],
+  ["Mn", msg("Nonspacing mark")], ["Mc", msg("Spacing mark")], ["Me", msg("Enclosing mark")],
+  ["Nd", msg("Decimal digit")], ["Nl", msg("Letter number")], ["No", msg("Other number")],
+  ["Pc", msg("Connector punctuation")], ["Pd", msg("Dash punctuation")], ["Ps", msg("Open punctuation")], ["Pe", msg("Close punctuation")], ["Pi", msg("Initial quote")], ["Pf", msg("Final quote")], ["Po", msg("Other punctuation")],
+  ["Sm", msg("Math symbol")], ["Sc", msg("Currency symbol")], ["Sk", msg("Modifier symbol")], ["So", msg("Other symbol")],
+  ["Zs", msg("Space separator")], ["Zl", msg("Line separator")], ["Zp", msg("Paragraph separator")],
+  ["Cc", msg("Control")], ["Cf", msg("Format")], ["Cs", msg("Surrogate")], ["Co", msg("Private use")], ["Cn", msg("Unassigned")],
 ];
 const CAT_RE = CATEGORIES.map(([code, label]) => ({ code, label, re: new RegExp(`^\\p{${code}}$`, "u") }));
 
@@ -25,7 +26,7 @@ const SCRIPT_RE = SCRIPTS.map((name) => ({ name, re: new RegExp(`^\\p{Script=${n
 
 export function category(ch: string): { code: string; label: string } {
   const hit = CAT_RE.find((c) => c.re.test(ch));
-  return hit ? { code: hit.code, label: hit.label } : { code: "Cn", label: "Unassigned" };
+  return hit ? { code: hit.code, label: hit.label } : { code: "Cn", label: msg("Unassigned") };
 }
 
 export function script(ch: string): string | null {
@@ -182,17 +183,17 @@ export function describeCodePoint(ch: string, latinContext: boolean): CodePointI
   const cat = category(ch);
   const n = charName(cp);
   const flags: string[] = [];
-  if (BIDI.has(cp)) flags.push("Bidirectional control: can reorder how text is displayed (Trojan Source)");
-  else if (cp === 0x200b || cp === 0x200c || cp === 0x200d || cp === 0x2060 || cp === 0xfeff || cp === 0x180e) flags.push("Invisible: zero width");
-  else if (cat.code === "Cf") flags.push("Invisible format character");
-  if ((cat.code === "Zs" && cp !== 0x20) || cp === 0x85 || cp === 0x2028 || cp === 0x2029) flags.push("Non-standard space or line break");
-  if (cat.code === "Cc" && cp !== 0x09 && cp !== 0x0a && cp !== 0x0d) flags.push("Control character");
+  if (BIDI.has(cp)) flags.push(msg("Bidirectional control: can reorder how text is displayed (Trojan Source)"));
+  else if (cp === 0x200b || cp === 0x200c || cp === 0x200d || cp === 0x2060 || cp === 0xfeff || cp === 0x180e) flags.push(msg("Invisible: zero width"));
+  else if (cat.code === "Cf") flags.push(msg("Invisible format character"));
+  if ((cat.code === "Zs" && cp !== 0x20) || cp === 0x85 || cp === 0x2028 || cp === 0x2029) flags.push(msg("Non-standard space or line break"));
+  if (cat.code === "Cc" && cp !== 0x09 && cp !== 0x0a && cp !== 0x0d) flags.push(msg("Control character"));
   if (latinContext && CONFUSABLES[cp]) flags.push(`Looks like Latin "${CONFUSABLES[cp]}"`);
-  if (cp >= 0xff01 && cp <= 0xff5e) flags.push("Fullwidth form of an ASCII character");
-  if (cp >= 0x1d400 && cp <= 0x1d7ff) flags.push("Styled maths letter, not a normal letter");
-  if (cat.code === "Cs") flags.push("Lone surrogate: invalid in UTF-8");
-  if (cat.code === "Co") flags.push("Private use: meaning depends on the font");
-  if (cat.code === "Cn") flags.push("Unassigned in this browser's Unicode version");
+  if (cp >= 0xff01 && cp <= 0xff5e) flags.push(msg("Fullwidth form of an ASCII character"));
+  if (cp >= 0x1d400 && cp <= 0x1d7ff) flags.push(msg("Styled maths letter, not a normal letter"));
+  if (cat.code === "Cs") flags.push(msg("Lone surrogate: invalid in UTF-8"));
+  if (cat.code === "Co") flags.push(msg("Private use: meaning depends on the font"));
+  if (cat.code === "Cn") flags.push(msg("Unassigned in this browser's Unicode version"));
   const units = Array.from({ length: ch.length }, (_, i) => ch.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0"));
   return {
     char: ch,

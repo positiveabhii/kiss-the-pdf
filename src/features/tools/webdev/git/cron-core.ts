@@ -1,5 +1,7 @@
 import { CronExpressionParser } from "cron-parser";
 import cronstrue from "cronstrue";
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 
 /**
  * Cron expressions: a form model per field (every / every N / specific /
@@ -112,18 +114,18 @@ export const ALIASES: Record<string, string> = {
 /** Splits an expression into named fields (aliases expanded). Throws a readable error. */
 export function splitExpression(expr: string): { keys: FieldKey[]; parts: string[] } {
   const raw = expr.trim().replace(/\s+/g, " ");
-  if (!raw) throw new Error("Enter a cron expression, for example */15 * * * *.");
+  if (!raw) throw new Error(msg("Enter a cron expression, for example */15 * * * *."));
   const lower = raw.toLowerCase();
-  if (lower === "@reboot") throw new Error("@reboot runs once when the cron daemon starts, so it has no schedule of upcoming times.");
+  if (lower === "@reboot") throw new Error(msg("@reboot runs once when the cron daemon starts, so it has no schedule of upcoming times."));
   if (lower.startsWith("@")) {
     const a = ALIASES[lower];
-    if (!a) throw new Error(`Unknown shortcut "${raw}". Supported: ${Object.keys(ALIASES).join(", ")} and @reboot.`);
+    if (!a) throw new UiError(msg("Unknown shortcut \"{raw}\". Supported: {ALIASES} and @reboot."), { raw, ALIASES: Object.keys(ALIASES).join(", ") });
     return { keys: FIVE, parts: a.split(" ") };
   }
   const parts = raw.split(" ");
   if (parts.length === 5) return { keys: FIVE, parts };
   if (parts.length === 6) return { keys: SIX, parts };
-  if (parts.length === 7) throw new Error("This has 7 fields. Standard cron has 5 (minute hour day month weekday), or 6 with seconds first. A year field (Quartz) is not supported.");
+  if (parts.length === 7) throw new Error(msg("This has 7 fields. Standard cron has 5 (minute hour day month weekday), or 6 with seconds first. A year field (Quartz) is not supported."));
   throw new Error(`This has ${parts.length} field${parts.length === 1 ? "" : "s"}. A cron expression needs 5 (minute hour day-of-month month day-of-week), or 6 with seconds first.`);
 }
 

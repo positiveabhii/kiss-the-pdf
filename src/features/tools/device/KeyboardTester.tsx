@@ -6,7 +6,7 @@ import { Panel, StatGrid } from "@/features/tools/kit/ui";
 
 const ROWS: { code: string; label: string; w?: string }[][] = [
   [
-    { code: "Escape", label: "Esc" },
+    { code: "Escape", label: msg("Esc") },
     { code: "F1", label: "F1" }, { code: "F2", label: "F2" }, { code: "F3", label: "F3" }, { code: "F4", label: "F4" },
     { code: "F5", label: "F5" }, { code: "F6", label: "F6" }, { code: "F7", label: "F7" }, { code: "F8", label: "F8" },
     { code: "F9", label: "F9" }, { code: "F10", label: "F10" }, { code: "F11", label: "F11" }, { code: "F12", label: "F12" },
@@ -16,36 +16,36 @@ const ROWS: { code: string; label: string; w?: string }[][] = [
     { code: "Digit3", label: "3" }, { code: "Digit4", label: "4" }, { code: "Digit5", label: "5" },
     { code: "Digit6", label: "6" }, { code: "Digit7", label: "7" }, { code: "Digit8", label: "8" },
     { code: "Digit9", label: "9" }, { code: "Digit0", label: "0" }, { code: "Minus", label: "-" },
-    { code: "Equal", label: "=" }, { code: "Backspace", label: "Backspace", w: "flex-1" },
+    { code: "Equal", label: "=" }, { code: "Backspace", label: msg("Backspace"), w: "flex-1" },
   ],
   [
-    { code: "Tab", label: "Tab", w: "w-14" }, { code: "KeyQ", label: "Q" }, { code: "KeyW", label: "W" },
+    { code: "Tab", label: msg("Tab"), w: "w-14" }, { code: "KeyQ", label: "Q" }, { code: "KeyW", label: "W" },
     { code: "KeyE", label: "E" }, { code: "KeyR", label: "R" }, { code: "KeyT", label: "T" },
     { code: "KeyY", label: "Y" }, { code: "KeyU", label: "U" }, { code: "KeyI", label: "I" },
     { code: "KeyO", label: "O" }, { code: "KeyP", label: "P" }, { code: "BracketLeft", label: "[" },
     { code: "BracketRight", label: "]" }, { code: "Backslash", label: "\\", w: "flex-1" },
   ],
   [
-    { code: "CapsLock", label: "Caps", w: "w-16" }, { code: "KeyA", label: "A" }, { code: "KeyS", label: "S" },
+    { code: "CapsLock", label: msg("Caps"), w: "w-16" }, { code: "KeyA", label: "A" }, { code: "KeyS", label: "S" },
     { code: "KeyD", label: "D" }, { code: "KeyF", label: "F" }, { code: "KeyG", label: "G" },
     { code: "KeyH", label: "H" }, { code: "KeyJ", label: "J" }, { code: "KeyK", label: "K" },
     { code: "KeyL", label: "L" }, { code: "Semicolon", label: ";" }, { code: "Quote", label: "'" },
-    { code: "Enter", label: "Enter", w: "flex-1" },
+    { code: "Enter", label: msg("Enter"), w: "flex-1" },
   ],
   [
-    { code: "ShiftLeft", label: "Shift", w: "w-20" }, { code: "KeyZ", label: "Z" }, { code: "KeyX", label: "X" },
+    { code: "ShiftLeft", label: msg("Shift"), w: "w-20" }, { code: "KeyZ", label: "Z" }, { code: "KeyX", label: "X" },
     { code: "KeyC", label: "C" }, { code: "KeyV", label: "V" }, { code: "KeyB", label: "B" },
     { code: "KeyN", label: "N" }, { code: "KeyM", label: "M" }, { code: "Comma", label: "," },
-    { code: "Period", label: "." }, { code: "Slash", label: "/" }, { code: "ShiftRight", label: "Shift", w: "flex-1" },
+    { code: "Period", label: "." }, { code: "Slash", label: "/" }, { code: "ShiftRight", label: msg("Shift"), w: "flex-1" },
   ],
   [
-    { code: "ControlLeft", label: "Ctrl", w: "w-14" },
-    { code: "AltLeft", label: "Alt", w: "w-14" },
-    { code: "MetaLeft", label: "Win/Cmd", w: "w-16" },
-    { code: "Space", label: "Space", w: "flex-1" },
-    { code: "MetaRight", label: "Cmd", w: "w-14" },
-    { code: "AltRight", label: "Alt", w: "w-14" },
-    { code: "ControlRight", label: "Ctrl", w: "w-14" },
+    { code: "ControlLeft", label: msg("Ctrl"), w: "w-14" },
+    { code: "AltLeft", label: msg("Alt"), w: "w-14" },
+    { code: "MetaLeft", label: msg("Win/Cmd"), w: "w-16" },
+    { code: "Space", label: msg("Space"), w: "flex-1" },
+    { code: "MetaRight", label: msg("Cmd"), w: "w-14" },
+    { code: "AltRight", label: msg("Alt"), w: "w-14" },
+    { code: "ControlRight", label: msg("Ctrl"), w: "w-14" },
   ],
 ];
 
@@ -118,14 +118,14 @@ export default function KeyboardTester() {
       <StatGrid
         columns={4}
         items={[
-          { label: "Last key / code", value: lastEvent ? `${lastEvent.key} (${lastEvent.code})` : "Press any key" },
-          { label: "Keys held now", value: String(pressed.size) },
-          { label: "Max simultaneous (NKRO)", value: String(maxNkro) },
-          { label: "Distinct keys tested", value: String(tested.size) },
+          { label: msg("Last key / code"), value: lastEvent ? `${lastEvent.key} (${lastEvent.code})` : "Press any key" },
+          { label: msg("Keys held now"), value: String(pressed.size) },
+          { label: msg("Max simultaneous (NKRO)"), value: String(maxNkro) },
+          { label: msg("Distinct keys tested"), value: String(tested.size) },
         ]}
       />
 
-      <Panel title="Interactive ANSI keyboard tester" actions={<SecondaryButton onClick={reset}>Reset test</SecondaryButton>}>
+      <Panel title={msg("Interactive ANSI keyboard tester")} actions={<SecondaryButton onClick={reset}>Reset test</SecondaryButton>}>
         <div className="kp-scroll space-y-1.5 overflow-x-auto pb-1">
           {ROWS.map((row, idx) => (
             <div key={idx} className="flex min-w-[660px] gap-1.5">

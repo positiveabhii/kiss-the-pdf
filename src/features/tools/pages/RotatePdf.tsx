@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useState } from "react";
 import { RotateCcw, RotateCw, Undo2 } from "lucide-react";
 
@@ -30,6 +32,7 @@ function RotateGrid({
   state: RotationState;
   onChange: (s: RotationState) => void;
 }) {
+  const t = useT();
   const { thumbnails, loadThumbnail } = useThumbnails(doc.pdfjs);
   const s = state.file === doc.file ? state : { ...EMPTY, file: doc.file };
   const rotate = (pages: number[], delta: number) => {
@@ -43,31 +46,31 @@ function RotateGrid({
   };
   const all = Array.from({ length: doc.pageCount }, (_, i) => i + 1);
   const targets = s.selected.size ? [...s.selected] : all;
-  const which = s.selected.size ? `${s.selected.size} selected` : "all";
   // CSS rotation for the preview: keep the turn direction (−90 rather than 270) for a nicer animation.
   const cssRotations = new Map([...s.rotations].map(([p, r]) => [p, r === 270 ? -90 : r]));
 
   return (
-    <OptionsPanel title="Pages">
+    <OptionsPanel title={msg("Pages")}>
       <div className="flex flex-wrap items-center gap-2">
         <SecondaryButton onClick={() => rotate(targets, 270)}>
-          <RotateCcw size={13} /> Rotate {which} left
+          <RotateCcw size={13} />{" "}
+          {s.selected.size ? t("Rotate {count} selected left", { count: s.selected.size }) : t("Rotate all left")}
         </SecondaryButton>
         <SecondaryButton onClick={() => rotate(targets, 90)}>
-          <RotateCw size={13} /> Rotate {which} right
+          <RotateCw size={13} />{" "}
+          {s.selected.size ? t("Rotate {count} selected right", { count: s.selected.size }) : t("Rotate all right")}
         </SecondaryButton>
         {s.selected.size > 0 && (
-          <SecondaryButton onClick={() => onChange({ ...s, selected: new Set() })}>Clear selection</SecondaryButton>
+          <SecondaryButton onClick={() => onChange({ ...s, selected: new Set() })}>{t("Clear selection")}</SecondaryButton>
         )}
         {s.rotations.size > 0 && (
           <SecondaryButton onClick={() => onChange({ ...s, rotations: new Map() })}>
-            <Undo2 size={13} /> Reset
+            <Undo2 size={13} /> {t("Reset")}
           </SecondaryButton>
         )}
       </div>
       <p className="text-[11px] text-slate-500">
-        Hover a page and use its arrows to turn just that page, or click pages to select several and
-        rotate them together.
+        {t("Hover a page and use its arrows to turn just that page, or click pages to select several and rotate them together.")}
       </p>
       {doc.pdfjs ? (
         <PdfPageGrid
@@ -86,7 +89,7 @@ function RotateGrid({
           onRotatePage={(p, dir) => rotate([p], dir === "cw" ? 90 : 270)}
         />
       ) : (
-        <p className="text-xs text-slate-500">Preparing page previews…</p>
+        <p className="text-xs text-slate-500">{t("Preparing page previews…")}</p>
       )}
     </OptionsPanel>
   );
@@ -94,22 +97,26 @@ function RotateGrid({
 
 /** Rotate individual pages (or all) by 90° steps. */
 export default function RotatePdf() {
+  const t = useT();
   const [state, setState] = useState<RotationState>(EMPTY);
   const current = (doc: LoadedPdf) => (state.file === doc.file ? state.rotations : new Map<number, number>());
   return (
     <SimplePdfTool
       preview
-      actionLabel="Apply rotation"
-      processingMessage="Rotating pages…"
+      actionLabel={msg("Apply rotation")}
+      processingMessage={msg("Rotating pages…")}
       onReset={() => setState(EMPTY)}
-      validate={(doc) => (current(doc).size === 0 ? "Rotate at least one page first." : null)}
+      validate={(doc) => (current(doc).size === 0 ? msg("Rotate at least one page first.") : null)}
       options={(doc) => (
         <>
           <RotateGrid doc={doc} state={state} onChange={setState} />
           {current(doc).size > 0 && (
             <Notice>
-              {current(doc).size} page{current(doc).size === 1 ? "" : "s"} will be rotated. Rotation is
-              stored in the page, so text and image quality are unchanged.
+              {current(doc).size === 1
+                ? t("1 page will be rotated. Rotation is stored in the page, so text and image quality are unchanged.")
+                : t("{count} pages will be rotated. Rotation is stored in the page, so text and image quality are unchanged.", {
+                    count: current(doc).size,
+                  })}
             </Notice>
           )}
         </>
@@ -124,8 +131,8 @@ export default function RotatePdf() {
           kind: "file",
           data,
           fileName: outputName(file, "rotated"),
-          title: "PDF rotated",
-          summary: `${rotated} page${rotated === 1 ? "" : "s"} rotated.`,
+          title: msg("PDF rotated"),
+          summary: rotated === 1 ? t("1 page rotated.") : t("{count} pages rotated.", { count: rotated }),
         };
       }}
     />

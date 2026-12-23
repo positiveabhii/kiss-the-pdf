@@ -13,7 +13,7 @@ export default function SumCalculator() {
   const [text, setText] = useState(SAMPLE);
 
   const result = useMemo(() => {
-    if (!text.trim()) return { error: "Type or paste numbers to add up." };
+    if (!text.trim()) return { error: msg("Type or paste numbers to add up.") };
     try {
       const nums = parseNumberList(text);
       let running = 0;
@@ -34,7 +34,7 @@ export default function SumCalculator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
       <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-        <Field label="Numbers to sum" htmlFor="sum-input" hint="Separate with commas, spaces or line breaks. Accepts negative numbers and decimals.">
+        <Field label={msg("Numbers to sum")} htmlFor="sum-input" hint={msg("Separate with commas, spaces or line breaks. Accepts negative numbers and decimals.")}>
           <TextArea id="sum-input" value={text} onChange={(e) => setText(e.target.value)} rows={9} className="kp-scroll font-mono" spellCheck={false} />
         </Field>
         <div className="flex flex-wrap gap-2">
@@ -50,28 +50,28 @@ export default function SumCalculator() {
           <>
             <div className="space-y-2">
               <ResultHero
-                label="Total sum"
+                label={msg("Total sum")}
                 value={n(result.total)}
                 sub={`${result.count} numbers · Mean = ${n(result.mean)}`}
               />
               <div className="flex justify-end">
-                <CopyButton text={n(result.total)} label="Copy sum" />
+                <CopyButton text={n(result.total)} label={msg("Copy sum")} />
               </div>
             </div>
             <StatGrid
               columns={3}
               items={[
-                { label: "Count", value: String(result.count) },
-                { label: "Average (mean)", value: n(result.mean) },
-                { label: "Minimum", value: n(result.min) },
-                { label: "Maximum", value: n(result.max) },
-                { label: "Positive sum", value: n(result.positive) },
-                { label: "Negative sum", value: n(result.negative) },
+                { label: msg("Count"), value: String(result.count) },
+                { label: msg("Average (mean)"), value: n(result.mean) },
+                { label: msg("Minimum"), value: n(result.min) },
+                { label: msg("Maximum"), value: n(result.max) },
+                { label: msg("Positive sum"), value: n(result.positive) },
+                { label: msg("Negative sum"), value: n(result.negative) },
               ]}
             />
             <DataTable
-              caption="Running total"
-              columns={["#", "Value", "Running sum"]}
+              caption={msg("Running total")}
+              columns={["#", msg("Value"), msg("Running sum")]}
               rows={result.rows.slice(0, 200)}
               csvName="running-sum.csv"
             />

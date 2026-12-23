@@ -15,6 +15,9 @@ import { generatePassword } from "@/features/tools/security/ops/passwords";
 import { describeMethod } from "@/features/tools/security/ops/qpdf-args";
 import { encryptPdf, inspectLock, unlockPdf, type LockState } from "@/features/tools/security/ops/qpdf-ops";
 import { changeProblem } from "./change-password";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type Inspection = { bytes: Uint8Array; state: LockState | null; error: string | null };
 
@@ -25,7 +28,7 @@ function Inspector({ doc, onResult }: { doc: LoadedPdf; onResult: (r: Inspection
     let cancelled = false;
     inspectLock(bytes)
       .then((state) => !cancelled && onResult({ bytes, state, error: null }))
-      .catch((e: unknown) => !cancelled && onResult({ bytes, state: null, error: e instanceof Error ? e.message : "Could not read this file's encryption." }));
+      .catch((e: unknown) => !cancelled && onResult({ bytes, state: null, error: e instanceof Error ? e.message : msg("Could not read this file's encryption.") }));
     return () => {
       cancelled = true;
     };
@@ -34,6 +37,7 @@ function Inspector({ doc, onResult }: { doc: LoadedPdf; onResult: (r: Inspection
 }
 
 export default function ChangePdfPassword() {
+  const t = useT();
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -70,18 +74,18 @@ export default function ChangePdfPassword() {
   return (
     <SimplePdfTool
       acceptEncrypted
-      actionLabel="Change password"
-      processingMessage="Re-encrypting…"
+      actionLabel={msg("Change password")}
+      processingMessage={msg("Re-encrypting…")}
       onReset={reset}
       intro={
         <Notice>
-          You need the current password. The PDF is decrypted and re-encrypted with AES-256 on this device by qpdf (WebAssembly); the file and passwords never leave your browser.
+          {t("You need the current password. The PDF is decrypted and re-encrypted with AES-256 on this device by qpdf (WebAssembly); the file and passwords never leave your browser.")}
         </Notice>
       }
       validate={(doc) => {
         const i = ins(doc);
-        if (!i) return "Checking the file…";
-        if (i.error) return "This file's encryption couldn't be read.";
+        if (!i) return msg("Checking the file…");
+        if (i.error) return msg("This file's encryption couldn't be read.");
         return changeProblem({
           lock: i.state?.kind ?? "not-encrypted",
           current,
@@ -99,64 +103,64 @@ export default function ChangePdfPassword() {
             <Inspector doc={doc} onResult={setInspection} />
             {!i && (
               <div className="flex items-center gap-2 text-xs text-ink-muted">
-                <Loader2 size={14} className="animate-spin" /> Checking how this PDF is protected…
+                <Loader2 size={14} className="animate-spin" /> {t("Checking how this PDF is protected…")}
               </div>
             )}
-            {i?.error && <Notice tone="error">{i.error}</Notice>}
+            {i?.error && <Notice tone="error">{t(i.error)}</Notice>}
             {state?.kind === "not-encrypted" && (
               <Notice tone="warning">
-                This PDF has no password yet. Use <Link href="/protect-pdf" className="font-bold underline">Protect PDF</Link> to add one.
+                {rich(t("This PDF has no password yet. Use <a>Protect PDF</a> to add one."), { a: (c) => <Link href="/protect-pdf" className="font-bold underline">{c}</Link> })}
               </Notice>
             )}
 
             {state && state.kind !== "not-encrypted" && (
               <>
-                <OptionsPanel title="Current password">
+                <OptionsPanel title={msg("Current password")}>
                   {state.kind === "owner-only" ? (
                     <p className="text-sm text-ink-soft">
-                      This PDF opens without a password and only carries restrictions ({describeMethod(state.info.method)}), so no current password is needed.
+                      {t("This PDF opens without a password and only carries restrictions ({method}), so no current password is needed.", { method: t(describeMethod(state.info.method)) })}
                     </p>
                   ) : (
-                    <Field label="Current password" htmlFor="cpw-current" hint={`The open password or the owner password. Encryption now: ${describeMethod(state.info.method)}.`}>
-                      <PasswordInput id="cpw-current" value={current} onChange={setCurrent} placeholder="Password that opens it today" autoFocus />
+                    <Field label={msg("Current password")} htmlFor="cpw-current" hint={t("The open password or the owner password. Encryption now: {method}.", { method: t(describeMethod(state.info.method)) })}>
+                      <PasswordInput id="cpw-current" value={current} onChange={setCurrent} placeholder={msg("Password that opens it today")} autoFocus />
                     </Field>
                   )}
                 </OptionsPanel>
 
-                <OptionsPanel title="New password">
+                <OptionsPanel title={msg("New password")}>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="New password" htmlFor="cpw-new">
-                      <PasswordInput id="cpw-new" value={next} onChange={setNext} visible={show} onVisibleChange={setShow} placeholder="Choose a new password" />
+                    <Field label={msg("New password")} htmlFor="cpw-new">
+                      <PasswordInput id="cpw-new" value={next} onChange={setNext} visible={show} onVisibleChange={setShow} placeholder={msg("Choose a new password")} />
                       <StrengthMeter password={next} />
                     </Field>
-                    <Field label="Confirm new password" htmlFor="cpw-confirm">
-                      <PasswordInput id="cpw-confirm" value={confirm} onChange={setConfirm} visible={show} onVisibleChange={setShow} placeholder="Type it again" />
-                      {confirm && confirm !== next && <p className="text-[11px] text-red-600">Doesn&apos;t match yet.</p>}
+                    <Field label={msg("Confirm new password")} htmlFor="cpw-confirm">
+                      <PasswordInput id="cpw-confirm" value={confirm} onChange={setConfirm} visible={show} onVisibleChange={setShow} placeholder={msg("Type it again")} />
+                      {confirm && confirm !== next && <p className="text-[11px] text-red-600">{t("Doesn't match yet.")}</p>}
                     </Field>
                   </div>
-                  <Notice tone="warning">Nobody can recover a forgotten password, including us. Save the new one in your password manager.</Notice>
+                  <Notice tone="warning">{t("Nobody can recover a forgotten password, including us. Save the new one in your password manager.")}</Notice>
                 </OptionsPanel>
 
-                <OptionsPanel title="Restrictions">
+                <OptionsPanel title={msg("Restrictions")}>
                   {state.info.permissions && !isAllAllowed(state.info.permissions) && (
                     <details className="text-xs text-ink-soft">
-                      <summary className="cursor-pointer font-semibold text-ink">Current restrictions</summary>
+                      <summary className="cursor-pointer font-semibold text-ink">{t("Current restrictions")}</summary>
                       <div className="mt-2">
                         <PermissionTable permissions={state.info.permissions} />
                       </div>
                     </details>
                   )}
-                  <Checkbox id="cpw-restrict" checked={restrict} onChange={setRestrict} label="Restrict what readers can do" />
+                  <Checkbox id="cpw-restrict" checked={restrict} onChange={setRestrict} label={msg("Restrict what readers can do")} />
                   {restrict && <PermissionsEditor value={permissions} onChange={setPermissions} />}
                   <div className="space-y-2 border-t border-ink/20 pt-3">
-                    <Checkbox id="cpw-own-owner" checked={customOwner} onChange={setCustomOwner} label="Set my own owner password" />
+                    <Checkbox id="cpw-own-owner" checked={customOwner} onChange={setCustomOwner} label={msg("Set my own owner password")} />
                     {customOwner ? (
-                      <PasswordInput id="cpw-owner" value={owner} onChange={setOwner} placeholder="Owner password (lifts restrictions)" />
+                      <PasswordInput id="cpw-owner" value={owner} onChange={setOwner} placeholder={msg("Owner password (lifts restrictions)")} />
                     ) : (
-                      <p className="text-[11px] text-ink-muted">A strong random owner password is generated on this device{restrict ? " and shown once so you can keep it" : ""}.</p>
+                      <p className="text-[11px] text-ink-muted">{restrict ? t("A strong random owner password is generated on this device and shown once so you can keep it.") : t("A strong random owner password is generated on this device.")}</p>
                     )}
                   </div>
-                  <p className="text-[11px] text-ink-muted">Restrictions are honoured by compliant PDF readers; they are not enforced by encryption.</p>
+                  <p className="text-[11px] text-ink-muted">{t("Restrictions are honoured by compliant PDF readers; they are not enforced by encryption.")}</p>
                 </OptionsPanel>
               </>
             )}
@@ -178,10 +182,10 @@ export default function ChangePdfPassword() {
         const fileName = outputName(file, "new-password");
         return {
           kind: "report",
-          title: "Password changed",
-          summary: `${fileName} · AES-256 · verified to open with the new password`,
+          title: msg("Password changed"),
+          summary: t("{name} · AES-256 · verified to open with the new password", { name: fileName }),
           content: <VerificationReport v={verification} generatedOwnerPassword={restrict ? generated : undefined} showPermissions={restrict} />,
-          download: { data, fileName, label: "Download PDF" },
+          download: { data, fileName, label: msg("Download PDF") },
         };
       }}
     />

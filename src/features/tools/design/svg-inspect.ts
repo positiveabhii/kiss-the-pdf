@@ -5,8 +5,9 @@
  */
 import { parseColor, rgbToHex } from "./color";
 import { svgSize } from "./canvas";
+import { msg } from "@/i18n/msg";
 
-export type SafetyFlag = { level: "danger" | "warning" | "info"; label: string; detail: string };
+export type SafetyFlag = { level: "danger" | "warning" | "info"; label: string; detail: string; vars?: Record<string, string | number> };
 
 export type SvgReport = {
   bytes: number;
@@ -47,8 +48,8 @@ export function aspectLabel(w: number, h: number): string {
 
 /** Throws a readable error when the text clearly isn't SVG. */
 export function assertSvg(markup: string) {
-  if (!markup.trim()) throw new Error("Paste SVG code or open an .svg file.");
-  if (!/<svg[\s>]/i.test(markup)) throw new Error("This doesn't look like SVG: no <svg> element was found.");
+  if (!markup.trim()) throw new Error(msg("Paste SVG code or open an .svg file."));
+  if (!/<svg[\s>]/i.test(markup)) throw new Error(msg("This doesn't look like SVG: no <svg> element was found."));
 }
 
 export function inspectSvg(markup: string): SvgReport {
@@ -94,14 +95,14 @@ export function inspectSvg(markup: string): SvgReport {
   // Safety.
   const flags: SafetyFlag[] = [];
   const scripts = (clean.match(/<script\b/gi) ?? []).length;
-  if (scripts) flags.push({ level: "danger", label: "Script elements", detail: `${scripts} <script> element${scripts > 1 ? "s" : ""}. Scripts run if the SVG is opened directly or inlined into a page.` });
+  if (scripts) flags.push({ level: "danger", label: msg("Script elements"), detail: scripts > 1 ? msg("{count} <script> elements. Scripts run if the SVG is opened directly or inlined into a page.") : msg("{count} <script> element. Scripts run if the SVG is opened directly or inlined into a page."), vars: { count: scripts } });
   const handlers = new Set<string>();
   for (const m of clean.matchAll(/<[a-zA-Z][^>]*?\s(on[a-z]+)\s*=/gi)) handlers.add(m[1].toLowerCase());
-  if (handlers.size) flags.push({ level: "danger", label: "Event handlers", detail: `Inline handlers: ${[...handlers].join(", ")}. They run JavaScript when the SVG is inlined or opened.` });
+  if (handlers.size) flags.push({ level: "danger", label: msg("Event handlers"), detail: msg("Inline handlers: {list}. They run JavaScript when the SVG is inlined or opened."), vars: { list: [...handlers].join(", ") } });
   if (/(?:href|src|action|values|to|from)\s*=\s*(["'])\s*(?:javascript|vbscript):/i.test(clean) || /url\(\s*['"]?\s*javascript:/i.test(clean))
-    flags.push({ level: "danger", label: "javascript: URL", detail: "A link or attribute uses a javascript: URL." });
-  if (/<foreignObject\b/i.test(clean)) flags.push({ level: "warning", label: "foreignObject", detail: "Embeds HTML inside the SVG. Legitimate in some charts, but it can carry forms, iframes or scripts." });
-  if (/<(?:iframe|embed|object)\b/i.test(clean)) flags.push({ level: "danger", label: "Embedded frames", detail: "Contains <iframe>, <embed> or <object>, which can load other documents." });
+    flags.push({ level: "danger", label: msg("javascript: URL"), detail: msg("A link or attribute uses a javascript: URL.") });
+  if (/<foreignObject\b/i.test(clean)) flags.push({ level: "warning", label: "foreignObject", detail: msg("Embeds HTML inside the SVG. Legitimate in some charts, but it can carry forms, iframes or scripts.") });
+  if (/<(?:iframe|embed|object)\b/i.test(clean)) flags.push({ level: "danger", label: msg("Embedded frames"), detail: msg("Contains <iframe>, <embed> or <object>, which can load other documents.") });
   const external = new Set<string>();
   for (const m of clean.matchAll(/\s(?:xlink:)?href\s*=\s*(["'])(.*?)\1/gi)) if (/^(?:https?:)?\/\//i.test(m[2].trim())) external.add(m[2].trim());
   for (const m of clean.matchAll(/url\(\s*['"]?((?:https?:)?\/\/[^'")\s]+)/gi)) external.add(m[1]);
@@ -109,15 +110,15 @@ export function inspectSvg(markup: string): SvgReport {
   if (external.size)
     flags.push({
       level: "warning",
-      label: "External references",
+      label: msg("External references"),
       detail: `Loads ${external.size} outside resource${external.size > 1 ? "s" : ""} (${[...external].slice(0, 3).join(", ")}${external.size > 3 ? "…" : ""}). These can track views and won't load inside <img>.`,
     });
-  if (/<!ENTITY/i.test(clean)) flags.push({ level: "warning", label: "XML entities", detail: "Declares XML entities, which some parsers expand dangerously (entity expansion attacks)." });
+  if (/<!ENTITY/i.test(clean)) flags.push({ level: "warning", label: msg("XML entities"), detail: msg("Declares XML entities, which some parsers expand dangerously (entity expansion attacks).") });
   if (/<(?:set|animate)\b[^>]*attributeName\s*=\s*["'](?:xlink:)?href["']/i.test(clean))
-    flags.push({ level: "warning", label: "Animated links", detail: "An animation changes a link target, a trick used to sneak in javascript: URLs." });
+    flags.push({ level: "warning", label: msg("Animated links"), detail: msg("An animation changes a link target, a trick used to sneak in javascript: URLs.") });
   const embeddedImages = (clean.match(/href\s*=\s*["']\s*data:image\//gi) ?? []).length;
-  if (embeddedImages) flags.push({ level: "info", label: "Embedded raster images", detail: `${embeddedImages} bitmap image${embeddedImages > 1 ? "s" : ""} embedded as data URIs. These don't scale like vectors and add weight.` });
-  if (/<text\b/i.test(clean) && fonts.size) flags.push({ level: "info", label: "Text uses fonts", detail: "Text renders with the viewer's installed fonts, so it may look different elsewhere. Convert text to paths for exact output." });
+  if (embeddedImages) flags.push({ level: "info", label: msg("Embedded raster images"), detail: `${embeddedImages} bitmap image${embeddedImages > 1 ? "s" : ""} embedded as data URIs. These don't scale like vectors and add weight.` });
+  if (/<text\b/i.test(clean) && fonts.size) flags.push({ level: "info", label: msg("Text uses fonts"), detail: msg("Text renders with the viewer's installed fonts, so it may look different elsewhere. Convert text to paths for exact output.") });
 
   const width = attr(rootTag, "width");
   const height = attr(rootTag, "height");

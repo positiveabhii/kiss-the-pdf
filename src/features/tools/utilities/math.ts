@@ -4,6 +4,8 @@
  * and roots, logarithms, modulo conventions, quadratic equations and exact
  * fractions. No DOM, no formatting beyond plain strings — tested in math.test.ts.
  */
+import { msg } from "@/i18n/msg";
+import { UserError } from "./user-error";
 
 // BigInt literals (0n) need ES2020; the project targets ES2017, so constants are built once here.
 const ZERO = BigInt(0);
@@ -22,7 +24,7 @@ export function parseNumberList(text: string): number[] {
     .filter(Boolean);
   return tokens.map((t) => {
     const v = Number(t);
-    if (!Number.isFinite(v)) throw new Error(`"${t}" is not a number. Separate numbers with commas, spaces or new lines.`);
+    if (!Number.isFinite(v)) throw new UserError(msg('"{input}" is not a number. Separate numbers with commas, spaces or new lines.'), { input: t });
     return v;
   });
 }
@@ -30,7 +32,7 @@ export function parseNumberList(text: string): number[] {
 /** Parses a whole number (optionally with commas/underscores/spaces as separators) as BigInt. */
 export function parseBigInt(text: string): bigint {
   const t = text.trim().replace(/[,_\s]/g, "");
-  if (!/^[-+]?\d+$/.test(t)) throw new Error("Enter a whole number, for example 1234567.");
+  if (!/^[-+]?\d+$/.test(t)) throw new Error(msg("Enter a whole number, for example 1234567."));
   return BigInt(t);
 }
 
@@ -93,8 +95,8 @@ const decimals = (x: number) => {
 
 /** Simplifies a ratio of any length, including decimals: 1.5 : 2.25 → 2 : 3. */
 export function simplifyRatio(parts: number[]): number[] {
-  if (parts.some((p) => !Number.isFinite(p))) throw new Error("Each part of the ratio must be a number.");
-  if (parts.every((p) => p === 0)) throw new Error("A ratio needs at least one part that is not zero.");
+  if (parts.some((p) => !Number.isFinite(p))) throw new Error(msg("Each part of the ratio must be a number."));
+  if (parts.every((p) => p === 0)) throw new Error(msg("A ratio needs at least one part that is not zero."));
   const d = Math.min(12, Math.max(...parts.map(decimals)));
   const ints = parts.map((p) => BigInt(Math.round(p * 10 ** d)));
   const g = gcdAll(ints) || ONE;
@@ -104,7 +106,7 @@ export function simplifyRatio(parts: number[]): number[] {
 /** Splits `total` in the given ratio: 1000 in 2:3 → [400, 600]. */
 export function divideInRatio(total: number, parts: number[]): number[] {
   const sum = parts.reduce((s, p) => s + p, 0);
-  if (sum === 0) throw new Error("The ratio parts add up to zero.");
+  if (sum === 0) throw new Error(msg("The ratio parts add up to zero."));
   return parts.map((p) => (total * p) / sum);
 }
 
@@ -132,7 +134,7 @@ export type Stats = {
 };
 
 export function stats(xs: number[]): Stats {
-  if (!xs.length) throw new Error("Enter at least one number.");
+  if (!xs.length) throw new Error(msg("Enter at least one number."));
   const n = xs.length;
   const sorted = [...xs].sort((a, b) => a - b);
   const sum = xs.reduce((s, x) => s + x, 0);
@@ -166,10 +168,10 @@ export function stats(xs: number[]): Stats {
 
 export function weightedAverage(rows: { value: number; weight: number }[]): { avg: number; totalWeight: number; sumProducts: number } {
   const valid = rows.filter((r) => Number.isFinite(r.value) && Number.isFinite(r.weight));
-  if (!valid.length) throw new Error("Add at least one value with a weight.");
-  if (valid.some((r) => r.weight < 0)) throw new Error("Weights cannot be negative.");
+  if (!valid.length) throw new Error(msg("Add at least one value with a weight."));
+  if (valid.some((r) => r.weight < 0)) throw new Error(msg("Weights cannot be negative."));
   const totalWeight = valid.reduce((s, r) => s + r.weight, 0);
-  if (totalWeight === 0) throw new Error("The weights add up to zero. Give at least one value a weight above zero.");
+  if (totalWeight === 0) throw new Error(msg("The weights add up to zero. Give at least one value a weight above zero."));
   const sumProducts = valid.reduce((s, r) => s + r.value * r.weight, 0);
   return { avg: sumProducts / totalWeight, totalWeight, sumProducts };
 }
@@ -368,8 +370,8 @@ function product(lo: bigint, hi: bigint): bigint {
 }
 
 export function factorial(n: number): bigint {
-  if (!Number.isInteger(n) || n < 0) throw new Error("Factorial is defined for whole numbers 0 and above.");
-  if (n > FACTORIAL_LIMIT) throw new Error(`Enter a number up to ${FACTORIAL_LIMIT.toLocaleString("en-US")}.`);
+  if (!Number.isInteger(n) || n < 0) throw new Error(msg("Factorial is defined for whole numbers 0 and above."));
+  if (n > FACTORIAL_LIMIT) throw new UserError(msg("Enter a number up to {max}."), { max: FACTORIAL_LIMIT.toLocaleString("en-US") });
   return product(ONE, BigInt(n));
 }
 
@@ -397,24 +399,24 @@ export type PowerResult = { value: number; exact?: bigint; note?: string };
 
 /** x^y; exact BigInt when both are integers and the result has ≤ 5000 digits. */
 export function power(x: number, y: number): PowerResult {
-  if (x === 0 && y < 0) throw new Error("0 raised to a negative power is undefined (division by zero).");
+  if (x === 0 && y < 0) throw new Error(msg("0 raised to a negative power is undefined (division by zero)."));
   if (x < 0 && !Number.isInteger(y)) {
-    throw new Error("A negative base with a fractional exponent has no real result. Use a whole-number exponent, or an odd root in the Root tab.");
+    throw new Error(msg("A negative base with a fractional exponent has no real result. Use a whole-number exponent, or an odd root in the Root tab."));
   }
   const value = Math.pow(x, y);
   if (Number.isInteger(x) && Number.isInteger(y) && y >= 0 && Number.isSafeInteger(x)) {
     const digits = x === 0 ? 1 : y * Math.log10(Math.abs(x) || 1);
     if (digits <= 5000) return { value, exact: BigInt(x) ** BigInt(y) };
-    return { value, note: "The exact result has more than 5,000 digits, so only the approximation is shown." };
+    return { value, note: msg("The exact result has more than 5,000 digits, so only the approximation is shown.") };
   }
   return { value };
 }
 
 /** Real nth root. Odd roots of negatives are negative; even roots of negatives have no real value. */
 export function nthRoot(x: number, n: number): number {
-  if (n === 0) throw new Error("The 0th root is undefined.");
+  if (n === 0) throw new Error(msg("The 0th root is undefined."));
   if (x < 0) {
-    if (!Number.isInteger(n) || n % 2 === 0) throw new Error(`A negative number has no real ${Number.isInteger(n) && n % 2 === 0 ? "even" : "fractional"} root. The result is a complex number.`);
+    if (!Number.isInteger(n) || n % 2 === 0) throw new Error(Number.isInteger(n) && n % 2 === 0 ? msg("A negative number has no real even root. The result is a complex number.") : msg("A negative number has no real fractional root. The result is a complex number."));
     return -Math.pow(-x, 1 / n);
   }
   const r = Math.pow(x, 1 / n);
@@ -425,8 +427,8 @@ export function nthRoot(x: number, n: number): number {
 }
 
 export function logBase(x: number, base: number): number {
-  if (!(x > 0)) throw new Error("Logarithms are only defined for numbers greater than 0.");
-  if (!(base > 0) || base === 1) throw new Error("The base must be greater than 0 and not equal to 1.");
+  if (!(x > 0)) throw new Error(msg("Logarithms are only defined for numbers greater than 0."));
+  if (!(base > 0) || base === 1) throw new Error(msg("The base must be greater than 0 and not equal to 1."));
   if (base === 10) return Math.log10(x);
   if (base === 2) return Math.log2(x);
   if (base === Math.E) return Math.log(x);
@@ -449,7 +451,7 @@ export function modulo(aText: string, nText: string): ModResult {
   if (intRe.test(a0) && intRe.test(n0)) {
     const a = BigInt(a0);
     const n = BigInt(n0);
-    if (n === ZERO) throw new Error("Division by zero: the divisor (n) cannot be 0.");
+    if (n === ZERO) throw new Error(msg("Division by zero: the divisor (n) cannot be 0."));
     const qt = a / n; // BigInt division truncates toward zero
     const rt = a - n * qt;
     const qf = rt !== ZERO && (rt < ZERO) !== (n < ZERO) ? qt - ONE : qt;
@@ -459,8 +461,8 @@ export function modulo(aText: string, nText: string): ModResult {
   }
   const a = Number(a0);
   const n = Number(n0);
-  if (!Number.isFinite(a) || !Number.isFinite(n)) throw new Error("Enter two numbers, for example 17 and 5.");
-  if (n === 0) throw new Error("Division by zero: the divisor (n) cannot be 0.");
+  if (!Number.isFinite(a) || !Number.isFinite(n)) throw new Error(msg("Enter two numbers, for example 17 and 5."));
+  if (n === 0) throw new Error(msg("Division by zero: the divisor (n) cannot be 0."));
   const clean = (v: number) => String(Number(v.toPrecision(12)));
   const rt = a % n;
   const qt = Math.trunc(a / n);
@@ -506,14 +508,14 @@ const igcd = (a: number, b: number): number => {
 };
 
 export function solveQuadratic(a: number, b: number, c: number): Quadratic {
-  if (![a, b, c].every(Number.isFinite)) throw new Error("Enter numbers for a, b and c.");
-  if (a === 0) throw new Error("a cannot be 0 — that is a linear equation (bx + c = 0), not a quadratic.");
+  if (![a, b, c].every(Number.isFinite)) throw new Error(msg("Enter numbers for a, b and c."));
+  if (a === 0) throw new Error(msg("a cannot be 0 — that is a linear equation (bx + c = 0), not a quadratic."));
   const D = b * b - 4 * a * c;
   const vx = -b / (2 * a);
   const vertex: [number, number] = [vx, a * vx * vx + b * vx + c];
   const steps = [
     `Discriminant D = b² − 4ac = (${fmt(b)})² − 4 × ${fmt(a)} × ${fmt(c)} = ${fmt(D)}`,
-    D > 0 ? "D > 0, so there are two distinct real roots." : D === 0 ? "D = 0, so there is one repeated real root." : "D < 0, so the roots are a complex conjugate pair.",
+    D > 0 ? msg("D > 0, so there are two distinct real roots.") : D === 0 ? msg("D = 0, so there is one repeated real root.") : msg("D < 0, so the roots are a complex conjugate pair."),
     `x = (−b ± √D) / 2a = (${fmt(-b)} ± √${fmt(D)}) / ${fmt(2 * a)}`,
   ];
   let roots: string[];
@@ -576,7 +578,7 @@ export function solveQuadratic(a: number, b: number, c: number): Quadratic {
 export type Frac = { n: bigint; d: bigint };
 
 export function frac(n: bigint, d: bigint = ONE): Frac {
-  if (d === ZERO) throw new Error("A fraction cannot have 0 as its denominator.");
+  if (d === ZERO) throw new Error(msg("A fraction cannot have 0 as its denominator."));
   if (d < ZERO) {
     n = -n;
     d = -d;
@@ -589,7 +591,7 @@ export const fAdd = (a: Frac, b: Frac) => frac(a.n * b.d + b.n * a.d, a.d * b.d)
 export const fSub = (a: Frac, b: Frac) => frac(a.n * b.d - b.n * a.d, a.d * b.d);
 export const fMul = (a: Frac, b: Frac) => frac(a.n * b.n, a.d * b.d);
 export function fDiv(a: Frac, b: Frac): Frac {
-  if (b.n === ZERO) throw new Error("You cannot divide by zero.");
+  if (b.n === ZERO) throw new Error(msg("You cannot divide by zero."));
   return frac(a.n * b.d, a.d * b.n);
 }
 
@@ -599,7 +601,7 @@ export function fDiv(a: Frac, b: Frac): Frac {
  */
 export function parseFrac(text: string): Frac {
   const t = text.trim().replace(/\s+/g, " ").replace(/,/g, "");
-  if (!t) throw new Error("Enter a fraction such as 3/4, a mixed number such as 1 1/2, or a decimal.");
+  if (!t) throw new Error(msg("Enter a fraction such as 3/4, a mixed number such as 1 1/2, or a decimal."));
   let m = t.match(/^([-+]?)(\d+)[ _](\d+)\/(\d+)$/);
   if (m) {
     const whole = BigInt(m[2]);
@@ -623,7 +625,7 @@ export function parseFrac(text: string): Frac {
     const f = frac(BigInt((m[2] || "0") + dec), BigInt(10) ** BigInt(dec.length));
     return m[1] === "-" ? frac(-f.n, f.d) : f;
   }
-  throw new Error(`"${text.trim()}" is not a fraction. Use forms like 3/4, 1 1/2, 0.75 or 0.(3).`);
+  throw new UserError(msg('"{input}" is not a fraction. Use forms like 3/4, 1 1/2, 0.75 or 0.(3).'), { input: text.trim() });
 }
 
 export const fracString = (f: Frac) => (f.d === ONE ? String(f.n) : `${f.n}/${f.d}`);
@@ -662,7 +664,7 @@ export function fracToDecimal(f: Frac, maxDigits = 60): { text: string; repeatin
 
 /** Best rational approximation with denominator ≤ maxDen (continued fractions), e.g. π → 355/113. */
 export function approximate(x: number, maxDen: number): Frac {
-  if (!Number.isFinite(x)) throw new Error("Enter a number.");
+  if (!Number.isFinite(x)) throw new Error(msg("Enter a number."));
   const sign = x < 0 ? -ONE : ONE;
   let v = Math.abs(x);
   let [h0, h1, k0, k1] = [ZERO, ONE, ONE, ZERO];

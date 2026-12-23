@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 // Pure Web & SEO algorithms: RFC 3492 Punycode/IDN, keyword density n-grams,
 // robots.txt parser/tester/generator, sitemap.xml parser/validator/generator,
 // HTML SEO analyzer, heading audit, link extractor, schema markup builder,
@@ -86,7 +87,7 @@ export function punycodeDecode(input: string): string {
   if (basic > 0) {
     for (let j = 0; j < basic; j++) {
       const cp = input.charCodeAt(j);
-      if (cp >= 0x80) throw new Error("Invalid non-ASCII basic code point in Punycode.");
+      if (cp >= 0x80) throw new Error(msg("Invalid non-ASCII basic code point in Punycode."));
       output.push(cp);
     }
     index = basic + 1;
@@ -100,9 +101,9 @@ export function punycodeDecode(input: string): string {
     const oldi = i;
     let w = 1;
     for (let k = BASE; ; k += BASE) {
-      if (index >= input.length) throw new Error("Unexpected end of Punycode input.");
+      if (index >= input.length) throw new Error(msg("Unexpected end of Punycode input."));
       const digit = basicToDigit(input.charCodeAt(index++));
-      if (digit >= BASE) throw new Error("Invalid Punycode character.");
+      if (digit >= BASE) throw new Error(msg("Invalid Punycode character."));
       i += digit * w;
       const t = k <= bias ? TMIN : k >= bias + TMAX ? TMAX : k - bias;
       if (digit < t) break;

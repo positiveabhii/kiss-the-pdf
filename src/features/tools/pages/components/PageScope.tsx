@@ -1,5 +1,7 @@
 "use client";
 
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { useCallback, useState } from "react";
 
 import { PageScopeSelector } from "@/features/pdf/components/shared/PageScopeSelector";
@@ -34,7 +36,8 @@ export function useScope() {
 /** 0-based page indices the scope covers, or an error to show. */
 export function resolveScope(
   s: ScopeState,
-  pageCount: number
+  pageCount: number,
+  t: Translate = makeTranslate(undefined)
 ): { pages: number[]; error: string | null } {
   const all = Array.from({ length: pageCount }, (_, i) => i);
   switch (s.scope) {
@@ -44,29 +47,38 @@ export function resolveScope(
       return { pages: all.filter((i) => i % 2 === 0), error: null };
     case "even": {
       const pages = all.filter((i) => i % 2 === 1);
-      return { pages, error: pages.length ? null : "This PDF has no even pages." };
+      return { pages, error: pages.length ? null : msg("This PDF has no even pages.") };
     }
     case "selected": {
       const pages = [...s.selected].filter((p) => p >= 1 && p <= pageCount).sort((a, b) => a - b);
       return {
         pages: pages.map((p) => p - 1),
-        error: pages.length ? null : "Click the pages you want on the thumbnails.",
+        error: pages.length ? null : msg("Click the pages you want on the thumbnails."),
       };
     }
     case "range": {
-      if (!s.range.trim()) return { pages: [], error: "Enter the pages, e.g. 1-3, 5." };
+      if (!s.range.trim()) return { pages: [], error: msg("Enter the pages, e.g. 1-3, 5.") };
       try {
         return { pages: parsePageRange(s.range, pageCount).map((p) => p - 1), error: null };
       } catch (e) {
         return {
           pages: [],
-          error: `${e instanceof Error ? e.message : "Invalid page range"} (this PDF has ${pageCount} pages).`,
+          error: rangeError(e, pageCount, t),
         };
       }
     }
     default:
       return { pages: all, error: null };
   }
+}
+
+/** The page-range parser's English message, rebuilt in the visitor's language. */
+function rangeError(e: unknown, count: number, t: Translate): string {
+  const bad = e instanceof Error ? /^Invalid page (range|number): (.*)$/.exec(e.message) : null;
+  if (!bad) return t("Invalid page range (this PDF has {count} pages).", { count });
+  return bad[1] === "range"
+    ? t("Invalid page range: {part} (this PDF has {count} pages).", { part: bad[2], count })
+    : t("Invalid page number: {part} (this PDF has {count} pages).", { part: bad[2], count });
 }
 
 export function ScopePicker({

@@ -3,14 +3,15 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { dateDiff, dayOfYear, daysInMonth, isLeapYear, isoWeek, parseYMD, quarter, toUTCDate, weekday, type YMD } from "./date-core";
+import { msg } from "@/i18n/msg";
 
-const FIELDS: CalcField[] = [{ key: "date", label: "Date", kind: "date", default: "today", hint: "Any date from year 1 to 9999 (Gregorian calendar)." }];
+const FIELDS: CalcField[] = [{ key: "date", label: msg("Date"), kind: "date", default: "today", hint: msg("Any date from year 1 to 9999 (Gregorian calendar).") }];
 
 const fmt = (d: YMD, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(undefined, { ...o, timeZone: "UTC" }).format(toUTCDate(d));
 
 function compute(v: CalcValues): CalcResult {
   const d = parseYMD(v.s("date"));
-  if (!d) return { error: "Pick a date." };
+  if (!d) return { error: msg("Pick a date.") };
   const wd = weekday(d);
   const nth = Math.ceil(d.d / 7);
   const lastOfKind = d.d + 7 > daysInMonth(d.y, d.m);
@@ -22,16 +23,16 @@ function compute(v: CalcValues): CalcResult {
   // Same date (day and month) in nearby years.
   const years = [-2, -1, 1, 2, 3].map((k) => d.y + k).filter((y) => y >= 1 && y <= 9999 && d.d <= daysInMonth(y, d.m));
   return {
-    primary: { label: "Day of the week", value: name, sub: `${fmt(d, { dateStyle: "full" })} · ${rel}` },
+    primary: { label: msg("Day of the week"), value: name, sub: `${fmt(d, { dateStyle: "full" })} · ${rel}` },
     items: [
-      { label: "Occurrence in month", value: `${["1st", "2nd", "3rd", "4th", "5th"][nth - 1]} ${name}${lastOfKind ? " (last)" : ""}` },
-      { label: "Day of the year", value: `${dayOfYear(d)} of ${isLeapYear(d.y) ? 366 : 365}` },
-      { label: "ISO week", value: `Week ${isoWeek(d).week} of ${isoWeek(d).year}` },
-      { label: "Quarter", value: `Q${quarter(d)} ${d.y}` },
-      { label: "Weekday number", value: `${wd === 0 ? 7 : wd} (ISO, Monday = 1)` },
-      { label: "Leap year", value: isLeapYear(d.y) ? "Yes" : "No" },
+      { label: msg("Occurrence in month"), value: `${["1st", "2nd", "3rd", "4th", "5th"][nth - 1]} ${name}${lastOfKind ? " (last)" : ""}` },
+      { label: msg("Day of the year"), value: `${dayOfYear(d)} of ${isLeapYear(d.y) ? 366 : 365}` },
+      { label: msg("ISO week"), value: `Week ${isoWeek(d).week} of ${isoWeek(d).year}` },
+      { label: msg("Quarter"), value: `Q${quarter(d)} ${d.y}` },
+      { label: msg("Weekday number"), value: `${wd === 0 ? 7 : wd} (ISO, Monday = 1)` },
+      { label: msg("Leap year"), value: isLeapYear(d.y) ? "Yes" : "No" },
     ],
-    table: { caption: "Same date in other years", columns: ["Year", "Day of the week"], rows: years.map((y) => [String(y), fmt({ y, m: d.m, d: d.d }, { weekday: "long" })]) },
+    table: { caption: msg("Same date in other years"), columns: ["Year", "Day of the week"], rows: years.map((y) => [String(y), fmt({ y, m: d.m, d: d.d }, { weekday: "long" })]) },
   };
 }
 

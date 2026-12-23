@@ -7,6 +7,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, DataTable, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { SplitTool } from "./design-ui";
 import { COMMON_PX, convertCssUnits, fmt } from "./type-core";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 const SAMPLE_CSS = `.card {
   padding: 24px 32px;
@@ -28,6 +30,7 @@ type Mode = "px-rem" | "px-em" | "rem-px";
  * rewriter. `mode` presets the direction (used by the px-to-em and rem-to-px pages).
  */
 export default function PxToRemConverter({ mode = "px-rem" }: { mode?: string }) {
+  const t = useT();
   const initial: Mode = mode === "px-em" || mode === "rem-px" ? mode : "px-rem";
   const [rel, setRel] = useState<"rem" | "em">(initial === "px-em" ? "em" : "rem");
   const [dir, setDir] = useState<"to-rel" | "to-px">(initial === "rem-px" ? "to-px" : "to-rel");
@@ -80,30 +83,30 @@ export default function PxToRemConverter({ mode = "px-rem" }: { mode?: string })
       wide
       controls={
         <>
-          <Field label="Base font size" htmlFor="pr-base" hint={rel === "rem" ? "The root (html) font size. Browsers default to 16px." : "The parent element's font size: 1em equals this."}>
+          <Field label={msg("Base font size")} htmlFor="pr-base" hint={rel === "rem" ? msg("The root (html) font size. Browsers default to 16px.") : msg("The parent element's font size: 1em equals this.")}>
             <NumberInput id="pr-base" value={base} min={1} max={200} step={1} onChange={onBase} suffix="px" />
           </Field>
           <SegmentedControl
-            label="Relative unit"
+            label={msg("Relative unit")}
             size="sm"
             value={rel}
             onChange={setRel}
             options={[
-              { value: "rem", label: "rem" },
-              { value: "em", label: "em" },
+              { value: "rem", label: msg("rem") },
+              { value: "em", label: msg("em") },
             ]}
           />
-          <Field label="Decimal places" htmlFor="pr-precision">
+          <Field label={msg("Decimal places")} htmlFor="pr-precision">
             <Select
               id="pr-precision"
               value={precision}
               onChange={setPrecision}
-              options={["2", "3", "4", "5"].map((v) => ({ value: v, label: `${v} decimals` }))}
+              options={["2", "3", "4", "5"].map((v) => ({ value: v, label: t("{count} decimals", { count: v }) }))}
             />
           </Field>
           <div className="space-y-2 rounded-xl border-2 border-ink bg-cream p-3">
             <div className="flex items-end gap-2">
-              <Field label="Pixels" htmlFor="pr-px">
+              <Field label={msg("Pixels")} htmlFor="pr-px">
                 <input
                   id="pr-px"
                   type="number"
@@ -130,15 +133,15 @@ export default function PxToRemConverter({ mode = "px-rem" }: { mode?: string })
                 {px || 0}px = {relValue || 0}
                 {relLabel}
               </p>
-              <CopyButton text={`${relValue}${relLabel}`} label={`Copy ${relLabel}`} />
+              <CopyButton text={`${relValue}${relLabel}`} label={t("Copy {label}", { label: relLabel })} />
             </div>
           </div>
-          <DataTable columns={["Pixels", relLabel]} rows={rows} caption={`Common sizes at ${base}px`} csvName={`px-to-${rel}.csv`} maxHeight="30vh" />
+          <DataTable columns={[msg("Pixels"), relLabel]} rows={rows} caption={t("Common sizes at {size}", { size: `${base}px` })} csvName={`px-to-${rel}.csv`} maxHeight="30vh" />
         </>
       }
     >
       <Panel
-        title="Convert a stylesheet"
+        title={msg("Convert a stylesheet")}
         actions={
           <SegmentedControl
             size="sm"
@@ -152,20 +155,20 @@ export default function PxToRemConverter({ mode = "px-rem" }: { mode?: string })
         }
       >
         <div className="space-y-3">
-          <Field label="Paste CSS" htmlFor="pr-css">
+          <Field label={msg("Paste CSS")} htmlFor="pr-css">
             <TextArea id="pr-css" value={css} onChange={(e) => setCss(e.target.value)} spellCheck={false} className="kp-scroll h-[22dvh] min-h-[120px] resize-y font-mono text-[12.5px]" />
           </Field>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <Checkbox id="pr-hair" label="Keep 1px values (hairline borders)" checked={keepHairline} onChange={setKeepHairline} />
-            <Checkbox id="pr-media" label="Leave @media conditions alone" checked={skipMedia} onChange={setSkipMedia} />
+            <Checkbox id="pr-hair" label={msg("Keep 1px values (hairline borders)")} checked={keepHairline} onChange={setKeepHairline} />
+            <Checkbox id="pr-media" label={msg("Leave @media conditions alone")} checked={skipMedia} onChange={setSkipMedia} />
           </div>
         </div>
       </Panel>
       {"error" in converted ? (
-        <Notice tone="warning">{converted.error}</Notice>
+        <Notice tone="warning">{t(converted.error)}</Notice>
       ) : (
         <Panel
-          title={`Converted · ${converted.count} value${converted.count === 1 ? "" : "s"} changed`}
+          title={converted.count === 1 ? t("Converted · 1 value changed") : t("Converted · {count} values changed", { count: converted.count ?? 0 })}
           bodyClassName="p-0"
           actions={
             <>

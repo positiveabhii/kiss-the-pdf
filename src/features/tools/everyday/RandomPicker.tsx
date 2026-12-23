@@ -12,6 +12,8 @@ import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery"
 import { loadFamily } from "@/features/tools/fonts/font-loader";
 import { familyFor } from "./theme-fonts";
 import { labelColor, segmentColor, WHEEL_BY_ID, WHEEL_THEMES, type WheelTheme } from "./wheel-themes";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLES: Record<string, string> = {
   names: "Aarav\nMaya\nNoah\nPriya\nLiam\nSofia\nArjun\nEmma",
@@ -161,6 +163,7 @@ function Wheel({ items, rotation, duration, onEnd, theme: t, compact = false }: 
 
 /** Random name picker with a spinning wheel, instant draws of several winners, and remove-winner mode. */
 export default function RandomPicker({ view = "wheel", preset = "names" }: { view?: string; preset?: string }) {
+  const t = useT();
   const [text, setText] = useState(SAMPLES[preset] ?? SAMPLES.names);
   const [mode, setMode] = useState<"wheel" | "instant">(view === "instant" ? "instant" : "wheel");
   const [removeWinner, setRemoveWinner] = useState(false);
@@ -261,7 +264,7 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
           actions={
             <>
               <button type="button" onClick={() => setText(shuffle(items).join("\n"))} disabled={items.length < 2} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30">
-                <Shuffle size={13} /> Shuffle
+                <Shuffle size={13} />{" "}{t("Shuffle")}
               </button>
               <button type="button" onClick={() => setText([...items].sort((a, b) => a.localeCompare(b)).join("\n"))} disabled={items.length < 2} className="rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30">
                 A–Z
@@ -269,7 +272,7 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
             </>
           }
         >
-          <TextArea id="rp-list" aria-label="Entries, one per line" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder={"One name per line\n(or paste a comma-separated list)"} className="kp-scroll font-mono text-[13px]" />
+          <TextArea id="rp-list" aria-label={t("Entries, one per line")} rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("One name per line\n(or paste a comma-separated list)")} className="kp-scroll font-mono text-[13px]" />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {Object.entries({ names: "Names", yesno: "Yes / No", food: "Food" }).map(([k, label]) => (
               <button key={k} type="button" onClick={() => setText(SAMPLES[k])} className="rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">
@@ -282,36 +285,36 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
               </button>
             )}
             <button type="button" onClick={() => setText("")} className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold text-ink-muted hover:text-ink">
-              <Trash2 size={12} /> Clear
+              <Trash2 size={12} />{" "}{t("Clear")}
             </button>
           </div>
         </Panel>
         <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
           <SegmentedControl
             size="sm"
-            label="Mode"
+            label={msg("Mode")}
             value={mode}
             onChange={setMode}
             options={[
-              { value: "wheel", label: "Spin the wheel" },
-              { value: "instant", label: "Instant draw" },
+              { value: "wheel", label: msg("Spin the wheel") },
+              { value: "instant", label: msg("Instant draw") },
             ]}
           />
           {mode === "instant" && (
-            <Field label="How many winners" htmlFor="rp-n">
+            <Field label={msg("How many winners")} htmlFor="rp-n">
               <RangeInput id="rp-n" min={1} max={Math.max(1, Math.min(50, items.length))} value={Math.min(howMany, Math.max(1, items.length))} onChange={setHowMany} />
             </Field>
           )}
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <Checkbox id="rp-remove" label="Remove winner from the list" checked={removeWinner} onChange={setRemoveWinner} />
-            {mode === "wheel" && <Checkbox id="rp-sound" label="Tick sound" checked={sound} onChange={setSound} />}
+            <Checkbox id="rp-remove" label={msg("Remove winner from the list")} checked={removeWinner} onChange={setRemoveWinner} />
+            {mode === "wheel" && <Checkbox id="rp-sound" label={msg("Tick sound")} checked={sound} onChange={setSound} />}
           </div>
         </div>
         {mode === "wheel" && (
-          <Panel title="Wheel themes">
+          <Panel title={msg("Wheel themes")}>
             <div>
               <TemplateGallery
-                title="Wheel themes"
+                title={msg("Wheel themes")}
                 templates={WHEEL_THEMES}
                 selectedId={themeId}
                 onSelect={(t) => setThemeId(t.id)}
@@ -323,7 +326,7 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
                   </div>
                 )}
               />
-              <p className="mt-2 text-[11px] text-ink-muted">Themes change only the look. The odds stay equal for every entry.</p>
+              <p className="mt-2 text-[11px] text-ink-muted">{t("Themes change only the look. The odds stay equal for every entry.")}</p>
             </div>
           </Panel>
         )}
@@ -332,12 +335,12 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
       <div className="min-w-0 space-y-3">
         {mode === "wheel" ? (
           <div className="rounded-xl border-2 border-ink p-4 shadow-chunky-sm" style={{ background: theme.bg, color: theme.fg }}>
-            <button type="button" onClick={spin} disabled={items.length < 2 || spinning} aria-label="Spin the wheel" className="block w-full cursor-pointer disabled:cursor-default">
+            <button type="button" onClick={spin} disabled={items.length < 2 || spinning} aria-label={t("Spin the wheel")} className="block w-full cursor-pointer disabled:cursor-default">
               <Wheel items={items} rotation={rotation} duration={duration} onEnd={finish} theme={theme} />
             </button>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <ActionButton onClick={spin} disabled={items.length < 2 || spinning} className="min-w-40">
-                {spinning ? "Spinning…" : "Spin"}
+                {spinning ? t("Spinning…") : t("Spin")}
               </ActionButton>
             </div>
             <p className="mt-3 min-h-[2.25rem] text-center font-display text-2xl font-extrabold" style={{ color: theme.fg }} aria-live="assertive">
@@ -348,14 +351,14 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
               ) : spinning ? (
                 ""
               ) : items.length < 2 ? (
-                <span className="text-sm font-semibold">Add at least two entries to spin.</span>
+                <span className="text-sm font-semibold">{t("Add at least two entries to spin.")}</span>
               ) : (
-                <span className="text-sm font-semibold">Click the wheel or press Spin.</span>
+                <span className="text-sm font-semibold">{t("Click the wheel or press Spin.")}</span>
               )}
             </p>
           </div>
         ) : (
-          <Panel title={drawn.length ? `Winners · ${drawn.length}` : "Winners"} actions={drawn.length ? <CopyButton text={drawn.map((d, i) => `${i + 1}. ${d}`).join("\n")} label="Copy" /> : undefined}>
+          <Panel title={drawn.length ? `Winners · ${drawn.length}` : msg("Winners")} actions={drawn.length ? <CopyButton text={drawn.map((d, i) => `${i + 1}. ${d}`).join("\n")} label={msg("Copy")} /> : undefined}>
             <ActionButton onClick={drawInstant} disabled={!items.length} className="w-full">
               <Shuffle size={16} /> Draw {Math.min(howMany, Math.max(1, items.length))}
             </ActionButton>
@@ -373,19 +376,19 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
           <Panel
             title={
               <span className="inline-flex items-center gap-1.5">
-                <History size={13} /> History
+                <History size={13} />{" "}{t("History")}
               </span>
             }
             actions={
               <button type="button" onClick={() => setHistory([])} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <RotateCcw size={12} /> Clear
+                <RotateCcw size={12} />{" "}{t("Clear")}
               </button>
             }
           >
             <p className="kp-scroll max-h-20 overflow-auto text-sm text-ink">{history.map((h, i) => `${history.length - i}. ${h}`).join("  ·  ")}</p>
           </Panel>
         )}
-        <Notice>Winners are chosen with your browser&apos;s cryptographic random generator before the wheel starts, so every entry has exactly the same chance. Nothing is uploaded.</Notice>
+        <Notice>{t("Winners are chosen with your browser's cryptographic random generator before the wheel starts, so every entry has exactly the same chance. Nothing is uploaded.")}</Notice>
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ export type PageCopy = { title: string; description: string };
  */
 export const PAGE_SEO = {
   "home": {
-    title: "Free Open-Source PDF Tools Online, No Upload | KissThePDF",
+    title: msg("Free Open-Source PDF Tools Online, No Upload | KissThePDF"),
     description: `Free online PDF tools in your browser: merge, compress, edit, sign & convert PDFs. ${TOOL_COUNT_LABEL} open-source tools, no upload or sign-up.`,
   },
   "tools": {
@@ -23,9 +23,9 @@ export const PAGE_SEO = {
     description: `Browse ${TOOL_COUNT_LABEL} free browser tools: ${PDF_TOOL_COUNT} PDF editors and converters plus GST invoices, fonts, code & data tools. No upload, no sign-up.`,
   },
   "ai-tools": {
-    title: "Free AI Tools with Your Own API Key",
+    title: msg("Free AI Tools with Your Own API Key"),
     // The page fills in the live count (see aiToolsDescription in src/app/(app)/ai-tools/page.tsx).
-    description: "Use AI in free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go straight to that provider.",
+    description: msg("Use AI in free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go straight to that provider."),
   },
   "contact": {
     title: msg("Contact KissThePDF – Bug Reports, Tool Ideas & Security"),
@@ -72,89 +72,89 @@ export const PAGE_SEO = {
 /** Keyed by category slug (see categorySlug in src/config/categories.ts). */
 export const CATEGORY_SEO: Record<string, PageCopy> = {
   "organization": {
-    title: "Organize PDF Pages Free – Merge, Split & Duplicate",
-    description: "Merge, split, duplicate, reorder, extract and delete PDF pages free in your browser. No upload, no sign-up, no watermark.",
+    title: msg("Organize PDF Pages Free – Merge, Split & Duplicate"),
+    description: msg("Merge, split, duplicate, reorder, extract and delete PDF pages free in your browser. No upload, no sign-up, no watermark."),
   },
   "pages": {
-    title: "PDF Page Tools – Resize, Crop, Rotate, A4 & A3",
-    description: "Resize PDFs to A4, A3, Letter or Legal, crop margins, rotate sideways scans & remove blank pages free in your browser. No upload.",
+    title: msg("PDF Page Tools – Resize, Crop, Rotate, A4 & A3"),
+    description: msg("Resize PDFs to A4, A3, Letter or Legal, crop margins, rotate sideways scans & remove blank pages free in your browser. No upload."),
   },
   "convert": {
-    title: "PDF Converter Online Free – PDF to Word, JPG, PNG",
-    description: "Free PDF converter in your browser: convert PDF to Word, JPG, PNG, TIFF & text, or JPG, PNG, TIFF, GIF & SVG to PDF with OCR.",
+    title: msg("PDF Converter Online Free – PDF to Word, JPG, PNG"),
+    description: msg("Free PDF converter in your browser: convert PDF to Word, JPG, PNG, TIFF & text, or JPG, PNG, TIFF, GIF & SVG to PDF with OCR."),
   },
   "edit": {
-    title: "Edit PDF Online Free – Highlight, Draw & Annotate",
-    description: "Free online PDF editor with no sign-up: highlight text, add text, images, shapes, pen drawings, strikethrough & sticky notes. No upload.",
+    title: msg("Edit PDF Online Free – Highlight, Draw & Annotate"),
+    description: msg("Free online PDF editor with no sign-up: highlight text, add text, images, shapes, pen drawings, strikethrough & sticky notes. No upload."),
   },
   "security": {
-    title: "Password Protect, Unlock & Redact PDF Free",
-    description: "Unlock PDF passwords, password-protect with AES-256, redact sensitive text, set permissions and repair broken PDFs free. No upload.",
+    title: msg("Password Protect, Unlock & Redact PDF Free"),
+    description: msg("Unlock PDF passwords, password-protect with AES-256, redact sensitive text, set permissions and repair broken PDFs free. No upload."),
   },
   "forms": {
-    title: "Fill & Sign PDF Forms Free – Add Fields & Flatten",
-    description: "Fill and sign PDF forms free: add checkboxes, signature, text and date fields, draw your signature and flatten the form. No upload.",
+    title: msg("Fill & Sign PDF Forms Free – Add Fields & Flatten"),
+    description: msg("Fill and sign PDF forms free: add checkboxes, signature, text and date fields, draw your signature and flatten the form. No upload."),
   },
   "enhancement": {
-    title: "Add Page Numbers & Watermarks to PDF Free",
-    description: "Add page numbers, headers, footers, watermarks, clickable links, bookmarks & a table of contents to PDFs free in browser. No upload.",
+    title: msg("Add Page Numbers & Watermarks to PDF Free"),
+    description: msg("Add page numbers, headers, footers, watermarks, clickable links, bookmarks & a table of contents to PDFs free in browser. No upload."),
   },
   "reading": {
-    title: "PDF Reader, Fullscreen Viewer & Compress PDF Free",
-    description: "Full screen PDF viewer, fast browser PDF reader, compress PDF to 100KB or 2MB, search & compare PDFs free. No upload, no sign-up.",
+    title: msg("PDF Reader, Fullscreen Viewer & Compress PDF Free"),
+    description: msg("Full screen PDF viewer, fast browser PDF reader, compress PDF to 100KB or 2MB, search & compare PDFs free. No upload, no sign-up."),
   },
   "privacy": {
-    title: "File & Privacy Tools – Passwords, Encryption, EXIF",
-    description: "Make passwords and 2FA codes, encrypt files and text, verify checksums and strip photo location data, free in your browser. No upload.",
+    title: msg("File & Privacy Tools – Passwords, Encryption, EXIF"),
+    description: msg("Make passwords and 2FA codes, encrypt files and text, verify checksums and strip photo location data, free in your browser. No upload."),
   },
   "images": {
-    title: "Free Image Tools \u2013 Compress, Resize & Convert",
-    description: "Compress, resize, convert, crop and edit JPG, PNG and WebP images free in your browser. Nothing is uploaded, no sign-up, no watermark.",
+    title: msg("Free Image Tools \u2013 Compress, Resize & Convert"),
+    description: msg("Compress, resize, convert, crop and edit JPG, PNG and WebP images free in your browser. Nothing is uploaded, no sign-up, no watermark."),
   },
   "audio": {
-    title: "Free Audio Tools Online – Edit, Cut, Merge, Convert",
-    description: "Edit, cut, merge, compress and convert audio, remove background noise and record your voice, free in your browser. Nothing is uploaded.",
+    title: msg("Free Audio Tools Online – Edit, Cut, Merge, Convert"),
+    description: msg("Edit, cut, merge, compress and convert audio, remove background noise and record your voice, free in your browser. Nothing is uploaded."),
   },
   "video": {
-    title: "Free Video Tools Online – Edit, Trim, Merge, Compress",
-    description: "Edit, trim, merge, compress, crop and caption video free in your browser, with no watermark and no sign-up. Nothing is uploaded.",
+    title: msg("Free Video Tools Online – Edit, Trim, Merge, Compress"),
+    description: msg("Edit, trim, merge, compress, crop and caption video free in your browser, with no watermark and no sign-up. Nothing is uploaded."),
   },
   "design": {
-    title: "Free Design Tools Online \u2013 Colours, CSS & Icons",
-    description: "Colour converters and palettes, contrast checks, CSS gradients and effects, SVG tools and favicon sets, with copy-ready code. Free.",
+    title: msg("Free Design Tools Online \u2013 Colours, CSS & Icons"),
+    description: msg("Colour converters and palettes, contrast checks, CSS gradients and effects, SVG tools and favicon sets, with copy-ready code. Free."),
   },
   "text": {
-    title: "Free Text Tools Online \u2013 Clean, Sort & Convert",
-    description: "Remove duplicate lines and extra spaces, sort lists, find and replace, convert and compare text. Free tools; nothing you paste is uploaded.",
+    title: msg("Free Text Tools Online \u2013 Clean, Sort & Convert"),
+    description: msg("Remove duplicate lines and extra spaces, sort lists, find and replace, convert and compare text. Free tools; nothing you paste is uploaded."),
   },
   "social": {
-    title: "Free Social Media Tools \u2013 Sizes, Captions, Bios",
-    description: "Resize images for every platform, format captions, split threads, preview posts and write bios and hashtags. Free, nothing is uploaded.",
+    title: msg("Free Social Media Tools \u2013 Sizes, Captions, Bios"),
+    description: msg("Resize images for every platform, format captions, split threads, preview posts and write bios and hashtags. Free, nothing is uploaded."),
   },
   "prompts": {
-    title: "Claude Prompts by Category: Work, Study, Code",
-    description: "Browse Claude prompt cards by area: work, writing, study, business, coding and documents. Open any card in the fill-in library to copy.",
+    title: msg("Claude Prompts by Category: Work, Study, Code"),
+    description: msg("Browse Claude prompt cards by area: work, writing, study, business, coding and documents. Open any card in the fill-in library to copy."),
   },
   "developer": {
-    title: "Free Online Developer Tools – JSON, Regex, JWT",
-    description: "Free, open-source developer tools in your browser: format JSON, test regex, decode JWTs, encode Base64 and convert cURL. No upload.",
+    title: msg("Free Online Developer Tools – JSON, Regex, JWT"),
+    description: msg("Free, open-source developer tools in your browser: format JSON, test regex, decode JWTs, encode Base64 and convert cURL. No upload."),
   },
   "data": {
-    title: "Free CSV & JSON Tools Online – View, Clean, Convert",
-    description: "View, clean, analyse, chart and convert CSV and JSON data with free tools in your browser. Your data is not uploaded; no sign-up.",
+    title: msg("Free CSV & JSON Tools Online – View, Clean, Convert"),
+    description: msg("View, clean, analyse, chart and convert CSV and JSON data with free tools in your browser. Your data is not uploaded; no sign-up."),
   },
   "business": {
-    title: "Free Invoice, GST & Business Calculator Tools",
-    description: "Make invoices, GST invoices, quotations and receipts as PDFs, and run margin, GST, EMI and SIP calculators. Free, no sign-up or watermark.",
+    title: msg("Free Invoice, GST & Business Calculator Tools"),
+    description: msg("Make invoices, GST invoices, quotations and receipts as PDFs, and run margin, GST, EMI and SIP calculators. Free, no sign-up or watermark."),
   },
   "utilities": {
-    title: "Free Online Calculators & Unit Converters",
-    description: "Free online calculators for EMI, percentage, CGPA and BMI, plus unit converters, date tools, QR codes and timers. No install, no sign-up.",
+    title: msg("Free Online Calculators & Unit Converters"),
+    description: msg("Free online calculators for EMI, percentage, CGPA and BMI, plus unit converters, date tools, QR codes and timers. No install, no sign-up."),
   },
   // "Free fonts for commercial use" belongs to /free-fonts; this hub is the index of font tools.
   "fonts": {
-    title: "Font Tools: Pairing, Premium Alternatives & More",
-    description: "Pair fonts for a brand, find free alternatives to Gotham, Helvetica and other paid fonts, make fancy text and convert font files.",
+    title: msg("Font Tools: Pairing, Premium Alternatives & More"),
+    description: msg("Pair fonts for a brand, find free alternatives to Gotham, Helvetica and other paid fonts, make fancy text and convert font files."),
   },
 };
 
@@ -177,3 +177,22 @@ export type AnswerPagePath = (typeof ANSWER_PAGES)[number]["path"];
 export function answerPage(path: AnswerPagePath) {
   return ANSWER_PAGES.find((p) => p.path === path)!;
 }
+
+/**
+ * The copy above that has live counts baked in, as translatable templates.
+ * page-meta.ts and the language sitemaps look a computed string up here, so
+ * "All 500+ Free Tools…" translates through "All {count} Free Tools…".
+ */
+const COPY_TEMPLATES: { source: string; vars: Record<string, string | number> }[] = [
+  { source: msg("Free online PDF tools in your browser: merge, compress, edit, sign & convert PDFs. {count} open-source tools, no upload or sign-up."), vars: { count: TOOL_COUNT_LABEL } },
+  { source: msg("All {count} Free Tools – PDF, Developer & Business"), vars: { count: TOOL_COUNT_LABEL } },
+  { source: msg("Browse {count} free browser tools: {pdf} PDF editors and converters plus GST invoices, fonts, code & data tools. No upload, no sign-up."), vars: { count: TOOL_COUNT_LABEL, pdf: PDF_TOOL_COUNT } },
+  { source: msg("KissThePDF is open source under MIT: {count} browser tools. Read the code on GitHub, run your own copy with Node.js, or contribute a fix."), vars: { count: TOOL_COUNT_LABEL } },
+];
+
+const fill = (source: string, vars: Record<string, string | number>) => source.replace(/\{(\w+)\}/g, (w, k: string) => String(vars[k] ?? w));
+
+/** For a computed English string: its template and values, so it can be translated. */
+export const TEMPLATED_COPY: Record<string, { source: string; vars: Record<string, string | number> }> = Object.fromEntries(
+  COPY_TEMPLATES.map((c) => [fill(c.source, c.vars), c]),
+);

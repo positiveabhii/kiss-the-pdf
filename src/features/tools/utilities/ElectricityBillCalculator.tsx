@@ -44,7 +44,7 @@ const cell = "w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2 py-1.5
 
 function bill(rows: Row[], slabs: SlabRow[], mode: "flat" | "slab", flat: string, days: string, fixed: string, tax: string) {
   const d = Number(days);
-  if (!(d > 0 && d <= 366)) return { error: "Enter the number of days in the billing period (1–366)." };
+  if (!(d > 0 && d <= 366)) return { error: msg("Enter the number of days in the billing period (1–366).") };
   const items = rows.map((r) => ({ name: r.name || "Appliance", watts: Number(r.watts), qty: Number(r.qty || 1), hours: Number(r.hours) }));
   const bad = items.find((a) => !(a.watts >= 0) || !(a.qty >= 0) || !(a.hours >= 0) || a.hours > 24);
   if (bad) return { error: `Check "${bad.name}": watts and quantity must be numbers, and hours per day between 0 and 24.` };
@@ -54,16 +54,16 @@ function bill(rows: Row[], slabs: SlabRow[], mode: "flat" | "slab", flat: string
   let parts: { from: number; to: number; units: number; rate: number; amount: number }[] = [];
   if (mode === "flat") {
     const rate = Number(flat);
-    if (!(rate >= 0)) return { error: "Enter the price per unit (kWh)." };
+    if (!(rate >= 0)) return { error: msg("Enter the price per unit (kWh).") };
     energy = units * rate;
   } else {
     const sl: Slab[] = slabs.map((s) => ({ upto: s.upto.trim() === "" ? null : Number(s.upto), rate: Number(s.rate) }));
-    if (sl.some((s) => !(s.rate >= 0) || (s.upto !== null && !(s.upto > 0)))) return { error: "Each slab needs a rate and an upper limit (leave the last limit empty for 'and above')." };
+    if (sl.some((s) => !(s.rate >= 0) || (s.upto !== null && !(s.upto > 0)))) return { error: msg("Each slab needs a rate and an upper limit (leave the last limit empty for 'and above').") };
     for (let i = 1; i < sl.length; i++) {
       const a = sl[i - 1].upto;
       const b = sl[i].upto;
-      if (a === null) return { error: "Only the last slab can have no upper limit." };
-      if (b !== null && b <= a) return { error: "Slab limits must increase from top to bottom." };
+      if (a === null) return { error: msg("Only the last slab can have no upper limit.") };
+      if (b !== null && b <= a) return { error: msg("Slab limits must increase from top to bottom.") };
     }
     try {
       const r = slabCharge(units, sl);
@@ -105,7 +105,7 @@ export default function ElectricityBillCalculator() {
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <div className="min-w-0 space-y-3">
         <Panel
-          title="Appliances"
+          title={msg("Appliances")}
           actions={
             <>
               <label htmlFor="eb-preset" className="sr-only">
@@ -157,25 +157,25 @@ export default function ElectricityBillCalculator() {
           <p className="mt-2 text-[11px] text-ink-muted">Wattage is on the appliance label. Fridges and ACs cycle on and off, so use average draw or the running hours of the compressor.</p>
         </Panel>
 
-        <Panel title="Tariff">
+        <Panel title={msg("Tariff")}>
           <div className="space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <SegmentedControl
-                label="Pricing"
+                label={msg("Pricing")}
                 value={mode}
                 onChange={setMode}
                 size="sm"
                 options={[
-                  { value: "flat", label: "Flat rate" },
-                  { value: "slab", label: "Slabs (telescopic)" },
+                  { value: "flat", label: msg("Flat rate") },
+                  { value: "slab", label: msg("Slabs (telescopic)") },
                 ]}
               />
-              <Field label="Currency" htmlFor="eb-cur">
+              <Field label={msg("Currency")} htmlFor="eb-cur">
                 <Select id="eb-cur" value={currency} onChange={setCurrency} options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
               </Field>
             </div>
             {mode === "flat" ? (
-              <Field label="Price per unit (kWh)" htmlFor="eb-flat">
+              <Field label={msg("Price per unit (kWh)")} htmlFor="eb-flat">
                 <input id="eb-flat" inputMode="decimal" className={`${cell} max-w-[160px] font-mono`} value={flat} onChange={(e) => setFlat(e.target.value)} />
               </Field>
             ) : (
@@ -200,13 +200,13 @@ export default function ElectricityBillCalculator() {
               </div>
             )}
             <div className="grid grid-cols-3 gap-2">
-              <Field label="Days" htmlFor="eb-days">
+              <Field label={msg("Days")} htmlFor="eb-days">
                 <input id="eb-days" inputMode="numeric" className={`${cell} font-mono`} value={days} onChange={(e) => setDays(e.target.value)} />
               </Field>
-              <Field label="Fixed charge" htmlFor="eb-fixed">
+              <Field label={msg("Fixed charge")} htmlFor="eb-fixed">
                 <input id="eb-fixed" inputMode="decimal" className={`${cell} font-mono`} value={fixed} onChange={(e) => setFixed(e.target.value)} />
               </Field>
-              <Field label="Tax / duty %" htmlFor="eb-tax">
+              <Field label={msg("Tax / duty %")} htmlFor="eb-tax">
                 <input id="eb-tax" inputMode="decimal" className={`${cell} font-mono`} value={tax} onChange={(e) => setTax(e.target.value)} />
               </Field>
             </div>
@@ -222,10 +222,10 @@ export default function ElectricityBillCalculator() {
             <ResultHero label={`Estimated bill for ${result.d} days`} value={money(result.total, currency)} sub={`${num(result.units, 1)} units (kWh) · ${money(result.total / Math.max(result.units, 1e-9), currency)} per unit overall`} />
             <StatGrid
               items={[
-                { label: "Energy charge", value: money(result.energy, currency) },
-                { label: "Units per day", value: `${num(result.units / result.d, 2)} kWh` },
-                { label: "Fixed charge", value: money(result.fixedCharge, currency) },
-                { label: "Tax / duty", value: money(result.taxAmount, currency) },
+                { label: msg("Energy charge"), value: money(result.energy, currency) },
+                { label: msg("Units per day"), value: `${num(result.units / result.d, 2)} kWh` },
+                { label: msg("Fixed charge"), value: money(result.fixedCharge, currency) },
+                { label: msg("Tax / duty"), value: money(result.taxAmount, currency) },
               ]}
             />
             {result.units > 0 && (
@@ -235,8 +235,8 @@ export default function ElectricityBillCalculator() {
             )}
             {result.parts.length > 0 && (
               <DataTable
-                caption="Slab breakdown"
-                columns={["Units", "Rate", "Amount"]}
+                caption={msg("Slab breakdown")}
+                columns={[msg("Units"), msg("Rate"), msg("Amount")]}
                 rows={result.parts.map((p) => [`${num(p.from, 0)}–${num(p.to, 1)} (${num(p.units, 1)})`, money(p.rate, currency), money(p.amount, currency)])}
                 maxHeight="20vh"
               />

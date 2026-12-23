@@ -11,6 +11,8 @@
  */
 
 import { syllables, words } from "@/features/tools/everyday/text-core";
+import { msg } from "@/i18n/msg";
+import { makeTranslate } from "@/i18n/format";
 
 const ABBREV = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|Inc|Ltd|No|Fig|approx|Mt|Gen|Col|Lt|Sgt|Rev|Hon)\./gi;
 
@@ -136,21 +138,21 @@ export function analyse(text: string, wpmRead = 238, wpmSpeak = 140): Readabilit
 }
 
 /** Plain-language reading level for a US grade. */
-export function gradeLabel(grade: number): string {
-  if (grade < 1) return "Kindergarten";
-  if (grade <= 5) return `Grade ${Math.round(grade)}: very easy`;
-  if (grade <= 8) return `Grade ${Math.round(grade)}: plain English`;
-  if (grade <= 12) return `Grade ${Math.round(grade)}: high school`;
-  if (grade <= 16) return "College level";
-  return "Graduate / academic";
+export function gradeLabel(grade: number, t = makeTranslate(undefined)): string {
+  if (grade < 1) return msg("Kindergarten");
+  if (grade <= 5) return t("Grade {grade}: very easy", { grade: String(Math.round(grade)) });
+  if (grade <= 8) return t("Grade {grade}: plain English", { grade: String(Math.round(grade)) });
+  if (grade <= 12) return t("Grade {grade}: high school", { grade: String(Math.round(grade)) });
+  if (grade <= 16) return msg("College level");
+  return msg("Graduate / academic");
 }
 
 export function easeLabel(score: number): string {
-  if (score >= 90) return "Very easy";
-  if (score >= 80) return "Easy";
-  if (score >= 70) return "Fairly easy";
-  if (score >= 60) return "Plain English";
-  if (score >= 50) return "Fairly difficult";
-  if (score >= 30) return "Difficult";
-  return "Very difficult";
+  if (score >= 90) return msg("Very easy");
+  if (score >= 80) return msg("Easy");
+  if (score >= 70) return msg("Fairly easy");
+  if (score >= 60) return msg("Plain English");
+  if (score >= 50) return msg("Fairly difficult");
+  if (score >= 30) return msg("Difficult");
+  return msg("Very difficult");
 }

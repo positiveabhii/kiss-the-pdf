@@ -16,13 +16,15 @@ import { ogTextAction } from "./design-ai";
 import { OG_TEMPLATES, type Og, type OgTemplate } from "./templates/og";
 import { DESIGN_FONT_OPTIONS, designFontStack, ensureDesignFont } from "./templates/library-fonts";
 import { LazyCanvas, TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const THEMES: { name: string; bg: string; bg2: string; fg: string; accent: string; gradient: boolean }[] = [
-  { name: "Violet", bg: "#5b3df5", bg2: "#ff9ccf", fg: "#ffffff", accent: "#ffd45c", gradient: true },
-  { name: "Paper", bg: "#fffaf0", bg2: "#f3ead7", fg: "#1a1625", accent: "#5b3df5", gradient: false },
-  { name: "Night", bg: "#0f172a", bg2: "#1e3a8a", fg: "#f8fafc", accent: "#38bdf8", gradient: true },
-  { name: "Mint", bg: "#9bebc2", bg2: "#ffd45c", fg: "#10231a", accent: "#1a1625", gradient: true },
-  { name: "Coral", bg: "#ff8a6b", bg2: "#ffd45c", fg: "#1a1625", accent: "#ffffff", gradient: true },
+  { name: msg("Violet"), bg: "#5b3df5", bg2: "#ff9ccf", fg: "#ffffff", accent: "#ffd45c", gradient: true },
+  { name: msg("Paper"), bg: "#fffaf0", bg2: "#f3ead7", fg: "#1a1625", accent: "#5b3df5", gradient: false },
+  { name: msg("Night"), bg: "#0f172a", bg2: "#1e3a8a", fg: "#f8fafc", accent: "#38bdf8", gradient: true },
+  { name: msg("Mint"), bg: "#9bebc2", bg2: "#ffd45c", fg: "#10231a", accent: "#1a1625", gradient: true },
+  { name: msg("Coral"), bg: "#ff8a6b", bg2: "#ffd45c", fg: "#1a1625", accent: "#ffffff", gradient: true },
 ];
 
 function font(o: Og, weight: number, size: number) {
@@ -304,6 +306,8 @@ export function drawOg(ctx: CanvasRenderingContext2D, o: Og, logo: HTMLImageElem
 
 /** 1200×630 Open Graph / Twitter card designer with PNG/JPG export and meta tags. */
 export default function OgImageGenerator() {
+  const t = useT();
+  const tr = t;
   const [o, setO] = useState<Og>({ ...OG_TEMPLATES[0].style, ...OG_TEMPLATES[0].sample });
   const [templateId, setTemplateId] = useState<string | undefined>(OG_TEMPLATES[0].id);
   /** Once the person edits the text, templates only change the design. */
@@ -353,7 +357,7 @@ export default function OgImageGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Social card templates"
+            title={msg("Social card templates")}
             columns="grid-cols-2"
             templates={OG_TEMPLATES}
             selectedId={templateId}
@@ -373,8 +377,8 @@ export default function OgImageGenerator() {
             )}
           />
           <DesignAiRow
-            title="AI card text"
-            hint="Describe the page to write the title, subtitle and tag."
+            title={msg("AI card text")}
+            hint={msg("Describe the page to write the title, subtitle and tag.")}
             actions={[
               {
                 ...ogTextAction({ title: o.title, subtitle: o.subtitle, tag: o.tag, site: o.site }, (r) => {
@@ -386,53 +390,53 @@ export default function OgImageGenerator() {
                     {r.tag && <span className="inline-block rounded-full bg-butter px-2 py-0.5 text-[11px] font-bold text-ink">{r.tag}</span>}
                     <p className="font-display text-[17px] font-extrabold leading-tight text-ink">{r.title}</p>
                     {r.subtitle && <p className="text-[13px] text-ink-soft">{r.subtitle}</p>}
-                    <p className="font-mono text-[10px] text-ink-muted">Title {r.title.length} characters</p>
+                    <p className="font-mono text-[10px] text-ink-muted">{t("Title {count} characters", { count: r.title.length })}</p>
                   </div>
                 ),
               },
             ]}
           />
-          <Field label="Layout" htmlFor="og-layout">
+          <Field label={msg("Layout")} htmlFor="og-layout">
             <Select
               id="og-layout"
               value={o.layout}
               onChange={(v) => set("layout", v)}
               options={[
-                { value: "classic", label: "Classic" },
-                { value: "centered", label: "Centred" },
-                { value: "split", label: "Split with panel" },
-                { value: "bold", label: "Bold card" },
-                { value: "minimal", label: "Minimal editorial" },
-                { value: "event", label: "Event (date in tag, e.g. 18 JUN)" },
-                { value: "quote", label: "Quote (subtitle = author)" },
+                { value: "classic", label: msg("Classic") },
+                { value: "centered", label: msg("Centred") },
+                { value: "split", label: msg("Split with panel") },
+                { value: "bold", label: msg("Bold card") },
+                { value: "minimal", label: msg("Minimal editorial") },
+                { value: "event", label: msg("Event (date in tag, e.g. 18 JUN)") },
+                { value: "quote", label: msg("Quote (subtitle = author)") },
               ]}
             />
           </Field>
-          <Field label="Title" htmlFor="og-title">
+          <Field label={msg("Title")} htmlFor="og-title">
             <TextArea id="og-title" rows={2} value={o.title} onChange={(e) => setText("title", e.target.value)} className="min-h-[56px]" />
           </Field>
-          <Field label="Subtitle" htmlFor="og-sub">
+          <Field label={msg("Subtitle")} htmlFor="og-sub">
             <TextArea id="og-sub" rows={2} value={o.subtitle} onChange={(e) => setText("subtitle", e.target.value)} className="min-h-[56px]" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Tag" htmlFor="og-tag">
+            <Field label={msg("Tag")} htmlFor="og-tag">
               <TextInput id="og-tag" value={o.tag} onChange={(e) => setText("tag", e.target.value)} />
             </Field>
-            <Field label="Site name" htmlFor="og-site">
+            <Field label={msg("Site name")} htmlFor="og-site">
               <TextInput id="og-site" value={o.site} onChange={(e) => setText("site", e.target.value)} />
             </Field>
           </div>
-          <Field label="Page URL (for the meta tags)" htmlFor="og-url">
+          <Field label={msg("Page URL (for the meta tags)")} htmlFor="og-url">
             <TextInput id="og-url" value={pageUrl} onChange={(e) => setPageUrl(e.target.value)} className="font-mono text-xs" />
           </Field>
           <div className="space-y-2">
-            <GroupLabel>Logo (optional)</GroupLabel>
+            <GroupLabel>{t("Logo (optional)")}</GroupLabel>
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <FileDropZone
                   compact
                   accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
-                  title={logoName ? `Replace ${logoName}` : "Choose a logo"}
+                  title={logoName ? t("Replace {name}", { name: logoName }) : msg("Choose a logo")}
                   onFiles={async (f) => {
                     try {
                       const r = await readIconFile(f[0]);
@@ -440,57 +444,57 @@ export default function OgImageGenerator() {
                       setLogoName(f[0].name);
                       setError("");
                     } catch (e) {
-                      setError(e instanceof Error ? e.message : "This logo couldn't be read.");
+                      setError(e instanceof Error ? e.message : msg("This logo couldn't be read."));
                     }
                   }}
-                  onRejected={() => setError("Use a PNG, JPG, WebP or SVG logo.")}
+                  onRejected={() => setError(msg("Use a PNG, JPG, WebP or SVG logo."))}
                 />
               </div>
               {logo && (
-                <button type="button" aria-label="Remove logo" onClick={() => (setLogo(null), setLogoName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
+                <button type="button" aria-label={t("Remove logo")} onClick={() => (setLogo(null), setLogoName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
                   <X size={16} />
                 </button>
               )}
             </div>
           </div>
           <div className="space-y-2 border-t-2 border-ink/10 pt-3">
-            <GroupLabel>Colours</GroupLabel>
+            <GroupLabel>{t("Colours")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
               {THEMES.map((t) => (
                 <SmallButton key={t.name} onClick={() => setO((p) => ({ ...p, bg: t.bg, bg2: t.bg2, fg: t.fg, accent: t.accent, gradient: t.gradient }))}>
                   <span className="h-3 w-3 rounded-sm border border-ink" style={{ background: t.gradient ? `linear-gradient(135deg, ${t.bg}, ${t.bg2})` : t.bg }} aria-hidden="true" />
-                  {t.name}
+                  {tr(t.name)}
                 </SmallButton>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <ColorField id="og-bg" label="Background" value={o.bg} onChange={(v) => set("bg", v)} />
-              {o.gradient && <ColorField id="og-bg2" label="Gradient end" value={o.bg2} onChange={(v) => set("bg2", v)} />}
-              <ColorField id="og-fg" label="Text" value={o.fg} onChange={(v) => set("fg", v)} />
-              <ColorField id="og-accent" label="Accent" value={o.accent} onChange={(v) => set("accent", v)} />
+              <ColorField id="og-bg" label={msg("Background")} value={o.bg} onChange={(v) => set("bg", v)} />
+              {o.gradient && <ColorField id="og-bg2" label={msg("Gradient end")} value={o.bg2} onChange={(v) => set("bg2", v)} />}
+              <ColorField id="og-fg" label={msg("Text")} value={o.fg} onChange={(v) => set("fg", v)} />
+              <ColorField id="og-accent" label={msg("Accent")} value={o.accent} onChange={(v) => set("accent", v)} />
             </div>
-            <Checkbox id="og-gradient" label="Gradient background" checked={o.gradient} onChange={(v) => set("gradient", v)} />
+            <Checkbox id="og-gradient" label={msg("Gradient background")} checked={o.gradient} onChange={(v) => set("gradient", v)} />
             {o.gradient && (
-              <Field label="Gradient angle" htmlFor="og-angle">
+              <Field label={msg("Gradient angle")} htmlFor="og-angle">
                 <RangeInput id="og-angle" min={0} max={360} value={o.angle} onChange={(v) => set("angle", v)} format={(v) => `${v}°`} />
               </Field>
             )}
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Pattern" htmlFor="og-pattern">
+              <Field label={msg("Pattern")} htmlFor="og-pattern">
                 <Select
                   id="og-pattern"
                   value={o.pattern}
                   onChange={(v) => set("pattern", v)}
                   options={[
-                    { value: "none", label: "None" },
-                    { value: "dots", label: "Dots" },
-                    { value: "grid", label: "Grid" },
-                    { value: "diagonal", label: "Diagonal lines" },
-                    { value: "glow", label: "Accent glow" },
+                    { value: "none", label: msg("None") },
+                    { value: "dots", label: msg("Dots") },
+                    { value: "grid", label: msg("Grid") },
+                    { value: "diagonal", label: msg("Diagonal lines") },
+                    { value: "glow", label: msg("Accent glow") },
                   ]}
                 />
               </Field>
-              <Field label="Font" htmlFor="og-font">
+              <Field label={msg("Font")} htmlFor="og-font">
                 <Select id="og-font" value={o.font} onChange={(v) => set("font", v)} options={DESIGN_FONT_OPTIONS} />
               </Field>
             </div>
@@ -498,16 +502,16 @@ export default function OgImageGenerator() {
         </>
       }
     >
-      <Panel title="Preview · 1200×630" bodyClassName="p-2 bg-cream">
-        <canvas ref={ref} width={W} height={H} role="img" aria-label={`Social card: ${o.title}`} className="block h-auto w-full rounded-lg border-2 border-ink" />
+      <Panel title={msg("Preview · 1200×630")} bodyClassName="p-2 bg-cream">
+        <canvas ref={ref} width={W} height={H} role="img" aria-label={t("Social card: {title}", { title: o.title })} className="block h-auto w-full rounded-lg border-2 border-ink" />
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download PNG" fileName={`${fileBase}.png`} onError={setError} make={() => exportAs("image/png")} />
+        <ExportButton primary label={msg("Download PNG")} fileName={`${fileBase}.png`} onError={setError} make={() => exportAs("image/png")} />
         <ExportButton label="JPG" fileName={`${fileBase}.jpg`} onError={setError} make={() => exportAs("image/jpeg")} />
-        <span className="text-[11px] text-ink-muted">System fonts come from your device and library fonts from this site, so the image matches the preview.</span>
+        <span className="text-[11px] text-ink-muted">{t("System fonts come from your device and library fonts from this site, so the image matches the preview.")}</span>
       </div>
       <ErrorText>{error}</ErrorText>
-      <CodeTabs title="Meta tags" items={[{ label: "HTML", code: ogMetaTags({ title: o.title, description: o.subtitle, url: pageUrl, image: imageUrl, siteName: o.site }) }]} />
+      <CodeTabs title={msg("Meta tags")} items={[{ label: "HTML", code: ogMetaTags({ title: o.title, description: o.subtitle, url: pageUrl, image: imageUrl, siteName: o.site }) }]} />
     </SplitTool>
   );
 }

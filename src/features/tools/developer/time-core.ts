@@ -1,4 +1,5 @@
 /** Unix timestamp ⇄ date conversions in any IANA time zone. Pure; uses Intl only. */
+import { msg } from "@/i18n/msg";
 
 export type EpochUnit = "auto" | "s" | "ms" | "us" | "ns";
 
@@ -12,15 +13,23 @@ export function guessUnit(intDigits: number): Exclude<EpochUnit, "auto"> {
   return "ns";
 }
 
-export type Parsed = { ms: number; detected: string };
+/** `detected` is the English text; `parts` are its translatable pieces (first one, then any qualifiers). */
+export type Parsed = { ms: number; detected: string; parts: string[] };
+
+const UNIT_SOURCE: Record<Exclude<EpochUnit, "auto">, string> = {
+  s: msg("Unix time in seconds"),
+  ms: msg("Unix time in milliseconds"),
+  us: msg("Unix time in microseconds"),
+  ns: msg("Unix time in nanoseconds"),
+};
 
 const MAX_MS = 8.64e15; // ECMAScript Date range: ±100,000,000 days
 
 /** Parses an epoch number (any unit) or a date string (ISO 8601, RFC 2822, "now"). */
 export function parseTime(input: string, unit: EpochUnit = "auto"): Parsed {
   const s = input.trim();
-  if (!s) throw new Error("Enter a Unix timestamp or a date.");
-  if (/^now$/i.test(s)) return { ms: Date.now(), detected: "Current time" };
+  if (!s) throw new Error(msg("Enter a Unix timestamp or a date."));
+  if (/^now$/i.test(s)) return { ms: Date.now(), detected: "Current time", parts: [msg("Current time")] };
   const numeric = s.replace(/[_,\s]/g, "");
   if (/^[-+]?\d+(\.\d+)?$/.test(numeric)) {
     const neg = numeric.startsWith("-");
@@ -28,19 +37,21 @@ export function parseTime(input: string, unit: EpochUnit = "auto"): Parsed {
     const u = unit === "auto" ? guessUnit(intDigits) : unit;
     const n = Number(numeric);
     const ms = u === "s" ? n * 1000 : u === "ms" ? n : u === "us" ? n / 1000 : n / 1e6;
-    if (!Number.isFinite(ms) || Math.abs(ms) > MAX_MS) throw new Error("That timestamp is outside the range a date can represent (about ±275,000 years).");
-    return { ms: u === "s" || u === "ms" ? ms : Math.trunc(ms * 1000) / 1000, detected: `Unix time in ${UNIT_LABEL[u]}${unit === "auto" ? " (detected from length)" : ""}${neg ? ", before 1970" : ""}` };
+    if (!Number.isFinite(ms) || Math.abs(ms) > MAX_MS) throw new Error(msg("That timestamp is outside the range a date can represent (about ±275,000 years)."));
+    return {
+      ms: u === "s" || u === "ms" ? ms : Math.trunc(ms * 1000) / 1000,
+      detected: `Unix time in ${UNIT_LABEL[u]}${unit === "auto" ? " (detected from length)" : ""}${neg ? ", before 1970" : ""}`,
+      parts: [UNIT_SOURCE[u], ...(unit === "auto" ? [msg("detected from length")] : []), ...(neg ? [msg("before 1970")] : [])],
+    };
   }
   // Date strings. Date.parse handles ISO 8601 and RFC 2822 reliably in every engine.
   const iso = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/i.test(s);
   const ms = Date.parse(iso ? s.replace(" ", "T") : s);
-  if (Number.isNaN(ms)) throw new Error('Not recognised. Use a Unix timestamp (1700000000), ISO 8601 (2024-05-01T12:00:00Z) or RFC 2822 (Wed, 01 May 2024 12:00:00 GMT).');
+  if (Number.isNaN(ms)) throw new Error(msg('Not recognised. Use a Unix timestamp (1700000000), ISO 8601 (2024-05-01T12:00:00Z) or RFC 2822 (Wed, 01 May 2024 12:00:00 GMT).'));
   const hasZone = /(Z|[+-]\d{2}:?\d{2}|GMT|UTC|[ECMP][SD]T)\s*$/i.test(s);
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(s);
-  return {
-    ms,
-    detected: dateOnly ? "ISO date (read as midnight UTC)" : hasZone ? "Date string with time zone" : "Date string without a zone (read in your local time zone)",
-  };
+  const detected = dateOnly ? msg("ISO date (read as midnight UTC)") : hasZone ? msg("Date string with time zone") : msg("Date string without a zone (read in your local time zone)");
+  return { ms, detected, parts: [detected] };
 }
 
 /** Offset of `zone` from UTC at instant `ms`, in minutes (e.g. +330 for India). */

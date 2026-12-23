@@ -9,6 +9,9 @@ import { bytes, num } from "@/features/tools/kit/format";
 import { DownloadButton, Panel, Workbench } from "@/features/tools/kit/ui";
 import { FileCard, LargeFileNotice, PasswordFields, ProgressBar, vaultMessage } from "./VaultUi";
 import { HEADER_SIZE, decryptBlob, parseHeader, safeOutputName, type VaultHeader } from "./vault";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type Phase =
   | { kind: "idle" }
@@ -19,6 +22,7 @@ type Phase =
 type Inspect = { file: File; header: VaultHeader | null; error: string | null };
 
 export default function DecryptFile() {
+  const t = useT();
   const [picked, setPicked] = useState<Inspect | null>(null);
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
@@ -44,7 +48,7 @@ export default function DecryptFile() {
   };
 
   const working = phase.kind === "working";
-  const blocker = !picked?.header ? "Choose a file encrypted with Encrypt File." : !password ? "Enter the password." : null;
+  const blocker = !picked?.header ? msg("Choose a file encrypted with Encrypt File.") : !password ? msg("Enter the password.") : null;
 
   const run = async () => {
     if (!picked?.header || blocker || working) return;
@@ -60,7 +64,7 @@ export default function DecryptFile() {
         kind: "done",
         blob,
         fileName: meta.text ? "decrypted-text.txt" : safeOutputName(meta, picked.file.name),
-        type: meta.type || "unknown type",
+        type: meta.type || msg("unknown type"),
         text: !!meta.text,
       });
     } catch (e) {
@@ -71,10 +75,12 @@ export default function DecryptFile() {
   if (!picked) {
     return (
       <Workbench>
-        <FileDropZone accept="" onFiles={(f) => void pick(f[0])} title="Choose an encrypted file" formatsLabel=".ktpv files · Decrypted on your device" />
+        <FileDropZone accept="" onFiles={(f) => void pick(f[0])} title={msg("Choose an encrypted file")} formatsLabel={msg(".ktpv files · Decrypted on your device")} />
         <Notice>
-          Opens files made with <Link href="/encrypt-file" className="font-bold underline">Encrypt File</Link> on this site (the <code className="font-mono">.ktpv</code> format). It can&apos;t open
-          files from other programs such as 7-Zip, GPG or VeraCrypt.
+          {rich(t("Opens files made with <a>Encrypt File</a> on this site (the <code>.ktpv</code> format). It can't open files from other programs such as 7-Zip, GPG or VeraCrypt."), {
+            a: (c) => <Link href="/encrypt-file" className="font-bold underline">{c}</Link>,
+            code: (c) => <code className="font-mono">{c}</code>,
+          })}
         </Notice>
       </Workbench>
     );
@@ -85,64 +91,64 @@ export default function DecryptFile() {
     <Workbench>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">
-          <FileCard file={picked.file} onClear={reset} note={h ? `KTPV v${h.version}` : "not a KTPV file"} />
+          <FileCard file={picked.file} onClear={reset} note={h ? `KTPV v${h.version}` : t("not a KTPV file")} />
           {picked.error ? (
-            <Notice tone="error">{picked.error}</Notice>
+            <Notice tone="error">{t(picked.error)}</Notice>
           ) : (
             <>
-              <Panel title="Password">
+              <Panel title={msg("Password")}>
                 <PasswordFields idPrefix="dec-file" password={password} onPassword={setPassword} visible={visible} onVisible={setVisible} onEnter={run} />
               </Panel>
               <PrimaryButton onClick={run} disabled={!!blocker || working}>
-                <FileKey2 size={18} /> {working ? "Decrypting…" : "Decrypt file"}
+                <FileKey2 size={18} /> {working ? t("Decrypting…") : t("Decrypt file")}
               </PrimaryButton>
             </>
           )}
         </div>
 
         <div className="min-w-0 space-y-3">
-          <Panel title="Result">
+          <Panel title={msg("Result")}>
             {phase.kind === "idle" && (
               <p className="text-sm text-ink-soft">
-                {h ? "Enter the password and click Decrypt file. The original file comes back with its original name." : "Choose a different file."}
+                {h ? t("Enter the password and click Decrypt file. The original file comes back with its original name.") : t("Choose a different file.")}
               </p>
             )}
             {phase.kind === "working" && (
               <div className="space-y-3">
-                <ProgressBar done={phase.done} total={phase.total} label={phase.done === 0 ? "Checking password…" : "Decrypting"} />
-                <SecondaryButton onClick={() => abort.current?.abort()}>Cancel</SecondaryButton>
+                <ProgressBar done={phase.done} total={phase.total} label={phase.done === 0 ? t("Checking password…") : t("Decrypting")} />
+                <SecondaryButton onClick={() => abort.current?.abort()}>{t("Cancel")}</SecondaryButton>
               </div>
             )}
-            {phase.kind === "error" && <Notice tone="error">{phase.message}</Notice>}
+            {phase.kind === "error" && <Notice tone="error">{t(phase.message)}</Notice>}
             {phase.kind === "done" && (
               <div className="space-y-3">
                 <p className="text-sm font-semibold text-ink">
-                  Decrypted and verified: <span className="break-all font-mono">{phase.fileName}</span> · {bytes(phase.blob.size)} · {phase.type}
+                  {rich(t("Decrypted and verified: <f>file</f>"), { f: () => <span className="break-all font-mono">{phase.fileName}</span> })} · {bytes(phase.blob.size)} · {t(phase.type)}
                 </p>
                 {phase.text && (
                   <Notice>
-                    This holds text from <Link href="/encrypt-text" className="font-bold underline">Encrypt Text</Link>; it&apos;s saved as a .txt file.
+                    {rich(t("This holds text from <a>Encrypt Text</a>; it's saved as a .txt file."), { a: (c) => <Link href="/encrypt-text" className="font-bold underline">{c}</Link> })}
                   </Notice>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <DownloadButton primary data={phase.blob} fileName={phase.fileName} label="Download file" />
+                  <DownloadButton primary data={phase.blob} fileName={phase.fileName} label={msg("Download file")} />
                   <SecondaryButton onClick={reset}>
-                    <RotateCcw size={13} /> Decrypt another
+                    <RotateCcw size={13} /> {t("Decrypt another")}
                   </SecondaryButton>
                 </div>
               </div>
             )}
           </Panel>
           {h && (
-            <Panel title="File header">
+            <Panel title={msg("File header")}>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px] text-ink-soft">
-                <dt>Format</dt>
-                <dd>KTPV version {h.version}</dd>
-                <dt>Cipher</dt>
+                <dt>{t("Format")}</dt>
+                <dd>{t("KTPV version {version}", { version: String(h.version) })}</dd>
+                <dt>{t("Cipher")}</dt>
                 <dd>AES-256-GCM</dd>
-                <dt>Key derivation</dt>
+                <dt>{t("Key derivation")}</dt>
                 <dd>PBKDF2-SHA-256 × {num(h.iterations, 0)}</dd>
-                <dt>Chunk size</dt>
+                <dt>{t("Chunk size")}</dt>
                 <dd>{bytes(h.chunkSize)}</dd>
               </dl>
             </Panel>

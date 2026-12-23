@@ -9,9 +9,12 @@ import { CodeTabs } from "./type-ui";
 import { TYPE_SCALE_TEMPLATES, type TypeScaleTemplate } from "./templates/scales";
 import { TemplatePicker } from "./templates/ui";
 import { RATIOS, SYSTEM_STACKS, fmt, lineHeightFor, scaleToCss, scaleToJson, scaleToTailwind, scaleToTailwindV4, typeScale, type Unit } from "./type-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Modular type scale with a live specimen and CSS / Tailwind / JSON output. */
 export default function TypeScaleGenerator() {
+  const t = useT();
   const t0 = TYPE_SCALE_TEMPLATES.find((t) => t.id === "design-system-core")!;
   const [base, setBase] = useState(t0.base);
   const [ratioKey, setRatioKey] = useState(String(t0.ratio));
@@ -49,7 +52,7 @@ export default function TypeScaleGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Type scale templates"
+            title={msg("Type scale templates")}
             templates={TYPE_SCALE_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -60,66 +63,66 @@ export default function TypeScaleGenerator() {
               return (
                 <div className="flex h-full w-full flex-col justify-center gap-0.5 overflow-hidden bg-white px-2 text-ink" style={{ fontFamily: stack }}>
                   <span className="truncate font-bold leading-none" style={{ fontSize: Math.min(20, t.base * t.ratio ** Math.min(t.up, 4) * k) }}>{t.sample}</span>
-                  <span className="truncate font-semibold leading-tight" style={{ fontSize: t.base * t.ratio ** 2 * k }}>Subheading</span>
-                  <span className="truncate leading-snug text-ink-soft" style={{ fontSize: 10 }}>Body text at {t.base}px · ×{t.ratio}</span>
+                  <span className="truncate font-semibold leading-tight" style={{ fontSize: t.base * t.ratio ** 2 * k }}>{t("Subheading")}</span>
+                  <span className="truncate leading-snug text-ink-soft" style={{ fontSize: 10 }}>{tr("Body text at {base}px · ×{ratio}", { base: String(t.base), ratio: String(t.ratio) })}</span>
                 </div>
               );
             }}
           />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Base size" htmlFor="ts-base" hint="Body text size">
+            <Field label={msg("Base size")} htmlFor="ts-base" hint={msg("Body text size")}>
               <NumberInput id="ts-base" value={base} min={1} max={200} step={1} onChange={setBase} suffix="px" />
             </Field>
-            <Field label="Root size" htmlFor="ts-root" hint="1rem in px">
+            <Field label={msg("Root size")} htmlFor="ts-root" hint={msg("1rem in px")}>
               <NumberInput id="ts-root" value={root} min={1} max={100} step={1} onChange={setRoot} suffix="px" />
             </Field>
           </div>
-          <Field label="Scale ratio" htmlFor="ts-ratio">
+          <Field label={msg("Scale ratio")} htmlFor="ts-ratio">
             <Select
               id="ts-ratio"
               value={ratioKey}
               onChange={setRatioKey}
-              options={[...RATIOS.map((r) => ({ value: String(r.value), label: r.label })), { value: "custom", label: "Custom ratio" }]}
+              options={[...RATIOS.map((r) => ({ value: String(r.value), label: r.label })), { value: "custom", label: msg("Custom ratio") }]}
             />
           </Field>
           {ratioKey === "custom" && (
-            <Field label="Custom ratio" htmlFor="ts-custom">
+            <Field label={msg("Custom ratio")} htmlFor="ts-custom">
               <NumberInput id="ts-custom" value={custom} min={1.001} max={4} step={0.01} onChange={setCustom} />
             </Field>
           )}
-          <Field label="Steps above base" htmlFor="ts-up">
+          <Field label={msg("Steps above base")} htmlFor="ts-up">
             <RangeInput id="ts-up" min={0} max={10} value={up} onChange={setUp} />
           </Field>
-          <Field label="Steps below base" htmlFor="ts-down">
+          <Field label={msg("Steps below base")} htmlFor="ts-down">
             <RangeInput id="ts-down" min={0} max={5} value={down} onChange={setDown} />
           </Field>
           <SegmentedControl
-            label="Output unit"
+            label={msg("Output unit")}
             size="sm"
             value={unit}
             onChange={setUnit}
             options={[
-              { value: "rem", label: "rem" },
+              { value: "rem", label: msg("rem") },
               { value: "px", label: "px" },
             ]}
           />
-          <Field label="Variable prefix" htmlFor="ts-prefix" hint={`--${cleanPrefix}-base, --${cleanPrefix}-lg …`}>
+          <Field label={msg("Variable prefix")} htmlFor="ts-prefix" hint={`--${cleanPrefix}-base, --${cleanPrefix}-lg …`}>
             <TextInput id="ts-prefix" value={prefix} onChange={(e) => setPrefix(e.target.value)} className="font-mono" />
           </Field>
-          <Field label="Preview font" htmlFor="ts-font" hint="Installed fonts only, nothing is downloaded">
+          <Field label={msg("Preview font")} htmlFor="ts-font" hint={msg("Installed fonts only, nothing is downloaded")}>
             <Select id="ts-font" value={font} onChange={setFont} options={SYSTEM_STACKS.map((s) => ({ value: s.id, label: s.label }))} />
           </Field>
-          <Field label="Preview text" htmlFor="ts-sample">
+          <Field label={msg("Preview text")} htmlFor="ts-sample">
             <TextInput id="ts-sample" value={sample} onChange={(e) => setSample(e.target.value)} />
           </Field>
         </>
       }
     >
       {"error" in result ? (
-        <Notice tone="warning">{result.error}</Notice>
+        <Notice tone="warning">{t(result.error ?? "")}</Notice>
       ) : (
         <>
-          <Panel title={`Specimen · ratio ${fmt(ratio, 3)}`} bodyClassName="p-0">
+          <Panel title={t("Specimen · ratio {ratio}", { ratio: fmt(ratio, 3) })} bodyClassName="p-0">
             <ul className="kp-scroll max-h-[42dvh] divide-y-2 divide-ink/10 overflow-auto">
               {result.steps!.map((s) => (
                 <li key={s.step} className={s.step === 0 ? "bg-butter-soft/60 px-3 py-2" : "px-3 py-2"}>
@@ -127,7 +130,7 @@ export default function TypeScaleGenerator() {
                     <span className="text-ink">{s.name}</span>
                     <span>{fmt(s.px, 2)}px</span>
                     <span>{fmt(s.rem, 4)}rem</span>
-                    <span>line-height {lineHeightFor(s.px)}</span>
+                    <span>{t("line-height {value}", { value: String(lineHeightFor(s.px)) })}</span>
                   </div>
                   <p className="truncate text-ink" style={{ fontFamily: stack, fontSize: `${s.px}px`, lineHeight: lineHeightFor(s.px) }}>
                     {sample || "Aa"}
@@ -138,7 +141,7 @@ export default function TypeScaleGenerator() {
           </Panel>
           <CodeTabs
             outputs={[
-              { label: "CSS variables", code: scaleToCss(result.steps!, unit, cleanPrefix), fileName: "type-scale.css", mime: "text/css" },
+              { label: msg("CSS variables"), code: scaleToCss(result.steps!, unit, cleanPrefix), fileName: "type-scale.css", mime: "text/css" },
               { label: "Tailwind v4", code: scaleToTailwindV4(result.steps!, unit), fileName: "type-scale.css", mime: "text/css" },
               { label: "Tailwind v3", code: scaleToTailwind(result.steps!, unit), fileName: "tailwind.config.js", mime: "text/javascript" },
               { label: "JSON", code: scaleToJson(result.steps!), fileName: "type-scale.json", mime: "application/json" },

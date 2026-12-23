@@ -14,6 +14,7 @@
  * comes out upright to the viewer, just as it was on screen.
  */
 
+import { msg } from "@/i18n/msg";
 import type { StampFont, StampStyle } from "./stamps";
 
 export type Pt = { x: number; y: number };
@@ -372,33 +373,33 @@ export function translateObject<T extends EditObject>(o: T, dx: number, dy: numb
 export function objectLabel(o: EditObject): string {
   switch (o.type) {
     case "text":
-      return "Text";
+      return msg("Text");
     case "image":
-      return "Image";
+      return msg("Image");
     case "rect":
-      return "Rectangle";
+      return msg("Rectangle");
     case "ellipse":
-      return "Ellipse";
+      return msg("Ellipse");
     case "whiteout":
-      return "Whiteout";
+      return msg("Whiteout");
     case "line":
-      return "Line";
+      return msg("Line");
     case "arrow":
-      return "Arrow";
+      return msg("Arrow");
     case "polygon":
-      return "Polygon";
+      return msg("Polygon");
     case "ink":
-      return o.smooth ? "Pen stroke" : "Drawing";
+      return o.smooth ? msg("Pen stroke") : msg("Drawing");
     case "highlight":
-      return "Highlight";
+      return msg("Highlight");
     case "underline":
-      return "Underline";
+      return msg("Underline");
     case "strikeout":
-      return "Strikethrough";
+      return msg("Strikethrough");
     case "note":
-      return o.kind === "sticky" ? "Sticky note" : "Comment";
+      return o.kind === "sticky" ? msg("Sticky note") : msg("Comment");
     case "stamp":
-      return "Stamp";
+      return msg("Stamp");
   }
 }
 

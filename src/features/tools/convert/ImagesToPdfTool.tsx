@@ -18,6 +18,8 @@ import type { FitMode, OrientationChoice, PageSizeChoice } from "./ops/layout";
 import { acceptFor, type ImageFormat } from "./ops/sniff";
 import { useImageList, type ImageLimits } from "./useImageList";
 import { useRunner } from "./useRunner";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * The one images → PDF tool. JPG/PNG/WebP/GIF/BMP/TIFF/SVG to PDF and
@@ -51,33 +53,33 @@ const MARGIN_PT: Record<Margin, number> = { none: 0, small: 18, large: 36 };
 const PAGE_SIZE_OPTIONS: { value: PageSizeChoice; label: string }[] = [
   { value: "A4", label: "A4" },
   { value: "Letter", label: "Letter" },
-  { value: "fit", label: "Fit to image" },
+  { value: "fit", label: msg("Fit to image") },
 ];
 const BASIC_ORIENTATION: { value: OrientationChoice; label: string }[] = [
-  { value: "portrait", label: "Portrait" },
-  { value: "landscape", label: "Landscape" },
+  { value: "portrait", label: msg("Portrait") },
+  { value: "landscape", label: msg("Landscape") },
 ];
 const FULL_ORIENTATION: { value: OrientationChoice; label: string }[] = [
-  { value: "auto", label: "Auto (match image)" },
+  { value: "auto", label: msg("Auto (match image)") },
   ...BASIC_ORIENTATION,
 ];
 const MARGIN_OPTIONS: { value: Margin; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "small", label: "Small" },
-  { value: "large", label: "Large" },
+  { value: "none", label: msg("None") },
+  { value: "small", label: msg("Small") },
+  { value: "large", label: msg("Large") },
 ];
 const FIT_OPTIONS: { value: FitMode; label: string }[] = [
-  { value: "fit", label: "Fit whole image" },
-  { value: "fill", label: "Fill page (crop)" },
+  { value: "fit", label: msg("Fit whole image") },
+  { value: "fill", label: msg("Fill page (crop)") },
 ];
 const BACKGROUND_OPTIONS: { value: Background; label: string }[] = [
-  { value: "none", label: "None (keep transparency)" },
-  { value: "white", label: "White" },
-  { value: "custom", label: "Color" },
+  { value: "none", label: msg("None (keep transparency)") },
+  { value: "white", label: msg("White") },
+  { value: "custom", label: msg("Color") },
 ];
 const GIF_OPTIONS: { value: GifFrames; label: string }[] = [
-  { value: "first", label: "First frame only" },
-  { value: "all", label: "Every frame as a page" },
+  { value: "first", label: msg("First frame only") },
+  { value: "all", label: msg("Every frame as a page") },
 ];
 const SVG_DPI_OPTIONS: { value: number; label: string }[] = [
   { value: 150, label: "150" },
@@ -94,6 +96,7 @@ export function ImagesToPdfTool({
   layout = "full",
   notice,
 }: ImagesToPdfToolProps) {
+  const t = useT();
   const list = useImageList(limits, formats);
   const runner = useRunner();
   const full = layout === "full";
@@ -138,12 +141,12 @@ export function ImagesToPdfTool({
         const file = items[i].file;
         const add = (img: PreparedImage) => addImagePage(doc, img, pageLayout).then(() => undefined);
         try {
-          const report = await decodeImageFile(file, decodeOpts, add, signal);
+          const report = await decodeImageFile(file, { ...decodeOpts, t }, add, signal);
           notes.push(...report.notes);
         } catch (err) {
           // pdf-lib rejects a few unusual JPEG/PNG encodings; redraw them through a canvas.
           if (err instanceof Error && /Could not embed image/.test(err.message)) {
-            const report = await decodeImageFile(file, { ...decodeOpts, forceCanvas: true }, add, signal);
+            const report = await decodeImageFile(file, { ...decodeOpts, t, forceCanvas: true }, add, signal);
             notes.push(...report.notes);
           } else throw err;
         }
@@ -151,16 +154,21 @@ export function ImagesToPdfTool({
       const data = await saveImageDoc(doc);
       const pages = doc.getPageCount();
       const fileName = `${baseFilename}.pdf`;
+      const size = formatFileSize(data.byteLength);
       const what =
         pages === items.length
-          ? `Combined ${items.length} image${items.length === 1 ? "" : "s"}`
-          : `Made ${pages} pages from ${items.length} image${items.length === 1 ? "" : "s"}`;
+          ? items.length === 1
+            ? t("Combined 1 image into {file} · {size}", { file: fileName, size })
+            : t("Combined {count} images into {file} · {size}", { count: items.length, file: fileName, size })
+          : items.length === 1
+            ? t("Made {pages} pages from 1 image into {file} · {size}", { pages, file: fileName, size })
+            : t("Made {pages} pages from {count} images into {file} · {size}", { pages, count: items.length, file: fileName, size });
       return {
         kind: "file",
         data,
         fileName,
-        title: "PDF created!",
-        summary: [`${what} into ${fileName} · ${formatFileSize(data.byteLength)}`, ...notes].join(" "),
+        title: msg("PDF created!"),
+        summary: [what, ...notes].join(" "),
       };
     });
 
@@ -172,14 +180,14 @@ export function ImagesToPdfTool({
   if (runner.phase === "processing") {
     return (
       <div className="w-full min-w-0 max-w-3xl mx-auto space-y-6">
-        <ToolProcessingState message="Creating PDF..." progress={runner.progress} onCancel={runner.cancel} />
+        <ToolProcessingState message={msg("Creating PDF...")} progress={runner.progress} onCancel={runner.cancel} />
       </div>
     );
   }
   if (runner.phase === "done" && runner.output) {
     return (
       <div className="w-full min-w-0 max-w-3xl mx-auto space-y-6">
-        <ToolResultView output={runner.output} onStartOver={startOver} startOverLabel="Convert another file" />
+        <ToolResultView output={runner.output} onStartOver={startOver} startOverLabel={msg("Convert another file")} />
       </div>
     );
   }
@@ -189,21 +197,26 @@ export function ImagesToPdfTool({
       <FileDropZone
         accept={acceptFor(formats)}
         multiple
-        title={list.adding ? "Reading images…" : selectTitle}
-        subtitle="Drag and drop one or more images here, or click to browse"
+        title={list.adding ? msg("Reading images…") : selectTitle}
+        subtitle={msg("Drag and drop one or more images here, or click to browse")}
         formatsLabel={formatsLabel}
         onFiles={(files) => void list.add(files)}
         onRejected={list.reject}
       />
 
       <p className="text-[11px] text-slate-500">
-        Up to {limits.maxImages} images · {formatFileSize(limits.maxImageSizeBytes)} each ·{" "}
-        {formatFileSize(limits.maxTotalBytes)} total
+        {t("Up to {count} images · {size} each · {total} total", {
+          count: limits.maxImages,
+          size: formatFileSize(limits.maxImageSizeBytes),
+          total: formatFileSize(limits.maxTotalBytes),
+        })}
       </p>
 
       {list.skipped.length > 0 && (
         <Notice tone="warning">
-          {list.skipped.length} file{list.skipped.length === 1 ? "" : "s"} skipped — {skippedReason}.
+          {list.skipped.length === 1
+            ? t("1 file skipped — {reason}.", { reason: t(skippedReason) })
+            : t("{count} files skipped — {reason}.", { count: list.skipped.length, reason: t(skippedReason) })}
         </Notice>
       )}
       {list.error && <Notice tone="error">{list.error}</Notice>}
@@ -213,7 +226,7 @@ export function ImagesToPdfTool({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Images ({items.length})
+                {t("Images ({count})", { count: items.length })}
               </h3>
               <button
                 type="button"
@@ -221,7 +234,7 @@ export function ImagesToPdfTool({
                 className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
               >
                 <Trash2 size={13} />
-                Clear all
+                {t("Clear all")}
               </button>
             </div>
             <ImageCards items={items} onMove={list.move} onRemove={list.remove} />
@@ -230,10 +243,10 @@ export function ImagesToPdfTool({
           {notice}
 
           <div className="p-4 bg-white border border-slate-200 rounded-lg space-y-4">
-            <SegmentedControl label="Page size" options={PAGE_SIZE_OPTIONS} value={pageSize} onChange={setPageSize} size="sm" />
+            <SegmentedControl label={msg("Page size")} options={PAGE_SIZE_OPTIONS} value={pageSize} onChange={setPageSize} size="sm" />
             <div className={pageSize === "fit" ? "opacity-40 pointer-events-none" : "opacity-100 pointer-events-auto"}>
               <SegmentedControl
-                label="Orientation"
+                label={msg("Orientation")}
                 options={full ? FULL_ORIENTATION : BASIC_ORIENTATION}
                 value={orientation}
                 onChange={setOrientation}
@@ -242,21 +255,21 @@ export function ImagesToPdfTool({
             </div>
             {pageSize === "fit" && (
               <p className="text-[11px] font-mono text-slate-500">
-                Fit mode: each page matches its image dimensions. Orientation is not used.
+                {t("Fit mode: each page matches its image dimensions. Orientation is not used.")}
               </p>
             )}
             {full && (
               <div className="flex flex-wrap items-end gap-4 pt-3 border-t border-slate-100">
-                <SegmentedControl label="Margin" options={MARGIN_OPTIONS} value={margin} onChange={setMargin} size="sm" />
+                <SegmentedControl label={msg("Margin")} options={MARGIN_OPTIONS} value={margin} onChange={setMargin} size="sm" />
                 <div className={pageSize === "fit" ? "opacity-40 pointer-events-none" : ""}>
-                  <SegmentedControl label="Image placement" options={FIT_OPTIONS} value={fit} onChange={setFit} size="sm" />
+                  <SegmentedControl label={msg("Image placement")} options={FIT_OPTIONS} value={fit} onChange={setFit} size="sm" />
                 </div>
               </div>
             )}
             {full && mayHaveTransparency && (
               <div className="flex flex-wrap items-end gap-4 pt-3 border-t border-slate-100">
                 <SegmentedControl
-                  label="Page background"
+                  label={msg("Page background")}
                   options={BACKGROUND_OPTIONS}
                   value={background}
                   onChange={setBackground}
@@ -267,21 +280,19 @@ export function ImagesToPdfTool({
             )}
             {hasAnimatedGif && (
               <div className="space-y-2 pt-3 border-t border-slate-100">
-                <SegmentedControl label="Animated GIFs" options={GIF_OPTIONS} value={gifFrames} onChange={setGifFrames} size="sm" />
+                <SegmentedControl label={msg("Animated GIFs")} options={GIF_OPTIONS} value={gifFrames} onChange={setGifFrames} size="sm" />
                 {gifFrames === "all" && !canSplitGif && (
                   <Notice tone="warning">
-                    This browser can&apos;t split GIF animations into frames, so only the first frame of each
-                    GIF will be used. Chrome, Edge or Safari 17+ can convert every frame.
+                    {t("This browser can't split GIF animations into frames, so only the first frame of each GIF will be used. Chrome, Edge or Safari 17+ can convert every frame.")}
                   </Notice>
                 )}
               </div>
             )}
             {hasSvg && (
               <div className="space-y-2 pt-3 border-t border-slate-100">
-                <SegmentedControl label="SVG resolution (DPI)" options={SVG_DPI_OPTIONS} value={svgDpi} onChange={setSvgDpi} size="sm" />
+                <SegmentedControl label={msg("SVG resolution (DPI)")} options={SVG_DPI_OPTIONS} value={svgDpi} onChange={setSvgDpi} size="sm" />
                 <p className="text-[11px] text-slate-500">
-                  SVGs are placed in the PDF as high-resolution images, not as vector graphics — text in
-                  them won&apos;t be selectable.
+                  {t("SVGs are placed in the PDF as high-resolution images, not as vector graphics — text in them won't be selectable.")}
                 </p>
               </div>
             )}
@@ -294,14 +305,14 @@ export function ImagesToPdfTool({
             className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md text-sm font-semibold transition-all shadow-2xs bg-slate-900 hover:bg-slate-800 text-white hover:shadow-xs active:translate-y-0.5 disabled:opacity-40"
           >
             <ImagePlus size={16} />
-            Convert {items.length > 1 ? `${items.length} images` : "image"} to PDF
-            {expectedPages !== items.length && ` (${expectedPages} pages)`}
+            {items.length > 1 ? t("Convert {count} images to PDF", { count: items.length }) : t("Convert image to PDF")}
+            {expectedPages !== items.length && ` ${t("({count} pages)", { count: expectedPages })}`}
           </button>
 
           {runner.phase === "error" && runner.error && (
             <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
               <AlertCircle size={14} className="shrink-0 mt-0.5" />
-              <span>Conversion failed: {runner.error}</span>
+              <span>{t("Conversion failed: {error}", { error: runner.error })}</span>
             </div>
           )}
         </>

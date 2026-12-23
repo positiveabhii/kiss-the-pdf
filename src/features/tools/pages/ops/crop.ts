@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "../../organization/ops/errors";
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 import { checkAborted, getPageInfo, visualMarginsToBox, type ProgressOptions } from "./geometry";
 import type { Margins } from "./units";
@@ -41,8 +43,9 @@ export async function cropPages(
     const w = vb.width - Math.max(0, b.left) - Math.max(0, b.right);
     const h = vb.height - Math.max(0, b.bottom) - Math.max(0, b.top);
     if (w < MIN_CROPPED_SIZE || h < MIN_CROPPED_SIZE) {
-      throw new UserFacingError(
-        `Page ${index + 1} is too small for these margins — nothing would be left. Use smaller margins or leave that page out.`
+      throw new TemplatedError(
+        msg("Page {page} is too small for these margins — nothing would be left. Use smaller margins or leave that page out."),
+        { page: index + 1 }
       );
     }
     page.setCropBox(x, y, w, h);

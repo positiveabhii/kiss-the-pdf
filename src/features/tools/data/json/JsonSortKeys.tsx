@@ -8,11 +8,14 @@ import { num } from "@/features/tools/kit/format";
 import { stringify, type Indent } from "@/features/tools/developer/json-core";
 import { sortJsonKeys } from "./sort";
 import { jsonStats, parseJsonLoc } from "./validate";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `{"version":3,"name":"api","scripts":{"test":"vitest","build":"tsc","dev":"vite"},"dependencies":{"zod":"^3.23.0","axios":"^1.7.0"},"items":[{"z":1,"a":2},{"item10":true,"item2":true,"Item1":true}]}`;
 
 /** Sort JSON object keys alphabetically at every level. */
 export default function JsonSortKeys() {
+  const t = useT();
   const [order, setOrder] = useState<"asc" | "desc">("asc");
   const [natural, setNatural] = useState(true);
   const [caseSensitive, setCaseSensitive] = useState(false);
@@ -20,12 +23,12 @@ export default function JsonSortKeys() {
 
   const transform = useCallback(
     (input: string) => {
-      const value = parseJsonLoc(input);
+      const value = parseJsonLoc(input, t);
       const output = stringify(sortJsonKeys(value, { order, natural, caseSensitive }), indent);
       const { objects } = jsonStats(value);
-      return { output, note: `Sorted the keys of ${num(objects, 0)} object${objects === 1 ? "" : "s"}. Arrays keep their original order.` };
+      return { output, note: objects === 1 ? t("Sorted the keys of 1 object. Arrays keep their original order.") : t("Sorted the keys of {count} objects. Arrays keep their original order.", { count: num(objects, 0) }) };
     },
-    [order, natural, caseSensitive, indent]
+    [order, natural, caseSensitive, indent, t]
   );
 
   return (
@@ -33,15 +36,15 @@ export default function JsonSortKeys() {
       transform={transform}
       sample={SAMPLE}
       inputLabel="JSON"
-      outputLabel="Sorted JSON"
-      inputPlaceholder='Paste JSON, e.g. {"b":1,"a":2}'
+      outputLabel={msg("Sorted JSON")}
+      inputPlaceholder={msg('Paste JSON, e.g. {"b":1,"a":2}')}
       outputFileName="sorted.json"
       outputMime="application/json"
       acceptFile=".json,application/json,text/plain"
       options={
         <>
           <SegmentedControl
-            label="Order"
+            label={msg("Order")}
             size="sm"
             value={order}
             onChange={setOrder}
@@ -51,20 +54,20 @@ export default function JsonSortKeys() {
             ]}
           />
           <SegmentedControl
-            label="Indentation"
+            label={msg("Indentation")}
             size="sm"
             value={indent}
             onChange={setIndent}
             options={[
-              { value: "2", label: "2 spaces" },
-              { value: "4", label: "4 spaces" },
-              { value: "tab", label: "Tabs" },
-              { value: "min", label: "Minify" },
+              { value: "2", label: msg("2 spaces") },
+              { value: "4", label: msg("4 spaces") },
+              { value: "tab", label: msg("Tabs") },
+              { value: "min", label: msg("Minify") },
             ]}
           />
           <div className="flex flex-col gap-1.5 pb-1">
-            <Checkbox id="jsk-natural" label="Natural numbers (item2 before item10)" checked={natural} onChange={setNatural} />
-            <Checkbox id="jsk-case" label="Case-sensitive (uppercase first)" checked={caseSensitive} onChange={setCaseSensitive} />
+            <Checkbox id="jsk-natural" label={msg("Natural numbers (item2 before item10)")} checked={natural} onChange={setNatural} />
+            <Checkbox id="jsk-case" label={msg("Case-sensitive (uppercase first)")} checked={caseSensitive} onChange={setCaseSensitive} />
           </div>
         </>
       }

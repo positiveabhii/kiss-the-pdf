@@ -5,6 +5,8 @@
  * they were and duplicate keys keep their order.
  */
 
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 export const DEFAULT_PORTS: Record<string, string> = { "http:": "80", "https:": "443", "ws:": "80", "wss:": "443", "ftp:": "21" };
 
 /** Decodes a query component: "+" as space, invalid %-escapes left as typed. */
@@ -66,7 +68,7 @@ const SPECIAL = new Set(["http:", "https:", "ws:", "wss:", "ftp:", "file:"]);
 /** Parses a URL; a bare host or path ("example.com/a") is read as https://. */
 export function parseUrl(input: string): ParsedUrl {
   const s = input.trim();
-  if (!s) throw new Error("Paste a URL to break it into parts.");
+  if (!s) throw new Error(msg("Paste a URL to break it into parts."));
   let note: string | undefined;
   let text = s;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^[^:/]+:\d+(\/|$)/.test(s)) {
@@ -77,7 +79,7 @@ export function parseUrl(input: string): ParsedUrl {
   try {
     u = new URL(text);
   } catch {
-    throw new Error(`"${s}" is not a valid URL. Check for spaces in the host name or a stray character after the scheme.`);
+    throw new UiError(msg("\"{s}\" is not a valid URL. Check for spaces in the host name or a stray character after the scheme."), { s });
   }
   const { query } = splitUrl(u.href);
   return {

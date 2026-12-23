@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Pure formulas for the Business calculators (tax, pricing, pay, marketing).
  * Rates are percentages (18 means 18%) unless a name says otherwise.
@@ -34,25 +35,25 @@ export { GST_SLABS } from "./gst-rates";
 
 /** Standard VAT rates (2026) for the quick picker; users can always enter their own. */
 export const VAT_RATES: { code: string; label: string; rate: number }[] = [
-  { code: "GB", label: "United Kingdom 20%", rate: 20 },
-  { code: "IE", label: "Ireland 23%", rate: 23 },
-  { code: "DE", label: "Germany 19%", rate: 19 },
-  { code: "FR", label: "France 20%", rate: 20 },
-  { code: "ES", label: "Spain 21%", rate: 21 },
-  { code: "IT", label: "Italy 22%", rate: 22 },
-  { code: "NL", label: "Netherlands 21%", rate: 21 },
-  { code: "BE", label: "Belgium 21%", rate: 21 },
-  { code: "PT", label: "Portugal 23%", rate: 23 },
-  { code: "SE", label: "Sweden 25%", rate: 25 },
-  { code: "PL", label: "Poland 23%", rate: 23 },
-  { code: "CH", label: "Switzerland 8.1%", rate: 8.1 },
-  { code: "AE", label: "UAE 5%", rate: 5 },
-  { code: "SA", label: "Saudi Arabia 15%", rate: 15 },
-  { code: "ZA", label: "South Africa 15%", rate: 15 },
-  { code: "NG", label: "Nigeria 7.5%", rate: 7.5 },
-  { code: "KE", label: "Kenya 16%", rate: 16 },
-  { code: "PH", label: "Philippines 12%", rate: 12 },
-  { code: "MX", label: "Mexico 16%", rate: 16 },
+  { code: "GB", label: msg("United Kingdom 20%"), rate: 20 },
+  { code: "IE", label: msg("Ireland 23%"), rate: 23 },
+  { code: "DE", label: msg("Germany 19%"), rate: 19 },
+  { code: "FR", label: msg("France 20%"), rate: 20 },
+  { code: "ES", label: msg("Spain 21%"), rate: 21 },
+  { code: "IT", label: msg("Italy 22%"), rate: 22 },
+  { code: "NL", label: msg("Netherlands 21%"), rate: 21 },
+  { code: "BE", label: msg("Belgium 21%"), rate: 21 },
+  { code: "PT", label: msg("Portugal 23%"), rate: 23 },
+  { code: "SE", label: msg("Sweden 25%"), rate: 25 },
+  { code: "PL", label: msg("Poland 23%"), rate: 23 },
+  { code: "CH", label: msg("Switzerland 8.1%"), rate: 8.1 },
+  { code: "AE", label: msg("UAE 5%"), rate: 5 },
+  { code: "SA", label: msg("Saudi Arabia 15%"), rate: 15 },
+  { code: "ZA", label: msg("South Africa 15%"), rate: 15 },
+  { code: "NG", label: msg("Nigeria 7.5%"), rate: 7.5 },
+  { code: "KE", label: msg("Kenya 16%"), rate: 16 },
+  { code: "PH", label: msg("Philippines 12%"), rate: 12 },
+  { code: "MX", label: msg("Mexico 16%"), rate: 16 },
 ];
 
 // ── Pricing ──────────────────────────────────────────────────────────────

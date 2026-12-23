@@ -7,6 +7,7 @@ import { GeneratorTool } from "@/features/tools/kit/GeneratorTool";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { formatHsl, formatOklch, formatRgb, parseColor, rgbToHex, type RGB } from "./color";
 import { RANDOM_MODES, randomColor, toCssVars, type RandomMode } from "./color-palette";
+import { msg } from "@/i18n/msg";
 
 type Format = "hex" | "rgb" | "hsl" | "oklch";
 
@@ -34,19 +35,19 @@ export default function RandomColorGenerator() {
   return (
     <GeneratorTool
       generate={generate}
-      title="Colours"
-      actionLabel="New colours"
+      title={msg("Colours")}
+      actionLabel={msg("New colours")}
       fileName="random-colors.txt"
       options={
         <>
-          <Field label="How many" htmlFor="rc-count">
+          <Field label={msg("How many")} htmlFor="rc-count">
             <RangeInput id="rc-count" min={1} max={40} value={count} onChange={setCount} />
           </Field>
-          <Field label="Style" htmlFor="rc-mode">
+          <Field label={msg("Style")} htmlFor="rc-mode">
             <Select id="rc-mode" value={mode} onChange={setMode} options={RANDOM_MODES} />
           </Field>
           <SegmentedControl
-            label="Format"
+            label={msg("Format")}
             size="sm"
             value={format}
             onChange={setFormat}
@@ -64,7 +65,7 @@ export default function RandomColorGenerator() {
         const hexes = values.map((v) => parseColor(v)).filter((c): c is RGB => !!c).map((c) => rgbToHex(c, false));
         const css = toCssVars(hexes.map((h, i) => ({ name: `color-${i + 1}`, hex: h })));
         return (
-          <Panel title="As a palette" actions={<CopyButton text={css} label="Copy CSS variables" />} bodyClassName="p-2">
+          <Panel title={msg("As a palette")} actions={<CopyButton text={css} label={msg("Copy CSS variables")} />} bodyClassName="p-2">
             <div className="flex h-16 overflow-hidden rounded-lg border-2 border-ink">
               {hexes.map((h, i) => (
                 <span key={`${h}-${i}`} className="flex-1" style={{ background: h }} title={h} />

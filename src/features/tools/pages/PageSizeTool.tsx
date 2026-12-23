@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 import { useState } from "react";
 
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -19,25 +22,25 @@ const SIZE_OPTIONS: { value: SizeChoice; label: string }[] = [
     value: n,
     label: `${n} (${describePaper(n)})`,
   })),
-  { value: "custom", label: "Custom size" },
+  { value: "custom", label: msg("Custom size") },
 ];
 
 const ORIENTATION_OPTIONS: { value: Orientation; label: string }[] = [
-  { value: "auto", label: "Match each page" },
-  { value: "portrait", label: "Portrait" },
-  { value: "landscape", label: "Landscape" },
+  { value: "auto", label: msg("Match each page") },
+  { value: "portrait", label: msg("Portrait") },
+  { value: "landscape", label: msg("Landscape") },
 ];
 
 const FIT_OPTIONS: { value: FitMode; label: string }[] = [
-  { value: "fit", label: "Fit (keep proportions)" },
-  { value: "stretch", label: "Stretch to fill" },
-  { value: "actual", label: "Keep original scale" },
+  { value: "fit", label: msg("Fit (keep proportions)") },
+  { value: "stretch", label: msg("Stretch to fill") },
+  { value: "actual", label: msg("Keep original scale") },
 ];
 
 const FIT_HINT: Record<FitMode, string> = {
-  fit: "Content is scaled up or down to fit the new paper without distortion, and centred. Leftover space stays white.",
-  stretch: "Content is stretched to fill the whole sheet. Text and images get distorted if the proportions differ.",
-  actual: "Content keeps its size and is centred. On smaller paper the edges are cut off.",
+  fit: msg("Content is scaled up or down to fit the new paper without distortion, and centred. Leftover space stays white."),
+  stretch: msg("Content is stretched to fill the whole sheet. Text and images get distorted if the proportions differ."),
+  actual: msg("Content keeps its size and is centred. On smaller paper the edges are cut off."),
 };
 
 /**
@@ -48,6 +51,7 @@ const FIT_HINT: Record<FitMode, string> = {
  *  - a size   → fixed to that paper (orientation and fit still adjustable)
  */
 export function PageSizeTool({ preset = "any" }: { preset?: "any" | "custom" | PageSizeName }) {
+  const t = useT();
   const fixed = preset !== "any" && preset !== "custom" ? preset : null;
   const [size, setSize] = useState<SizeChoice>(fixed ?? (preset === "custom" ? "custom" : "A4"));
   const [unit, setUnit] = useState<Unit>("mm");
@@ -57,40 +61,42 @@ export function PageSizeTool({ preset = "any" }: { preset?: "any" | "custom" | P
   const [scope, setScope, resetScope] = useScope();
 
   const paper = size === "custom" ? custom : PAGE_SIZES[size];
-  const paperLabel = size === "custom" ? "the custom size" : size;
+  const paperLabel = size === "custom" ? t("the custom size") : size;
   const customError =
     size !== "custom"
       ? null
       : custom.width < 36 || custom.height < 36
-        ? "The custom size must be at least 0.5 in (12.7 mm) each way."
+        ? msg("The custom size must be at least 0.5 in (12.7 mm) each way.")
         : custom.width > 14400 || custom.height > 14400
-          ? "PDF pages can be at most 200 in (5080 mm) each way."
+          ? msg("PDF pages can be at most 200 in (5080 mm) each way.")
           : null;
 
   return (
     <SimplePdfTool
       preview
-      actionLabel={fixed ? `Convert to ${fixed}` : "Resize pages"}
-      processingMessage="Resizing pages…"
+      actionLabel={fixed ? t("Convert to {size}", { size: fixed }) : msg("Resize pages")}
+      processingMessage={msg("Resizing pages…")}
       onReset={resetScope}
-      validate={(doc) => customError ?? resolveScope(scope, doc.pageCount).error}
+      validate={(doc) => customError ?? resolveScope(scope, doc.pageCount, t).error}
       options={(doc) => (
         <>
-          <OptionsPanel title="Paper">
+          <OptionsPanel title={msg("Paper")}>
             {fixed ? (
               <p className="text-sm text-slate-700">
-                Every page goes onto <strong>{fixed}</strong> paper ({describePaper(fixed)}).
+                {rich(t("Every page goes onto <b>{size}</b> paper ({dimensions}).", { size: fixed, dimensions: describePaper(fixed) }), {
+                  b: (c) => <strong>{c}</strong>,
+                })}
               </p>
             ) : (
-              <Field label="Page size" htmlFor="page-size">
+              <Field label={msg("Page size")} htmlFor="page-size">
                 <Select id="page-size" value={size} onChange={setSize} options={SIZE_OPTIONS} />
               </Field>
             )}
             {size === "custom" && (
               <div className="space-y-3">
-                <SegmentedControl label="Units" options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="sm" />
+                <SegmentedControl label={msg("Units")} options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="sm" />
                 <div className="flex flex-wrap gap-4">
-                  <Field label="Width" htmlFor="custom-w">
+                  <Field label={msg("Width")} htmlFor="custom-w">
                     <NumberInput
                       id="custom-w"
                       value={roundFor(unit, fromPt(custom.width, unit))}
@@ -100,7 +106,7 @@ export function PageSizeTool({ preset = "any" }: { preset?: "any" | "custom" | P
                       suffix={unit}
                     />
                   </Field>
-                  <Field label="Height" htmlFor="custom-h">
+                  <Field label={msg("Height")} htmlFor="custom-h">
                     <NumberInput
                       id="custom-h"
                       value={roundFor(unit, fromPt(custom.height, unit))}
@@ -115,18 +121,18 @@ export function PageSizeTool({ preset = "any" }: { preset?: "any" | "custom" | P
               </div>
             )}
             <SegmentedControl
-              label="Orientation"
+              label={msg("Orientation")}
               options={ORIENTATION_OPTIONS}
               value={orientation}
               onChange={setOrientation}
             />
             {orientation === "auto" && (
               <p className="text-[11px] text-slate-500 -mt-2">
-                Landscape pages go on landscape {paperLabel}, portrait pages on portrait {paperLabel}.
+                {t("Landscape pages go on landscape {paper}, portrait pages on portrait {paper}.", { paper: paperLabel })}
               </p>
             )}
-            <SegmentedControl label="Content" options={FIT_OPTIONS} value={fit} onChange={setFit} />
-            <p className="text-[11px] text-slate-500 -mt-2">{FIT_HINT[fit]}</p>
+            <SegmentedControl label={msg("Content")} options={FIT_OPTIONS} value={fit} onChange={setFit} />
+            <p className="text-[11px] text-slate-500 -mt-2">{t(FIT_HINT[fit])}</p>
           </OptionsPanel>
           {doc.pageCount > 1 && (
             <OptionsPanel>
@@ -134,20 +140,24 @@ export function PageSizeTool({ preset = "any" }: { preset?: "any" | "custom" | P
             </OptionsPanel>
           )}
           <Notice>
-            Pages are placed on new paper without re-rendering, so text stays sharp and selectable.
-            Links stay clickable and move with the content. Pages that are already this size are left
-            as they are.
+            {t("Pages are placed on new paper without re-rendering, so text stays sharp and selectable. Links stay clickable and move with the content. Pages that are already this size are left as they are.")}
           </Notice>
         </>
       )}
       run={async ({ file, bytes, pageCount, onProgress, signal }) => {
-        const { pages } = resolveScope(scope, pageCount);
+        const { pages } = resolveScope(scope, pageCount, t);
         const res = await resizePages(bytes, pages, { paper, orientation, fit, onProgress, signal });
         if (res.changed === 0) {
           return {
             kind: "report",
-            title: "Nothing to change",
-            summary: `All ${res.unchanged} selected page${res.unchanged === 1 ? " is" : "s are"} already ${paperLabel} in the requested orientation, so no new file was made.`,
+            title: msg("Nothing to change"),
+            summary:
+              res.unchanged === 1
+                ? t("The selected page is already {paper} in the requested orientation, so no new file was made.", { paper: paperLabel })
+                : t("All {count} selected pages are already {paper} in the requested orientation, so no new file was made.", {
+                    count: res.unchanged,
+                    paper: paperLabel,
+                  }),
             content: null,
           };
         }
@@ -156,10 +166,12 @@ export function PageSizeTool({ preset = "any" }: { preset?: "any" | "custom" | P
           kind: "file",
           data: res.bytes,
           fileName: outputName(file, name),
-          title: "Pages resized",
+          title: msg("Pages resized"),
           summary:
-            `${res.changed} page${res.changed === 1 ? "" : "s"} placed on ${paperLabel}` +
-            (res.unchanged ? `; ${res.unchanged} already had that size and were left alone.` : "."),
+            (res.changed === 1
+              ? t("1 page placed on {paper}.", { paper: paperLabel })
+              : t("{count} pages placed on {paper}.", { count: res.changed, paper: paperLabel })) +
+            (res.unchanged ? ` ${t("Already that size and left alone: {count}.", { count: res.unchanged })}` : ""),
         };
       }}
     />

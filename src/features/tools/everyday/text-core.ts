@@ -3,6 +3,7 @@
  * generator. Word and character boundaries come from Intl.Segmenter when the
  * browser has it (correct for Chinese, Japanese, Thai, emoji and accents).
  */
+import { msg } from "@/i18n/msg";
 
 type SegmenterLike = { segment: (s: string) => Iterable<{ segment: string; isWordLike?: boolean }> };
 
@@ -118,13 +119,13 @@ export function textStats(text: string, wpmRead = 238, wpmSpeak = 140): TextStat
 
 /** Plain-language band for a Flesch Reading Ease score. */
 export function fleschLabel(score: number): string {
-  if (score >= 90) return "Very easy (age 11)";
-  if (score >= 80) return "Easy";
-  if (score >= 70) return "Fairly easy";
-  if (score >= 60) return "Plain English (age 13–15)";
-  if (score >= 50) return "Fairly difficult";
-  if (score >= 30) return "Difficult (college)";
-  return "Very difficult (graduate)";
+  if (score >= 90) return msg("Very easy (age 11)");
+  if (score >= 80) return msg("Easy");
+  if (score >= 70) return msg("Fairly easy");
+  if (score >= 60) return msg("Plain English (age 13–15)");
+  if (score >= 50) return msg("Fairly difficult");
+  if (score >= 30) return msg("Difficult (college)");
+  return msg("Very difficult (graduate)");
 }
 
 export const STOP_WORDS = new Set(
@@ -217,16 +218,16 @@ export function smsInfo(text: string): { encoding: "GSM-7" | "Unicode"; units: n
 export type LimitTarget = { id: string; label: string; limit: number; count: (text: string) => number; note: string };
 
 export const LIMITS: LimitTarget[] = [
-  { id: "x", label: "X (Twitter) post", limit: 280, count: xLength, note: "Links count as 23; CJK characters and emoji count as 2." },
-  { id: "threads", label: "Threads post", limit: 500, count: graphemeCount, note: "500 characters per post." },
-  { id: "bluesky", label: "Bluesky post", limit: 300, count: graphemeCount, note: "300 characters (graphemes)." },
-  { id: "ig-caption", label: "Instagram caption", limit: 2200, count: graphemeCount, note: "Only about the first 125 characters show before “more”." },
-  { id: "ig-bio", label: "Instagram bio", limit: 150, count: graphemeCount, note: "150 characters." },
-  { id: "linkedin", label: "LinkedIn post", limit: 3000, count: graphemeCount, note: "About 210 characters show before “see more”." },
-  { id: "yt-title", label: "YouTube title", limit: 100, count: graphemeCount, note: "Around 70 characters show in search results." },
-  { id: "yt-desc", label: "YouTube description", limit: 5000, count: graphemeCount, note: "5,000 characters." },
-  { id: "meta-title", label: "SEO title tag", limit: 60, count: graphemeCount, note: "Google cuts titles at roughly 580 px, about 50–60 characters." },
-  { id: "meta-desc", label: "Meta description", limit: 160, count: graphemeCount, note: "Google usually shows 150–160 characters on desktop, fewer on mobile." },
+  { id: "x", label: msg("X (Twitter) post"), limit: 280, count: xLength, note: msg("Links count as 23; CJK characters and emoji count as 2.") },
+  { id: "threads", label: msg("Threads post"), limit: 500, count: graphemeCount, note: msg("500 characters per post.") },
+  { id: "bluesky", label: msg("Bluesky post"), limit: 300, count: graphemeCount, note: msg("300 characters (graphemes).") },
+  { id: "ig-caption", label: msg("Instagram caption"), limit: 2200, count: graphemeCount, note: msg("Only about the first 125 characters show before “more”.") },
+  { id: "ig-bio", label: msg("Instagram bio"), limit: 150, count: graphemeCount, note: msg("150 characters.") },
+  { id: "linkedin", label: msg("LinkedIn post"), limit: 3000, count: graphemeCount, note: msg("About 210 characters show before “see more”.") },
+  { id: "yt-title", label: msg("YouTube title"), limit: 100, count: graphemeCount, note: msg("Around 70 characters show in search results.") },
+  { id: "yt-desc", label: msg("YouTube description"), limit: 5000, count: graphemeCount, note: msg("5,000 characters.") },
+  { id: "meta-title", label: msg("SEO title tag"), limit: 60, count: graphemeCount, note: msg("Google cuts titles at roughly 580 px, about 50–60 characters.") },
+  { id: "meta-desc", label: msg("Meta description"), limit: 160, count: graphemeCount, note: msg("Google usually shows 150–160 characters on desktop, fewer on mobile.") },
 ];
 
 /* --------------------------------- Lorem ipsum --------------------------------- */

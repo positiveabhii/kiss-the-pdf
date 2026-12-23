@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { analyse, easeLabel, gradeLabel, type Scores, type SentenceInfo } from "./readability-core";
 import { InputPanel, OptionsBar, StatusLine, paneHeight, useUndoableText } from "./shell";
 import { explainReadabilityAction, simplifyAction } from "./text-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `Readability matters because people skim. Short sentences help. Notwithstanding the aforementioned considerations, the implementation of comprehensive organisational restructuring necessitates substantial deliberation regarding interdepartmental communication infrastructure, which was described thoroughly by the committee.
 
@@ -26,6 +28,7 @@ const LEVEL: Record<SentenceInfo["level"], string> = { ok: "", hard: "bg-butter-
 
 /** Readability scores (Flesch, Flesch–Kincaid, Fog, SMOG, Coleman–Liau, ARI) and a sentence-by-sentence review. */
 export default function ReadabilityChecker({ focus = "scores" }: { focus?: string }) {
+  const t = useT();
   const input = useUndoableText();
   const [tab, setTab] = useState<"scores" | "sentences">(focus === "sentences" ? "sentences" : "scores");
   const deferred = useDeferredValue(input.text);
@@ -36,9 +39,9 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
   return (
     <div className="w-full space-y-3 text-left">
       <OptionsBar className="items-center">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Show")}>
           <Chip active={tab === "scores"} onClick={() => setTab("scores")}>
-            Scores
+            {t("Scores")}
           </Chip>
           <Chip active={tab === "sentences"} onClick={() => setTab("sentences")}>
             Sentences {deferred && <span className="opacity-70">{r.sentences}</span>}
@@ -48,26 +51,26 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
           <span className="mr-1 inline-block h-3 w-3 rounded-sm border border-ink bg-butter-soft align-middle" aria-hidden="true" /> hard
           <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm border border-ink bg-coral-soft align-middle" aria-hidden="true" /> very hard
         </p>
-        <AiAssist className="ml-auto" title="AI readability" actions={[simplifyAction(input.text, s?.averageGrade ?? null, input.replace), explainReadabilityAction(input.text, hardest, s?.averageGrade ?? null)]} />
+        <AiAssist className="ml-auto" title={msg("AI readability")} actions={[simplifyAction(input.text, s?.averageGrade ?? null, input.replace), explainReadabilityAction(input.text, hardest, s?.averageGrade ?? null)]} />
       </OptionsBar>
       <div className="grid gap-3 lg:grid-cols-2">
-        <InputPanel title="Your text" value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder="Paste at least a few sentences of English text…" id="rc-input" />
-        <Panel title={tab === "scores" ? "Readability" : "Sentences"} bodyClassName="kp-scroll overflow-auto p-0" className={paneHeight}>
+        <InputPanel title={msg("Your text")} value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder={msg("Paste at least a few sentences of English text…")} id="rc-input" />
+        <Panel title={tab === "scores" ? msg("Readability") : msg("Sentences")} bodyClassName="kp-scroll overflow-auto p-0" className={paneHeight}>
           {!deferred.trim() ? (
-            <p className="p-3 text-sm text-ink-muted">Scores appear as you type. They need about 100 words to be meaningful.</p>
+            <p className="p-3 text-sm text-ink-muted">{t("Scores appear as you type. They need about 100 words to be meaningful.")}</p>
           ) : tab === "scores" ? (
             !s ? (
-              <p className="p-3 text-sm text-ink-muted">Add a little more text: the formulas need at least 10 words.</p>
+              <p className="p-3 text-sm text-ink-muted">{t("Add a little more text: the formulas need at least 10 words.")}</p>
             ) : (
               <div className="space-y-3 p-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg border-2 border-ink bg-butter px-3 py-2">
-                    <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink">Reading ease</p>
+                    <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink">{t("Reading ease")}</p>
                     <p className="font-display text-2xl font-extrabold text-ink">{num(s.fleschEase, 1)}</p>
                     <p className="text-xs font-semibold text-ink">{easeLabel(s.fleschEase)}</p>
                   </div>
                   <div className="rounded-lg border-2 border-ink bg-mint-soft px-3 py-2">
-                    <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink">Average grade</p>
+                    <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink">{t("Average grade")}</p>
                     <p className="font-display text-2xl font-extrabold text-ink">{num(s.averageGrade, 1)}</p>
                     <p className="text-xs font-semibold text-ink">{gradeLabel(s.averageGrade)}</p>
                   </div>
@@ -110,7 +113,7 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
                   <p className="break-words text-sm text-ink">{x.text}</p>
                   <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
                     {x.words} words · grade {num(x.grade, 1)}
-                    {x.passive ? " · passive voice" : ""}
+                    {x.passive ? t(" · passive voice") : ""}
                     {x.adverbs.length ? ` · adverbs: ${x.adverbs.join(", ")}` : ""}
                     {x.complex.length ? ` · complex: ${x.complex.slice(0, 4).join(", ")}` : ""}
                   </p>
@@ -120,7 +123,7 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
           )}
         </Panel>
       </div>
-      <StatusLine>Scores are for English text · grade = US school grade · hard = 14+ words at grade 10+, very hard = grade 14+</StatusLine>
+      <StatusLine>{t("Scores are for English text · grade = US school grade · hard = 14+ words at grade 10+, very hard = grade 14+")}</StatusLine>
     </div>
   );
 }

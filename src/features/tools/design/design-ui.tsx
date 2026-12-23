@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { parseColor, rgbToHex } from "./color";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * Small pieces shared by the design tools, in the kit's visual language.
@@ -21,7 +23,7 @@ export function GroupLabel({ children, className }: { children: React.ReactNode;
 export function SplitTool({
   controls,
   children,
-  title = "Controls",
+  title = msg("Controls"),
   wide = false,
 }: {
   controls: React.ReactNode;
@@ -30,10 +32,11 @@ export function SplitTool({
   /** Gives the results column more room. */
   wide?: boolean;
 }) {
+  const t = useT();
   return (
     <div className={cn("grid w-full gap-4 text-left", wide ? "lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]")}>
       <div className="kp-scroll min-w-0 space-y-4 overflow-auto rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-200px)]">
-        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{title}</h2>
+        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t(title)}</h2>
         {controls}
       </div>
       <div className="min-w-0 space-y-3">{children}</div>
@@ -58,6 +61,7 @@ export function ColorField({
   onChange: (hex: string) => void;
   className?: string;
 }) {
+  const t = useT();
   const [text, setText] = useState(value);
   const [synced, setSynced] = useState(value);
   // Adopt colour changes made elsewhere (picker, presets) unless the draft already means that colour.
@@ -70,12 +74,12 @@ export function ColorField({
   return (
     <div className={cn("min-w-0 space-y-1.5", className)}>
       <label htmlFor={id} className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-        {label}
+        {t(label)}
       </label>
       <div className="flex items-center gap-2">
         <input
           type="color"
-          aria-label={`${label} picker`}
+          aria-label={t("{label} picker", { label: t(label) })}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="h-9 w-11 shrink-0 cursor-pointer rounded-lg border-2 border-ink bg-white p-0.5"
@@ -119,14 +123,15 @@ export function SmallButton({
   ariaLabel?: string;
   title?: string;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel && t(ariaLabel)}
       aria-pressed={active}
-      title={title}
+      title={title && t(title)}
       className={cn(
         "inline-flex items-center gap-1 rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
         active ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft",

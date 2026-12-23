@@ -71,10 +71,10 @@ export default function WebcamTest() {
   return (
     <div className="space-y-4">
       <Panel
-        title="Live webcam preview"
+        title={msg("Live webcam preview")}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Checkbox label="Mirror" checked={mirror} onChange={setMirror} />
+            <Checkbox label={msg("Mirror")} checked={mirror} onChange={setMirror} />
             {active && (
               <SecondaryButton onClick={capturePhoto}>
                 <Download size={14} /> Snapshot PNG
@@ -108,8 +108,8 @@ export default function WebcamTest() {
           <StatGrid
             columns={2}
             items={[
-              { label: "Camera device", value: label },
-              { label: "Stream resolution", value: resolution },
+              { label: msg("Camera device"), value: label },
+              { label: msg("Stream resolution"), value: resolution },
             ]}
           />
         </div>

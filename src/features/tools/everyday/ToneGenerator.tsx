@@ -7,6 +7,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { Chip } from "@/features/tools/kit/ui";
 import { nearestNote, noteFrequency } from "./audio-core";
 import { ActionButton, audioContext } from "./shared";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Wave = "sine" | "square" | "sawtooth" | "triangle";
 type Channel = "both" | "left" | "right" | "alternate";
@@ -17,6 +19,7 @@ const PRESETS = [50, 100, 250, 440, 1000, 4000, 10000, 15000];
 
 /** Tone generator: sine, square, sawtooth and triangle waves, frequency sweeps and left/right channel tests. */
 export default function ToneGenerator() {
+  const t = useT();
   const [wave, setWave] = useState<Wave>("sine");
   const [freq, setFreq] = useState(440);
   const [freqText, setFreqText] = useState("440");
@@ -111,7 +114,7 @@ export default function ToneGenerator() {
         </p>
         {mode === "steady" && (
           <>
-            <input type="range" min={0} max={1000} value={toSlider(freq)} onChange={(e) => setF(fromSlider(Number(e.target.value)))} aria-label="Frequency (logarithmic)" className="w-full max-w-lg accent-violet" />
+            <input type="range" min={0} max={1000} value={toSlider(freq)} onChange={(e) => setF(fromSlider(Number(e.target.value)))} aria-label={t("Frequency (logarithmic)")} className="w-full max-w-lg accent-violet" />
             <div className="flex flex-wrap justify-center gap-1.5">
               {PRESETS.map((p) => (
                 <Chip key={p} active={freq === p} onClick={() => setF(p)}>
@@ -122,39 +125,39 @@ export default function ToneGenerator() {
           </>
         )}
         <ActionButton onClick={playing ? stop : start} tone={playing ? "coral" : "violet"} className="min-w-40">
-          {playing ? <Square size={16} /> : <Play size={18} />} {playing ? "Stop" : mode === "sweep" ? "Start sweep" : "Play"}
+          {playing ? <Square size={16} /> : <Play size={18} />} {playing ? t("Stop") : mode === "sweep" ? t("Start sweep") : t("Play")}
         </ActionButton>
-        <Notice tone="warning">Start with low volume, especially on headphones. High frequencies can be hard to hear but still loud, and some speakers can be damaged by long loud tones.</Notice>
+        <Notice tone="warning">{t("Start with low volume, especially on headphones. High frequencies can be hard to hear but still loud, and some speakers can be damaged by long loud tones.")}</Notice>
       </div>
 
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <SegmentedControl
           size="sm"
-          label="Mode"
+          label={msg("Mode")}
           value={mode}
           onChange={(v) => {
             stop();
             setMode(v);
           }}
           options={[
-            { value: "steady", label: "Steady tone" },
-            { value: "sweep", label: "Frequency sweep" },
+            { value: "steady", label: msg("Steady tone") },
+            { value: "sweep", label: msg("Frequency sweep") },
           ]}
         />
         <SegmentedControl
           size="sm"
-          label="Waveform"
+          label={msg("Waveform")}
           value={wave}
           onChange={setWave}
           options={[
-            { value: "sine", label: "Sine" },
-            { value: "square", label: "Square" },
-            { value: "sawtooth", label: "Sawtooth" },
-            { value: "triangle", label: "Triangle" },
+            { value: "sine", label: msg("Sine") },
+            { value: "square", label: msg("Square") },
+            { value: "sawtooth", label: msg("Sawtooth") },
+            { value: "triangle", label: msg("Triangle") },
           ]}
         />
         {mode === "steady" ? (
-          <Field label="Frequency (Hz) or note" htmlFor="tg-f" hint="Type a number (1–24000) or a note such as A4, C#5, Eb3.">
+          <Field label={msg("Frequency (Hz) or note")} htmlFor="tg-f" hint={msg("Type a number (1–24000) or a note such as A4, C#5, Eb3.")}>
             <TextInput
               id="tg-f"
               value={freqText}
@@ -170,37 +173,37 @@ export default function ToneGenerator() {
           </Field>
         ) : (
           <div className="grid grid-cols-3 gap-2">
-            <Field label="From Hz" htmlFor="tg-sf">
+            <Field label={msg("From Hz")} htmlFor="tg-sf">
               <TextInput id="tg-sf" inputMode="decimal" value={sweepFrom} onChange={(e) => setSweepFrom(Number(e.target.value) || 1)} className="font-mono" />
             </Field>
-            <Field label="To Hz" htmlFor="tg-st">
+            <Field label={msg("To Hz")} htmlFor="tg-st">
               <TextInput id="tg-st" inputMode="decimal" value={sweepTo} onChange={(e) => setSweepTo(Number(e.target.value) || 1)} className="font-mono" />
             </Field>
-            <Field label="Seconds" htmlFor="tg-ss">
+            <Field label={msg("Seconds")} htmlFor="tg-ss">
               <TextInput id="tg-ss" inputMode="numeric" value={sweepSecs} onChange={(e) => setSweepSecs(Math.max(1, Math.min(600, Number(e.target.value) || 1)))} className="font-mono" />
             </Field>
           </div>
         )}
         <SegmentedControl
           size="sm"
-          label="Speaker / channel"
+          label={msg("Speaker / channel")}
           value={channel}
           onChange={(v) => {
             setChannel(v);
             if (playing) stop();
           }}
           options={[
-            { value: "both", label: "Both" },
-            { value: "left", label: "Left only" },
-            { value: "right", label: "Right only" },
-            { value: "alternate", label: "Alternate L/R" },
+            { value: "both", label: msg("Both") },
+            { value: "left", label: msg("Left only") },
+            { value: "right", label: msg("Right only") },
+            { value: "alternate", label: msg("Alternate L/R") },
           ]}
         />
-        <Field label="Volume" htmlFor="tg-vol">
+        <Field label={msg("Volume")} htmlFor="tg-vol">
           <RangeInput id="tg-vol" min={0} max={100} value={volume} onChange={setVolume} format={(v) => `${v}%`} />
         </Field>
         <p className="text-[11px] leading-relaxed text-ink-muted">
-          Uses Web Audio in your browser. A sweep runs exponentially, spending equal time per octave, which is how speakers and hearing tests are usually checked. What you can hear at the extremes depends on your speakers and your ears.
+          {t("Uses Web Audio in your browser. A sweep runs exponentially, spending equal time per octave, which is how speakers and hearing tests are usually checked. What you can hear at the extremes depends on your speakers and your ears.")}
         </p>
       </div>
     </div>

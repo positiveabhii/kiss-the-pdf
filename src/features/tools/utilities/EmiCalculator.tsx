@@ -8,18 +8,18 @@ import { emi, tenureMax, tenureMonths } from "./emi";
 export { emi };
 
 const FIELDS: CalcField[] = [
-  { key: "currency", label: "Currency", kind: "currency" },
-  { key: "principal", label: "Loan amount", kind: "number", default: 500000, min: 0, step: 1000 },
-  { key: "rate", label: "Interest rate (yearly)", kind: "number", default: 9.5, min: 0, max: 60, step: 0.05, suffix: "% p.a." },
-  { key: "tenure", label: "Tenure", kind: "number", default: 5, min: 1, max: (v) => tenureMax(v.s("unit")), step: 1 },
+  { key: "currency", label: msg("Currency"), kind: "currency" },
+  { key: "principal", label: msg("Loan amount"), kind: "number", default: 500000, min: 0, step: 1000 },
+  { key: "rate", label: msg("Interest rate (yearly)"), kind: "number", default: 9.5, min: 0, max: 60, step: 0.05, suffix: "% p.a." },
+  { key: "tenure", label: msg("Tenure"), kind: "number", default: 5, min: 1, max: (v) => tenureMax(v.s("unit")), step: 1 },
   {
     key: "unit",
-    label: "Tenure in",
+    label: msg("Tenure in"),
     kind: "segmented",
     default: "years",
     options: [
-      { value: "years", label: "Years" },
-      { value: "months", label: "Months" },
+      { value: "years", label: msg("Years") },
+      { value: "months", label: msg("Months") },
     ],
   },
 ];
@@ -29,9 +29,9 @@ function compute(v: CalcValues) {
   const p = v.n("principal");
   const rate = v.n("rate");
   const months = tenureMonths(v.n("tenure"), v.s("unit"));
-  if (!(p > 0)) return { error: "Enter a loan amount above zero." };
-  if (!(rate >= 0)) return { error: "Enter an interest rate (0 or more)." };
-  if (!(months >= 1) || months > 600) return { error: "Tenure must be between 1 month and 50 years." };
+  if (!(p > 0)) return { error: msg("Enter a loan amount above zero.") };
+  if (!(rate >= 0)) return { error: msg("Enter an interest rate (0 or more).") };
+  if (!(months >= 1) || months > 600) return { error: msg("Tenure must be between 1 month and 50 years.") };
 
   const m = emi(p, rate, months);
   const total = m * months;
@@ -55,18 +55,18 @@ function compute(v: CalcValues) {
   }
 
   return {
-    primary: { label: "Monthly EMI", value: money(m, cur), sub: `${months} payments of ${money(m, cur)}` },
+    primary: { label: msg("Monthly EMI"), value: money(m, cur), sub: `${months} payments of ${money(m, cur)}` },
     items: [
-      { label: "Total interest", value: money(interest, cur) },
-      { label: "Total payment", value: money(total, cur) },
-      { label: "Interest share", value: `${num((interest / total) * 100, 1)}%` },
-      { label: "Loan amount", value: money(p, cur) },
+      { label: msg("Total interest"), value: money(interest, cur) },
+      { label: msg("Total payment"), value: money(total, cur) },
+      { label: msg("Interest share"), value: `${num((interest / total) * 100, 1)}%` },
+      { label: msg("Loan amount"), value: money(p, cur) },
     ],
     breakdown: [
-      { label: "Principal", value: p, tone: "bg-violet" },
-      { label: "Interest", value: interest, tone: "bg-butter" },
+      { label: msg("Principal"), value: p, tone: "bg-violet" },
+      { label: msg("Interest"), value: interest, tone: "bg-butter" },
     ],
-    table: { caption: "Repayment schedule (yearly)", columns: ["Period", "Principal paid", "Interest paid", "Balance"], rows, csvName: "emi-schedule.csv" },
+    table: { caption: msg("Repayment schedule (yearly)"), columns: [msg("Period"), msg("Principal paid"), msg("Interest paid"), msg("Balance")], rows, csvName: "emi-schedule.csv" },
   };
 }
 

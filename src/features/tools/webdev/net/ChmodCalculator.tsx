@@ -7,18 +7,23 @@ import { Chip, CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { chmodAction, type ChmodSuggestion } from "./chmod-ai";
-import { PERMS, PRESETS, SETGID, SETUID, STICKY, WHO, applySymbolic, explain, parseOctal, parseSymbolic, toOctal, toSymbolic, umaskDefaults } from "./chmod";
+import { rich } from "@/i18n/rich";
+import { errorText } from "../ui-error";
+import { PERMS, PRESETS, SETGID, SETUID, STICKY, WHO, applySymbolic, explain, parseOctal, parseSymbolic, toOctal, toSymbolic, umaskDefaults, WORLD_WRITABLE_WARNING } from "./chmod";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SPECIALS = [
-  { bit: SETUID, label: "Setuid", id: "chmod-suid" },
-  { bit: SETGID, label: "Setgid", id: "chmod-sgid" },
-  { bit: STICKY, label: "Sticky", id: "chmod-sticky" },
+  { bit: SETUID, label: msg("Setuid"), id: "chmod-suid" },
+  { bit: SETGID, label: msg("Setgid"), id: "chmod-sgid" },
+  { bit: STICKY, label: msg("Sticky"), id: "chmod-sticky" },
 ];
 
 const quote = (p: string) => (/^[\w./~-]+$/.test(p) ? p : `'${p.replace(/'/g, "'\\''")}'`);
 
 /** chmod calculator: checkboxes ⇄ octal ⇄ symbolic, symbolic expressions, umask. */
 export default function ChmodCalculator() {
+  const t = useT();
   const [mode, setModeRaw] = useState(0o755);
   const [octal, setOctal] = useState("755");
   const [symbolic, setSymbolic] = useState("rwxr-xr-x");
@@ -47,7 +52,7 @@ export default function ChmodCalculator() {
       setMode(applySymbolic(mode, expr, target === "dir"));
       setExprErr(null);
     } catch (err) {
-      setExprErr(err instanceof Error ? err.message : String(err));
+      setExprErr(errorText(t, err));
     }
   };
 
@@ -62,7 +67,7 @@ export default function ChmodCalculator() {
 
   const aiActions = [
     {
-      ...chmodAction(target, setMode),
+      ...chmodAction(target, setMode, t),
       render: (r: ChmodSuggestion) => (
         <div className="space-y-1.5 text-[12.5px] text-ink">
           <p className="font-mono text-base font-bold">
@@ -74,7 +79,7 @@ export default function ChmodCalculator() {
             ))}
           </ul>
           {r.explanation && <p className="text-ink-soft">{r.explanation}</p>}
-          {r.warning && <p className="font-semibold text-coral">{r.warning}</p>}
+          {r.warning && <p className="font-semibold text-coral">{t(r.warning)}</p>}
         </div>
       ),
     },
@@ -89,26 +94,26 @@ export default function ChmodCalculator() {
   try {
     umaskResult = umaskDefaults(parseOctal(umask));
   } catch (e) {
-    umaskErr = e instanceof Error ? e.message : String(e);
+    umaskErr = errorText(t, e);
   }
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-200px)] lg:overflow-auto lg:pr-1">
-        <Panel title="Permissions" actions={<AiAssist actions={aiActions} title="Permissions from a description" />}>
+        <Panel title={msg("Permissions")} actions={<AiAssist actions={aiActions} title={msg("Permissions from a description")} />}>
           <table className="w-full text-sm text-ink">
             <thead>
               <tr>
                 <th scope="col" className="pb-2 text-left font-display text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                  Who
+                  {t("Who")}
                 </th>
                 {PERMS.map((p) => (
                   <th key={p.key} scope="col" className="pb-2 text-center font-display text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                    {p.label} ({p.bit})
+                    {t(p.label)} ({p.bit})
                   </th>
                 ))}
                 <th scope="col" className="pb-2 text-center font-display text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                  Digit
+                  {t("Digit")}
                 </th>
               </tr>
             </thead>
@@ -116,7 +121,7 @@ export default function ChmodCalculator() {
               {WHO.map((w) => (
                 <tr key={w.key} className="border-t border-ink/10">
                   <th scope="row" className="py-2 text-left font-semibold">
-                    {w.label}
+                    {t(w.label)}
                   </th>
                   {PERMS.map((p) => {
                     const bit = p.bit << w.shift;
@@ -126,7 +131,7 @@ export default function ChmodCalculator() {
                           type="checkbox"
                           checked={!!(mode & bit)}
                           onChange={(e) => toggle(bit, e.target.checked)}
-                          aria-label={`${w.label} ${p.label.toLowerCase()}`}
+                          aria-label={`${t(w.label)} ${t(p.label).toLowerCase()}`}
                           className="h-5 w-5 cursor-pointer accent-violet"
                         />
                       </td>
@@ -144,9 +149,9 @@ export default function ChmodCalculator() {
           </div>
         </Panel>
 
-        <Panel title="Octal and symbolic">
+        <Panel title={msg("Octal and symbolic")}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Octal" htmlFor="chmod-octal" hint="3 or 4 digits, e.g. 644 or 2775">
+            <Field label={msg("Octal")} htmlFor="chmod-octal" hint={msg("3 or 4 digits, e.g. 644 or 2775")}>
               <TextInput
                 id="chmod-octal"
                 value={octal}
@@ -161,12 +166,12 @@ export default function ChmodCalculator() {
                     setSymbolic(toSymbolic(m));
                     setOctalErr(null);
                   } catch (err) {
-                    setOctalErr(err instanceof Error ? err.message : String(err));
+                    setOctalErr(errorText(t, err));
                   }
                 }}
               />
             </Field>
-            <Field label="Symbolic" htmlFor="chmod-sym" hint="9 characters, e.g. rw-r--r--">
+            <Field label={msg("Symbolic")} htmlFor="chmod-sym" hint={msg("9 characters, e.g. rw-r--r--")}>
               <TextInput
                 id="chmod-sym"
                 value={symbolic}
@@ -181,7 +186,7 @@ export default function ChmodCalculator() {
                     setOctal(toOctal(m));
                     setSymErr(null);
                   } catch (err) {
-                    setSymErr(err instanceof Error ? err.message : String(err));
+                    setSymErr(errorText(t, err));
                   }
                 }}
               />
@@ -194,7 +199,7 @@ export default function ChmodCalculator() {
           )}
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <div className="min-w-[180px] flex-1">
-              <Field label="Apply symbolic change" htmlFor="chmod-expr" hint="e.g. u+x, go-w, a=r, g=u">
+              <Field label={msg("Apply symbolic change")} htmlFor="chmod-expr" hint={msg("e.g. u+x, go-w, a=r, g=u")}>
                 <TextInput
                   id="chmod-expr"
                   value={expr}
@@ -217,7 +222,7 @@ export default function ChmodCalculator() {
               onClick={applyExpr}
               className="mb-[18px] rounded-xl border-2 border-ink bg-violet px-4 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-40"
             >
-              Apply
+              {t("Apply")}
             </button>
           </div>
           {exprErr && <Notice tone="error">{exprErr}</Notice>}
@@ -228,23 +233,23 @@ export default function ChmodCalculator() {
           )}
         </Panel>
 
-        <Panel title="Presets">
+        <Panel title={msg("Presets")}>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
-              <span key={p.mode} title={p.use}>
+              <span key={p.mode} title={t(p.use)}>
                 <Chip active={toOctal(mode) === p.mode} onClick={() => setMode(parseOctal(p.mode))}>
                   {p.label}
                 </Chip>
               </span>
             ))}
           </div>
-          <p className="mt-2 text-xs text-ink-muted">{PRESETS.find((p) => p.mode === toOctal(mode))?.use ?? "Hover a preset to see what it is for."}</p>
+          <p className="mt-2 text-xs text-ink-muted">{t(PRESETS.find((p) => p.mode === toOctal(mode))?.use ?? msg("Hover a preset to see what it is for."))}</p>
         </Panel>
       </div>
 
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-200px)] lg:overflow-auto lg:pr-1">
         <ResultHero
-          label="Permission"
+          label={t("Permission")}
           value={
             <span className="flex flex-wrap items-baseline gap-x-4">
               <span>{toOctal(mode)}</span>
@@ -254,70 +259,71 @@ export default function ChmodCalculator() {
               </span>
             </span>
           }
-          sub={explain(mode).slice(0, 3).join(" ")}
+          sub={explain(mode, t).slice(0, 3).join(" ")}
           tone={mode & 0o002 ? "bg-coral-soft" : "bg-butter"}
         />
 
-        <Panel title="Command">
+        <Panel title={msg("Command")}>
           <div className="space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <SegmentedControl
-                label="Applies to"
+                label={msg("Applies to")}
                 size="sm"
                 value={target}
                 onChange={setTarget}
                 options={[
-                  { value: "file", label: "File" },
-                  { value: "dir", label: "Directory" },
+                  { value: "file", label: msg("File") },
+                  { value: "dir", label: msg("Directory") },
                 ]}
               />
-              <Checkbox id="chmod-recursive" label="Recursive (-R)" checked={recursive} onChange={setRecursive} />
+              <Checkbox id="chmod-recursive" label={msg("Recursive (-R)")} checked={recursive} onChange={setRecursive} />
             </div>
-            <Field label="Path" htmlFor="chmod-path">
+            <Field label={msg("Path")} htmlFor="chmod-path">
               <TextInput id="chmod-path" value={path} onChange={(e) => setPath(e.target.value)} spellCheck={false} className="font-mono" />
             </Field>
             {[command, symCommand].map((c) => (
               <div key={c} className="flex items-center gap-2 rounded-lg border-2 border-ink bg-cream px-3 py-2">
                 <code className="min-w-0 flex-1 break-all font-mono text-[13px] text-ink">{c}</code>
-                <CopyButton text={c} size="icon" label="Copy command" />
+                <CopyButton text={c} size="icon" label={msg("Copy command")} />
               </div>
             ))}
             {recursive && (
               <Notice>
-                -R gives files and directories the same mode. To keep files non-executable, use{" "}
-                <code className="font-mono">find {quote(path.trim() || ".")} -type d -exec chmod 755 {"{}"} +</code> and{" "}
-                <code className="font-mono">find {quote(path.trim() || ".")} -type f -exec chmod 644 {"{}"} +</code>, or capital X: <code className="font-mono">chmod -R u=rwX,go=rX</code>.
+                {rich(t("-R gives files and directories the same mode. To keep files non-executable, use <c>{dirCommand}</c> and <c>{fileCommand}</c>, or capital X: <c>chmod -R u=rwX,go=rX</c>.", {
+                  dirCommand: `find ${quote(path.trim() || ".")} -type d -exec chmod 755 {} +`,
+                  fileCommand: `find ${quote(path.trim() || ".")} -type f -exec chmod 644 {} +`,
+                }), { c: (c) => <code className="font-mono">{c}</code> })}
               </Notice>
             )}
           </div>
         </Panel>
 
-        <Panel title="What it means">
+        <Panel title={msg("What it means")}>
           <ul className="space-y-1 text-sm text-ink">
-            {explain(mode).map((l) => (
-              <li key={l} className={cn(l.startsWith("Warning") && "font-semibold text-coral")}>
+            {explain(mode, t).map((l) => (
+              <li key={l} className={cn(l === t(WORLD_WRITABLE_WARNING) && "font-semibold text-coral")}>
                 {l}
               </li>
             ))}
           </ul>
-          {target === "dir" && <p className="mt-2 text-xs text-ink-muted">On a directory, read lists names, write creates and deletes entries, and execute lets you enter it and reach files inside.</p>}
+          {target === "dir" && <p className="mt-2 text-xs text-ink-muted">{t("On a directory, read lists names, write creates and deletes entries, and execute lets you enter it and reach files inside.")}</p>}
         </Panel>
 
-        <Panel title="Umask">
+        <Panel title={msg("Umask")}>
           <div className="flex flex-wrap items-end gap-4">
-            <Field label="Umask" htmlFor="chmod-umask">
+            <Field label={msg("Umask")} htmlFor="chmod-umask">
               <TextInput id="chmod-umask" value={umask} onChange={(e) => setUmask(e.target.value)} spellCheck={false} className="max-w-[110px] font-mono" />
             </Field>
             {umaskResult && (
               <dl className="flex flex-wrap gap-4 pb-1 font-mono text-sm text-ink">
                 <div>
-                  <dt className="font-display text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">New files</dt>
+                  <dt className="font-display text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("New files")}</dt>
                   <dd>
                     {toOctal(umaskResult.file)} ({toSymbolic(umaskResult.file)})
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-display text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">New directories</dt>
+                  <dt className="font-display text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("New directories")}</dt>
                   <dd>
                     {toOctal(umaskResult.dir)} ({toSymbolic(umaskResult.dir)})
                   </dd>
@@ -330,7 +336,7 @@ export default function ChmodCalculator() {
               <Notice tone="error">{umaskErr}</Notice>
             </div>
           )}
-          <p className="mt-2 text-xs text-ink-muted">The umask removes bits from 666 for files and 777 for directories. 022 is the usual default; 077 keeps new files private.</p>
+          <p className="mt-2 text-xs text-ink-muted">{t("The umask removes bits from 666 for files and 777 for directories. 022 is the usual default; 077 keeps new files private.")}</p>
         </Panel>
       </div>
     </div>

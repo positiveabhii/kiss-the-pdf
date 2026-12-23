@@ -10,15 +10,15 @@ import { evaluate, formatResult, type AngleMode } from "./expr";
 type Key = { label: string; insert?: string; action?: "eval" | "clear" | "back" | "neg" | "inv" | "ans"; tone?: "num" | "op" | "fn" | "eq" | "clear"; span?: 2; aria?: string; inv?: { label: string; insert: string } };
 
 const KEYS: Key[] = [
-  { label: "Inv", action: "inv", tone: "fn", aria: "Inverse functions" },
-  { label: "sin", insert: "sin(", tone: "fn", inv: { label: "sin⁻¹", insert: "asin(" } },
-  { label: "cos", insert: "cos(", tone: "fn", inv: { label: "cos⁻¹", insert: "acos(" } },
-  { label: "tan", insert: "tan(", tone: "fn", inv: { label: "tan⁻¹", insert: "atan(" } },
+  { label: msg("Inv"), action: "inv", tone: "fn", aria: "Inverse functions" },
+  { label: msg("sin"), insert: "sin(", tone: "fn", inv: { label: msg("sin⁻¹"), insert: "asin(" } },
+  { label: msg("cos"), insert: "cos(", tone: "fn", inv: { label: msg("cos⁻¹"), insert: "acos(" } },
+  { label: msg("tan"), insert: "tan(", tone: "fn", inv: { label: msg("tan⁻¹"), insert: "atan(" } },
   { label: "(", insert: "(", tone: "fn" },
   { label: ")", insert: ")", tone: "fn" },
 
-  { label: "ln", insert: "ln(", tone: "fn", inv: { label: "eˣ", insert: "e^" } },
-  { label: "log", insert: "log(", tone: "fn", inv: { label: "10ˣ", insert: "10^" } },
+  { label: msg("ln"), insert: "ln(", tone: "fn", inv: { label: "eˣ", insert: "e^" } },
+  { label: msg("log"), insert: "log(", tone: "fn", inv: { label: "10ˣ", insert: "10^" } },
   { label: "√", insert: "√(", tone: "fn", aria: "Square root", inv: { label: "x²", insert: "^2" } },
   { label: "xʸ", insert: "^", tone: "fn", aria: "Power", inv: { label: "ʸ√x", insert: "^(1/" } },
   { label: "n!", insert: "!", tone: "fn", aria: "Factorial" },
@@ -29,7 +29,7 @@ const KEYS: Key[] = [
   { label: "8", insert: "8", tone: "num" },
   { label: "9", insert: "9", tone: "num" },
   { label: "÷", insert: "÷", tone: "op", aria: "Divide" },
-  { label: "AC", action: "clear", tone: "clear", aria: "All clear" },
+  { label: msg("AC"), action: "clear", tone: "clear", aria: "All clear" },
 
   { label: "e", insert: "e", tone: "fn", aria: "Euler's number" },
   { label: "4", insert: "4", tone: "num" },
@@ -43,9 +43,9 @@ const KEYS: Key[] = [
   { label: "2", insert: "2", tone: "num" },
   { label: "3", insert: "3", tone: "num" },
   { label: "−", insert: "-", tone: "op", aria: "Minus" },
-  { label: "mod", insert: " mod ", tone: "fn", aria: "Modulo" },
+  { label: msg("mod"), insert: " mod ", tone: "fn", aria: "Modulo" },
 
-  { label: "Ans", action: "ans", tone: "fn", aria: "Previous answer" },
+  { label: msg("Ans"), action: "ans", tone: "fn", aria: "Previous answer" },
   { label: "±", action: "neg", tone: "num", aria: "Change sign" },
   { label: "0", insert: "0", tone: "num" },
   { label: ".", insert: ".", tone: "num", aria: "Decimal point" },
@@ -267,7 +267,7 @@ export default function ScientificCalculator() {
                 {justEvaluated ? `= ${expr}` : null}
               </p>
             )}
-            {(justEvaluated || preview) && !error && <CopyButton text={justEvaluated ? expr : (preview ?? "")} size="icon" label="Copy result" />}
+            {(justEvaluated || preview) && !error && <CopyButton text={justEvaluated ? expr : (preview ?? "")} size="icon" label={msg("Copy result")} />}
           </div>
         </div>
 

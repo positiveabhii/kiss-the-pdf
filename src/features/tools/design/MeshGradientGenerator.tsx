@@ -13,6 +13,8 @@ import { AiPreviewBox, DesignAiRow } from "./ai-preview";
 import { meshAction } from "./design-ai";
 import { MESH_TEMPLATES, type MeshTemplate } from "./templates/meshes";
 import { LazyCanvas, TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SIZES = [
   { label: "1920 × 1080", w: 1920, h: 1080 },
@@ -33,6 +35,7 @@ async function meshPng(points: MeshPoint[], w: number, h: number, softness: numb
 }
 
 export default function MeshGradientGenerator() {
+  const t = useT();
   const [points, setPoints] = useState<MeshPoint[]>(MESH_TEMPLATES[0].points);
   const [softness, setSoftness] = useState(MESH_TEMPLATES[0].softness);
   const [grain, setGrain] = useState(MESH_TEMPLATES[0].grain);
@@ -79,7 +82,7 @@ export default function MeshGradientGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Mesh templates"
+            title={msg("Mesh templates")}
             templates={MESH_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -97,8 +100,8 @@ export default function MeshGradientGenerator() {
             )}
           />
           <DesignAiRow
-            title="AI mesh gradient"
-            hint="Describe a mood to place the colour points."
+            title={msg("AI mesh gradient")}
+            hint={msg("Describe a mood to place the colour points.")}
             actions={[
               {
                 ...meshAction({ points, softness, grain }, (r) => {
@@ -106,51 +109,51 @@ export default function MeshGradientGenerator() {
                   setSoftness(r.softness);
                   setGrain(r.grain);
                 }),
-                render: (r) => <AiPreviewBox style={{ background: meshCss(r.points, r.softness) }} caption="CSS approximation; the PNG export is smoother." />,
+                render: (r) => <AiPreviewBox style={{ background: meshCss(r.points, r.softness) }} caption={t("CSS approximation; the PNG export is smoother.")} />,
               },
             ]}
           />
           <div className="flex flex-wrap gap-2">
             <SmallButton onClick={() => setPoints(randomMesh(Math.floor(Math.random() * 1e6), points.length))}>
-              <Shuffle size={13} /> Randomise
+              <Shuffle size={13} />{" "}{t("Randomise")}
             </SmallButton>
             <SmallButton disabled={points.length >= 8} onClick={() => setPoints((p) => [...p, { x: 0.5, y: 0.5, color: randomMesh(Date.now() % 1e6, 1)[0].color }])}>
-              <Plus size={13} /> Add point
+              <Plus size={13} />{" "}{t("Add point")}
             </SmallButton>
           </div>
           <div className="space-y-2">
-            <GroupLabel>Colour points · drag them in the preview</GroupLabel>
+            <GroupLabel>{t("Colour points · drag them in the preview")}</GroupLabel>
             {points.map((p, i) => (
               <div key={i} className="flex items-end gap-2">
-                <ColorField id={`mesh-c-${i}`} label={`Point ${i + 1}`} value={p.color} onChange={(c) => update(i, { color: c })} className="flex-1" />
-                <button type="button" aria-label={`Remove point ${i + 1}`} disabled={points.length <= 2} onClick={() => setPoints((x) => x.filter((_, j) => j !== i))} className="mb-1.5 rounded-md p-1 text-ink hover:bg-coral-soft disabled:opacity-30">
+                <ColorField id={`mesh-c-${i}`} label={t("Point {n}", { n: i + 1 })} value={p.color} onChange={(c) => update(i, { color: c })} className="flex-1" />
+                <button type="button" aria-label={t("Remove point {n}", { n: i + 1 })} disabled={points.length <= 2} onClick={() => setPoints((x) => x.filter((_, j) => j !== i))} className="mb-1.5 rounded-md p-1 text-ink hover:bg-coral-soft disabled:opacity-30">
                   <X size={15} />
                 </button>
               </div>
             ))}
           </div>
-          <Field label="Softness" htmlFor="mesh-soft">
+          <Field label={msg("Softness")} htmlFor="mesh-soft">
             <RangeInput id="mesh-soft" min={0.15} max={1.2} step={0.05} value={softness} onChange={setSoftness} format={(v) => `${Math.round(v * 100)}%`} />
           </Field>
-          <Field label="Grain" htmlFor="mesh-grain" hint="A little grain hides colour banding on large screens.">
+          <Field label={msg("Grain")} htmlFor="mesh-grain" hint={msg("A little grain hides colour banding on large screens.")}>
             <RangeInput id="mesh-grain" min={0} max={0.6} step={0.02} value={grain} onChange={setGrain} format={(v) => `${Math.round(v * 100)}%`} />
           </Field>
           <div className="space-y-2 border-t-2 border-ink/10 pt-3">
-            <GroupLabel>Image size</GroupLabel>
+            <GroupLabel>{t("Image size")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
               {SIZES.map((s) => (
                 <SmallButton key={s.label} active={w === s.w && h === s.h} onClick={() => { setW(s.w); setH(s.h); }}>
-                  {s.label}
+                  {t(s.label)}
                 </SmallButton>
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="mesh-w" className="sr-only">Width</label>
+              <label htmlFor="mesh-w" className="sr-only">{t("Width")}</label>
               <NumberInput id="mesh-w" value={w} min={16} max={8192} onChange={(v) => setW(Math.round(v))} suffix="×" />
-              <label htmlFor="mesh-h" className="sr-only">Height</label>
+              <label htmlFor="mesh-h" className="sr-only">{t("Height")}</label>
               <NumberInput id="mesh-h" value={h} min={16} max={8192} onChange={(v) => setH(Math.round(v))} suffix="px" />
             </div>
-            <DownloadButton primary data={() => meshPng(points, w, h, softness, grain)} fileName={`mesh-gradient-${w}x${h}.png`} label="Download PNG" />
+            <DownloadButton primary data={() => meshPng(points, w, h, softness, grain)} fileName={`mesh-gradient-${w}x${h}.png`} label={msg("Download PNG")} />
           </div>
         </>
       }
@@ -163,12 +166,12 @@ export default function MeshGradientGenerator() {
           onPointerUp={() => setDrag(null)}
           onPointerLeave={() => setDrag(null)}
         >
-          <canvas ref={canvasRef} className="block h-full w-full" aria-label="Mesh gradient preview" role="img" />
+          <canvas ref={canvasRef} className="block h-full w-full" aria-label={t("Mesh gradient preview")} role="img" />
           {points.map((p, i) => (
             <button
               key={i}
               type="button"
-              aria-label={`Point ${i + 1}: use arrow keys to move`}
+              aria-label={t("Point {n}: use arrow keys to move", { n: i + 1 })}
               onPointerDown={(e) => {
                 (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
                 setDrag(i);
@@ -187,7 +190,7 @@ export default function MeshGradientGenerator() {
           ))}
         </div>
       }
-      outputs={[{ label: "CSS (approximation)", code: meshCss(points, softness) }]}
+      outputs={[{ label: msg("CSS (approximation)"), code: meshCss(points, softness) }]}
     />
   );
 }

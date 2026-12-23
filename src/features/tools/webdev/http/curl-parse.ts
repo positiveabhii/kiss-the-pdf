@@ -1,4 +1,6 @@
 import { appendQuery, emptyRequest, encodeComponent, findHeader, type HttpRequest, type MultipartPart } from "./request-model";
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 
 /**
  * Splits a shell command into words the way bash would for a pasted cURL
@@ -50,7 +52,7 @@ export function tokenize(command: string): string[] {
     }
     if (c === "'") {
       const end = src.indexOf("'", i + 1);
-      if (end < 0) throw new Error("A single-quoted string is never closed. Check the quotes in the command.");
+      if (end < 0) throw new Error(msg("A single-quoted string is never closed. Check the quotes in the command."));
       cur += src.slice(i + 1, end);
       i = end + 1;
       continue;
@@ -92,7 +94,7 @@ export function tokenize(command: string): string[] {
         cur += d;
         i++;
       }
-      if (!closed) throw new Error("A $'…' string is never closed. Check the quotes in the command.");
+      if (!closed) throw new Error(msg("A $'…' string is never closed. Check the quotes in the command."));
       continue;
     }
     if (c === '"') {
@@ -120,7 +122,7 @@ export function tokenize(command: string): string[] {
         cur += d;
         i++;
       }
-      if (!closed) throw new Error("A double-quoted string is never closed. Check the quotes in the command.");
+      if (!closed) throw new Error(msg("A double-quoted string is never closed. Check the quotes in the command."));
       continue;
     }
     cur += c;
@@ -240,7 +242,7 @@ type DataPiece = { kind: "d" | "data-raw" | "data-binary" | "data-urlencode" | "
 /** Parses a cURL command line into a normalised request plus warnings for anything not carried over. */
 export function parseCurl(command: string): ParsedCurl {
   const words = tokenize(command.trim());
-  if (!words.length) throw new Error("Paste a cURL command, for example: curl https://api.example.com/users");
+  if (!words.length) throw new Error(msg("Paste a cURL command, for example: curl https://api.example.com/users"));
   let start = 0;
   while (start < words.length && (words[start] === "$" || words[start] === "sudo")) start++;
   if (/^curl(\.exe)?$/i.test(words[start] ?? "")) start++;
@@ -437,7 +439,7 @@ export function parseCurl(command: string): ParsedCurl {
       }
       if (opt.arg) {
         const v = inline ?? words[++i];
-        if (v === undefined) throw new Error(`--${name} needs a value after it.`);
+        if (v === undefined) throw new UiError(msg("--{name} needs a value after it."), { name });
         apply(opt.key, v, `--${name}`);
       } else apply(opt.key, "", `--${name}`);
       continue;
@@ -455,7 +457,7 @@ export function parseCurl(command: string): ParsedCurl {
         if (opt.arg) {
           const rest = w.slice(j + 1);
           const v = rest || words[++i];
-          if (v === undefined) throw new Error(`-${ch} needs a value after it.`);
+          if (v === undefined) throw new UiError(msg("-{ch} needs a value after it."), { ch });
           apply(opt.key, v, `-${ch}`);
           break;
         }
@@ -466,7 +468,7 @@ export function parseCurl(command: string): ParsedCurl {
     urls.push(w);
   }
 
-  if (!urls.length) throw new Error("No URL found. Add the address to request, for example curl https://api.example.com/users");
+  if (!urls.length) throw new Error(msg("No URL found. Add the address to request, for example curl https://api.example.com/users"));
   if (urls.length > 1) warn(`The command requests ${urls.length} URLs; only the first (${urls[0]}) is converted.`);
 
   let url = urls[0];

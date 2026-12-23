@@ -3,6 +3,7 @@
  * (month 1–12) counted through UTC day numbers, so results never shift by a
  * day around daylight-saving changes or because of the visitor's time zone.
  */
+import { msg } from "@/i18n/msg";
 
 export type YMD = { y: number; m: number; d: number };
 
@@ -122,12 +123,12 @@ export function dateDiff(start: YMD, end: YMD, inclusive = false): DateDiff {
 
 /** Weekend presets as weekday sets (0 = Sunday). */
 export const WEEKENDS: Record<string, { label: string; days: number[] }> = {
-  "sat-sun": { label: "Sat + Sun", days: [6, 0] },
-  sun: { label: "Sunday only", days: [0] },
-  "fri-sat": { label: "Fri + Sat", days: [5, 6] },
-  fri: { label: "Friday only", days: [5] },
-  "2nd-4th-sat": { label: "Sun + 2nd/4th Sat", days: [0] },
-  none: { label: "No weekend", days: [] },
+  "sat-sun": { label: msg("Sat + Sun"), days: [6, 0] },
+  sun: { label: msg("Sunday only"), days: [0] },
+  "fri-sat": { label: msg("Fri + Sat"), days: [5, 6] },
+  fri: { label: msg("Friday only"), days: [5] },
+  "2nd-4th-sat": { label: msg("Sun + 2nd/4th Sat"), days: [0] },
+  none: { label: msg("No weekend"), days: [] },
 };
 
 /** True when the date is a non-working weekday. `alternateSaturdays` marks the 2nd and 4th Saturday as off (common for Indian banks). */
@@ -155,12 +156,12 @@ export function addBusinessDays(date: YMD, n: number, cal: WorkingCalendar): YMD
   const step = n < 0 ? -1 : 1;
   let left = Math.abs(Math.trunc(n));
   let cur = date;
-  if (cal.weekend.size >= 7 && !cal.alternateSaturdays) throw new Error("Every day is a weekend, so no working day exists.");
+  if (cal.weekend.size >= 7 && !cal.alternateSaturdays) throw new Error(msg("Every day is a weekend, so no working day exists."));
   let guard = 0;
   while (left > 0) {
     cur = addDays(cur, step);
     if (isWorkingDay(cur, cal)) left--;
-    if (++guard > 400_000) throw new Error("That is too many working days to count.");
+    if (++guard > 400_000) throw new Error(msg("That is too many working days to count."));
   }
   return cur;
 }
@@ -180,7 +181,7 @@ export function countWorkingDays(start: YMD, end: YMD, cal: WorkingCalendar, lis
   let a = dayNumber(start);
   let b = dayNumber(end);
   if (b < a) [a, b] = [b, a];
-  if (b - a > 365 * 200) throw new Error("Pick a range shorter than 200 years.");
+  if (b - a > 365 * 200) throw new Error(msg("Pick a range shorter than 200 years."));
   const res: WorkingDaysResult = { totalDays: b - a + 1, workingDays: 0, weekendDays: 0, holidaysOnWorkdays: [], list: [] };
   for (let n = a; n <= b; n++) {
     const d = fromDayNumber(n);

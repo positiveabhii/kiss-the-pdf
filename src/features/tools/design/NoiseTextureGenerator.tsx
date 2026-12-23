@@ -11,6 +11,8 @@ import { ColorField, SmallButton } from "./design-ui";
 import { fillGrain, noiseCss, noiseSvg, svgDataUri, type NoiseOptions } from "./gen-noise";
 import { NOISE_TEMPLATES, type NoiseTemplate } from "./templates/noise";
 import { LazyCanvas, TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Shown under transparent overlay templates so the texture is visible in the thumbnail. */
 const OVERLAY_DEMO = "linear-gradient(135deg, #6d28d9, #f472b6)";
@@ -68,6 +70,7 @@ async function turbulencePng(o: NoiseOptions, base: string | null): Promise<Blob
 
 /** Noise / grain textures. `engine` presets the mode (the CSS noise variant opens on "svg"). */
 export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }: { engine?: string }) {
+  const t = useT();
   const [engine, setEngine] = useState<Engine>(initialEngine === "grain" ? "grain" : "svg");
   const [o, setO] = useState<NoiseOptions>({ frequency: 0.75, octaves: 4, opacity: 0.45, type: "fractalNoise", mono: true, size: 200, seed: 7 });
   const [amount, setAmount] = useState(0.8);
@@ -113,7 +116,7 @@ export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }:
       controls={
         <>
           <TemplatePicker
-            title="Texture templates"
+            title={msg("Texture templates")}
             templates={NOISE_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -121,60 +124,60 @@ export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }:
             renderPreview={(t) => <NoiseThumb t={t} />}
           />
           <SegmentedControl
-            label="Noise type"
+            label={msg("Noise type")}
             size="sm"
             value={engine}
             onChange={setEngine}
             options={[
-              { value: "svg", label: "Soft (SVG turbulence)" },
-              { value: "grain", label: "Film grain (pixels)" },
+              { value: "svg", label: msg("Soft (SVG turbulence)") },
+              { value: "grain", label: msg("Film grain (pixels)") },
             ]}
           />
           {engine === "svg" ? (
             <>
-              <Field label="Frequency" htmlFor="nz-freq" hint="Higher is finer grain.">
+              <Field label={msg("Frequency")} htmlFor="nz-freq" hint={msg("Higher is finer grain.")}>
                 <RangeInput id="nz-freq" min={0.05} max={2} step={0.05} value={o.frequency} onChange={(v) => set("frequency", v)} />
               </Field>
-              <Field label="Octaves (detail)" htmlFor="nz-oct">
+              <Field label={msg("Octaves (detail)")} htmlFor="nz-oct">
                 <RangeInput id="nz-oct" min={1} max={8} value={o.octaves} onChange={(v) => set("octaves", v)} />
               </Field>
               <SegmentedControl
-                label="Algorithm"
+                label={msg("Algorithm")}
                 size="sm"
                 value={o.type}
                 onChange={(v) => set("type", v)}
                 options={[
-                  { value: "fractalNoise", label: "Fractal noise" },
-                  { value: "turbulence", label: "Turbulence" },
+                  { value: "fractalNoise", label: msg("Fractal noise") },
+                  { value: "turbulence", label: msg("Turbulence") },
                 ]}
               />
             </>
           ) : (
-            <Field label="Grain spread" htmlFor="nz-amount">
+            <Field label={msg("Grain spread")} htmlFor="nz-amount">
               <RangeInput id="nz-amount" min={0.1} max={1} step={0.05} value={amount} onChange={setAmount} format={(v) => `${Math.round(v * 100)}%`} />
             </Field>
           )}
-          <Field label="Opacity" htmlFor="nz-op">
+          <Field label={msg("Opacity")} htmlFor="nz-op">
             <RangeInput id="nz-op" min={0.02} max={1} step={0.01} value={o.opacity} onChange={(v) => set("opacity", v)} format={(v) => `${Math.round(v * 100)}%`} />
           </Field>
           <div className="grid grid-cols-2 items-end gap-3">
-            <Field label="Tile size" htmlFor="nz-size">
+            <Field label={msg("Tile size")} htmlFor="nz-size">
               <NumberInput id="nz-size" value={o.size} min={16} max={2048} onChange={(v) => set("size", Math.round(Math.min(2048, Math.max(16, v))))} suffix="px" />
             </Field>
             <SmallButton onClick={() => set("seed", Math.floor(Math.random() * 10000))} className="mb-1 justify-center">
-              <Shuffle size={13} /> New seed
+              <Shuffle size={13} />{" "}{t("New seed")}
             </SmallButton>
           </div>
-          <Checkbox id="nz-mono" label="Monochrome" checked={o.mono} onChange={(v) => set("mono", v)} />
-          <Checkbox id="nz-base" label="Include a background colour" checked={useBase} onChange={setUseBase} />
-          {useBase && <ColorField id="nz-base-color" label="Background" value={base} onChange={setBase} />}
+          <Checkbox id="nz-mono" label={msg("Monochrome")} checked={o.mono} onChange={(v) => set("mono", v)} />
+          <Checkbox id="nz-base" label={msg("Include a background colour")} checked={useBase} onChange={setUseBase} />
+          {useBase && <ColorField id="nz-base-color" label={msg("Background")} value={base} onChange={setBase} />}
           <div className="flex flex-wrap gap-2 border-t-2 border-ink/10 pt-3">
             <DownloadButton
               data={() => (engine === "grain" ? grainPng(o.size, o.seed, o.mono, o.opacity, amount, baseColor) : turbulencePng(o, baseColor))}
               fileName={`noise-${o.size}.png`}
-              label="PNG tile"
+              label={msg("PNG tile")}
             />
-            <DownloadButton data={svg} fileName="noise.svg" mime="image/svg+xml" label="SVG tile" />
+            <DownloadButton data={svg} fileName="noise.svg" mime="image/svg+xml" label={msg("SVG tile")} />
           </div>
         </>
       }
@@ -187,10 +190,10 @@ export default function NoiseTextureGenerator({ engine: initialEngine = "svg" }:
             backgroundSize: baseColor ? `${o.size}px ${o.size}px` : `${o.size}px ${o.size}px, cover`,
           }}
           role="img"
-          aria-label="Noise texture preview"
+          aria-label={t("Noise texture preview")}
         >
           {!baseColor && (
-            <span className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-ink">Transparent tile, shown over a sample gradient</span>
+            <span className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-ink">{t("Transparent tile, shown over a sample gradient")}</span>
           )}
         </div>
       }

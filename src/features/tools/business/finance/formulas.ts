@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Pure finance formulas for the Business calculators. No formatting, no UI:
  * every function takes plain numbers (rates as percentages, e.g. 7.1 for 7.1%)
@@ -212,8 +213,8 @@ export const UNITS: Record<string, { dim: "mass" | "volume" | "count" | "length"
   ml: { dim: "volume", toBase: 1, label: "ml" },
   l: { dim: "volume", toBase: 1000, label: "L" },
   floz: { dim: "volume", toBase: 29.5735295625, label: "fl oz" },
-  gal: { dim: "volume", toBase: 3785.411784, label: "gal (US)" },
-  pc: { dim: "count", toBase: 1, label: "pieces" },
+  gal: { dim: "volume", toBase: 3785.411784, label: msg("gal (US)") },
+  pc: { dim: "count", toBase: 1, label: msg("pieces") },
   m: { dim: "length", toBase: 1, label: "m" },
   ft: { dim: "length", toBase: 0.3048, label: "ft" },
 };

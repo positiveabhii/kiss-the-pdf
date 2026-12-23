@@ -3,6 +3,8 @@
  * Every generator in the security kit draws from here.
  */
 
+import { msg } from "@/i18n/msg";
+
 /** Uniform integer in [0, max). Rejection sampling, so no value is favoured. */
 export function randomInt(max: number): number {
   if (!Number.isInteger(max) || max <= 0 || max > 2 ** 32) throw new RangeError("max must be an integer in 1..2^32");
@@ -42,9 +44,9 @@ export function strengthLabel(bits: number): { label: string; tone: string; crac
   // Offline attack at 10^11 guesses/s (a fast GPU rig against a weak hash).
   const seconds = Math.pow(2, bits) / 2 / 1e11;
   const crack =
-    seconds < 1 ? "instantly" : seconds < 3600 ? "in minutes" : seconds < 86400 * 30 ? "in days" : seconds < 3.15e7 * 100 ? "in years" : seconds < 3.15e7 * 1e6 ? "in centuries" : "practically never";
-  if (bits < 40) return { label: "Weak", tone: "bg-coral", crack };
-  if (bits < 60) return { label: "Fair", tone: "bg-butter", crack };
-  if (bits < 80) return { label: "Strong", tone: "bg-mint", crack };
-  return { label: "Very strong", tone: "bg-teal", crack };
+    seconds < 1 ? msg("instantly") : seconds < 3600 ? msg("in minutes") : seconds < 86400 * 30 ? msg("in days") : seconds < 3.15e7 * 100 ? msg("in years") : seconds < 3.15e7 * 1e6 ? msg("in centuries") : msg("practically never");
+  if (bits < 40) return { label: msg("Weak"), tone: "bg-coral", crack };
+  if (bits < 60) return { label: msg("Fair"), tone: "bg-butter", crack };
+  if (bits < 80) return { label: msg("Strong"), tone: "bg-mint", crack };
+  return { label: msg("Very strong"), tone: "bg-teal", crack };
 }

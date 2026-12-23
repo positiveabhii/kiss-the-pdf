@@ -37,7 +37,7 @@ export default function OnlineRuler() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-        <Panel title="Calibration (match a physical card)">
+        <Panel title={msg("Calibration (match a physical card)")}>
           <div className="space-y-3">
             <p className="text-xs text-ink-soft">
               Hold a standard credit/debit card (or Aadhaar/ID-1 card, exact width <strong>85.60 mm / 3.37 in</strong>) against the yellow card outline below and drag the PPI slider until the outlines match.
@@ -66,31 +66,31 @@ export default function OnlineRuler() {
           </div>
         </Panel>
 
-        <Panel title="Units & marker">
+        <Panel title={msg("Units & marker")}>
           <div className="space-y-3">
             <SegmentedControl
               size="sm"
-              label="Primary scale"
+              label={msg("Primary scale")}
               value={unit}
               onChange={setUnit}
               options={[
-                { value: "cm", label: "Centimetres (cm / mm)" },
-                { value: "in", label: "Inches (1/16 in)" },
+                { value: "cm", label: msg("Centimetres (cm / mm)") },
+                { value: "in", label: msg("Inches (1/16 in)") },
               ]}
             />
             <StatGrid
               columns={3}
               items={[
-                { label: "Centimetres", value: `${(measureMm / 10).toFixed(2)} cm` },
-                { label: "Millimetres", value: `${measureMm.toFixed(1)} mm` },
-                { label: "Inches", value: `${(measureMm / 25.4).toFixed(3)} in` },
+                { label: msg("Centimetres"), value: `${(measureMm / 10).toFixed(2)} cm` },
+                { label: msg("Millimetres"), value: `${measureMm.toFixed(1)} mm` },
+                { label: msg("Inches"), value: `${(measureMm / 25.4).toFixed(3)} in` },
               ]}
             />
           </div>
         </Panel>
       </div>
 
-      <Panel title="Click or drag along the ruler to measure">
+      <Panel title={msg("Click or drag along the ruler to measure")}>
         <div
           className="kp-scroll relative overflow-x-auto rounded-lg border-2 border-ink bg-cream py-4 px-4 select-none"
           onPointerMove={(e) => {

@@ -67,10 +67,10 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
       }
       const b = parseMatrix(bText);
       if (op === "add") {
-        return { label: "Sum A + B", matrix: matrixAdd(a, b, 1), scalar: null as string | null };
+        return { label: msg("Sum A + B"), matrix: matrixAdd(a, b, 1), scalar: null as string | null };
       }
       if (op === "sub") {
-        return { label: "Difference A − B", matrix: matrixAdd(a, b, -1), scalar: null as string | null };
+        return { label: msg("Difference A − B"), matrix: matrixAdd(a, b, -1), scalar: null as string | null };
       }
       const res = matrixMultiply(a, b);
       return { label: `Product A × B (${res.length} × ${res[0].length})`, matrix: res, scalar: null as string | null };
@@ -84,28 +84,28 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
       <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <SegmentedControl
           size="sm"
-          label="Operation"
+          label={msg("Operation")}
           value={op}
           onChange={setOp}
           options={[
             { value: "mul", label: "A × B" },
             { value: "add", label: "A + B" },
             { value: "sub", label: "A − B" },
-            { value: "det", label: "Determinant" },
-            { value: "inverse", label: "Inverse A⁻¹" },
-            { value: "transpose", label: "Transpose Aᵀ" },
+            { value: "det", label: msg("Determinant") },
+            { value: "inverse", label: msg("Inverse A⁻¹") },
+            { value: "transpose", label: msg("Transpose Aᵀ") },
           ]}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Matrix inputs" actions={<SecondaryButton onClick={() => { setAText(SAMPLE_A); setBText(SAMPLE_B); }}>Sample</SecondaryButton>}>
+        <Panel title={msg("Matrix inputs")} actions={<SecondaryButton onClick={() => { setAText(SAMPLE_A); setBText(SAMPLE_B); }}>Sample</SecondaryButton>}>
           <div className="space-y-3">
-            <Field label="Matrix A" htmlFor="mat-a" hint="One row per line, values separated by spaces or commas (up to 10×10).">
+            <Field label={msg("Matrix A")} htmlFor="mat-a" hint={msg("One row per line, values separated by spaces or commas (up to 10×10).")}>
               <TextArea id="mat-a" rows={5} value={aText} onChange={(e) => setAText(e.target.value)} className="font-mono" spellCheck={false} />
             </Field>
             {needsB && (
-              <Field label="Matrix B" htmlFor="mat-b" hint="One row per line, values separated by spaces or commas.">
+              <Field label={msg("Matrix B")} htmlFor="mat-b" hint={msg("One row per line, values separated by spaces or commas.")}>
                 <TextArea id="mat-b" rows={5} value={bText} onChange={(e) => setBText(e.target.value)} className="font-mono" spellCheck={false} />
               </Field>
             )}
@@ -113,8 +113,8 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
         </Panel>
 
         <Panel
-          title="Result"
-          actions={"matrix" in outcome && outcome.matrix ? <CopyButton text={formatMatrix(outcome.matrix)} label="Copy result" /> : undefined}
+          title={msg("Result")}
+          actions={"matrix" in outcome && outcome.matrix ? <CopyButton text={formatMatrix(outcome.matrix)} label={msg("Copy result")} /> : undefined}
         >
           {"error" in outcome ? (
             <Notice tone="warning">{outcome.error}</Notice>

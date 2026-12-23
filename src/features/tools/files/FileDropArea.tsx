@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
@@ -17,7 +19,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export async function sha256Hex(data: ArrayBuffer | Uint8Array): Promise<string> {
-  if (typeof crypto === "undefined" || !crypto.subtle) return "Unavailable (HTTPS required)";
+  if (typeof crypto === "undefined" || !crypto.subtle) return msg("Unavailable (HTTPS required)");
   const view = data instanceof Uint8Array ? new Uint8Array(data) : new Uint8Array(data);
   const digest = await crypto.subtle.digest("SHA-256", view);
   return Array.from(new Uint8Array(digest))
@@ -28,7 +30,7 @@ export async function sha256Hex(data: ArrayBuffer | Uint8Array): Promise<string>
 export function FileDropArea({
   multiple = false,
   accept,
-  label = "Drop file(s) here or click to browse",
+  label = msg("Drop file(s) here or click to browse"),
   hint,
   onFiles,
 }: {
@@ -38,6 +40,7 @@ export function FileDropArea({
   hint?: string;
   onFiles: (files: File[]) => void;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -72,8 +75,8 @@ export function FileDropArea({
       }`}
     >
       <Upload size={22} className="text-violet" aria-hidden="true" />
-      <p className="font-display text-sm font-bold text-ink">{label}</p>
-      {hint && <p className="text-xs text-ink-muted">{hint}</p>}
+      <p className="font-display text-sm font-bold text-ink">{t(label)}</p>
+      {hint && <p className="text-xs text-ink-muted">{t(hint)}</p>}
       <input
         ref={inputRef}
         type="file"

@@ -1,4 +1,5 @@
 import { addUtcDays, diffUtcDays } from "@/features/tools/business/finance/extra-formulas";
+import { msg } from "@/i18n/msg";
 
 export function isLeapYear(year: number): boolean {
   if (!Number.isInteger(year)) return false;
@@ -16,7 +17,7 @@ export function nearestLeapYears(year: number): { prev: number; next: number } {
 export function leapYearsInRange(start: number, end: number): number[] {
   const lo = Math.min(start, end);
   const hi = Math.max(start, end);
-  if (hi - lo > 5000) throw new Error("Choose a range of at most 5,000 years.");
+  if (hi - lo > 5000) throw new Error(msg("Choose a range of at most 5,000 years."));
   const out: number[] = [];
   for (let y = lo; y <= hi; y++) {
     if (isLeapYear(y)) out.push(y);
@@ -39,7 +40,7 @@ export function excelSerialToDate(serial: number, system: "1900" | "1904" = "190
   is1900BugDate: boolean;
 } {
   if (!Number.isFinite(serial) || serial < 0 || serial > 2958466) {
-    throw new Error("Excel serial must be between 0 and 2,958,465 (9999-12-31).");
+    throw new Error(msg("Excel serial must be between 0 and 2,958,465 (9999-12-31)."));
   }
   const dayInt = Math.floor(serial);
   const frac = serial - dayInt;
@@ -75,7 +76,7 @@ export function excelSerialToDate(serial: number, system: "1900" | "1904" = "190
 
 export function dateToExcelSerial(isoDateTime: string, system: "1900" | "1904" = "1900"): number {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(isoDateTime.trim());
-  if (!m) throw new Error("Enter date as YYYY-MM-DD (optionally YYYY-MM-DD HH:MM:SS).");
+  if (!m) throw new Error(msg("Enter date as YYYY-MM-DD (optionally YYYY-MM-DD HH:MM:SS)."));
   const y = +m[1];
   const mo = +m[2];
   const d = +m[3];
@@ -104,7 +105,7 @@ export function dateToJulian(isoDateTime: string): {
   ordinal: string;
 } {
   const m = /^(-?\d{1,4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(isoDateTime.trim());
-  if (!m) throw new Error("Enter date as YYYY-MM-DD or YYYY-MM-DD HH:MM:SS (UTC).");
+  if (!m) throw new Error(msg("Enter date as YYYY-MM-DD or YYYY-MM-DD HH:MM:SS (UTC)."));
   let y = +m[1];
   let mo = +m[2];
   const d = +m[3];
@@ -140,7 +141,7 @@ export function julianToDate(jd: number): {
   mjd: number;
   weekday: string;
 } {
-  if (!Number.isFinite(jd)) throw new Error("Enter a valid Julian Date number.");
+  if (!Number.isFinite(jd)) throw new Error(msg("Enter a valid Julian Date number."));
   const temp = jd + 0.5;
   const z = Math.floor(temp);
   const f = temp - z;
@@ -177,7 +178,7 @@ export function generateRandomDates(
   options?: { weekdaysOnly?: boolean; unique?: boolean; sort?: "none" | "asc" | "desc"; rng?: () => number }
 ): string[] {
   const span = diffUtcDays(startYmd, endYmd);
-  if (span < 0) throw new Error("End date must be on or after the start date.");
+  if (span < 0) throw new Error(msg("End date must be on or after the start date."));
   const rand = options?.rng ?? Math.random;
   const pool: string[] = [];
 
@@ -192,7 +193,7 @@ export function generateRandomDates(
         }
         pool.push(ymd);
       }
-      if (pool.length === 0) throw new Error("No matching weekdays found in that range.");
+      if (pool.length === 0) throw new Error(msg("No matching weekdays found in that range."));
       if (options?.unique && count > pool.length) {
         throw new Error(`Only ${pool.length} matching dates exist in this range.`);
       }
@@ -232,7 +233,7 @@ export function generateRandomDates(
     seen.add(ymd);
     out.push(ymd);
   }
-  if (out.length < count) throw new Error("Could not find enough distinct matching dates in that range.");
+  if (out.length < count) throw new Error(msg("Could not find enough distinct matching dates in that range."));
   if (options?.sort === "asc") out.sort();
   if (options?.sort === "desc") out.sort().reverse();
   return out;

@@ -7,6 +7,8 @@ import { Chip } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { ActionButton, audioContext, notify, playAlarm, useDocumentTitle } from "./shared";
 import { countdownLabel, hmsToMs } from "./timer-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PRESETS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60];
 
@@ -26,6 +28,7 @@ function Ring({ fraction, children }: { fraction: number; children: React.ReactN
 
 /** Countdown timer with presets, a Web Audio alarm, optional notification and a live tab-title countdown. */
 export default function CountdownTimer() {
+  const t = useT();
   const [h, setH] = useState(0);
   const [m, setM] = useState(5);
   const [s, setS] = useState(0);
@@ -148,30 +151,30 @@ export default function CountdownTimer() {
             {countdownLabel(left)}
           </p>
           <p className="mt-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted" aria-live="assertive">
-            {ringing ? "Time's up" : running ? "Running" : left < total && left > 0 ? "Paused" : "Ready"}
+            {ringing ? t("Time's up") : running ? t("Running") : left < total && left > 0 ? t("Paused") : t("Ready")}
           </p>
         </Ring>
         <div className="flex flex-wrap justify-center gap-3">
           {ringing ? (
             <ActionButton onClick={() => setRinging(false)} tone="coral" className="min-w-40">
-              <BellRing size={18} /> Stop alarm
+              <BellRing size={18} />{" "}{t("Stop alarm")}
             </ActionButton>
           ) : (
             <ActionButton onClick={running ? pause : start} tone={running ? "butter" : "violet"} className="min-w-36" disabled={!running && hmsToMs(h, m, s) === 0 && !(left > 0)}>
-              {running ? <Pause size={18} /> : <Play size={18} />} {running ? "Pause" : left > 0 && left < total ? "Resume" : "Start"}
+              {running ? <Pause size={18} /> : <Play size={18} />} {running ? t("Pause") : left > 0 && left < total ? t("Resume") : t("Start")}
             </ActionButton>
           )}
           <ActionButton onClick={addMinute} tone="white">
-            <Plus size={16} /> 1 min
+            <Plus size={16} />{" "}{t("1 min")}
           </ActionButton>
           <ActionButton onClick={reset} tone="white">
-            <RotateCcw size={16} /> Reset
+            <RotateCcw size={16} />{" "}{t("Reset")}
           </ActionButton>
         </div>
       </div>
 
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Set the time</h2>
+        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Set the time")}</h2>
         <div className="flex justify-center gap-3">
           {field("Hours", h, setH, 99)}
           {field("Minutes", m, setM, 59)}
@@ -180,25 +183,25 @@ export default function CountdownTimer() {
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
             <Chip key={p} active={!running && total === p * 60_000} onClick={() => setDuration(p * 60_000)}>
-              {p < 60 ? `${p} min` : "1 hour"}
+              {p < 60 ? `${p} min` : t("1 hour")}
             </Chip>
           ))}
         </div>
         <div className="space-y-3 border-t-2 border-ink/10 pt-3">
           <div>
             <label htmlFor="ct-vol" className="mb-1 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-              Alarm volume
+              {t("Alarm volume")}
             </label>
             <RangeInput id="ct-vol" min={0} max={100} value={volume} onChange={setVolume} format={(v) => `${v}%`} />
           </div>
           <button type="button" onClick={() => playAlarm(volume / 100, 1)} className="text-xs font-bold text-violet underline">
-            Test the alarm sound
+            {t("Test the alarm sound")}
           </button>
           <div className="flex flex-col gap-2">
-            <Checkbox id="ct-title" label="Show the countdown in the tab title" checked={inTitle} onChange={setInTitle} />
-            <Checkbox id="ct-notify" label="Desktop notification when done" checked={notifyOn} onChange={(v) => void askNotify(v)} />
+            <Checkbox id="ct-title" label={msg("Show the countdown in the tab title")} checked={inTitle} onChange={setInTitle} />
+            <Checkbox id="ct-notify" label={msg("Desktop notification when done")} checked={notifyOn} onChange={(v) => void askNotify(v)} />
           </div>
-          <Notice>The timer keeps time in background tabs. Some phones pause web pages when the screen locks, so keep it on screen for alarms that matter.</Notice>
+          <Notice>{t("The timer keeps time in background tabs. Some phones pause web pages when the screen locks, so keep it on screen for alarms that matter.")}</Notice>
         </div>
       </div>
     </div>

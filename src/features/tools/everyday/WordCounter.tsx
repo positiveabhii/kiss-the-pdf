@@ -10,6 +10,8 @@ import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { fleschLabel, graphemeCount, keywordDensity, LIMITS, smsInfo, textStats, words } from "./text-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `Writing for the web is different from writing for print. Readers scan before they read, so the first sentence of every paragraph has to earn the next one.
 
@@ -32,6 +34,7 @@ type Tab = "keywords" | "limits" | "details";
 
 /** Word, character, sentence and paragraph counter with reading time, keyword density and platform limits. */
 export default function WordCounter({ mode = "words" }: { mode?: string }) {
+  const t = useT();
   const charMode = mode === "chars";
   const [text, setText] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -79,16 +82,16 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
 
   const primary = charMode
     ? [
-        { label: "Characters", value: stats.characters },
-        { label: "Without spaces", value: stats.charactersNoSpaces },
-        { label: "Words", value: stats.words },
-        { label: "Lines", value: stats.lines },
+        { label: msg("Characters"), value: stats.characters },
+        { label: msg("Without spaces"), value: stats.charactersNoSpaces },
+        { label: msg("Words"), value: stats.words },
+        { label: msg("Lines"), value: stats.lines },
       ]
     : [
-        { label: "Words", value: stats.words },
-        { label: "Characters", value: stats.characters },
-        { label: "Sentences", value: stats.sentences },
-        { label: "Paragraphs", value: stats.paragraphs },
+        { label: msg("Words"), value: stats.words },
+        { label: msg("Characters"), value: stats.characters },
+        { label: msg("Sentences"), value: stats.sentences },
+        { label: msg("Paragraphs"), value: stats.paragraphs },
       ];
 
   const onSelect = (e: React.SyntheticEvent<HTMLTextAreaElement>) => {
@@ -99,16 +102,16 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <Panel
-        title="Your text"
+        title={msg("Your text")}
         bodyClassName="p-0 flex flex-col"
         className="h-[clamp(320px,calc(100dvh-190px),720px)]"
         actions={
           <>
             <button type="button" onClick={() => setText(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <Sparkles size={13} /> <span className="max-sm:sr-only">Sample</span>
+              <Sparkles size={13} /> <span className="max-sm:sr-only">{t("Sample")}</span>
             </button>
             <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <FileUp size={13} /> <span className="max-sm:sr-only">Open</span>
+              <FileUp size={13} /> <span className="max-sm:sr-only">{t("Open")}</span>
             </button>
             <CopyButton text={text} />
             {beforeAi !== null && (
@@ -120,12 +123,12 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 }}
                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft"
               >
-                <Undo2 size={13} /> Undo AI
+                <Undo2 size={13} />{" "}{t("Undo AI")}
               </button>
             )}
             <AiAssist
               className="!px-2.5 !py-1 !text-xs"
-              title="Rewrite with AI"
+              title={msg("Rewrite with AI")}
               actions={[
                 rewriteAction(text, (next) => {
                   setBeforeAi(text);
@@ -134,7 +137,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 summarizeAction(text),
               ]}
             />
-            <button type="button" onClick={() => setText("")} disabled={!text} aria-label="Clear text" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+            <button type="button" onClick={() => setText("")} disabled={!text} aria-label={t("Clear text")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
               <Eraser size={14} />
             </button>
           </>
@@ -155,8 +158,8 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
               setText(await f.text());
             }
           }}
-          placeholder="Start typing or paste your text here. Counts update as you type."
-          aria-label="Text to count"
+          placeholder={t("Start typing or paste your text here. Counts update as you type.")}
+          aria-label={t("Text to count")}
           spellCheck
           className="kp-scroll min-h-0 w-full flex-1 resize-none bg-white p-4 text-[15px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
         />
@@ -168,7 +171,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
               Selected: {num(selStats.words, 0)} words · {num(selStats.chars, 0)} chars
             </span>
           )}
-          <span className="ml-auto normal-case tracking-normal text-ink-muted">Draft saved in this browser only</span>
+          <span className="ml-auto normal-case tracking-normal text-ink-muted">{t("Draft saved in this browser only")}</span>
         </div>
       </Panel>
 
@@ -186,31 +189,31 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
 
         <div className="grid grid-cols-2 gap-2 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
           <div>
-            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">Reading time</p>
+            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Reading time")}</p>
             <p className="font-display text-lg font-extrabold text-ink">{minutesLabel(stats.readingMinutes)}</p>
           </div>
           <div>
-            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">Speaking time</p>
+            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Speaking time")}</p>
             <p className="font-display text-lg font-extrabold text-ink">{minutesLabel(stats.speakingMinutes)}</p>
           </div>
           <div className="col-span-2 flex items-center gap-2">
             <label htmlFor="wc-wpm" className="text-[11px] font-semibold text-ink-soft">
-              Reading speed
+              {t("Reading speed")}
             </label>
             <Select
               id="wc-wpm"
               value={wpm}
               onChange={setWpm}
               options={[
-                { value: "180", label: "Slow · 180 wpm" },
-                { value: "238", label: "Average adult · 238 wpm" },
-                { value: "300", label: "Fast · 300 wpm" },
+                { value: "180", label: msg("Slow · 180 wpm") },
+                { value: "238", label: msg("Average adult · 238 wpm") },
+                { value: "300", label: msg("Fast · 300 wpm") },
               ]}
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label="Analysis">
+        <div className="flex flex-wrap gap-1" role="tablist" aria-label={t("Analysis")}>
           {(
             [
               ["keywords", "Keyword density"],
@@ -232,16 +235,16 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         </div>
 
         {tab === "keywords" && (
-          <Panel title="Most used" bodyClassName="p-0" actions={<Checkbox id="wc-stop" label="Skip common words" checked={skipStop} onChange={setSkipStop} />}>
+          <Panel title={msg("Most used")} bodyClassName="p-0" actions={<Checkbox id="wc-stop" label={msg("Skip common words")} checked={skipStop} onChange={setSkipStop} />}>
             <div className="border-b-2 border-ink/10 p-2">
               <SegmentedControl
                 size="sm"
                 value={gram}
                 onChange={setGram}
                 options={[
-                  { value: 1, label: "1 word" },
-                  { value: 2, label: "2 words" },
-                  { value: 3, label: "3 words" },
+                  { value: 1, label: msg("1 word") },
+                  { value: 2, label: msg("2 words") },
+                  { value: 3, label: msg("3 words") },
                 ]}
               />
             </div>
@@ -259,7 +262,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 ))}
               </ul>
             ) : (
-              <p className="p-3 text-sm text-ink-muted">{gram > 1 ? "Phrases that appear at least twice show here." : "Type or paste text to see which words you use most."}</p>
+              <p className="p-3 text-sm text-ink-muted">{gram > 1 ? t("Phrases that appear at least twice show here.") : t("Type or paste text to see which words you use most.")}</p>
             )}
           </Panel>
         )}
@@ -269,7 +272,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
             <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="wc-target" className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-                  Check against
+                  {t("Check against")}
                 </label>
                 <Select id="wc-target" value={target} onChange={setTarget} options={LIMITS.map((l) => ({ value: l.id, label: `${l.label} (${num(l.limit, 0)})` }))} />
               </div>
@@ -333,7 +336,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 <dd className="mt-0.5 break-words font-display text-[15px] font-extrabold text-ink">{v}</dd>
               </div>
             ))}
-            <p className="col-span-2 text-[11px] text-ink-muted">Readability is the Flesch Reading Ease score (0–100, higher is easier). It is designed for English.</p>
+            <p className="col-span-2 text-[11px] text-ink-muted">{t("Readability is the Flesch Reading Ease score (0–100, higher is easier). It is designed for English.")}</p>
           </dl>
         )}
       </div>

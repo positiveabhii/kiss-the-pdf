@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { SplitTool } from "./design-ui";
 import { SvgDrop, svgImgSrc, type SvgFile } from "./svg-input";
 import { DEFAULT_OPTIONS, savings, svgoConfig, type OptimizeOptions } from "./svg-optimize";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Result = { name: string; before: number; after: number; data?: string; error?: string };
 
@@ -16,21 +18,22 @@ const size = (s: string) => new TextEncoder().encode(s).length;
 const minName = (n: string) => n.replace(/\.svg$/i, "") + ".min.svg";
 
 const TOGGLES: { key: keyof OptimizeOptions; label: string }[] = [
-  { key: "multipass", label: "Multipass (repeat until no gain)" },
-  { key: "removeScripts", label: "Remove scripts and event handlers" },
-  { key: "shapesToPaths", label: "Convert shapes to paths" },
-  { key: "mergePaths", label: "Merge paths" },
-  { key: "convertColors", label: "Shorten colours (#ffffff → #fff)" },
-  { key: "inlineStyles", label: "Inline and merge <style> rules" },
-  { key: "removeDimensions", label: "Remove width/height (keep viewBox)" },
-  { key: "keepIds", label: "Keep ids" },
-  { key: "keepDesc", label: "Keep <desc>" },
-  { key: "keepComments", label: "Keep comments" },
-  { key: "removeRaster", label: "Remove embedded bitmaps" },
-  { key: "pretty", label: "Pretty-print output" },
+  { key: "multipass", label: msg("Multipass (repeat until no gain)") },
+  { key: "removeScripts", label: msg("Remove scripts and event handlers") },
+  { key: "shapesToPaths", label: msg("Convert shapes to paths") },
+  { key: "mergePaths", label: msg("Merge paths") },
+  { key: "convertColors", label: msg("Shorten colours (#ffffff → #fff)") },
+  { key: "inlineStyles", label: msg("Inline and merge <style> rules") },
+  { key: "removeDimensions", label: msg("Remove width/height (keep viewBox)") },
+  { key: "keepIds", label: msg("Keep ids") },
+  { key: "keepDesc", label: msg("Keep <desc>") },
+  { key: "keepComments", label: msg("Keep comments") },
+  { key: "removeRaster", label: msg("Remove embedded bitmaps") },
+  { key: "pretty", label: msg("Pretty-print output") },
 ];
 
 export default function SvgOptimizer() {
+  const t = useT();
   const [files, setFiles] = useState<SvgFile[]>([]);
   const [opts, setOpts] = useState<OptimizeOptions>(DEFAULT_OPTIONS);
   const [results, setResults] = useState<Result[]>([]);
@@ -48,19 +51,19 @@ export default function SvgOptimizer() {
         files.map((f) => {
           const before = size(f.markup);
           try {
-            if (!/<svg[\s>]/i.test(f.markup)) throw new Error("No <svg> element found.");
+            if (!/<svg[\s>]/i.test(f.markup)) throw new Error(msg("No <svg> element found."));
             const data = optimize(f.markup, config).data;
             return { name: f.name, before, after: size(data), data };
           } catch (e) {
-            const msg = e instanceof Error ? e.message : String(e);
-            return { name: f.name, before, after: before, error: `Couldn't parse this SVG: ${msg.split("\n")[0]}` };
+            const reason = e instanceof Error ? e.message : String(e);
+            return { name: f.name, before, after: before, error: t("Couldn't parse this SVG: {reason}", { reason: t(reason.split("\n")[0]) }) };
           }
         })
       );
     });
   }, [files, opts]);
 
-  if (!files.length) return <SvgDrop multiple title="Drop SVG files" onFiles={(f) => { setFiles(f); setSel(0); }} />;
+  if (!files.length) return <SvgDrop multiple title={msg("Drop SVG files")} onFiles={(f) => { setFiles(f); setSel(0); }} />;
 
   const cur = results[Math.min(sel, results.length - 1)];
   const ok = results.filter((r) => r.data);
@@ -84,10 +87,10 @@ export default function SvgOptimizer() {
 
   return (
     <SplitTool
-      title="Options"
+      title={msg("Options")}
       controls={
         <>
-          <Field label="Number precision" htmlFor="svgo-precision" hint="Decimal places kept. Lower is smaller; 1–2 can distort small icons.">
+          <Field label={msg("Number precision")} htmlFor="svgo-precision" hint={msg("Decimal places kept. Lower is smaller; 1–2 can distort small icons.")}>
             <RangeInput id="svgo-precision" min={0} max={6} value={opts.precision} onChange={(v) => set("precision", v)} />
           </Field>
           <div className="grid gap-2">
@@ -96,23 +99,23 @@ export default function SvgOptimizer() {
             ))}
           </div>
           <button type="button" onClick={() => setOpts(DEFAULT_OPTIONS)} className="text-xs font-bold text-ink underline">
-            Reset to defaults
+            {t("Reset to defaults")}
           </button>
         </>
       }
     >
       {ok.length > 0 && (
         <ResultHero
-          label={files.length > 1 ? `Saved across ${ok.length} files` : "Saved"}
+          label={files.length > 1 ? t("Saved across {count} files", { count: ok.length }) : msg("Saved")}
           value={`${num(total.percent, 1)}%`}
-          sub={`${bytes(totalBefore)} → ${bytes(totalAfter)} (${bytes(total.bytes)} smaller)`}
+          sub={t("{before} → {after} ({saved} smaller)", { before: bytes(totalBefore), after: bytes(totalAfter), saved: bytes(total.bytes) })}
           tone="bg-mint"
         />
       )}
 
       {files.length > 1 && (
         <Panel
-          title={`${files.length} files`}
+          title={t("{count} files", { count: files.length })}
           bodyClassName="p-0"
           actions={<DownloadButton data={zip} fileName="optimized-svgs.zip" label="ZIP" />}
         >
@@ -121,7 +124,7 @@ export default function SvgOptimizer() {
               <li key={`${r.name}-${i}`}>
                 <button type="button" onClick={() => setSel(i)} className={cn("flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs", i === sel ? "bg-butter-soft" : "hover:bg-cream")}>
                   <span className="min-w-0 flex-1 truncate font-semibold text-ink">{r.name}</span>
-                  <span className="font-mono text-ink-muted">{r.error ? "error" : `${bytes(r.before)} → ${bytes(r.after)}`}</span>
+                  <span className="font-mono text-ink-muted">{r.error ? t("error") : `${bytes(r.before)} → ${bytes(r.after)}`}</span>
                 </button>
               </li>
             ))}
@@ -129,7 +132,7 @@ export default function SvgOptimizer() {
         </Panel>
       )}
 
-      {!cur && <p className="text-sm text-ink-muted" aria-live="polite">Optimizing…</p>}
+      {!cur && <p className="text-sm text-ink-muted" aria-live="polite">{t("Optimizing…")}</p>}
 
       {cur?.error && <Notice tone="error">{cur.error}</Notice>}
 
@@ -137,8 +140,8 @@ export default function SvgOptimizer() {
         <>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: `Before · ${bytes(cur.before)}`, src: svgImgSrc(files[Math.min(sel, files.length - 1)].markup) },
-              { label: `After · ${bytes(cur.after)}`, src: svgImgSrc(cur.data) },
+              { label: t("Before · {size}", { size: bytes(cur.before) }), src: svgImgSrc(files[Math.min(sel, files.length - 1)].markup) },
+              { label: t("After · {size}", { size: bytes(cur.after) }), src: svgImgSrc(cur.data) },
             ].map((p) => (
               <Panel key={p.label} title={p.label} bodyClassName="p-0">
                 <div className="kp-checker flex h-[clamp(120px,22dvh,220px)] items-center justify-center p-3">
@@ -165,10 +168,10 @@ export default function SvgOptimizer() {
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => addRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-          <FileUp size={13} /> Add files
+          <FileUp size={13} />{" "}{t("Add files")}
         </button>
         <button type="button" onClick={() => { setFiles([]); setResults([]); }} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-          <X size={13} /> Start over
+          <X size={13} />{" "}{t("Start over")}
         </button>
         <input
           ref={addRef}

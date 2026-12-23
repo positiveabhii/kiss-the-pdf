@@ -12,9 +12,9 @@ type Scale = "us4" | "ugc10" | "points";
 type Row = { id: number; name: string; credits: string; grade: string };
 
 const SCALES: Record<Scale, { label: string; max: number; grades?: typeof US_GRADES }> = {
-  us4: { label: "4.0 letter grades", max: 4, grades: US_GRADES },
-  ugc10: { label: "10-point (UGC)", max: 10, grades: UGC_GRADES },
-  points: { label: "Grade points", max: 10 },
+  us4: { label: msg("4.0 letter grades"), max: 4, grades: US_GRADES },
+  ugc10: { label: msg("10-point (UGC)"), max: 10, grades: UGC_GRADES },
+  points: { label: msg("Grade points"), max: 10 },
 };
 
 const DEFAULTS: Record<Scale, string[]> = { us4: ["A", "B+", "A-", "B"], ugc10: ["A+", "O", "A", "B+"], points: ["9", "8", "8.5", "7"] };
@@ -55,7 +55,7 @@ export default function GpaCalculator() {
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <div className="min-w-0 space-y-3">
         <SegmentedControl
-          label="Grading scale"
+          label={msg("Grading scale")}
           value={scale}
           onChange={(v) => {
             setScale(v);
@@ -65,7 +65,7 @@ export default function GpaCalculator() {
           options={(Object.keys(SCALES) as Scale[]).map((k) => ({ value: k, label: SCALES[k].label }))}
         />
         <Panel
-          title="This term's courses"
+          title={msg("This term's courses")}
           actions={
             <SecondaryButton
               onClick={() => {
@@ -106,12 +106,12 @@ export default function GpaCalculator() {
             ))}
           </div>
         </Panel>
-        <Panel title="Previous terms (optional, for cumulative GPA)">
+        <Panel title={msg("Previous terms (optional, for cumulative GPA)")}>
           <div className="grid grid-cols-2 gap-2">
             <Field label={`Current CGPA (out of ${s.max})`} htmlFor="gpa-prev">
               <input id="gpa-prev" inputMode="decimal" className={`${cell} font-mono`} value={prevGpa} onChange={(e) => setPrevGpa(e.target.value)} />
             </Field>
-            <Field label="Credits completed" htmlFor="gpa-prevc">
+            <Field label={msg("Credits completed")} htmlFor="gpa-prevc">
               <input id="gpa-prevc" inputMode="decimal" className={`${cell} font-mono`} value={prevCredits} onChange={(e) => setPrevCredits(e.target.value)} />
             </Field>
           </div>
@@ -125,10 +125,10 @@ export default function GpaCalculator() {
             <ResultHero label={result.cum !== null ? "Cumulative GPA" : "Term GPA"} value={num(result.cum ?? result.gpa, 2)} sub={`Out of ${s.max} · ${num(result.totalCredits, 1)} credits`} />
             <StatGrid
               items={[
-                { label: "Term GPA", value: num(result.gpa, 3) },
-                { label: "Term credits", value: num(result.credits, 1) },
-                { label: "Quality points", value: num(result.qualityPoints, 2), hint: "Σ credits × grade points" },
-                ...(scale !== "us4" ? [{ label: "× 9.5 percentage (indicative)", value: `${num((result.cum ?? result.gpa) * 9.5, 2)}%` }] : []),
+                { label: msg("Term GPA"), value: num(result.gpa, 3) },
+                { label: msg("Term credits"), value: num(result.credits, 1) },
+                { label: msg("Quality points"), value: num(result.qualityPoints, 2), hint: msg("Σ credits × grade points") },
+                ...(scale !== "us4" ? [{ label: msg("× 9.5 percentage (indicative)"), value: `${num((result.cum ?? result.gpa) * 9.5, 2)}%` }] : []),
               ]}
             />
             <Notice>GPA = Σ(credits × grade points) ÷ Σ credits. Courses with more credits count for more. Grade-point tables differ between schools (some give A+ 4.3 or use 5-point scales); choose Grade points to enter your own values.</Notice>

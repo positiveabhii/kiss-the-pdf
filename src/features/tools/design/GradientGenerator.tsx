@@ -9,6 +9,8 @@ import { AiPreviewBox, DesignAiRow } from "./ai-preview";
 import { gradientAction } from "./design-ai";
 import { GRADIENT_TEMPLATES, type GradientTemplate } from "./templates/gradients";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Stop = { color: string; at: number };
 type Kind = "linear" | "radial" | "conic";
@@ -24,6 +26,7 @@ export function gradientCss(kind: Kind, angle: number, stops: Stop[]): string {
 const rand = () => `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0")}`;
 
 export default function GradientGenerator() {
+  const t = useT();
   const first = GRADIENT_TEMPLATES[0];
   const [kind, setKind] = useState<Kind>(first.kind);
   const [angle, setAngle] = useState(first.angle);
@@ -45,7 +48,7 @@ export default function GradientGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Gradient templates"
+            title={msg("Gradient templates")}
             templates={GRADIENT_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -53,8 +56,8 @@ export default function GradientGenerator() {
             renderPreview={(t) => <div className="h-full w-full" style={{ background: gradientCss(t.kind, t.angle, t.stops) }} />}
           />
           <DesignAiRow
-            title="AI gradient"
-            hint="Describe a mood or brand to get a starting gradient."
+            title={msg("AI gradient")}
+            hint={msg("Describe a mood or brand to get a starting gradient.")}
             actions={[
               {
                 ...gradientAction({ kind, angle, stops }, (r) => {
@@ -67,23 +70,23 @@ export default function GradientGenerator() {
             ]}
           />
           <SegmentedControl
-            label="Type"
+            label={msg("Type")}
             size="sm"
             value={kind}
             onChange={setKind}
             options={[
-              { value: "linear", label: "Linear" },
-              { value: "radial", label: "Radial" },
-              { value: "conic", label: "Conic" },
+              { value: "linear", label: msg("Linear") },
+              { value: "radial", label: msg("Radial") },
+              { value: "conic", label: msg("Conic") },
             ]}
           />
           {kind !== "radial" && (
-            <Field label="Angle" htmlFor="g-angle">
+            <Field label={msg("Angle")} htmlFor="g-angle">
               <RangeInput id="g-angle" min={0} max={360} value={angle} onChange={setAngle} format={(v) => `${v}°`} />
             </Field>
           )}
           <div className="space-y-2">
-            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Colour stops</span>
+            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Colour stops")}</span>
             {stops.map((s, i) => (
               <div key={i} className="flex items-center gap-2">
                 <ColorInput value={s.color} onChange={(c) => update(i, { color: c })} id={`g-stop-${i}`} />
@@ -92,7 +95,7 @@ export default function GradientGenerator() {
                 </div>
                 <button
                   type="button"
-                  aria-label="Remove stop"
+                  aria-label={t("Remove stop")}
                   disabled={stops.length <= 2}
                   onClick={() => setStops((x) => x.filter((_, j) => j !== i))}
                   className="rounded-md p-1 text-ink hover:bg-coral-soft disabled:opacity-30"
@@ -108,14 +111,14 @@ export default function GradientGenerator() {
                 onClick={() => setStops((x) => [...x, { color: rand(), at: 100 }])}
                 className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold disabled:opacity-40"
               >
-                <Plus size={13} /> Add stop
+                <Plus size={13} />{" "}{t("Add stop")}
               </button>
               <button
                 type="button"
                 onClick={() => setStops((x) => x.map((s) => ({ ...s, color: rand() })))}
                 className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold"
               >
-                <Shuffle size={13} /> Random colours
+                <Shuffle size={13} />{" "}{t("Random colours")}
               </button>
             </div>
           </div>

@@ -3,13 +3,14 @@
  * `cryptoRng`, without modulo bias; functions take an `rng` so tests can pass
  * a deterministic one.
  */
+import { msg } from "@/i18n/msg";
 
 /** Returns a uniform integer in [0, max). */
 export type Rng = (max: number) => number;
 
 /** Uniform integer in [0, max) from crypto.getRandomValues; supports max up to 2^53. */
 export const cryptoRng: Rng = (max) => {
-  if (!Number.isInteger(max) || max <= 0 || max > Number.MAX_SAFE_INTEGER) throw new RangeError("max must be a positive safe integer");
+  if (!Number.isInteger(max) || max <= 0 || max > Number.MAX_SAFE_INTEGER) throw new RangeError(msg("max must be a positive safe integer"));
   if (max === 1) return 0;
   if (max <= 2 ** 32) {
     const limit = Math.floor(2 ** 32 / max) * max;
@@ -61,7 +62,7 @@ export type NumberOptions = { min: number; max: number; count: number; unique: b
 
 /** A batch of random numbers. With decimals, values are drawn on the grid of that precision. */
 export function randomNumbers(o: NumberOptions, rng: Rng = cryptoRng): number[] {
-  if (!Number.isFinite(o.min) || !Number.isFinite(o.max)) throw new Error("Enter a minimum and a maximum.");
+  if (!Number.isFinite(o.min) || !Number.isFinite(o.max)) throw new Error(msg("Enter a minimum and a maximum."));
   const lo = Math.min(o.min, o.max);
   const hi = Math.max(o.min, o.max);
   const dec = Math.max(0, Math.min(6, Math.trunc(o.decimals)));
@@ -69,11 +70,11 @@ export function randomNumbers(o: NumberOptions, rng: Rng = cryptoRng): number[] 
   const a = Math.ceil(lo * scale - 1e-9);
   const b = Math.floor(hi * scale + 1e-9);
   const span = b - a + 1;
-  if (span < 1) throw new Error("No value of that precision exists between the minimum and maximum.");
-  if (span > Number.MAX_SAFE_INTEGER) throw new Error("That range is too large. Narrow it or use fewer decimals.");
+  if (span < 1) throw new Error(msg("No value of that precision exists between the minimum and maximum."));
+  if (span > Number.MAX_SAFE_INTEGER) throw new Error(msg("That range is too large. Narrow it or use fewer decimals."));
   const count = Math.trunc(o.count);
-  if (!(count >= 1)) throw new Error("Generate at least one number.");
-  if (count > 10000) throw new Error("Generate at most 10,000 numbers at a time.");
+  if (!(count >= 1)) throw new Error(msg("Generate at least one number."));
+  if (count > 10000) throw new Error(msg("Generate at most 10,000 numbers at a time."));
   if (o.unique && count > span) throw new Error(`Only ${span.toLocaleString("en-US")} different values exist in that range, so ${count.toLocaleString("en-US")} unique numbers are impossible.`);
   let ints: number[];
   if (o.unique) {
@@ -109,9 +110,9 @@ export type DiceTerm =
  * (drop lowest), "1d8+1d6-1", "d%" (= d100), "3dF" is not supported.
  */
 export function parseDice(expr: string): DiceTerm[] {
-  if (/[\dd%]\s+\d/i.test(expr)) throw new Error("Put + or - between terms, e.g. 2d6 + 3.");
+  if (/[\dd%]\s+\d/i.test(expr)) throw new Error(msg("Put + or - between terms, e.g. 2d6 + 3."));
   const s = expr.replace(/\s+/g, "").toLowerCase();
-  if (!s) throw new Error("Type a roll such as 3d6+2.");
+  if (!s) throw new Error(msg("Type a roll such as 3d6+2."));
   const re = /([+-])?(?:(\d*)d(\d+|%)((?:k|kh|kl|d|dh|dl)\d+)?|(\d+))/gy;
   const terms: DiceTerm[] = [];
   let m: RegExpExecArray | null;
@@ -127,8 +128,8 @@ export function parseDice(expr: string): DiceTerm[] {
     } else {
       const count = m[2] ? Number(m[2]) : 1;
       const sides = m[3] === "%" ? 100 : Number(m[3]);
-      if (count < 1 || count > 1000) throw new Error("Roll between 1 and 1,000 dice per term.");
-      if (sides < 2 || sides > 1000) throw new Error("Dice need between 2 and 1,000 sides.");
+      if (count < 1 || count > 1000) throw new Error(msg("Roll between 1 and 1,000 dice per term."));
+      if (sides < 2 || sides > 1000) throw new Error(msg("Dice need between 2 and 1,000 sides."));
       const term: DiceTerm = { kind: "dice", sign, count, sides, label: `${count}d${sides}` };
       if (m[4]) {
         const mod = /^(k|kh|kl|d|dh|dl)(\d+)$/.exec(m[4])!;
@@ -142,7 +143,7 @@ export function parseDice(expr: string): DiceTerm[] {
     }
     pos = re.lastIndex;
   }
-  if (!terms.some((t) => t.kind === "dice")) throw new Error("Add at least one die, e.g. 1d20.");
+  if (!terms.some((t) => t.kind === "dice")) throw new Error(msg("Add at least one die, e.g. 1d20."));
   return terms;
 }
 
@@ -225,7 +226,7 @@ export function parseList(text: string): string[] {
  */
 export function makeTeams(people: string[], by: "teams" | "size", n: number, rng: Rng = cryptoRng, captains: string[] = []): string[][] {
   const total = people.length;
-  if (total < 2) throw new Error("Add at least two names.");
+  if (total < 2) throw new Error(msg("Add at least two names."));
   if (!(n >= 1)) throw new Error(by === "teams" ? "Make at least one team." : "Teams need at least one person.");
   const teams = by === "teams" ? Math.min(Math.trunc(n), total) : Math.max(1, Math.round(total / Math.trunc(n)));
   if (captains.length > teams) throw new Error(`You picked ${captains.length} captains for ${teams} teams. Use at most one captain per team.`);

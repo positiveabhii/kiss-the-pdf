@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { parseYMD, ymdToString } from "./date-core";
 import { Label, ZonePicker, localZone } from "./shared";
 import { wallTime, zoneAbbr, zoneLabel, zonedToEpoch, zoneOffset, zoneTag } from "./tz-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Row = { zone: string; label: string };
 
@@ -59,6 +61,7 @@ function hourTone(h: number): string {
 
 /** Convert a time between any IANA time zones, DST-correct, with a meeting planner. */
 export default function TimeZoneConverter() {
+  const t = useT();
   const [home] = useState(() => localZone());
   const [source, setSource] = useState<Row>(() => ({ zone: home, label: zoneLabel(home) }));
   const [date, setDate] = useState(() => {
@@ -129,7 +132,7 @@ export default function TimeZoneConverter() {
   return (
     <div className="w-full space-y-4 text-left">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <Panel title="Convert from">
+        <Panel title={msg("Convert from")}>
           <div className="space-y-3">
             <div className="rounded-lg border-2 border-ink bg-butter-soft px-3 py-2">
               <p className="font-display text-lg font-extrabold text-ink">{source.label}</p>
@@ -140,32 +143,32 @@ export default function TimeZoneConverter() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label htmlFor="tz-date">Date</Label>
+                <Label htmlFor="tz-date">{t("Date")}</Label>
                 <TextInput id="tz-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="font-mono" />
               </div>
               <div>
-                <Label htmlFor="tz-time">Time</Label>
+                <Label htmlFor="tz-time">{t("Time")}</Label>
                 <TextInput id="tz-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="font-mono" />
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={setNow} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-                <Clock size={13} /> Now
+                <Clock size={13} />{" "}{t("Now")}
               </button>
               <button type="button" onClick={() => setH12((v) => !v)} aria-pressed={h12} className="rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-                {h12 ? "12-hour clock" : "24-hour clock"}
+                {h12 ? t("12-hour clock") : t("24-hour clock")}
               </button>
             </div>
             <div>
-              <Label htmlFor="tz-source">Change source zone</Label>
-              <ZonePicker id="tz-source" placeholder="City, country, PST, IST…" onPick={(zone, label) => setSource({ zone, label })} />
+              <Label htmlFor="tz-source">{t("Change source zone")}</Label>
+              <ZonePicker id="tz-source" placeholder={msg("City, country, PST, IST…")} onPick={(zone, label) => setSource({ zone, label })} />
             </div>
             {resolved?.gap && <Notice tone="warning">That time doesn&apos;t exist in {source.label}: clocks jump forward for daylight saving. Showing the moment just after the change.</Notice>}
             {resolved?.ambiguous && <Notice tone="warning">That time happens twice in {source.label} because clocks go back. Showing the first occurrence.</Notice>}
           </div>
         </Panel>
 
-        <Panel title={`Converted · ${rows.length} zones`} bodyClassName="p-0" actions={<CopyButton text={summary} label="Copy all" />}>
+        <Panel title={`Converted · ${rows.length} zones`} bodyClassName="p-0" actions={<CopyButton text={summary} label={msg("Copy all")} />}>
           <ul className="kp-scroll max-h-[min(46vh,420px)] divide-y-2 divide-ink/10 overflow-auto">
             {epoch !== null &&
               rows.map((r) => {
@@ -190,11 +193,11 @@ export default function TimeZoneConverter() {
                         {dayShift !== 0 && <sup className="ml-0.5 rounded bg-coral-soft px-1 font-mono text-[10px] text-ink">{dayShift > 0 ? `+${dayShift}` : dayShift}d</sup>}
                       </p>
                       <p className="font-mono text-[10.5px] text-ink-soft">
-                        {fmtDate(epoch, r.zone)} · {diff === 0 ? "same time" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}h`}
+                        {fmtDate(epoch, r.zone)} · {diff === 0 ? t("same time") : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}h`}
                       </p>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <button type="button" aria-label={`Use ${r.label} as the source`} title="Convert from here" onClick={() => makeSource(r)} className="rounded p-1 text-ink-muted hover:bg-butter-soft hover:text-ink">
+                      <button type="button" aria-label={`Use ${r.label} as the source`} title={t("Convert from here")} onClick={() => makeSource(r)} className="rounded p-1 text-ink-muted hover:bg-butter-soft hover:text-ink">
                         <ArrowUp size={14} />
                       </button>
                       <button type="button" aria-label={`Remove ${r.label}`} onClick={() => setRows((l) => l.filter((x) => x !== r))} className="rounded p-1 text-ink-muted hover:bg-coral-soft hover:text-ink">
@@ -204,7 +207,7 @@ export default function TimeZoneConverter() {
                   </li>
                 );
               })}
-            {epoch === null && <li className="p-3 text-sm text-ink-muted">Pick a date and time.</li>}
+            {epoch === null && <li className="p-3 text-sm text-ink-muted">{t("Pick a date and time.")}</li>}
           </ul>
           <div className="border-t-2 border-ink p-2">
             <ZonePicker id="tz-add" onPick={(zone, label) => setRows((l) => (l.some((x) => x.zone === zone && x.label === label) ? l : [...l, { zone, label }]))} />
@@ -249,10 +252,10 @@ export default function TimeZoneConverter() {
               </tbody>
             </table>
             <p className="mt-2 flex flex-wrap items-center gap-3 px-1 text-[11px] text-ink-soft">
-              <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-ink bg-mint" /> 9:00–17:00 working hours</span>
-              <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-ink bg-butter-soft" /> early / evening</span>
-              <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-ink bg-stone-soft" /> night</span>
-              <span>Click any hour to convert it.</span>
+              <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-ink bg-mint" />{" "}{t("9:00–17:00 working hours")}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-ink bg-butter-soft" />{" "}{t("early / evening")}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-ink bg-stone-soft" />{" "}{t("night")}</span>
+              <span>{t("Click any hour to convert it.")}</span>
             </p>
           </div>
         </Panel>

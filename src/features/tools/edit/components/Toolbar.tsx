@@ -24,26 +24,28 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import type { ToolId } from "../modes";
 
 export const TOOL_META: Record<ToolId, { label: string; hint: string; icon: LucideIcon; group: number }> = {
-  select: { label: "Select", hint: "Select, move and resize (V)", icon: MousePointer2, group: 0 },
-  text: { label: "Text", hint: "Click to add text; double-click text to edit (T)", icon: Type, group: 1 },
-  image: { label: "Image", hint: "Click on the page to place a PNG or JPG image (I)", icon: ImagePlus, group: 1 },
-  rect: { label: "Rectangle", hint: "Drag to draw a rectangle (R)", icon: Square, group: 2 },
-  ellipse: { label: "Ellipse", hint: "Drag to draw an ellipse or circle — hold Shift while resizing for a circle (O)", icon: Circle, group: 2 },
-  line: { label: "Line", hint: "Drag to draw a straight line (L)", icon: Minus, group: 2 },
-  arrow: { label: "Arrow", hint: "Drag from the tail to the tip (A)", icon: MoveUpRight, group: 2 },
-  polygon: { label: "Polygon", hint: "Click points; double-click or Enter to close (G)", icon: Pentagon, group: 2 },
-  draw: { label: "Draw", hint: "Freehand drawing (D)", icon: PenLine, group: 3 },
-  pen: { label: "Pen", hint: "Smoothed freehand pen (P)", icon: PenTool, group: 3 },
-  eraser: { label: "Eraser", hint: "Click an added object to remove it, or drag across strokes (E)", icon: Eraser, group: 3 },
-  highlight: { label: "Highlight", hint: "Drag across text to highlight it (H)", icon: Highlighter, group: 4 },
-  underline: { label: "Underline", hint: "Drag across text to underline it (U)", icon: Underline, group: 4 },
-  strikeout: { label: "Strikethrough", hint: "Drag across text to strike it through (K)", icon: Strikethrough, group: 4 },
-  whiteout: { label: "Whiteout", hint: "Drag to cover an area with an opaque box (W)", icon: Paintbrush, group: 5 },
-  sticky: { label: "Sticky note", hint: "Click to place a sticky note (N)", icon: StickyNote, group: 6 },
-  comment: { label: "Comment", hint: "Click to place a comment (C)", icon: MessageSquare, group: 6 },
+  select: { label: msg("Select"), hint: msg("Select, move and resize (V)"), icon: MousePointer2, group: 0 },
+  text: { label: msg("Text"), hint: msg("Click to add text; double-click text to edit (T)"), icon: Type, group: 1 },
+  image: { label: msg("Image"), hint: msg("Click on the page to place a PNG or JPG image (I)"), icon: ImagePlus, group: 1 },
+  rect: { label: msg("Rectangle"), hint: msg("Drag to draw a rectangle (R)"), icon: Square, group: 2 },
+  ellipse: { label: msg("Ellipse"), hint: msg("Drag to draw an ellipse or circle — hold Shift while resizing for a circle (O)"), icon: Circle, group: 2 },
+  line: { label: msg("Line"), hint: msg("Drag to draw a straight line (L)"), icon: Minus, group: 2 },
+  arrow: { label: msg("Arrow"), hint: msg("Drag from the tail to the tip (A)"), icon: MoveUpRight, group: 2 },
+  polygon: { label: msg("Polygon"), hint: msg("Click points; double-click or Enter to close (G)"), icon: Pentagon, group: 2 },
+  draw: { label: msg("Draw"), hint: msg("Freehand drawing (D)"), icon: PenLine, group: 3 },
+  pen: { label: msg("Pen"), hint: msg("Smoothed freehand pen (P)"), icon: PenTool, group: 3 },
+  eraser: { label: msg("Eraser"), hint: msg("Click an added object to remove it, or drag across strokes (E)"), icon: Eraser, group: 3 },
+  highlight: { label: msg("Highlight"), hint: msg("Drag across text to highlight it (H)"), icon: Highlighter, group: 4 },
+  underline: { label: msg("Underline"), hint: msg("Drag across text to underline it (U)"), icon: Underline, group: 4 },
+  strikeout: { label: msg("Strikethrough"), hint: msg("Drag across text to strike it through (K)"), icon: Strikethrough, group: 4 },
+  whiteout: { label: msg("Whiteout"), hint: msg("Drag to cover an area with an opaque box (W)"), icon: Paintbrush, group: 5 },
+  sticky: { label: msg("Sticky note"), hint: msg("Click to place a sticky note (N)"), icon: StickyNote, group: 6 },
+  comment: { label: msg("Comment"), hint: msg("Click to place a comment (C)"), icon: MessageSquare, group: 6 },
 };
 
 export const TOOL_KEYS: Record<string, ToolId> = {
@@ -89,6 +91,7 @@ export function Toolbar({
   onUndo: () => void;
   onRedo: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   // Few tools: show their names. All tools: icons with tooltips.
   const showLabels = tools.length <= 7;
@@ -119,29 +122,29 @@ export function Toolbar({
     <div
       ref={ref}
       role="toolbar"
-      aria-label="Editing tools"
+      aria-label={t("Editing tools")}
       onKeyDown={onKeyDown}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setRoving(null);
       }}
       className="flex flex-wrap items-center gap-1 p-1.5 bg-cream border-2 border-ink rounded-lg"
     >
-      {tools.map((t, i) => {
-        const m = TOOL_META[t];
+      {tools.map((id, i) => {
+        const m = TOOL_META[id];
         const Icon = m.icon;
-        const active = t === tool;
+        const active = id === tool;
         const sep = i > 0 && TOOL_META[tools[i - 1]].group !== m.group;
         return (
-          <span key={t} className="contents">
+          <span key={id} className="contents">
             {sep && <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-paper" />}
             <button
               type="button"
               aria-pressed={active}
-              aria-label={m.label}
-              aria-keyshortcuts={KEY_OF[t]}
-              title={m.hint}
-              onClick={() => onTool(t)}
-              {...stop(t)}
+              aria-label={t(m.label)}
+              aria-keyshortcuts={KEY_OF[id]}
+              title={t(m.hint)}
+              onClick={() => onTool(id)}
+              {...stop(id)}
               className={`${btn} ${
                 active
                   ? "bg-ink text-white shadow-chunky-sm"
@@ -149,7 +152,7 @@ export function Toolbar({
               }`}
             >
               <Icon size={15} aria-hidden="true" />
-              {showLabels && <span>{m.label}</span>}
+              {showLabels && <span>{t(m.label)}</span>}
             </button>
           </span>
         );
@@ -157,9 +160,9 @@ export function Toolbar({
       <span className="flex-1" />
       <button
         type="button"
-        aria-label="Undo"
+        aria-label={t("Undo")}
         aria-keyshortcuts="Control+Z Meta+Z"
-        title="Undo (Ctrl/⌘+Z)"
+        title={t("Undo (Ctrl/⌘+Z)")}
         aria-disabled={!canUndo}
         onClick={() => {
           if (canUndo) onUndo();
@@ -171,9 +174,9 @@ export function Toolbar({
       </button>
       <button
         type="button"
-        aria-label="Redo"
+        aria-label={t("Redo")}
         aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
-        title="Redo (Ctrl/⌘+Shift+Z)"
+        title={t("Redo (Ctrl/⌘+Shift+Z)")}
         aria-disabled={!canRedo}
         onClick={() => {
           if (canRedo) onRedo();

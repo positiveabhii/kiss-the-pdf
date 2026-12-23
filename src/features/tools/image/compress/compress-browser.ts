@@ -1,5 +1,7 @@
 import { canvasFits, canvasToBlob, drawScaled, hasTransparency, loadImage } from "../shared/image-io";
 import { isLossy, limitSide, outputFormat, searchTarget, type FormatChoice, type OutputFormat } from "./compress-core";
+import { msg } from "@/i18n/msg";
+import { UserError } from "../shared/user-error";
 
 export type CompressSettings = {
   mode: "target" | "quality";
@@ -40,7 +42,7 @@ export async function compressFile(file: File, settings: CompressSettings): Prom
     const format = outputFormat(img.type, settings.format, settings.webp);
     const start = limitSide(img.width, img.height, settings.maxSide);
     if (!canvasFits(start.width, start.height)) {
-      throw new Error(`${file.name} is ${img.width}×${img.height} px, too large for the browser to redraw. Set "Max width or height" to 8000 px or less and try again.`);
+      throw new UserError(msg('{name} is {width}×{height} px, too large for the browser to redraw. Set "Max width or height" to 8000 px or less and try again.'), { name: file.name, width: String(img.width), height: String(img.height) });
     }
     const flattened = format === "image/jpeg" && hasTransparency(img.bitmap);
     const background = format === "image/jpeg" ? settings.background : undefined;

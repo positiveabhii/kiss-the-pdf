@@ -5,31 +5,33 @@ import type { Faker } from "@faker-js/faker";
 import { Checkbox, Field, Notice, RangeInput, Select } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { GeneratorTool } from "@/features/tools/kit/GeneratorTool";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Bundled name lists by region; each loads its own small chunk on demand. */
 const REGIONS: Record<string, { label: string; load: () => Promise<{ faker: Faker }> }> = {
-  en_US: { label: "United States", load: () => import("@faker-js/faker/locale/en_US") },
-  en_GB: { label: "United Kingdom", load: () => import("@faker-js/faker/locale/en_GB") },
-  en_IN: { label: "India", load: () => import("@faker-js/faker/locale/en_IN") },
-  en_AU: { label: "Australia", load: () => import("@faker-js/faker/locale/en_AU") },
-  en_NG: { label: "Nigeria", load: () => import("@faker-js/faker/locale/en_NG") },
-  de: { label: "Germany", load: () => import("@faker-js/faker/locale/de") },
-  fr: { label: "France", load: () => import("@faker-js/faker/locale/fr") },
-  es: { label: "Spain", load: () => import("@faker-js/faker/locale/es") },
-  es_MX: { label: "Mexico", load: () => import("@faker-js/faker/locale/es_MX") },
-  pt_BR: { label: "Brazil", load: () => import("@faker-js/faker/locale/pt_BR") },
-  it: { label: "Italy", load: () => import("@faker-js/faker/locale/it") },
-  nl: { label: "Netherlands", load: () => import("@faker-js/faker/locale/nl") },
-  pl: { label: "Poland", load: () => import("@faker-js/faker/locale/pl") },
-  sv: { label: "Sweden", load: () => import("@faker-js/faker/locale/sv") },
-  tr: { label: "Türkiye", load: () => import("@faker-js/faker/locale/tr") },
-  id_ID: { label: "Indonesia", load: () => import("@faker-js/faker/locale/id_ID") },
-  vi: { label: "Vietnam", load: () => import("@faker-js/faker/locale/vi") },
-  ru: { label: "Russia (Cyrillic)", load: () => import("@faker-js/faker/locale/ru") },
-  ja: { label: "Japan (Japanese script)", load: () => import("@faker-js/faker/locale/ja") },
-  ko: { label: "Korea (Hangul)", load: () => import("@faker-js/faker/locale/ko") },
-  zh_CN: { label: "China (Chinese script)", load: () => import("@faker-js/faker/locale/zh_CN") },
-  ar: { label: "Arabic", load: () => import("@faker-js/faker/locale/ar") },
+  en_US: { label: msg("United States"), load: () => import("@faker-js/faker/locale/en_US") },
+  en_GB: { label: msg("United Kingdom"), load: () => import("@faker-js/faker/locale/en_GB") },
+  en_IN: { label: msg("India"), load: () => import("@faker-js/faker/locale/en_IN") },
+  en_AU: { label: msg("Australia"), load: () => import("@faker-js/faker/locale/en_AU") },
+  en_NG: { label: msg("Nigeria"), load: () => import("@faker-js/faker/locale/en_NG") },
+  de: { label: msg("Germany"), load: () => import("@faker-js/faker/locale/de") },
+  fr: { label: msg("France"), load: () => import("@faker-js/faker/locale/fr") },
+  es: { label: msg("Spain"), load: () => import("@faker-js/faker/locale/es") },
+  es_MX: { label: msg("Mexico"), load: () => import("@faker-js/faker/locale/es_MX") },
+  pt_BR: { label: msg("Brazil"), load: () => import("@faker-js/faker/locale/pt_BR") },
+  it: { label: msg("Italy"), load: () => import("@faker-js/faker/locale/it") },
+  nl: { label: msg("Netherlands"), load: () => import("@faker-js/faker/locale/nl") },
+  pl: { label: msg("Poland"), load: () => import("@faker-js/faker/locale/pl") },
+  sv: { label: msg("Sweden"), load: () => import("@faker-js/faker/locale/sv") },
+  tr: { label: msg("Türkiye"), load: () => import("@faker-js/faker/locale/tr") },
+  id_ID: { label: msg("Indonesia"), load: () => import("@faker-js/faker/locale/id_ID") },
+  vi: { label: msg("Vietnam"), load: () => import("@faker-js/faker/locale/vi") },
+  ru: { label: msg("Russia (Cyrillic)"), load: () => import("@faker-js/faker/locale/ru") },
+  ja: { label: msg("Japan (Japanese script)"), load: () => import("@faker-js/faker/locale/ja") },
+  ko: { label: msg("Korea (Hangul)"), load: () => import("@faker-js/faker/locale/ko") },
+  zh_CN: { label: msg("China (Chinese script)"), load: () => import("@faker-js/faker/locale/zh_CN") },
+  ar: { label: msg("Arabic"), load: () => import("@faker-js/faker/locale/ar") },
 };
 
 type Format = "full" | "first" | "last" | "lastFirst" | "initials";
@@ -38,6 +40,7 @@ const EAST_ASIAN = new Set(["ja", "ko", "zh_CN"]);
 
 /** Random first and last names by region and gender, from bundled name lists. */
 export default function RandomNameGenerator() {
+  const t = useT();
   const [region, setRegion] = useState(() => {
     const lang = typeof navigator !== "undefined" ? navigator.language : "en-US";
     return lang.endsWith("-IN") ? "en_IN" : lang.endsWith("-GB") ? "en_GB" : "en_US";
@@ -68,47 +71,47 @@ export default function RandomNameGenerator() {
   return (
     <GeneratorTool
       generate={generate}
-      title="Names"
-      actionLabel="Generate names"
+      title={msg("Names")}
+      actionLabel={msg("Generate names")}
       fileName="random-names.txt"
       mono={false}
       options={
         <>
-          <Field label="Region" htmlFor="rng-region">
+          <Field label={msg("Region")} htmlFor="rng-region">
             <Select id="rng-region" value={region} onChange={setRegion} options={Object.entries(REGIONS).map(([value, r]) => ({ value, label: r.label }))} />
           </Field>
           <SegmentedControl
             size="sm"
-            label="Gender"
+            label={msg("Gender")}
             value={sex}
             onChange={setSex}
             options={[
-              { value: "any", label: "Any" },
-              { value: "female", label: "Female" },
-              { value: "male", label: "Male" },
+              { value: "any", label: msg("Any") },
+              { value: "female", label: msg("Female") },
+              { value: "male", label: msg("Male") },
             ]}
           />
-          <Field label="Format" htmlFor="rng-format">
+          <Field label={msg("Format")} htmlFor="rng-format">
             <Select
               id="rng-format"
               value={format}
               onChange={setFormat}
               options={[
-                { value: "full", label: "First Last" },
-                { value: "first", label: "First name only" },
-                { value: "last", label: "Last name only" },
-                { value: "lastFirst", label: "Last, First" },
-                { value: "initials", label: "F. Last" },
+                { value: "full", label: msg("First Last") },
+                { value: "first", label: msg("First name only") },
+                { value: "last", label: msg("Last name only") },
+                { value: "lastFirst", label: msg("Last, First") },
+                { value: "initials", label: msg("F. Last") },
               ]}
             />
           </Field>
-          <Field label="How many" htmlFor="rng-count">
+          <Field label={msg("How many")} htmlFor="rng-count">
             <RangeInput id="rng-count" min={1} max={200} value={count} onChange={setCount} />
           </Field>
-          <Checkbox id="rng-unique" label="No duplicate names" checked={unique} onChange={setUnique} />
+          <Checkbox id="rng-unique" label={msg("No duplicate names")} checked={unique} onChange={setUnique} />
         </>
       }
-      aside={() => <Notice>Names are picked at random from name lists bundled with the page, so they are made-up combinations, not real people. Use them for test data, characters, games and placeholders.</Notice>}
+      aside={() => <Notice>{t("Names are picked at random from name lists bundled with the page, so they are made-up combinations, not real people. Use them for test data, characters, games and placeholders.")}</Notice>}
     />
   );
 }

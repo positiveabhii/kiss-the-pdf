@@ -75,7 +75,7 @@ export default function MicTest() {
   return (
     <div className="space-y-4">
       <Panel
-        title="Microphone audio check"
+        title={msg("Microphone audio check")}
         actions={
           active ? (
             <SecondaryButton onClick={stopMic}>
@@ -98,9 +98,9 @@ export default function MicTest() {
           <StatGrid
             columns={3}
             items={[
-              { label: "Input device", value: deviceLabel },
-              { label: "Live / Peak level", value: `${levelPct}% / ${peakPct}%` },
-              { label: "Sample rate", value: sampleRate ? `${(sampleRate / 1000).toFixed(1)} kHz` : "—" },
+              { label: msg("Input device"), value: deviceLabel },
+              { label: msg("Live / Peak level"), value: `${levelPct}% / ${peakPct}%` },
+              { label: msg("Sample rate"), value: sampleRate ? `${(sampleRate / 1000).toFixed(1)} kHz` : "—" },
             ]}
           />
           {error && <Notice tone="warning">{error}</Notice>}

@@ -1,3 +1,6 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
 /**
  * Indian GST rates offered by the GST calculator and the invoice builder.
  * One source of truth: change the rates, the date and the sources together.
@@ -35,8 +38,8 @@ export const GST_OTHER_RATES = [12, 28] as const;
 
 /** When each of the other rates applies (shown next to the rate, not legal advice). */
 export const GST_OTHER_RATE_USE: Record<(typeof GST_OTHER_RATES)[number], string> = {
-  12: "some bricks and roofing tiles; supplies before 22 Sep 2025",
-  28: "tobacco and pan masala until 31 Jan 2026; other supplies before 22 Sep 2025",
+  12: msg("some bricks and roofing tiles; supplies before 22 Sep 2025"),
+  28: msg("tobacco and pan masala until 31 Jan 2026; other supplies before 22 Sep 2025"),
 };
 
 /** Every rate the pickers offer, in ascending order. */
@@ -44,13 +47,13 @@ export const GST_ALL_RATES: readonly number[] = [...GST_SLABS, ...GST_OTHER_RATE
 
 /** What each main rate is mainly for (shown as hints, not as legal advice). */
 export const GST_SLAB_USE: Record<(typeof GST_SLABS)[number], string> = {
-  0: "nil-rated or exempt",
-  0.25: "rough diamonds",
-  1.5: "cut and polished diamonds, precious stones",
-  3: "gold, silver and jewellery",
-  5: "merit rate: essentials, many foods and services",
-  18: "standard rate: most goods and services",
-  40: "de-merit rate: luxury and sin goods",
+  0: msg("nil-rated or exempt"),
+  0.25: msg("rough diamonds"),
+  1.5: msg("cut and polished diamonds, precious stones"),
+  3: msg("gold, silver and jewellery"),
+  5: msg("merit rate: essentials, many foods and services"),
+  18: msg("standard rate: most goods and services"),
+  40: msg("de-merit rate: luxury and sin goods"),
 };
 
 /** The default rate for a new GST line. */
@@ -106,17 +109,17 @@ export function gstRatesCheckedLabel(): string {
   return `${d} ${month} ${y}`;
 }
 
-/** "Rates as of 4 Dec 2026" line used under every GST rate picker. */
-export function gstRatesAsOf(): string {
-  return `GST rates as of ${gstRatesCheckedLabel()}: the main rates are 5%, 18% and 40% (since 22 Sep 2025), plus 3%, 1.5% and 0.25% for gold, jewellery, diamonds and precious stones. 12% still applies in a few cases, such as some bricks; 28% applied to tobacco and pan masala until 31 Jan 2026. Check the rate for your HSN/SAC code.`;
+/** "Rates as of 4 Dec 2026" line used under every GST rate picker. Pass `t` and a localized date to translate it. */
+export function gstRatesAsOf(t: Translate = makeTranslate(undefined), date: string = gstRatesCheckedLabel()): string {
+  return t("GST rates as of {date}: the main rates are 5%, 18% and 40% (since 22 Sep 2025), plus 3%, 1.5% and 0.25% for gold, jewellery, diamonds and precious stones. 12% still applies in a few cases, such as some bricks; 28% applied to tobacco and pan masala until 31 Jan 2026. Check the rate for your HSN/SAC code.", { date });
 }
 
 /** A note on when a rate outside the main structure applies, or undefined for a main rate or a custom one. */
 export function gstRateNote(rate: number): string | undefined {
   if (rate === 12)
-    return "12% is not one of the main rates since 22 Sep 2025, but it still applies in some cases, such as bricks and roofing tiles supplied with input tax credit (Notification 14/2025-Central Tax (Rate)). Use it for those, or for older supplies that the time-of-supply rules place before 22 Sep 2025.";
+    return msg("12% is not one of the main rates since 22 Sep 2025, but it still applies in some cases, such as bricks and roofing tiles supplied with input tax credit (Notification 14/2025-Central Tax (Rate)). Use it for those, or for older supplies that the time-of-supply rules place before 22 Sep 2025.");
   if (rate === 28)
-    return "28% applied to pan masala, tobacco and cigarettes until 31 Jan 2026 (they are 40% from 1 Feb 2026, biris 18%), and to many other goods before 22 Sep 2025. Use it for supplies that the time-of-supply rules place in those periods, for example on a credit or debit note.";
+    return msg("28% applied to pan masala, tobacco and cigarettes until 31 Jan 2026 (they are 40% from 1 Feb 2026, biris 18%), and to many other goods before 22 Sep 2025. Use it for supplies that the time-of-supply rules place in those periods, for example on a credit or debit note.");
   return undefined;
 }
 

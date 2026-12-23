@@ -7,6 +7,8 @@ import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { num } from "@/features/tools/kit/format";
 import { flattenJson, unflattenJson, type ArrayStyle } from "./flatten";
 import { parseJsonLoc } from "./validate";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const NESTED = `{
   "id": 7,
@@ -29,28 +31,29 @@ export default function JsonFlatten({ mode: initialMode = "flatten" }: { mode?: 
   const [sep, setSep] = useState(".");
   const [arrays, setArrays] = useState<ArrayStyle>("dot");
   const [compact, setCompact] = useState(false);
+  const t = useT();
 
   const transform = useCallback(
     (input: string) => {
-      const value = parseJsonLoc(input);
+      const value = parseJsonLoc(input, t);
       if (mode === "flatten") {
         const flat = flattenJson(value, { separator: sep, arrays });
         const n = Object.keys(flat).length;
-        return { output: JSON.stringify(flat, null, compact ? undefined : 2), note: `${num(n, 0)} flat key${n === 1 ? "" : "s"}.` };
+        return { output: JSON.stringify(flat, null, compact ? undefined : 2), note: n === 1 ? t("1 flat key.") : t("{count} flat keys.", { count: num(n, 0) }) };
       }
       const nested = unflattenJson(value, { separator: sep });
-      return { output: JSON.stringify(nested, null, compact ? undefined : 2), note: "Numeric path segments (0, 1, [2]) became array positions." };
+      return { output: JSON.stringify(nested, null, compact ? undefined : 2), note: msg("Numeric path segments (0, 1, [2]) became array positions.") };
     },
-    [mode, sep, arrays, compact]
+    [mode, sep, arrays, compact, t]
   );
 
   return (
     <TextTransformTool
       transform={transform}
       sample={mode === "flatten" ? NESTED : FLAT}
-      inputLabel={mode === "flatten" ? "Nested JSON" : "Flat JSON"}
-      outputLabel={mode === "flatten" ? "Flat JSON" : "Nested JSON"}
-      inputPlaceholder={mode === "flatten" ? 'Paste nested JSON, e.g. {"a":{"b":1}}' : 'Paste flat JSON, e.g. {"a.b":1}'}
+      inputLabel={mode === "flatten" ? msg("Nested JSON") : msg("Flat JSON")}
+      outputLabel={mode === "flatten" ? msg("Flat JSON") : msg("Nested JSON")}
+      inputPlaceholder={mode === "flatten" ? msg('Paste nested JSON, e.g. {"a":{"b":1}}') : msg('Paste flat JSON, e.g. {"a.b":1}')}
       outputFileName={mode === "flatten" ? "flat.json" : "nested.json"}
       outputMime="application/json"
       acceptFile=".json,application/json,text/plain"
@@ -58,21 +61,21 @@ export default function JsonFlatten({ mode: initialMode = "flatten" }: { mode?: 
       options={
         <>
           <SegmentedControl
-            label="Mode"
+            label={msg("Mode")}
             size="sm"
             value={mode}
             onChange={setMode}
             options={[
-              { value: "flatten", label: "Flatten" },
-              { value: "unflatten", label: "Unflatten" },
+              { value: "flatten", label: msg("Flatten") },
+              { value: "unflatten", label: msg("Unflatten") },
             ]}
           />
-          <Field label="Separator" htmlFor="jf-sep">
+          <Field label={msg("Separator")} htmlFor="jf-sep">
             <TextInput id="jf-sep" value={sep} onChange={(e) => setSep(e.target.value)} className="w-20 font-mono" maxLength={4} />
           </Field>
           {mode === "flatten" && (
             <SegmentedControl
-              label="Array keys"
+              label={msg("Array keys")}
               size="sm"
               value={arrays}
               onChange={setArrays}
@@ -83,13 +86,13 @@ export default function JsonFlatten({ mode: initialMode = "flatten" }: { mode?: 
             />
           )}
           <SegmentedControl
-            label="Output"
+            label={msg("Output")}
             size="sm"
             value={compact ? "min" : "pretty"}
             onChange={(v) => setCompact(v === "min")}
             options={[
-              { value: "pretty", label: "Pretty" },
-              { value: "min", label: "One line" },
+              { value: "pretty", label: msg("Pretty") },
+              { value: "min", label: msg("One line") },
             ]}
           />
         </>

@@ -11,13 +11,16 @@ import { Checkbox, Field, Notice, OptionsPanel, SecondaryButton } from "../core/
 import { OCR_LANGUAGES, ocrPdf, type OcrResult } from "./ops/ocr";
 import { AiAssist } from "../ai-kit/AiAssist";
 import { cleanOcrAction, stripFences, summarizeTextAction } from "./text-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import type { Translate } from "@/i18n/format";
 
 const PREVIEW_CHARS = 20_000;
 /** Below this mean confidence (0–100) a page's text is worth a second look. */
 const LOW_CONFIDENCE = 60;
 const TXT_MIME = "text/plain;charset=utf-8";
 const enc = (s: string) => new TextEncoder().encode(s);
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const pageCount = (t: Translate, n: number) => (n === 1 ? t("1 page") : t("{count} pages", { count: n }));
 
 /** [1, 2, 3, 5, 8, 9] → "1–3, 5, 8–9", cut short after `max` groups. */
 function pageList(pages: number[], max = 12): string {
@@ -32,6 +35,7 @@ function pageList(pages: number[], max = 12): string {
 }
 
 function OcrReport({ result, txtName, languages }: { result: OcrResult; txtName: string; languages: string[] }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   /** AI-cleaned text, when applied. The searchable PDF keeps the original OCR layer. */
   const [cleaned, setCleaned] = useState<string | null>(null);
@@ -55,65 +59,67 @@ function OcrReport({ result, txtName, languages }: { result: OcrResult; txtName:
     .map((p) => p.page);
   const hasText = result.pages.some((p) => p.text.trim());
   const truncated = text.length > PREVIEW_CHARS;
-  const plain = (t: string) => <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">{t}</pre>;
+  const plain = (value: string) => <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">{value}</pre>;
 
   return (
     <div className="space-y-3">
       {!result.pdf && (
         <Notice tone="warning">
-          OCR found no readable text on the {plural(blank.length, "page")} it checked, so no searchable PDF was made: it
-          would be the same as your original. If the pages do contain text, check that the right language is selected
-          and that the scan is sharp and upright.
+          {blank.length === 1
+            ? t("OCR found no readable text on the 1 page it checked, so no searchable PDF was made: it would be the same as your original. If the pages do contain text, check that the right language is selected and that the scan is sharp and upright.")
+            : t("OCR found no readable text on the {count} pages it checked, so no searchable PDF was made: it would be the same as your original. If the pages do contain text, check that the right language is selected and that the scan is sharp and upright.", { count: blank.length })}
         </Notice>
       )}
       {result.pdf && blank.length > 0 && (
         <Notice tone="warning">
-          No text was found on {blank.length === 1 ? "page" : "pages"} {pageList(blank)}, so{" "}
-          {blank.length === 1 ? "it is" : "they are"} unchanged in the PDF.
+          {blank.length === 1
+            ? t("No text was found on page {pages}, so it is unchanged in the PDF.", { pages: pageList(blank) })
+            : t("No text was found on pages {pages}, so they are unchanged in the PDF.", { pages: pageList(blank) })}
         </Notice>
       )}
       {unsure.length > 0 && (
         <Notice tone="warning">
-          The text on {unsure.length === 1 ? "page" : "pages"} {pageList(unsure)} was hard to read (confidence under{" "}
-          {LOW_CONFIDENCE}%), so expect mistakes there. A sharper scan or the right language usually helps.
+          {unsure.length === 1
+            ? t("The text on page {pages} was hard to read (confidence under {percent}%), so expect mistakes there. A sharper scan or the right language usually helps.", { pages: pageList(unsure), percent: LOW_CONFIDENCE })
+            : t("The text on pages {pages} was hard to read (confidence under {percent}%), so expect mistakes there. A sharper scan or the right language usually helps.", { pages: pageList(unsure), percent: LOW_CONFIDENCE })}
         </Notice>
       )}
       {kept.length > 0 && (
         <Notice>
-          {kept.length === 1 ? "Page" : "Pages"} {pageList(kept)} already had selectable text and{" "}
-          {kept.length === 1 ? "was" : "were"} left as {kept.length === 1 ? "it was" : "they were"}.
+          {kept.length === 1
+            ? t("Page {pages} already had selectable text and was left as it was.", { pages: pageList(kept) })
+            : t("Pages {pages} already had selectable text and were left as they were.", { pages: pageList(kept) })}
         </Notice>
       )}
       {result.pdf && (
         <Notice>
-          The pages look exactly as before. The recognised words sit invisibly on top of them, so you can search, select
-          and copy. OCR makes mistakes: check names and numbers against the page before relying on them.
+          {t("The pages look exactly as before. The recognised words sit invisibly on top of them, so you can search, select and copy. OCR makes mistakes: check names and numbers against the page before relying on them.")}
         </Notice>
       )}
       {hasText && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <SecondaryButton onClick={() => downloadBlob(enc(text), cleaned !== null ? txtName.replace(/\.txt$/, "-cleaned.txt") : txtName, TXT_MIME)}>
-              <Download size={13} /> Download {cleaned !== null ? "cleaned " : ""}text (.txt)
+              <Download size={13} /> {cleaned !== null ? t("Download cleaned text (.txt)") : t("Download text (.txt)")}
             </SecondaryButton>
             <SecondaryButton onClick={() => void copy()}>
-              {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy text"}
+              {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t("Copied") : t("Copy text")}
             </SecondaryButton>
             {cleaned !== null && (
               <SecondaryButton onClick={() => setCleaned(null)}>
-                <Undo2 size={13} /> Show original
+                <Undo2 size={13} /> {t("Show original")}
               </SecondaryButton>
             )}
             <AiAssist
-              title="AI for recognised text"
+              title={msg("AI for recognised text")}
               actions={[
-                { ...cleanOcrAction(result.text, languages), apply: (t: string) => setCleaned(stripFences(t)), applyLabel: "Show the cleaned text", render: plain },
+                { ...cleanOcrAction(result.text, languages), apply: (value: string) => setCleaned(stripFences(value)), applyLabel: msg("Show the cleaned text"), render: plain },
                 summarizeTextAction(result.text),
               ]}
             />
             <span className="text-xs text-slate-500">
-              {cleaned !== null && "AI-cleaned · "}
-              {plural(result.pages.length, "page")} · {text.length.toLocaleString()} characters
+              {cleaned !== null && `${t("AI-cleaned")} · `}
+              {pageCount(t, result.pages.length)} · {t("{count} characters", { count: text.length })}
             </span>
           </div>
           <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800">
@@ -121,13 +127,12 @@ function OcrReport({ result, txtName, languages }: { result: OcrResult; txtName:
           </pre>
           {cleaned !== null && (
             <p className="text-[11px] text-slate-500">
-              Showing the AI-cleaned text. The searchable PDF still carries the original OCR text; compare names and numbers with the page before relying on either.
+              {t("Showing the AI-cleaned text. The searchable PDF still carries the original OCR text; compare names and numbers with the page before relying on either.")}
             </p>
           )}
           {truncated && (
             <p className="text-[11px] text-slate-500">
-              Preview shows the first {PREVIEW_CHARS.toLocaleString()} characters. The download and Copy text include
-              everything.
+              {t("Preview shows the first {count} characters. The download and Copy text include everything.", { count: PREVIEW_CHARS })}
             </p>
           )}
         </>
@@ -137,9 +142,10 @@ function OcrReport({ result, txtName, languages }: { result: OcrResult; txtName:
 }
 
 export default function OcrPdf() {
+  const t = useT();
   const [languages, setLanguages] = useState<string[]>(["eng"]);
   const [force, setForce] = useState(false);
-  const [status, setStatus] = useState("Starting…");
+  const [status, setStatus] = useState<string>(msg("Starting…"));
   const reset = useCallback(() => setForce(false), []);
 
   const toggle = (code: string, on: boolean) =>
@@ -150,21 +156,20 @@ export default function OcrPdf() {
 
   return (
     <SimplePdfTool
-      actionLabel="Make PDF searchable"
+      actionLabel={msg("Make PDF searchable")}
       processingMessage={status}
       onReset={reset}
       intro={
         <Notice>
-          Turns a scanned PDF into one you can search, select and copy from, and gives you the text as a .txt file. Text
-          recognition runs in your browser, so the document is not uploaded.
+          {t("Turns a scanned PDF into one you can search, select and copy from, and gives you the text as a .txt file. Text recognition runs in your browser, so the document is not uploaded.")}
         </Notice>
       }
-      validate={() => (languages.length ? null : "Choose at least one language.")}
+      validate={() => (languages.length ? null : msg("Choose at least one language."))}
       options={() => (
-        <OptionsPanel title="Options">
+        <OptionsPanel title={msg("Options")}>
           <Field
-            label="Languages in the document"
-            hint="Pick only the languages that appear: each extra one makes recognition slower. Each language is a 1–3 MB download the first time, then your browser keeps it."
+            label={msg("Languages in the document")}
+            hint={msg("Pick only the languages that appear: each extra one makes recognition slower. Each language is a 1–3 MB download the first time, then your browser keeps it.")}
           >
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
               {OCR_LANGUAGES.map((l) => (
@@ -179,31 +184,31 @@ export default function OcrPdf() {
             </div>
           </Field>
           <div className="space-y-1">
-            <Checkbox id="ocr-force" checked={force} onChange={setForce} label="Force OCR on all pages" />
+            <Checkbox id="ocr-force" checked={force} onChange={setForce} label={msg("Force OCR on all pages")} />
             <p className="text-[11px] text-ink-muted">
-              Pages that already have selectable text are normally skipped. Forcing OCR adds a second text layer to
-              those pages, so searches there can match twice.
+              {t("Pages that already have selectable text are normally skipped. Forcing OCR adds a second text layer to those pages, so searches there can match twice.")}
             </p>
           </div>
           <Notice>
-            Your PDF never leaves this browser. The only things downloaded are the OCR engine (from this site) and the
-            language files you pick (from the jsDelivr CDN). Nothing from your document is sent with those requests.
+            {t("Your PDF never leaves this browser. The only things downloaded are the OCR engine (from this site) and the language files you pick (from the jsDelivr CDN). Nothing from your document is sent with those requests.")}
           </Notice>
         </OptionsPanel>
       )}
       run={async ({ file, bytes, onProgress, signal }) => {
-        setStatus("Starting…");
-        const result = await ocrPdf(bytes, { languages, force, onStatus: setStatus, onProgress, signal });
+        setStatus(msg("Starting…"));
+        const result = await ocrPdf(bytes, { languages, force, onStatus: setStatus, onProgress, signal, t });
         const done = result.pages.filter((p) => p.status === "recognized").length;
         return {
           kind: "report",
-          title: result.pdf ? "Your PDF is now searchable" : "No text recognised",
+          title: result.pdf ? msg("Your PDF is now searchable") : msg("No text recognised"),
           summary: result.pdf
-            ? `Text recognised on ${done} of ${plural(result.pages.length, "page")}.`
+            ? result.pages.length === 1
+              ? t("Text recognised on {done} of 1 page.", { done })
+              : t("Text recognised on {done} of {total} pages.", { done, total: result.pages.length })
             : undefined,
           content: <OcrReport result={result} txtName={outputName(file, "ocr", "txt")} languages={languages.map((c) => OCR_LANGUAGES.find((l) => l.code === c)?.label ?? c)} />,
           download: result.pdf
-            ? { data: result.pdf, fileName: outputName(file, "ocr"), label: "Download searchable PDF" }
+            ? { data: result.pdf, fileName: outputName(file, "ocr"), label: msg("Download searchable PDF") }
             : undefined,
         };
       }}

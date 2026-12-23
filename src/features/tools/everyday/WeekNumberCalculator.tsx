@@ -2,17 +2,18 @@
 
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { addDays, isoWeek, isoWeeksInYear, isoWeekStart, parseYMD, toUTCDate, usWeek, ymdToString } from "./date-core";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
-  { key: "date", label: "Date", kind: "date", default: "today" },
+  { key: "date", label: msg("Date"), kind: "date", default: "today" },
   {
     key: "system",
-    label: "Week numbering",
+    label: msg("Week numbering"),
     kind: "segmented",
     default: "iso",
     options: [
-      { value: "iso", label: "ISO 8601 (Europe, Asia)" },
-      { value: "us", label: "US (Sunday start)" },
+      { value: "iso", label: msg("ISO 8601 (Europe, Asia)") },
+      { value: "us", label: msg("US (Sunday start)") },
     ],
   },
 ];
@@ -21,7 +22,7 @@ const short = (s: string) => new Intl.DateTimeFormat(undefined, { weekday: "shor
 
 function compute(v: CalcValues): CalcResult {
   const d = parseYMD(v.s("date"));
-  if (!d) return { error: "Pick a date." };
+  if (!d) return { error: msg("Pick a date.") };
   const iso = isoWeek(d);
   const us = usWeek(d);
   const isISO = v.s("system") === "iso";
@@ -37,15 +38,15 @@ function compute(v: CalcValues): CalcResult {
   }
   return {
     primary: {
-      label: isISO ? "ISO week number" : "US week number",
+      label: isISO ? msg("ISO week number") : msg("US week number"),
       value: `Week ${isISO ? iso.week : us.week}`,
       sub: `${short(ymdToString(start))} – ${short(ymdToString(end))}`,
     },
     items: [
-      { label: "ISO week date", value: `${iso.year}-W${String(iso.week).padStart(2, "0")}-${iso.weekday}` },
-      { label: "ISO week-numbering year", value: `${iso.year} (${weeks} weeks)` },
-      { label: "US week (Sunday start)", value: `Week ${us.week} of ${us.year}` },
-      { label: "ISO week (Monday start)", value: `Week ${iso.week} of ${iso.year}` },
+      { label: msg("ISO week date"), value: `${iso.year}-W${String(iso.week).padStart(2, "0")}-${iso.weekday}` },
+      { label: msg("ISO week-numbering year"), value: `${iso.year} (${weeks} weeks)` },
+      { label: msg("US week (Sunday start)"), value: `Week ${us.week} of ${us.year}` },
+      { label: msg("ISO week (Monday start)"), value: `Week ${iso.week} of ${iso.year}` },
     ],
     table: { caption: `All ISO weeks of ${iso.year}`, columns: ["Week", "Monday", "Sunday"], rows, csvName: `iso-weeks-${iso.year}.csv` },
     notes: [

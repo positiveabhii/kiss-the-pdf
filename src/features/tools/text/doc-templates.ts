@@ -17,7 +17,7 @@ export const DOC_TEMPLATES: DocTemplate[] = [
   {
     id: "readme",
     name: "Project README",
-    group: "Developer",
+    group: msg("Developer"),
     description: "Front page for a code repository: install, usage, config, licence.",
     tags: ["github", "open source", "library"],
     body: `# [Project name]
@@ -40,6 +40,7 @@ export const DOC_TEMPLATES: DocTemplate[] = [
 
 \`\`\`js
 import { [mainFunction] } from "[project-name]";
+import { msg } from "@/i18n/msg";
 
 const result = [mainFunction]({ [option]: true });
 console.log(result);
@@ -70,7 +71,7 @@ Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) be
   {
     id: "contributing",
     name: "Contributing guide",
-    group: "Developer",
+    group: msg("Developer"),
     description: "How outsiders report bugs, set up the project and open pull requests.",
     tags: ["contributing", "open source", "pull request"],
     body: `# Contributing to [Project name]
@@ -118,7 +119,7 @@ Be kind and assume good intent. Report problems privately to [contact email].
   {
     id: "api-docs",
     name: "API endpoint docs",
-    group: "Developer",
+    group: msg("Developer"),
     description: "Reference page for one REST endpoint: auth, parameters, examples, errors.",
     tags: ["api", "rest", "reference"],
     body: `# [Resource] API
@@ -173,7 +174,7 @@ curl "https://[api.example.com]/v1/[resources]?limit=2" \\
   {
     id: "changelog",
     name: "Changelog",
-    group: "Product",
+    group: msg("Product"),
     description: "Running history of versions with Added, Changed and Fixed sections.",
     tags: ["versions", "history", "semver"],
     body: `# Changelog
@@ -212,7 +213,7 @@ All notable changes to [Project name] are listed here. Versions follow semantic 
   {
     id: "release-notes",
     name: "Release notes",
-    group: "Product",
+    group: msg("Product"),
     description: "Customer-facing announcement of what is new in a release.",
     tags: ["launch", "update", "what's new"],
     body: `# What's new in [Product] [version]
@@ -250,7 +251,7 @@ Questions? Reply to this note or write to [support contact].
   {
     id: "prd",
     name: "Product requirements (PRD)",
-    group: "Product",
+    group: msg("Product"),
     description: "Problem, goals, users, requirements and launch plan for a feature.",
     tags: ["product spec", "requirements", "feature"],
     body: `# PRD: [Feature name]
@@ -307,7 +308,7 @@ Questions? Reply to this note or write to [support contact].
   {
     id: "design-doc",
     name: "Technical design doc",
-    group: "Product",
+    group: msg("Product"),
     description: "RFC-style proposal: context, options considered, decision, risks.",
     tags: ["rfc", "architecture", "proposal"],
     body: `# Design: [Short title]
@@ -357,7 +358,7 @@ Questions? Reply to this note or write to [support contact].
   {
     id: "meeting-notes",
     name: "Meeting notes",
-    group: "Work",
+    group: msg("Work"),
     description: "Attendees, agenda, decisions and action items with owners.",
     tags: ["minutes", "action items", "standup"],
     body: `# [Meeting name]: [Date]
@@ -399,7 +400,7 @@ Questions? Reply to this note or write to [support contact].
   {
     id: "project-brief",
     name: "Project brief",
-    group: "Work",
+    group: msg("Work"),
     description: "One-page brief: objective, scope, audience, timeline, budget.",
     tags: ["kickoff", "creative brief", "scope"],
     body: `# Project brief: [Project name]
@@ -452,7 +453,7 @@ Questions? Reply to this note or write to [support contact].
   {
     id: "weekly-report",
     name: "Weekly status report",
-    group: "Work",
+    group: msg("Work"),
     description: "Progress, metrics, risks and next week's plan for a team or project.",
     tags: ["status update", "progress", "team"],
     body: `# Weekly report: [Team or project]
@@ -490,7 +491,7 @@ Questions? Reply to this note or write to [support contact].
   {
     id: "okrs",
     name: "OKRs",
-    group: "Work",
+    group: msg("Work"),
     description: "Quarterly objectives with measurable key results and owners.",
     tags: ["goals", "objectives", "key results", "quarter"],
     body: `# [Team] OKRs: [Quarter Year]
@@ -524,7 +525,7 @@ Scores are updated every [other Monday]. 0.7 is a good result; 1.0 means the tar
   {
     id: "sop",
     name: "Standard operating procedure",
-    group: "Work",
+    group: msg("Work"),
     description: "Step-by-step SOP with purpose, roles, procedure and checks.",
     tags: ["process", "procedure", "checklist", "how-to"],
     body: `# SOP: [Process name]
@@ -581,7 +582,7 @@ Stop, note what happened and contact [role or contact].
   {
     id: "postmortem",
     name: "Incident postmortem",
-    group: "Work",
+    group: msg("Work"),
     description: "Blameless review: impact, timeline, root cause, follow-ups.",
     tags: ["incident report", "outage", "retrospective"],
     body: `# Postmortem: [Short incident title]
@@ -629,7 +630,7 @@ Stop, note what happened and contact [role or contact].
   {
     id: "resume",
     name: "Resume",
-    group: "Career",
+    group: msg("Career"),
     description: "One-page resume: summary, experience with results, skills, education.",
     tags: ["cv", "job application"],
     body: `# [Your Name]
@@ -673,7 +674,7 @@ Stop, note what happened and contact [role or contact].
   {
     id: "cover-letter",
     name: "Cover letter",
-    group: "Career",
+    group: msg("Career"),
     description: "Four-paragraph cover letter tailored to one role.",
     tags: ["job application", "letter"],
     body: `[Your Name]
@@ -702,7 +703,7 @@ Kind regards,
   {
     id: "job-description",
     name: "Job description",
-    group: "Career",
+    group: msg("Career"),
     description: "Hiring post: the role, responsibilities, requirements, benefits.",
     tags: ["hiring", "job post", "recruiting"],
     body: `# [Job title]
@@ -750,7 +751,7 @@ Send [CV and a short note] to [contact] by [date]. We reply to every application
   {
     id: "blog-post",
     name: "Blog post",
-    group: "Writing",
+    group: msg("Writing"),
     description: "How-to article: hook, numbered steps, tips, conclusion with a call to action.",
     tags: ["article", "how-to", "seo"],
     body: `# How to [achieve result] in [time or steps]
@@ -796,7 +797,7 @@ Send [CV and a short note] to [contact] by [date]. We reply to every application
   {
     id: "press-release",
     name: "Press release",
-    group: "Writing",
+    group: msg("Writing"),
     description: "News release with headline, dateline, quote and media contact.",
     tags: ["pr", "announcement", "media"],
     body: `**FOR IMMEDIATE RELEASE**
@@ -829,7 +830,7 @@ Send [CV and a short note] to [contact] by [date]. We reply to every application
   {
     id: "newsletter",
     name: "Newsletter issue",
-    group: "Writing",
+    group: msg("Writing"),
     description: "Email newsletter: intro, main story, quick links, call to action.",
     tags: ["email", "digest", "update"],
     body: `# [Newsletter name] · Issue [number]
@@ -865,7 +866,7 @@ Thanks for reading,
   {
     id: "lesson-plan",
     name: "Lesson plan",
-    group: "Education",
+    group: msg("Education"),
     description: "Objectives, materials, timed activities and assessment for one lesson.",
     tags: ["teacher", "class", "school"],
     body: `# Lesson plan: [Topic]
@@ -916,7 +917,7 @@ By the end of the lesson, students will be able to:
   {
     id: "study-notes",
     name: "Study notes",
-    group: "Education",
+    group: msg("Education"),
     description: "Cornell-style notes: key terms, explanations, summary and review questions.",
     tags: ["revision", "student", "exam"],
     body: `# [Course]: [Topic]
@@ -960,7 +961,7 @@ By the end of the lesson, students will be able to:
   {
     id: "event-agenda",
     name: "Event agenda",
-    group: "Events",
+    group: msg("Events"),
     description: "Run of show for a workshop, offsite or conference day.",
     tags: ["schedule", "conference", "workshop", "offsite"],
     body: `# [Event name]
@@ -999,7 +1000,7 @@ By the end of the lesson, students will be able to:
   {
     id: "travel-itinerary",
     name: "Travel itinerary",
-    group: "Personal",
+    group: msg("Personal"),
     description: "Day-by-day trip plan with bookings, budget and packing list.",
     tags: ["trip", "holiday", "vacation", "plan"],
     body: `# [Destination] trip: [Dates]
@@ -1052,7 +1053,7 @@ By the end of the lesson, students will be able to:
   {
     id: "payment-request",
     name: "Payment request note",
-    group: "Personal",
+    group: msg("Personal"),
     description: "Simple invoice-style note for freelance work or shared costs.",
     tags: ["invoice", "freelance", "bill"],
     body: `# Payment request [#0001]
@@ -1085,7 +1086,7 @@ By the end of the lesson, students will be able to:
   {
     id: "one-on-one",
     name: "1:1 meeting notes",
-    group: "Work",
+    group: msg("Work"),
     description: "Shared running notes for manager and report check-ins.",
     tags: ["one on one", "manager", "feedback"],
     body: `# 1:1: [Name] and [Name]

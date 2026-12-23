@@ -6,6 +6,8 @@
  * Precedence, loosest first: + −  →  × ÷ mod (and implicit ×)  →  unary −  →
  * ^ (right-associative)  →  postfix ! %. So −2^2 = −4 and 2^3^2 = 512.
  */
+import { msg } from "@/i18n/msg";
+import { UserError } from "./user-error";
 
 export type AngleMode = "deg" | "rad" | "grad";
 
@@ -43,8 +45,8 @@ export function tokenize(src: string): Tok[] {
     }
     if (/[0-9.]/.test(c)) {
       const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/);
-      if (!m) throw new Error(`Unexpected "${c}".`);
-      if (/^\d*\.\d*\./.test(s.slice(i))) throw new Error("A number has two decimal points.");
+      if (!m) throw new UserError(msg('Unexpected "{symbol}".'), { symbol: c });
+      if (/^\d*\.\d*\./.test(s.slice(i))) throw new Error(msg("A number has two decimal points."));
       out.push({ t: "num", v: Number(m[0]) });
       i += m[0].length;
       continue;
@@ -62,7 +64,7 @@ export function tokenize(src: string): Tok[] {
     else if (c === ",") out.push({ t: "," });
     else if (c === "|") out.push({ t: "|" });
     else if (OPS.has(c)) out.push({ t: "op", v: c });
-    else throw new Error(`"${c}" is not something the calculator understands.`);
+    else throw new UserError(msg('"{symbol}" is not something the calculator understands.'), { symbol: c });
     i++;
   }
   return out;
@@ -81,7 +83,7 @@ export function gamma(z: number): number {
 }
 
 export function factorialNum(n: number): number {
-  if (n < 0 && Number.isInteger(n)) throw new Error("Factorial of a negative whole number is undefined.");
+  if (n < 0 && Number.isInteger(n)) throw new Error(msg("Factorial of a negative whole number is undefined."));
   if (Number.isInteger(n)) {
     if (n > 170) return Infinity;
     let r = 1;
@@ -92,7 +94,7 @@ export function factorialNum(n: number): number {
 }
 
 function combinations(n: number, k: number): number {
-  if (![n, k].every(Number.isInteger) || n < 0 || k < 0) throw new Error("nCr needs whole numbers n ≥ 0 and r ≥ 0.");
+  if (![n, k].every(Number.isInteger) || n < 0 || k < 0) throw new Error(msg("nCr needs whole numbers n ≥ 0 and r ≥ 0."));
   if (k > n) return 0;
   k = Math.min(k, n - k);
   let r = 1;
@@ -101,7 +103,7 @@ function combinations(n: number, k: number): number {
 }
 
 function permutations(n: number, k: number): number {
-  if (![n, k].every(Number.isInteger) || n < 0 || k < 0) throw new Error("nPr needs whole numbers n ≥ 0 and r ≥ 0.");
+  if (![n, k].every(Number.isInteger) || n < 0 || k < 0) throw new Error(msg("nPr needs whole numbers n ≥ 0 and r ≥ 0."));
   if (k > n) return 0;
   let r = 1;
   for (let i = 0; i < k; i++) r *= n - i;
@@ -131,7 +133,7 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
       const q = ((Math.round(k) % 4) + 4) % 4;
       if (fn === "sin") return [0, 1, 0, -1][q];
       if (fn === "cos") return [1, 0, -1, 0][q];
-      if (q % 2) throw new Error("tan is undefined at this angle (90° + k·180°).");
+      if (q % 2) throw new Error(msg("tan is undefined at this angle (90° + k·180°)."));
       return 0;
     }
     const r = toRad(x);
@@ -143,11 +145,11 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
     cos: ([x]) => trig("cos", x),
     tan: ([x]) => trig("tan", x),
     asin: ([x]) => {
-      if (x < -1 || x > 1) throw new Error("asin is only defined for values from −1 to 1.");
+      if (x < -1 || x > 1) throw new Error(msg("asin is only defined for values from −1 to 1."));
       return fromRad(Math.asin(x));
     },
     acos: ([x]) => {
-      if (x < -1 || x > 1) throw new Error("acos is only defined for values from −1 to 1.");
+      if (x < -1 || x > 1) throw new Error(msg("acos is only defined for values from −1 to 1."));
       return fromRad(Math.acos(x));
     },
     atan: ([x]) => fromRad(Math.atan(x)),
@@ -158,29 +160,29 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
     acosh: ([x]) => Math.acosh(x),
     atanh: ([x]) => Math.atanh(x),
     ln: ([x]) => {
-      if (x <= 0) throw new Error("ln is only defined for numbers greater than 0.");
+      if (x <= 0) throw new Error(msg("ln is only defined for numbers greater than 0."));
       return Math.log(x);
     },
     log: ([x, b]) => {
-      if (x <= 0) throw new Error("log is only defined for numbers greater than 0.");
+      if (x <= 0) throw new Error(msg("log is only defined for numbers greater than 0."));
       if (b === undefined) return Math.log10(x);
-      if (b <= 0 || b === 1) throw new Error("The log base must be greater than 0 and not 1.");
+      if (b <= 0 || b === 1) throw new Error(msg("The log base must be greater than 0 and not 1."));
       return Math.log(x) / Math.log(b);
     },
     log2: ([x]) => {
-      if (x <= 0) throw new Error("log2 is only defined for numbers greater than 0.");
+      if (x <= 0) throw new Error(msg("log2 is only defined for numbers greater than 0."));
       return Math.log2(x);
     },
     exp: ([x]) => Math.exp(x),
     sqrt: ([x]) => {
-      if (x < 0) throw new Error("The square root of a negative number is not a real number.");
+      if (x < 0) throw new Error(msg("The square root of a negative number is not a real number."));
       return Math.sqrt(x);
     },
     cbrt: ([x]) => Math.cbrt(x),
     root: ([x, n]) => {
-      if (n === undefined) throw new Error("root needs two values: root(x, n).");
+      if (n === undefined) throw new Error(msg("root needs two values: root(x, n)."));
       if (x < 0 && Number.isInteger(n) && n % 2 === 1) return -Math.pow(-x, 1 / n);
-      if (x < 0) throw new Error("An even root of a negative number is not a real number.");
+      if (x < 0) throw new Error(msg("An even root of a negative number is not a real number."));
       return Math.pow(x, 1 / n);
     },
     abs: ([x]) => Math.abs(x),
@@ -197,7 +199,7 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
   };
 
   const toks = tokenize(src);
-  if (!toks.length) throw new Error("Type an expression, for example 2 + 3 × 4.");
+  if (!toks.length) throw new Error(msg("Type an expression, for example 2 + 3 × 4."));
   let p = 0;
   const peek = () => toks[p];
   const isOp = (v: string) => {
@@ -223,12 +225,12 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
       if (isOp("*") || isOp("/")) {
         const op = (toks[p++] as { v: string }).v;
         const r = parseUnary();
-        if (op === "/" && r === 0) throw new Error("Division by zero.");
+        if (op === "/" && r === 0) throw new Error(msg("Division by zero."));
         v = op === "*" ? v * r : v / r;
       } else if (peek()?.t === "id" && (peek() as { v: string }).v === "mod") {
         p++;
         const r = parseUnary();
-        if (r === 0) throw new Error("Division by zero in mod.");
+        if (r === 0) throw new Error(msg("Division by zero in mod."));
         v = v - r * Math.floor(v / r);
       } else if (startsPrimary(peek())) {
         v *= parseUnary();
@@ -253,8 +255,8 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
     if (isOp("^")) {
       p++;
       const e = parseUnary();
-      if (base < 0 && !Number.isInteger(e)) throw new Error("A negative number to a fractional power is not a real number.");
-      if (base === 0 && e < 0) throw new Error("Division by zero (0 to a negative power).");
+      if (base < 0 && !Number.isInteger(e)) throw new Error(msg("A negative number to a fractional power is not a real number."));
+      if (base === 0 && e < 0) throw new Error(msg("Division by zero (0 to a negative power)."));
       return Math.pow(base, e);
     }
     return base;
@@ -269,14 +271,14 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
     return v;
   }
 
-  function expect(t: Tok["t"], msg: string) {
-    if (peek()?.t !== t) throw new Error(msg);
+  function expect(t: Tok["t"], message: string) {
+    if (peek()?.t !== t) throw new Error(message);
     p++;
   }
 
   function parsePrimary(): number {
     const k = peek();
-    if (!k) throw new Error("The expression ends too early.");
+    if (!k) throw new Error(msg("The expression ends too early."));
     if (k.t === "num") {
       p++;
       return k.v;
@@ -286,13 +288,13 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
       const v = parseAdd();
       // Allow a missing final ")" — calculators usually close them for you.
       if (peek()?.t === ")") p++;
-      else if (p < toks.length) throw new Error("Missing a closing bracket.");
+      else if (p < toks.length) throw new Error(msg("Missing a closing bracket."));
       return v;
     }
     if (k.t === "|") {
       p++;
       const v = parseAdd();
-      expect("|", "Missing the closing | of an absolute value.");
+      expect("|", msg("Missing the closing | of an absolute value."));
       return Math.abs(v);
     }
     if (k.t === "id") {
@@ -301,7 +303,7 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
       if (k.v === "m" || k.v === "mem") return opts.memory ?? 0;
       if (k.v in CONSTANTS) return CONSTANTS[k.v];
       const fn = FUNCS[k.v];
-      if (!fn) throw new Error(`Unknown name "${k.v}".`);
+      if (!fn) throw new UserError(msg('Unknown name "{name}".'), { name: k.v });
       if (peek()?.t === "(") {
         p++;
         const args: number[] = [];
@@ -313,24 +315,24 @@ export function evaluate(src: string, opts: EvalOptions = {}): number {
           }
         }
         if (peek()?.t === ")") p++;
-        else if (p < toks.length) throw new Error(`Missing ")" after ${k.v}(…).`);
-        if (!args.length) throw new Error(`${k.v} needs a value inside the brackets.`);
+        else if (p < toks.length) throw new UserError(msg('Missing ")" after {name}(…).'), { name: k.v });
+        if (!args.length) throw new UserError(msg("{name} needs a value inside the brackets."), { name: k.v });
         return fn(args);
       }
       // sin 30, √2, ln 5: function applied to the next power-level term.
       return fn([parsePow()]);
     }
-    if (k.t === ")") throw new Error("There is a closing bracket without an opening one.");
-    if (k.t === ",") throw new Error("A comma can only separate values inside a function, like log(8, 2).");
-    throw new Error(`Unexpected "${(k as { v?: string }).v ?? k.t}".`);
+    if (k.t === ")") throw new Error(msg("There is a closing bracket without an opening one."));
+    if (k.t === ",") throw new Error(msg("A comma can only separate values inside a function, like log(8, 2)."));
+    throw new UserError(msg('Unexpected "{symbol}".'), { symbol: String((k as { v?: string }).v ?? k.t) });
   }
 
   const v = parseAdd();
   if (p < toks.length) {
     const k = toks[p];
-    throw new Error(k.t === ")" ? "There is a closing bracket without an opening one." : "Check the expression near the end.");
+    throw new Error(k.t === ")" ? msg("There is a closing bracket without an opening one.") : msg("Check the expression near the end."));
   }
-  if (Number.isNaN(v)) throw new Error("The result is not a real number.");
+  if (Number.isNaN(v)) throw new Error(msg("The result is not a real number."));
   return v;
 }
 

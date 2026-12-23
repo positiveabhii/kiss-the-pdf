@@ -11,6 +11,9 @@ import { canEncodeWebp, loadImage, type LoadedImage } from "../shared/image-io";
 import { cropped, encode } from "./convert-browser";
 import { CROP_RATIOS, applyRatio, clampRect, dragHandle, extFor, initialCrop, moveRect, outName, type Handle, type Rect } from "./convert-core";
 import { OutputControls, type OutputSettings } from "./output-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 const HANDLES: { h: Handle; cls: string; cursor: string }[] = [
   { h: "nw", cls: "-left-1.5 -top-1.5", cursor: "nwse-resize" },
@@ -27,6 +30,7 @@ type Drag = { kind: "move" | Handle; x: number; y: number; start: Rect; k: numbe
 
 /** Crop one image with a draggable box, aspect presets, exact pixel inputs and keyboard nudging. */
 export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
+  const t = useT();
   const [webp] = useState(() => (typeof document === "undefined" ? true : canEncodeWebp()));
   const [img, setImg] = useState<LoadedImage | null>(null);
   const [error, setError] = useState("");
@@ -70,7 +74,7 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
       setError("");
       setDone("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "This file couldn't be opened.");
+      setError(errorText(e, t, msg("This file couldn't be opened.")));
     }
   };
 
@@ -152,7 +156,7 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
       setDone(`${name} · ${rect.w}×${rect.h} · ${bytes(blob.size)}`);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The crop couldn't be saved.");
+      setError(errorText(e, t, msg("The crop couldn't be saved.")));
     } finally {
       setBusy(false);
     }
@@ -161,7 +165,7 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
   if (!img) {
     return (
       <div className="w-full space-y-3 text-left">
-        <FileDropZone accept={ACCEPT} title="Choose an image to crop" formatsLabel="JPG · PNG · WebP · AVIF · GIF · BMP · on this device" onFiles={open} onRejected={() => setError("Use a JPG, PNG, WebP, AVIF, GIF or BMP image.")} />
+        <FileDropZone accept={ACCEPT} title={msg("Choose an image to crop")} formatsLabel={msg("JPG · PNG · WebP · AVIF · GIF · BMP · on this device")} onFiles={open} onRejected={() => setError(t("Use a JPG, PNG, WebP, AVIF, GIF or BMP image."))} />
         {error && <Notice tone="error">{error}</Notice>}
       </div>
     );
@@ -173,11 +177,11 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
     <div className="grid w-full items-start gap-4 text-left lg:grid-cols-[300px_minmax(0,1fr)]">
       <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <div>
-          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Aspect ratio</span>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Aspect ratio">
+          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Aspect ratio")}</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Aspect ratio")}>
             {CROP_RATIOS.map((r) => (
               <Chip key={r.id} active={ratioId === r.id} onClick={() => chooseRatio(r.id)}>
-                {r.label}
+                {t(r.label)}
               </Chip>
             ))}
           </div>
@@ -189,15 +193,15 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
           <Field label="Y (px)" htmlFor="cr-y">
             <NumberInput id="cr-y" value={rect.y} min={0} max={H - rect.h} onChange={(v) => setField("y", v)} />
           </Field>
-          <Field label="Width (px)" htmlFor="cr-w">
+          <Field label={msg("Width (px)")} htmlFor="cr-w">
             <NumberInput id="cr-w" value={rect.w} min={1} max={W} onChange={(v) => setField("w", v)} />
           </Field>
-          <Field label="Height (px)" htmlFor="cr-h">
+          <Field label={msg("Height (px)")} htmlFor="cr-h">
             <NumberInput id="cr-h" value={rect.h} min={1} max={H} onChange={(v) => setField("h", v)} />
           </Field>
         </div>
         <p className="text-[11px] leading-snug text-ink-muted">
-          Drag the box or its handles, or press on the image to draw a new box. With the box focused: arrow keys move it 1 px, Shift + arrow 10 px, Alt (Option) + arrow resizes.
+          {t("Drag the box or its handles, or press on the image to draw a new box. With the box focused: arrow keys move it 1 px, Shift + arrow 10 px, Alt (Option) + arrow resizes.")}
         </p>
         <div className="border-t-2 border-ink/10 pt-3">
           <OutputControls idPrefix="cr" value={out} onChange={setOut} webp={webp} />
@@ -209,9 +213,9 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
           className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-violet px-5 py-3 font-display text-[15px] font-bold text-white shadow-chunky transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 disabled:opacity-50"
         >
           {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
-          Crop and download
+          {t("Crop and download")}
         </button>
-        {done && <p className="font-mono text-[11px] text-ink-soft" role="status">Saved {done}</p>}
+        {done && <p className="font-mono text-[11px] text-ink-soft" role="status">{t("Saved {file}", { file: done })}</p>}
         {error && <Notice tone="error">{error}</Notice>}
       </div>
 
@@ -220,10 +224,10 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
         bodyClassName="bg-cream p-3"
         actions={
           <>
-            <button type="button" onClick={() => update(initialCrop(W, H, ratio))} aria-label="Reset crop" title="Reset crop" className="rounded-md p-1.5 hover:bg-butter-soft">
+            <button type="button" onClick={() => update(initialCrop(W, H, ratio))} aria-label={t("Reset crop")} title={t("Reset crop")} className="rounded-md p-1.5 hover:bg-butter-soft">
               <RotateCcw size={15} />
             </button>
-            <button type="button" onClick={() => (setImg(null), setDone(""))} aria-label="Remove image" title="Choose another image" className="rounded-md p-1.5 hover:bg-coral-soft">
+            <button type="button" onClick={() => (setImg(null), setDone(""))} aria-label={t("Remove image")} title={t("Choose another image")} className="rounded-md p-1.5 hover:bg-coral-soft">
               <X size={15} />
             </button>
           </>
@@ -243,7 +247,7 @@ export default function CropImage({ ratio: initialRatio }: { ratio?: string }) {
             <div
               role="group"
               tabIndex={0}
-              aria-label={`Crop area: ${rect.w} by ${rect.h} pixels at ${rect.x}, ${rect.y}. Arrow keys move it, Shift for 10 pixels, Alt to resize.`}
+              aria-label={t("Crop area: {width} by {height} pixels at {x}, {y}. Arrow keys move it, Shift for 10 pixels, Alt to resize.", { width: String(rect.w), height: String(rect.h), x: String(rect.x), y: String(rect.y) })}
               onKeyDown={onKey}
               onPointerDown={(e) => begin("move", e)}
               className="absolute cursor-move outline-none ring-violet focus-visible:ring-4"

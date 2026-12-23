@@ -7,12 +7,15 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { makeTeams, parseList } from "./random-core";
 import { ActionButton } from "./shared";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = "Aarav\nMaya\nNoah\nPriya\nLiam\nSofia\nArjun\nEmma\nKabir\nZara\nLeo\nAnaya";
 const TONES = ["bg-violet-soft", "bg-butter-soft", "bg-mint-soft", "bg-coral-soft", "bg-sky-soft", "bg-pink-soft", "bg-teal-soft", "bg-peach-soft"];
 
 /** Split a list of names into fair random teams by number of teams or team size, with optional captains. */
 export default function RandomTeamGenerator() {
+  const t = useT();
   const [text, setText] = useState(SAMPLE);
   const [by, setBy] = useState<"teams" | "size">("teams");
   const [n, setN] = useState(3);
@@ -43,30 +46,30 @@ export default function RandomTeamGenerator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <div className="kp-scroll min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-170px)] lg:overflow-auto">
-        <Field label={`People · ${people.length}`} htmlFor="tg-people" hint="One per line, or comma-separated.">
+        <Field label={`People · ${people.length}`} htmlFor="tg-people" hint={msg("One per line, or comma-separated.")}>
           <TextArea id="tg-people" rows={8} value={text} onChange={(e) => setText(e.target.value)} className="kp-scroll font-mono text-[13px]" />
         </Field>
         <SegmentedControl
           size="sm"
-          label="Split by"
+          label={msg("Split by")}
           value={by}
           onChange={setBy}
           options={[
-            { value: "teams", label: "Number of teams" },
-            { value: "size", label: "People per team" },
+            { value: "teams", label: msg("Number of teams") },
+            { value: "size", label: msg("People per team") },
           ]}
         />
-        <Field label={by === "teams" ? "Teams" : "People per team"} htmlFor="tg-n">
+        <Field label={by === "teams" ? msg("Teams") : msg("People per team")} htmlFor="tg-n">
           <NumberInput id="tg-n" value={n} min={1} max={100} onChange={(v) => setN(Math.max(1, Math.round(v)))} />
         </Field>
-        <Field label="Captains (optional)" htmlFor="tg-caps" hint="One per team, placed first. They can be in the list above or not.">
-          <TextInput id="tg-caps" value={captains} onChange={(e) => setCaptains(e.target.value)} placeholder="e.g. Maya, Leo" />
+        <Field label={msg("Captains (optional)")} htmlFor="tg-caps" hint={msg("One per team, placed first. They can be in the list above or not.")}>
+          <TextInput id="tg-caps" value={captains} onChange={(e) => setCaptains(e.target.value)} placeholder={t("e.g. Maya, Leo")} />
         </Field>
-        <Field label="Team names (optional)" htmlFor="tg-names">
-          <TextInput id="tg-names" value={names} onChange={(e) => setNames(e.target.value)} placeholder="e.g. Red, Blue, Green" />
+        <Field label={msg("Team names (optional)")} htmlFor="tg-names">
+          <TextInput id="tg-names" value={names} onChange={(e) => setNames(e.target.value)} placeholder={t("e.g. Red, Blue, Green")} />
         </Field>
         <ActionButton onClick={make} className="w-full">
-          <Shuffle size={16} /> {teams ? "Reshuffle" : "Make teams"}
+          <Shuffle size={16} /> {teams ? t("Reshuffle") : t("Make teams")}
         </ActionButton>
       </div>
 
@@ -92,7 +95,7 @@ export default function RandomTeamGenerator() {
                     {t.map((p, j) => (
                       <li key={`${p}-${j}`} className={j === 0 && caps.includes(p) ? "font-bold" : ""}>
                         {p}
-                        {j === 0 && caps.includes(p) ? " (captain)" : ""}
+                        {j === 0 && caps.includes(p) ? t(" (captain)") : ""}
                       </li>
                     ))}
                   </ul>
@@ -103,11 +106,11 @@ export default function RandomTeamGenerator() {
         ) : (
           !error && (
             <div className="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-ink/40 text-sm text-ink-muted">
-              Add names and press Make teams.
+              {t("Add names and press Make teams.")}
             </div>
           )
         )}
-        <Notice>Teams are shuffled with a secure random generator and filled evenly, so sizes never differ by more than one.</Notice>
+        <Notice>{t("Teams are shuffled with a secure random generator and filled evenly, so sizes never differ by more than one.")}</Notice>
       </div>
     </div>
   );

@@ -5,13 +5,15 @@ import { Notice, PrimaryButton } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Panel, StatGrid, downloadFile } from "@/features/tools/kit/ui";
 import { FileDropArea, formatBytes } from "./FileDropArea";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 async function streamGzip(file: File, mode: "compress" | "decompress"): Promise<Blob> {
   if (mode === "compress" && typeof CompressionStream === "undefined") {
-    throw new Error("CompressionStream is not supported in this browser.");
+    throw new Error(msg("CompressionStream is not supported in this browser."));
   }
   if (mode === "decompress" && typeof DecompressionStream === "undefined") {
-    throw new Error("DecompressionStream is not supported in this browser.");
+    throw new Error(msg("DecompressionStream is not supported in this browser."));
   }
   const stream =
     mode === "compress"
@@ -21,6 +23,7 @@ async function streamGzip(file: File, mode: "compress" | "decompress"): Promise<
 }
 
 export default function GzipCompress({ mode: initialMode = "compress" }: { mode?: "compress" | "decompress" }) {
+  const t = useT();
   const [mode, setMode] = useState<"compress" | "decompress">(initialMode);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +43,7 @@ export default function GzipCompress({ mode: initialMode = "compress" }: { mode?
           : file.name.replace(/\.gz$/i, "") || `${file.name}.decompressed`;
       downloadFile(outBlob, outName, mode === "compress" ? "application/gzip" : "application/octet-stream");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gzip operation failed.");
+      setError(e instanceof Error ? e.message : msg("Gzip operation failed."));
     } finally {
       setBusy(false);
     }
@@ -51,7 +54,7 @@ export default function GzipCompress({ mode: initialMode = "compress" }: { mode?
       <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <SegmentedControl
           size="sm"
-          label="Operation"
+          label={msg("Operation")}
           value={mode}
           onChange={(v) => {
             setMode(v);
@@ -59,18 +62,18 @@ export default function GzipCompress({ mode: initialMode = "compress" }: { mode?
             setError(null);
           }}
           options={[
-            { value: "compress", label: "Compress (.gz)" },
-            { value: "decompress", label: "Decompress (.gz)" },
+            { value: "compress", label: msg("Compress (.gz)") },
+            { value: "decompress", label: msg("Decompress (.gz)") },
           ]}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={mode === "compress" ? "Select file to gzip" : "Select .gz file"}>
+        <Panel title={mode === "compress" ? msg("Select file to gzip") : msg("Select .gz file")}>
           <FileDropArea
             accept={mode === "decompress" ? ".gz,application/gzip" : undefined}
-            label={file ? `${file.name} (${formatBytes(file.size)})` : `Drop file to ${mode}`}
-            hint="Uses native browser GZIP CompressionStream/DecompressionStream."
+            label={file ? `${file.name} (${formatBytes(file.size)})` : mode === "compress" ? msg("Drop file to compress") : msg("Drop file to decompress")}
+            hint={msg("Uses native browser GZIP CompressionStream/DecompressionStream.")}
             onFiles={(list) => {
               if (list[0]) {
                 setFile(list[0]);
@@ -80,18 +83,18 @@ export default function GzipCompress({ mode: initialMode = "compress" }: { mode?
             }}
           />
           <PrimaryButton onClick={() => void run()} disabled={!file || busy} className="mt-4 w-full justify-center">
-            {busy ? "Processing…" : mode === "compress" ? "Gzip & Download" : "Decompress & Download"}
+            {busy ? t("Processing…") : mode === "compress" ? t("Gzip & Download") : t("Decompress & Download")}
           </PrimaryButton>
-          {error && <Notice tone="warning">{error}</Notice>}
+          {error && <Notice tone="warning">{t(error)}</Notice>}
         </Panel>
 
         <StatGrid
           columns={3}
           items={[
-            { label: "Input size", value: file ? formatBytes(file.size) : "—" },
-            { label: "Output size", value: resultSize !== null ? formatBytes(resultSize) : "—" },
+            { label: msg("Input size"), value: file ? formatBytes(file.size) : "—" },
+            { label: msg("Output size"), value: resultSize !== null ? formatBytes(resultSize) : "—" },
             {
-              label: "Ratio",
+              label: msg("Ratio"),
               value:
                 file && resultSize !== null && resultSize > 0
                   ? `${((resultSize / file.size) * 100).toFixed(1)}%`

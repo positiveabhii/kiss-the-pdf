@@ -8,6 +8,7 @@
 import { AiError } from "../ai-kit/providers";
 import { AiInputError, asArray, asObject, asString, asStringArray, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import { buildPattern, DEFAULT_REPLACE_OPTIONS } from "./replace-core";
+import { msg } from "@/i18n/msg";
 
 const needText = (text: string, what = "Type or paste some text first.") => {
   if (!text.trim()) throw new AiInputError(what);
@@ -59,7 +60,7 @@ export function rewriteTextAction(opts: {
 export function tidyTextAction(text: string, apply: (t: string) => void) {
   return rewriteTextAction({
     id: "tidy",
-    label: "Fix and tidy",
+    label: msg("Fix and tidy"),
     description: "Fixes spelling, grammar, punctuation and broken sentences without rewording. You review it before it replaces your text.",
     system:
       "You are a careful copy editor. Fix spelling, grammar, punctuation, capitalisation and broken or run-together sentences. Do not reword, shorten, add or remove content, and keep line and paragraph structure unless the instruction says otherwise.",
@@ -82,9 +83,9 @@ export function tidyTextAction(text: string, apply: (t: string) => void) {
 export function orderLinesAction(lines: string[], apply: (lines: string[]) => void) {
   return defineAiAction({
     id: "order",
-    label: "Order by meaning",
+    label: msg("Order by meaning"),
     description: "Sorts your lines by something only a reader understands, like priority, date words or topic. Every line is kept exactly as written.",
-    input: { label: "How should they be ordered?", required: true, examples: ["Group by topic", "Most urgent first", "Chronological order", "By country, then city", "Easiest to hardest"] },
+    input: { label: msg("How should they be ordered?"), required: true, examples: ["Group by topic", "Most urgent first", "Chronological order", "By country, then city", "Easiest to hardest"] },
     system:
       'You reorder lists. Return every input line exactly once, character for character, in the requested order. Never edit, merge, add or drop lines. If you group, put group names in "groups" but keep "lines" as the flat ordered list.',
     prompt: (how) => {
@@ -161,9 +162,9 @@ export function extractWithAiAction(text: string, apply: (items: string[], what:
   let lastWhat = "";
   return defineAiAction({
     id: "extract",
-    label: "Extract anything",
+    label: msg("Extract anything"),
     description: "Describe what to pull out, such as dates, prices or company names. Results are checked against your text, so nothing invented gets through.",
-    input: { label: "What should be extracted?", required: true, examples: ["Dates", "Prices with currency", "Company and organisation names", "Street addresses", "Product codes", "People's names"] },
+    input: { label: msg("What should be extracted?"), required: true, examples: ["Dates", "Prices with currency", "Company and organisation names", "Street addresses", "Product codes", "People's names"] },
     system:
       'You extract items from text. Return each matching item exactly as it appears in the text (same spelling and characters), in order of appearance, without duplicates. Do not normalise, translate or invent items. If nothing matches, return an empty list.',
     prompt: (what) => {
@@ -187,7 +188,7 @@ export function extractWithAiAction(text: string, apply: (items: string[], what:
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-ink">Nothing matching was found.</p>
+          <p className="text-sm text-ink">{t("Nothing matching was found.")}</p>
         )}
       </div>
     ),
@@ -222,10 +223,10 @@ export type PatternSuggestion = { find: string; replace: string; explanation: st
 export function writeFindPatternAction(sampleText: string, apply: (s: PatternSuggestion) => void) {
   return defineAiAction({
     id: "pattern",
-    label: "Write a find rule",
+    label: msg("Write a find rule"),
     description: "Describe the change in words; you get a regular expression and replacement to test on your text before anything is replaced.",
     input: {
-      label: "Describe the change",
+      label: msg("Describe the change"),
       required: true,
       examples: ["Swap first and last names (Smith, John → John Smith)", "Change dates from 2026-12-03 to 03/12/2026", "Remove everything in square brackets", "Wrap every URL in < >", "Put a comma after every number at line end"],
     },
@@ -256,10 +257,10 @@ export function writeFindPatternAction(sampleText: string, apply: (s: PatternSug
     render: (r) => (
       <div className="space-y-2 text-sm text-ink">
         <p>
-          <span className="font-bold">Find:</span> <code className="break-all rounded bg-paper px-1 font-mono text-[12px]">{r.find}</code>
+          <span className="font-bold">{t("Find:")}</span> <code className="break-all rounded bg-paper px-1 font-mono text-[12px]">{r.find}</code>
         </p>
         <p>
-          <span className="font-bold">Replace with:</span> <code className="break-all rounded bg-paper px-1 font-mono text-[12px]">{r.replace || "(nothing)"}</code>
+          <span className="font-bold">{t("Replace with:")}</span> <code className="break-all rounded bg-paper px-1 font-mono text-[12px]">{r.replace || "(nothing)"}</code>
         </p>
         {r.explanation && <p className="text-ink-soft">{r.explanation}</p>}
       </div>
@@ -272,9 +273,9 @@ export function writeFindPatternAction(sampleText: string, apply: (s: PatternSug
 export function draftMarkdownAction(current: string, apply: (md: string) => void) {
   return defineAiAction({
     id: "draft",
-    label: "Draft a document",
+    label: msg("Draft a document"),
     description: "Writes a Markdown document from your description: README, notes, blog outline, documentation page.",
-    input: { label: "What should it be?", required: true, examples: ["README for a CLI tool that renames photos by date", "Meeting notes template with action items", "Blog post outline about saving money on groceries", "Changelog for version 2.1"] },
+    input: { label: msg("What should it be?"), required: true, examples: ["README for a CLI tool that renames photos by date", "Meeting notes template with action items", "Blog post outline about saving money on groceries", "Changelog for version 2.1"] },
     system:
       "You write clean GitHub-flavoured Markdown: one # title, ## sections, short paragraphs, lists, tables and fenced code blocks with a language where useful. No raw HTML. Use placeholders like <your-name> only where real details are unknown.",
     prompt: (what) => [`Write: ${what}`, current.trim() ? `For reference, the current document (the result will replace it):\n${dataBlock("Current Markdown", current, 8000)}` : ""].filter(Boolean).join("\n\n"),
@@ -291,9 +292,9 @@ export function draftMarkdownAction(current: string, apply: (md: string) => void
 export function fillTemplateAction(md: string, apply: (md: string) => void) {
   return defineAiAction({
     id: "fill",
-    label: "Fill this template",
+    label: msg("Fill this template"),
     description: "Replaces the [bracketed placeholders] with content for your situation and keeps every heading, table and list.",
-    input: { label: "Who or what is it for?", required: true, examples: ["A Python CLI called photosort that renames photos by date", "Senior UX designer applying to a fintech startup", "Weekly report for a 5-person support team", "3-day trip to Lisbon for two"] },
+    input: { label: msg("Who or what is it for?"), required: true, examples: ["A Python CLI called photosort that renames photos by date", "Senior UX designer applying to a fintech startup", "Weekly report for a 5-person support team", "3-day trip to Lisbon for two"] },
     system:
       "You fill in Markdown templates. Replace every [bracketed placeholder] with specific, realistic content for the situation described. Keep the template's headings, order, tables, lists and checkboxes. Never invent facts the person must supply themselves (real names, prices, dates, contact details, account numbers): leave those as clear [placeholders]. No raw HTML.",
     prompt: (what) => {
@@ -312,7 +313,7 @@ export function fillTemplateAction(md: string, apply: (md: string) => void) {
 export function improveMarkdownAction(md: string, apply: (md: string) => void) {
   return rewriteTextAction({
     id: "improve",
-    label: "Improve writing",
+    label: msg("Improve writing"),
     description: "Edits the whole document as you ask while keeping its Markdown structure, links and code blocks.",
     system:
       "You edit Markdown documents. Keep headings, lists, tables, links, images and code blocks intact (never change code inside fences or backticks). Improve only the prose as instructed.",
@@ -331,7 +332,7 @@ export function improveMarkdownAction(md: string, apply: (md: string) => void) {
 export function simplifyAction(text: string, grade: number | null, apply: (t: string) => void) {
   return rewriteTextAction({
     id: "simplify",
-    label: "Simplify",
+    label: msg("Simplify"),
     description: "Rewrites for an easier reading level: shorter sentences, everyday words, active voice. Facts and meaning stay the same.",
     system:
       "You rewrite text for readability. Use short sentences (about 15 words on average), common words, active voice and concrete phrasing. Keep every fact, number, name and the original meaning. Keep paragraph breaks.",
@@ -348,9 +349,9 @@ export function simplifyAction(text: string, grade: number | null, apply: (t: st
 export function explainReadabilityAction(text: string, hardSentences: string[], grade: number | null) {
   return defineAiAction({
     id: "explain",
-    label: "What makes it hard?",
+    label: msg("What makes it hard?"),
     description: "Explains what is pulling the score down and how to fix it, quoting your hardest sentences. Your text isn't changed.",
-    input: { label: "Audience (optional)", placeholder: "e.g. customers on a help page", examples: ["General public", "Customers on a help page", "Students aged 12–14", "Busy executives"] },
+    input: { label: msg("Audience (optional)"), placeholder: "e.g. customers on a help page", examples: ["General public", "Customers on a help page", "Students aged 12–14", "Busy executives"] },
     system:
       "You are a plain-language editor. Explain briefly why the text is hard to read (sentence length, jargon, passive voice, nominalisations, structure), then give a numbered list of the most useful fixes. For up to five of the hardest sentences, show a simpler rewrite. Be specific and concise.",
     prompt: (aud) => {
@@ -373,7 +374,7 @@ export function explainReadabilityAction(text: string, hardSentences: string[], 
 export function varyWordingAction(text: string, overused: string[], apply: (t: string) => void) {
   return rewriteTextAction({
     id: "vary",
-    label: "Reduce repetition",
+    label: msg("Reduce repetition"),
     description: "Rewrites only where words or phrases repeat, using natural alternatives. Everything else stays as written.",
     system:
       "You are an editor removing repetition. Change only sentences where a word or phrase is repeated close together or overused; replace repeats with natural synonyms, pronouns or restructured sentences. Do not change meaning, facts, names, terminology that must stay consistent, or any other sentences.",
@@ -390,7 +391,7 @@ export function varyWordingAction(text: string, overused: string[], apply: (t: s
 export function synonymsAction(words: string[], context: string) {
   return defineAiAction({
     id: "synonyms",
-    label: "Suggest alternatives",
+    label: msg("Suggest alternatives"),
     description: "Alternatives for your most repeated words and phrases that fit how you use them. Your text isn't changed.",
     system:
       "For each word or phrase, suggest 3 to 6 alternatives that fit the way it is used in the text, as a Markdown list: **word**: alt, alt, alt. Add a short note when a term should stay the same (names, defined terms).",

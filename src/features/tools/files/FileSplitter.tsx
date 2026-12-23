@@ -7,8 +7,11 @@ import { Field, NumberInput, PrimaryButton, SecondaryButton } from "@/features/t
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Panel, StatGrid, downloadFile } from "@/features/tools/kit/ui";
 import { FileDropArea, formatBytes } from "./FileDropArea";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function FileSplitter() {
+  const t = useT();
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<"size" | "parts">("size");
   const [chunkMb, setChunkMb] = useState(5);
@@ -63,37 +66,37 @@ export default function FileSplitter() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Source file">
+        <Panel title={msg("Source file")}>
           <FileDropArea
-            label={file ? `${file.name} (${formatBytes(file.size)})` : "Drop a file to split into binary parts"}
-            hint="Zero-copy File.slice() splitting locally in your browser."
+            label={file ? `${file.name} (${formatBytes(file.size)})` : msg("Drop a file to split into binary parts")}
+            hint={msg("Zero-copy File.slice() splitting locally in your browser.")}
             onFiles={(list) => list[0] && setFile(list[0])}
           />
         </Panel>
 
-        <Panel title="Split method">
+        <Panel title={msg("Split method")}>
           <div className="space-y-3">
             <SegmentedControl
               size="sm"
-              label="Split by"
+              label={msg("Split by")}
               value={mode}
               onChange={setMode}
               options={[
-                { value: "size", label: "Max chunk size (MB)" },
-                { value: "parts", label: "Number of equal parts" },
+                { value: "size", label: msg("Max chunk size (MB)") },
+                { value: "parts", label: msg("Number of equal parts") },
               ]}
             />
             {mode === "size" ? (
-              <Field label="Max size per part (MB)" htmlFor="fs-mb">
+              <Field label={msg("Max size per part (MB)")} htmlFor="fs-mb">
                 <NumberInput id="fs-mb" min={0.1} step={1} value={chunkMb} onChange={(val) => setChunkMb(Math.max(0.1, val || 1))} />
               </Field>
             ) : (
-              <Field label="Target number of parts (2–200)" htmlFor="fs-parts">
+              <Field label={msg("Target number of parts (2–200)")} htmlFor="fs-parts">
                 <NumberInput id="fs-parts" min={2} max={200} step={1} value={partsCount} onChange={(val) => setPartsCount(Math.max(2, Math.min(200, Math.round(val) || 2)))} />
               </Field>
             )}
             <PrimaryButton onClick={() => void downloadAllZip()} disabled={!file || chunks.length === 0 || busyZip} className="w-full justify-center">
-              {busyZip ? "Bundling parts…" : `Download All ${chunks.length || ""} Parts as ZIP`}
+              {busyZip ? t("Bundling parts…") : chunks.length ? t("Download All {count} Parts as ZIP", { count: chunks.length }) : t("Download All Parts as ZIP")}
             </PrimaryButton>
           </div>
         </Panel>
@@ -104,12 +107,12 @@ export default function FileSplitter() {
           <StatGrid
             columns={3}
             items={[
-              { label: "Original file", value: formatBytes(file.size) },
-              { label: "Total chunks", value: String(chunks.length) },
-              { label: "Standard part size", value: formatBytes(chunks[0].size) },
+              { label: msg("Original file"), value: formatBytes(file.size) },
+              { label: msg("Total chunks"), value: String(chunks.length) },
+              { label: msg("Standard part size"), value: formatBytes(chunks[0].size) },
             ]}
           />
-          <Panel title="Generated file parts">
+          <Panel title={msg("Generated file parts")}>
             <ul className="kp-scroll max-h-80 divide-y divide-ink/10 overflow-auto rounded-lg border-2 border-ink bg-white">
               {chunks.map((c) => (
                 <li key={c.name} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
@@ -117,7 +120,7 @@ export default function FileSplitter() {
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="font-mono text-ink-muted">{formatBytes(c.size)}</span>
                     <SecondaryButton onClick={() => downloadPart(c)}>
-                      <Download size={13} /> Part {c.index}
+                      <Download size={13} /> {t("Part {index}", { index: c.index })}
                     </SecondaryButton>
                   </div>
                 </li>

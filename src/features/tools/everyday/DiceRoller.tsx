@@ -9,6 +9,8 @@ import { num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { cryptoRng, diceStats, parseDice, rollDice, type RolledTerm } from "./random-core";
 import { ActionButton } from "./shared";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const QUICK = ["d4", "d6", "d8", "d10", "d12", "d20", "d100", "2d6", "3d6", "4d6dl1", "2d20kh1", "2d20kl1"];
 const PIPS: Record<number, [number, number][]> = {
@@ -40,6 +42,7 @@ type Coin = { side: "Heads" | "Tails" };
 
 /** Dice roller with standard notation (3d6+2, 4d6dl1, 2d20kh1) and a fair coin flip. */
 export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: string }) {
+  const t = useT();
   const [mode, setMode] = useState<"dice" | "coin">(initialMode === "coin" ? "coin" : "dice");
   const [expr, setExpr] = useState("2d6");
   const [result, setResult] = useState<{ total: number; terms: RolledTerm[] } | null>(null);
@@ -87,17 +90,17 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <SegmentedControl
           size="sm"
-          label="Roll"
+          label={msg("Roll")}
           value={mode}
           onChange={setMode}
           options={[
-            { value: "dice", label: "Dice" },
-            { value: "coin", label: "Coin flip" },
+            { value: "dice", label: msg("Dice") },
+            { value: "coin", label: msg("Coin flip") },
           ]}
         />
         {mode === "dice" ? (
           <>
-            <Field label="Dice notation" htmlFor="dr-expr" hint="NdS + modifier. kh/kl keep highest/lowest, dl/dh drop lowest/highest. d% = d100.">
+            <Field label={msg("Dice notation")} htmlFor="dr-expr" hint={msg("NdS + modifier. kh/kl keep highest/lowest, dl/dh drop lowest/highest. d% = d100.")}>
               <TextInput id="dr-expr" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && roll()} className="font-mono text-lg" spellCheck={false} />
             </Field>
             {parsed.error ? <Notice tone="warning">{parsed.error}</Notice> : stats && <p className="font-mono text-xs text-ink-soft">Range {stats.min}–{stats.max} · average {num(stats.mean, 2)}</p>}
@@ -108,10 +111,10 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
                 </Chip>
               ))}
             </div>
-            <p className="text-[11px] text-ink-muted">4d6dl1 rolls D&amp;D ability scores; 2d20kh1 is advantage, 2d20kl1 disadvantage.</p>
+            <p className="text-[11px] text-ink-muted">{t("4d6dl1 rolls D&D ability scores; 2d20kh1 is advantage, 2d20kl1 disadvantage.")}</p>
           </>
         ) : (
-          <Field label="Number of coins" htmlFor="dr-coins">
+          <Field label={msg("Number of coins")} htmlFor="dr-coins">
             <div className="flex flex-wrap gap-1.5" id="dr-coins">
               {[1, 2, 3, 5, 10].map((n) => (
                 <Chip key={n} active={coins === n} onClick={() => setCoins(n)}>
@@ -169,12 +172,12 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
               </div>
               {flips.length === 1 && !rolling && <p className="font-display text-3xl font-extrabold text-ink">{flips[0].side}!</p>}
               <ActionButton onClick={flip} className="min-w-40">
-                <Coins size={18} /> Flip {coins > 1 ? `${coins} coins` : "a coin"}
+                <Coins size={18} /> Flip {coins > 1 ? `${coins} coins` : t("a coin")}
               </ActionButton>
               <p className="font-mono text-xs text-ink-soft">
                 Tally: {tally.Heads} heads · {tally.Tails} tails
                 {tally.Heads + tally.Tails > 0 && ` (${num((tally.Heads / (tally.Heads + tally.Tails)) * 100, 1)}% heads)`}
-                <button type="button" onClick={() => setTally({ Heads: 0, Tails: 0 })} aria-label="Reset tally" className="ml-2 align-middle text-ink-muted hover:text-ink">
+                <button type="button" onClick={() => setTally({ Heads: 0, Tails: 0 })} aria-label={t("Reset tally")} className="ml-2 align-middle text-ink-muted hover:text-ink">
                   <RotateCcw size={12} />
                 </button>
               </p>
@@ -182,11 +185,11 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
           )}
         </div>
         {mode === "dice" && history.length > 0 && (
-          <Panel title="History" actions={<CopyButton text={history.join("\n")} />}>
+          <Panel title={msg("History")} actions={<CopyButton text={history.join("\n")} />}>
             <p className="kp-scroll max-h-20 overflow-auto font-mono text-xs text-ink">{history.join("  ·  ")}</p>
           </Panel>
         )}
-        <Notice>Every die and coin uses your browser&apos;s cryptographic random generator, so each face is exactly equally likely.</Notice>
+        <Notice>{t("Every die and coin uses your browser's cryptographic random generator, so each face is exactly equally likely.")}</Notice>
       </div>
     </div>
   );

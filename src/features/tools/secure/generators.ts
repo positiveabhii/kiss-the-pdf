@@ -6,6 +6,7 @@
  */
 import { toBase64, toBase64Url, toHex } from "./bytes";
 import { randomInt, randomFrom } from "./random";
+import { msg } from "@/i18n/msg";
 
 /* ------------------------------------------------------------------ */
 /* Passphrases                                                         */
@@ -40,8 +41,8 @@ function capitalise(word: string, mode: Capitalisation): string {
 }
 
 export function makePassphrase(list: readonly string[], o: PassphraseOptions): string {
-  if (list.length < 2) throw new Error("The word list is empty.");
-  if (!Number.isInteger(o.words) || o.words < 1) throw new Error("Choose at least one word.");
+  if (list.length < 2) throw new Error(msg("The word list is empty."));
+  if (!Number.isInteger(o.words) || o.words < 1) throw new Error(msg("Choose at least one word."));
   const words = Array.from({ length: o.words }, () => capitalise(list[randomInt(list.length)], o.capitalisation));
   if (o.addNumber) {
     const i = randomInt(words.length);
@@ -71,19 +72,19 @@ export function passphraseEntropy(listSize: number, o: PassphraseOptions): numbe
 /* ------------------------------------------------------------------ */
 
 export const CHARSETS = {
-  alphanumeric: { label: "Letters + digits", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" },
+  alphanumeric: { label: msg("Letters + digits"), chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" },
   lowerDigits: { label: "a–z + 0–9", chars: "abcdefghijklmnopqrstuvwxyz0123456789" },
-  letters: { label: "Letters only", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" },
+  letters: { label: msg("Letters only"), chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" },
   upper: { label: "A–Z", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
   lower: { label: "a–z", chars: "abcdefghijklmnopqrstuvwxyz" },
-  digits: { label: "Digits", chars: "0123456789" },
-  hex: { label: "Hex (0–9 a–f)", chars: "0123456789abcdef" },
-  urlSafe: { label: "URL-safe (A–Z a–z 0–9 - _)", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" },
-  base58: { label: "Base58 (no 0 O I l)", chars: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz" },
+  digits: { label: msg("Digits"), chars: "0123456789" },
+  hex: { label: msg("Hex (0–9 a–f)"), chars: "0123456789abcdef" },
+  urlSafe: { label: msg("URL-safe (A–Z a–z 0–9 - _)"), chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" },
+  base58: { label: msg("Base58 (no 0 O I l)"), chars: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz" },
   base32: { label: "Base32 (RFC 4648)", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567" },
   crockford: { label: "Crockford Base32", chars: "0123456789ABCDEFGHJKMNPQRSTVWXYZ" },
-  printable: { label: "All printable ASCII", chars: "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" },
-  custom: { label: "Custom", chars: "" },
+  printable: { label: msg("All printable ASCII"), chars: "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" },
+  custom: { label: msg("Custom"), chars: "" },
 } as const;
 
 export type CharsetId = keyof typeof CHARSETS;
@@ -95,12 +96,12 @@ export function uniqueChars(s: string): string[] {
 
 export function resolveAlphabet(id: CharsetId, custom: string): string[] {
   const chars = id === "custom" ? uniqueChars(custom) : Array.from(CHARSETS[id].chars);
-  if (chars.length < 2) throw new Error(id === "custom" ? "Enter at least two different characters." : "Alphabet too small.");
+  if (chars.length < 2) throw new Error(id === "custom" ? msg("Enter at least two different characters.") : msg("Alphabet too small."));
   return chars;
 }
 
 export function randomString(alphabet: string[], length: number, prefix = ""): string {
-  if (!Number.isInteger(length) || length < 1) throw new Error("Length must be at least 1.");
+  if (!Number.isInteger(length) || length < 1) throw new Error(msg("Length must be at least 1."));
   return prefix + randomFrom(alphabet.join(""), length);
 }
 
@@ -169,13 +170,13 @@ export function weakPinReason(pin: string): string | null {
 }
 
 export function makePin(length: number, avoidWeak: boolean): string {
-  if (!Number.isInteger(length) || length < 3 || length > 16) throw new Error("PIN length must be 3–16 digits.");
+  if (!Number.isInteger(length) || length < 3 || length > 16) throw new Error(msg("PIN length must be 3–16 digits."));
   // Rejection sampling keeps the result uniform over the PINs that remain allowed.
   for (let tries = 0; tries < 10000; tries++) {
     const pin = randomFrom("0123456789", length);
     if (!avoidWeak || !weakPinReason(pin)) return pin;
   }
-  throw new Error("Could not find a PIN that avoids every weak pattern.");
+  throw new Error(msg("Could not find a PIN that avoids every weak pattern."));
 }
 
 const pinSpaceCache = new Map<number, number>();

@@ -10,19 +10,22 @@ import { DesignAiRow } from "./ai-preview";
 import { buttonAction } from "./design-ai";
 import { BUTTON_TEMPLATES, type ButtonTemplate } from "./templates/buttons";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Tab = "normal" | "hover" | "active" | "focus";
 
 
 const SHADOWS: { value: ShadowKind; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "soft", label: "Soft" },
-  { value: "medium", label: "Medium" },
-  { value: "hard", label: "Hard offset" },
-  { value: "glow", label: "Glow (fill colour)" },
+  { value: "none", label: msg("None") },
+  { value: "soft", label: msg("Soft") },
+  { value: "medium", label: msg("Medium") },
+  { value: "hard", label: msg("Hard offset") },
+  { value: "glow", label: msg("Glow (fill colour)") },
 ];
 
 export default function CssButtonGenerator() {
+  const t = useT();
   const [o, setO] = useState<ButtonOptions>(BUTTON_TEMPLATES[0].o);
   const [stage, setStage] = useState(BUTTON_TEMPLATES[0].stage);
   const [templateId, setTemplateId] = useState<string | undefined>(BUTTON_TEMPLATES[0].id);
@@ -52,7 +55,7 @@ export default function CssButtonGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Button templates"
+            title={msg("Button templates")}
             templates={BUTTON_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -65,8 +68,8 @@ export default function CssButtonGenerator() {
             )}
           />
           <DesignAiRow
-            title="AI button"
-            hint="Describe the brand or style to set every state at once."
+            title={msg("AI button")}
+            hint={msg("Describe the brand or style to set every state at once.")}
             actions={[
               {
                 ...buttonAction(o, label, (r) => {
@@ -77,90 +80,90 @@ export default function CssButtonGenerator() {
                   <div className="flex flex-col items-center gap-3 py-3">
                     <style>{buttonCss(r.options, "kp-btn-ai", { hover: ".is-hover" })}</style>
                     <div className="flex flex-wrap items-center justify-center gap-3">
-                      <span className="kp-btn-ai">{r.label || label || "Button"}</span>
-                      <span className="kp-btn-ai is-hover">{r.label || label || "Button"}</span>
+                      <span className="kp-btn-ai">{r.label || label || t("Button")}</span>
+                      <span className="kp-btn-ai is-hover">{r.label || label || t("Button")}</span>
                     </div>
-                    <span className="font-mono text-[10px] text-ink-muted">Normal · Hover</span>
+                    <span className="font-mono text-[10px] text-ink-muted">{t("Normal · Hover")}</span>
                   </div>
                 ),
               },
             ]}
           />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Button text" htmlFor="btn-label">
+            <Field label={msg("Button text")} htmlFor="btn-label">
               <TextInput id="btn-label" value={label} maxLength={30} onChange={(e) => setLabel(e.target.value)} />
             </Field>
-            <Field label="Class name" htmlFor="btn-class">
+            <Field label={msg("Class name")} htmlFor="btn-class">
               <TextInput id="btn-class" value={cls} maxLength={30} onChange={(e) => setCls(e.target.value)} className="font-mono" />
             </Field>
           </div>
 
           <SegmentedControl<Tab>
-            label="Edit state"
+            label={msg("Edit state")}
             size="sm"
             value={tab}
             onChange={setTab}
             options={[
-              { value: "normal", label: "Normal" },
-              { value: "hover", label: "Hover" },
-              { value: "active", label: "Active" },
-              { value: "focus", label: "Focus" },
+              { value: "normal", label: msg("Normal") },
+              { value: "hover", label: msg("Hover") },
+              { value: "active", label: msg("Active") },
+              { value: "focus", label: msg("Focus") },
             ]}
           />
           <div className="grid gap-3 rounded-lg border-2 border-ink/15 p-3">
             {st ? (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <ColorField id="btn-bg" label="Background" value={st.bg} onChange={(c) => setState({ bg: c })} />
-                  <ColorField id="btn-text" label="Text" value={st.text} onChange={(c) => setState({ text: c })} />
-                  <ColorField id="btn-border" label="Border" value={st.border} onChange={(c) => setState({ border: c })} />
-                  <Field label="Shadow" htmlFor="btn-shadow">
+                  <ColorField id="btn-bg" label={msg("Background")} value={st.bg} onChange={(c) => setState({ bg: c })} />
+                  <ColorField id="btn-text" label={msg("Text")} value={st.text} onChange={(c) => setState({ text: c })} />
+                  <ColorField id="btn-border" label={msg("Border")} value={st.border} onChange={(c) => setState({ border: c })} />
+                  <Field label={msg("Shadow")} htmlFor="btn-shadow">
                     <Select id="btn-shadow" value={st.shadow} onChange={(v) => setState({ shadow: v })} options={SHADOWS} />
                   </Field>
                 </div>
-                <Field label="Lift (move up)" htmlFor="btn-lift">
+                <Field label={msg("Lift (move up)")} htmlFor="btn-lift">
                   <RangeInput id="btn-lift" min={-4} max={6} value={st.lift} onChange={(v) => setState({ lift: v })} format={(v) => `${v}px`} />
                 </Field>
               </>
             ) : (
               <>
-                <ColorField id="btn-ring" label="Focus ring colour" value={o.focusRing} onChange={(c) => set("focusRing", c)} />
-                <Field label="Ring width" htmlFor="btn-ringw">
+                <ColorField id="btn-ring" label={msg("Focus ring colour")} value={o.focusRing} onChange={(c) => set("focusRing", c)} />
+                <Field label={msg("Ring width")} htmlFor="btn-ringw">
                   <RangeInput id="btn-ringw" min={1} max={6} value={o.ringWidth} onChange={(v) => set("ringWidth", v)} format={(v) => `${v}px`} />
                 </Field>
-                <Field label="Ring offset" htmlFor="btn-ringo">
+                <Field label={msg("Ring offset")} htmlFor="btn-ringo">
                   <RangeInput id="btn-ringo" min={0} max={6} value={o.ringOffset} onChange={(v) => set("ringOffset", v)} format={(v) => `${v}px`} />
                 </Field>
-                <p className="text-[11px] text-ink-muted">Uses :focus-visible, so the ring shows for keyboard users but not on mouse clicks.</p>
+                <p className="text-[11px] text-ink-muted">{t("Uses :focus-visible, so the ring shows for keyboard users but not on mouse clicks.")}</p>
               </>
             )}
           </div>
 
           <div className="space-y-3">
-            <GroupLabel>Shape and type</GroupLabel>
-            <Field label="Horizontal padding" htmlFor="btn-px">
+            <GroupLabel>{t("Shape and type")}</GroupLabel>
+            <Field label={msg("Horizontal padding")} htmlFor="btn-px">
               <RangeInput id="btn-px" min={4} max={60} value={o.padX} onChange={(v) => set("padX", v)} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Vertical padding" htmlFor="btn-py">
+            <Field label={msg("Vertical padding")} htmlFor="btn-py">
               <RangeInput id="btn-py" min={2} max={30} value={o.padY} onChange={(v) => set("padY", v)} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Corner radius" htmlFor="btn-r">
+            <Field label={msg("Corner radius")} htmlFor="btn-r">
               <RangeInput id="btn-r" min={0} max={40} value={Math.min(40, o.radius)} onChange={(v) => set("radius", v === 40 ? 999 : v)} format={(v) => (v === 40 ? "pill" : `${v}px`)} />
             </Field>
-            <Field label="Border width" htmlFor="btn-bw">
+            <Field label={msg("Border width")} htmlFor="btn-bw">
               <RangeInput id="btn-bw" min={0} max={6} value={o.borderWidth} onChange={(v) => set("borderWidth", v)} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Font size" htmlFor="btn-fs">
+            <Field label={msg("Font size")} htmlFor="btn-fs">
               <RangeInput id="btn-fs" min={11} max={28} value={o.fontSize} onChange={(v) => set("fontSize", v)} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Font weight" htmlFor="btn-fw">
+            <Field label={msg("Font weight")} htmlFor="btn-fw">
               <RangeInput id="btn-fw" min={300} max={900} step={100} value={o.fontWeight} onChange={(v) => set("fontWeight", v)} />
             </Field>
-            <Field label="Transition" htmlFor="btn-dur">
+            <Field label={msg("Transition")} htmlFor="btn-dur">
               <RangeInput id="btn-dur" min={0} max={500} step={10} value={o.duration} onChange={(v) => set("duration", v)} format={(v) => `${v}ms`} />
             </Field>
-            <Checkbox id="btn-upper" label="Uppercase" checked={o.uppercase} onChange={(v) => set("uppercase", v)} />
-            <ColorField id="btn-stage" label="Page background (preview only)" value={stage} onChange={setStage} />
+            <Checkbox id="btn-upper" label={msg("Uppercase")} checked={o.uppercase} onChange={(v) => set("uppercase", v)} />
+            <ColorField id="btn-stage" label={msg("Page background (preview only)")} value={stage} onChange={setStage} />
           </div>
         </>
       }
@@ -168,7 +171,7 @@ export default function CssButtonGenerator() {
         <div className="flex h-full w-full flex-col items-center justify-center gap-6 rounded-lg" style={{ background: stage }}>
           <style>{previewCss}</style>
           <button type="button" className="kp-btn-prev">
-            {label || "Button"}
+            {label || t("Button")}
           </button>
           <div className="flex flex-wrap items-start justify-center gap-4">
             {(
@@ -182,7 +185,7 @@ export default function CssButtonGenerator() {
               <div key={name} className="flex flex-col items-center gap-2">
                 <span className="rounded bg-white/90 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-soft">{name}</span>
                 <span className={`kp-btn-prev ${extra}`} aria-hidden="true">
-                  {label || "Button"}
+                  {label || t("Button")}
                 </span>
               </div>
             ))}

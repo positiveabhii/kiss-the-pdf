@@ -11,6 +11,7 @@ import { toHex } from "./color";
 import { HARMONIES, type Harmony } from "./color-palette";
 import type { ButtonOptions, ButtonState, ShadowKind, ShadowLayer } from "./css-core";
 import type { MeshPoint } from "./gen-mesh";
+import { msg } from "@/i18n/msg";
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 const round = (n: number, step = 1) => Math.round(n / step) * step;
@@ -38,15 +39,15 @@ export function parseGradient(v: unknown): GradientResult {
     .filter((s): s is GradientStop => s !== null)
     .slice(0, 6)
     .sort((a, b) => a.at - b.at);
-  if (stops.length < 2) throw formatError("The model didn't return at least two valid colours. Try again or reword the description.");
+  if (stops.length < 2) throw formatError(msg("The model didn't return at least two valid colours. Try again or reword the description."));
   return { kind: asEnum(o.kind, ["linear", "radial", "conic"] as const, "linear"), angle: num(o.angle, 135, 0, 360), stops, name: optString(o.name).slice(0, 60) };
 }
 
 export function gradientAction(current: { kind: GradientKind; angle: number; stops: GradientStop[] }, apply: (r: GradientResult) => void): AiAction<GradientResult> {
   return defineAiAction({
     id: "gradient",
-    label: "Gradient from a description",
-    description: "Describe a mood, brand or scene; you get a gradient you can keep editing. Only your description and the current stops are sent.",
+    label: msg("Gradient from a description"),
+    description: msg("Describe a mood, brand or scene; you get a gradient you can keep editing. Only your description and the current stops are sent."),
     input: { ...describe("Describe the gradient"), placeholder: "e.g. sunrise over the sea, calm and warm", examples: ["Calm fintech brand, trustworthy", "Neon night city", "Fresh mint and lemon summer drink"] },
     system:
       "You design CSS gradients. Pick 2 to 6 colour stops (hex #rrggbb) with positions 0-100, a type (linear, radial or conic) and an angle 0-360. Favour harmonious, readable gradients without muddy middles.",
@@ -76,7 +77,7 @@ export type PaletteResult = { name: string; base: string; harmony: Harmony; swat
 export function parsePalette(v: unknown): PaletteResult {
   const o = asObject(v);
   const base = hexOrNull(o.base);
-  if (!base) throw formatError("The model didn't return a valid base colour. Try again.");
+  if (!base) throw formatError(msg("The model didn't return a valid base colour. Try again."));
   const swatches = (Array.isArray(o.swatches) ? o.swatches : [])
     .map((s) => {
       const so = s && typeof s === "object" ? (s as Record<string, unknown>) : {};
@@ -93,8 +94,8 @@ export function parsePalette(v: unknown): PaletteResult {
 export function paletteAction(current: { base: string; harmony: Harmony; name: string }, apply: (r: PaletteResult) => void): AiAction<PaletteResult> {
   return defineAiAction({
     id: "palette",
-    label: "Palette from a description",
-    description: "Describe a mood, brand or product; you get a base colour, a harmony and named swatches. The tool then builds the full 50–950 scale.",
+    label: msg("Palette from a description"),
+    description: msg("Describe a mood, brand or product; you get a base colour, a harmony and named swatches. The tool then builds the full 50–950 scale."),
     input: { ...describe("Describe the brand or mood"), placeholder: "e.g. organic skincare, calm and earthy", examples: ["Kids' coding school, playful", "Luxury watch brand, dark and gold", "Healthcare app, calm and trustworthy"] },
     system: `You are a brand colour designer. Choose one base colour (hex #rrggbb), the harmony that suits it (one of: ${HARMONIES.map((h) => h.value).join(", ")}), a short kebab-case palette name, 4 to 6 named swatches (hex) that work together, and one or two sentences of usage notes (which colour for backgrounds, text, accents). Keep text colours readable against the backgrounds you suggest.`,
     prompt: (input) => `${dataBlock("current palette", JSON.stringify(current))}\n\nCreate a palette for: ${input}`,
@@ -137,15 +138,15 @@ export function parseShadow(v: unknown): ShadowResult {
       };
     })
     .slice(0, 8);
-  if (!layers.length) throw formatError("The model didn't return any shadow layers. Try again.");
+  if (!layers.length) throw formatError(msg("The model didn't return any shadow layers. Try again."));
   return { layers, box: hexOrNull(o.box), stage: hexOrNull(o.background) };
 }
 
 export function shadowAction(current: ShadowLayer[], apply: (r: ShadowResult) => void): AiAction<ShadowResult> {
   return defineAiAction({
     id: "shadow",
-    label: "Shadow from a description",
-    description: "Describe the look; you get layered box-shadow values you can fine-tune with the sliders.",
+    label: msg("Shadow from a description"),
+    description: msg("Describe the look; you get layered box-shadow values you can fine-tune with the sliders."),
     input: { ...describe("Describe the shadow"), placeholder: "e.g. soft floating card on a light background", examples: ["Soft floating card", "Crisp Material-style elevation 3", "Purple neon glow button", "Subtle pressed-in input field"] },
     system:
       "You design CSS box-shadows. Return 1 to 8 layers. Each layer: x and y offset (-100 to 100 px), blur (0-150 px), spread (-50 to 50 px), colour as hex #rrggbb, opacity 0-100 (percent), inset true/false. Layer several low-opacity shadows for realistic depth. Optionally suggest a box colour and a page background colour (hex).",
@@ -194,7 +195,7 @@ export type ButtonResult = { options: ButtonOptions; label: string };
 export function parseButton(v: unknown, current: ButtonOptions): ButtonResult {
   const o = asObject(v);
   const normal = parseState(o.normal, current.normal);
-  if (!hexOrNull(asObject(o.normal, "the normal state").bg)) throw formatError("The model didn't return a valid background colour. Try again.");
+  if (!hexOrNull(asObject(o.normal, "the normal state").bg)) throw formatError(msg("The model didn't return a valid background colour. Try again."));
   const pill = o.pill === true || optNumber(o.radius, 0) >= 999;
   return {
     label: optString(o.label).slice(0, 30),
@@ -225,8 +226,8 @@ export function buttonAction(current: ButtonOptions, label: string, apply: (r: B
   };
   return defineAiAction({
     id: "button",
-    label: "Button from a description",
-    description: "Describe the brand or style; you get colours for every state, shape and type settings, all editable afterwards.",
+    label: msg("Button from a description"),
+    description: msg("Describe the brand or style; you get colours for every state, shape and type settings, all editable afterwards."),
     input: { ...describe("Describe the button"), placeholder: "e.g. friendly green call-to-action for a gardening shop", examples: ["Bold brutalist yellow CTA", "Minimal black pill for a fashion store", "Accessible blue primary button for a bank"] },
     system:
       "You design accessible CSS buttons. Colours are hex #rrggbb with at least 4.5:1 contrast between text and background in every state. shadow is one of none, soft, medium, hard, glow. lift is -4 to 6 px. radius 0-39 px, or pill: true for fully rounded. padX 4-60, padY 2-30, borderWidth 0-6, fontSize 11-28, fontWeight 300-900, duration 0-500 ms. Also suggest a short button label.",
@@ -273,15 +274,15 @@ export function parseMesh(v: unknown): MeshResult {
     })
     .filter((p): p is MeshPoint => p !== null)
     .slice(0, 8);
-  if (points.length < 2) throw formatError("The model didn't return at least two valid colour points. Try again.");
+  if (points.length < 2) throw formatError(msg("The model didn't return at least two valid colour points. Try again."));
   return { points, softness: num(o.softness, 0.55, 0.15, 1.2, 0.05), grain: num(o.grain, 0.12, 0, 0.6, 0.02) };
 }
 
 export function meshAction(current: MeshResult, apply: (r: MeshResult) => void): AiAction<MeshResult> {
   return defineAiAction({
     id: "mesh",
-    label: "Mesh from a description",
-    description: "Describe a mood or brand; you get colour points, softness and grain. Drag the points afterwards to adjust.",
+    label: msg("Mesh from a description"),
+    description: msg("Describe a mood or brand; you get colour points, softness and grain. Drag the points afterwards to adjust."),
     input: { ...describe("Describe the mood"), placeholder: "e.g. dreamy pastel dawn for a meditation app", examples: ["Dreamy pastel dawn", "Deep ocean blues with a hint of teal", "Warm desert sunset"] },
     system:
       "You design mesh gradients. Return 3 to 8 colour points; each has x and y between 0 and 1 (0,0 is the top-left corner) and a hex colour #rrggbb. Spread points across the canvas. softness is 0.15-1.2 (higher blends more), grain 0-0.6 (a little hides banding).",
@@ -310,20 +311,20 @@ export type OgTextResult = { title: string; subtitle: string; tag: string };
 export function parseOgText(v: unknown): OgTextResult {
   const o = asObject(v);
   const title = asString(o.title, "a title").trim().slice(0, 90);
-  if (!title) throw formatError("The model returned an empty title. Try again.");
+  if (!title) throw formatError(msg("The model returned an empty title. Try again."));
   return { title, subtitle: optString(o.subtitle).trim().slice(0, 160), tag: optString(o.tag).trim().slice(0, 30) };
 }
 
 export function ogTextAction(current: { title: string; subtitle: string; tag: string; site: string }, apply: (r: OgTextResult) => void): AiAction<OgTextResult> {
   return defineAiAction({
     id: "og-text",
-    label: "Write the card text",
-    description: "Describe the page (or paste its opening paragraph); you get a short title, subtitle and tag that fit the card.",
+    label: msg("Write the card text"),
+    description: msg("Describe the page (or paste its opening paragraph); you get a short title, subtitle and tag that fit the card."),
     input: { ...describe("Describe the page"), placeholder: "e.g. blog post about cutting our AWS bill by 40% with spot instances", examples: ["Launch post for a habit-tracking app", "Recipe: 20-minute vegan ramen", "Pricing page for a design agency"] },
     system:
       "You write social share card text (Open Graph). Title: at most 60 characters, specific and compelling, no clickbait, no emoji, no trailing full stop. Subtitle: at most 120 characters. Tag: a 1-3 word category label. Match the language of the description.",
     prompt: (input) => {
-      if (input.length < 8) throw new AiInputError("Describe the page in a few more words first.");
+      if (input.length < 8) throw new AiInputError(msg("Describe the page in a few more words first."));
       return `${dataBlock("current card", JSON.stringify(current))}\n\nWrite card text for this page: ${input}`;
     },
     output: {

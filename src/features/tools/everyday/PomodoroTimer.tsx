@@ -6,15 +6,18 @@ import { Checkbox, Field, NumberInput, TextInput } from "@/features/tools/core/u
 import { cn } from "@/lib/utils";
 import { ActionButton, audioContext, notify, playAlarm, useDocumentTitle } from "./shared";
 import { countdownLabel, nextPhase, phaseMinutes, type Phase, type PomodoroSettings } from "./timer-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PHASE_UI: Record<Phase, { label: string; tone: string }> = {
-  focus: { label: "Focus", tone: "bg-coral" },
-  short: { label: "Short break", tone: "bg-mint" },
-  long: { label: "Long break", tone: "bg-sky" },
+  focus: { label: msg("Focus"), tone: "bg-coral" },
+  short: { label: msg("Short break"), tone: "bg-mint" },
+  long: { label: msg("Long break"), tone: "bg-sky" },
 };
 
 /** Pomodoro timer: focus and break cycles, long breaks, sounds, notifications and a session log. */
 export default function PomodoroTimer() {
+  const t = useT();
   const [settings, setSettings] = useState<PomodoroSettings>({ focus: 25, short: 5, long: 15, longEvery: 4 });
   const [phase, setPhase] = useState<Phase>("focus");
   const [left, setLeft] = useState(25 * 60_000);
@@ -87,7 +90,7 @@ export default function PomodoroTimer() {
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <div className={cn("relative flex min-w-0 flex-col items-center gap-4 overflow-hidden rounded-xl border-2 border-ink p-6 shadow-chunky-sm", ui.tone)}>
         <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative flex flex-wrap justify-center gap-1.5" role="group" aria-label="Phase">
+        <div className="relative flex flex-wrap justify-center gap-1.5" role="group" aria-label={t("Phase")}>
           {(Object.keys(PHASE_UI) as Phase[]).map((p) => (
             <button
               key={p}
@@ -119,10 +122,10 @@ export default function PomodoroTimer() {
             tone={running ? "white" : "violet"}
             className="min-w-36"
           >
-            {running ? <Pause size={18} /> : <Play size={18} />} {running ? "Pause" : left < total ? "Resume" : "Start"}
+            {running ? <Pause size={18} /> : <Play size={18} />} {running ? t("Pause") : left < total ? t("Resume") : t("Start")}
           </ActionButton>
-          <ActionButton onClick={() => advance(true)} tone="white" ariaLabel="Skip to the next phase">
-            <SkipForward size={16} /> Skip
+          <ActionButton onClick={() => advance(true)} tone="white" ariaLabel={t("Skip to the next phase")}>
+            <SkipForward size={16} />{" "}{t("Skip")}
           </ActionButton>
           <ActionButton
             onClick={() => {
@@ -130,7 +133,7 @@ export default function PomodoroTimer() {
               setLeft(total);
             }}
             tone="white"
-            ariaLabel="Restart this phase"
+            ariaLabel={t("Restart this phase")}
           >
             <RotateCcw size={16} />
           </ActionButton>
@@ -142,35 +145,35 @@ export default function PomodoroTimer() {
           <span className="ml-1 text-xs font-bold text-ink">{done} done today</span>
         </div>
         <div className="relative w-full max-w-md">
-          <TextInput aria-label="What are you working on?" value={task} onChange={(e) => setTask(e.target.value)} placeholder="What are you working on?" className="text-center" />
+          <TextInput aria-label={t("What are you working on?")} value={task} onChange={(e) => setTask(e.target.value)} placeholder={t("What are you working on?")} className="text-center" />
         </div>
       </div>
 
       <div className="min-w-0 space-y-4">
         <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-          <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Settings</h2>
+          <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Settings")}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Focus (min)" htmlFor="pm-focus">
+            <Field label={msg("Focus (min)")} htmlFor="pm-focus">
               <NumberInput id="pm-focus" value={settings.focus} min={1} max={180} onChange={(v) => updateSetting("focus", v)} />
             </Field>
-            <Field label="Short break" htmlFor="pm-short">
+            <Field label={msg("Short break")} htmlFor="pm-short">
               <NumberInput id="pm-short" value={settings.short} min={1} max={60} onChange={(v) => updateSetting("short", v)} />
             </Field>
-            <Field label="Long break" htmlFor="pm-long">
+            <Field label={msg("Long break")} htmlFor="pm-long">
               <NumberInput id="pm-long" value={settings.long} min={1} max={120} onChange={(v) => updateSetting("long", v)} />
             </Field>
-            <Field label="Long break every" htmlFor="pm-every">
+            <Field label={msg("Long break every")} htmlFor="pm-every">
               <NumberInput id="pm-every" value={settings.longEvery} min={1} max={12} suffix="sessions" onChange={(v) => updateSetting("longEvery", v)} />
             </Field>
           </div>
           <div className="flex flex-col gap-2">
-            <Checkbox id="pm-auto" label="Start the next phase automatically" checked={autoStart} onChange={setAutoStart} />
-            <Checkbox id="pm-sound" label="Sound when a phase ends" checked={sound} onChange={setSound} />
-            <Checkbox id="pm-notify" label="Desktop notifications" checked={notifyOn} onChange={(v) => void askNotify(v)} />
+            <Checkbox id="pm-auto" label={msg("Start the next phase automatically")} checked={autoStart} onChange={setAutoStart} />
+            <Checkbox id="pm-sound" label={msg("Sound when a phase ends")} checked={sound} onChange={setSound} />
+            <Checkbox id="pm-notify" label={msg("Desktop notifications")} checked={notifyOn} onChange={(v) => void askNotify(v)} />
           </div>
         </div>
         <div className="rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-          <h2 className="mb-2 font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Completed sessions</h2>
+          <h2 className="mb-2 font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Completed sessions")}</h2>
           {log.length ? (
             <ol className="kp-scroll max-h-40 space-y-1 overflow-auto text-sm">
               {log.map((l, i) => (
@@ -181,7 +184,7 @@ export default function PomodoroTimer() {
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-ink-muted">Finished focus sessions appear here. The list clears when you leave the page.</p>
+            <p className="text-sm text-ink-muted">{t("Finished focus sessions appear here. The list clears when you leave the page.")}</p>
           )}
         </div>
       </div>

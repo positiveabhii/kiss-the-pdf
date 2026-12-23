@@ -5,36 +5,36 @@ import { money, num } from "@/features/tools/kit/format";
 import { fuelLitres, KM_PER_MILE, LITRES_PER, type Efficiency } from "./practical";
 
 const FIELDS: CalcField[] = [
-  { key: "currency", label: "Currency", kind: "currency" },
-  { key: "distance", label: "Distance", kind: "number", default: 350, min: 0, step: 1 },
-  { key: "dunit", label: "Distance in", kind: "segmented", default: "km", options: [{ value: "km", label: "Kilometres" }, { value: "mi", label: "Miles" }] },
-  { key: "eff", label: "Fuel efficiency", kind: "number", default: 15, min: 0, step: 0.1 },
+  { key: "currency", label: msg("Currency"), kind: "currency" },
+  { key: "distance", label: msg("Distance"), kind: "number", default: 350, min: 0, step: 1 },
+  { key: "dunit", label: msg("Distance in"), kind: "segmented", default: "km", options: [{ value: "km", label: msg("Kilometres") }, { value: "mi", label: msg("Miles") }] },
+  { key: "eff", label: msg("Fuel efficiency"), kind: "number", default: 15, min: 0, step: 0.1 },
   {
     key: "eunit",
-    label: "Efficiency unit",
+    label: msg("Efficiency unit"),
     kind: "select",
     default: "kml",
     options: [
-      { value: "kml", label: "km per litre (km/L)" },
-      { value: "l100km", label: "litres per 100 km (L/100 km)" },
-      { value: "mpg_us", label: "miles per US gallon (mpg)" },
-      { value: "mpg_uk", label: "miles per UK gallon (mpg)" },
+      { value: "kml", label: msg("km per litre (km/L)") },
+      { value: "l100km", label: msg("litres per 100 km (L/100 km)") },
+      { value: "mpg_us", label: msg("miles per US gallon (mpg)") },
+      { value: "mpg_uk", label: msg("miles per UK gallon (mpg)") },
     ],
   },
-  { key: "price", label: "Fuel price", kind: "number", default: 103, min: 0, step: 0.01 },
+  { key: "price", label: msg("Fuel price"), kind: "number", default: 103, min: 0, step: 0.01 },
   {
     key: "punit",
-    label: "Price per",
+    label: msg("Price per"),
     kind: "segmented",
     default: "l",
     options: [
-      { value: "l", label: "Litre" },
-      { value: "gal_us", label: "US gallon" },
-      { value: "gal_uk", label: "UK gallon" },
+      { value: "l", label: msg("Litre") },
+      { value: "gal_us", label: msg("US gallon") },
+      { value: "gal_uk", label: msg("UK gallon") },
     ],
   },
-  { key: "round", label: "Round trip (double the distance)", kind: "toggle", default: false },
-  { key: "people", label: "Split between", kind: "number", default: 1, min: 1, step: 1, suffix: "people" },
+  { key: "round", label: msg("Round trip (double the distance)"), kind: "toggle", default: false },
+  { key: "people", label: msg("Split between"), kind: "number", default: 1, min: 1, step: 1, suffix: "people" },
 ];
 
 function compute(v: CalcValues): CalcResult {
@@ -46,9 +46,9 @@ function compute(v: CalcValues): CalcResult {
   const eff = v.n("eff");
   const price = v.n("price");
   const people = Math.max(1, Math.floor(v.n("people") || 1));
-  if (!(oneWay > 0)) return { error: "Enter the distance." };
-  if (!(eff > 0)) return { error: "Enter your vehicle's fuel efficiency." };
-  if (!(price >= 0)) return { error: "Enter the fuel price." };
+  if (!(oneWay > 0)) return { error: msg("Enter the distance.") };
+  if (!(eff > 0)) return { error: msg("Enter your vehicle's fuel efficiency.") };
+  if (!(price >= 0)) return { error: msg("Enter the fuel price.") };
   const litres = fuelLitres(km, eff, v.s("eunit") as Efficiency);
   const perLitre = price / LITRES_PER[v.s("punit") as keyof typeof LITRES_PER];
   const cost = litres * perLitre;
@@ -57,12 +57,12 @@ function compute(v: CalcValues): CalcResult {
   return {
     primary: { label: v.b("round") ? "Round-trip fuel cost" : "Fuel cost", value: money(cost, cur), sub: `${num(distance, 1)} ${miles ? "miles" : "km"} · ${fuelShown}` },
     items: [
-      { label: "Fuel needed", value: fuelShown },
+      { label: msg("Fuel needed"), value: fuelShown },
       { label: `Cost per ${unit}`, value: money(cost / distance, cur) },
       ...(people > 1 ? [{ label: `Each of ${people} people pays`, value: money(cost / people, cur) }] : []),
       { label: `Cost per 100 ${miles ? "miles" : "km"}`, value: money((cost / distance) * 100, cur) },
-      { label: "Efficiency in km/L", value: num(km / litres, 2) },
-      { label: "Efficiency in L/100 km", value: num((litres / km) * 100, 2) },
+      { label: msg("Efficiency in km/L"), value: num(km / litres, 2) },
+      { label: msg("Efficiency in L/100 km"), value: num((litres / km) * 100, 2) },
     ],
     notes: ["Fuel used = distance ÷ efficiency (or distance × L/100 km ÷ 100); cost = fuel × price. Real consumption rises with traffic, air conditioning, load and speed, so add 10–15% for a cautious budget. US and UK gallons differ (3.785 L vs 4.546 L)."],
   };

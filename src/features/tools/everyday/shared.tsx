@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { allZones, localZone, offsetLabel, searchZones, zoneCity, zoneOffset, type ZoneOption } from "./tz-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Shared pieces for the everyday utilities (clocks, timers, pickers). */
 
@@ -152,7 +154,8 @@ export function useZones(): string[] {
  * Search box for time zones: type a city, country, abbreviation (PST, IST)
  * or IANA name; pick from the list. Calls `onPick` with the IANA zone.
  */
-export function ZonePicker({ onPick, placeholder = "Add a city or time zone…", id, exclude = [] }: { onPick: (zone: string, label: string) => void; placeholder?: string; id: string; exclude?: string[] }) {
+export function ZonePicker({ onPick, placeholder = msg("Add a city or time zone…"), id, exclude = [] }: { onPick: (zone: string, label: string) => void; placeholder?: string; id: string; exclude?: string[] }) {
+  const t = useT();
   const zones = useZones();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -176,7 +179,7 @@ export function ZonePicker({ onPick, placeholder = "Add a city or time zone…",
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           autoComplete="off"
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           onChange={(e) => {
             setQ(e.target.value);
             setOpen(true);
@@ -199,7 +202,7 @@ export function ZonePicker({ onPick, placeholder = "Add a city or time zone…",
           className="w-full min-w-0 bg-transparent py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
         />
         {q && (
-          <button type="button" aria-label="Clear search" onClick={() => setQ("")} className="rounded p-1 text-ink-muted hover:text-ink">
+          <button type="button" aria-label={t("Clear search")} onClick={() => setQ("")} className="rounded p-1 text-ink-muted hover:text-ink">
             <X size={14} />
           </button>
         )}

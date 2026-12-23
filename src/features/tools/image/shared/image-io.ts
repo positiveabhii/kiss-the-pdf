@@ -6,6 +6,9 @@
  * that affect every image tool go through review rather than a tool's folder.
  */
 
+import { msg } from "@/i18n/msg";
+import { UserError } from "./user-error";
+
 export type LoadedImage = {
   /** Decoded pixels, already turned upright from EXIF orientation. Call `close()` when done. */
   bitmap: ImageBitmap;
@@ -38,11 +41,16 @@ export function imageType(file: File): string {
 
 /** Why a file couldn't be opened, in words a person can act on. */
 export function openErrorMessage(file: File): string {
+  return openError(file).message;
+}
+
+/** The same, as an error a component can show translated. */
+export function openError(file: File): UserError {
   const type = imageType(file);
   if (type === "image/heic" || type === "image/heif") {
-    return `${file.name} is a HEIC photo. Only Safari can open HEIC in the browser: open this page in Safari, or set your iPhone camera to "Most Compatible" (Settings > Camera > Formats) to take JPG photos.`;
+    return new UserError(msg('{name} is a HEIC photo. Only Safari can open HEIC in the browser: open this page in Safari, or set your iPhone camera to "Most Compatible" (Settings > Camera > Formats) to take JPG photos.'), { name: file.name });
   }
-  return `${file.name} couldn't be opened as an image. It may be damaged or in a format this browser can't read.`;
+  return new UserError(msg("{name} couldn't be opened as an image. It may be damaged or in a format this browser can't read."), { name: file.name });
 }
 
 /** Decode an image file. Throws an Error with `openErrorMessage` when the browser can't read it. */
@@ -65,7 +73,7 @@ export async function loadImage(file: File): Promise<LoadedImage> {
         URL.revokeObjectURL(url);
       }
     } catch {
-      throw new Error(openErrorMessage(file));
+      throw openError(file);
     }
   }
 }
@@ -118,7 +126,7 @@ export function drawScaled(source: CanvasImageSource & { width: number; height: 
 /** Encode a canvas. `quality` (0–1) applies to JPG and WebP only. */
 export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The browser couldn't encode this image. Try a smaller size or another format."))), type, quality)
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(msg("The browser couldn't encode this image. Try a smaller size or another format.")))), type, quality)
   );
 }
 

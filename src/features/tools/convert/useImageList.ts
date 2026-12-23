@@ -6,6 +6,7 @@ import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 
 import { probeImageFile, type ProbedImage } from "./decode";
 import type { ImageFormat } from "./ops/sniff";
+import { useT } from "@/i18n/client";
 
 /**
  * The picked-images list shared by every image → PDF tool: probing on add
@@ -29,6 +30,7 @@ export interface ImageItem {
 let seq = 0;
 
 export function useImageList(limits: ImageLimits, allowed: ImageFormat[]) {
+  const t = useT();
   const [items, setItems] = useState<ImageItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -55,15 +57,15 @@ export function useImageList(limits: ImageLimits, allowed: ImageFormat[]) {
       const accepted: File[] = [];
       for (const f of files) {
         if (f.size > limits.maxImageSizeBytes) {
-          err ??= `"${f.name}" exceeds the ${formatFileSize(limits.maxImageSizeBytes)} per-image limit.`;
+          err ??= t("\"{name}\" exceeds the {size} per-image limit.", { name: f.name, size: formatFileSize(limits.maxImageSizeBytes) });
           continue;
         }
         if (count >= limits.maxImages) {
-          err ??= `A maximum of ${limits.maxImages} images is allowed.`;
+          err ??= t("A maximum of {count} images is allowed.", { count: limits.maxImages });
           continue;
         }
         if (total + f.size > limits.maxTotalBytes) {
-          err ??= `Total image size exceeds the ${formatFileSize(limits.maxTotalBytes)} limit.`;
+          err ??= t("Total image size exceeds the {size} limit.", { size: formatFileSize(limits.maxTotalBytes) });
           continue;
         }
         accepted.push(f);
@@ -107,7 +109,7 @@ export function useImageList(limits: ImageLimits, allowed: ImageFormat[]) {
       if (bad.length) setSkipped((prev) => [...prev, ...bad]);
       if (good.length) setItems((prev) => [...prev, ...good]);
     },
-    [limits, allowed]
+    [limits, allowed, t]
   );
 
   const reject = useCallback((files: File[]) => {

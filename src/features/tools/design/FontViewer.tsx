@@ -9,6 +9,8 @@ import { Chip, CopyButton, Panel, StatGrid } from "@/features/tools/kit/ui";
 import { bytes, num } from "@/features/tools/kit/format";
 import { SplitTool } from "./design-ui";
 import { blockOf, isPrintable, readFontMeta, type FontMeta } from "./type-font";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Loaded = { id: string; family: string; fileName: string; size: number; meta: FontMeta; face: FontFace };
 type Tab = "specimen" | "waterfall" | "glyphs" | "info";
@@ -22,6 +24,7 @@ let counter = 0;
 
 /** Preview uploaded font files: specimen, waterfall, glyph grid and file info. */
 export default function FontViewer() {
+  const t = useT();
   const [fonts, setFonts] = useState<Loaded[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("specimen");
@@ -65,7 +68,7 @@ export default function FontViewer() {
         document.fonts.add(face);
         added.push({ id: family, family, fileName: file.name, size: file.size, meta, face });
       } catch {
-        errs.push(`${file.name}: the browser couldn't load this as a font. Use a valid TTF, OTF, WOFF or WOFF2 file.`);
+        errs.push(t("{name}: the browser couldn't load this as a font. Use a valid TTF, OTF, WOFF or WOFF2 file.", { name: file.name }));
       }
     }
     setErrors(errs);
@@ -91,7 +94,7 @@ export default function FontViewer() {
   if (!active) {
     return (
       <div className="w-full space-y-3 text-left">
-        <FileDropZone accept={ACCEPT} multiple onFiles={(f) => void onFiles(f)} onRejected={(f) => setErrors(f.map((x) => `${x.name} isn't a font file (TTF, OTF, WOFF or WOFF2).`))} title="Drop font files" subtitle="TTF, OTF, WOFF or WOFF2. Several at once is fine." formatsLabel="Fonts · stays on your device" disabled={busy} />
+        <FileDropZone accept={ACCEPT} multiple onFiles={(f) => void onFiles(f)} onRejected={(f) => setErrors(f.map((x) => t("{name} isn't a font file (TTF, OTF, WOFF or WOFF2).", { name: x.name })))} title={msg("Drop font files")} subtitle={msg("TTF, OTF, WOFF or WOFF2. Several at once is fine.")} formatsLabel={msg("Fonts · stays on your device")} disabled={busy} />
         {errors.map((e) => (
           <Notice key={e} tone="error">
             {e}
@@ -107,18 +110,18 @@ export default function FontViewer() {
   const m = active.meta;
 
   const info = [
-    { label: "Family", value: m.names.typoFamily || m.names.family || "—" },
-    { label: "Style", value: m.names.typoSubfamily || m.names.subfamily || "—" },
-    { label: "Format", value: m.format },
-    { label: "File size", value: bytes(active.size) },
-    { label: "Glyphs", value: m.glyphCount ? num(m.glyphCount, 0) : "—" },
-    { label: "Characters mapped", value: m.codepoints.length ? num(m.codepoints.length, 0) : "—" },
-    { label: "Weight class", value: m.weightClass ? String(m.weightClass) : "—" },
-    { label: "Units per em", value: m.unitsPerEm ? String(m.unitsPerEm) : "—" },
-    { label: "Version", value: m.names.version || "—" },
-    { label: "PostScript name", value: m.names.postscript || "—" },
-    { label: "Designer", value: m.names.designer || "—" },
-    { label: "Manufacturer", value: m.names.manufacturer || "—" },
+    { label: msg("Family"), value: m.names.typoFamily || m.names.family || "—" },
+    { label: msg("Style"), value: m.names.typoSubfamily || m.names.subfamily || "—" },
+    { label: msg("Format"), value: m.format },
+    { label: msg("File size"), value: bytes(active.size) },
+    { label: msg("Glyphs"), value: m.glyphCount ? num(m.glyphCount, 0) : "—" },
+    { label: msg("Characters mapped"), value: m.codepoints.length ? num(m.codepoints.length, 0) : "—" },
+    { label: msg("Weight class"), value: m.weightClass ? String(m.weightClass) : "—" },
+    { label: msg("Units per em"), value: m.unitsPerEm ? String(m.unitsPerEm) : "—" },
+    { label: msg("Version"), value: m.names.version || "—" },
+    { label: msg("PostScript name"), value: m.names.postscript || "—" },
+    { label: msg("Designer"), value: m.names.designer || "—" },
+    { label: msg("Manufacturer"), value: m.names.manufacturer || "—" },
   ];
 
   const blocks = new Map<string, number>();
@@ -130,36 +133,36 @@ export default function FontViewer() {
       controls={
         <>
           <div className="space-y-2">
-            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Loaded fonts</span>
+            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Loaded fonts")}</span>
             <ul className="space-y-1.5">
               {fonts.map((f) => (
                 <li key={f.id} className={`flex items-center gap-2 rounded-lg border-2 border-ink px-2 py-1 ${f.id === active.id ? "bg-butter-soft" : "bg-white"}`}>
                   <button type="button" onClick={() => select(f)} className="min-w-0 flex-1 truncate text-left text-sm text-ink" style={{ fontFamily: `"${f.family}", system-ui` }} aria-pressed={f.id === active.id}>
                     {f.meta.names.fullName || f.fileName}
                   </button>
-                  <button type="button" aria-label={`Remove ${f.fileName}`} onClick={() => remove(f)} className="rounded p-0.5 text-ink hover:bg-coral-soft">
+                  <button type="button" aria-label={t("Remove {name}", { name: f.fileName })} onClick={() => remove(f)} className="rounded p-0.5 text-ink hover:bg-coral-soft">
                     <X size={14} />
                   </button>
                 </li>
               ))}
             </ul>
-            <FileDropZone compact accept={ACCEPT} multiple onFiles={(f) => void onFiles(f)} onRejected={(f) => setErrors(f.map((x) => `${x.name} isn't a font file.`))} title="Add font files" disabled={busy} />
+            <FileDropZone compact accept={ACCEPT} multiple onFiles={(f) => void onFiles(f)} onRejected={(f) => setErrors(f.map((x) => t("{name} isn't a font file.", { name: x.name })))} title={msg("Add font files")} disabled={busy} />
           </div>
-          <Field label="Preview text" htmlFor="fv-text">
+          <Field label={msg("Preview text")} htmlFor="fv-text">
             <TextArea id="fv-text" value={text} onChange={(e) => setText(e.target.value)} rows={3} />
           </Field>
-          <Field label="Size" htmlFor="fv-size">
+          <Field label={msg("Size")} htmlFor="fv-size">
             <RangeInput id="fv-size" min={8} max={200} value={size} onChange={setSize} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Line height" htmlFor="fv-lh">
+          <Field label={msg("Line height")} htmlFor="fv-lh">
             <RangeInput id="fv-lh" min={0.8} max={2.5} step={0.05} value={lineHeight} onChange={setLineHeight} />
           </Field>
-          <Field label="Letter spacing" htmlFor="fv-ls">
+          <Field label={msg("Letter spacing")} htmlFor="fv-ls">
             <RangeInput id="fv-ls" min={-0.1} max={0.5} step={0.01} value={tracking} onChange={setTracking} format={(v) => `${v}em`} />
           </Field>
           {m.axes.length > 0 && (
             <div className="space-y-3 rounded-xl border-2 border-ink bg-cream p-3">
-              <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Variable axes</span>
+              <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Variable axes")}</span>
               {m.axes.map((a) => (
                 <Field key={a.tag} label={`${a.name ?? a.tag} (${a.tag})`} htmlFor={`fv-axis-${a.tag}`}>
                   <RangeInput id={`fv-axis-${a.tag}`} min={a.min} max={a.max} step={a.max - a.min > 10 ? 1 : 0.1} value={axes[a.tag] ?? a.default} onChange={(v) => setAxes((x) => ({ ...x, [a.tag]: v }))} />
@@ -181,37 +184,37 @@ export default function FontViewer() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: "specimen", label: "Specimen" },
-          { value: "waterfall", label: "Waterfall" },
-          { value: "glyphs", label: `Glyphs${m.codepoints.length ? ` (${num(glyphs.length, 0)})` : ""}` },
-          { value: "info", label: "Info" },
+          { value: "specimen", label: msg("Specimen") },
+          { value: "waterfall", label: msg("Waterfall") },
+          { value: "glyphs", label: m.codepoints.length ? t("Glyphs ({count})", { count: num(glyphs.length, 0) }) : msg("Glyphs") },
+          { value: "info", label: msg("Info") },
         ]}
       />
 
       {tab === "specimen" && (
-        <Panel title="Specimen" bodyClassName="p-0">
+        <Panel title={msg("Specimen")} bodyClassName="p-0">
           <div className="kp-scroll max-h-[58dvh] space-y-5 overflow-auto p-4 text-ink" style={style}>
             <p className="break-words" style={{ fontSize: size }}>
-              {text || "Type something"}
+              {text || t("Type something")}
             </p>
             <p className="break-words text-[28px]">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
             <p className="break-words text-[28px]">abcdefghijklmnopqrstuvwxyz</p>
             <p className="break-words text-[28px]">0123456789 !?&amp;@#%(){"{}"}[]</p>
             <p className="max-w-prose text-[16px]">
-              Good typography is invisible until it is missing. Set this paragraph at body size to check how the font reads in running text: the spacing between letters and words, the shape of the counters, and how comfortably your eye travels from one line to the next.
+              {t("Good typography is invisible until it is missing. Set this paragraph at body size to check how the font reads in running text: the spacing between letters and words, the shape of the counters, and how comfortably your eye travels from one line to the next.")}
             </p>
           </div>
         </Panel>
       )}
 
       {tab === "waterfall" && (
-        <Panel title="Waterfall" bodyClassName="p-0">
+        <Panel title={msg("Waterfall")} bodyClassName="p-0">
           <ul className="kp-scroll max-h-[58dvh] divide-y divide-ink/10 overflow-auto">
             {WATERFALL.map((s) => (
               <li key={s} className="flex items-baseline gap-3 px-3 py-1.5">
                 <span className="w-10 shrink-0 font-mono text-[11px] font-bold text-ink-muted">{s}px</span>
                 <span className="min-w-0 flex-1 truncate text-ink" style={{ ...style, fontSize: s, lineHeight: 1.25 }}>
-                  {text || "The quick brown fox"}
+                  {text || t("The quick brown fox")}
                 </span>
               </li>
             ))}
@@ -221,13 +224,13 @@ export default function FontViewer() {
 
       {tab === "glyphs" && (
         <Panel
-          title={m.codepoints.length ? `${num(glyphs.length, 0)} characters` : "Basic Latin & Latin-1"}
+          title={m.codepoints.length ? t("{count} characters", { count: num(glyphs.length, 0) }) : msg("Basic Latin & Latin-1")}
           bodyClassName="p-0"
-          actions={picked !== null ? <CopyButton text={String.fromCodePoint(picked)} label={`Copy U+${picked.toString(16).toUpperCase().padStart(4, "0")}`} /> : undefined}
+          actions={picked !== null ? <CopyButton text={String.fromCodePoint(picked)} label={t("Copy {value}", { value: `U+${picked.toString(16).toUpperCase().padStart(4, "0")}` })} /> : undefined}
         >
           {!m.codepoints.length && (
             <div className="p-3 pb-0">
-              <Notice>Character coverage can only be read from TTF, OTF and WOFF files. For {m.format} files this grid shows common Latin characters; any the font lacks appear in a fallback font.</Notice>
+              <Notice>{t("Character coverage can only be read from TTF, OTF and WOFF files. For {format} files this grid shows common Latin characters; any the font lacks appear in a fallback font.", { format: m.format })}</Notice>
             </div>
           )}
           {picked !== null && (
@@ -236,9 +239,9 @@ export default function FontViewer() {
                 {String.fromCodePoint(picked)}
               </span>
               <dl className="font-mono text-xs text-ink">
-                <dt className="text-ink-muted">Code point</dt>
+                <dt className="text-ink-muted">{t("Code point")}</dt>
                 <dd className="font-bold">U+{picked.toString(16).toUpperCase().padStart(4, "0")}</dd>
-                <dt className="mt-1 text-ink-muted">Block</dt>
+                <dt className="mt-1 text-ink-muted">{t("Block")}</dt>
                 <dd className="font-bold">{blockOf(picked)}</dd>
                 <dt className="mt-1 text-ink-muted">HTML</dt>
                 <dd className="font-bold">&amp;#{picked};</dd>
@@ -258,7 +261,7 @@ export default function FontViewer() {
                   type="button"
                   onClick={() => setPicked(cp)}
                   title={`U+${cp.toString(16).toUpperCase().padStart(4, "0")}`}
-                  aria-label={`Character U+${cp.toString(16).toUpperCase().padStart(4, "0")}`}
+                  aria-label={t("Character {code}", { code: `U+${cp.toString(16).toUpperCase().padStart(4, "0")}` })}
                   className={`flex aspect-square items-center justify-center rounded-md border text-[22px] text-ink hover:border-ink hover:bg-butter-soft ${picked === cp ? "border-2 border-ink bg-butter-soft" : "border-ink/15 bg-white"}`}
                   style={{ fontFamily: style.fontFamily, fontVariationSettings: variation }}
                 >
@@ -268,7 +271,7 @@ export default function FontViewer() {
             </div>
             {glyphs.length > limit && (
               <div className="mt-3 flex justify-center">
-                <Chip onClick={() => setLimit((l) => l + PAGE * 2)}>Show more ({num(glyphs.length - limit, 0)} left)</Chip>
+                <Chip onClick={() => setLimit((l) => l + PAGE * 2)}>{t("Show more ({count} left)", { count: num(glyphs.length - limit, 0) })}</Chip>
               </div>
             )}
           </div>
@@ -277,11 +280,11 @@ export default function FontViewer() {
 
       {tab === "info" && (
         <div className="space-y-3">
-          {!m.parsed && <Notice>{m.format === "WOFF2" ? "WOFF2 files are Brotli-compressed with transformed tables that browsers don't let pages decode, so names and metrics can't be read here. The font still previews normally. Convert it to TTF or WOFF to see its details." : "This file's tables couldn't be read. It may still preview if your browser accepts it."}</Notice>}
+          {!m.parsed && <Notice>{m.format === "WOFF2" ? t("WOFF2 files are Brotli-compressed with transformed tables that browsers don't let pages decode, so names and metrics can't be read here. The font still previews normally. Convert it to TTF or WOFF to see its details.") : t("This file's tables couldn't be read. It may still preview if your browser accepts it.")}</Notice>}
           <div className="kp-scroll max-h-[55dvh] overflow-auto">
             <StatGrid items={info} columns={3} />
           </div>
-          {m.names.license && <Notice>License: {m.names.license.slice(0, 400)}</Notice>}
+          {m.names.license && <Notice>{t("License: {text}", { text: m.names.license.slice(0, 400) })}</Notice>}
           {m.names.copyright && <p className="text-xs text-ink-muted">{m.names.copyright}</p>}
         </div>
       )}

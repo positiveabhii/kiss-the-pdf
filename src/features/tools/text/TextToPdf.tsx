@@ -10,6 +10,8 @@ import { DEFAULT_TEXT_PDF, PDF_FONTS, buildTextPdf, type PdfFont, type PdfFooter
 import { TEXT_PDF_STYLES, TEXT_PDF_STYLE_BY_ID, applyTextPdfStyle, matchTextPdfStyle } from "./text-pdf-styles";
 import { FontFaces, TemplateDrawer, TemplateGallery, TextPdfThumb } from "./template-ui";
 import { InputPanel, Notice, paneHeight, useUndoableText } from "./shell";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `Shopping list and notes — week 49
 
@@ -23,16 +25,16 @@ Prices went up by about 8% compared with last month (€42.50 → €45.90).
 This tool wraps long lines automatically, so you can paste a whole article, a log file or a transcript and get a clean, paginated PDF with page numbers.`;
 
 const HEADERS: { value: PdfHeader; label: string }[] = [
-  { value: "plain", label: "Plain" },
-  { value: "rule", label: "Bold + rule" },
-  { value: "band", label: "Colour band" },
-  { value: "center", label: "Centred" },
+  { value: "plain", label: msg("Plain") },
+  { value: "rule", label: msg("Bold + rule") },
+  { value: "band", label: msg("Colour band") },
+  { value: "center", label: msg("Centred") },
 ];
 const FOOTERS: { value: PdfFooter; label: string }[] = [
-  { value: "center", label: "1 / 3 centred" },
-  { value: "page-of", label: "Page 1 of 3" },
-  { value: "right", label: "1 at right" },
-  { value: "dash", label: "- 1 - centred" },
+  { value: "center", label: msg("1 / 3 centred") },
+  { value: "page-of", label: msg("Page 1 of 3") },
+  { value: "right", label: msg("1 at right") },
+  { value: "dash", label: msg("- 1 - centred") },
 ];
 const STYLE_FONTS = [...new Set(TEXT_PDF_STYLES.map((t) => t.options.font))];
 
@@ -43,6 +45,7 @@ const SIZES = (Object.keys(PAGE_SIZES) as PageSize[]).map((k) => ({
 
 /** Turn plain text into a paginated PDF: page size, margins, font, line numbers and page numbers. */
 export default function TextToPdf() {
+  const t = useT();
   const input = useUndoableText();
   const [o, setO] = useState<TextPdfOptions>(DEFAULT_TEXT_PDF);
   const [busy, setBusy] = useState(false);
@@ -86,10 +89,10 @@ export default function TextToPdf() {
   const styleId = matchTextPdfStyle(o);
   return (
     <div className="w-full space-y-3 text-left">
-      <TemplateDrawer label="Page styles" current={styleId ? TEXT_PDF_STYLE_BY_ID[styleId] : undefined} hint="Custom settings">
+      <TemplateDrawer label={msg("Page styles")} current={styleId ? TEXT_PDF_STYLE_BY_ID[styleId] : undefined} hint={msg("Custom settings")}>
         <FontFaces fonts={STYLE_FONTS} />
         <TemplateGallery
-          title="Pick a page style"
+          title={msg("Pick a page style")}
           templates={TEXT_PDF_STYLES}
           selectedId={styleId}
           onSelect={(t) => setO((p) => applyTextPdfStyle(p, t))}
@@ -105,48 +108,48 @@ export default function TextToPdf() {
           sample={SAMPLE}
           canUndo={input.canUndo}
           onUndo={input.undo}
-          placeholder="Paste or type the text for your PDF, or open a .txt file…"
+          placeholder={msg("Paste or type the text for your PDF, or open a .txt file…")}
           id="tp-input"
         />
-        <Panel title="PDF settings" className={paneHeight} bodyClassName="kp-scroll overflow-auto space-y-3">
+        <Panel title={msg("PDF settings")} className={paneHeight} bodyClassName="kp-scroll overflow-auto space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Page size" htmlFor="tp-size">
+            <Field label={msg("Page size")} htmlFor="tp-size">
               <Select id="tp-size" value={o.size} onChange={(v) => set("size", v)} options={SIZES} />
             </Field>
-            <Field label="Font" htmlFor="tp-font">
+            <Field label={msg("Font")} htmlFor="tp-font">
               <Select id="tp-font" value={o.font} onChange={(v: PdfFont) => set("font", v)} options={PDF_FONTS} />
             </Field>
-            <Field label="Font size (pt)" htmlFor="tp-fs">
+            <Field label={msg("Font size (pt)")} htmlFor="tp-fs">
               <NumberInput id="tp-fs" value={o.fontSize} onChange={(v) => set("fontSize", v)} min={6} max={36} step={0.5} />
             </Field>
-            <Field label="Margin (mm)" htmlFor="tp-margin">
+            <Field label={msg("Margin (mm)")} htmlFor="tp-margin">
               <NumberInput id="tp-margin" value={o.margin} onChange={(v) => set("margin", v)} min={5} max={60} step={1} />
             </Field>
-            <Field label="Line spacing" htmlFor="tp-lh">
+            <Field label={msg("Line spacing")} htmlFor="tp-lh">
               <NumberInput id="tp-lh" value={o.lineHeight} onChange={(v) => set("lineHeight", v)} min={1} max={3} step={0.1} />
             </Field>
-            <Field label="Title (header)" htmlFor="tp-title">
-              <TextInput id="tp-title" value={o.title} onChange={(e) => set("title", e.target.value)} placeholder="Optional" />
+            <Field label={msg("Title (header)")} htmlFor="tp-title">
+              <TextInput id="tp-title" value={o.title} onChange={(e) => set("title", e.target.value)} placeholder={t("Optional")} />
             </Field>
-            <Field label="Title style" htmlFor="tp-header">
+            <Field label={msg("Title style")} htmlFor="tp-header">
               <Select id="tp-header" value={o.header} onChange={(v) => set("header", v)} options={HEADERS} />
             </Field>
-            <Field label="Number style" htmlFor="tp-footer">
+            <Field label={msg("Number style")} htmlFor="tp-footer">
               <Select id="tp-footer" value={o.footer} onChange={(v) => set("footer", v)} options={FOOTERS} />
             </Field>
-            <Field label="Accent colour" htmlFor="tp-accent">
+            <Field label={msg("Accent colour")} htmlFor="tp-accent">
               <ColorInput id="tp-accent" value={o.accent} onChange={(v) => set("accent", v)} />
             </Field>
-            <Field label="Paragraph indent" htmlFor="tp-indent">
+            <Field label={msg("Paragraph indent")} htmlFor="tp-indent">
               <NumberInput id="tp-indent" value={o.indent} onChange={(v) => set("indent", v)} min={0} max={12} step={1} />
             </Field>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <Checkbox id="tp-land" label="Landscape" checked={o.landscape} onChange={(v) => set("landscape", v)} />
-            <Checkbox id="tp-pn" label="Page numbers" checked={o.pageNumbers} onChange={(v) => set("pageNumbers", v)} />
-            <Checkbox id="tp-ln" label="Line numbers" checked={o.lineNumbers} onChange={(v) => set("lineNumbers", v)} />
-            <Checkbox id="tp-ruled" label="Ruled lines" checked={o.ruled} onChange={(v) => set("ruled", v)} />
-            <Checkbox id="tp-frame" label="Page border" checked={o.frame} onChange={(v) => set("frame", v)} />
+            <Checkbox id="tp-land" label={msg("Landscape")} checked={o.landscape} onChange={(v) => set("landscape", v)} />
+            <Checkbox id="tp-pn" label={msg("Page numbers")} checked={o.pageNumbers} onChange={(v) => set("pageNumbers", v)} />
+            <Checkbox id="tp-ln" label={msg("Line numbers")} checked={o.lineNumbers} onChange={(v) => set("lineNumbers", v)} />
+            <Checkbox id="tp-ruled" label={msg("Ruled lines")} checked={o.ruled} onChange={(v) => set("ruled", v)} />
+            <Checkbox id="tp-frame" label={msg("Page border")} checked={o.frame} onChange={(v) => set("frame", v)} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -156,11 +159,11 @@ export default function TextToPdf() {
               className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px disabled:opacity-40"
             >
               {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <FileDown size={16} aria-hidden="true" />}
-              {result && !stale ? "Download again" : "Create PDF"}
+              {result && !stale ? t("Download again") : t("Create PDF")}
             </button>
             {result && (
               <span className="text-xs font-semibold text-ink-soft" aria-live="polite">
-                {stale ? "Settings changed: create the PDF again." : `${result.pages} page${result.pages === 1 ? "" : "s"} · ${fmtBytes(result.bytes.length)}`}
+                {stale ? t("Settings changed: create the PDF again.") : `${result.pages} page${result.pages === 1 ? "" : "s"} · ${fmtBytes(result.bytes.length)}`}
               </span>
             )}
           </div>
@@ -169,11 +172,11 @@ export default function TextToPdf() {
             <Notice tone="warning">
               {result.replaced} character{result.replaced === 1 ? "" : "s"} ({result.missing.join(" ")}) aren&apos;t in this font and were replaced with “?”.{" "}
               {o.font !== "noto"
-                ? "Switch to Noto Sans for accented and Cyrillic or Greek letters."
-                : "For Hindi, Chinese, Arabic or emoji, use Markdown to PDF, which prints with your system fonts."}
+                ? t("Switch to Noto Sans for accented and Cyrillic or Greek letters.")
+                : t("For Hindi, Chinese, Arabic or emoji, use Markdown to PDF, which prints with your system fonts.")}
             </Notice>
           )}
-          {result && !stale && <iframe title="PDF preview" src={result.url} className="h-64 w-full rounded-lg border-2 border-ink bg-white" />}
+          {result && !stale && <iframe title={t("PDF preview")} src={result.url} className="h-64 w-full rounded-lg border-2 border-ink bg-white" />}
         </Panel>
       </div>
     </div>

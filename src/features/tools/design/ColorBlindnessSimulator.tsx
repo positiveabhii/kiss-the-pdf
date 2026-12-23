@@ -12,6 +12,8 @@ import { parseColorList } from "./color-palette";
 import { DEFICIENCIES, confusedPairs, simulate, simulatePixels, type Deficiency } from "./color-vision";
 import { assertCanvasSize, canvasToBlob, loadImage, makeCanvas, slugName } from "./canvas";
 import { GroupLabel, SmallButton, SplitTool } from "./design-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PREVIEW_MAX = 720;
 const SAMPLE_PALETTE = "#d62728\n#2ca02c\n#1f77b4\n#ff7f0e\n#9467bd\n#8c564b\n#e377c2\n#7f7f7f";
@@ -58,6 +60,7 @@ function SimCanvas({ src, type, severity, label }: { src: ImageData; type: Defic
 }
 
 export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mode?: string }) {
+  const t = useT();
   const [mode, setMode] = useState<"image" | "palette">(mode0 === "palette" ? "palette" : "image");
   const [types, setTypes] = useState<Deficiency[]>(["protanopia", "deuteranopia", "tritanopia"]);
   const [severity, setSeverity] = useState(60);
@@ -104,49 +107,49 @@ export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mod
   const stem = file ? slugName(file.name.replace(/\.[^.]+$/, "")) : "sample";
 
   const panels: (Deficiency | "normal")[] = ["normal", ...DEFICIENCIES.map((d) => d.value).filter((d) => types.includes(d))];
-  const labelOf = (t: Deficiency | "normal") => (t === "normal" ? "Normal vision" : DEFICIENCIES.find((d) => d.value === t)!.label);
+  const labelOf = (kind: Deficiency | "normal") => (kind === "normal" ? t("Normal vision") : t(DEFICIENCIES.find((d) => d.value === kind)!.label));
 
   return (
     <SplitTool
       wide
-      title="Simulate"
+      title={msg("Simulate")}
       controls={
         <>
           <SegmentedControl
-            label="Check"
+            label={msg("Check")}
             size="sm"
             value={mode}
             onChange={setMode}
             options={[
-              { value: "image", label: "An image" },
-              { value: "palette", label: "A palette" },
+              { value: "image", label: msg("An image") },
+              { value: "palette", label: msg("A palette") },
             ]}
           />
           <div className="space-y-2">
-            <GroupLabel>Vision types</GroupLabel>
+            <GroupLabel>{t("Vision types")}</GroupLabel>
             <div className="space-y-1.5">
               {DEFICIENCIES.map((d) => (
                 <label key={d.value} htmlFor={`cbs-${d.value}`} className="flex cursor-pointer items-start gap-2 text-sm text-ink">
                   <input id={`cbs-${d.value}`} type="checkbox" checked={types.includes(d.value)} onChange={() => toggle(d.value)} className="mt-0.5 h-4 w-4 accent-violet" />
                   <span>
-                    <span className="font-bold">{d.label}</span> <span className="text-ink-muted">· {d.short}</span>
-                    <span className="block text-[11px] text-ink-muted">{d.about}</span>
+                    <span className="font-bold">{t(d.label)}</span> <span className="text-ink-muted">· {t(d.short)}</span>
+                    <span className="block text-[11px] text-ink-muted">{t(d.about)}</span>
                   </span>
                 </label>
               ))}
             </div>
             <div className="flex gap-2">
-              <SmallButton onClick={() => setTypes(DEFICIENCIES.map((d) => d.value))}>All</SmallButton>
-              <SmallButton onClick={() => setTypes(["protanopia", "deuteranopia", "tritanopia"])}>Common three</SmallButton>
+              <SmallButton onClick={() => setTypes(DEFICIENCIES.map((d) => d.value))}>{t("All")}</SmallButton>
+              <SmallButton onClick={() => setTypes(["protanopia", "deuteranopia", "tritanopia"])}>{t("Common three")}</SmallButton>
             </div>
           </div>
           {anomalous && (
-            <Field label="Severity (for the “-anomaly” types)" htmlFor="cbs-sev">
+            <Field label={msg("Severity (for the “-anomaly” types)")} htmlFor="cbs-sev">
               <RangeInput id="cbs-sev" min={10} max={100} value={severity} onChange={setSeverity} format={(v) => `${v}%`} />
             </Field>
           )}
           <p className="text-[11px] leading-relaxed text-ink-muted">
-            Uses the Machado, Oliveira and Fernandes (2009) model in linear RGB. It is a good approximation for design checks, not a medical test: real colour vision varies from person to person.
+            {t("Uses the Machado, Oliveira and Fernandes (2009) model in linear RGB. It is a good approximation for design checks, not a medical test: real colour vision varies from person to person.")}
           </p>
         </>
       }
@@ -154,11 +157,11 @@ export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mod
       {mode === "image" ? (
         !src ? (
           <div className="space-y-3">
-            <FileDropZone accept="image/*" title="Drop an image" subtitle="Screenshot, chart, UI mock-up or photo" onFiles={(f) => void open(f[0])} onRejected={() => setError("That file isn't an image.")} />
+            <FileDropZone accept="image/*" title={msg("Drop an image")} subtitle={msg("Screenshot, chart, UI mock-up or photo")} onFiles={(f) => void open(f[0])} onRejected={() => setError(msg("That file isn't an image."))} />
             <SmallButton onClick={() => setSrc(sampleImage())}>
-              <ImageIcon size={13} /> Try a sample chart
+              <ImageIcon size={13} />{" "}{t("Try a sample chart")}
             </SmallButton>
-            {error && <Notice tone="error">{error}</Notice>}
+            {error && <Notice tone="error">{t(error)}</Notice>}
           </div>
         ) : (
           <>
@@ -169,15 +172,15 @@ export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mod
                   setFile(null);
                 }}
               >
-                <RotateCcw size={13} /> Another image
+                <RotateCcw size={13} />{" "}{t("Another image")}
               </SmallButton>
               {file && <span className="truncate text-xs text-ink-muted">{file.name}</span>}
             </div>
             <div className="kp-scroll grid gap-3 overflow-auto sm:grid-cols-2 lg:max-h-[calc(100dvh-250px)]">
-              {panels.map((t) => (
-                <Panel key={t} title={labelOf(t)} bodyClassName="p-0" actions={<DownloadButton label="PNG" fileName={`${stem}-${t}.png`} data={() => exportFull(t)} />}>
+              {panels.map((kind) => (
+                <Panel key={kind} title={labelOf(kind)} bodyClassName="p-0" actions={<DownloadButton label="PNG" fileName={`${stem}-${kind}.png`} data={() => exportFull(kind)} />}>
                   <div className="kp-checker">
-                    <SimCanvas src={src} type={t} severity={sev} label={`${labelOf(t)} simulation`} />
+                    <SimCanvas src={src} type={kind} severity={sev} label={t("{vision} simulation", { vision: labelOf(kind) })} />
                   </div>
                 </Panel>
               ))}
@@ -186,13 +189,13 @@ export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mod
         )
       ) : (
         <>
-          <Field label="Colours (one per line, or separated by commas)" htmlFor="cbs-pal">
+          <Field label={msg("Colours (one per line, or separated by commas)")} htmlFor="cbs-pal">
             <TextArea id="cbs-pal" value={palette} onChange={(e) => setPalette(e.target.value)} rows={4} className="font-mono" spellCheck={false} />
           </Field>
           {colors.length === 0 ? (
-            <Notice tone="warning">Enter at least one colour, for example #d62728.</Notice>
+            <Notice tone="warning">{t("Enter at least one colour, for example #d62728.")}</Notice>
           ) : (
-            <Panel title={`${colors.length} colours`} bodyClassName="p-0">
+            <Panel title={t("{count} colours", { count: colors.length })} bodyClassName="p-0">
               <div className="kp-scroll overflow-auto lg:max-h-[calc(100dvh-420px)]">
                 <table className="w-full border-collapse text-left text-[12px]">
                   <thead className="sticky top-0 z-10 bg-butter-soft">
@@ -226,13 +229,13 @@ export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mod
             </Panel>
           )}
           {colors.length > 1 && (
-            <Panel title="Hard-to-tell-apart pairs" bodyClassName="p-3">
+            <Panel title={msg("Hard-to-tell-apart pairs")} bodyClassName="p-3">
               {(() => {
                 const rows = panels
                   .filter((t): t is Deficiency => t !== "normal")
                   .map((t) => ({ t, pairs: confusedPairs(colors, t, 0.06, sev) }))
                   .filter((r) => r.pairs.length);
-                if (!rows.length) return <p className="text-sm font-semibold text-ink">No pair becomes confusable for the selected vision types. Nice palette.</p>;
+                if (!rows.length) return <p className="text-sm font-semibold text-ink">{t("No pair becomes confusable for the selected vision types. Nice palette.")}</p>;
                 return (
                   <ul className="space-y-2">
                     {rows.map(({ t, pairs }) => (
@@ -254,7 +257,7 @@ export default function ColorBlindnessSimulator({ mode: mode0 = "image" }: { mod
                   </ul>
                 );
               })()}
-              <p className="mt-2 text-[11px] text-ink-muted">Don&apos;t rely on colour alone: add labels, patterns or icons where these pairs carry meaning.</p>
+              <p className="mt-2 text-[11px] text-ink-muted">{t("Don’t rely on colour alone: add labels, patterns or icons where these pairs carry meaning.")}</p>
             </Panel>
           )}
         </>

@@ -3,6 +3,7 @@
 import { openPdfJs } from "../core/pdfjs";
 import { readFileBytes, UserFacingError } from "../core/pdf-io";
 import type { AiDocument } from "../ai-kit/providers";
+import { msg } from "@/i18n/msg";
 
 /** Read a PDF's bytes and per-page text locally, before anything is sent to a model. */
 export async function prepareDocument(file: File, onProgress?: (done: number, total: number) => void): Promise<AiDocument> {
@@ -12,9 +13,9 @@ export async function prepareDocument(file: File, onProgress?: (done: number, to
     doc = await openPdfJs(bytes);
   } catch (e) {
     if (e instanceof Error && e.name === "PasswordException") {
-      throw new UserFacingError("This PDF is password-protected. Remove the password first with the Remove PDF Password tool.");
+      throw new UserFacingError(msg("This PDF is password-protected. Remove the password first with the Remove PDF Password tool."));
     }
-    throw new UserFacingError("This file couldn't be read as a PDF.");
+    throw new UserFacingError(msg("This file couldn't be read as a PDF."));
   }
   const pages: string[] = [];
   let emptyPages = 0;

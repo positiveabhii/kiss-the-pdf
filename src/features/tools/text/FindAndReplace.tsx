@@ -7,6 +7,8 @@ import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { DEFAULT_REPLACE_OPTIONS, previewMatches, replaceAll, type ReplaceOptions, type ReplaceRule } from "./replace-core";
 import { InputPanel, Notice, OptionsBar, OutputPanel, StatusLine, smallBtn, useUndoableText } from "./shell";
 import { writeFindPatternAction } from "./text-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `Dear Customer,
 
@@ -21,6 +23,7 @@ let nextId = 2;
 
 /** Find and replace with several rules, regex, whole words, match case and case-preserving replacement. */
 export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
+  const t = useT();
   const input = useUndoableText();
   const [rules, setRules] = useState<ReplaceRule[]>([{ id: 1, find: "", replace: "" }]);
   const [o, setO] = useState<ReplaceOptions>({ ...DEFAULT_REPLACE_OPTIONS, regex });
@@ -48,10 +51,10 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
             const res = result.results.find((x) => x.id === r.id);
             return (
               <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4.5rem_auto]">
-                <input aria-label={`Find (rule ${i + 1})`} placeholder={o.regex ? "Find (regex)" : "Find"} value={r.find} onChange={(e) => update(r.id, { find: e.target.value })} className={inputCls} />
-                <input aria-label={`Replace with (rule ${i + 1})`} placeholder="Replace with" value={r.replace} onChange={(e) => update(r.id, { replace: e.target.value })} className={inputCls} />
+                <input aria-label={`Find (rule ${i + 1})`} placeholder={o.regex ? t("Find (regex)") : t("Find")} value={r.find} onChange={(e) => update(r.id, { find: e.target.value })} className={inputCls} />
+                <input aria-label={`Replace with (rule ${i + 1})`} placeholder={t("Replace with")} value={r.replace} onChange={(e) => update(r.id, { replace: e.target.value })} className={inputCls} />
                 <span className="hidden text-right font-mono text-[11px] font-bold text-ink-muted sm:block" aria-live="polite">
-                  {r.find ? (res?.error ? "error" : `${res?.count ?? 0} hit${res?.count === 1 ? "" : "s"}`) : ""}
+                  {r.find ? (res?.error ? t("error") : `${res?.count ?? 0} hit${res?.count === 1 ? "" : "s"}`) : ""}
                 </span>
                 <button type="button" onClick={() => setRules((rs) => (rs.length > 1 ? rs.filter((x) => x.id !== r.id) : [{ id: r.id, find: "", replace: "" }]))} aria-label={`Remove rule ${i + 1}`} className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
                   <Trash2 size={14} aria-hidden="true" />
@@ -62,11 +65,11 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
         </div>
         <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 lg:w-[300px]">
           <button type="button" onClick={() => setRules((rs) => [...rs, { id: nextId++, find: "", replace: "" }])} className={`${smallBtn} border-2 border-ink bg-white py-1.5 shadow-chunky-sm`}>
-            <Plus size={13} aria-hidden="true" /> Add rule
+            <Plus size={13} aria-hidden="true" />{" "}{t("Add rule")}
           </button>
           <AiAssist
             className="ml-auto"
-            title="AI find rule"
+            title={msg("AI find rule")}
             actions={[
               writeFindPatternAction(input.text, (s) => {
                 setO((p) => ({ ...p, regex: true }));
@@ -77,16 +80,16 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
               }),
             ]}
           />
-          <Checkbox id="fr-regex" label="Regex" checked={o.regex} onChange={(v) => setOpt("regex", v)} />
-          <Checkbox id="fr-case" label="Match case" checked={o.caseSensitive} onChange={(v) => setOpt("caseSensitive", v)} />
-          <Checkbox id="fr-word" label="Whole words" checked={o.wholeWord} onChange={(v) => setOpt("wholeWord", v)} />
-          <Checkbox id="fr-preserve" label="Keep case (cat → Dog → DOG)" checked={o.preserveCase} onChange={(v) => setOpt("preserveCase", v)} />
+          <Checkbox id="fr-regex" label={msg("Regex")} checked={o.regex} onChange={(v) => setOpt("regex", v)} />
+          <Checkbox id="fr-case" label={msg("Match case")} checked={o.caseSensitive} onChange={(v) => setOpt("caseSensitive", v)} />
+          <Checkbox id="fr-word" label={msg("Whole words")} checked={o.wholeWord} onChange={(v) => setOpt("wholeWord", v)} />
+          <Checkbox id="fr-preserve" label={msg("Keep case (cat → Dog → DOG)")} checked={o.preserveCase} onChange={(v) => setOpt("preserveCase", v)} />
         </div>
       </OptionsBar>
 
       <div className="grid gap-3 lg:grid-cols-2">
         <InputPanel value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} id="fr-input" />
-        <OutputPanel title="Result" value={deferred ? result.output : ""} fileName="replaced.txt" onUseAsInput={() => input.replace(result.output)} />
+        <OutputPanel title={msg("Result")} value={deferred ? result.output : ""} fileName="replaced.txt" onUseAsInput={() => input.replace(result.output)} />
       </div>
 
       <div className="space-y-2">
@@ -112,7 +115,7 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
         )}
         <StatusLine>
           {result.total.toLocaleString()} replacement{result.total === 1 ? "" : "s"}
-          {o.regex ? " · regex: $1, $<name> and \\n work in replacements" : ""}
+          {o.regex ? t(" · regex: $1, $<name> and \\n work in replacements") : ""}
         </StatusLine>
       </div>
     </div>

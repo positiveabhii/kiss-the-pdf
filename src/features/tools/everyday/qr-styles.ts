@@ -4,6 +4,7 @@
  * export) and a tiny rasteriser that the tests feed to jsQR, so every design is
  * proven to scan.
  */
+import { msg } from "@/i18n/msg";
 
 export type ModuleShape = "square" | "rounded" | "dots" | "fluid" | "classy" | "diamond" | "vbars" | "hbars";
 export type EyeFrame = "square" | "soft" | "rounded" | "circle" | "leaf";
@@ -30,37 +31,37 @@ export type QrLook = {
 };
 
 export const MODULE_SHAPES: { value: ModuleShape; label: string }[] = [
-  { value: "square", label: "Square" },
-  { value: "rounded", label: "Rounded" },
-  { value: "dots", label: "Dots" },
-  { value: "fluid", label: "Fluid" },
-  { value: "classy", label: "Classy" },
-  { value: "diamond", label: "Diamond" },
-  { value: "vbars", label: "Vertical bars" },
-  { value: "hbars", label: "Horizontal bars" },
+  { value: "square", label: msg("Square") },
+  { value: "rounded", label: msg("Rounded") },
+  { value: "dots", label: msg("Dots") },
+  { value: "fluid", label: msg("Fluid") },
+  { value: "classy", label: msg("Classy") },
+  { value: "diamond", label: msg("Diamond") },
+  { value: "vbars", label: msg("Vertical bars") },
+  { value: "hbars", label: msg("Horizontal bars") },
 ];
 export const EYE_FRAMES: { value: EyeFrame; label: string }[] = [
-  { value: "square", label: "Square" },
-  { value: "soft", label: "Soft" },
-  { value: "rounded", label: "Rounded" },
-  { value: "circle", label: "Circle" },
-  { value: "leaf", label: "Leaf" },
+  { value: "square", label: msg("Square") },
+  { value: "soft", label: msg("Soft") },
+  { value: "rounded", label: msg("Rounded") },
+  { value: "circle", label: msg("Circle") },
+  { value: "leaf", label: msg("Leaf") },
 ];
 export const EYE_BALLS: { value: EyeBall; label: string }[] = [
-  { value: "square", label: "Square" },
-  { value: "rounded", label: "Rounded" },
-  { value: "circle", label: "Circle" },
-  { value: "leaf", label: "Leaf" },
+  { value: "square", label: msg("Square") },
+  { value: "rounded", label: msg("Rounded") },
+  { value: "circle", label: msg("Circle") },
+  { value: "leaf", label: msg("Leaf") },
 ];
 export const FRAME_STYLES: { value: FrameStyle; label: string }[] = [
-  { value: "none", label: "No frame" },
-  { value: "caption", label: "Caption only" },
-  { value: "banner", label: "Banner below" },
-  { value: "banner-top", label: "Banner above" },
-  { value: "bubble", label: "Speech bubble" },
-  { value: "ticket", label: "Ticket" },
-  { value: "badge", label: "Badge tab" },
-  { value: "corners", label: "Viewfinder corners" },
+  { value: "none", label: msg("No frame") },
+  { value: "caption", label: msg("Caption only") },
+  { value: "banner", label: msg("Banner below") },
+  { value: "banner-top", label: msg("Banner above") },
+  { value: "bubble", label: msg("Speech bubble") },
+  { value: "ticket", label: msg("Ticket") },
+  { value: "badge", label: msg("Badge tab") },
+  { value: "corners", label: msg("Viewfinder corners") },
 ];
 
 /** Eye combinations that some scanners find harder to lock on to. */

@@ -3,6 +3,7 @@
  * families from the site's own font library (public/fonts/library, all OFL).
  * Library fonts are fetched from this site on demand; nothing external.
  */
+import { msg } from "@/i18n/msg";
 
 export type PageFontKey =
   | "noto"
@@ -41,10 +42,10 @@ export type PageFont = {
 const lib = (dir: string, regular: string, bold: string) => ({ regular: `/fonts/library/${dir}/${regular}`, bold: `/fonts/library/${dir}/${bold}` });
 
 export const PAGE_FONTS: Record<PageFontKey, PageFont> = {
-  noto: { label: "Noto Sans (most languages)", css: `"KP Noto Sans","Noto Sans",system-ui,sans-serif`, files: { regular: "/fonts/NotoSans-Regular.ttf", bold: "/fonts/NotoSans-Bold.ttf" }, kind: "sans" },
+  noto: { label: msg("Noto Sans (most languages)"), css: `"KP Noto Sans","Noto Sans",system-ui,sans-serif`, files: { regular: "/fonts/NotoSans-Regular.ttf", bold: "/fonts/NotoSans-Bold.ttf" }, kind: "sans" },
   helvetica: { label: "Helvetica", css: `Helvetica,Arial,sans-serif`, standard: { regular: "Helvetica", bold: "Helvetica-Bold" }, kind: "sans" },
-  times: { label: "Times (serif)", css: `"Times New Roman",Times,serif`, standard: { regular: "Times-Roman", bold: "Times-Bold" }, kind: "serif" },
-  courier: { label: "Courier (monospace)", css: `"Courier New",Courier,monospace`, standard: { regular: "Courier", bold: "Courier-Bold" }, kind: "mono" },
+  times: { label: msg("Times (serif)"), css: `"Times New Roman",Times,serif`, standard: { regular: "Times-Roman", bold: "Times-Bold" }, kind: "serif" },
+  courier: { label: msg("Courier (monospace)"), css: `"Courier New",Courier,monospace`, standard: { regular: "Courier", bold: "Courier-Bold" }, kind: "mono" },
   inter: { label: "Inter", css: `"KP Inter",system-ui,sans-serif`, files: lib("inter", "Inter-Regular.ttf", "Inter-SemiBold.ttf"), kind: "sans" },
   "plex-sans": { label: "IBM Plex Sans", css: `"KP IBM Plex Sans",system-ui,sans-serif`, files: lib("ibm-plex-sans", "IBMPlexSans-Regular.ttf", "IBMPlexSans-Bold.ttf"), kind: "sans" },
   "dm-sans": { label: "DM Sans", css: `"KP DM Sans",system-ui,sans-serif`, files: lib("dm-sans", "DMSans-Regular.ttf", "DMSans-Bold.ttf"), kind: "sans" },

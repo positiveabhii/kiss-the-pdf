@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isAbortError } from "@/features/pdf/utils/is-abort-error";
 
 import type { ToolOutput } from "../core/ToolResult";
+import { useT } from "@/i18n/client";
 
 export interface RunContext {
   signal: AbortSignal;
@@ -13,6 +14,7 @@ export interface RunContext {
 
 /** idle → processing → done | error, with cancel and progress. */
 export function useRunner() {
+  const t = useT();
   const [phase, setPhase] = useState<"idle" | "processing" | "done" | "error">("idle");
   const [output, setOutput] = useState<ToolOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,10 +43,10 @@ export function useRunner() {
       console.error(err);
       // Shown after the tool's own "Conversion failed:" prefix. UserFacingError
       // messages are written for the user; others are still the best we have.
-      setError(err instanceof Error ? err.message : String(err));
+      setError(err instanceof Error ? t(err.message) : String(err));
       setPhase("error");
     }
-  }, []);
+  }, [t]);
 
   const cancel = useCallback(() => {
     abortRef.current?.abort();

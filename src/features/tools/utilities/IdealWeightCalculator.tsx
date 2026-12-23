@@ -17,15 +17,15 @@ function makeCompute(imperial: boolean) {
     const avg = results.reduce((s, r) => s + r.kg, 0) / results.length;
     const short = cm < 152.4;
     return {
-      primary: { label: "Ideal weight (average of 4 formulas)", value: w(avg), sub: `Healthy BMI range: ${w(weightForBmi(18.5, cm))} – ${w(weightForBmi(24.9, cm))}` },
+      primary: { label: msg("Ideal weight (average of 4 formulas)"), value: w(avg), sub: `Healthy BMI range: ${w(weightForBmi(18.5, cm))} – ${w(weightForBmi(24.9, cm))}` },
       items: [
         ...results.map((r) => ({ label: `${r.f.name} (${r.f.year})`, value: w(r.kg) })),
-        { label: "Healthy BMI range (18.5–24.9)", value: `${w(weightForBmi(18.5, cm))} – ${w(weightForBmi(24.9, cm))}` },
-        { label: "Asian BMI range (18.5–22.9)", value: `${w(weightForBmi(18.5, cm))} – ${w(weightForBmi(22.9, cm))}` },
+        { label: msg("Healthy BMI range (18.5–24.9)"), value: `${w(weightForBmi(18.5, cm))} – ${w(weightForBmi(24.9, cm))}` },
+        { label: msg("Asian BMI range (18.5–22.9)"), value: `${w(weightForBmi(18.5, cm))} – ${w(weightForBmi(22.9, cm))}` },
       ],
       table: {
-        caption: "The formulas (weight in kg, height in inches over 5 ft)",
-        columns: ["Formula", sex === "male" ? "Men" : "Women"],
+        caption: msg("The formulas (weight in kg, height in inches over 5 ft)"),
+        columns: [msg("Formula"), sex === msg("male") ? msg("Men") : msg("Women")],
         rows: IDEAL_FORMULAS.map((f) => [`${f.name} (${f.year})`, `${f[sex][0]} kg + ${f[sex][1]} kg per inch over 5 ft`]),
       },
       notes: [
@@ -37,19 +37,19 @@ function makeCompute(imperial: boolean) {
 }
 
 const MODES: CalcMode[] = [
-  { id: "metric", label: "Centimetres", fields: [SEX_FIELD, { key: "cm", label: "Height", kind: "number", default: 170, min: 50, step: 0.5, suffix: "cm" }], compute: makeCompute(false) },
+  { id: "metric", label: msg("Centimetres"), fields: [SEX_FIELD, { key: "cm", label: msg("Height"), kind: "number", default: 170, min: 50, step: 0.5, suffix: "cm" }], compute: makeCompute(false) },
   {
     id: "imperial",
-    label: "Feet and inches",
+    label: msg("Feet and inches"),
     fields: [
       SEX_FIELD,
-      { key: "ft", label: "Height (feet)", kind: "number", default: 5, min: 1, max: 8, step: 1, suffix: "ft" },
-      { key: "in", label: "Height (inches)", kind: "number", default: 7, min: 0, max: 11.9, step: 0.5, suffix: "in" },
+      { key: "ft", label: msg("Height (feet)"), kind: "number", default: 5, min: 1, max: 8, step: 1, suffix: "ft" },
+      { key: "in", label: msg("Height (inches)"), kind: "number", default: 7, min: 0, max: 11.9, step: 0.5, suffix: "in" },
     ],
     compute: makeCompute(true),
   },
 ];
 
 export default function IdealWeightCalculator() {
-  return <MultiCalc modes={MODES} label="Units" />;
+  return <MultiCalc modes={MODES} label={msg("Units")} />;
 }

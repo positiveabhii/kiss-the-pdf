@@ -1,3 +1,4 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
 import {
   BlendMode,
   LineCapStyle,
@@ -72,7 +73,8 @@ export async function exportEdits(
   input: Uint8Array,
   objects: EditObject[],
   images: Record<string, ImageAsset>,
-  { now = new Date() }: { now?: Date } = {}
+  { now = new Date() }: { now?: Date } = {},
+  t: Translate = makeTranslate(undefined)
 ): Promise<ExportResult> {
   const doc = await PDFDocument.load(input, { updateMetadata: false });
   const pages = doc.getPages();
@@ -127,7 +129,7 @@ export async function exportEdits(
       case "image": {
         const asset = images[o.imageId];
         if (!asset) {
-          warnings.push("An image could not be found and was left out.");
+          warnings.push(t("An image could not be found and was left out."));
           break;
         }
         const img = await getImage(o.imageId, asset);
@@ -297,7 +299,7 @@ export async function exportEdits(
 
   if (replacedChars.size) {
     warnings.push(
-      `Some characters can't be written with the standard PDF fonts and were replaced with "?": ${[...replacedChars].join(" ")}`
+      t("Some characters can't be written with the standard PDF fonts and were replaced with \"?\": {chars}", { chars: [...replacedChars].join(" ") })
     );
   }
 

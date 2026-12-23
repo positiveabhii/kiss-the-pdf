@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { useDocumentTitle, useNow } from "./shared";
 import { splitSeconds } from "./time-core";
 import { COUNTDOWN_THEMES, patternSvg, THEME_BY_ID, type CountdownTheme } from "./countdown-themes";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const p2 = (n: number) => String(n).padStart(2, "0");
 const localInput = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -28,10 +30,10 @@ function presets(): { label: string; title: string; at: Date }[] {
   friday.setHours(17, 0, 0, 0);
   friday.setDate(friday.getDate() + ((5 - friday.getDay() + 7) % 7 || (now.getHours() >= 17 ? 7 : 0)));
   return [
-    { label: "New Year", title: `New Year ${next(0, 1).getFullYear()}`, at: next(0, 1) },
-    { label: "Christmas", title: "Christmas", at: next(11, 25) },
-    { label: "Friday 5 pm", title: "The weekend", at: friday },
-    { label: "End of month", title: "End of the month", at: new Date(y, now.getMonth() + 1, 1, 0, 0, 0) },
+    { label: msg("New Year"), title: `New Year ${next(0, 1).getFullYear()}`, at: next(0, 1) },
+    { label: msg("Christmas"), title: "Christmas", at: next(11, 25) },
+    { label: msg("Friday 5 pm"), title: "The weekend", at: friday },
+    { label: msg("End of month"), title: "End of the month", at: new Date(y, now.getMonth() + 1, 1, 0, 0, 0) },
   ];
 }
 
@@ -54,6 +56,7 @@ type Units = { days: number; hours: number; minutes: number; seconds: number };
 
 /** The countdown display for a theme; the gallery thumbnails use the same component in compact form. */
 function CountdownCard({ theme: t, title, units, done, dateLine, compact = false }: { theme: CountdownTheme; title: string; units: Units | null; done: boolean; dateLine?: string; compact?: boolean }) {
+  const t = useT();
   const radius = Math.min(t.radius, 999) * (compact ? 0.4 : 1);
   const boxed = t.tile !== "minimal";
   const tileStyle: React.CSSProperties =
@@ -85,7 +88,7 @@ function CountdownCard({ theme: t, title, units, done, dateLine, compact = false
       </p>
       {done ? (
         <p className={cn("relative inline-flex items-center gap-2 font-extrabold", compact ? "mt-1 text-sm" : "mt-4 text-4xl")} style={{ fontFamily: family(t.font) }}>
-          <PartyPopper size={compact ? 14 : 36} aria-hidden="true" /> It&apos;s here!
+          <PartyPopper size={compact ? 14 : 36} aria-hidden="true" />{" "}{t("It's here!")}
         </p>
       ) : units ? (
         <div className={cn("relative grid w-full grid-cols-4", compact ? "mt-1.5 gap-1" : "mt-5 max-w-xl gap-2 sm:gap-3")} role={compact ? undefined : "timer"} aria-live="off">
@@ -102,7 +105,7 @@ function CountdownCard({ theme: t, title, units, done, dateLine, compact = false
           ))}
         </div>
       ) : (
-        <p className="relative mt-4">Pick a date and time.</p>
+        <p className="relative mt-4">{t("Pick a date and time.")}</p>
       )}
       {dateLine && <p className="relative mt-4 text-sm font-semibold">{dateLine}</p>}
     </div>
@@ -113,6 +116,7 @@ const SAMPLE_UNITS: Units = { days: 12, hours: 5, minutes: 33, seconds: 8 };
 
 /** Live countdown to any date and time, shareable as a plain link with the date in the URL. */
 export default function CountdownToDate() {
+  const t = useT();
   const [shared] = useState(() => fromUrl());
   const [title, setTitle] = useState(shared?.at ? shared.title : presets()[0].title);
   const [at, setAt] = useState(shared?.at ?? localInput(presets()[0].at));
@@ -160,10 +164,10 @@ export default function CountdownToDate() {
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
       <div className="kp-scroll min-w-0 space-y-4 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto lg:pr-1">
         <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-          <Field label="Event name" htmlFor="cd-title">
-            <TextInput id="cd-title" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="My birthday" />
+          <Field label={msg("Event name")} htmlFor="cd-title">
+            <TextInput id="cd-title" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={t("My birthday")} />
           </Field>
-          <Field label="Date and time" htmlFor="cd-at" hint="In your time zone. Shared links keep the exact moment, so friends abroad see the right countdown.">
+          <Field label={msg("Date and time")} htmlFor="cd-at" hint={msg("In your time zone. Shared links keep the exact moment, so friends abroad see the right countdown.")}>
             <TextInput id="cd-at" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} className="font-mono" />
           </Field>
           <div className="flex flex-wrap gap-1.5">
@@ -179,16 +183,16 @@ export default function CountdownToDate() {
               </Chip>
             ))}
           </div>
-          <Checkbox id="cd-tab" label="Show the countdown in the browser tab" checked={inTitle} onChange={setInTitle} />
+          <Checkbox id="cd-tab" label={msg("Show the countdown in the browser tab")} checked={inTitle} onChange={setInTitle} />
           <div className="space-y-1.5 border-t-2 border-ink/10 pt-3">
-            <CopyButton text={shareUrl} label="Copy share link" />
-            <p className="text-[11px] text-ink-muted">The link carries the name, date and theme in its address. Nothing is stored on a server.</p>
+            <CopyButton text={shareUrl} label={msg("Copy share link")} />
+            <p className="text-[11px] text-ink-muted">{t("The link carries the name, date and theme in its address. Nothing is stored on a server.")}</p>
           </div>
         </div>
-        <Panel title="Themes">
+        <Panel title={msg("Themes")}>
           <div ref={galleryRef}>
             <TemplateGallery
-              title="Countdown themes"
+              title={msg("Countdown themes")}
               templates={COUNTDOWN_THEMES}
               selectedId={themeId}
               onSelect={(t) => setThemeId(t.id)}

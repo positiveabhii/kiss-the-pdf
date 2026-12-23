@@ -2,6 +2,7 @@
  * Everyday cost and sport maths: fuel cost, electricity use and slab
  * tariffs, running pace.
  */
+import { msg } from "@/i18n/msg";
 
 const KM_MI = 1.609344;
 const L_GAL_US = 3.785411784;
@@ -11,7 +12,7 @@ export type Efficiency = "kml" | "l100km" | "mpg_us" | "mpg_uk";
 
 /** Fuel used (litres) for a distance in km. */
 export function fuelLitres(distanceKm: number, efficiency: number, unit: Efficiency): number {
-  if (!(efficiency > 0)) throw new Error("Enter a fuel efficiency above zero.");
+  if (!(efficiency > 0)) throw new Error(msg("Enter a fuel efficiency above zero."));
   switch (unit) {
     case "kml":
       return distanceKm / efficiency;
@@ -57,7 +58,7 @@ export function slabCharge(units: number, slabs: Slab[]): { total: number; parts
     prev = cap;
     if (s.upto === null) break;
   }
-  if (units > prev) throw new Error("Add a final slab with no upper limit so every unit is charged.");
+  if (units > prev) throw new Error(msg("Add a final slab with no upper limit so every unit is charged."));
   return { total, parts };
 }
 
@@ -94,10 +95,10 @@ export function clock(seconds: number, decimals = 0): string {
 export const RACES = [
   { value: "5", label: "5K", km: 5 },
   { value: "10", label: "10K", km: 10 },
-  { value: "21.0975", label: "Half marathon (21.0975 km)", km: 21.0975 },
-  { value: "42.195", label: "Marathon (42.195 km)", km: 42.195 },
-  { value: "1.609344", label: "1 mile", km: 1.609344 },
-  { value: "custom", label: "Custom distance", km: NaN },
+  { value: "21.0975", label: msg("Half marathon (21.0975 km)"), km: 21.0975 },
+  { value: "42.195", label: msg("Marathon (42.195 km)"), km: 42.195 },
+  { value: "1.609344", label: msg("1 mile"), km: 1.609344 },
+  { value: "custom", label: msg("Custom distance"), km: NaN },
 ];
 
 /** Split times every 1 unit (km or mile), plus the final partial split. */

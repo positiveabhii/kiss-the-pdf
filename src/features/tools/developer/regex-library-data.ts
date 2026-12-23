@@ -1,4 +1,5 @@
 /**
+import { msg } from "@/i18n/msg";
  * Curated regex patterns for the Regex Library. Every pattern is unit-tested
  * against its `valid` (must match) and `invalid` (must not match) examples in
  * regex-library-data.test.ts. Validation patterns are anchored with ^…$;
@@ -20,7 +21,7 @@ export type LibraryPattern = {
   note?: string;
 };
 
-export const LIBRARY_CATEGORIES = ["Web", "Network", "Dates & time", "Phone & postal", "India", "Finance", "Numbers", "Code & IDs", "Accounts", "Text"] as const;
+export const LIBRARY_CATEGORIES = [msg("Web"), msg("Network"), msg("Dates & time"), msg("Phone & postal"), msg("India"), msg("Finance"), msg("Numbers"), msg("Code & IDs"), msg("Accounts"), msg("Text")] as const;
 export type LibraryCategory = (typeof LIBRARY_CATEGORIES)[number];
 
 const LABEL = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?";

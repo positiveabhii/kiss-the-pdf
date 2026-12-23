@@ -105,16 +105,16 @@ export default function ReactionTimeTest() {
       </div>
 
       <Panel
-        title="Session stats"
+        title={msg("Session stats")}
         actions={history.length > 0 ? <SecondaryButton onClick={() => { setHistory([]); setLastMs(null); setPhase("idle"); }}>Clear</SecondaryButton> : undefined}
       >
         <StatGrid
           columns={4}
           items={[
-            { label: "Last reaction", value: lastMs !== null ? `${lastMs} ms` : "—" },
-            { label: "Best attempt", value: best !== null ? `${best} ms` : "—" },
-            { label: "Average", value: avg !== null ? `${avg} ms` : "—" },
-            { label: "Rounds completed", value: String(history.length) },
+            { label: msg("Last reaction"), value: lastMs !== null ? `${lastMs} ms` : "—" },
+            { label: msg("Best attempt"), value: best !== null ? `${best} ms` : "—" },
+            { label: msg("Average"), value: avg !== null ? `${avg} ms` : "—" },
+            { label: msg("Rounds completed"), value: String(history.length) },
           ]}
         />
       </Panel>

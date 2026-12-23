@@ -6,8 +6,11 @@ import { Archive, Trash2 } from "lucide-react";
 import { Field, Notice, PrimaryButton, SecondaryButton, Select, TextInput } from "@/features/tools/core/ui";
 import { Panel, StatGrid, downloadFile } from "@/features/tools/kit/ui";
 import { FileDropArea, formatBytes } from "./FileDropArea";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function ZipFiles() {
+  const t = useT();
   const [files, setFiles] = useState<File[]>([]);
   const [archiveName, setArchiveName] = useState("archive.zip");
   const [level, setLevel] = useState("6");
@@ -36,7 +39,7 @@ export default function ZipFiles() {
       const name = archiveName.trim().endsWith(".zip") ? archiveName.trim() : `${archiveName.trim() || "archive"}.zip`;
       downloadFile(blob, name, "application/zip");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create ZIP archive.");
+      setError(e instanceof Error ? e.message : msg("Failed to create ZIP archive."));
     } finally {
       setBusy(false);
     }
@@ -45,14 +48,14 @@ export default function ZipFiles() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <Panel
-        title="Files to compress"
-        actions={files.length > 0 ? <SecondaryButton onClick={() => { setFiles([]); setLastSize(null); }}>Clear all</SecondaryButton> : undefined}
+        title={msg("Files to compress")}
+        actions={files.length > 0 ? <SecondaryButton onClick={() => { setFiles([]); setLastSize(null); }}>{t("Clear all")}</SecondaryButton> : undefined}
       >
         <div className="space-y-3">
           <FileDropArea
             multiple
-            label="Drop files here or click to add"
-            hint="Processed 100% locally in your browser — nothing leaves your device."
+            label={msg("Drop files here or click to add")}
+            hint={msg("Processed 100% locally in your browser — nothing leaves your device.")}
             onFiles={(picked) => setFiles((prev) => [...prev, ...picked])}
           />
 
@@ -65,7 +68,7 @@ export default function ZipFiles() {
                     <span className="font-mono text-ink-muted">{formatBytes(f.size)}</span>
                     <button
                       type="button"
-                      aria-label={`Remove ${f.name}`}
+                      aria-label={t("Remove {name}", { name: f.name })}
                       onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
                       className="rounded p-1 text-ink-muted hover:bg-coral/20 hover:text-ink"
                     >
@@ -80,39 +83,39 @@ export default function ZipFiles() {
       </Panel>
 
       <div className="space-y-3">
-        <Panel title="ZIP settings">
+        <Panel title={msg("ZIP settings")}>
           <div className="space-y-3">
-            <Field label="Archive filename" htmlFor="zip-name">
+            <Field label={msg("Archive filename")} htmlFor="zip-name">
               <TextInput id="zip-name" value={archiveName} onChange={(e) => setArchiveName(e.target.value)} />
             </Field>
-            <Field label="Compression level" htmlFor="zip-lvl">
+            <Field label={msg("Compression level")} htmlFor="zip-lvl">
               <Select
                 id="zip-lvl"
                 value={level}
                 onChange={setLevel}
                 options={[
-                  { value: "6", label: "Balanced (level 6 — recommended)" },
-                  { value: "9", label: "Maximum compression (level 9)" },
-                  { value: "1", label: "Fastest compression (level 1)" },
-                  { value: "0", label: "Store only (no compression)" },
+                  { value: "6", label: msg("Balanced (level 6 — recommended)") },
+                  { value: "9", label: msg("Maximum compression (level 9)") },
+                  { value: "1", label: msg("Fastest compression (level 1)") },
+                  { value: "0", label: msg("Store only (no compression)") },
                 ]}
               />
             </Field>
             <PrimaryButton onClick={createZip} disabled={files.length === 0 || busy} className="w-full justify-center">
               <Archive size={16} />
-              {busy ? "Creating ZIP…" : "Create & Download ZIP"}
+              {busy ? t("Creating ZIP…") : t("Create & Download ZIP")}
             </PrimaryButton>
           </div>
         </Panel>
 
-        {error && <Notice tone="warning">{error}</Notice>}
+        {error && <Notice tone="warning">{t(error)}</Notice>}
 
         <StatGrid
           columns={3}
           items={[
-            { label: "Queued files", value: String(files.length) },
-            { label: "Uncompressed size", value: formatBytes(totalRaw) },
-            { label: "Last ZIP size", value: lastSize !== null ? formatBytes(lastSize) : "—" },
+            { label: msg("Queued files"), value: String(files.length) },
+            { label: msg("Uncompressed size"), value: formatBytes(totalRaw) },
+            { label: msg("Last ZIP size"), value: lastSize !== null ? formatBytes(lastSize) : "—" },
           ]}
         />
       </div>

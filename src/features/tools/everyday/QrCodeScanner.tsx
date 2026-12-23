@@ -10,6 +10,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { parseQrPayload, type ParsedQr } from "./qr-core";
 import { ActionButton } from "./shared";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Decodes a QR code from image pixels, trying a couple of scales (tiny codes in huge photos are easier when downscaled). */
 function decodeImage(img: CanvasImageSource, w: number, h: number): string | null {
@@ -43,6 +45,7 @@ const KIND_LABEL: Record<ParsedQr["kind"], string> = {
 };
 
 function Row({ k, v, secret }: { k: string; v?: string; secret?: boolean }) {
+  const t = useT();
   const [show, setShow] = useState(!secret);
   if (!v) return null;
   return (
@@ -50,7 +53,7 @@ function Row({ k, v, secret }: { k: string; v?: string; secret?: boolean }) {
       <span className="w-24 shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{k}</span>
       <span className="min-w-0 flex-1 break-all text-sm text-ink">{show ? v : "•".repeat(Math.min(v.length, 16))}</span>
       {secret && (
-        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide" : "Show"} className="rounded p-1 text-ink-muted hover:text-ink">
+        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t("Hide") : t("Show")} className="rounded p-1 text-ink-muted hover:text-ink">
           {show ? <EyeOff size={14} /> : <Eye size={14} />}
         </button>
       )}
@@ -68,48 +71,49 @@ function linkButton(href: string, label: string) {
 }
 
 function Result({ raw }: { raw: string }) {
+  const t = useT();
   const p = parseQrPayload(raw);
   return (
-    <Panel title={`Found: ${KIND_LABEL[p.kind]}`} actions={<CopyButton text={raw} label="Copy raw" />}>
+    <Panel title={`Found: ${KIND_LABEL[p.kind]}`} actions={<CopyButton text={raw} label={msg("Copy raw")} />}>
       <div className="space-y-3">
         {p.kind === "url" && (
           <>
             <p className="break-all font-mono text-sm text-ink">{p.url}</p>
-            <Notice tone="warning">Check the address before opening it: QR codes are a common way to hide phishing links.</Notice>
+            <Notice tone="warning">{t("Check the address before opening it: QR codes are a common way to hide phishing links.")}</Notice>
             <div className="flex gap-2">{linkButton(p.url, "Open link")}</div>
           </>
         )}
         {p.kind === "wifi" && (
           <>
             <div>
-              <Row k="Network" v={p.ssid} />
-              <Row k="Password" v={p.password} secret />
-              <Row k="Security" v={p.security === "nopass" ? "Open (no password)" : p.security} />
-              {p.hidden && <Row k="Hidden" v="Yes" />}
+              <Row k={msg("Network")} v={p.ssid} />
+              <Row k={msg("Password")} v={p.password} secret />
+              <Row k={msg("Security")} v={p.security === "nopass" ? "Open (no password)" : p.security} />
+              {p.hidden && <Row k={msg("Hidden")} v="Yes" />}
             </div>
-            <p className="text-xs text-ink-soft">Browsers can&apos;t join Wi-Fi networks. Copy the password, or scan the code with your phone&apos;s camera app to join directly.</p>
+            <p className="text-xs text-ink-soft">{t("Browsers can't join Wi-Fi networks. Copy the password, or scan the code with your phone's camera app to join directly.")}</p>
           </>
         )}
         {p.kind === "contact" && (
           <>
             <div>
-              <Row k="Name" v={p.name} />
-              <Row k="Company" v={p.org} />
-              <Row k="Title" v={p.title} />
-              {p.phones.map((x, i) => <Row key={`t${i}`} k="Phone" v={x} />)}
-              {p.emails.map((x, i) => <Row key={`e${i}`} k="Email" v={x} />)}
-              {p.urls.map((x, i) => <Row key={`u${i}`} k="Website" v={x} />)}
-              <Row k="Address" v={p.address} />
+              <Row k={msg("Name")} v={p.name} />
+              <Row k={msg("Company")} v={p.org} />
+              <Row k={msg("Title")} v={p.title} />
+              {p.phones.map((x, i) => <Row key={`t${i}`} k={msg("Phone")} v={x} />)}
+              {p.emails.map((x, i) => <Row key={`e${i}`} k={msg("Email")} v={x} />)}
+              {p.urls.map((x, i) => <Row key={`u${i}`} k={msg("Website")} v={x} />)}
+              <Row k={msg("Address")} v={p.address} />
             </div>
-            <DownloadButton primary data={p.vcard} fileName={`${p.name.replace(/[^\w -]/g, "").trim() || "contact"}.vcf`} mime="text/vcard;charset=utf-8" label="Save contact (.vcf)" />
+            <DownloadButton primary data={p.vcard} fileName={`${p.name.replace(/[^\w -]/g, "").trim() || "contact"}.vcf`} mime="text/vcard;charset=utf-8" label={msg("Save contact (.vcf)")} />
           </>
         )}
         {p.kind === "email" && (
           <>
             <div>
-              <Row k="To" v={p.to} />
-              <Row k="Subject" v={p.subject} />
-              <Row k="Message" v={p.body} />
+              <Row k={msg("To")} v={p.to} />
+              <Row k={msg("Subject")} v={p.subject} />
+              <Row k={msg("Message")} v={p.body} />
             </div>
             <div className="flex gap-2">{linkButton(p.href, "Write email")}</div>
           </>
@@ -117,22 +121,22 @@ function Result({ raw }: { raw: string }) {
         {p.kind === "sms" && (
           <>
             <div>
-              <Row k="Number" v={p.number} />
-              <Row k="Message" v={p.message} />
+              <Row k={msg("Number")} v={p.number} />
+              <Row k={msg("Message")} v={p.message} />
             </div>
             <div className="flex gap-2">{linkButton(p.href, "Open in Messages")}</div>
           </>
         )}
         {p.kind === "phone" && (
           <>
-            <Row k="Number" v={p.number} />
+            <Row k={msg("Number")} v={p.number} />
             <div className="flex gap-2">{linkButton(p.href, "Call")}</div>
           </>
         )}
         {p.kind === "geo" && (
           <>
-            <Row k="Latitude" v={String(p.lat)} />
-            <Row k="Longitude" v={String(p.lng)} />
+            <Row k={msg("Latitude")} v={String(p.lat)} />
+            <Row k={msg("Longitude")} v={String(p.lng)} />
             <div className="flex flex-wrap gap-2">
               {linkButton(`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}`, "OpenStreetMap")}
               {linkButton(`https://www.google.com/maps?q=${p.lat},${p.lng}`, "Google Maps")}
@@ -142,24 +146,24 @@ function Result({ raw }: { raw: string }) {
         {p.kind === "upi" && (
           <>
             <div>
-              <Row k="Pay to" v={p.vpa} />
-              <Row k="Name" v={p.name} />
-              <Row k="Amount" v={p.amount ? `₹${p.amount}` : undefined} />
-              <Row k="Note" v={p.note} />
+              <Row k={msg("Pay to")} v={p.vpa} />
+              <Row k={msg("Name")} v={p.name} />
+              <Row k={msg("Amount")} v={p.amount ? `₹${p.amount}` : undefined} />
+              <Row k={msg("Note")} v={p.note} />
             </div>
-            <p className="text-xs text-ink-soft">Check the name matches who you mean to pay. The button opens your UPI app on a phone.</p>
+            <p className="text-xs text-ink-soft">{t("Check the name matches who you mean to pay. The button opens your UPI app on a phone.")}</p>
             <div className="flex gap-2">{linkButton(p.href, "Pay with UPI app")}</div>
           </>
         )}
         {p.kind === "event" && (
           <>
             <div>
-              <Row k="Event" v={p.title} />
-              <Row k="Starts" v={p.start} />
-              <Row k="Ends" v={p.end} />
-              <Row k="Location" v={p.location} />
+              <Row k={msg("Event")} v={p.title} />
+              <Row k={msg("Starts")} v={p.start} />
+              <Row k={msg("Ends")} v={p.end} />
+              <Row k={msg("Location")} v={p.location} />
             </div>
-            <DownloadButton primary data={p.ics} fileName="event.ics" mime="text/calendar;charset=utf-8" label="Add to calendar (.ics)" />
+            <DownloadButton primary data={p.ics} fileName="event.ics" mime="text/calendar;charset=utf-8" label={msg("Add to calendar (.ics)")} />
           </>
         )}
         {p.kind === "text" && <p className="kp-scroll max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-sm text-ink">{p.text}</p>}
@@ -170,6 +174,7 @@ function Result({ raw }: { raw: string }) {
 
 /** Scan QR codes from an image, a pasted screenshot or the camera, entirely on the device. */
 export default function QrCodeScanner() {
+  const t = useT();
   const [mode, setMode] = useState<"image" | "camera">("image");
   const [result, setResult] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -278,29 +283,29 @@ export default function QrCodeScanner() {
             setMode(m);
           }}
           options={[
-            { value: "image", label: "Image or screenshot", icon: <ImageUp size={14} /> },
-            { value: "camera", label: "Camera", icon: <Camera size={14} /> },
+            { value: "image", label: msg("Image or screenshot"), icon: <ImageUp size={14} /> },
+            { value: "camera", label: msg("Camera"), icon: <Camera size={14} /> },
           ]}
         />
         {mode === "image" ? (
           <>
-            <FileDropZone accept="image/*" onFiles={(f) => f[0] && void readFile(f[0])} title="Drop an image with a QR code" subtitle="or click to choose, or paste a screenshot (Ctrl/⌘ + V)" formatsLabel="PNG, JPG, WebP, GIF" compact />
+            <FileDropZone accept="image/*" onFiles={(f) => f[0] && void readFile(f[0])} title={msg("Drop an image with a QR code")} subtitle={msg("or click to choose, or paste a screenshot (Ctrl/⌘ + V)")} formatsLabel={msg("PNG, JPG, WebP, GIF")} compact />
             {preview && (
               <div className="flex justify-center rounded-xl border-2 border-ink bg-white p-2 shadow-chunky-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
-                <img src={preview} alt="The image you scanned" className="max-h-56 object-contain" />
+                <img src={preview} alt={t("The image you scanned")} className="max-h-56 object-contain" />
               </div>
             )}
           </>
         ) : (
           <div className="space-y-2">
             <div className="relative overflow-hidden rounded-xl border-2 border-ink bg-ink shadow-chunky-sm">
-              <video ref={video} playsInline muted className="aspect-[4/3] w-full object-cover" aria-label="Camera preview" />
+              <video ref={video} playsInline muted className="aspect-[4/3] w-full object-cover" aria-label={t("Camera preview")} />
               {camOn && <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.25)]" aria-hidden="true" />}
               {!camOn && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <ActionButton onClick={() => void startCamera()}>
-                    <Camera size={16} /> {result ? "Scan another" : "Start camera"}
+                    <Camera size={16} /> {result ? t("Scan another") : t("Start camera")}
                   </ActionButton>
                 </div>
               )}
@@ -308,7 +313,7 @@ export default function QrCodeScanner() {
             <div className="flex flex-wrap items-center gap-2">
               {camOn && (
                 <ActionButton onClick={stopCamera} tone="white">
-                  <CameraOff size={16} /> Stop
+                  <CameraOff size={16} />{" "}{t("Stop")}
                 </ActionButton>
               )}
               {cams.length > 1 && (
@@ -323,7 +328,7 @@ export default function QrCodeScanner() {
                 />
               )}
             </div>
-            <p className="text-[11px] text-ink-muted">Frames are decoded on your device and never recorded or sent anywhere.</p>
+            <p className="text-[11px] text-ink-muted">{t("Frames are decoded on your device and never recorded or sent anywhere.")}</p>
           </div>
         )}
       </div>
@@ -335,14 +340,14 @@ export default function QrCodeScanner() {
         ) : (
           !status && (
             <div className="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-ink/40 px-6 text-center text-sm text-ink-muted">
-              The decoded content appears here, with buttons to open links, save contacts, copy Wi-Fi passwords and more.
+              {t("The decoded content appears here, with buttons to open links, save contacts, copy Wi-Fi passwords and more.")}
             </div>
           )
         )}
         <p className="text-xs text-ink-soft">
           Need to make one? Use the{" "}
           <Link href="/qr-code-generator" className="font-bold text-violet underline">
-            QR Code Generator
+            {t("QR Code Generator")}
           </Link>
           .
         </p>

@@ -8,11 +8,13 @@ import { cn } from "@/lib/utils";
 import { fillNoise, newNoiseState, type NoiseColor } from "./audio-core";
 import { ActionButton, audioContext, useDocumentTitle } from "./shared";
 import { countdownLabel } from "./timer-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const INFO: Record<NoiseColor, { label: string; tone: string; text: string }> = {
-  white: { label: "White", tone: "bg-white", text: "Equal energy at every frequency: a bright hiss, like a detuned radio. Best at masking speech and sudden sounds." },
-  pink: { label: "Pink", tone: "bg-pink", text: "Energy falls 3 dB per octave: softer and more balanced, like steady rain. A popular choice for sleep and focus." },
-  brown: { label: "Brown", tone: "bg-sand", text: "Energy falls 6 dB per octave: a deep rumble, like a waterfall or a plane cabin. Easy on the ears for long sessions." },
+  white: { label: msg("White"), tone: "bg-white", text: "Equal energy at every frequency: a bright hiss, like a detuned radio. Best at masking speech and sudden sounds." },
+  pink: { label: msg("Pink"), tone: "bg-pink", text: "Energy falls 3 dB per octave: softer and more balanced, like steady rain. A popular choice for sleep and focus." },
+  brown: { label: msg("Brown"), tone: "bg-sand", text: "Energy falls 6 dB per octave: a deep rumble, like a waterfall or a plane cabin. Easy on the ears for long sessions." },
 };
 
 const TIMERS = [0, 15, 30, 45, 60, 90, 120];
@@ -40,6 +42,7 @@ function noiseBuffer(ctx: AudioContext, color: NoiseColor, seconds = 12): AudioB
 
 /** White, pink and brown noise with proper filters, volume, fade-in and a sleep timer. */
 export default function NoiseGenerator({ color: initial = "white" }: { color?: string }) {
+  const t = useT();
   const [color, setColor] = useState<NoiseColor>(initial === "pink" || initial === "brown" ? initial : "white");
   const [volume, setVolume] = useState(40);
   const [timer, setTimer] = useState(0);
@@ -135,14 +138,14 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
         </div>
         <p className="relative font-display text-3xl font-extrabold text-ink">{INFO[color].label} noise</p>
         <ActionButton onClick={() => (playing ? stop() : start())} tone={playing ? "white" : "violet"} className="relative min-w-40">
-          {playing ? <Pause size={18} /> : <Play size={18} />} {playing ? "Pause" : "Play"}
+          {playing ? <Pause size={18} /> : <Play size={18} />} {playing ? t("Pause") : t("Play")}
         </ActionButton>
         {endAt && <p className="relative font-mono text-sm font-bold text-ink">Stops in {countdownLabel(left)}</p>}
       </div>
 
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <div>
-          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Colour</span>
+          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Colour")}</span>
           <div className="flex gap-1.5">
             {(Object.keys(INFO) as NoiseColor[]).map((c) => (
               <Chip key={c} active={color === c} onClick={() => chooseColor(c)}>
@@ -152,11 +155,11 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
           </div>
           <p className="mt-2 text-xs leading-relaxed text-ink-soft">{INFO[color].text}</p>
         </div>
-        <Field label="Volume" htmlFor="ng-vol">
+        <Field label={msg("Volume")} htmlFor="ng-vol">
           <RangeInput id="ng-vol" min={0} max={100} value={volume} onChange={setVolume} format={(v) => `${v}%`} />
         </Field>
         <div>
-          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Sleep timer</span>
+          <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Sleep timer")}</span>
           <div className="flex flex-wrap gap-1.5">
             {TIMERS.map((m) => (
               <Chip
@@ -170,14 +173,14 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
                   }
                 }}
               >
-                {m ? `${m} min` : "Off"}
+                {m ? `${m} min` : t("Off")}
               </Chip>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-ink-muted">The sound fades out gently over the last 30 seconds.</p>
+          <p className="mt-1.5 text-[11px] text-ink-muted">{t("The sound fades out gently over the last 30 seconds.")}</p>
         </div>
         <p className="text-[11px] leading-relaxed text-ink-muted">
-          Generated live in your browser: pink noise uses Paul Kellet&apos;s filter (accurate to within 0.05 dB), brown noise a leaky integrator. Each stereo channel is independent for a wider sound. Keep the volume moderate, especially for babies (below about 50 dB, well away from the cot).
+          {t("Generated live in your browser: pink noise uses Paul Kellet's filter (accurate to within 0.05 dB), brown noise a leaky integrator. Each stereo channel is independent for a wider sound. Keep the volume moderate, especially for babies (below about 50 dB, well away from the cot).")}
         </p>
       </div>
     </div>

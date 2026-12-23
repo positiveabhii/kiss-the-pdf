@@ -8,6 +8,8 @@
  * All designs are original: plain geometric frames in a single ink colour.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type StampStyle = "box" | "double" | "seal" | "solid" | "tab" | "bar";
 export type StampFont = "Helvetica" | "Times";
 
@@ -40,43 +42,43 @@ const VIOLET = "#6d28d9";
 
 export const STAMP_TEMPLATES: StampTemplate[] = [
   // Approval
-  { id: "approved", name: "Approved", group: "Approval", description: "Sign-off on a quote, design or request.", style: "box", label: "APPROVED", color: GREEN, w: 150, h: 44 },
-  { id: "approved-dated", name: "Approved with date", group: "Approval", description: "Approval with the day it was given.", style: "double", label: "APPROVED", sub: "{date}", color: GREEN, w: 160, h: 60, tags: ["date"] },
-  { id: "rejected", name: "Rejected", group: "Approval", description: "Return a claim, invoice or application.", style: "box", label: "REJECTED", color: RED, w: 150, h: 44 },
-  { id: "not-approved", name: "Not approved", group: "Approval", description: "A firm no on a proposal or change request.", style: "double", label: "NOT APPROVED", color: RED, w: 190, h: 48 },
-  { id: "reviewed", name: "Reviewed", group: "Approval", description: "Mark a document as read and checked by you.", style: "double", label: "REVIEWED", sub: "{date}", color: BLUE, w: 160, h: 60, tags: ["date"] },
-  { id: "verified", name: "Verified seal", group: "Approval", description: "Round seal for checked records and certificates.", style: "seal", label: "VERIFIED", sub: "{date}", color: GREEN, font: "Times", w: 120, h: 120, tags: ["round", "circle"] },
-  { id: "checked", name: "Checked", group: "Approval", description: "Quality or audit check done.", style: "box", label: "CHECKED", color: BLUE, w: 140, h: 44 },
-  { id: "completed", name: "Completed", group: "Approval", description: "Work order, checklist or task finished.", style: "solid", label: "COMPLETED", color: GREEN, textColor: "#ffffff", w: 160, h: 40 },
-  { id: "pending", name: "Pending", group: "Approval", description: "Waiting for a decision or a missing document.", style: "box", label: "PENDING", color: AMBER, w: 140, h: 44 },
-  { id: "for-review", name: "For review", group: "Approval", description: "Send a draft round for comments.", style: "bar", label: "FOR REVIEW", color: AMBER, w: 170, h: 46 },
+  { id: "approved", name: "Approved", group: msg("Approval"), description: "Sign-off on a quote, design or request.", style: "box", label: "APPROVED", color: GREEN, w: 150, h: 44 },
+  { id: "approved-dated", name: "Approved with date", group: msg("Approval"), description: "Approval with the day it was given.", style: "double", label: "APPROVED", sub: "{date}", color: GREEN, w: 160, h: 60, tags: ["date"] },
+  { id: "rejected", name: "Rejected", group: msg("Approval"), description: "Return a claim, invoice or application.", style: "box", label: "REJECTED", color: RED, w: 150, h: 44 },
+  { id: "not-approved", name: "Not approved", group: msg("Approval"), description: "A firm no on a proposal or change request.", style: "double", label: "NOT APPROVED", color: RED, w: 190, h: 48 },
+  { id: "reviewed", name: "Reviewed", group: msg("Approval"), description: "Mark a document as read and checked by you.", style: "double", label: "REVIEWED", sub: "{date}", color: BLUE, w: 160, h: 60, tags: ["date"] },
+  { id: "verified", name: "Verified seal", group: msg("Approval"), description: "Round seal for checked records and certificates.", style: "seal", label: "VERIFIED", sub: "{date}", color: GREEN, font: "Times", w: 120, h: 120, tags: ["round", "circle"] },
+  { id: "checked", name: "Checked", group: msg("Approval"), description: "Quality or audit check done.", style: "box", label: "CHECKED", color: BLUE, w: 140, h: 44 },
+  { id: "completed", name: "Completed", group: msg("Approval"), description: "Work order, checklist or task finished.", style: "solid", label: "COMPLETED", color: GREEN, textColor: "#ffffff", w: 160, h: 40 },
+  { id: "pending", name: "Pending", group: msg("Approval"), description: "Waiting for a decision or a missing document.", style: "box", label: "PENDING", color: AMBER, w: 140, h: 44 },
+  { id: "for-review", name: "For review", group: msg("Approval"), description: "Send a draft round for comments.", style: "bar", label: "FOR REVIEW", color: AMBER, w: 170, h: 46 },
 
   // Finance
-  { id: "paid", name: "Paid", group: "Finance", description: "Settled invoice or bill, with the payment date.", style: "double", label: "PAID", sub: "{date}", color: GREEN, w: 140, h: 64, tags: ["invoice", "date"] },
-  { id: "received", name: "Received on date", group: "Finance", description: "Inward stamp for letters, bills and deliveries.", style: "double", label: "RECEIVED", sub: "{date}", color: BLUE, w: 160, h: 60, tags: ["inward", "date"] },
-  { id: "received-seal", name: "Received seal", group: "Finance", description: "Round inward seal for an office or reception desk.", style: "seal", label: "RECEIVED", sub: "{date}", color: NAVY, font: "Times", w: 120, h: 120, tags: ["round", "date"] },
-  { id: "posted", name: "Posted", group: "Finance", description: "Entry posted to the ledger.", style: "box", label: "POSTED", sub: "{date}", color: NAVY, w: 140, h: 58, tags: ["ledger", "accounts"] },
-  { id: "entered", name: "Entered", group: "Finance", description: "Recorded in the books or the system.", style: "bar", label: "ENTERED", sub: "{date}", color: SLATE, w: 150, h: 58, tags: ["accounts"] },
-  { id: "void", name: "Void", group: "Finance", description: "Cancel a cheque, receipt or invoice.", style: "box", label: "VOID", color: RED, w: 120, h: 50 },
-  { id: "overdue", name: "Overdue", group: "Finance", description: "Payment reminder on an unpaid invoice.", style: "solid", label: "OVERDUE", color: RED, textColor: "#ffffff", w: 140, h: 40, tags: ["invoice", "reminder"] },
+  { id: "paid", name: "Paid", group: msg("Finance"), description: "Settled invoice or bill, with the payment date.", style: "double", label: "PAID", sub: "{date}", color: GREEN, w: 140, h: 64, tags: ["invoice", "date"] },
+  { id: "received", name: "Received on date", group: msg("Finance"), description: "Inward stamp for letters, bills and deliveries.", style: "double", label: "RECEIVED", sub: "{date}", color: BLUE, w: 160, h: 60, tags: ["inward", "date"] },
+  { id: "received-seal", name: "Received seal", group: msg("Finance"), description: "Round inward seal for an office or reception desk.", style: "seal", label: "RECEIVED", sub: "{date}", color: NAVY, font: "Times", w: 120, h: 120, tags: ["round", "date"] },
+  { id: "posted", name: "Posted", group: msg("Finance"), description: "Entry posted to the ledger.", style: "box", label: "POSTED", sub: "{date}", color: NAVY, w: 140, h: 58, tags: ["ledger", "accounts"] },
+  { id: "entered", name: "Entered", group: msg("Finance"), description: "Recorded in the books or the system.", style: "bar", label: "ENTERED", sub: "{date}", color: SLATE, w: 150, h: 58, tags: ["accounts"] },
+  { id: "void", name: "Void", group: msg("Finance"), description: "Cancel a cheque, receipt or invoice.", style: "box", label: "VOID", color: RED, w: 120, h: 50 },
+  { id: "overdue", name: "Overdue", group: msg("Finance"), description: "Payment reminder on an unpaid invoice.", style: "solid", label: "OVERDUE", color: RED, textColor: "#ffffff", w: 140, h: 40, tags: ["invoice", "reminder"] },
 
   // Document status
-  { id: "draft", name: "Draft", group: "Document status", description: "Not final yet: contracts, reports, policies.", style: "box", label: "DRAFT", color: SLATE, w: 120, h: 44 },
-  { id: "final", name: "Final", group: "Document status", description: "The agreed, final version.", style: "solid", label: "FINAL", color: SLATE, textColor: "#ffffff", w: 110, h: 38 },
-  { id: "confidential", name: "Confidential", group: "Document status", description: "Limit who may read or forward it.", style: "double", label: "CONFIDENTIAL", color: RED, w: 200, h: 48 },
-  { id: "copy", name: "Copy", group: "Document status", description: "Mark a duplicate set as a copy.", style: "box", label: "COPY", color: SLATE, w: 110, h: 44 },
-  { id: "original", name: "Original seal", group: "Document status", description: "Round seal for the original of a signed set.", style: "seal", label: "ORIGINAL", color: NAVY, font: "Times", w: 116, h: 116, tags: ["round"] },
-  { id: "duplicate", name: "Duplicate", group: "Document status", description: "Second copy of a receipt or certificate.", style: "bar", label: "DUPLICATE", color: SLATE, w: 160, h: 42 },
-  { id: "sample", name: "Sample", group: "Document status", description: "Specimen documents and demo forms.", style: "box", label: "SAMPLE", color: VIOLET, w: 130, h: 44, tags: ["specimen"] },
-  { id: "urgent", name: "Urgent", group: "Document status", description: "Needs attention today.", style: "solid", label: "URGENT", color: RED, textColor: "#ffffff", w: 120, h: 38 },
-  { id: "internal", name: "Internal use only", group: "Document status", description: "Keep inside the organisation.", style: "double", label: "INTERNAL USE ONLY", color: SLATE, w: 220, h: 46 },
-  { id: "do-not-copy", name: "Do not copy", group: "Document status", description: "Ask readers not to photocopy or forward.", style: "box", label: "DO NOT COPY", color: RED, w: 170, h: 44 },
+  { id: "draft", name: "Draft", group: msg("Document status"), description: "Not final yet: contracts, reports, policies.", style: "box", label: "DRAFT", color: SLATE, w: 120, h: 44 },
+  { id: "final", name: "Final", group: msg("Document status"), description: "The agreed, final version.", style: "solid", label: "FINAL", color: SLATE, textColor: "#ffffff", w: 110, h: 38 },
+  { id: "confidential", name: "Confidential", group: msg("Document status"), description: "Limit who may read or forward it.", style: "double", label: "CONFIDENTIAL", color: RED, w: 200, h: 48 },
+  { id: "copy", name: "Copy", group: msg("Document status"), description: "Mark a duplicate set as a copy.", style: "box", label: "COPY", color: SLATE, w: 110, h: 44 },
+  { id: "original", name: "Original seal", group: msg("Document status"), description: "Round seal for the original of a signed set.", style: "seal", label: "ORIGINAL", color: NAVY, font: "Times", w: 116, h: 116, tags: ["round"] },
+  { id: "duplicate", name: "Duplicate", group: msg("Document status"), description: "Second copy of a receipt or certificate.", style: "bar", label: "DUPLICATE", color: SLATE, w: 160, h: 42 },
+  { id: "sample", name: "Sample", group: msg("Document status"), description: "Specimen documents and demo forms.", style: "box", label: "SAMPLE", color: VIOLET, w: 130, h: 44, tags: ["specimen"] },
+  { id: "urgent", name: "Urgent", group: msg("Document status"), description: "Needs attention today.", style: "solid", label: "URGENT", color: RED, textColor: "#ffffff", w: 120, h: 38 },
+  { id: "internal", name: "Internal use only", group: msg("Document status"), description: "Keep inside the organisation.", style: "double", label: "INTERNAL USE ONLY", color: SLATE, w: 220, h: 46 },
+  { id: "do-not-copy", name: "Do not copy", group: msg("Document status"), description: "Ask readers not to photocopy or forward.", style: "box", label: "DO NOT COPY", color: RED, w: 170, h: 44 },
 
   // Signing
-  { id: "sign-here", name: "Sign here", group: "Signing", description: "Flag pointing at the signature line.", style: "tab", label: "SIGN HERE", color: "#facc15", textColor: "#1f2937", w: 120, h: 30, tags: ["arrow", "flag"] },
-  { id: "initial-here", name: "Initial here", group: "Signing", description: "Flag for initials on each page.", style: "tab", label: "INITIAL HERE", color: "#fb923c", textColor: "#1f2937", w: 130, h: 30, tags: ["arrow", "flag"] },
-  { id: "date-here", name: "Date here", group: "Signing", description: "Flag for the date beside a signature.", style: "tab", label: "DATE HERE", color: "#7dd3fc", textColor: "#0f172a", w: 116, h: 30, tags: ["arrow", "flag"] },
-  { id: "signed", name: "Signed", group: "Signing", description: "Show a page has been signed, with the date.", style: "box", label: "SIGNED", sub: "{date}", color: NAVY, w: 140, h: 58, tags: ["date"] },
+  { id: "sign-here", name: "Sign here", group: msg("Signing"), description: "Flag pointing at the signature line.", style: "tab", label: "SIGN HERE", color: "#facc15", textColor: "#1f2937", w: 120, h: 30, tags: ["arrow", "flag"] },
+  { id: "initial-here", name: "Initial here", group: msg("Signing"), description: "Flag for initials on each page.", style: "tab", label: "INITIAL HERE", color: "#fb923c", textColor: "#1f2937", w: 130, h: 30, tags: ["arrow", "flag"] },
+  { id: "date-here", name: "Date here", group: msg("Signing"), description: "Flag for the date beside a signature.", style: "tab", label: "DATE HERE", color: "#7dd3fc", textColor: "#0f172a", w: 116, h: 30, tags: ["arrow", "flag"] },
+  { id: "signed", name: "Signed", group: msg("Signing"), description: "Show a page has been signed, with the date.", style: "box", label: "SIGNED", sub: "{date}", color: NAVY, w: 140, h: 58, tags: ["date"] },
 ];
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];

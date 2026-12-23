@@ -8,6 +8,8 @@ import { Chip, CopyButton, Panel } from "@/features/tools/kit/ui";
 import { Label, ZonePicker, localZone, useNow } from "./shared";
 import { formatTokens, iso8601, rfc2822, strftime } from "./time-core";
 import { zonedParts, zonedToEpoch, zoneCity } from "./tz-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const LOCALES = [
   ["en-US", "English (US)"],
@@ -50,6 +52,7 @@ export function parseInstant(raw: string, zone: string, now: number): number | n
 
 /** Format any date in ISO 8601, RFC 2822, Unix time, locale styles, or a custom strftime / token pattern. */
 export default function DateFormatter() {
+  const t = useT();
   const [input, setInput] = useState("now");
   const [zone, setZone] = useState(() => ({ zone: localZone(), label: zoneCity(localZone()) }));
   const [locale, setLocale] = useState<string>(() => {
@@ -100,45 +103,45 @@ export default function DateFormatter() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-        <Field label="Date and time" htmlFor="df-in" hint="“now”, a Unix timestamp, ISO 8601 (2026-12-02T09:30:00Z), RFC 2822, or a local date-time.">
+        <Field label={msg("Date and time")} htmlFor="df-in" hint={msg("“now”, a Unix timestamp, ISO 8601 (2026-12-02T09:30:00Z), RFC 2822, or a local date-time.")}>
           <div className="flex gap-2">
             <TextInput id="df-in" value={input} onChange={(e) => setInput(e.target.value)} className="font-mono" spellCheck={false} />
-            <button type="button" onClick={() => setInput("now")} className="inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft" aria-label="Use the current time, live">
-              <Clock size={13} /> Live
+            <button type="button" onClick={() => setInput("now")} className="inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft" aria-label={t("Use the current time, live")}>
+              <Clock size={13} />{" "}{t("Live")}
             </button>
           </div>
         </Field>
         <div className="grid grid-cols-[1fr_auto] items-end gap-2">
-          <Field label="Or pick" htmlFor="df-pick">
+          <Field label={msg("Or pick")} htmlFor="df-pick">
             <TextInput id="df-pick" type="datetime-local" step={1} onChange={(e) => pickLocal(e.target.value)} className="font-mono" />
           </Field>
           <button type="button" onClick={nowLocal} className="mb-0.5 rounded-lg border-2 border-ink bg-white px-2.5 py-2 text-xs font-bold text-ink hover:bg-butter-soft">
-            Freeze now
+            {t("Freeze now")}
           </button>
         </div>
         <div>
           <Label htmlFor="df-zone">Time zone · {zone.label}</Label>
-          <ZonePicker id="df-zone" placeholder="Change zone: city, PST, UTC…" onPick={(z, label) => setZone({ zone: z, label })} />
-          <p className="mt-1 text-[11px] text-ink-muted">Inputs without an offset are read in this zone; outputs are shown in it.</p>
+          <ZonePicker id="df-zone" placeholder={msg("Change zone: city, PST, UTC…")} onPick={(z, label) => setZone({ zone: z, label })} />
+          <p className="mt-1 text-[11px] text-ink-muted">{t("Inputs without an offset are read in this zone; outputs are shown in it.")}</p>
         </div>
-        <Field label="Language for names" htmlFor="df-locale">
+        <Field label={msg("Language for names")} htmlFor="df-locale">
           <Select id="df-locale" value={locale} onChange={setLocale} options={LOCALES.map(([value, label]) => ({ value, label }))} />
         </Field>
         <div className="space-y-2 border-t-2 border-ink/10 pt-3">
           <SegmentedControl
             size="sm"
-            label="Custom pattern"
+            label={msg("Custom pattern")}
             value={style}
             onChange={(v) => {
               setStyle(v);
               setPattern(v === "strftime" ? "%A, %B %-d, %Y %I:%M %p" : "dddd, MMMM Do YYYY [at] h:mm A");
             }}
             options={[
-              { value: "tokens", label: "Moment / Day.js tokens" },
-              { value: "strftime", label: "strftime (%Y-%m-%d)" },
+              { value: "tokens", label: msg("Moment / Day.js tokens") },
+              { value: "strftime", label: msg("strftime (%Y-%m-%d)") },
             ]}
           />
-          <TextInput aria-label="Pattern" value={pattern} onChange={(e) => setPattern(e.target.value)} className="font-mono" spellCheck={false} />
+          <TextInput aria-label={t("Pattern")} value={pattern} onChange={(e) => setPattern(e.target.value)} className="font-mono" spellCheck={false} />
           <div className="flex flex-wrap gap-1">
             {(style === "strftime" ? STRF_PRESETS : TOKEN_PRESETS).map((p) => (
               <Chip key={p} active={pattern === p} onClick={() => setPattern(p)}>
@@ -154,12 +157,12 @@ export default function DateFormatter() {
           <>
             <div className="flex items-center gap-3 rounded-xl border-2 border-ink bg-butter p-3 shadow-chunky-sm">
               <div className="min-w-0 flex-1">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Custom {live ? "· live" : ""}</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Custom {live ? t("· live") : ""}</p>
                 <p className="break-words font-display text-xl font-extrabold text-ink">{custom || "—"}</p>
               </div>
               <CopyButton text={custom} />
             </div>
-            <Panel title="Standard formats" bodyClassName="p-0">
+            <Panel title={msg("Standard formats")} bodyClassName="p-0">
               <ul className="kp-scroll max-h-[calc(100dvh-330px)] divide-y divide-ink/10 overflow-auto">
                 {rows.map(([k, v]) => (
                   <li key={k} className="group flex items-center gap-3 px-3 py-1.5">
@@ -172,7 +175,7 @@ export default function DateFormatter() {
             </Panel>
           </>
         ) : (
-          <Notice tone="warning">Couldn&apos;t read that date. Try 2026-12-02 14:30, 1796202307 or Wed, 02 Dec 2026 09:05:07 GMT.</Notice>
+          <Notice tone="warning">{t("Couldn't read that date. Try 2026-12-02 14:30, 1796202307 or Wed, 02 Dec 2026 09:05:07 GMT.")}</Notice>
         )}
       </div>
     </div>

@@ -8,6 +8,8 @@ import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { EXTRACT_KINDS, JOINERS, domains, extract, isExtractKind, numberStats, type ExtractKind, type ExtractOptions, type JoinStyle } from "./extract-core";
 import { InputPanel, Notice, OptionsBar, OutputPanel, StatusLine, useUndoableText } from "./shell";
 import { extractWithAiAction } from "./text-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `Hi team, the launch is on 14 March. Questions go to priya.sharma@example.com or support@kissthepdf.example.
 Docs: https://example.com/docs/getting-started and www.example.org/pricing (see the FAQ).
@@ -16,16 +18,17 @@ Follow @kissthepdf and use #FreeTools #NoUpload. Staging server: 10.0.0.12
 Repeat contact: Priya.Sharma@example.com`;
 
 const JOIN_OPTIONS: { value: JoinStyle; label: string }[] = [
-  { value: "lines", label: "One per line" },
-  { value: "comma", label: "Comma separated" },
-  { value: "semicolon", label: "Semicolon separated" },
-  { value: "space", label: "Space separated" },
+  { value: "lines", label: msg("One per line") },
+  { value: "comma", label: msg("Comma separated") },
+  { value: "semicolon", label: msg("Semicolon separated") },
+  { value: "space", label: msg("Space separated") },
 ];
 
 type Active = ExtractKind | "ai";
 
 /** Pull emails, links, phone numbers, numbers, hashtags, mentions and IPs out of any text. */
 export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
+  const t = useT();
   const input = useUndoableText();
   const [active, setActive] = useState<Active>(isExtractKind(kind) ? kind : "emails");
   const [o, setO] = useState<ExtractOptions>({ unique: true, sort: false, ignoreCase: true });
@@ -49,7 +52,7 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
   return (
     <div className="w-full space-y-3 text-left">
       <OptionsBar>
-        <div className="flex w-full flex-wrap items-center gap-1.5" role="group" aria-label="What to extract">
+        <div className="flex w-full flex-wrap items-center gap-1.5" role="group" aria-label={t("What to extract")}>
           {EXTRACT_KINDS.map((k) => (
             <Chip key={k.id} active={active === k.id} onClick={() => setActive(k.id)}>
               {k.label}
@@ -63,7 +66,7 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
           )}
           <AiAssist
             className="ml-auto"
-            title="AI extract"
+            title={msg("AI extract")}
             actions={[
               extractWithAiAction(input.text, (items, what) => {
                 setAi({ items, what, source: input.text });
@@ -72,19 +75,19 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
             ]}
           />
         </div>
-        <Field label="Output" htmlFor="ex-join">
+        <Field label={msg("Output")} htmlFor="ex-join">
           <Select id="ex-join" value={join} onChange={setJoin} options={JOIN_OPTIONS} />
         </Field>
         <div className="flex flex-wrap gap-x-4 gap-y-2 pb-2">
-          <Checkbox id="ex-unique" label="Remove duplicates" checked={o.unique} onChange={(v) => setO((p) => ({ ...p, unique: v }))} />
-          <Checkbox id="ex-case" label="Ignore case" checked={o.ignoreCase} onChange={(v) => setO((p) => ({ ...p, ignoreCase: v }))} />
-          <Checkbox id="ex-sort" label="Sort" checked={o.sort} onChange={(v) => setO((p) => ({ ...p, sort: v }))} />
+          <Checkbox id="ex-unique" label={msg("Remove duplicates")} checked={o.unique} onChange={(v) => setO((p) => ({ ...p, unique: v }))} />
+          <Checkbox id="ex-case" label={msg("Ignore case")} checked={o.ignoreCase} onChange={(v) => setO((p) => ({ ...p, ignoreCase: v }))} />
+          <Checkbox id="ex-sort" label={msg("Sort")} checked={o.sort} onChange={(v) => setO((p) => ({ ...p, sort: v }))} />
         </div>
       </OptionsBar>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <InputPanel value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder="Paste text, an email thread, HTML, a CSV or a log file…" id="ex-input" />
-        <OutputPanel title={`${label} found`} value={output} fileName={`${active === "ai" ? "extracted" : active}.txt`} placeholder="Matches appear here as you paste." />
+        <InputPanel value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder={msg("Paste text, an email thread, HTML, a CSV or a log file…")} id="ex-input" />
+        <OutputPanel title={`${label} found`} value={output} fileName={`${active === "ai" ? "extracted" : active}.txt`} placeholder={msg("Matches appear here as you paste.")} />
       </div>
 
       <div className="space-y-2">
@@ -96,16 +99,16 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
         )}
         {doms.length > 1 && (
           <p className="text-xs text-ink-soft">
-            <span className="font-bold">Domains:</span> {doms.slice(0, 12).map((d) => `${d.value} (${d.count})`).join(" · ")}
+            <span className="font-bold">{t("Domains:")}</span> {doms.slice(0, 12).map((d) => `${d.value} (${d.count})`).join(" · ")}
           </p>
         )}
         {o.unique && repeated.length > 0 && (
           <p className="text-xs text-ink-soft">
-            <span className="font-bold">Repeated:</span> {repeated.slice(0, 10).map((d) => `${d.value} ×${d.count}`).join(" · ")}
+            <span className="font-bold">{t("Repeated:")}</span> {repeated.slice(0, 10).map((d) => `${d.value} ×${d.count}`).join(" · ")}
           </p>
         )}
         <StatusLine>
-          {result.items.length.toLocaleString()} {o.unique ? "unique" : ""} of {result.total.toLocaleString()} found
+          {result.items.length.toLocaleString()} {o.unique ? t("unique") : ""} of {result.total.toLocaleString()} found
         </StatusLine>
       </div>
     </div>

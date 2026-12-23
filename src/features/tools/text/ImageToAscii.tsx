@@ -7,14 +7,16 @@ import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ASCII, coloredHtml, imageToAscii, type AsciiCharset, type AsciiOptions } from "./ascii-core";
 import { Notice, paneHeight, smallBtn } from "./shell";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const CHARSETS: { value: AsciiCharset; label: string }[] = [
-  { value: "standard", label: "Classic ( .:-=+*#%@)" },
-  { value: "detailed", label: "Detailed (70 characters)" },
-  { value: "blocks", label: "Blocks (░▒▓█)" },
-  { value: "braille", label: "Braille dots (fine detail)" },
-  { value: "binary", label: "Binary (0 1)" },
-  { value: "custom", label: "Custom characters" },
+  { value: "standard", label: msg("Classic ( .:-=+*#%@)") },
+  { value: "detailed", label: msg("Detailed (70 characters)") },
+  { value: "blocks", label: msg("Blocks (░▒▓█)") },
+  { value: "braille", label: msg("Braille dots (fine detail)") },
+  { value: "binary", label: msg("Binary (0 1)") },
+  { value: "custom", label: msg("Custom characters") },
 ];
 
 /** Largest side we sample from; plenty for 400 columns and keeps big photos fast. */
@@ -64,6 +66,7 @@ function samplePixels(): Pixels {
 
 /** Turn a photo or logo into ASCII, block or braille text art, with a coloured HTML export. */
 export default function ImageToAscii() {
+  const t = useT();
   const [px, setPx] = useState<Pixels | null>(null);
   const [o, setO] = useState<AsciiOptions>(DEFAULT_ASCII);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +100,7 @@ export default function ImageToAscii() {
 
   return (
     <div className="grid w-full gap-3 text-left lg:grid-cols-[320px_minmax(0,1fr)]">
-      <Panel title="Image and settings" className="lg:h-[clamp(420px,calc(100dvh-300px),680px)]" bodyClassName="kp-scroll overflow-auto space-y-3">
+      <Panel title={msg("Image and settings")} className="lg:h-[clamp(420px,calc(100dvh-300px),680px)]" bodyClassName="kp-scroll overflow-auto space-y-3">
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
@@ -107,19 +110,19 @@ export default function ImageToAscii() {
           className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-ink bg-cream p-3 text-center"
         >
           <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-violet px-3 py-1.5 font-display text-sm font-bold text-white shadow-chunky-sm">
-            <ImageUp size={15} aria-hidden="true" /> Choose image
+            <ImageUp size={15} aria-hidden="true" />{" "}{t("Choose image")}
           </button>
-          <p className="text-xs text-ink-soft">or drop it here · JPG, PNG, WebP, GIF</p>
+          <p className="text-xs text-ink-soft">{t("or drop it here · JPG, PNG, WebP, GIF")}</p>
           <button type="button" onClick={() => setPx(samplePixels())} className={smallBtn}>
-            Try a sample
+            {t("Try a sample")}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => (open(e.target.files?.[0]), (e.target.value = ""))} />
         </div>
-        <Field label="Characters" htmlFor="ia-set">
+        <Field label={msg("Characters")} htmlFor="ia-set">
           <Select id="ia-set" value={o.charset} onChange={(v) => set("charset", v)} options={CHARSETS} />
         </Field>
         {o.charset === "custom" && (
-          <Field label="Light → dark characters" htmlFor="ia-custom">
+          <Field label={msg("Light → dark characters")} htmlFor="ia-custom">
             <TextInput id="ia-custom" value={o.custom} onChange={(e) => set("custom", e.target.value)} className="font-mono" />
           </Field>
         )}
@@ -133,15 +136,15 @@ export default function ImageToAscii() {
           <RangeInput id="ia-contrast" value={o.contrast} onChange={(v) => set("contrast", v)} min={-100} max={100} step={5} />
         </Field>
         <div className="flex flex-col gap-2">
-          <Checkbox id="ia-invert" label="Invert (for dark backgrounds)" checked={o.invert} onChange={(v) => set("invert", v)} />
-          <Checkbox id="ia-dither" label="Dithering" checked={o.dither} onChange={(v) => set("dither", v)} />
-          <Checkbox id="ia-color" label="Colour preview" checked={color} onChange={setColor} />
-          <Checkbox id="ia-dark" label="Dark preview background" checked={dark} onChange={setDark} />
+          <Checkbox id="ia-invert" label={msg("Invert (for dark backgrounds)")} checked={o.invert} onChange={(v) => set("invert", v)} />
+          <Checkbox id="ia-dither" label={msg("Dithering")} checked={o.dither} onChange={(v) => set("dither", v)} />
+          <Checkbox id="ia-color" label={msg("Colour preview")} checked={color} onChange={setColor} />
+          <Checkbox id="ia-dark" label={msg("Dark preview background")} checked={dark} onChange={setDark} />
         </div>
       </Panel>
 
       <Panel
-        title={art ? `${art.columns} × ${art.rows} characters` : "ASCII art"}
+        title={art ? `${art.columns} × ${art.rows} characters` : msg("ASCII art")}
         bodyClassName="p-0"
         className={cn(paneHeight, "lg:h-[clamp(420px,calc(100dvh-300px),680px)]")}
         actions={
@@ -154,7 +157,7 @@ export default function ImageToAscii() {
       >
         <div ref={box} className={cn("kp-scroll h-full overflow-auto p-3", dark ? "bg-ink" : "bg-white")}>
           {art ? (
-            <pre aria-label="ASCII art" className={cn("m-0 font-mono leading-none", dark ? "text-white" : "text-ink")} style={{ fontSize: `${fontSize}px`, letterSpacing: 0 }}>
+            <pre aria-label={t("ASCII art")} className={cn("m-0 font-mono leading-none", dark ? "text-white" : "text-ink")} style={{ fontSize: `${fontSize}px`, letterSpacing: 0 }}>
               {color
                 ? art.text.split("\n").map((line, y) => (
                     <span key={y}>
@@ -169,7 +172,7 @@ export default function ImageToAscii() {
                 : art.text}
             </pre>
           ) : (
-            <p className="text-sm text-ink-muted">Choose an image to turn it into text art. It is read on your device and never uploaded.</p>
+            <p className="text-sm text-ink-muted">{t("Choose an image to turn it into text art. It is read on your device and never uploaded.")}</p>
           )}
         </div>
       </Panel>

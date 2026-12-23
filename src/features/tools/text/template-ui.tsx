@@ -11,6 +11,7 @@ import { footerLabel, indentParagraphs } from "./text-pdf";
 import type { TextPdfStyle } from "./text-pdf-styles";
 import { mdFontStack, mdStyleFonts, type MdStyle } from "./md-styles";
 import type { DocTemplate } from "./doc-templates";
+import { useT } from "@/i18n/client";
 
 /** @font-face rules for the library fonts the thumbnails use. Fonts download only when a thumbnail draws with them. */
 export function FontFaces({ fonts }: { fonts: PageFontKey[] }) {
@@ -35,6 +36,7 @@ export function TemplateDrawer<T extends TemplateMeta>({
   children: React.ReactNode;
   hint?: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
@@ -57,7 +59,7 @@ export function TemplateDrawer<T extends TemplateMeta>({
             hint
           )}
         </span>
-        <span className="shrink-0 text-xs font-bold text-violet">{open ? "Hide" : "Browse"}</span>
+        <span className="shrink-0 text-xs font-bold text-violet">{open ? t("Hide") : t("Browse")}</span>
         <ChevronDown size={15} className={cn("shrink-0 text-ink transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open && (
@@ -191,6 +193,7 @@ export function TextPdfThumb({ style, title = "Project notes" }: { style: TextPd
 
 /** A live miniature of a Markdown print style, drawn from the style's tokens at reduced scale. */
 export function MdStyleThumb({ style: st }: { style: MdStyle }) {
+  const t = useT();
   const a = st.accent;
   const line = `color-mix(in srgb,${a} 30%,${st.paper})`;
   const h1: React.CSSProperties = {
@@ -246,35 +249,35 @@ export function MdStyleThumb({ style: st }: { style: MdStyle }) {
             color: st.ink,
           }}
         >
-          <div style={h1}>Quarterly review</div>
+          <div style={h1}>{t("Quarterly review")}</div>
           <p style={{ margin: "0 0 8px" }}>
-            Revenue grew <strong>18%</strong> and churn fell for the third month. See the <span style={{ color: a, textDecoration: "underline" }}>full dashboard</span> for detail.
+            Revenue grew <strong>18%</strong> and churn fell for the third month. See the <span style={{ color: a, textDecoration: "underline" }}>{t("full dashboard")}</span> for detail.
           </p>
-          <div style={h2}>Highlights</div>
+          <div style={h2}>{t("Highlights")}</div>
           <ul style={{ margin: "0 0 8px", paddingLeft: 20 }}>
-            <li>New onboarding is live</li>
+            <li>{t("New onboarding is live")}</li>
             <li>
               Exports use <code style={{ fontFamily: mdFontStack(st.mono), background: st.soft, padding: "0 4px", borderRadius: 4, fontSize: "0.88em" }}>v2</code>
             </li>
           </ul>
-          <div style={{ ...quote, margin: "0 0 8px" }}>Small steps, every week.</div>
+          <div style={{ ...quote, margin: "0 0 8px" }}>{t("Small steps, every week.")}</div>
           <table style={{ borderCollapse: "collapse", fontSize: "0.85em", marginBottom: 8 }}>
             <tbody>
               <tr>
-                <th style={cell(true, false)}>Team</th>
-                <th style={cell(true, false)}>Goal</th>
+                <th style={cell(true, false)}>{t("Team")}</th>
+                <th style={cell(true, false)}>{t("Goal")}</th>
               </tr>
               <tr>
-                <td style={cell(false, false)}>Growth</td>
-                <td style={cell(false, false)}>On track</td>
+                <td style={cell(false, false)}>{t("Growth")}</td>
+                <td style={cell(false, false)}>{t("On track")}</td>
               </tr>
               <tr>
-                <td style={cell(false, true)}>Platform</td>
-                <td style={cell(false, true)}>At risk</td>
+                <td style={cell(false, true)}>{t("Platform")}</td>
+                <td style={cell(false, true)}>{t("At risk")}</td>
               </tr>
             </tbody>
           </table>
-          <pre style={{ background: st.preBg, color: st.preInk, fontFamily: mdFontStack(st.mono), fontSize: 12, padding: "6px 9px", borderRadius: 6, margin: 0 }}>npm run report</pre>
+          <pre style={{ background: st.preBg, color: st.preInk, fontFamily: mdFontStack(st.mono), fontSize: 12, padding: "6px 9px", borderRadius: 6, margin: 0 }}>{t("npm run report")}</pre>
         </div>
       </div>
     </div>

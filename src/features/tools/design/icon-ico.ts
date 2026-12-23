@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Pure icon packaging logic (no DOM): the .ico encoder, the favicon file set,
  * site.webmanifest, the HTML snippet, and the iOS / Android app icon sets.
@@ -10,7 +11,7 @@ const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 /** Reads width/height from a PNG's IHDR chunk. */
 export function pngSize(png: Uint8Array): { width: number; height: number } {
-  if (png.length < 24 || PNG_SIG.some((b, i) => png[i] !== b)) throw new Error("Not a PNG image.");
+  if (png.length < 24 || PNG_SIG.some((b, i) => png[i] !== b)) throw new Error(msg("Not a PNG image."));
   const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
   return { width: dv.getUint32(16), height: dv.getUint32(20) };
 }
@@ -20,7 +21,7 @@ export function pngSize(png: Uint8Array): { width: number; height: number } {
  * format every browser and Windows Vista+ reads). Each image may be up to 256 px.
  */
 export function encodeIco(pngs: Uint8Array[]): Uint8Array {
-  if (!pngs.length) throw new Error("An .ico needs at least one image.");
+  if (!pngs.length) throw new Error(msg("An .ico needs at least one image."));
   const header = 6;
   const entry = 16;
   let offset = header + entry * pngs.length;
@@ -32,7 +33,7 @@ export function encodeIco(pngs: Uint8Array[]): Uint8Array {
   dv.setUint16(4, pngs.length, true);
   pngs.forEach((png, i) => {
     const { width, height } = pngSize(png);
-    if (width > 256 || height > 256) throw new Error("ICO images can be at most 256×256.");
+    if (width > 256 || height > 256) throw new Error(msg("ICO images can be at most 256×256."));
     const e = header + entry * i;
     out[e] = width === 256 ? 0 : width; // 0 means 256
     out[e + 1] = height === 256 ? 0 : height;

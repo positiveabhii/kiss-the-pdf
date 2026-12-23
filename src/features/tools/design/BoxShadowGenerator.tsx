@@ -11,11 +11,14 @@ import { DesignAiRow } from "./ai-preview";
 import { shadowAction } from "./design-ai";
 import { BOX_SHADOW_TEMPLATES, type BoxShadowTemplate } from "./templates/shadows";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const L = (x: number, y: number, blur: number, spread: number, opacity: number, color = "#000000", inset = false): ShadowLayer => ({ x, y, blur, spread, color, opacity, inset });
 
 
 export default function BoxShadowGenerator() {
+  const t = useT();
   const t0 = BOX_SHADOW_TEMPLATES[6];
   const [layers, setLayers] = useState<ShadowLayer[]>(t0.layers);
   const [sel, setSel] = useState(0);
@@ -43,7 +46,7 @@ export default function BoxShadowGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Shadow templates"
+            title={msg("Shadow templates")}
             templates={BOX_SHADOW_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -55,8 +58,8 @@ export default function BoxShadowGenerator() {
             )}
           />
           <DesignAiRow
-            title="AI shadow"
-            hint="Describe the look, e.g. soft floating card."
+            title={msg("AI shadow")}
+            hint={msg("Describe the look, e.g. soft floating card.")}
             actions={[
               {
                 ...shadowAction(layers, (r) => {
@@ -74,18 +77,18 @@ export default function BoxShadowGenerator() {
             ]}
           />
           <div className="space-y-2">
-            <GroupLabel>Layers · {layers.length}</GroupLabel>
+            <GroupLabel>{t("Layers · {count}", { count: layers.length })}</GroupLabel>
             <div className="flex flex-wrap items-center gap-1.5">
               {layers.map((l, j) => (
                 <span key={j} className={cn("inline-flex items-center rounded-lg border-2 border-ink text-xs font-bold", j === i ? "bg-ink text-white" : "bg-white text-ink")}>
                   <button type="button" onClick={() => setSel(j)} aria-pressed={j === i} className="px-2 py-1">
-                    {l.inset ? "Inset " : ""}
+                    {l.inset ? t("Inset ") : ""}
                     {j + 1}
                   </button>
                   {layers.length > 1 && (
                     <button
                       type="button"
-                      aria-label={`Remove layer ${j + 1}`}
+                      aria-label={t("Remove layer {n}", { n: j + 1 })}
                       onClick={() => {
                         setLayers((ls) => ls.filter((_, k) => k !== j));
                         setSel((s) => Math.max(0, s > j ? s - 1 : s === j ? s - 1 : s));
@@ -104,50 +107,50 @@ export default function BoxShadowGenerator() {
                   setSel(layers.length);
                 }}
               >
-                <Plus size={13} /> Add
+                <Plus size={13} />{" "}{t("Add")}
               </SmallButton>
               <SmallButton
                 disabled={layers.length >= 8}
-                ariaLabel="Duplicate layer"
+                ariaLabel={msg("Duplicate layer")}
                 onClick={() => {
                   setLayers((ls) => [...ls.slice(0, i + 1), { ...cur }, ...ls.slice(i + 1)]);
                   setSel(i + 1);
                 }}
               >
-                <Copy size={13} /> Duplicate
+                <Copy size={13} />{" "}{t("Duplicate")}
               </SmallButton>
             </div>
           </div>
 
           <div className="grid gap-3 rounded-lg border-2 border-ink/15 p-3">
-            <Field label="Horizontal offset" htmlFor="bs-x">
+            <Field label={msg("Horizontal offset")} htmlFor="bs-x">
               <RangeInput id="bs-x" min={-100} max={100} value={cur.x} onChange={(v) => set({ x: v })} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Vertical offset" htmlFor="bs-y">
+            <Field label={msg("Vertical offset")} htmlFor="bs-y">
               <RangeInput id="bs-y" min={-100} max={100} value={cur.y} onChange={(v) => set({ y: v })} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Blur" htmlFor="bs-blur">
+            <Field label={msg("Blur")} htmlFor="bs-blur">
               <RangeInput id="bs-blur" min={0} max={150} value={cur.blur} onChange={(v) => set({ blur: v })} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Spread" htmlFor="bs-spread">
+            <Field label={msg("Spread")} htmlFor="bs-spread">
               <RangeInput id="bs-spread" min={-50} max={50} value={cur.spread} onChange={(v) => set({ spread: v })} format={(v) => `${v}px`} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <ColorField id="bs-color" label="Colour" value={cur.color} onChange={(c) => set({ color: c })} />
-              <Field label="Opacity" htmlFor="bs-op">
+              <ColorField id="bs-color" label={msg("Colour")} value={cur.color} onChange={(c) => set({ color: c })} />
+              <Field label={msg("Opacity")} htmlFor="bs-op">
                 <RangeInput id="bs-op" min={0} max={100} value={cur.opacity} onChange={(v) => set({ opacity: v })} format={(v) => `${v}%`} />
               </Field>
             </div>
-            <Checkbox id="bs-inset" label="Inset (inner shadow)" checked={cur.inset} onChange={(v) => set({ inset: v })} />
+            <Checkbox id="bs-inset" label={msg("Inset (inner shadow)")} checked={cur.inset} onChange={(v) => set({ inset: v })} />
           </div>
 
           <div className="space-y-2">
-            <GroupLabel>Preview</GroupLabel>
+            <GroupLabel>{t("Preview")}</GroupLabel>
             <div className="grid grid-cols-2 gap-3">
-              <ColorField id="bs-box" label="Box" value={box} onChange={setBox} />
-              <ColorField id="bs-stage" label="Background" value={stage} onChange={setStage} />
+              <ColorField id="bs-box" label={msg("Box")} value={box} onChange={setBox} />
+              <ColorField id="bs-stage" label={msg("Background")} value={stage} onChange={setStage} />
             </div>
-            <Field label="Corner radius" htmlFor="bs-radius">
+            <Field label={msg("Corner radius")} htmlFor="bs-radius">
               <RangeInput id="bs-radius" min={0} max={100} value={radius} onChange={setRadius} format={(v) => `${v}px`} />
             </Field>
           </div>

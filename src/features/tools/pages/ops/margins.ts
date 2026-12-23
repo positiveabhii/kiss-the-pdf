@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "../../organization/ops/errors";
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 import {
   checkAborted,
@@ -52,9 +54,9 @@ export async function addMargins(
       const innerW = w - m.left - m.right;
       const innerH = h - m.top - m.bottom;
       if (innerW < 10 || innerH < 10) {
-        throw new UserFacingError(
-          `The margins leave no room for content on page ${pageIndices[n] + 1}. Use smaller margins.`
-        );
+        throw new TemplatedError(msg("The margins leave no room for content on page {page}. Use smaller margins."), {
+          page: pageIndices[n] + 1,
+        });
       }
       const k = Math.min(innerW / w, innerH / h);
       const tx = m.left + (innerW - k * w) / 2;

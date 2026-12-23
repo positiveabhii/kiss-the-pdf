@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { Chip, CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
 
 /** Code output with tabs (CSS / Tailwind / JSON…), copy and download. Used by the typography tools. */
 export function CodeTabs({ outputs, maxHeight = "28dvh" }: { outputs: { label: string; code: string; fileName?: string; mime?: string }[]; maxHeight?: string }) {
+  const t = useT();
   const [tab, setTab] = useState(0);
   const current = outputs[Math.min(tab, outputs.length - 1)];
   if (!current) return null;
@@ -14,7 +16,7 @@ export function CodeTabs({ outputs, maxHeight = "28dvh" }: { outputs: { label: s
         <span className="flex flex-wrap gap-1.5 normal-case tracking-normal">
           {outputs.map((o, i) => (
             <Chip key={o.label} active={i === tab} onClick={() => setTab(i)}>
-              {o.label}
+              {t(o.label)}
             </Chip>
           ))}
         </span>

@@ -8,6 +8,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { parseFragment } from "./p2p/link";
 import { ManualReceiver, RelayReceiver } from "./p2p/Receiver";
 import Sender from "./p2p/Sender";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * P2P File Transfer: one browser sends a file straight to another over
@@ -24,6 +26,7 @@ const subscribe = (cb: () => void) => {
 };
 
 export default function P2pFileTransfer() {
+  const t = useT();
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
   const [tab, setTab] = useState<"send" | "receive">("send");
   const frag = parseFragment(hash);
@@ -47,10 +50,9 @@ export default function P2pFileTransfer() {
     <Workbench>
       {frag.kind === "invalid" && (
         <Notice tone="error">
-          This link is incomplete or was changed, so it can&apos;t find the sender. Ask the sender to copy the whole link again (it ends with a long code after
-          the #).{" "}
+          {t("This link is incomplete or was changed, so it can't find the sender. Ask the sender to copy the whole link again (it ends with a long code after the #).")}{" "}
           <SecondaryButton className="mt-2" onClick={() => (window.location.hash = "")}>
-            Send a file instead
+            {t("Send a file instead")}
           </SecondaryButton>
         </Notice>
       )}
@@ -61,8 +63,8 @@ export default function P2pFileTransfer() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: "send", label: "Send a file", icon: <Send size={14} /> },
-              { value: "receive", label: "Receive with a code", icon: <Download size={14} /> },
+              { value: "send", label: msg("Send a file"), icon: <Send size={14} /> },
+              { value: "receive", label: msg("Receive with a code"), icon: <Download size={14} /> },
             ]}
           />
           {tab === "send" ? <Sender /> : <ManualReceiver />}

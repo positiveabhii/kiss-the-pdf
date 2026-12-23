@@ -11,8 +11,8 @@ export default function FactorialCalculator() {
 
   const result = useMemo(() => {
     const t = raw.trim();
-    if (!t) return { error: "Enter a whole number." };
-    if (!/^\d+$/.test(t)) return { error: "Factorial is defined for whole numbers 0, 1, 2, … (for decimals use the gamma function in the Scientific Calculator: 0.5! works there)." };
+    if (!t) return { error: msg("Enter a whole number.") };
+    if (!/^\d+$/.test(t)) return { error: msg("Factorial is defined for whole numbers 0, 1, 2, … (for decimals use the gamma function in the Scientific Calculator: 0.5! works there).") };
     const n = Number(t);
     if (n > FACTORIAL_LIMIT) return { error: `Enter a number up to ${num(FACTORIAL_LIMIT, 0)}. ${num(FACTORIAL_LIMIT, 0)}! already has about 99,000 digits.` };
     const v = factorial(n);
@@ -50,9 +50,9 @@ export default function FactorialCalculator() {
             <StatGrid
               columns={3}
               items={[
-                { label: "Digits", value: num(result.s.length, 0) },
-                { label: "Trailing zeros", value: num(result.zeros, 0), hint: "⌊n/5⌋ + ⌊n/25⌋ + …" },
-                { label: "Scientific", value: scientific(result.s, 8) },
+                { label: msg("Digits"), value: num(result.s.length, 0) },
+                { label: msg("Trailing zeros"), value: num(result.zeros, 0), hint: "⌊n/5⌋ + ⌊n/25⌋ + …" },
+                { label: msg("Scientific"), value: scientific(result.s, 8) },
               ]}
             />
             <CodeOutput title={`Exact value of ${result.n}!`} code={result.s} fileName={`factorial-${result.n}.txt`} wrap className="max-h-[40vh]" />

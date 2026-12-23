@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+
 /**
  * JSON → TypeScript interfaces / type aliases, and Zod schemas.
  *
@@ -156,7 +158,7 @@ function prepare(samples: unknown[], opts: TsOptions): { root: Node; rootIsList:
 }
 
 export function jsonToTypeScript(samples: unknown[], opts: TsOptions = {}): string {
-  if (!samples.length) throw new Error("Add at least one JSON sample.");
+  if (!samples.length) throw new Error(msg("Add at least one JSON sample."));
   const rootName = pascalCase(opts.rootName || "Root");
   const exp = opts.exported !== false ? "export " : "";
   const ro = opts.readonly ? "readonly " : "";
@@ -195,7 +197,7 @@ export function jsonToTypeScript(samples: unknown[], opts: TsOptions = {}): stri
 }
 
 export function jsonToZod(samples: unknown[], opts: TsOptions = {}): string {
-  if (!samples.length) throw new Error("Add at least one JSON sample.");
+  if (!samples.length) throw new Error(msg("Add at least one JSON sample."));
   const rootName = pascalCase(opts.rootName || "Root");
   const { root, rootIsList } = prepare(samples, opts);
   const namer = new Namer();

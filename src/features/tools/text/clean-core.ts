@@ -5,6 +5,7 @@
  */
 
 import { htmlToText } from "./html-parse";
+import { makeTranslate } from "@/i18n/format";
 
 export type TrimMode = "none" | "both" | "start" | "end";
 export type EmptyMode = "keep" | "collapse" | "remove";
@@ -81,40 +82,39 @@ export type CleanReport = {
   changes: string[];
 };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
-
-export function cleanText(input: string, o: CleanOptions): CleanReport {
+export function cleanText(input: string, o: CleanOptions, t = makeTranslate(undefined)): CleanReport {
+  const num = (n: number) => n.toLocaleString("en");
   const changes: string[] = [];
   let text = input.replace(/\r\n?/g, "\n");
 
   if (o.stripHtml && /<[a-zA-Z!/][^>]*>|&[#a-zA-Z0-9]+;/.test(text)) {
     const before = text.length;
     text = htmlToText(text, { bullets: true });
-    changes.push(`HTML removed (${plural(before - text.length, "character")} shorter)`);
+    changes.push(before - text.length === 1 ? t("HTML removed ({count} character shorter)", { count: num(before - text.length) }) : t("HTML removed ({count} characters shorter)", { count: num(before - text.length) }));
   }
   if (o.invisible) {
     const n = text.match(INVISIBLE)?.length ?? 0;
     if (n) {
       text = text.replace(INVISIBLE, "");
-      changes.push(`${plural(n, "invisible character")} removed`);
+      changes.push(n === 1 ? t("{count} invisible character removed", { count: num(n) }) : t("{count} invisible characters removed", { count: num(n) }));
     }
   }
   if (o.unicodeSpaces) {
     const n = text.match(UNICODE_SPACES)?.length ?? 0;
     if (n) {
       text = text.replace(UNICODE_SPACES, " ");
-      changes.push(`${plural(n, "non-breaking or special space")} made normal`);
+      changes.push(n === 1 ? t("{count} non-breaking or special space made normal", { count: num(n) }) : t("{count} non-breaking or special spaces made normal", { count: num(n) }));
     }
   }
   if (o.smartQuotes) {
     let n = 0;
     for (const [re, rep] of QUOTES) text = text.replace(re, () => (n++, rep));
-    if (n) changes.push(`${plural(n, "curly quote")} straightened`);
+    if (n) changes.push(n === 1 ? t("{count} curly quote straightened", { count: num(n) }) : t("{count} curly quotes straightened", { count: num(n) }));
   }
   if (o.typography) {
     let n = 0;
     for (const [re, rep] of TYPOGRAPHY) text = text.replace(re, () => (n++, rep));
-    if (n) changes.push(`${plural(n, "dash, ellipsis or bullet", "dashes, ellipses or bullets")} converted`);
+    if (n) changes.push(n === 1 ? t("{count} dash, ellipsis or bullet converted", { count: num(n) }) : t("{count} dashes, ellipses or bullets converted", { count: num(n) }));
   }
 
   let lines = text.split("\n");
@@ -126,16 +126,16 @@ export function cleanText(input: string, o: CleanOptions): CleanReport {
       const body = l.slice(lead.length).replace(/[ \t]{2,}|\t/g, () => (n++, " "));
       return (o.trim === "both" || o.trim === "start" ? "" : lead) + body;
     });
-    if (n) changes.push(`${plural(n, "run of extra spaces", "runs of extra spaces")} collapsed`);
+    if (n) changes.push(n === 1 ? t("{count} run of extra spaces collapsed", { count: num(n) }) : t("{count} runs of extra spaces collapsed", { count: num(n) }));
   }
   if (o.trim !== "none") {
     let n = 0;
     lines = lines.map((l) => {
-      const t = o.trim === "both" ? l.trim() : o.trim === "start" ? l.replace(/^\s+/, "") : l.replace(/\s+$/, "");
-      if (t !== l) n++;
-      return t;
+      const next = o.trim === "both" ? l.trim() : o.trim === "start" ? l.replace(/^\s+/, "") : l.replace(/\s+$/, "");
+      if (next !== l) n++;
+      return next;
     });
-    if (n) changes.push(`${plural(n, "line")} trimmed`);
+    if (n) changes.push(n === 1 ? t("{count} line trimmed", { count: num(n) }) : t("{count} lines trimmed", { count: num(n) }));
   }
   if (o.dedupe) {
     const seen = new Set<string>();
@@ -147,23 +147,23 @@ export function cleanText(input: string, o: CleanOptions): CleanReport {
       seen.add(key);
       return true;
     });
-    if (before - lines.length) changes.push(`${plural(before - lines.length, "duplicate line")} removed`);
+    if (before - lines.length) changes.push(before - lines.length === 1 ? t("{count} duplicate line removed", { count: num(before - lines.length) }) : t("{count} duplicate lines removed", { count: num(before - lines.length) }));
   }
   if (o.empty === "remove") {
     const before = lines.length;
     lines = lines.filter((l) => l.trim() !== "");
-    if (before - lines.length) changes.push(`${plural(before - lines.length, "empty line")} removed`);
+    if (before - lines.length) changes.push(before - lines.length === 1 ? t("{count} empty line removed", { count: num(before - lines.length) }) : t("{count} empty lines removed", { count: num(before - lines.length) }));
   } else if (o.empty === "collapse") {
     const before = lines.length;
     lines = lines.filter((l, i) => l.trim() !== "" || (i > 0 && lines[i - 1].trim() !== ""));
     while (lines.length && !lines[0].trim()) lines.shift();
     while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
-    if (before - lines.length) changes.push(`${plural(before - lines.length, "extra blank line")} removed`);
+    if (before - lines.length) changes.push(before - lines.length === 1 ? t("{count} extra blank line removed", { count: num(before - lines.length) }) : t("{count} extra blank lines removed", { count: num(before - lines.length) }));
   }
 
   if (o.join === "all") {
     const parts = lines.map((l) => l.trim()).filter(Boolean);
-    if (parts.length > 1) changes.push(`${plural(parts.length, "line")} joined into one`);
+    if (parts.length > 1) changes.push(t("{count} lines joined into one", { count: num(parts.length) }));
     return { output: joinParts(parts, o.joinWith), changes };
   }
   if (o.join === "paragraphs") {
@@ -175,7 +175,7 @@ export function cleanText(input: string, o: CleanOptions): CleanReport {
     }
     const kept = paras.filter((p) => p.length);
     const joined = kept.reduce((s, p) => s + Math.max(0, p.length - 1), 0);
-    if (joined) changes.push(`${plural(joined, "line break")} removed inside paragraphs`);
+    if (joined) changes.push(joined === 1 ? t("{count} line break removed inside paragraphs", { count: num(joined) }) : t("{count} line breaks removed inside paragraphs", { count: num(joined) }));
     return { output: kept.map((p) => joinParts(p, o.joinWith)).join("\n\n"), changes };
   }
   return { output: lines.join("\n"), changes };

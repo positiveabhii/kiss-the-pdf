@@ -6,8 +6,11 @@ import { Checkbox, Field, Notice, PrimaryButton, SecondaryButton, TextInput } fr
 import { Panel, StatGrid, downloadFile } from "@/features/tools/kit/ui";
 import { buildTarArchive } from "./archive-core";
 import { FileDropArea, formatBytes } from "./FileDropArea";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function TarCreate({ gzipDefault = false }: { gzipDefault?: boolean }) {
+  const t = useT();
   const [files, setFiles] = useState<File[]>([]);
   const [archiveName, setArchiveName] = useState(gzipDefault ? "archive.tar.gz" : "archive.tar");
   const [compressGzip, setCompressGzip] = useState(gzipDefault);
@@ -30,14 +33,14 @@ export default function TarCreate({ gzipDefault = false }: { gzipDefault?: boole
       const tarBytes = buildTarArchive(entries);
       let blob: Blob = new Blob([new Uint8Array(tarBytes)], { type: "application/x-tar" });
       if (compressGzip) {
-        if (typeof CompressionStream === "undefined") throw new Error("Gzip compression requires CompressionStream support.");
+        if (typeof CompressionStream === "undefined") throw new Error(msg("Gzip compression requires CompressionStream support."));
         blob = await new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob();
       }
       setOutSize(blob.size);
       const cleanName = archiveName.trim() || (compressGzip ? "archive.tar.gz" : "archive.tar");
       downloadFile(blob, cleanName);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to build TAR archive.");
+      setError(e instanceof Error ? e.message : msg("Failed to build TAR archive."));
     } finally {
       setBusy(false);
     }
@@ -46,14 +49,14 @@ export default function TarCreate({ gzipDefault = false }: { gzipDefault?: boole
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel
-        title="Files for TAR bundle"
-        actions={files.length > 0 ? <SecondaryButton onClick={() => setFiles([])}>Clear</SecondaryButton> : undefined}
+        title={msg("Files for TAR bundle")}
+        actions={files.length > 0 ? <SecondaryButton onClick={() => setFiles([])}>{t("Clear")}</SecondaryButton> : undefined}
       >
         <div className="space-y-3">
           <FileDropArea
             multiple
-            label="Drop files here to bundle into TAR"
-            hint="POSIX USTAR format created locally in your browser."
+            label={msg("Drop files here to bundle into TAR")}
+            hint={msg("POSIX USTAR format created locally in your browser.")}
             onFiles={(list) => setFiles((prev) => [...prev, ...list])}
           />
           {files.length > 0 && (
@@ -65,6 +68,7 @@ export default function TarCreate({ gzipDefault = false }: { gzipDefault?: boole
                     <span className="font-mono text-ink-muted">{formatBytes(f.size)}</span>
                     <button
                       type="button"
+                      aria-label={t("Remove {name}", { name: f.name })}
                       onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
                       className="rounded p-1 text-ink-muted hover:bg-coral/20 hover:text-ink"
                     >
@@ -79,13 +83,13 @@ export default function TarCreate({ gzipDefault = false }: { gzipDefault?: boole
       </Panel>
 
       <div className="space-y-3">
-        <Panel title="TAR options">
+        <Panel title={msg("TAR options")}>
           <div className="space-y-3">
-            <Field label="Output filename" htmlFor="tar-out">
+            <Field label={msg("Output filename")} htmlFor="tar-out">
               <TextInput id="tar-out" value={archiveName} onChange={(e) => setArchiveName(e.target.value)} />
             </Field>
             <Checkbox
-              label="Compress with Gzip (.tar.gz)"
+              label={msg("Compress with Gzip (.tar.gz)")}
               checked={compressGzip}
               onChange={(checked) => {
                 setCompressGzip(checked);
@@ -100,17 +104,17 @@ export default function TarCreate({ gzipDefault = false }: { gzipDefault?: boole
             />
             <PrimaryButton onClick={() => void createTar()} disabled={files.length === 0 || busy} className="w-full justify-center">
               <Archive size={16} />
-              {busy ? "Building…" : compressGzip ? "Create .tar.gz Archive" : "Create .tar Archive"}
+              {busy ? t("Building…") : compressGzip ? t("Create .tar.gz Archive") : t("Create .tar Archive")}
             </PrimaryButton>
           </div>
         </Panel>
-        {error && <Notice tone="warning">{error}</Notice>}
+        {error && <Notice tone="warning">{t(error)}</Notice>}
         <StatGrid
           columns={3}
           items={[
-            { label: "Files", value: String(files.length) },
-            { label: "Raw total", value: formatBytes(files.reduce((s, f) => s + f.size, 0)) },
-            { label: "Last archive", value: outSize !== null ? formatBytes(outSize) : "—" },
+            { label: msg("Files"), value: String(files.length) },
+            { label: msg("Raw total"), value: formatBytes(files.reduce((s, f) => s + f.size, 0)) },
+            { label: msg("Last archive"), value: outSize !== null ? formatBytes(outSize) : "—" },
           ]}
         />
       </div>

@@ -3,6 +3,7 @@
  * (strikethrough, underline…). Pure functions over grapheme clusters, so
  * emoji, accented letters and flags are never split.
  */
+import { msg } from "@/i18n/msg";
 
 type SegmenterLike = { segment: (s: string) => Iterable<{ segment: string }> };
 
@@ -48,12 +49,12 @@ export const MIRROR: Record<string, string> = {
 export type FlipMode = "upside-down" | "mirror" | "backwards" | "reverse-words" | "reverse-each-word" | "flip-only";
 
 export const FLIP_MODES: { value: FlipMode; label: string; hint: string }[] = [
-  { value: "upside-down", label: "Upside down", hint: "Rotated 180°: flipped and read from the end" },
-  { value: "flip-only", label: "Flip letters", hint: "Upside-down letters, original order" },
-  { value: "mirror", label: "Mirror", hint: "Mirrored letters, right to left" },
-  { value: "backwards", label: "Backwards", hint: "Characters in reverse order" },
-  { value: "reverse-words", label: "Reverse words", hint: "Word order reversed on each line" },
-  { value: "reverse-each-word", label: "Reverse each word", hint: "Each word spelled backwards, order kept" },
+  { value: "upside-down", label: msg("Upside down"), hint: msg("Rotated 180°: flipped and read from the end") },
+  { value: "flip-only", label: msg("Flip letters"), hint: msg("Upside-down letters, original order") },
+  { value: "mirror", label: msg("Mirror"), hint: msg("Mirrored letters, right to left") },
+  { value: "backwards", label: msg("Backwards"), hint: msg("Characters in reverse order") },
+  { value: "reverse-words", label: msg("Reverse words"), hint: msg("Word order reversed on each line") },
+  { value: "reverse-each-word", label: msg("Reverse each word"), hint: msg("Each word spelled backwards, order kept") },
 ];
 
 export const isFlipMode = (v: string): v is FlipMode => FLIP_MODES.some((m) => m.value === v);
@@ -106,15 +107,15 @@ export function untransformed(text: string, mode: FlipMode): string[] {
 export type LineStyle = "strike" | "short-strike" | "underline" | "double-underline" | "overline" | "slash" | "cross" | "wavy" | "dotted";
 
 export const LINE_STYLES: { value: LineStyle; label: string; mark: string }[] = [
-  { value: "strike", label: "Strikethrough", mark: "̶" },
-  { value: "short-strike", label: "Short strike", mark: "̵" },
-  { value: "slash", label: "Slashed", mark: "̸" },
-  { value: "cross", label: "Crossed (X)", mark: "͓" },
-  { value: "underline", label: "Underline", mark: "̲" },
-  { value: "double-underline", label: "Double underline", mark: "̳" },
-  { value: "dotted", label: "Dotted underline", mark: "̤" },
-  { value: "wavy", label: "Wavy underline", mark: "̰" },
-  { value: "overline", label: "Overline", mark: "̅" },
+  { value: "strike", label: msg("Strikethrough"), mark: "̶" },
+  { value: "short-strike", label: msg("Short strike"), mark: "̵" },
+  { value: "slash", label: msg("Slashed"), mark: "̸" },
+  { value: "cross", label: msg("Crossed (X)"), mark: "͓" },
+  { value: "underline", label: msg("Underline"), mark: "̲" },
+  { value: "double-underline", label: msg("Double underline"), mark: "̳" },
+  { value: "dotted", label: msg("Dotted underline"), mark: "̤" },
+  { value: "wavy", label: msg("Wavy underline"), mark: "̰" },
+  { value: "overline", label: msg("Overline"), mark: "̅" },
 ];
 
 export const isLineStyle = (v: string): v is LineStyle => LINE_STYLES.some((s) => s.value === v);

@@ -1,4 +1,6 @@
 /**
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
  * Unicode escape sequences: text → escapes in one language's syntax, and
  * escapes (any mix of styles) → text. Pure, unit-tested in escape-core.test.ts.
  */
@@ -10,9 +12,9 @@ export const ESCAPE_STYLES: { value: EscapeStyle; label: string; example: string
   { value: "js", label: "JavaScript / Java \\uXXXX", example: "\\u00e9 \\ud83d\\ude00" },
   { value: "es6", label: "ES6 / Rust / Swift \\u{…}", example: "\\u{e9} \\u{1f600}" },
   { value: "python", label: "Python / C / C++ \\u \\U", example: "\\u00e9 \\U0001f600" },
-  { value: "json", label: "JSON string", example: "\\u00e9 \\ud83d\\ude00 \\n" },
-  { value: "html-hex", label: "HTML hex &#x…;", example: "&#xe9; &#x1f600;" },
-  { value: "html-dec", label: "HTML decimal &#…;", example: "&#233; &#128512;" },
+  { value: "json", label: msg("JSON string"), example: "\\u00e9 \\ud83d\\ude00 \\n" },
+  { value: "html-hex", label: msg("HTML hex &#x…;"), example: "&#xe9; &#x1f600;" },
+  { value: "html-dec", label: msg("HTML decimal &#…;"), example: "&#233; &#128512;" },
   { value: "css", label: "CSS \\XXXX", example: "\\e9 \\1f600" },
 ];
 
@@ -106,7 +108,7 @@ export function unescapeText(input: string, css?: boolean): UnescapeResult {
     for (let k = 0; k < s.length; k++) codeUnits.push(s.charCodeAt(k));
   };
   const check = (cp: number, raw: string) => {
-    if (cp > 0x10ffff) throw new Error(`${raw} is above U+10FFFF, the largest Unicode code point.`);
+    if (cp > 0x10ffff) throw new UiError(msg("{raw} is above U+10FFFF, the largest Unicode code point."), { raw });
   };
 
   let i = 0;

@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Pure maths for the design calculators: viewport units, layout grids,
  * golden ratio, aspect ratios, DPI/print size and image resolution.
@@ -31,12 +32,12 @@ export type GridResult = {
 };
 
 export function layoutGrid({ container, columns, gutter, margin }: GridInput & { baseline?: number }, baseline = 8): GridResult {
-  if (!(container > 0)) throw new Error("Container width must be above 0.");
-  if (!(columns >= 1) || !Number.isInteger(columns)) throw new Error("Columns must be a whole number of 1 or more.");
-  if (gutter < 0 || margin < 0) throw new Error("Gutter and margin can't be negative.");
+  if (!(container > 0)) throw new Error(msg("Container width must be above 0."));
+  if (!(columns >= 1) || !Number.isInteger(columns)) throw new Error(msg("Columns must be a whole number of 1 or more."));
+  if (gutter < 0 || margin < 0) throw new Error(msg("Gutter and margin can't be negative."));
   const content = container - 2 * margin;
   const column = (content - (columns - 1) * gutter) / columns;
-  if (!(column > 0)) throw new Error("The margins and gutters leave no room for columns. Reduce them or the column count.");
+  if (!(column > 0)) throw new Error(msg("The margins and gutters leave no room for columns. Reduce them or the column count."));
   return {
     column,
     content,
@@ -86,7 +87,7 @@ export function gcd(a: number, b: number): number {
 
 /** 1920×1080 → [16, 9]. Non-integers are scaled to whole numbers first (up to 3 decimals). */
 export function simplifyRatio(w: number, h: number): [number, number] {
-  if (!(w > 0) || !(h > 0)) throw new Error("Both sides must be above 0.");
+  if (!(w > 0) || !(h > 0)) throw new Error(msg("Both sides must be above 0."));
   let f = 1;
   while ((!Number.isInteger(Math.round(w * f * 1e6) / 1e6) || !Number.isInteger(Math.round(h * f * 1e6) / 1e6)) && f < 1000) f *= 10;
   const W = Math.round(w * f);
@@ -96,21 +97,21 @@ export function simplifyRatio(w: number, h: number): [number, number] {
 }
 
 export const COMMON_RATIOS: { w: number; h: number; label: string }[] = [
-  { w: 1, h: 1, label: "1:1 Square (Instagram post)" },
-  { w: 4, h: 5, label: "4:5 Portrait (Instagram)" },
-  { w: 2, h: 3, label: "2:3 Photo (35 mm)" },
-  { w: 3, h: 4, label: "3:4 Portrait" },
-  { w: 4, h: 3, label: "4:3 Classic screen" },
-  { w: 3, h: 2, label: "3:2 Photo / laptop" },
-  { w: 16, h: 10, label: "16:10 Laptop" },
-  { w: 16, h: 9, label: "16:9 HD video" },
-  { w: 9, h: 16, label: "9:16 Stories / Reels" },
-  { w: 1.91, h: 1, label: "1.91:1 Social link card" },
-  { w: 21, h: 9, label: "21:9 Ultrawide" },
-  { w: 2.39, h: 1, label: "2.39:1 Cinemascope" },
-  { w: 5, h: 4, label: "5:4 Print" },
-  { w: Math.SQRT2, h: 1, label: "√2:1 A-series paper" },
-  { w: PHI, h: 1, label: "φ:1 Golden" },
+  { w: 1, h: 1, label: msg("1:1 Square (Instagram post)") },
+  { w: 4, h: 5, label: msg("4:5 Portrait (Instagram)") },
+  { w: 2, h: 3, label: msg("2:3 Photo (35 mm)") },
+  { w: 3, h: 4, label: msg("3:4 Portrait") },
+  { w: 4, h: 3, label: msg("4:3 Classic screen") },
+  { w: 3, h: 2, label: msg("3:2 Photo / laptop") },
+  { w: 16, h: 10, label: msg("16:10 Laptop") },
+  { w: 16, h: 9, label: msg("16:9 HD video") },
+  { w: 9, h: 16, label: msg("9:16 Stories / Reels") },
+  { w: 1.91, h: 1, label: msg("1.91:1 Social link card") },
+  { w: 21, h: 9, label: msg("21:9 Ultrawide") },
+  { w: 2.39, h: 1, label: msg("2.39:1 Cinemascope") },
+  { w: 5, h: 4, label: msg("5:4 Print") },
+  { w: Math.SQRT2, h: 1, label: msg("√2:1 A-series paper") },
+  { w: PHI, h: 1, label: msg("φ:1 Golden") },
 ];
 
 /** The closest named ratio and how far off it is (relative difference). */
@@ -135,7 +136,7 @@ export const pixelsFor = (inches: number, dpi: number) => inches * dpi;
 
 /** Pixel density of a screen from its resolution and diagonal in inches. */
 export function screenPpi(w: number, h: number, diagonalIn: number): number {
-  if (!(diagonalIn > 0)) throw new Error("Diagonal must be above 0.");
+  if (!(diagonalIn > 0)) throw new Error(msg("Diagonal must be above 0."));
   return Math.hypot(w, h) / diagonalIn;
 }
 
@@ -168,16 +169,16 @@ export function estimateSizes(w: number, h: number): { format: string; low: numb
 
 /** Paper sizes in inches (portrait). */
 export const PAPER: { label: string; w: number; h: number }[] = [
-  { label: "4 × 6 in", w: 4, h: 6 },
-  { label: "5 × 7 in", w: 5, h: 7 },
-  { label: "8 × 10 in", w: 8, h: 10 },
+  { label: msg("4 × 6 in"), w: 4, h: 6 },
+  { label: msg("5 × 7 in"), w: 5, h: 7 },
+  { label: msg("8 × 10 in"), w: 8, h: 10 },
   { label: "A4", w: 210 / 25.4, h: 297 / 25.4 },
-  { label: "US Letter", w: 8.5, h: 11 },
-  { label: "11 × 14 in", w: 11, h: 14 },
+  { label: msg("US Letter"), w: 8.5, h: 11 },
+  { label: msg("11 × 14 in"), w: 11, h: 14 },
   { label: "A3", w: 297 / 25.4, h: 420 / 25.4 },
-  { label: "16 × 20 in", w: 16, h: 20 },
+  { label: msg("16 × 20 in"), w: 16, h: 20 },
   { label: "A2", w: 420 / 25.4, h: 594 / 25.4 },
-  { label: "24 × 36 in", w: 24, h: 36 },
+  { label: msg("24 × 36 in"), w: 24, h: 36 },
 ];
 
 /** Whether an image covers a paper size at `dpi` (either orientation). */

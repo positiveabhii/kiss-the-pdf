@@ -1,4 +1,6 @@
 /** Arbitrary-precision integer conversion between bases 2–36 (BigInt), with two's complement. */
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
 
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 
@@ -12,7 +14,7 @@ export type ParsedNumber = { value: bigint; base: number };
  */
 export function parseInBase(input: string, base: number): ParsedNumber {
   let s = input.trim().toLowerCase();
-  if (!s) throw new Error("Enter a number.");
+  if (!s) throw new Error(msg("Enter a number."));
   let neg = false;
   if (s[0] === "-" || s[0] === "+") {
     neg = s[0] === "-";
@@ -23,17 +25,17 @@ export function parseInBase(input: string, base: number): ParsedNumber {
     base = PREFIX[pre];
     s = s.slice(2);
   } else if (base === 0) base = 10;
-  if (base < 2 || base > 36) throw new Error("Base must be between 2 and 36.");
+  if (base < 2 || base > 36) throw new Error(msg("Base must be between 2 and 36."));
   s = s.replace(/[_,\s']/g, "");
-  if (!s) throw new Error("Enter some digits after the prefix.");
-  if (s.includes(".")) throw new Error("Only whole numbers are supported. Remove the fractional part.");
+  if (!s) throw new Error(msg("Enter some digits after the prefix."));
+  if (s.includes(".")) throw new Error(msg("Only whole numbers are supported. Remove the fractional part."));
   const b = BigInt(base);
   let v = BigInt(0);
   for (let i = 0; i < s.length; i++) {
     const d = DIGITS.indexOf(s[i]);
     if (d < 0 || d >= base) {
-      const allowed = base <= 10 ? `0–${base - 1}` : `0–9 and a–${DIGITS[base - 1]}`;
-      throw new Error(`"${s[i]}" is not a base-${base} digit (position ${i + 1}). Base ${base} uses ${allowed}.`);
+      const allowed = base <= 10 ? `0–${base - 1}` : `0–9, a–${DIGITS[base - 1]}`;
+      throw new UiError(msg("\"{char}\" is not a base-{base} digit (position {position}). Base {base} uses {allowed}."), { char: s[i], base: String(base), position: String(i + 1), allowed });
     }
     v = v * b + BigInt(d);
   }
@@ -41,7 +43,7 @@ export function parseInBase(input: string, base: number): ParsedNumber {
 }
 
 export function toBase(value: bigint, base: number, upper = false): string {
-  if (base < 2 || base > 36) throw new Error("Base must be between 2 and 36.");
+  if (base < 2 || base > 36) throw new Error(msg("Base must be between 2 and 36."));
   const s = value.toString(base);
   return upper ? s.toUpperCase() : s;
 }
@@ -71,14 +73,14 @@ export function twosComplement(value: bigint, width: number): bigint {
   const min = -(BigInt(1) << (w - BigInt(1)));
   const max = (BigInt(1) << (w - BigInt(1))) - BigInt(1);
   const umax = (BigInt(1) << w) - BigInt(1);
-  if (value < min || value > umax) throw new Error(`${value} does not fit in ${width} bits (range ${min} to ${umax} unsigned / ${max} signed).`);
+  if (value < min || value > umax) throw new UiError(msg("{value} does not fit in {width} bits (range {min} to {umax} unsigned / {max} signed)."), { value: String(value), width: String(width), min: String(min), umax: String(umax), max: String(max) });
   return value < BigInt(0) ? (BigInt(1) << w) + value : value;
 }
 
 /** Reads a `width`-bit pattern as a signed (two's complement) integer. */
 export function fromTwosComplement(pattern: bigint, width: number): bigint {
   const w = BigInt(width);
-  if (pattern < BigInt(0) || pattern >= BigInt(1) << w) throw new Error(`The pattern is wider than ${width} bits.`);
+  if (pattern < BigInt(0) || pattern >= BigInt(1) << w) throw new UiError(msg("The pattern is wider than {width} bits."), { width: String(width) });
   return pattern >= BigInt(1) << (w - BigInt(1)) ? pattern - (BigInt(1) << w) : pattern;
 }
 

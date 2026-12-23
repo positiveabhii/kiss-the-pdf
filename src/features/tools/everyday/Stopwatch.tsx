@@ -7,11 +7,14 @@ import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { ActionButton, useDocumentTitle } from "./shared";
 import { formatClock } from "./time-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Lap = { lap: number; split: number };
 
 /** Stopwatch with laps, split times, best/worst lap, keyboard shortcuts and CSV export. */
 export default function Stopwatch() {
+  const t = useT();
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [laps, setLaps] = useState<Lap[]>([]);
@@ -89,20 +92,20 @@ export default function Stopwatch() {
         {laps.length > 0 && <p className="font-mono text-lg tabular-nums text-ink-soft">Lap {laps.length + 1}: {formatClock(currentLap, 2)}</p>}
         <div className="flex flex-wrap justify-center gap-3">
           <ActionButton onClick={toggle} tone={running ? "coral" : "violet"} className="min-w-36">
-            {running ? <Pause size={18} /> : <Play size={18} />} {running ? "Stop" : elapsed ? "Resume" : "Start"}
+            {running ? <Pause size={18} /> : <Play size={18} />} {running ? t("Stop") : elapsed ? t("Resume") : t("Start")}
           </ActionButton>
           <ActionButton onClick={lap} tone="white" disabled={!running} className="min-w-28">
-            <Flag size={16} /> Lap
+            <Flag size={16} />{" "}{t("Lap")}
           </ActionButton>
           <ActionButton onClick={reset} tone="white" disabled={!elapsed && !laps.length} className="min-w-28">
-            <RotateCcw size={16} /> Reset
+            <RotateCcw size={16} />{" "}{t("Reset")}
           </ActionButton>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-ink-muted">
           <span>
-            Keys: <kbd className="rounded border border-ink/30 px-1 font-mono">Space</kbd> start/stop · <kbd className="rounded border border-ink/30 px-1 font-mono">L</kbd> lap · <kbd className="rounded border border-ink/30 px-1 font-mono">R</kbd> reset
+            Keys: <kbd className="rounded border border-ink/30 px-1 font-mono">{t("Space")}</kbd> start/stop · <kbd className="rounded border border-ink/30 px-1 font-mono">L</kbd> lap · <kbd className="rounded border border-ink/30 px-1 font-mono">R</kbd> reset
           </span>
-          <Checkbox id="sw-title" label="Show in tab title" checked={inTitle} onChange={setInTitle} />
+          <Checkbox id="sw-title" label={msg("Show in tab title")} checked={inTitle} onChange={setInTitle} />
         </div>
       </div>
 
@@ -123,9 +126,9 @@ export default function Stopwatch() {
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 bg-butter-soft">
                 <tr className="font-display text-[11px] uppercase tracking-wide text-ink">
-                  <th className="border-b-2 border-ink px-3 py-2">Lap</th>
-                  <th className="border-b-2 border-ink px-3 py-2">Lap time</th>
-                  <th className="border-b-2 border-ink px-3 py-2">Split</th>
+                  <th className="border-b-2 border-ink px-3 py-2">{t("Lap")}</th>
+                  <th className="border-b-2 border-ink px-3 py-2">{t("Lap time")}</th>
+                  <th className="border-b-2 border-ink px-3 py-2">{t("Split")}</th>
                 </tr>
               </thead>
               <tbody className="font-mono tabular-nums">
@@ -137,8 +140,8 @@ export default function Stopwatch() {
                       <td className="px-3 py-1.5 text-ink-muted">{l.i + 1}</td>
                       <td className="px-3 py-1.5 font-bold text-ink">
                         {formatClock(l.lap, 2)}
-                        {l.lap === best && <span className="ml-2 font-sans text-[10px] font-bold uppercase text-ink-soft">best</span>}
-                        {l.lap === worst && <span className="ml-2 font-sans text-[10px] font-bold uppercase text-ink-soft">slowest</span>}
+                        {l.lap === best && <span className="ml-2 font-sans text-[10px] font-bold uppercase text-ink-soft">{t("best")}</span>}
+                        {l.lap === worst && <span className="ml-2 font-sans text-[10px] font-bold uppercase text-ink-soft">{t("slowest")}</span>}
                       </td>
                       <td className="px-3 py-1.5 text-ink-soft">{formatClock(l.split, 2)}</td>
                     </tr>
@@ -147,7 +150,7 @@ export default function Stopwatch() {
             </table>
           </div>
         ) : (
-          <p className="p-4 text-sm text-ink-muted">Press Lap while running to record lap and split times. The fastest lap is green, the slowest red.</p>
+          <p className="p-4 text-sm text-ink-muted">{t("Press Lap while running to record lap and split times. The fastest lap is green, the slowest red.")}</p>
         )}
       </Panel>
     </div>

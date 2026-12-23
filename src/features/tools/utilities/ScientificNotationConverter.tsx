@@ -4,14 +4,14 @@ import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from
 import { toScientificNotation } from "./math-extra";
 
 const FIELDS: CalcField[] = [
-  { key: "value", label: "Number (decimal or E-notation)", kind: "text", default: "0.000452", placeholder: "e.g. 299792458, 6.022e23, 0.000452" },
+  { key: "value", label: msg("Number (decimal or E-notation)"), kind: "text", default: "0.000452", placeholder: "e.g. 299792458, 6.022e23, 0.000452" },
 ];
 
 function compute(v: CalcValues): CalcResult {
   const raw = v.s("value").trim().replace(/,/g, "").replace(/[×*]\s*10\^/i, "e");
-  if (!raw) return { error: "Enter a number." };
+  if (!raw) return { error: msg("Enter a number.") };
   const x = Number(raw);
-  if (!Number.isFinite(x)) return { error: "Could not parse that number. Try e.g. 123000 or 4.5e-6." };
+  if (!Number.isFinite(x)) return { error: msg("Could not parse that number. Try e.g. 123000 or 4.5e-6.") };
   const res = toScientificNotation(x);
 
   const abs = Math.abs(x);
@@ -23,13 +23,13 @@ function compute(v: CalcValues): CalcResult {
         : x.toLocaleString("en-US", { maximumFractionDigits: 12 });
 
   return {
-    primary: { label: "Scientific notation", value: res.scientific, sub: `E-notation: ${res.eNotation}` },
+    primary: { label: msg("Scientific notation"), value: res.scientific, sub: `E-notation: ${res.eNotation}` },
     items: [
-      { label: "E-notation", value: res.eNotation },
-      { label: "Engineering notation", value: res.engineering },
-      { label: "Order of magnitude", value: x === 0 ? "—" : `10^${res.exponent}` },
-      { label: "Mantissa (a)", value: String(res.mantissa) },
-      { label: "Standard decimal form", value: decimalStr },
+      { label: msg("E-notation"), value: res.eNotation },
+      { label: msg("Engineering notation"), value: res.engineering },
+      { label: msg("Order of magnitude"), value: x === 0 ? "—" : `10^${res.exponent}` },
+      { label: msg("Mantissa (a)"), value: String(res.mantissa) },
+      { label: msg("Standard decimal form"), value: decimalStr },
     ],
   };
 }

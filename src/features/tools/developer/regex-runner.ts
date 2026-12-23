@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { runRegexJob, type RegexJob, type RegexJobResult } from "./regex-core";
+import type { TranslateVars } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
 
 /** How long one regex job may run before the worker is killed. */
 export const REGEX_TIMEOUT_MS = 2000;
@@ -18,12 +21,12 @@ function getWorker(): Worker | null {
     } catch {
       return null;
     }
-    worker.onmessage = (e: MessageEvent<{ id: number; ok: boolean; result?: RegexJobResult; error?: string }>) => {
+    worker.onmessage = (e: MessageEvent<{ id: number; ok: boolean; result?: RegexJobResult; error?: string; source?: string; vars?: TranslateVars }>) => {
       const p = pending.get(e.data.id);
       if (!p) return;
       pending.delete(e.data.id);
       if (e.data.ok) p.resolve(e.data.result as RegexJobResult);
-      else p.reject(new Error(e.data.error));
+      else p.reject(e.data.source ? new UiError(e.data.source, e.data.vars) : new Error(e.data.error));
     };
   }
   return worker;
@@ -52,8 +55,9 @@ export function runRegex(job: RegexJob, timeoutMs = REGEX_TIMEOUT_MS): Promise<R
       pending.delete(id);
       killWorker();
       reject(
-        new Error(
-          `Stopped after ${timeoutMs / 1000} seconds. The pattern is probably backtracking catastrophically, which usually comes from nested quantifiers such as (a+)+ or (.*)* that can match the same text in many ways. Remove the nesting or make the inner part more specific, for example write (a+)+ as a+.`
+        new UiError(
+          msg("Stopped after {seconds} seconds. The pattern is probably backtracking catastrophically, which usually comes from nested quantifiers such as (a+)+ or (.*)* that can match the same text in many ways. Remove the nesting or make the inner part more specific, for example write (a+)+ as a+."),
+          { seconds: timeoutMs / 1000 }
         )
       );
     }, timeoutMs);
@@ -76,14 +80,14 @@ export function runRegex(job: RegexJob, timeoutMs = REGEX_TIMEOUT_MS): Promise<R
  * returns the latest finished result. While a new run is busy the previous
  * result stays available; `job` on the result says which input it belongs to.
  */
-export function useRegexJob<T extends RegexJobResult>(job: RegexJob | null): { data: T | null; error: string | null; busy: boolean; job: RegexJob | null } {
-  const [state, setState] = useState<{ job: RegexJob | null; data: T | null; error: string | null }>({ job: null, data: null, error: null });
+export function useRegexJob<T extends RegexJobResult>(job: RegexJob | null): { data: T | null; error: Error | null; busy: boolean; job: RegexJob | null } {
+  const [state, setState] = useState<{ job: RegexJob | null; data: T | null; error: Error | null }>({ job: null, data: null, error: null });
   useEffect(() => {
     if (!job) return;
     let live = true;
     runRegex(job).then(
       (data) => live && setState({ job, data: data as T, error: null }),
-      (e: Error) => live && e.message !== "cancelled" && setState({ job, data: null, error: e.message })
+      (e: Error) => live && e.message !== "cancelled" && setState({ job, data: null, error: e })
     );
     return () => {
       live = false;

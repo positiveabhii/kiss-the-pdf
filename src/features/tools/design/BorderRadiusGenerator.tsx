@@ -9,13 +9,15 @@ import { ColorField, GroupLabel, SmallButton } from "./design-ui";
 import { borderRadiusCss, twArbitrary, type Corner, type Corners } from "./css-core";
 import { RADIUS_TEMPLATES, type RadiusTemplate } from "./templates/surfaces";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Key = keyof Corners;
 const KEYS: { key: Key; label: string }[] = [
-  { key: "tl", label: "Top left" },
-  { key: "tr", label: "Top right" },
-  { key: "br", label: "Bottom right" },
-  { key: "bl", label: "Bottom left" },
+  { key: "tl", label: msg("Top left") },
+  { key: "tr", label: msg("Top right") },
+  { key: "br", label: msg("Bottom right") },
+  { key: "bl", label: msg("Bottom left") },
 ];
 
 const c4 = (tl: Corner, tr: Corner, br: Corner, bl: Corner): Corners => ({ tl, tr, br, bl });
@@ -23,6 +25,7 @@ const c4 = (tl: Corner, tr: Corner, br: Corner, bl: Corner): Corners => ({ tl, t
 const sc = (c: Corner, k: number): Corner => ({ x: Math.round(Math.min(c.x, 400) * k), y: Math.round(Math.min(c.y, 400) * k) });
 
 export default function BorderRadiusGenerator() {
+  const t = useT();
   const t0 = RADIUS_TEMPLATES.find((t) => t.id === "wobble")!;
   const [unit, setUnit] = useState<"px" | "%">(t0.unit);
   const [corners, setCorners] = useState<Corners>(t0.corners);
@@ -74,7 +77,7 @@ export default function BorderRadiusGenerator() {
       controls={
         <>
           <TemplatePicker
-            title="Shape templates"
+            title={msg("Shape templates")}
             templates={RADIUS_TEMPLATES}
             selectedId={templateId}
             onSelect={applyTemplate}
@@ -91,12 +94,12 @@ export default function BorderRadiusGenerator() {
           />
           <div className="space-y-2">
             <SmallButton onClick={random}>
-              <Shuffle size={13} /> Random blob
+              <Shuffle size={13} />{" "}{t("Random blob")}
             </SmallButton>
           </div>
           <div className="flex flex-wrap items-end gap-4">
             <SegmentedControl
-              label="Unit"
+              label={msg("Unit")}
               size="sm"
               value={unit}
               onChange={(u) => {
@@ -113,25 +116,25 @@ export default function BorderRadiusGenerator() {
               ]}
             />
             <div className="flex flex-col gap-1.5 pb-1">
-              <Checkbox id="br-linked" label="Same for all corners" checked={linked} onChange={setLinked} />
-              <Checkbox id="br-ell" label="Elliptical (separate X / Y)" checked={elliptical} onChange={setElliptical} />
+              <Checkbox id="br-linked" label={msg("Same for all corners")} checked={linked} onChange={setLinked} />
+              <Checkbox id="br-ell" label={msg("Elliptical (separate X / Y)")} checked={elliptical} onChange={setElliptical} />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {shown.map(({ key, label }) => (
               <div key={key} className="space-y-2 rounded-lg border-2 border-ink/15 p-2.5">
-                <GroupLabel>{linked ? "All corners" : label}</GroupLabel>
+                <GroupLabel>{linked ? t("All corners") : label}</GroupLabel>
                 {elliptical ? (
                   <>
-                    <Field label="Horizontal" htmlFor={`br-${key}-x`}>
+                    <Field label={msg("Horizontal")} htmlFor={`br-${key}-x`}>
                       <RangeInput id={`br-${key}-x`} min={0} max={max} value={Math.min(max, corners[key].x)} onChange={(v) => setCorner(key, "x", v)} format={(v) => `${v}${unit}`} />
                     </Field>
-                    <Field label="Vertical" htmlFor={`br-${key}-y`}>
+                    <Field label={msg("Vertical")} htmlFor={`br-${key}-y`}>
                       <RangeInput id={`br-${key}-y`} min={0} max={max} value={Math.min(max, corners[key].y)} onChange={(v) => setCorner(key, "y", v)} format={(v) => `${v}${unit}`} />
                     </Field>
                   </>
                 ) : (
-                  <Field label="Radius" htmlFor={`br-${key}`}>
+                  <Field label={msg("Radius")} htmlFor={`br-${key}`}>
                     <RangeInput id={`br-${key}`} min={0} max={max} value={Math.min(max, corners[key].x)} onChange={(v) => setCorner(key, "both", v)} format={(v) => `${v}${unit}`} />
                   </Field>
                 )}
@@ -139,14 +142,14 @@ export default function BorderRadiusGenerator() {
             ))}
           </div>
           <div className="space-y-2">
-            <GroupLabel>Preview shape</GroupLabel>
-            <Field label="Width" htmlFor="br-w">
+            <GroupLabel>{t("Preview shape")}</GroupLabel>
+            <Field label={msg("Width")} htmlFor="br-w">
               <RangeInput id="br-w" min={60} max={400} value={w} onChange={setW} format={(v) => `${v}px`} />
             </Field>
-            <Field label="Height" htmlFor="br-h">
+            <Field label={msg("Height")} htmlFor="br-h">
               <RangeInput id="br-h" min={60} max={320} value={h} onChange={setH} format={(v) => `${v}px`} />
             </Field>
-            <ColorField id="br-fill" label="Fill" value={fill} onChange={setFill} />
+            <ColorField id="br-fill" label={msg("Fill")} value={fill} onChange={setFill} />
           </div>
         </>
       }
@@ -155,7 +158,7 @@ export default function BorderRadiusGenerator() {
           className="max-h-full max-w-full border-2 border-ink transition-[border-radius] duration-200"
           style={{ width: w, height: h, borderRadius: css, background: fill }}
           role="img"
-          aria-label={`Shape with border-radius ${css}`}
+          aria-label={t("Shape with border-radius {css}", { css })}
         />
       }
       outputs={[

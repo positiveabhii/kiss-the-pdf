@@ -3,6 +3,8 @@
  * range matching (compatible with node-semver's default, non-loose mode).
  */
 
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 export type Ident = string | number;
 
 export type SemVer = {
@@ -20,7 +22,7 @@ const FULL = new RegExp(`^v?=?\\s*(${NUM})\\.(${NUM})\\.(${NUM})(?:-(${PRE_ID}(?
 
 function toInt(s: string, what: string): number {
   const n = Number(s);
-  if (!Number.isSafeInteger(n)) throw new Error(`The ${what} number ${s} is too large.`);
+  if (!Number.isSafeInteger(n)) throw new UiError(msg("The {what} number {s} is too large."), { what, s });
   return n;
 }
 
@@ -323,7 +325,7 @@ function parseComparator(token: string): Comparator {
   if (token === "" || token === "*") return { op: "", version: null };
   const m = /^(<=|>=|<|>|=)?(.*)$/.exec(token)!;
   const v = parse(m[2]);
-  if (!v) throw new Error(`"${token}" is not a valid comparator.`);
+  if (!v) throw new UiError(msg("\"{token}\" is not a valid comparator."), { token });
   return { op: (m[1] ?? "") as Operator, version: v };
 }
 
@@ -349,7 +351,7 @@ export function parseRange(input: string, includePrerelease = false): Range {
           if ((m = CARET.exec(t))) return caret(m, z);
           if ((m = TILDE.exec(t))) return tilde(m, z);
           if ((m = XRANGE_OP.exec(t))) return xrange(t, m, z);
-          throw new Error(`"${t}" in part ${i + 1} is not a valid version or comparator.`);
+          throw new UiError(msg("\"{t}\" in part {i} is not a valid version or comparator."), { t, i: i + 1 });
         })
         .join(" ");
     }

@@ -44,6 +44,8 @@ import { TOOL_KEYS, TOOL_META, Toolbar } from "./Toolbar";
 import { useHistory } from "./useHistory";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { rewriteTextAction, writeTextAction } from "../text-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 const MARKUP_TOOLS: ToolId[] = ["highlight", "underline", "strikeout"];
@@ -60,15 +62,15 @@ const STAMP_MODES: EditorModeId[] = ["edit-pdf", "add-text"];
 
 /** Shown by the "Keyboard shortcuts" button. Bindings live in core/keyboard.ts. */
 const SHORTCUTS: [string, string][] = [
-  ["Tab", "With focus on the page: go to the next object (Shift+Tab: previous). Focusing an object selects it."],
-  ["Enter", "On the page: add the current tool's object in the middle of the page. On a text box or note: edit its text."],
-  ["Arrow keys", "Move the selected object by 1 point (Shift: 10 points)"],
-  ["Alt + Arrow keys", "Resize the selected object by 1 point (Shift: 10 points). Option on a Mac."],
-  ["Delete / Backspace", "Remove the selected object"],
-  ["Escape", "Deselect, or finish typing"],
-  ["Ctrl/⌘ + Enter", "Finish typing in a text box"],
-  ["Ctrl/⌘ + Z", "Undo (add Shift, or Ctrl + Y, to redo)"],
-  ["← → Home End", "In the toolbar: move between tools"],
+  ["Tab", msg("With focus on the page: go to the next object (Shift+Tab: previous). Focusing an object selects it.")],
+  ["Enter", msg("On the page: add the current tool's object in the middle of the page. On a text box or note: edit its text.")],
+  ["Arrow keys", msg("Move the selected object by 1 point (Shift: 10 points)")],
+  ["Alt + Arrow keys", msg("Resize the selected object by 1 point (Shift: 10 points). Option on a Mac.")],
+  ["Delete / Backspace", msg("Remove the selected object")],
+  ["Escape", msg("Deselect, or finish typing")],
+  ["Ctrl/⌘ + Enter", msg("Finish typing in a text box")],
+  ["Ctrl/⌘ + Z", msg("Undo (add Shift, or Ctrl + Y, to redo)")],
+  ["← → Home End", msg("In the toolbar: move between tools")],
 ];
 
 /**
@@ -77,6 +79,7 @@ const SHORTCUTS: [string, string][] = [
  */
 export function PdfEditor({ mode }: { mode: EditorModeId }) {
   const cfg = EDITOR_MODES[mode];
+  const t = useT();
 
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
@@ -160,7 +163,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     setLoadError(null);
     if (f.size > UPLOAD_LIMITS.maxPdfSizeBytes) {
       setLoadError(
-        `"${f.name}" is ${formatFileSize(f.size)}. The limit is ${formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} so your browser doesn't run out of memory.`
+        t("\"{name}\" is {size}. The limit is {limit} so your browser doesn't run out of memory.", { name: f.name, size: formatFileSize(f.size), limit: formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes) })
       );
       return;
     }
@@ -172,7 +175,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
       setFile(f);
       setBytes(b);
     } catch (err) {
-      setLoadError(err instanceof UserFacingError ? err.message : "Could not open this file.");
+      setLoadError(err instanceof UserFacingError ? t(err.message) : t("Could not open this file."));
     } finally {
       setLoading(false);
     }
@@ -280,7 +283,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     if (!o) return;
     commit(objects.filter((x) => x.id !== id));
     if (selectedId === id) setSelectedId(null);
-    announce(msgDeleted(describeObject(o)));
+    announce(msgDeleted(describeObject(o, t), t));
   };
 
   /**
@@ -300,7 +303,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     if (copy.type === "note") copy.createdAt = new Date().toISOString();
     commit([...objects, copy]);
     setSelectedId(copy.id);
-    announce(`${typeName(o)} duplicated`);
+    announce(t("{name} duplicated", { name: typeName(o, t) }));
   };
 
   const reorder = (o: EditObject, front: boolean) => {
@@ -313,15 +316,15 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     if (n !== pageIndex) {
       setSelectedId(null);
       setFocusObjectId(null);
-      announce(pageLabel(n + 1, pageCount));
+      announce(pageLabel(n + 1, pageCount, t));
     }
     setPageIndex(n);
     setPageInput(String(n + 1));
   };
 
-  const chooseTool = (t: ToolId) => {
-    setTool(t);
-    if (t !== "select") setSelectedId(null);
+  const chooseTool = (next: ToolId) => {
+    setTool(next);
+    if (next !== "select") setSelectedId(null);
   };
 
   // ------------------------------------------------------------ images
@@ -334,12 +337,12 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
   const undo = () => {
     if (!history.canUndo) return;
     history.undo();
-    announce("Undone");
+    announce(t("Undone"));
   };
   const redo = () => {
     if (!history.canRedo) return;
     history.redo();
-    announce("Redone");
+    announce(t("Redone"));
   };
 
   const onImageFile = async (f: File) => {
@@ -348,7 +351,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     pendingImage.current = null;
     if (!place) return;
     try {
-      const asset = await readImageFile(f);
+      const asset = await readImageFile(f, t);
       const url = URL.createObjectURL(new Blob([asset.bytes as unknown as BlobPart], { type: asset.kind === "png" ? "image/png" : "image/jpeg" }));
       urlsRef.current.push(url);
       const imageId = newId("img");
@@ -375,31 +378,31 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
       commit([...objects, obj]);
       setSelectedId(obj.id);
       setTool("select");
-      announce(msgAdded("Image", place.page + 1));
+      announce(msgAdded(t("Image"), place.page + 1, t));
       if (place.centred) setFocusObjectId(obj.id);
     } catch (err) {
-      setImageError(err instanceof UserFacingError ? err.message : `Couldn't add "${f.name}".`);
+      setImageError(err instanceof UserFacingError ? err.message : t("Couldn't add \"{name}\".", { name: f.name }));
     }
   };
 
   // ------------------------------------------------------------ stamps
 
-  const placeStamp = (t: StampTemplate) => {
+  const placeStamp = (template: StampTemplate) => {
     const info = pageInfo[pageIndex];
     if (!info) return;
     // Scale the template's natural size to the page (it is designed for A4/Letter widths).
     const k = Math.max(0.6, Math.min(2, info.width / 595));
-    const w = t.w * k;
-    const h = t.h * k;
+    const w = template.w * k;
+    const h = template.h * k;
     // Step each further stamp on this page down-right so they don't stack exactly.
     const n = objects.filter((o) => o.page === pageIndex && o.type === "stamp").length % 6;
     const at = offset(info.center, -w / 2 + n * 28, -h / 2 + n * 28, info.rotation);
     const obj: StampObj = {
-      ...lookFromTemplate(t, new Date()),
+      ...lookFromTemplate(template, new Date()),
       id: newId(),
       type: "stamp",
       page: pageIndex,
-      templateId: t.id,
+      templateId: template.id,
       opacity: typeof protos.stamp.opacity === "number" ? protos.stamp.opacity : 0.9,
       at,
       w,
@@ -408,7 +411,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     commit([...objects, obj]);
     if (cfg.tools.includes("select")) setTool("select");
     setSelectedId(obj.id);
-    announce(msgAdded(`${t.name} stamp`, pageIndex + 1));
+    announce(msgAdded(t("{name} stamp", { name: template.name }), pageIndex + 1, t));
   };
 
   // ------------------------------------------------------------ keyboard
@@ -447,15 +450,15 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
         setSelectedId(null);
         return;
       }
-      const t = TOOL_KEYS[key];
-      if (t && k.cfg.tools.includes(t) && !(e.target instanceof HTMLButtonElement && e.key === " ")) {
-        k.chooseTool(t);
-        announce(`${TOOL_META[t].label} tool`);
+      const id = TOOL_KEYS[key];
+      if (id && k.cfg.tools.includes(id) && !(e.target instanceof HTMLButtonElement && e.key === " ")) {
+        k.chooseTool(id);
+        announce(t("{name} tool", { name: t(TOOL_META[id].label) }));
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [announce]);
+  }, [announce, t]);
 
   // ------------------------------------------------------------ save
 
@@ -466,23 +469,23 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     try {
       const assets: Record<string, ImageAsset> = {};
       for (const [id, a] of Object.entries(images)) assets[id] = a;
-      const res = await exportEdits(bytes, objects, assets);
+      const res = await exportEdits(bytes, objects, assets, {}, t);
       const parts: string[] = [];
-      if (res.drawn) parts.push(`${res.drawn} ${res.drawn === 1 ? "edit" : "edits"} drawn onto the pages`);
-      if (res.annotations) parts.push(`${res.annotations} ${res.annotations === 1 ? "comment" : "comments"} added`);
+      if (res.drawn) parts.push(res.drawn === 1 ? t("1 edit drawn onto the pages") : t("{count} edits drawn onto the pages", { count: res.drawn }));
+      if (res.annotations) parts.push(res.annotations === 1 ? t("1 comment added") : t("{count} comments added", { count: res.annotations }));
       setOutput({
         kind: "file",
         data: res.bytes,
         fileName: outputName(file, cfg.suffix),
-        title: "Your PDF is ready",
-        summary: `${parts.join(", ") || "No visible changes"} · ${formatFileSize(res.bytes.byteLength)}`,
+        title: msg("Your PDF is ready"),
+        summary: `${parts.join(", ") || t("No visible changes")} · ${formatFileSize(res.bytes.byteLength)}`,
       });
       setWarnings(res.warnings);
       setPhase("done");
     } catch (err) {
       console.error(err);
       setSaveError(
-        err instanceof UserFacingError ? err.message : `Saving failed: ${err instanceof Error ? err.message : String(err)}`
+        err instanceof UserFacingError ? t(err.message) : t("Saving failed: {error}", { error: err instanceof Error ? err.message : String(err) })
       );
       setPhase("edit");
     }
@@ -534,18 +537,17 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
       <div className="w-full min-w-0 max-w-3xl mx-auto space-y-4">
         <FileDropZone
           accept="application/pdf,.pdf"
-          title={loading ? "Opening…" : "Select a PDF to edit"}
-          formatsLabel="PDF · Edited locally in your browser"
+          title={loading ? msg("Opening…") : msg("Select a PDF to edit")}
+          formatsLabel={msg("PDF · Edited locally in your browser")}
           disabled={loading}
           onFiles={([f]) => void loadFile(f)}
-          onRejected={([f]) => setLoadError(`"${f.name}" isn't a PDF.`)}
+          onRejected={([f]) => setLoadError(t("\"{name}\" isn't a PDF.", { name: f.name }))}
         />
         {loadError && <Notice tone="error">{loadError}</Notice>}
         {mode === "whiteout-pdf" && <WhiteoutNotice />}
         {mode === "eraser" && (
           <Notice>
-            The eraser removes things you add in this editor (drawings, shapes, text, notes). It can&apos;t erase content
-            that was already in the PDF.
+            {t("The eraser removes things you add in this editor (drawings, shapes, text, notes). It can't erase content that was already in the PDF.")}
           </Notice>
         )}
       </div>
@@ -560,10 +562,10 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
             {w}
           </Notice>
         ))}
-        <ToolResultView output={output} onStartOver={() => setPhase("edit")} startOverLabel="Edit again" />
+        <ToolResultView output={output} onStartOver={() => setPhase("edit")} startOverLabel={msg("Edit again")} />
         <div className="text-center">
           <button type="button" onClick={startOver} className="text-xs font-medium text-ink-muted underline-offset-2 hover:text-ink hover:underline">
-            Open a different PDF
+            {t("Open a different PDF")}
           </button>
         </div>
       </div>
@@ -587,7 +589,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
     <div className="w-full min-w-0 space-y-3">
       <PdfDocumentHeader filename={file.name} fileSize={file.size} pageCount={pageCount} onReplace={(f) => void loadFile(f)} onRemove={startOver} />
       {loadError && <Notice tone="error">{loadError}</Notice>}
-      {docError && <Notice tone="error">This PDF couldn&apos;t be displayed: {docError}</Notice>}
+      {docError && <Notice tone="error">{t("This PDF couldn't be displayed: {error}", { error: docError })}</Notice>}
 
       <Toolbar
         tools={cfg.tools}
@@ -600,19 +602,19 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
       />
       <ShortcutsHelp
         items={SHORTCUTS}
-        note="Single letters switch tools (shown in each tool's tooltip). Positions are announced in points from the top-left corner of the page. Freehand drawing and placing a polygon's corners one by one need a mouse, finger or pen."
+        note={msg("Single letters switch tools (shown in each tool's tooltip). Positions are announced in points from the top-left corner of the page. Freehand drawing and placing a polygon's corners one by one need a mouse, finger or pen.")}
       />
       <LiveRegion message={message} />
 
       <div className="flex flex-col lg:flex-row gap-3">
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5" role="group" aria-label="Pages">
-              <button type="button" className={navBtn} aria-label="Previous page" title="Previous page" disabled={pageIndex <= 0} onClick={() => gotoPage(pageIndex - 1)}>
+            <div className="flex items-center gap-1.5" role="group" aria-label={t("Pages")}>
+              <button type="button" className={navBtn} aria-label={t("Previous page")} title={t("Previous page")} disabled={pageIndex <= 0} onClick={() => gotoPage(pageIndex - 1)}>
                 <ChevronLeft size={15} aria-hidden="true" />
               </button>
               <label className="flex items-center gap-1.5 text-xs text-ink-soft">
-                <span className="sr-only">Page number</span>
+                <span className="sr-only">{t("Page number")}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -628,35 +630,35 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                   }}
                   className="h-8 w-12 rounded-md border-2 border-ink bg-white text-center font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 />
-                <span>of {pageCount || "…"}</span>
+                <span>{t("of {total}", { total: pageCount || "…" })}</span>
               </label>
-              <button type="button" className={navBtn} aria-label="Next page" title="Next page" disabled={pageIndex >= pageCount - 1} onClick={() => gotoPage(pageIndex + 1)}>
+              <button type="button" className={navBtn} aria-label={t("Next page")} title={t("Next page")} disabled={pageIndex >= pageCount - 1} onClick={() => gotoPage(pageIndex + 1)}>
                 <ChevronRight size={15} aria-hidden="true" />
               </button>
               {onPage(pageIndex) > 0 && (
                 <span className="ml-1 text-[11px] text-ink-muted">
-                  {onPage(pageIndex)} {onPage(pageIndex) === 1 ? "edit" : "edits"} on this page
+                  {onPage(pageIndex) === 1 ? t("1 edit on this page") : t("{count} edits on this page", { count: onPage(pageIndex) })}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5" role="group" aria-label="Zoom">
-              <button type="button" className={navBtn} aria-label="Zoom out" title="Zoom out" disabled={zoom !== "fit" && zoomIdx === 0} onClick={() => stepZoom(-1)}>
+            <div className="flex items-center gap-1.5" role="group" aria-label={t("Zoom")}>
+              <button type="button" className={navBtn} aria-label={t("Zoom out")} title={t("Zoom out")} disabled={zoom !== "fit" && zoomIdx === 0} onClick={() => stepZoom(-1)}>
                 <ZoomOut size={15} aria-hidden="true" />
               </button>
               <select
-                aria-label="Zoom level"
+                aria-label={t("Zoom level")}
                 value={zoom === "fit" ? "fit" : String(zoom)}
                 onChange={(e) => setZoom(e.target.value === "fit" ? "fit" : parseFloat(e.target.value))}
                 className="h-8 rounded-md border-2 border-ink bg-white px-2 text-xs text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
               >
-                <option value="fit">Fit width</option>
+                <option value="fit">{t("Fit width")}</option>
                 {ZOOMS.map((z) => (
                   <option key={z} value={String(z)}>
                     {Math.round(z * 100)}%
                   </option>
                 ))}
               </select>
-              <button type="button" className={navBtn} aria-label="Zoom in" title="Zoom in" disabled={zoom !== "fit" && zoomIdx === ZOOMS.length - 1} onClick={() => stepZoom(1)}>
+              <button type="button" className={navBtn} aria-label={t("Zoom in")} title={t("Zoom in")} disabled={zoom !== "fit" && zoomIdx === ZOOMS.length - 1} onClick={() => stepZoom(1)}>
                 <ZoomIn size={15} aria-hidden="true" />
               </button>
             </div>
@@ -696,12 +698,12 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
             ) : (
               <div role="status" className="flex items-center justify-center py-24 text-ink-muted">
                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Loading PDF</span>
+                <span className="sr-only">{t("Loading PDF")}</span>
               </div>
             )}
           </div>
           {needText && textBoxes[pageIndex] && textBoxes[pageIndex].length === 0 && (
-            <Notice>No selectable text on this page (it may be scanned). Drag a box and it will be marked as drawn.</Notice>
+            <Notice>{t("No selectable text on this page (it may be scanned). Drag a box and it will be marked as drawn.")}</Notice>
           )}
         </div>
 
@@ -723,10 +725,10 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
           {(mode === "edit-pdf" || mode === "add-text") &&
             (selected?.type === "text" ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 shadow-chunky-sm">
-                <span className="text-xs text-ink-soft">Rewrite or write this text box</span>
+                <span className="text-xs text-ink-soft">{t("Rewrite or write this text box")}</span>
                 <AiAssist
                   key={selected.id}
-                  title="AI for this text box"
+                  title={msg("AI for this text box")}
                   initialAction={selected.text.trim() ? "rewrite" : "write"}
                   actions={[
                     rewriteTextAction(selected.text, (text) => updateObject(selected.id, { text })),
@@ -735,7 +737,7 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
                 />
               </div>
             ) : (
-              <p className="px-1 text-[11px] text-ink-muted">Select a text box to rewrite it or write new text with AI (optional, uses your own AI key).</p>
+              <p className="px-1 text-[11px] text-ink-muted">{t("Select a text box to rewrite it or write new text with AI (optional, uses your own AI key).")}</p>
             ))}
           {imageError && <Notice tone="error">{imageError}</Notice>}
           {cfg.comments && (
@@ -754,12 +756,16 @@ export function PdfEditor({ mode }: { mode: EditorModeId }) {
           <div className="space-y-2">
             <PrimaryButton onClick={() => void save()} disabled={!objects.length || phase === "saving"}>
               {phase === "saving" ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
-              {phase === "saving" ? "Saving…" : "Save PDF"}
+              {phase === "saving" ? t("Saving…") : t("Save PDF")}
             </PrimaryButton>
             <p className="text-center text-[11px] text-ink-muted">
               {objects.length
-                ? `${objects.length} ${objects.length === 1 ? "change" : "changes"} on ${pagesTouched} ${pagesTouched === 1 ? "page" : "pages"}`
-                : "Add something to the page to save."}
+                ? objects.length === 1
+                  ? t("1 change on 1 page")
+                  : pagesTouched === 1
+                    ? t("{count} changes on 1 page", { count: objects.length })
+                    : t("{count} changes on {pages} pages", { count: objects.length, pages: pagesTouched })
+                : t("Add something to the page to save.")}
             </p>
             {saveError && <Notice tone="error">{saveError}</Notice>}
           </div>

@@ -14,7 +14,7 @@ function makeCompute(imperial: boolean) {
     const err = bodyError(kg, cm);
     if (err) return { error: err };
     const age = v.n("age");
-    if (!(age >= 15 && age <= 100)) return { error: "Enter an age between 15 and 100. The formula is not meant for children." };
+    if (!(age >= 15 && age <= 100)) return { error: msg("Enter an age between 15 and 100. The formula is not meant for children.") };
     const sex = v.s("sex") as Sex;
     const factor = Number(v.s("activity"));
     const bf = v.n("bodyfat");
@@ -33,16 +33,16 @@ function makeCompute(imperial: boolean) {
       ["Gain", 500, rate(0.5)],
     ];
     return {
-      primary: { label: "Calories to maintain your weight", value: kcal(tdee), sub: `BMR ${kcal(bmr)} × activity ${factor}` },
+      primary: { label: msg("Calories to maintain your weight"), value: kcal(tdee), sub: `BMR ${kcal(bmr)} × activity ${factor}` },
       items: [
-        { label: "BMR (at complete rest)", value: kcal(bmr), hint: useKatch ? "Katch–McArdle (uses body fat)" : "Mifflin–St Jeor" },
-        { label: "To lose about 0.5 kg / 1 lb a week", value: kcal(Math.max(tdee - 500, floor)) },
-        { label: "To gain about 0.5 kg / 1 lb a week", value: kcal(tdee + 500) },
-        { label: "Protein guide (1.2–1.6 g/kg)", value: `${num(kg * 1.2, 0)}–${num(kg * 1.6, 0)} g/day` },
+        { label: msg("BMR (at complete rest)"), value: kcal(bmr), hint: useKatch ? "Katch–McArdle (uses body fat)" : "Mifflin–St Jeor" },
+        { label: msg("To lose about 0.5 kg / 1 lb a week"), value: kcal(Math.max(tdee - 500, floor)) },
+        { label: msg("To gain about 0.5 kg / 1 lb a week"), value: kcal(tdee + 500) },
+        { label: msg("Protein guide (1.2–1.6 g/kg)"), value: `${num(kg * 1.2, 0)}–${num(kg * 1.6, 0)} g/day` },
       ],
       table: {
-        caption: "Daily calories by goal",
-        columns: ["Goal", "Calories/day", "Approx. rate"],
+        caption: msg("Daily calories by goal"),
+        columns: [msg("Goal"), msg("Calories/day"), msg("Approx. rate")],
         rows: goals.map(([label, delta, r]) => [label, kcal(tdee + delta) + (tdee + delta < floor ? "  (below the usual minimum)" : ""), r]),
       },
       notes: [
@@ -54,17 +54,17 @@ function makeCompute(imperial: boolean) {
 }
 
 const COMMON: CalcField[] = [
-  { key: "age", label: "Age", kind: "number", default: 30, min: 15, max: 100, step: 1, suffix: "years" },
+  { key: "age", label: msg("Age"), kind: "number", default: 30, min: 15, max: 100, step: 1, suffix: "years" },
   SEX_FIELD,
-  { key: "activity", label: "Activity level", kind: "select", default: "1.375", options: ACTIVITY },
-  { key: "bodyfat", label: "Body fat % (optional)", kind: "number", default: NaN, min: 3, max: 60, step: 0.5, suffix: "%", hint: "If you know it, the Katch–McArdle formula is used instead." },
+  { key: "activity", label: msg("Activity level"), kind: "select", default: "1.375", options: ACTIVITY },
+  { key: "bodyfat", label: msg("Body fat % (optional)"), kind: "number", default: NaN, min: 3, max: 60, step: 0.5, suffix: "%", hint: msg("If you know it, the Katch–McArdle formula is used instead.") },
 ];
 
 const MODES: CalcMode[] = [
-  { id: "metric", label: "Metric (kg, cm)", fields: [...METRIC_BODY, ...COMMON], compute: makeCompute(false), },
-  { id: "imperial", label: "US / Imperial (lb, ft, in)", fields: [...IMPERIAL_BODY, ...COMMON], compute: makeCompute(true) },
+  { id: "metric", label: msg("Metric (kg, cm)"), fields: [...METRIC_BODY, ...COMMON], compute: makeCompute(false), },
+  { id: "imperial", label: msg("US / Imperial (lb, ft, in)"), fields: [...IMPERIAL_BODY, ...COMMON], compute: makeCompute(true) },
 ];
 
 export default function CalorieCalculator() {
-  return <MultiCalc modes={MODES} label="Units" columns={2} />;
+  return <MultiCalc modes={MODES} label={msg("Units")} columns={2} />;
 }

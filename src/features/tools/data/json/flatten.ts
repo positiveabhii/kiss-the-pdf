@@ -1,4 +1,5 @@
 import { isContainer } from "./path";
+import { msg } from "@/i18n/msg";
 
 /**
  * Flatten nested JSON into one level of path keys ({"a.b[0]": 1}) and back.
@@ -10,7 +11,7 @@ export type FlattenOptions = { separator?: string; arrays?: ArrayStyle };
 export function flattenJson(value: unknown, opts: FlattenOptions = {}): Record<string, unknown> {
   const sep = opts.separator ?? ".";
   const brackets = (opts.arrays ?? "dot") === "brackets";
-  if (!isContainer(value)) throw new Error("Only objects and arrays can be flattened. The input is a single value.");
+  if (!isContainer(value)) throw new Error(msg("Only objects and arrays can be flattened. The input is a single value."));
   const out: Record<string, unknown> = {};
   const stack: [unknown, string][] = [[value, ""]];
   // Depth-first, preserving key order: process children in reverse on a stack.
@@ -62,7 +63,7 @@ export function splitKey(key: string, sep: string): (string | number)[] {
 
 export function unflattenJson(flat: unknown, opts: { separator?: string } = {}): unknown {
   const sep = opts.separator ?? ".";
-  if (!isContainer(flat) || Array.isArray(flat)) throw new Error("Unflatten needs a flat JSON object whose keys are paths, e.g. {\"user.name\": \"Ada\"}.");
+  if (!isContainer(flat) || Array.isArray(flat)) throw new Error(msg("Unflatten needs a flat JSON object whose keys are paths, e.g. {\"user.name\": \"Ada\"}."));
   const entries = Object.entries(flat as Record<string, unknown>);
   if (!entries.length) return {};
   const firstSeg = splitKey(entries[0][0], sep)[0];

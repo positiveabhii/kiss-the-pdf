@@ -61,13 +61,13 @@ export default function TypingTest() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <SegmentedControl
           size="sm"
-          label="Timer"
+          label={msg("Timer")}
           value={duration}
           onChange={(d) => reset(d)}
           options={[
-            { value: "15", label: "15 sec" },
-            { value: "30", label: "30 sec" },
-            { value: "60", label: "60 sec" },
+            { value: "15", label: msg("15 sec") },
+            { value: "30", label: msg("30 sec") },
+            { value: "60", label: msg("60 sec") },
           ]}
         />
         <div className="flex gap-2">
@@ -81,16 +81,16 @@ export default function TypingTest() {
       <StatGrid
         columns={4}
         items={[
-          { label: "Net WPM", value: String(wpm) },
-          { label: "Accuracy", value: `${accuracy}%` },
-          { label: "Time left", value: `${remaining}s` },
-          { label: "Characters", value: `${correctChars} / ${typed.length}` },
+          { label: msg("Net WPM"), value: String(wpm) },
+          { label: msg("Accuracy"), value: `${accuracy}%` },
+          { label: msg("Time left"), value: `${remaining}s` },
+          { label: msg("Characters"), value: `${correctChars} / ${typed.length}` },
         ]}
       />
 
-      {finished && <ResultHero label="Typing test finished" value={`${wpm} WPM`} sub={`${accuracy}% accuracy over ${duration} seconds`} />}
+      {finished && <ResultHero label={msg("Typing test finished")} value={`${wpm} WPM`} sub={`${accuracy}% accuracy over ${duration} seconds`} />}
 
-      <Panel title="Type the passage below">
+      <Panel title={msg("Type the passage below")}>
         <p className="mb-4 select-none rounded-lg border-2 border-ink/15 bg-cream p-4 font-mono text-sm leading-relaxed">
           {Array.from(target).map((ch, idx) => {
             const cls =

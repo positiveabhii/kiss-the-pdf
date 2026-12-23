@@ -11,6 +11,8 @@ import { assertCanvasSize, canvasToBlob, loadSvg, makeCanvas, RASTER_EXT, suppor
 import { ColorField, SplitTool } from "./design-ui";
 import { SvgDrop, type SvgFile } from "./svg-input";
 import { fitRect, outputSize, rasterName, type SizeMode } from "./svg-raster";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Fmt = "png" | "jpg" | "webp";
 const MIME: Record<Fmt, RasterType> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
@@ -41,6 +43,7 @@ async function rasterize(markup: string, o: Opts): Promise<{ blob: Blob; width: 
 
 /** SVG → PNG/JPG/WebP at any scale or size. `format` presets the output (variant pages). */
 export default function SvgToPng({ format = "png" }: { format?: string }) {
+  const t = useT();
   const initial: Fmt = format === "jpg" || format === "webp" ? format : "png";
   const [files, setFiles] = useState<SvgFile[]>([]);
   const [sel, setSel] = useState(0);
@@ -75,7 +78,7 @@ export default function SvgToPng({ format = "png" }: { format?: string }) {
     };
   }, [file, o]);
 
-  if (!file) return <SvgDrop multiple title="Drop SVG files" onFiles={(f) => { setFiles(f); setSel(0); }} />;
+  if (!file) return <SvgDrop multiple title={msg("Drop SVG files")} onFiles={(f) => { setFiles(f); setSel(0); }} />;
 
   const ext = RASTER_EXT[MIME[o.fmt]];
   const outName = (n: string) => rasterName(n, ext, o.mode === "scale" ? o.scale : undefined);
@@ -94,11 +97,11 @@ export default function SvgToPng({ format = "png" }: { format?: string }) {
 
   return (
     <SplitTool
-      title="Export settings"
+      title={msg("Export settings")}
       controls={
         <>
           <SegmentedControl
-            label="Format"
+            label={msg("Format")}
             size="sm"
             value={o.fmt}
             onChange={(v) => setO((p) => ({ ...p, fmt: v, transparent: v === "jpg" ? false : p.transparent }))}
@@ -108,21 +111,21 @@ export default function SvgToPng({ format = "png" }: { format?: string }) {
               { value: "webp", label: "WebP" },
             ]}
           />
-          {o.fmt === "webp" && !webpOk && <Notice tone="warning">This browser can&apos;t encode WebP, so it will save PNG data instead. Use Chrome, Edge, Firefox or Safari 17+.</Notice>}
+          {o.fmt === "webp" && !webpOk && <Notice tone="warning">{t("This browser can’t encode WebP, so it will save PNG data instead. Use Chrome, Edge, Firefox or Safari 17+.")}</Notice>}
           <SegmentedControl
-            label="Size"
+            label={msg("Size")}
             size="sm"
             value={o.mode}
             onChange={(v) => set("mode", v)}
             options={[
-              { value: "scale", label: "Scale" },
-              { value: "width", label: "Width" },
-              { value: "height", label: "Height" },
-              { value: "exact", label: "Exact box" },
+              { value: "scale", label: msg("Scale") },
+              { value: "width", label: msg("Width") },
+              { value: "height", label: msg("Height") },
+              { value: "exact", label: msg("Exact box") },
             ]}
           />
           {o.mode === "scale" ? (
-            <Field label="Scale" htmlFor="s2p-scale">
+            <Field label={msg("Scale")} htmlFor="s2p-scale">
               <div className="flex flex-wrap items-center gap-1.5">
                 {[1, 2, 3, 4, 8].map((s) => (
                   <button key={s} type="button" aria-pressed={o.scale === s} onClick={() => set("scale", s)} className={cn("rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-bold", o.scale === s ? "bg-ink text-white" : "bg-white text-ink")}>
@@ -135,51 +138,51 @@ export default function SvgToPng({ format = "png" }: { format?: string }) {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {o.mode !== "height" && (
-                <Field label="Width" htmlFor="s2p-w">
+                <Field label={msg("Width")} htmlFor="s2p-w">
                   <NumberInput id="s2p-w" value={o.width} min={1} max={16384} onChange={(v) => set("width", Math.round(v))} suffix="px" />
                 </Field>
               )}
               {o.mode !== "width" && (
-                <Field label="Height" htmlFor="s2p-h">
+                <Field label={msg("Height")} htmlFor="s2p-h">
                   <NumberInput id="s2p-h" value={o.height} min={1} max={16384} onChange={(v) => set("height", Math.round(v))} suffix="px" />
                 </Field>
               )}
             </div>
           )}
-          {o.fmt !== "jpg" && <Checkbox id="s2p-transparent" label="Transparent background" checked={o.transparent} onChange={(v) => set("transparent", v)} />}
-          {(!o.transparent || o.fmt === "jpg") && <ColorField id="s2p-bg" label="Background" value={o.bg} onChange={(v) => set("bg", v)} />}
+          {o.fmt !== "jpg" && <Checkbox id="s2p-transparent" label={msg("Transparent background")} checked={o.transparent} onChange={(v) => set("transparent", v)} />}
+          {(!o.transparent || o.fmt === "jpg") && <ColorField id="s2p-bg" label={msg("Background")} value={o.bg} onChange={(v) => set("bg", v)} />}
           {o.fmt !== "png" && (
-            <Field label="Quality" htmlFor="s2p-q">
+            <Field label={msg("Quality")} htmlFor="s2p-q">
               <RangeInput id="s2p-q" min={30} max={100} value={o.quality} onChange={(v) => set("quality", v)} format={(v) => `${v}%`} />
             </Field>
           )}
-          <p className="text-[11px] text-ink-muted">External images and web fonts referenced by the SVG don&apos;t load during conversion; text uses fonts installed on this device.</p>
+          <p className="text-[11px] text-ink-muted">{t("External images and web fonts referenced by the SVG don’t load during conversion; text uses fonts installed on this device.")}</p>
         </>
       }
     >
       <Panel
-        title={preview ? `${num(preview.width, 0)} × ${num(preview.height, 0)} px · ${bytes(preview.size)}` : "Preview"}
+        title={preview ? `${num(preview.width, 0)} × ${num(preview.height, 0)} px · ${bytes(preview.size)}` : msg("Preview")}
         bodyClassName="p-0"
         actions={
           preview ? (
-            <DownloadButton data={async () => (await rasterize(file.markup, o)).blob} fileName={outName(file.name)} label={`Download ${o.fmt.toUpperCase()}`} />
+            <DownloadButton data={async () => (await rasterize(file.markup, o)).blob} fileName={outName(file.name)} label={t("Download {format}", { format: o.fmt.toUpperCase() })} />
           ) : undefined
         }
       >
         <div className="kp-checker flex h-[clamp(220px,46dvh,480px)] items-center justify-center p-4">
           {error ? (
-            <Notice tone="error">{error}</Notice>
+            <Notice tone="error">{t(error)}</Notice>
           ) : preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- local object URL of the rendered image
-            <img src={preview.url} alt={`Converted ${file.name}`} className="max-h-full max-w-full object-contain" />
+            <img src={preview.url} alt={t("Converted {name}", { name: file.name })} className="max-h-full max-w-full object-contain" />
           ) : (
-            <p className="text-sm text-ink-muted">Rendering…</p>
+            <p className="text-sm text-ink-muted">{t("Rendering…")}</p>
           )}
         </div>
       </Panel>
 
       {files.length > 1 && (
-        <Panel title={`${files.length} files`} bodyClassName="p-0" actions={<DownloadButton data={zip} fileName={`svg-to-${o.fmt}.zip`} label="Download all (ZIP)" />}>
+        <Panel title={t("{count} files", { count: files.length })} bodyClassName="p-0" actions={<DownloadButton data={zip} fileName={`svg-to-${o.fmt}.zip`} label={msg("Download all (ZIP)")} />}>
           <ul className="kp-scroll max-h-32 divide-y divide-ink/10 overflow-auto">
             {files.map((f, i) => (
               <li key={`${f.name}-${i}`}>
@@ -195,10 +198,10 @@ export default function SvgToPng({ format = "png" }: { format?: string }) {
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => addRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-          <FileUp size={13} /> Add files
+          <FileUp size={13} />{" "}{t("Add files")}
         </button>
         <button type="button" onClick={() => { setFiles([]); setPreview(null); }} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-          <X size={13} /> Start over
+          <X size={13} />{" "}{t("Start over")}
         </button>
         <input
           ref={addRef}

@@ -7,27 +7,27 @@ import { percentError } from "./math-extra";
 const n = (v: number) => num(v, 6);
 
 const FIELDS: CalcField[] = [
-  { key: "measured", label: "Observed / measured value", kind: "number", default: 9.65, step: 0.01 },
-  { key: "exact", label: "True / theoretical value", kind: "number", default: 9.81, step: 0.01 },
+  { key: "measured", label: msg("Observed / measured value"), kind: "number", default: 9.65, step: 0.01 },
+  { key: "exact", label: msg("True / theoretical value"), kind: "number", default: 9.81, step: 0.01 },
 ];
 
 function compute(v: CalcValues): CalcResult {
   const measured = v.n("measured");
   const exact = v.n("exact");
-  if (!Number.isFinite(measured) || !Number.isFinite(exact)) return { error: "Enter valid observed and true values." };
-  if (exact === 0) return { error: "True value cannot be 0 because percent error divides by the theoretical value." };
+  if (!Number.isFinite(measured) || !Number.isFinite(exact)) return { error: msg("Enter valid observed and true values.") };
+  if (exact === 0) return { error: msg("True value cannot be 0 because percent error divides by the theoretical value.") };
   const res = percentError(measured, exact);
   return {
     primary: {
-      label: "Percent error",
+      label: msg("Percent error"),
       value: `${n(res.pctError)}%`,
       sub: `Absolute error = ${n(res.absError)} · Signed error = ${res.signedPctError > 0 ? "+" : ""}${n(res.signedPctError)}%`,
     },
     items: [
-      { label: "Absolute error |O − T|", value: n(res.absError) },
-      { label: "Signed error (O − T)", value: `${res.signedError > 0 ? "+" : ""}${n(res.signedError)}` },
-      { label: "Relative error", value: n(res.absError / Math.abs(exact)) },
-      { label: "Signed percent error", value: `${res.signedPctError > 0 ? "+" : ""}${n(res.signedPctError)}%` },
+      { label: msg("Absolute error |O − T|"), value: n(res.absError) },
+      { label: msg("Signed error (O − T)"), value: `${res.signedError > 0 ? "+" : ""}${n(res.signedError)}` },
+      { label: msg("Relative error"), value: n(res.absError / Math.abs(exact)) },
+      { label: msg("Signed percent error"), value: `${res.signedPctError > 0 ? "+" : ""}${n(res.signedPctError)}%` },
     ],
     notes: ["Formula: Percent Error = (|Observed − True| ÷ |True|) × 100."],
   };

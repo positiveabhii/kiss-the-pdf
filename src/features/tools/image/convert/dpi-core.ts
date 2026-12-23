@@ -14,6 +14,9 @@
  * IHDR, with a fresh CRC-32.
  */
 
+import { msg } from "@/i18n/msg";
+import { UserError } from "../shared/user-error";
+
 export type DpiKind = "jpeg" | "png";
 
 export type DpiInfo = {
@@ -102,7 +105,7 @@ function jpegSegments(b: Uint8Array): Segment[] {
   const out: Segment[] = [];
   let o = 2;
   while (o + 4 <= b.length) {
-    if (b[o] !== 0xff) throw new Error("This JPG file is damaged: a marker is missing where one should be.");
+    if (b[o] !== 0xff) throw new Error(msg("This JPG file is damaged: a marker is missing where one should be."));
     let m = b[o + 1];
     // Fill bytes (0xFF padding) before a marker are allowed.
     while (m === 0xff && o + 2 < b.length) {
@@ -115,7 +118,7 @@ function jpegSegments(b: Uint8Array): Segment[] {
       continue;
     }
     const len = u16(b, o + 2);
-    if (len < 2 || o + 2 + len > b.length) throw new Error("This JPG file is damaged or cut short.");
+    if (len < 2 || o + 2 + len > b.length) throw new Error(msg("This JPG file is damaged or cut short."));
     out.push({ marker: m, start: o, dataStart: o + 4, end: o + 2 + len });
     if (m === 0xda) break; // SOS: compressed data follows
     o += 2 + len;
@@ -264,12 +267,12 @@ function pngChunks(b: Uint8Array): Chunk[] {
     const length = u32(b, o);
     const type = String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7]);
     const end = o + 12 + length;
-    if (end > b.length) throw new Error("This PNG file is damaged or cut short.");
+    if (end > b.length) throw new Error(msg("This PNG file is damaged or cut short."));
     out.push({ type, start: o, dataStart: o + 8, length, end });
     if (type === "IEND") break;
     o = end;
   }
-  if (!out.length || out[0].type !== "IHDR") throw new Error("This PNG file is damaged: it has no IHDR header.");
+  if (!out.length || out[0].type !== "IHDR") throw new Error(msg("This PNG file is damaged: it has no IHDR header."));
   return out;
 }
 
@@ -330,16 +333,16 @@ export function readDpi(bytes: Uint8Array): DpiInfo {
   const kind = sniff(bytes);
   if (kind === "jpeg") return readJpeg(bytes);
   if (kind === "png") return readPng(bytes);
-  throw new Error("Only JPG and PNG files store a DPI value this tool can change. WebP, GIF and AVIF have no standard DPI field.");
+  throw new Error(msg("Only JPG and PNG files store a DPI value this tool can change. WebP, GIF and AVIF have no standard DPI field."));
 }
 
 /** A copy of the file with `dpi` stored. The image data is copied byte for byte. */
 export function writeDpi(bytes: Uint8Array, dpi: number): Uint8Array {
-  if (!validDpi(dpi)) throw new Error(`DPI must be between ${MIN_DPI} and ${MAX_DPI}.`);
+  if (!validDpi(dpi)) throw new UserError(msg("DPI must be between {min} and {max}."), { min: String(MIN_DPI), max: String(MAX_DPI) });
   const kind = sniff(bytes);
   if (kind === "jpeg") return writeJpeg(bytes, dpi);
   if (kind === "png") return writePng(bytes, dpi);
-  throw new Error("Only JPG and PNG files store a DPI value this tool can change. WebP, GIF and AVIF have no standard DPI field.");
+  throw new Error(msg("Only JPG and PNG files store a DPI value this tool can change. WebP, GIF and AVIF have no standard DPI field."));
 }
 
 /** Print size of a w × h image at `dpi`. */

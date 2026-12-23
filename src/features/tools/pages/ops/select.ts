@@ -1,10 +1,11 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument } from "pdf-lib";
 
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 
 /** New PDF with only `keep` (0-based, in this order). */
 export async function keepPages(bytes: Uint8Array, keep: number[]): Promise<Uint8Array> {
-  if (keep.length === 0) throw new UserFacingError("No pages would be left.");
+  if (keep.length === 0) throw new UserFacingError(msg("No pages would be left."));
   const src = await loadPdf(bytes);
   const out = await PDFDocument.create();
   const copied = await out.copyPages(src, keep);
@@ -30,7 +31,7 @@ export async function removePages(
   for (let i = 0; i < pageCount; i++) if (!drop.has(i)) keep.push(i);
   if (keep.length === 0) {
     throw new UserFacingError(
-      "Every page is marked for removal. Keep at least one page (click a page to un-mark it)."
+      msg("Every page is marked for removal. Keep at least one page (click a page to un-mark it).")
     );
   }
   return keepPages(bytes, keep);

@@ -3,6 +3,7 @@
  * contacts, payments…), a parser for scanned payloads, and an SVG renderer
  * for a QR module matrix.
  */
+import { msg } from "@/i18n/msg";
 
 /* --------------------------------- Builders --------------------------------- */
 
@@ -15,9 +16,9 @@ export type WifiInput = { ssid: string; password: string; security: "WPA" | "WEP
 
 /** WIFI:T:WPA;S:MyNetwork;P:secret;H:true;; (scanned by iOS and Android cameras). */
 export function wifiPayload(w: WifiInput): string {
-  if (!w.ssid) throw new Error("Enter the network name (SSID).");
-  if (w.security !== "nopass" && !w.password) throw new Error("Enter the Wi-Fi password, or choose No password.");
-  if (w.security === "WPA" && w.password.length < 8) throw new Error("WPA/WPA2/WPA3 passwords are at least 8 characters.");
+  if (!w.ssid) throw new Error(msg("Enter the network name (SSID)."));
+  if (w.security !== "nopass" && !w.password) throw new Error(msg("Enter the Wi-Fi password, or choose No password."));
+  if (w.security === "WPA" && w.password.length < 8) throw new Error(msg("WPA/WPA2/WPA3 passwords are at least 8 characters."));
   const parts = [`T:${w.security}`, `S:${escapeWifi(w.ssid)}`];
   if (w.security !== "nopass") parts.push(`P:${escapeWifi(w.password)}`);
   if (w.hidden) parts.push("H:true");
@@ -49,7 +50,7 @@ export type VCardInput = {
 /** vCard 3.0, the version every phone's contacts app imports from a QR code. */
 export function vcardPayload(v: VCardInput): string {
   const full = [v.firstName, v.lastName].map((s) => s.trim()).filter(Boolean).join(" ");
-  if (!full && !v.org.trim()) throw new Error("Enter a name or a company.");
+  if (!full && !v.org.trim()) throw new Error(msg("Enter a name or a company."));
   const e = escapeVText;
   const lines = ["BEGIN:VCARD", "VERSION:3.0", `N:${e(v.lastName.trim())};${e(v.firstName.trim())};;;`, `FN:${e(full || v.org.trim())}`];
   if (v.org.trim()) lines.push(`ORG:${e(v.org.trim())}`);
@@ -67,7 +68,7 @@ export function vcardPayload(v: VCardInput): string {
 }
 
 export function emailPayload(to: string, subject: string, body: string): string {
-  if (!to.trim()) throw new Error("Enter the email address.");
+  if (!to.trim()) throw new Error(msg("Enter the email address."));
   const q = [subject && `subject=${encodeURIComponent(subject)}`, body && `body=${encodeURIComponent(body)}`].filter(Boolean).join("&");
   return `mailto:${to.trim()}${q ? `?${q}` : ""}`;
 }
@@ -75,25 +76,25 @@ export function emailPayload(to: string, subject: string, body: string): string 
 /** SMSTO:number:message, which both iOS and Android cameras open in Messages. */
 export function smsPayload(number: string, message: string): string {
   const n = number.replace(/[^\d+]/g, "");
-  if (!n) throw new Error("Enter the phone number.");
+  if (!n) throw new Error(msg("Enter the phone number."));
   return `SMSTO:${n}:${message}`;
 }
 
 export function phonePayload(number: string): string {
   const n = number.replace(/[^\d+*#]/g, "");
-  if (!n) throw new Error("Enter the phone number.");
+  if (!n) throw new Error(msg("Enter the phone number."));
   return `tel:${n}`;
 }
 
 export function whatsappPayload(number: string, message: string): string {
   const n = number.replace(/\D/g, "");
-  if (n.length < 8) throw new Error("Enter the number with country code, e.g. 919812345678.");
+  if (n.length < 8) throw new Error(msg("Enter the number with country code, e.g. 919812345678."));
   return `https://wa.me/${n}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 }
 
 export function geoPayload(lat: number, lng: number, label?: string): string {
-  if (!(lat >= -90 && lat <= 90)) throw new Error("Latitude must be between -90 and 90.");
-  if (!(lng >= -180 && lng <= 180)) throw new Error("Longitude must be between -180 and 180.");
+  if (!(lat >= -90 && lat <= 90)) throw new Error(msg("Latitude must be between -90 and 90."));
+  if (!(lng >= -180 && lng <= 180)) throw new Error(msg("Longitude must be between -180 and 180."));
   return `geo:${lat},${lng}${label ? `?q=${lat},${lng}(${encodeURIComponent(label)})` : ""}`;
 }
 
@@ -105,15 +106,15 @@ export type UpiInput = { vpa: string; name: string; amount: string; note: string
 /** upi://pay?pa=…&pn=…&am=…&cu=INR&tn=… (NPCI UPI linking spec), scanned by GPay, PhonePe, Paytm, BHIM. */
 export function upiPayload(u: UpiInput): string {
   const vpa = u.vpa.trim();
-  if (!VPA_RE.test(vpa)) throw new Error("Enter a valid UPI ID such as name@okhdfcbank.");
-  if (!u.name.trim()) throw new Error("Enter the payee name as it appears on the bank account.");
+  if (!VPA_RE.test(vpa)) throw new Error(msg("Enter a valid UPI ID such as name@okhdfcbank."));
+  if (!u.name.trim()) throw new Error(msg("Enter the payee name as it appears on the bank account."));
   const params: [string, string][] = [
     ["pa", vpa],
     ["pn", u.name.trim()],
   ];
   if (u.amount.trim()) {
     const am = Number(u.amount);
-    if (!(am > 0) || am > 100000000) throw new Error("Enter an amount above zero, or leave it empty to let the payer type it.");
+    if (!(am > 0) || am > 100000000) throw new Error(msg("Enter an amount above zero, or leave it empty to let the payer type it."));
     params.push(["am", am.toFixed(2)]);
   }
   params.push(["cu", "INR"]);
@@ -128,8 +129,8 @@ const icsStamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d
 
 /** iCalendar VEVENT. `start`/`end` are datetime-local values (visitor's local time) or dates when all-day. */
 export function eventPayload(e: EventInput): string {
-  if (!e.title.trim()) throw new Error("Enter the event title.");
-  if (!e.start) throw new Error("Pick when the event starts.");
+  if (!e.title.trim()) throw new Error(msg("Enter the event title."));
+  if (!e.start) throw new Error(msg("Pick when the event starts."));
   const lines = ["BEGIN:VEVENT", `SUMMARY:${escapeVText(e.title.trim())}`];
   if (e.allDay) {
     const s = e.start.slice(0, 10).replace(/-/g, "");
@@ -139,9 +140,9 @@ export function eventPayload(e: EventInput): string {
     lines.push(`DTSTART;VALUE=DATE:${s}`, `DTEND;VALUE=DATE:${next.toISOString().slice(0, 10).replace(/-/g, "")}`);
   } else {
     const start = new Date(e.start);
-    if (Number.isNaN(start.getTime())) throw new Error("The start time is not a valid date.");
+    if (Number.isNaN(start.getTime())) throw new Error(msg("The start time is not a valid date."));
     const end = e.end ? new Date(e.end) : new Date(start.getTime() + 3600_000);
-    if (end < start) throw new Error("The event ends before it starts.");
+    if (end < start) throw new Error(msg("The event ends before it starts."));
     lines.push(`DTSTART:${icsStamp(start)}`, `DTEND:${icsStamp(end)}`);
   }
   if (e.location.trim()) lines.push(`LOCATION:${escapeVText(e.location.trim())}`);
@@ -153,7 +154,7 @@ export function eventPayload(e: EventInput): string {
 /** Adds https:// to a bare domain so phones open it as a link. */
 export function normaliseUrl(raw: string): string {
   const s = raw.trim();
-  if (!s) throw new Error("Enter a web address.");
+  if (!s) throw new Error(msg("Enter a web address."));
   if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
   return `https://${s}`;
 }

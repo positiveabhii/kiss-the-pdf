@@ -6,14 +6,14 @@ import { PrimaryButton } from "@/features/tools/core/ui";
 import { Panel } from "@/features/tools/kit/ui";
 
 const COLORS = [
-  { id: "red", label: "Pure Red", hex: "#ff0000" },
-  { id: "green", label: "Pure Green", hex: "#00ff00" },
-  { id: "blue", label: "Pure Blue", hex: "#0000ff" },
-  { id: "white", label: "Pure White", hex: "#ffffff" },
-  { id: "black", label: "Pure Black", hex: "#000000" },
-  { id: "cyan", label: "Cyan", hex: "#00ffff" },
-  { id: "magenta", label: "Magenta", hex: "#ff00ff" },
-  { id: "yellow", label: "Yellow", hex: "#ffff00" },
+  { id: "red", label: msg("Pure Red"), hex: "#ff0000" },
+  { id: "green", label: msg("Pure Green"), hex: "#00ff00" },
+  { id: "blue", label: msg("Pure Blue"), hex: "#0000ff" },
+  { id: "white", label: msg("Pure White"), hex: "#ffffff" },
+  { id: "black", label: msg("Pure Black"), hex: "#000000" },
+  { id: "cyan", label: msg("Cyan"), hex: "#00ffff" },
+  { id: "magenta", label: msg("Magenta"), hex: "#ff00ff" },
+  { id: "yellow", label: msg("Yellow"), hex: "#ffff00" },
 ];
 
 export default function DeadPixelTest() {
@@ -58,7 +58,7 @@ export default function DeadPixelTest() {
 
   return (
     <div className="space-y-4">
-      <Panel title="Pick a solid test color & inspect your display">
+      <Panel title={msg("Pick a solid test color & inspect your display")}>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {COLORS.map((c, idx) => (

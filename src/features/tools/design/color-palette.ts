@@ -3,17 +3,18 @@
  * colours and export formats. Pure, no DOM.
  */
 import { hslToRgb, oklchToRgb, parseColor, rgbToHex, rgbToHsl, rgbToOklch, shade, tint, type RGB } from "./color";
+import { msg } from "@/i18n/msg";
 
 export type Harmony = "complementary" | "analogous" | "triadic" | "split" | "tetradic" | "square" | "monochrome";
 
 export const HARMONIES: { value: Harmony; label: string; hint: string }[] = [
-  { value: "complementary", label: "Complementary", hint: "Opposite on the colour wheel (180°): strong contrast." },
-  { value: "analogous", label: "Analogous", hint: "Neighbours 30° apart: calm and cohesive." },
-  { value: "triadic", label: "Triadic", hint: "Three hues 120° apart: balanced and lively." },
-  { value: "split", label: "Split complementary", hint: "The base plus the two hues beside its complement (150° and 210°)." },
-  { value: "tetradic", label: "Tetradic", hint: "Two complementary pairs (0°, 60°, 180°, 240°): rich, needs one dominant colour." },
-  { value: "square", label: "Square", hint: "Four hues 90° apart." },
-  { value: "monochrome", label: "Monochrome", hint: "One hue at different lightness levels." },
+  { value: "complementary", label: msg("Complementary"), hint: msg("Opposite on the colour wheel (180°): strong contrast.") },
+  { value: "analogous", label: msg("Analogous"), hint: msg("Neighbours 30° apart: calm and cohesive.") },
+  { value: "triadic", label: msg("Triadic"), hint: msg("Three hues 120° apart: balanced and lively.") },
+  { value: "split", label: msg("Split complementary"), hint: msg("The base plus the two hues beside its complement (150° and 210°).") },
+  { value: "tetradic", label: msg("Tetradic"), hint: msg("Two complementary pairs (0°, 60°, 180°, 240°): rich, needs one dominant colour.") },
+  { value: "square", label: msg("Square"), hint: msg("Four hues 90° apart.") },
+  { value: "monochrome", label: msg("Monochrome"), hint: msg("One hue at different lightness levels.") },
 ];
 
 const rotate = (c: RGB, deg: number): RGB => {
@@ -95,15 +96,15 @@ export function colorScale(base: RGB, anchor = true, anchorStep?: number): Scale
 export type RandomMode = "any" | "pastel" | "vibrant" | "dark" | "light" | "muted" | "grayscale" | "warm" | "cool";
 
 export const RANDOM_MODES: { value: RandomMode; label: string }[] = [
-  { value: "any", label: "Any" },
-  { value: "vibrant", label: "Vibrant" },
-  { value: "pastel", label: "Pastel" },
-  { value: "muted", label: "Muted" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "warm", label: "Warm" },
-  { value: "cool", label: "Cool" },
-  { value: "grayscale", label: "Greyscale" },
+  { value: "any", label: msg("Any") },
+  { value: "vibrant", label: msg("Vibrant") },
+  { value: "pastel", label: msg("Pastel") },
+  { value: "muted", label: msg("Muted") },
+  { value: "light", label: msg("Light") },
+  { value: "dark", label: msg("Dark") },
+  { value: "warm", label: msg("Warm") },
+  { value: "cool", label: msg("Cool") },
+  { value: "grayscale", label: msg("Greyscale") },
 ];
 
 /** A random colour within a mood. `rand` returns [0, 1). */

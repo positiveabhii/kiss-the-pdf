@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 import { canEncodeWebp } from "../shared/image-io";
 import { ACCEPT, FORMAT_LABEL, TARGET_CHIPS, kbLabel, outputName, saving, type FormatChoice } from "./compress-core";
 import { compressFile, type CompressResult, type CompressSettings } from "./compress-browser";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 type Item = {
   id: string;
@@ -34,6 +37,7 @@ export default function CompressImage({
   initialTargetKb?: number;
   initialFormat?: FormatChoice;
 }) {
+  const t = useT();
   const [items, setItems] = useState<Item[]>([]);
   const [mode, setMode] = useState<"target" | "quality">(initialMode);
   const [targetKb, setTargetKb] = useState(initialTargetKb);
@@ -92,11 +96,11 @@ export default function CompressImage({
           })
         );
       } catch (e) {
-        setItems((list) => list.map((x) => (x.id === it.id ? { ...x, status: "error", error: e instanceof Error ? e.message : String(e) } : x)));
+        setItems((list) => list.map((x) => (x.id === it.id ? { ...x, status: "error", error: e instanceof Error ? errorText(e, t) : String(e) } : x)));
       }
     }
     setRunning(false);
-  }, []);
+  }, [t]);
 
   const addFiles = (files: File[]) => {
     setRejected(null);
@@ -151,10 +155,10 @@ export default function CompressImage({
   const current = items.find((it) => it.id === selected) ?? done[0];
 
   const formatOptions: { value: FormatChoice; label: string }[] = [
-    { value: "keep", label: "Same as original" },
-    { value: "image/jpeg", label: "JPG (smallest for photos)" },
-    ...(webp ? [{ value: "image/webp" as const, label: "WebP (smaller than JPG)" }] : []),
-    { value: "image/png", label: "PNG (lossless, keeps transparency)" },
+    { value: "keep", label: msg("Same as original") },
+    { value: "image/jpeg", label: msg("JPG (smallest for photos)") },
+    ...(webp ? [{ value: "image/webp" as const, label: msg("WebP (smaller than JPG)") }] : []),
+    { value: "image/png", label: msg("PNG (lossless, keeps transparency)") },
   ];
 
   return (
@@ -165,26 +169,29 @@ export default function CompressImage({
             <FileDropZone
               multiple
               accept={ACCEPT}
-              title="Drop images to compress"
-              subtitle="JPG, PNG, WebP, AVIF, GIF or BMP. Add as many as you like."
-              formatsLabel="Images · Compressed on your device, never uploaded"
+              title={msg("Drop images to compress")}
+              subtitle={msg("JPG, PNG, WebP, AVIF, GIF or BMP. Add as many as you like.")}
+              formatsLabel={msg("Images · Compressed on your device, never uploaded")}
               onFiles={addFiles}
-              onRejected={(files) => setRejected(`${files.map((f) => f.name).join(", ")} ${files.length === 1 ? "isn't an image" : "aren't images"} this tool can open.`)}
+              onRejected={(files) => {
+                const names = files.map((f) => f.name).join(", ");
+                setRejected(files.length === 1 ? t("{names} isn't an image this tool can open.", { names }) : t("{names} aren't images this tool can open.", { names }));
+              }}
             />
           ) : (
             <Panel
-              title={`${items.length} ${items.length === 1 ? "image" : "images"}`}
+              title={items.length === 1 ? t("1 image") : t("{count} images", { count: items.length })}
               actions={
                 <>
                   {done.length > 1 && (
                     <button type="button" onClick={downloadAll} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
                       <Download size={13} aria-hidden="true" />
-                      All (ZIP)
+                      {t("All (ZIP)")}
                     </button>
                   )}
                   <button type="button" onClick={clearAll} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm">
                     <Trash2 size={13} aria-hidden="true" />
-                    Clear
+                    {t("Clear")}
                   </button>
                 </>
               }
@@ -193,8 +200,8 @@ export default function CompressImage({
               {done.length > 0 && (
                 <p className="border-b-2 border-ink/10 px-3 py-2 text-sm text-ink" aria-live="polite">
                   <strong>{bytes(before)}</strong> → <strong>{bytes(after)}</strong>
-                  {before > 0 && <> · {after <= before ? `${pct(saving(before, after), 0)} smaller` : `${pct(-saving(before, after), 0)} larger`}</>}
-                  {mode === "target" && overTarget > 0 && <span className="text-red-700"> · {overTarget} over {kbLabel(targetKb)}</span>}
+                  {before > 0 && <> · {after <= before ? t("{percent} smaller", { percent: pct(saving(before, after), 0) }) : t("{percent} larger", { percent: pct(-saving(before, after), 0) })}</>}
+                  {mode === "target" && overTarget > 0 && <span className="text-red-700"> · {t("{count} over {size}", { count: overTarget, size: kbLabel(targetKb) })}</span>}
                 </p>
               )}
               <ul className="kp-scroll max-h-[340px] divide-y-2 divide-ink/10 overflow-y-auto">
@@ -203,7 +210,7 @@ export default function CompressImage({
                 ))}
               </ul>
               <div className="border-t-2 border-ink/10 p-2">
-                <FileDropZone compact multiple accept={ACCEPT} title="Add more images" onFiles={addFiles} onRejected={(files) => setRejected(`${files.map((f) => f.name).join(", ")} can't be opened here.`)} />
+                <FileDropZone compact multiple accept={ACCEPT} title={msg("Add more images")} onFiles={addFiles} onRejected={(files) => setRejected(t("{names} can't be opened here.", { names: files.map((f) => f.name).join(", ") }))} />
               </div>
             </Panel>
           )}
@@ -211,22 +218,22 @@ export default function CompressImage({
           {current?.result && <Compare item={current} />}
         </div>
 
-        <Panel title="Settings" bodyClassName="space-y-4">
+        <Panel title={msg("Settings")} bodyClassName="space-y-4">
           <SegmentedControl
-            label="Compress by"
+            label={msg("Compress by")}
             value={mode}
             onChange={change(setMode)}
             options={[
-              { value: "target", label: "Target size" },
-              { value: "quality", label: "Quality" },
+              { value: "target", label: msg("Target size") },
+              { value: "quality", label: msg("Quality") },
             ]}
           />
           {mode === "target" ? (
             <>
-              <Field label="Target size" htmlFor="ci-target" hint="Each image is made as good as possible while staying under this size.">
+              <Field label={msg("Target size")} htmlFor="ci-target" hint={msg("Each image is made as good as possible while staying under this size.")}>
                 <NumberInput id="ci-target" value={targetKb} min={5} max={51200} step={5} suffix="KB" onChange={change((v: number) => setTargetKb(Math.max(5, Math.round(v))))} />
               </Field>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Common target sizes">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Common target sizes")}>
                 {TARGET_CHIPS.map((kb) => (
                   <button
                     key={kb}
@@ -239,30 +246,30 @@ export default function CompressImage({
                   </button>
                 ))}
               </div>
-              <Checkbox id="ci-resize" checked={allowResize} onChange={change(setAllowResize)} label="Reduce dimensions if needed" />
+              <Checkbox id="ci-resize" checked={allowResize} onChange={change(setAllowResize)} label={msg("Reduce dimensions if needed")} />
             </>
           ) : (
-            <Field label="Quality" htmlFor="ci-quality" hint="75 is a good balance for photos. PNG ignores this: it is lossless.">
+            <Field label={msg("Quality")} htmlFor="ci-quality" hint={msg("75 is a good balance for photos. PNG ignores this: it is lossless.")}>
               <RangeInput id="ci-quality" value={quality} min={10} max={100} onChange={change(setQuality)} />
             </Field>
           )}
-          <Field label="Save as" htmlFor="ci-format">
+          <Field label={msg("Save as")} htmlFor="ci-format">
             <Select id="ci-format" value={format} onChange={change(setFormat)} options={formatOptions} />
           </Field>
-          <Field label="Max width or height" htmlFor="ci-side" hint="Large photos shrink a lot when you also lower their pixel size.">
-            <Select id="ci-side" value={String(maxSide)} onChange={change((v: string) => setMaxSide(Number(v)))} options={MAX_SIDES.map((s) => ({ value: String(s), label: s ? `${s} px` : "Keep original size" }))} />
+          <Field label={msg("Max width or height")} htmlFor="ci-side" hint={msg("Large photos shrink a lot when you also lower their pixel size.")}>
+            <Select id="ci-side" value={String(maxSide)} onChange={change((v: string) => setMaxSide(Number(v)))} options={MAX_SIDES.map((s) => ({ value: String(s), label: s ? `${s} px` : msg("Keep original size") }))} />
           </Field>
           {format !== "image/png" && format !== "image/webp" && (
-            <Field label="Background for transparent areas" htmlFor="ci-bg" hint="JPG can't store transparency, so see-through pixels get this colour.">
+            <Field label={msg("Background for transparent areas")} htmlFor="ci-bg" hint={msg("JPG can't store transparency, so see-through pixels get this colour.")}>
               <ColorInput id="ci-bg" value={background} onChange={change(setBackground)} />
             </Field>
           )}
-          {stale && items.length > 0 && <Notice tone="info">Settings changed. Press Compress again to update the results.</Notice>}
+          {stale && items.length > 0 && <Notice tone="info">{t("Settings changed. Press Compress again to update the results.")}</Notice>}
           <PrimaryButton onClick={() => run()} disabled={!items.length || running}>
             {running ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ImageDown size={18} aria-hidden="true" />}
-            {running ? "Compressing…" : items.length > 1 ? `Compress ${items.length} images` : "Compress image"}
+            {running ? t("Compressing…") : items.length > 1 ? t("Compress {count} images", { count: items.length }) : t("Compress image")}
           </PrimaryButton>
-          <p className="text-[11px] leading-relaxed text-ink-muted">Images are compressed in this browser tab. Re-saving also removes hidden metadata such as GPS location.</p>
+          <p className="text-[11px] leading-relaxed text-ink-muted">{t("Images are compressed in this browser tab. Re-saving also removes hidden metadata such as GPS location.")}</p>
         </Panel>
       </div>
     </Workbench>
@@ -270,24 +277,25 @@ export default function CompressImage({
 }
 
 function ItemRow({ item, active, onSelect, onRemove, targetKb }: { item: Item; active: boolean; onSelect: () => void; onRemove: () => void; targetKb: number | null }) {
+  const t = useT();
   const r = item.result;
   return (
     <li className={cn("flex items-center gap-3 px-3 py-2", active && "bg-cream")}>
-      <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Show ${item.file.name}`} aria-current={active}>
+      <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={t("Show {name}", { name: item.file.name })} aria-current={active}>
         {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
         <img src={item.originalUrl} alt="" className="kp-checker h-11 w-11 shrink-0 rounded-md border-2 border-ink object-cover" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold text-ink">{item.file.name}</span>
           <span className="block text-xs text-ink-soft">
-            {item.status === "working" && "Compressing…"}
+            {item.status === "working" && t("Compressing…")}
             {item.status === "waiting" && bytes(item.file.size)}
             {item.status === "error" && <span className="text-red-700">{item.error}</span>}
             {item.status === "done" && r && (
               <>
                 {bytes(item.file.size)} → <strong className="text-ink">{bytes(r.blob.size)}</strong>
-                {!r.keptOriginal && ` · ${pct(saving(item.file.size, r.blob.size), 0)} smaller`}
+                {!r.keptOriginal && ` · ${t("{percent} smaller", { percent: pct(saving(item.file.size, r.blob.size), 0) })}`}
                 {` · ${r.width}×${r.height}`}
-                {r.width !== r.originalWidth && ` (was ${r.originalWidth}×${r.originalHeight})`}
+                {r.width !== r.originalWidth && ` ${t("(was {width}×{height})", { width: String(r.originalWidth), height: String(r.originalHeight) })}`}
                 {` · ${FORMAT_LABEL[r.format]}`}
               </>
             )}
@@ -295,11 +303,11 @@ function ItemRow({ item, active, onSelect, onRemove, targetKb }: { item: Item; a
           {item.status === "done" && r && (
             <span className="block text-[11px] text-ink-muted">
               {r.keptOriginal
-                ? "Already well compressed: the original is kept, re-saving would only make it bigger."
+                ? t("Already well compressed: the original is kept, re-saving would only make it bigger.")
                 : !r.fits && targetKb
-                  ? `Couldn't reach ${kbLabel(targetKb)} without ruining it. This is the smallest version; turn on "Reduce dimensions" or pick a smaller max size.`
+                  ? t('Couldn\'t reach {size} without ruining it. This is the smallest version; turn on "Reduce dimensions" or pick a smaller max size.', { size: kbLabel(targetKb) })
                   : r.flattened
-                    ? "Transparent areas were filled because JPG has no transparency."
+                    ? t("Transparent areas were filled because JPG has no transparency.")
                     : null}
             </span>
           )}
@@ -310,13 +318,13 @@ function ItemRow({ item, active, onSelect, onRemove, targetKb }: { item: Item; a
           type="button"
           onClick={() => downloadFile(r.blob, r.name, r.format)}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink bg-violet px-2.5 py-1 text-xs font-bold text-white shadow-chunky-sm"
-          aria-label={`Download ${r.name}`}
+          aria-label={t("Download {name}", { name: r.name })}
         >
           <Download size={13} aria-hidden="true" />
-          <span className="hidden sm:inline">Download</span>
+          <span className="hidden sm:inline">{t("Download")}</span>
         </button>
       )}
-      <button type="button" onClick={onRemove} className="shrink-0 rounded-md p-1 text-ink-muted hover:text-ink" aria-label={`Remove ${item.file.name}`}>
+      <button type="button" onClick={onRemove} className="shrink-0 rounded-md p-1 text-ink-muted hover:text-ink" aria-label={t("Remove {name}", { name: item.file.name })}>
         <X size={16} aria-hidden="true" />
       </button>
     </li>
@@ -325,26 +333,27 @@ function ItemRow({ item, active, onSelect, onRemove, targetKb }: { item: Item; a
 
 /** Before / after with a draggable divider, so quality loss is easy to judge. */
 function Compare({ item }: { item: Item }) {
+  const t = useT();
   const [split, setSplit] = useState(50);
   const r = item.result!;
   return (
-    <Panel title={`Compare · ${item.file.name}`} bodyClassName="space-y-2">
+    <Panel title={t("Compare · {name}", { name: item.file.name })} bodyClassName="space-y-2">
       <div className="kp-checker relative mx-auto max-h-[420px] w-full overflow-hidden rounded-lg border-2 border-ink" style={{ aspectRatio: `${r.width} / ${r.height}`, maxWidth: `calc(420px * ${r.width / r.height})` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-        <img src={r.url} alt={`Compressed ${item.file.name}`} className="absolute inset-0 h-full w-full object-contain" />
+        <img src={r.url} alt={t("Compressed {name}", { name: item.file.name })} className="absolute inset-0 h-full w-full object-contain" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-          <img src={item.originalUrl} alt={`Original ${item.file.name}`} className="h-full w-full object-contain" />
+          <img src={item.originalUrl} alt={t("Original {name}", { name: item.file.name })} className="h-full w-full object-contain" />
         </div>
         <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.4)]" style={{ left: `${split}%` }} />
-        <span className="absolute left-2 top-2 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cream">Original {bytes(item.file.size)}</span>
-        <span className="absolute right-2 top-2 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cream">Compressed {bytes(r.blob.size)}</span>
+        <span className="absolute left-2 top-2 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cream">{t("Original {size}", { size: bytes(item.file.size) })}</span>
+        <span className="absolute right-2 top-2 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cream">{t("Compressed {size}", { size: bytes(r.blob.size) })}</span>
       </div>
       <label htmlFor="ci-split" className="sr-only">
-        Compare position
+        {t("Compare position")}
       </label>
       <input id="ci-split" type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} className="w-full accent-violet" />
-      <p className="text-center text-[11px] text-ink-muted">Drag to compare. Zoom the page in to check fine detail.</p>
+      <p className="text-center text-[11px] text-ink-muted">{t("Drag to compare. Zoom the page in to check fine detail.")}</p>
     </Panel>
   );
 }

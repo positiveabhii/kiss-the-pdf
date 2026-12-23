@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
+import { msg } from "@/i18n/msg";
 
 export type CalcMode = { value: string; label: string; fields: CalcField[]; compute: (v: CalcValues) => CalcResult };
 
@@ -11,7 +12,7 @@ export type CalcMode = { value: string; label: string; fields: CalcField[]; comp
  * fields (so we never show an input that is being solved for). Switching
  * mode remounts the calculator with that mode's defaults.
  */
-export function ModeCalculator({ modes, label = "Calculate", initial }: { modes: CalcMode[]; label?: string; initial?: string }) {
+export function ModeCalculator({ modes, label = msg("Calculate"), initial }: { modes: CalcMode[]; label?: string; initial?: string }) {
   const [mode, setMode] = useState(modes.some((m) => m.value === initial) ? (initial as string) : modes[0].value);
   const active = modes.find((m) => m.value === mode) ?? modes[0];
   return (

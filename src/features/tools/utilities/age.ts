@@ -4,6 +4,8 @@
  * Dates are handled as UTC calendar days so time zones and DST never shift
  * a result by a day.
  */
+import { msg } from "@/i18n/msg";
+import { UserError } from "./user-error";
 
 export type YMD = { years: number; months: number; days: number };
 
@@ -12,11 +14,11 @@ const DAY = 86400000;
 /** "2026-12-02" → UTC midnight timestamp. Throws for invalid dates. */
 export function parseDay(iso: string): number {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) throw new Error("Pick a date.");
+  if (!m) throw new Error(msg("Pick a date."));
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const t = Date.UTC(y, mo - 1, d);
   const back = new Date(t);
-  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) throw new Error(`${iso} is not a real date.`);
+  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) throw new UserError(msg("{date} is not a real date."), { date: iso });
   return t;
 }
 
@@ -39,7 +41,7 @@ function addMonths(t: number, months: number): number {
 export function diffYMD(fromIso: string, toIso: string): YMD {
   const a = parseDay(fromIso);
   const b = parseDay(toIso);
-  if (b < a) throw new Error("The end date is before the start date.");
+  if (b < a) throw new Error(msg("The end date is before the start date."));
   const da = new Date(a);
   const db = new Date(b);
   let months = (db.getUTCFullYear() - da.getUTCFullYear()) * 12 + (db.getUTCMonth() - da.getUTCMonth());
@@ -77,8 +79,8 @@ export function nextBirthday(dobIso: string, todayIso: string, leapRule: "feb28"
       return { date: iso, daysAway: Math.round((t - today) / DAY), turning: y - dob.getUTCFullYear() };
     }
   }
-  throw new Error("Could not find the next birthday.");
+  throw new Error(msg("Could not find the next birthday."));
 }
 
-export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const WEEKDAYS = [msg("Sunday"), msg("Monday"), msg("Tuesday"), msg("Wednesday"), msg("Thursday"), msg("Friday"), msg("Saturday")];
 export const weekday = (iso: string) => WEEKDAYS[new Date(parseDay(iso)).getUTCDay()];

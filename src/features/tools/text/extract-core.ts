@@ -1,15 +1,16 @@
 /** Text Extractor: pull emails, links, phone numbers, numbers, hashtags, mentions and IPs out of text. */
+import { msg } from "@/i18n/msg";
 
 export type ExtractKind = "emails" | "urls" | "phones" | "numbers" | "hashtags" | "mentions" | "ips";
 
 export const EXTRACT_KINDS: { id: ExtractKind; label: string; singular: string }[] = [
-  { id: "emails", label: "Emails", singular: "email address" },
-  { id: "urls", label: "URLs", singular: "link" },
-  { id: "phones", label: "Phone numbers", singular: "phone number" },
-  { id: "numbers", label: "Numbers", singular: "number" },
-  { id: "hashtags", label: "Hashtags", singular: "hashtag" },
-  { id: "mentions", label: "Mentions", singular: "mention" },
-  { id: "ips", label: "IP addresses", singular: "IP address" },
+  { id: "emails", label: msg("Emails"), singular: "email address" },
+  { id: "urls", label: msg("URLs"), singular: "link" },
+  { id: "phones", label: msg("Phone numbers"), singular: "phone number" },
+  { id: "numbers", label: msg("Numbers"), singular: "number" },
+  { id: "hashtags", label: msg("Hashtags"), singular: "hashtag" },
+  { id: "mentions", label: msg("Mentions"), singular: "mention" },
+  { id: "ips", label: msg("IP addresses"), singular: "IP address" },
 ];
 
 export const isExtractKind = (v: string): v is ExtractKind => EXTRACT_KINDS.some((k) => k.id === v);

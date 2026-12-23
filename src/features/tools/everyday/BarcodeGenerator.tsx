@@ -9,6 +9,8 @@ import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery"
 import { cn } from "@/lib/utils";
 import { FORMATS, validateBarcode, type BarcodeFormat, type Validation } from "./barcode-core";
 import { FIELD_ORDER, fittedBarHeight, LABEL_TEMPLATES, labelSvg, mergeFields, newInfo, parseBarcodeSvg, type LabelField, type LabelTemplate } from "./barcode-labels";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Opts = { width: number; height: number; displayValue: boolean; fontSize: number; margin: number; lineColor: string; background: string };
 
@@ -73,6 +75,7 @@ const safeName = (s: string) => s.replace(/[^\w.-]+/g, "_").slice(0, 60) || "bar
 
 /** Barcode generator: Code 128, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, ITF-14, MSI and Codabar, with check digits and bulk export. */
 export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: { format?: string }) {
+  const t = useT();
   const [format, setFormat] = useState<BarcodeFormat>(FORMATS.some((f) => f.id === initialFormat) ? (initialFormat as BarcodeFormat) : "CODE128");
   const [mode, setMode] = useState<"single" | "bulk">("single");
   const [value, setValue] = useState(() => FORMATS.find((f) => f.id === format)!.sample);
@@ -169,7 +172,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div className="kp-scroll min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-170px)] lg:overflow-auto">
-        <Field label="Barcode type" htmlFor="bc-format" hint={fmt.hint}>
+        <Field label={msg("Barcode type")} htmlFor="bc-format" hint={fmt.hint}>
           <Select id="bc-format" value={format} onChange={chooseFormat} options={FORMATS.map((f) => ({ value: f.id, label: f.label }))} />
         </Field>
         <SegmentedControl
@@ -177,40 +180,40 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
           value={mode}
           onChange={setMode}
           options={[
-            { value: "single", label: "One barcode" },
-            { value: "bulk", label: "Bulk (one per line)" },
+            { value: "single", label: msg("One barcode") },
+            { value: "bulk", label: msg("Bulk (one per line)") },
           ]}
         />
         {mode === "single" ? (
-          <Field label="Value" htmlFor="bc-value">
+          <Field label={msg("Value")} htmlFor="bc-value">
             <TextInput id="bc-value" value={value} onChange={(e) => setValue(e.target.value)} className="font-mono" spellCheck={false} />
           </Field>
         ) : (
-          <Field label={`Values · ${rows.length}`} htmlFor="bc-bulk" hint="Up to 500 values, one per line. Invalid lines are listed and skipped.">
+          <Field label={`Values · ${rows.length}`} htmlFor="bc-bulk" hint={msg("Up to 500 values, one per line. Invalid lines are listed and skipped.")}>
             <TextArea id="bc-bulk" rows={7} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={`${fmt.sample}\n…`} className="kp-scroll font-mono text-[13px]" />
           </Field>
         )}
         <div className="grid grid-cols-2 gap-3 border-t-2 border-ink/10 pt-3">
-          <Field label="Bar width" htmlFor="bc-w">
+          <Field label={msg("Bar width")} htmlFor="bc-w">
             <RangeInput id="bc-w" min={1} max={5} value={o.width} onChange={(v) => set("width", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Height" htmlFor="bc-h">
+          <Field label={msg("Height")} htmlFor="bc-h">
             <RangeInput id="bc-h" min={30} max={200} value={o.height} onChange={(v) => set("height", v)} format={(v) => `${v}px`} />
           </Field>
-          <Field label="Margin" htmlFor="bc-m">
+          <Field label={msg("Margin")} htmlFor="bc-m">
             <RangeInput id="bc-m" min={0} max={40} value={o.margin} onChange={(v) => set("margin", v)} />
           </Field>
-          <Field label="Text size" htmlFor="bc-fs">
+          <Field label={msg("Text size")} htmlFor="bc-fs">
             <RangeInput id="bc-fs" min={10} max={32} value={o.fontSize} onChange={(v) => set("fontSize", v)} />
           </Field>
-          <Field label="Bars" htmlFor="bc-fg">
+          <Field label={msg("Bars")} htmlFor="bc-fg">
             <ColorInput id="bc-fg" value={o.lineColor} onChange={(v) => set("lineColor", v)} />
           </Field>
-          <Field label="Background" htmlFor="bc-bg">
+          <Field label={msg("Background")} htmlFor="bc-bg">
             <ColorInput id="bc-bg" value={o.background} onChange={(v) => set("background", v)} />
           </Field>
         </div>
-        <Checkbox id="bc-text" label="Show the number under the bars" checked={o.displayValue} onChange={(v) => set("displayValue", v)} />
+        <Checkbox id="bc-text" label={msg("Show the number under the bars")} checked={o.displayValue} onChange={(v) => set("displayValue", v)} />
         <div className="space-y-3 border-t-2 border-ink/10 pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -219,12 +222,12 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
               aria-pressed={!label}
               className={cn("rounded-full border-2 border-ink px-3 py-1 text-[11px] font-bold", !label ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
             >
-              Barcode only
+              {t("Barcode only")}
             </button>
-            <span className="text-[11px] text-ink-muted">or put it on a printable label:</span>
+            <span className="text-[11px] text-ink-muted">{t("or put it on a printable label:")}</span>
           </div>
           <TemplateGallery
-            title="Label layouts"
+            title={msg("Label layouts")}
             templates={LABEL_TEMPLATES}
             selectedId={labelId ?? undefined}
             onSelect={pickLabel}
@@ -269,7 +272,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
                     aria-label={`${label ? `${label.name} with ` : ""}${fmt.label} barcode for ${single.ok ? single.value : ""}`}
                   />
                 ) : (
-                  <p className="text-sm text-ink-muted">Enter a valid value to see the barcode.</p>
+                  <p className="text-sm text-ink-muted">{t("Enter a valid value to see the barcode.")}</p>
                 )}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -298,14 +301,14 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
             actions={
               okRows.length ? (
                 <>
-                  <DownloadButton data={() => zip("png")} fileName={`barcodes-${format.toLowerCase()}-png.zip`} label="ZIP of PNG" />
-                  <DownloadButton data={() => zip("svg")} fileName={`barcodes-${format.toLowerCase()}-svg.zip`} label="ZIP of SVG" />
+                  <DownloadButton data={() => zip("png")} fileName={`barcodes-${format.toLowerCase()}-png.zip`} label={msg("ZIP of PNG")} />
+                  <DownloadButton data={() => zip("svg")} fileName={`barcodes-${format.toLowerCase()}-svg.zip`} label={msg("ZIP of SVG")} />
                 </>
               ) : undefined
             }
           >
             <div className="kp-scroll grid max-h-[calc(100dvh-260px)] gap-2 overflow-auto sm:grid-cols-2">
-              {rows.length === 0 && <p className="text-sm text-ink-muted">Paste values on the left, one per line.</p>}
+              {rows.length === 0 && <p className="text-sm text-ink-muted">{t("Paste values on the left, one per line.")}</p>}
               {rows.slice(0, 60).map((r, i) => (
                 <div key={i} className="flex min-h-20 flex-col items-center justify-center rounded-lg border-2 border-ink/20 bg-white p-2">
                   {r.v.ok ? (
@@ -322,7 +325,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
             {label && <p className="mt-2 text-xs text-ink-muted">ZIP downloads put every barcode on the {label.name} layout with the label text you set.</p>}
           </Panel>
         )}
-        <p className="text-[11px] text-ink-muted">Retail barcodes (EAN/UPC) only scan in shops if the number is registered to your company with GS1. For your own stock, events or libraries, Code 128 is the usual choice.</p>
+        <p className="text-[11px] text-ink-muted">{t("Retail barcodes (EAN/UPC) only scan in shops if the number is registered to your company with GS1. For your own stock, events or libraries, Code 128 is the usual choice.")}</p>
       </div>
     </div>
   );

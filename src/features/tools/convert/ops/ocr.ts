@@ -3,6 +3,7 @@ import { openPdfJs, releaseCanvas, renderPageToCanvas } from "../../core/pdfjs";
 import { ocrRenderScale, type OcrPageGeometry } from "./ocr-geometry";
 import { addTextLayers, type OcrLayer } from "./ocr-layer";
 import { pageText } from "./pdf-text";
+import { msg } from "@/i18n/msg";
 
 /**
  * OCR for scanned PDFs, in the browser.
@@ -28,14 +29,14 @@ export interface OcrLanguage {
 }
 
 export const OCR_LANGUAGES: OcrLanguage[] = [
-  { code: "eng", label: "English" },
-  { code: "hin", label: "Hindi" },
-  { code: "spa", label: "Spanish" },
-  { code: "fra", label: "French" },
-  { code: "deu", label: "German" },
-  { code: "por", label: "Portuguese" },
-  { code: "ind", label: "Indonesian" },
-  { code: "ita", label: "Italian" },
+  { code: "eng", label: msg("English") },
+  { code: "hin", label: msg("Hindi") },
+  { code: "spa", label: msg("Spanish") },
+  { code: "fra", label: msg("French") },
+  { code: "deu", label: msg("German") },
+  { code: "por", label: msg("Portuguese") },
+  { code: "ind", label: msg("Indonesian") },
+  { code: "ita", label: msg("Italian") },
 ];
 
 /** Where copy-vendor.mjs puts worker.min.js and the tesseract-core-*.wasm.js builds. */
@@ -90,12 +91,12 @@ function engineError(err: unknown): Error {
   const detail = err instanceof Error ? err.message : String(err);
   if (/importScripts|worker\.min|tesseract-core/i.test(detail)) {
     return new UserFacingError(
-      "The OCR engine files couldn't be loaded. Check your internet connection, reload the page and try again."
+      msg("The OCR engine files couldn't be loaded. Check your internet connection, reload the page and try again.")
     );
   }
   if (/fetch|network|traineddata|load failed/i.test(detail)) {
     return new UserFacingError(
-      "The OCR language data couldn't be downloaded. Check your internet connection and try again. Your PDF was not sent anywhere."
+      msg("The OCR language data couldn't be downloaded. Check your internet connection and try again. Your PDF was not sent anywhere.")
     );
   }
   return new UserFacingError(`The OCR engine couldn't start in this browser (${detail}).`);
@@ -193,7 +194,7 @@ export async function ocrPdf(bytes: Uint8Array, opts: OcrOptions): Promise<OcrRe
     if (!targets.length) {
       throw new UserFacingError(
         doc.numPages === 1
-          ? "This page already has selectable text, so there is nothing to recognise. Tick “Force OCR on all pages” to run OCR anyway."
+          ? msg("This page already has selectable text, so there is nothing to recognise. Tick “Force OCR on all pages” to run OCR anyway.")
           : `All ${doc.numPages} pages already have selectable text, so there is nothing to recognise. Tick “Force OCR on all pages” to run OCR anyway.`
       );
     }

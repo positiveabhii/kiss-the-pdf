@@ -10,9 +10,9 @@ import { weightedAverage } from "./math";
 type Row = { id: number; label: string; value: string; weight: string };
 
 const START: Row[] = [
-  { id: 1, label: "Assignments", value: "88", weight: "20" },
-  { id: 2, label: "Midterm", value: "74", weight: "30" },
-  { id: 3, label: "Final exam", value: "81", weight: "50" },
+  { id: 1, label: msg("Assignments"), value: "88", weight: "20" },
+  { id: 2, label: msg("Midterm"), value: "74", weight: "30" },
+  { id: 3, label: msg("Final exam"), value: "81", weight: "50" },
 ];
 
 const cell = "w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
@@ -41,7 +41,7 @@ export default function WeightedAverageCalculator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <Panel
-        title="Values and weights"
+        title={msg("Values and weights")}
         actions={
           <SecondaryButton
             onClick={() => {
@@ -79,11 +79,11 @@ export default function WeightedAverageCalculator() {
           <Notice tone="warning">{result.error}</Notice>
         ) : (
           <>
-            <ResultHero label="Weighted average" value={n(result.avg)} sub={`Σ(value × weight) ${n(result.sumProducts)} ÷ Σweight ${n(result.totalWeight)}`} />
+            <ResultHero label={msg("Weighted average")} value={n(result.avg)} sub={`Σ(value × weight) ${n(result.sumProducts)} ÷ Σweight ${n(result.totalWeight)}`} />
             <StatGrid
               items={[
-                { label: "Total weight", value: n(result.totalWeight) },
-                { label: "Simple (unweighted) average", value: n(result.plain) },
+                { label: msg("Total weight"), value: n(result.totalWeight) },
+                { label: msg("Simple (unweighted) average"), value: n(result.plain) },
               ]}
             />
             <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">

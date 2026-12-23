@@ -55,7 +55,7 @@ export default function RefreshRateTest() {
   return (
     <div className="space-y-4">
       <ResultHero
-        label="Measured display refresh rate"
+        label={msg("Measured display refresh rate")}
         value={fps > 0 ? `${fps.toFixed(1)} Hz` : "Sampling…"}
         sub={fps > 0 ? `Nominal panel rate ≈ ${snapHz(fps)} Hz · Frame time ${frameMs.toFixed(2)} ms` : "Measuring requestAnimationFrame cadence…"}
       />
@@ -63,14 +63,14 @@ export default function RefreshRateTest() {
       <StatGrid
         columns={4}
         items={[
-          { label: "Live rate", value: fps > 0 ? `${fps.toFixed(1)} Hz` : "—" },
-          { label: "Frame interval", value: frameMs > 0 ? `${frameMs.toFixed(2)} ms` : "—" },
-          { label: "Min / Max seen", value: Number.isFinite(minHz) ? `${minHz.toFixed(0)} / ${maxHz.toFixed(0)} Hz` : "—" },
-          { label: "Sample windows", value: String(samples) },
+          { label: msg("Live rate"), value: fps > 0 ? `${fps.toFixed(1)} Hz` : "—" },
+          { label: msg("Frame interval"), value: frameMs > 0 ? `${frameMs.toFixed(2)} ms` : "—" },
+          { label: msg("Min / Max seen"), value: Number.isFinite(minHz) ? `${minHz.toFixed(0)} / ${maxHz.toFixed(0)} Hz` : "—" },
+          { label: msg("Sample windows"), value: String(samples) },
         ]}
       />
 
-      <Panel title="Motion smoothness comparison bar">
+      <Panel title={msg("Motion smoothness comparison bar")}>
         <div className="overflow-hidden rounded-lg border-2 border-ink bg-cream py-6">
           <div className="h-8 w-20 animate-[pulse_1.2s_ease-in-out_infinite] rounded-lg border-2 border-ink bg-violet mx-auto flex items-center justify-center font-mono text-xs font-bold text-white">
             {fps > 0 ? `${Math.round(fps)} FPS` : "…"}

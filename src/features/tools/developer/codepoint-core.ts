@@ -1,4 +1,6 @@
 /** Text ⇄ Unicode code points (U+ notation, hex, decimal). Pure; tested in codepoint-core.test.ts. */
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
 
 export type CodePointFormat = "uplus" | "hex" | "dec";
 export type BareNumbers = "dec" | "hex";
@@ -68,11 +70,11 @@ export function parseCodePoints(input: string, bare: BareNumbers = "dec"): strin
     else if (bare === "hex" && /^[0-9a-fA-F]+$/.test(t)) cp = parseInt(t, 16);
     else if (bare === "dec" && /^[0-9]+$/.test(t)) cp = parseInt(t, 10);
     else if (bare === "dec" && /^[0-9a-fA-F]+$/.test(t))
-      throw new Error(`"${raw}" contains hex letters. Write it as U+${t.toUpperCase()} or 0x${t}, or set Bare numbers to Hex.`);
-    else throw new Error(`"${raw}" is not a code point. Use U+1F600, 0x1F600 or a plain number.`);
-    if (!Number.isSafeInteger(cp) || cp > 0x10ffff) throw new Error(`"${raw}" is beyond U+10FFFF, the last Unicode code point.`);
+      throw new UiError(msg("\"{raw}\" contains hex letters. Write it as U+{upper} or 0x{hex}, or set Bare numbers to Hex."), { raw, upper: t.toUpperCase(), hex: t });
+    else throw new UiError(msg("\"{raw}\" is not a code point. Use U+1F600, 0x1F600 or a plain number."), { raw });
+    if (!Number.isSafeInteger(cp) || cp > 0x10ffff) throw new UiError(msg("\"{raw}\" is beyond U+10FFFF, the last Unicode code point."), { raw });
     if (cp >= 0xd800 && cp <= 0xdfff)
-      throw new Error(`"${raw}" is a surrogate (U+D800–U+DFFF). Surrogates only exist inside UTF-16 pairs and are not characters on their own.`);
+      throw new UiError(msg("\"{raw}\" is a surrogate (U+D800–U+DFFF). Surrogates only exist inside UTF-16 pairs and are not characters on their own."), { raw });
     out.push(cp);
   }
   return String.fromCodePoint(...out);

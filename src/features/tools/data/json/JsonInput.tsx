@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { Eraser, FileUp, Sparkles } from "lucide-react";
 import { Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Same height rule as TextTransformTool, so custom JSON tools line up with the shell tools. */
 export const PANE_HEIGHT = "h-[clamp(220px,calc(100dvh-360px),620px)]";
@@ -18,7 +20,7 @@ export function JsonInput({
   onChange,
   label = "JSON",
   sample,
-  placeholder = 'Paste JSON, e.g. {"hello":"world"}',
+  placeholder = msg('Paste JSON, e.g. {"hello":"world"}'),
   className,
   onFile,
   accept = ".json,application/json,text/plain,.txt,.jsonl,.ndjson",
@@ -38,6 +40,7 @@ export function JsonInput({
   extraActions?: React.ReactNode;
   invalid?: boolean;
 }) {
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
   const load = async (f: File) => {
     if (onFile && (await onFile(f))) return;
@@ -53,13 +56,13 @@ export function JsonInput({
           {extraActions}
           {sample !== undefined && (
             <button type="button" onClick={() => onChange(sample)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <Sparkles size={13} /> Sample
+              <Sparkles size={13} /> {t("Sample")}
             </button>
           )}
           <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-            <FileUp size={13} /> Open
+            <FileUp size={13} /> {t("Open")}
           </button>
-          <button type="button" onClick={() => onChange("")} disabled={!value} aria-label={`Clear ${label}`} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+          <button type="button" onClick={() => onChange("")} disabled={!value} aria-label={t("Clear {label}", { label: t(label) })} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
             <Eraser size={14} />
           </button>
           <input
@@ -90,9 +93,9 @@ export function JsonInput({
             await load(f);
           }
         }}
-        placeholder={placeholder}
+        placeholder={t(placeholder)}
         spellCheck={false}
-        aria-label={label}
+        aria-label={t(label)}
         aria-invalid={invalid || undefined}
         className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
       />

@@ -4,6 +4,8 @@
  * are not allowed: constants are built with BigInt().
  */
 
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 const ZERO = BigInt(0);
 const ONE = BigInt(1);
 const B16 = BigInt(16);
@@ -15,16 +17,16 @@ export type ParsedIpv6 = { value: bigint; zone?: string; hadIpv4: boolean };
 /** Parses any valid IPv6 text form (compressed, full, embedded IPv4, zone id). */
 export function parseIpv6(text: string): ParsedIpv6 {
   let s = text.trim();
-  if (!s) throw new Error("Enter an IPv6 address, e.g. 2001:db8::1.");
+  if (!s) throw new Error(msg("Enter an IPv6 address, e.g. 2001:db8::1."));
   if (s.startsWith("[") && s.endsWith("]")) s = s.slice(1, -1);
   let zone: string | undefined;
   const pct = s.indexOf("%");
   if (pct >= 0) {
     zone = s.slice(pct + 1);
     s = s.slice(0, pct);
-    if (!zone) throw new Error("The zone id after % is empty (e.g. fe80::1%eth0).");
+    if (!zone) throw new Error(msg("The zone id after % is empty (e.g. fe80::1%eth0)."));
   }
-  if (!s.includes(":")) throw new Error(`"${s}" has no colons, so it is not an IPv6 address.`);
+  if (!s.includes(":")) throw new UiError(msg("\"{s}\" has no colons, so it is not an IPv6 address."), { s });
 
   let hadIpv4 = false;
   // Embedded IPv4 in the last 32 bits.
@@ -32,14 +34,14 @@ export function parseIpv6(text: string): ParsedIpv6 {
   if (v4) {
     const parts = v4[2].split(".").map(Number);
     if (parts.some((p, i) => p > 255 || (v4[2].split(".")[i].length > 1 && v4[2].split(".")[i].startsWith("0")))) {
-      throw new Error(`The embedded IPv4 part "${v4[2]}" is not valid.`);
+      throw new UiError(msg("The embedded IPv4 part \"{v4}\" is not valid."), { v4: v4[2] });
     }
     s = v4[1] + ((parts[0] << 8) | parts[1]).toString(16) + ":" + ((parts[2] << 8) | parts[3]).toString(16);
     hadIpv4 = true;
   }
 
   const dbl = s.split("::");
-  if (dbl.length > 2) throw new Error("An IPv6 address can contain \"::\" only once.");
+  if (dbl.length > 2) throw new Error(msg("An IPv6 address can contain \"::\" only once."));
   const head = dbl[0] ? dbl[0].split(":") : [];
   const tail = dbl.length === 2 && dbl[1] ? dbl[1].split(":") : [];
   for (const g of [...head, ...tail]) {
@@ -50,10 +52,10 @@ export function parseIpv6(text: string): ParsedIpv6 {
   let groups: string[];
   if (dbl.length === 2) {
     const missing = 8 - head.length - tail.length;
-    if (missing < 1) throw new Error("Too many groups: with \"::\" there can be at most 7 written groups.");
+    if (missing < 1) throw new Error(msg("Too many groups: with \"::\" there can be at most 7 written groups."));
     groups = [...head, ...Array(missing).fill("0"), ...tail];
   } else {
-    if (head.length !== 8) throw new Error(`An IPv6 address without "::" needs exactly 8 groups; this has ${head.length}.`);
+    if (head.length !== 8) throw new UiError(msg("An IPv6 address without \"::\" needs exactly 8 groups; this has {length}."), { length: head.length });
     groups = head;
   }
   let value = ZERO;
@@ -129,7 +131,7 @@ export type Ipv6Network = {
 };
 
 export function ipv6Network(value: bigint, prefix: number): Ipv6Network {
-  if (!Number.isInteger(prefix) || prefix < 0 || prefix > 128) throw new Error("The prefix length must be between /0 and /128.");
+  if (!Number.isInteger(prefix) || prefix < 0 || prefix > 128) throw new Error(msg("The prefix length must be between /0 and /128."));
   const mask = prefixMask(prefix);
   const network = value & mask;
   const last = network | (MAX_IPV6 ^ mask);
@@ -138,8 +140,8 @@ export function ipv6Network(value: bigint, prefix: number): Ipv6Network {
 
 /** Subnets of `newPrefix` inside network/prefix, starting at `offset`. */
 export function ipv6Subnets(network: bigint, prefix: number, newPrefix: number, offset: bigint, limit: number) {
-  if (newPrefix < prefix) throw new Error(`/${newPrefix} is shorter than /${prefix}: pick a longer prefix to split into.`);
-  if (newPrefix > 128) throw new Error("The new prefix can be at most /128.");
+  if (newPrefix < prefix) throw new UiError(msg("/{newPrefix} is shorter than /{prefix}: pick a longer prefix to split into."), { newPrefix, prefix });
+  if (newPrefix > 128) throw new Error(msg("The new prefix can be at most /128."));
   const total = ONE << BigInt(newPrefix - prefix);
   const size = ONE << BigInt(128 - newPrefix);
   const base = network & prefixMask(prefix);
@@ -153,19 +155,19 @@ export function ipv6Subnets(network: bigint, prefix: number, newPrefix: number, 
 
 type Kind = { prefix: number; net: string; label: string };
 const KINDS: Kind[] = [
-  { prefix: 128, net: "::", label: "Unspecified address (::/128)" },
-  { prefix: 128, net: "::1", label: "Loopback (::1/128)" },
-  { prefix: 96, net: "::ffff:0:0", label: "IPv4-mapped IPv6 (::ffff:0:0/96)" },
-  { prefix: 96, net: "64:ff9b::", label: "IPv4/IPv6 translation, NAT64 (64:ff9b::/96)" },
-  { prefix: 32, net: "2001::", label: "Teredo tunnelling (2001::/32)" },
-  { prefix: 32, net: "2001:db8::", label: "Documentation (2001:db8::/32, RFC 3849)" },
-  { prefix: 28, net: "2001:10::", label: "Deprecated ORCHID (2001:10::/28)" },
-  { prefix: 16, net: "2002::", label: "6to4 (2002::/16)" },
-  { prefix: 7, net: "fc00::", label: "Unique local address, ULA (fc00::/7)" },
-  { prefix: 10, net: "fe80::", label: "Link-local unicast (fe80::/10)" },
-  { prefix: 10, net: "fec0::", label: "Deprecated site-local (fec0::/10)" },
-  { prefix: 8, net: "ff00::", label: "Multicast (ff00::/8)" },
-  { prefix: 3, net: "2000::", label: "Global unicast (2000::/3)" },
+  { prefix: 128, net: "::", label: msg("Unspecified address (::/128)") },
+  { prefix: 128, net: "::1", label: msg("Loopback (::1/128)") },
+  { prefix: 96, net: "::ffff:0:0", label: msg("IPv4-mapped IPv6 (::ffff:0:0/96)") },
+  { prefix: 96, net: "64:ff9b::", label: msg("IPv4/IPv6 translation, NAT64 (64:ff9b::/96)") },
+  { prefix: 32, net: "2001::", label: msg("Teredo tunnelling (2001::/32)") },
+  { prefix: 32, net: "2001:db8::", label: msg("Documentation (2001:db8::/32, RFC 3849)") },
+  { prefix: 28, net: "2001:10::", label: msg("Deprecated ORCHID (2001:10::/28)") },
+  { prefix: 16, net: "2002::", label: msg("6to4 (2002::/16)") },
+  { prefix: 7, net: "fc00::", label: msg("Unique local address, ULA (fc00::/7)") },
+  { prefix: 10, net: "fe80::", label: msg("Link-local unicast (fe80::/10)") },
+  { prefix: 10, net: "fec0::", label: msg("Deprecated site-local (fec0::/10)") },
+  { prefix: 8, net: "ff00::", label: msg("Multicast (ff00::/8)") },
+  { prefix: 3, net: "2000::", label: msg("Global unicast (2000::/3)") },
 ];
 
 export function ipv6Type(value: bigint): string {
@@ -173,7 +175,7 @@ export function ipv6Type(value: bigint): string {
     const net = parseIpv6(k.net).value;
     if ((value & prefixMask(k.prefix)) === net) return k.label;
   }
-  return "Reserved by IETF (not currently allocated)";
+  return msg("Reserved by IETF (not currently allocated)");
 }
 
 /** ip6.arpa reverse DNS name (nibble format). */

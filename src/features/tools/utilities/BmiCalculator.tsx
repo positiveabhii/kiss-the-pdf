@@ -21,16 +21,16 @@ function makeCompute(imperial: boolean) {
     const w = (x: number) => (imperial ? `${num(kgToLb(x), 1)} lb` : `${num(x, 1)} kg`);
     const toHealthy = value < 18.5 ? `Gain ${w(lo - kg)} to reach BMI 18.5` : value > healthyMax ? `Lose ${w(kg - hi)} to reach BMI ${healthyMax}` : "Already in range";
     return {
-      primary: { label: "Your BMI", value: num(value, 1), sub: `${band.label}${asian ? " (Asian cut-offs)" : " (WHO adult categories)"}` },
+      primary: { label: msg("Your BMI"), value: num(value, 1), sub: `${band.label}${asian ? " (Asian cut-offs)" : " (WHO adult categories)"}` },
       items: [
-        { label: "Healthy weight for your height", value: `${w(lo)} – ${w(hi)}`, hint: `BMI 18.5 – ${healthyMax}` },
-        { label: "To reach the healthy range", value: toHealthy },
-        { label: "BMI Prime", value: num(value / (asian ? 23 : 25), 2), hint: "BMI ÷ upper healthy limit; 1.0 = at the limit" },
-        { label: "Ponderal index", value: `${num(kg / (cm / 100) ** 3, 1)} kg/m³` },
+        { label: msg("Healthy weight for your height"), value: `${w(lo)} – ${w(hi)}`, hint: `BMI 18.5 – ${healthyMax}` },
+        { label: msg("To reach the healthy range"), value: toHealthy },
+        { label: msg("BMI Prime"), value: num(value / (asian ? 23 : 25), 2), hint: msg("BMI ÷ upper healthy limit; 1.0 = at the limit") },
+        { label: msg("Ponderal index"), value: `${num(kg / (cm / 100) ** 3, 1)} kg/m³` },
       ],
       table: {
         caption: asian ? "Categories for Asian adults" : "WHO categories for adults",
-        columns: ["Category", "BMI", "Weight for your height"],
+        columns: [msg("Category"), msg("BMI"), msg("Weight for your height")],
         rows: bands.map((b) => [
           b.label + (b === band ? "  ← you" : ""),
           b.max === Infinity ? `${b.min} and above` : b.min === 0 ? `below ${b.max}` : `${b.min} – ${num(b.max - 0.1, 1)}`,
@@ -45,13 +45,13 @@ function makeCompute(imperial: boolean) {
   };
 }
 
-const ASIAN = { key: "asian", label: "Use Asian cut-offs (overweight from 23, obese from 25)", kind: "toggle" as const, default: false };
+const ASIAN = { key: "asian", label: msg("Use Asian cut-offs (overweight from 23, obese from 25)"), kind: "toggle" as const, default: false };
 
 const MODES: CalcMode[] = [
-  { id: "metric", label: "Metric (kg, cm)", fields: [...METRIC_BODY, ASIAN], compute: makeCompute(false) },
-  { id: "imperial", label: "US / Imperial (lb, ft, in)", fields: [...IMPERIAL_BODY, ASIAN], compute: makeCompute(true) },
+  { id: "metric", label: msg("Metric (kg, cm)"), fields: [...METRIC_BODY, ASIAN], compute: makeCompute(false) },
+  { id: "imperial", label: msg("US / Imperial (lb, ft, in)"), fields: [...IMPERIAL_BODY, ASIAN], compute: makeCompute(true) },
 ];
 
 export default function BmiCalculator({ units }: { units?: string }) {
-  return <MultiCalc modes={MODES} initial={units} label="Units" />;
+  return <MultiCalc modes={MODES} initial={units} label={msg("Units")} />;
 }

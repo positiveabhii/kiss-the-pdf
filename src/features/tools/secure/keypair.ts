@@ -9,16 +9,17 @@
  */
 
 import { concatBytes, fromBase64, toBase64, utf8 } from "./bytes";
+import { msg } from "@/i18n/msg";
 
 export type KeyAlgorithm = "ed25519" | "p256" | "p384" | "rsa2048" | "rsa3072" | "rsa4096";
 
 export const KEY_ALGORITHMS: { value: KeyAlgorithm; label: string; hint: string }[] = [
-  { value: "ed25519", label: "Ed25519", hint: "Modern, small and fast. The default for new SSH keys." },
-  { value: "p256", label: "ECDSA P-256", hint: "NIST curve, widely supported (TLS, JWT ES256, SSH)." },
-  { value: "p384", label: "ECDSA P-384", hint: "Larger NIST curve (JWT ES384, CNSA guidance)." },
-  { value: "rsa2048", label: "RSA 2048", hint: "Minimum acceptable RSA size today." },
-  { value: "rsa3072", label: "RSA 3072", hint: "About 128-bit security; good RSA default." },
-  { value: "rsa4096", label: "RSA 4096", hint: "Largest common size. Slow to generate." },
+  { value: "ed25519", label: "Ed25519", hint: msg("Modern, small and fast. The default for new SSH keys.") },
+  { value: "p256", label: "ECDSA P-256", hint: msg("NIST curve, widely supported (TLS, JWT ES256, SSH).") },
+  { value: "p384", label: "ECDSA P-384", hint: msg("Larger NIST curve (JWT ES384, CNSA guidance).") },
+  { value: "rsa2048", label: "RSA 2048", hint: msg("Minimum acceptable RSA size today.") },
+  { value: "rsa3072", label: "RSA 3072", hint: msg("About 128-bit security; good RSA default.") },
+  { value: "rsa4096", label: "RSA 4096", hint: msg("Largest common size. Slow to generate.") },
 ];
 
 /** The minimal JWK fields we read. */
@@ -81,7 +82,7 @@ export async function generateKeyPair(alg: KeyAlgorithm): Promise<GeneratedKeyPa
     pair = (await crypto.subtle.generateKey(params, true, usages)) as CryptoKeyPair;
   } catch (e) {
     if (alg === "ed25519") {
-      throw new Error("This browser can't create Ed25519 keys with Web Crypto yet. Update it (Chrome 137+, Firefox 129+, Safari 17+) or choose ECDSA P-256.");
+      throw new Error(msg("This browser can't create Ed25519 keys with Web Crypto yet. Update it (Chrome 137+, Firefox 129+, Safari 17+) or choose ECDSA P-256."));
     }
     throw e instanceof Error ? e : new Error(String(e));
   }

@@ -6,6 +6,8 @@ import { ExternalLink, Paperclip, RotateCcw, Search } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
 import { CopyButton, Panel, Workbench } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { rich } from "@/i18n/rich";
 import {
   blankLabel,
   fillPrompt,
@@ -14,6 +16,7 @@ import {
   promptBlanks,
 } from "./prompt-core";
 import { PromptText } from "./prompt-text";
+import { msg } from "@/i18n/msg";
 import {
   PROMPT_CATEGORIES,
   PROMPTS,
@@ -32,6 +35,7 @@ function idFromHash(): string | null {
 
 /** Searchable library of Claude prompts: fill in the blanks, then copy or open in Claude. */
 export default function PromptLibrary() {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<PromptCategory | "All">("All");
   const [selectedId, setSelectedId] = useState(
@@ -79,13 +83,13 @@ export default function PromptLibrary() {
     <Workbench className="space-y-0">
       <div className="grid gap-3 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <Panel
-          title={`Prompts · ${list.length}`}
+          title={t("Prompts · {count}", { count: list.length })}
           bodyClassName="p-0 flex flex-col"
           className={cn(PANEL_HEIGHT, "max-lg:h-[380px]")}
         >
           <div className="space-y-2 border-b-2 border-ink/10 p-2.5">
             <label htmlFor="pl-search" className="sr-only">
-              Search prompts
+              {t("Search prompts")}
             </label>
             <div className="flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-2.5 focus-within:ring-2 focus-within:ring-violet">
               <Search
@@ -98,14 +102,14 @@ export default function PromptLibrary() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search: resume, SQL, budget…"
+                placeholder={t("Search: resume, SQL, budget…")}
                 className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
               />
             </div>
             <div
               className="flex flex-wrap gap-1"
               role="group"
-              aria-label="Category"
+              aria-label={t("Category")}
             >
               {(["All", ...PROMPT_CATEGORIES] as const).map((c) => (
                 <button
@@ -120,14 +124,14 @@ export default function PromptLibrary() {
                       : "bg-white text-ink hover:bg-butter-soft",
                   )}
                 >
-                  {c}
+                  {c === "All" ? t("All") : t(c)}
                 </button>
               ))}
             </div>
           </div>
           <ul
             className="kp-scroll min-h-0 flex-1 overflow-auto"
-            aria-label="Prompts"
+            aria-label={t("Prompts")}
           >
             {list.map((p) => (
               <li key={p.id}>
@@ -144,15 +148,14 @@ export default function PromptLibrary() {
                     {p.title}
                   </span>
                   <span className="block font-mono text-[10.5px] uppercase tracking-wider text-ink-muted">
-                    {p.category}
+                    {t(p.category)}
                   </span>
                 </button>
               </li>
             ))}
             {!list.length && (
               <li className="p-3 text-sm text-ink-muted">
-                No prompt matches “{query}”. Try another word or the All
-                category.
+                {t("No prompt matches “{query}”. Try another word or the All category.", { query })}
               </li>
             )}
           </ul>
@@ -163,7 +166,7 @@ export default function PromptLibrary() {
             title={selected.title}
             bodyClassName="kp-scroll overflow-auto space-y-4"
             className={cn(PANEL_HEIGHT, "max-lg:h-auto")}
-            actions={<CopyButton text={filled} label="Copy prompt" />}
+            actions={<CopyButton text={filled} label={msg("Copy prompt")} />}
           >
             <p className="text-sm text-ink-soft">{selected.summary}</p>
 
@@ -181,20 +184,19 @@ export default function PromptLibrary() {
             {blanks.length > 0 && (
               <fieldset className="space-y-2">
                 <legend className="flex w-full items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-                  Fill in the blanks · {filledCount}/{blanks.length}
+                  {t("Fill in the blanks")} · {filledCount}/{blanks.length}
                   {filledCount > 0 && (
                     <button
                       type="button"
                       onClick={reset}
                       className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 normal-case tracking-normal text-ink hover:bg-butter-soft"
                     >
-                      <RotateCcw size={12} aria-hidden="true" /> Clear
+                      <RotateCcw size={12} aria-hidden="true" /> {t("Clear")}
                     </button>
                   )}
                 </legend>
                 <p className="text-[12px] text-ink-muted">
-                  Optional: anything you leave empty stays as a [BLANK] you can
-                  fill in inside Claude.
+                  {t("Optional: anything you leave empty stays as a [BLANK] you can fill in inside Claude.")}
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {blanks.map((name, i) => {
@@ -239,13 +241,13 @@ export default function PromptLibrary() {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-                  Prompt
+                  {t("Prompt")}
                 </h3>
                 <span className="font-mono text-[11px] text-ink-muted">
-                  {filled.length.toLocaleString("en-IN")} characters
+                  {t("{count} characters", { count: filled.length })}
                 </span>
                 <span className="ml-auto flex flex-wrap gap-1.5">
-                  <CopyButton text={filled} label="Copy prompt" />
+                  <CopyButton text={filled} label={msg("Copy prompt")} />
                   {claudeUrl && (
                     <a
                       href={claudeUrl}
@@ -253,7 +255,7 @@ export default function PromptLibrary() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-clay px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-clay-soft"
                     >
-                      Open in Claude{" "}
+                      {t("Open in Claude")}{" "}
                       <ExternalLink size={12} aria-hidden="true" />
                     </a>
                   )}
@@ -262,8 +264,7 @@ export default function PromptLibrary() {
               <PromptText text={filled} className="max-h-[420px]" />
               {!claudeUrl && (
                 <Notice tone="info">
-                  This prompt is too long to send as a link. Copy it and paste
-                  it into a new Claude chat.
+                  {t("This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.")}
                 </Notice>
               )}
             </div>
@@ -271,7 +272,7 @@ export default function PromptLibrary() {
             {selected.followUp && (
               <div className="space-y-1">
                 <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-                  Good follow-up
+                  {t("Good follow-up")}
                 </h3>
                 <div className="flex items-start gap-2 rounded-lg border-2 border-ink/15 bg-white px-3 py-2">
                   <p className="min-w-0 flex-1 text-[13px] text-ink">
@@ -280,7 +281,7 @@ export default function PromptLibrary() {
                   <CopyButton
                     text={selected.followUp}
                     size="icon"
-                    label="Copy follow-up"
+                    label={msg("Copy follow-up")}
                   />
                 </div>
               </div>
@@ -295,26 +296,24 @@ export default function PromptLibrary() {
 }
 
 function Tips({ prompt }: { prompt: ClaudePrompt }) {
+  const t = useT();
   return (
     <ul className="space-y-1 border-t-2 border-ink/10 pt-3 text-[12.5px] text-ink-soft">
       <li>
-        Paste into a new chat so earlier messages do not steer the answer.
+        {t("Paste into a new chat so earlier messages do not steer the answer.")}
       </li>
       <li>
-        Not quite right? Reply with what to change (&ldquo;shorter&rdquo;,
-        &ldquo;more formal&rdquo;, &ldquo;use my numbers only&rdquo;) rather
-        than starting over.
+        {t("Not quite right? Reply with what to change (“shorter”, “more formal”, “use my numbers only”) rather than starting over.")}
       </li>
       {prompt.tool && (
         <li>
-          Helpful here:{" "}
-          <Link
-            href={`/${prompt.tool.id}`}
-            className="font-bold text-ink underline decoration-2 underline-offset-2 hover:text-violet"
-          >
-            {prompt.tool.label}
-          </Link>
-          , free in your browser.
+          {rich(t("Helpful here: <a>{tool}</a>, free in your browser."), {
+            a: () => (
+              <Link href={`/${prompt.tool!.id}`} className="font-bold text-ink underline decoration-2 underline-offset-2 hover:text-violet">
+                {t(prompt.tool!.label)}
+              </Link>
+            ),
+          })}
         </li>
       )}
     </ul>

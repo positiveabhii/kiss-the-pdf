@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useState } from "react";
 import { RotateCcw, RotateCw } from "lucide-react";
 
@@ -13,31 +15,36 @@ import { rotatePages } from "./ops/rotate";
 type Angle = 90 | 180 | 270;
 
 const ANGLES: { value: Angle; label: string; icon?: React.ReactNode }[] = [
-  { value: 90, label: "90° right", icon: <RotateCw size={13} /> },
+  { value: 90, label: msg("90° right"), icon: <RotateCw size={13} /> },
   { value: 180, label: "180°" },
-  { value: 270, label: "90° left", icon: <RotateCcw size={13} /> },
+  { value: 270, label: msg("90° left"), icon: <RotateCcw size={13} /> },
 ];
 
 /** Rotate every page by the same angle. */
 export default function RotateEntirePdf() {
+  const t = useT();
   const [angle, setAngle] = useState<Angle>(90);
   return (
     <SimplePdfTool
-      actionLabel="Rotate all pages"
-      processingMessage="Rotating pages…"
+      actionLabel={msg("Rotate all pages")}
+      processingMessage={msg("Rotating pages…")}
       onReset={() => setAngle(90)}
       batch={{ zipName: "rotated-pdfs.zip" }}
       options={(doc) => (
-        <OptionsPanel title="Rotation">
+        <OptionsPanel title={msg("Rotation")}>
           <SegmentedControl options={ANGLES} value={angle} onChange={setAngle} />
           <Notice>
             {doc.batch
-              ? `Every page of all ${doc.batch.total} files`
-              : `All ${doc.pageCount} page${doc.pageCount === 1 ? "" : "s"}`}{" "}
-            will be turned{" "}
-            {angle === 180 ? "upside down" : angle === 90 ? "a quarter turn clockwise" : "a quarter turn counter-clockwise"}.
-            Pages that were already rotated keep their rotation and turn further. Nothing is
-            re-rendered, so text and quality stay exactly the same.
+              ? t("Every page of all {count} files will be turned.", { count: doc.batch.total })
+              : doc.pageCount === 1
+                ? t("The single page will be turned.")
+                : t("All {count} pages will be turned.", { count: doc.pageCount })}{" "}
+            {angle === 180
+              ? t("They turn upside down.")
+              : angle === 90
+                ? t("They turn a quarter turn clockwise.")
+                : t("They turn a quarter turn counter-clockwise.")}{" "}
+            {t("Pages that were already rotated keep their rotation and turn further. Nothing is re-rendered, so text and quality stay exactly the same.")}
           </Notice>
         </OptionsPanel>
       )}
@@ -47,8 +54,8 @@ export default function RotateEntirePdf() {
           kind: "file",
           data,
           fileName: outputName(file, "rotated"),
-          title: "PDF rotated",
-          summary: `${rotated} page${rotated === 1 ? "" : "s"} rotated ${angle === 270 ? "90° left" : angle === 90 ? "90° right" : "180°"}.`,
+          title: msg("PDF rotated"),
+          summary: `${rotated} page${rotated === 1 ? "" : "s"} rotated ${angle === 270 ? msg("90° left") : angle === 90 ? msg("90° right") : "180°"}.`,
         };
       }}
     />

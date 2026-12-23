@@ -96,15 +96,15 @@ export default function MouseTester() {
       <StatGrid
         columns={4}
         items={[
-          { label: "Left clicks", value: String(counts[0] ?? 0) },
-          { label: "Right / Middle", value: `${counts[2] ?? 0} / ${counts[1] ?? 0}` },
-          { label: "Scroll ↑ / ↓", value: `${scrollUp} / ${scrollDown}` },
-          { label: "Est. polling / CPS", value: `${pollingHz} Hz · ${cpsRate.toFixed(1)} CPS` },
+          { label: msg("Left clicks"), value: String(counts[0] ?? 0) },
+          { label: msg("Right / Middle"), value: `${counts[2] ?? 0} / ${counts[1] ?? 0}` },
+          { label: msg("Scroll ↑ / ↓"), value: `${scrollUp} / ${scrollDown}` },
+          { label: msg("Est. polling / CPS"), value: `${pollingHz} Hz · ${cpsRate.toFixed(1)} CPS` },
         ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Interactive mouse click & scroll pad" actions={<SecondaryButton onClick={reset}>Reset</SecondaryButton>}>
+        <Panel title={msg("Interactive mouse click & scroll pad")} actions={<SecondaryButton onClick={reset}>Reset</SecondaryButton>}>
           <div
             onMouseDown={onMouseDown}
             onMouseUp={onMouseUp}
@@ -130,7 +130,7 @@ export default function MouseTester() {
           </div>
         </Panel>
 
-        <Panel title="Switch & sensor diagnostics">
+        <Panel title={msg("Switch & sensor diagnostics")}>
           <div className="space-y-3 text-sm">
             <p className="text-ink-soft">
               Move your mouse in smooth circles inside the pad to sample polling frequency ({pollingHz} Hz) and click rapidly to check switches for unintended double-click chatter (&lt; 80 ms).

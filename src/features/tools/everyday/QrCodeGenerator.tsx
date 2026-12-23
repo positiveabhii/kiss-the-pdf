@@ -25,21 +25,23 @@ import {
 import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 import { EYE_BALLS, EYE_FRAMES, filledFrame, FRAME_STYLES, MODULE_SHAPES, styledQrSvg, weakEyes, type QrLook } from "./qr-styles";
 import { QR_DESIGNS, type QrDesign } from "./qr-templates";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Kind = "url" | "text" | "wifi" | "vcard" | "email" | "sms" | "phone" | "whatsapp" | "location" | "upi" | "event";
 
 const KINDS: { id: Kind; label: string }[] = [
   { id: "url", label: "URL" },
-  { id: "text", label: "Text" },
-  { id: "wifi", label: "Wi-Fi" },
-  { id: "vcard", label: "Contact" },
-  { id: "upi", label: "UPI payment" },
-  { id: "email", label: "Email" },
+  { id: "text", label: msg("Text") },
+  { id: "wifi", label: msg("Wi-Fi") },
+  { id: "vcard", label: msg("Contact") },
+  { id: "upi", label: msg("UPI payment") },
+  { id: "email", label: msg("Email") },
   { id: "sms", label: "SMS" },
-  { id: "phone", label: "Phone" },
+  { id: "phone", label: msg("Phone") },
   { id: "whatsapp", label: "WhatsApp" },
-  { id: "location", label: "Location" },
-  { id: "event", label: "Event" },
+  { id: "location", label: msg("Location") },
+  { id: "event", label: msg("Event") },
 ];
 
 type Ecc = "L" | "M" | "Q" | "H";
@@ -126,6 +128,7 @@ async function svgToPng(svg: string, width: number): Promise<Blob> {
 
 /** QR code generator for links, Wi-Fi, contacts, UPI payments and more, with colours, logo and PNG/SVG export. */
 export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
+  const t = useT();
   const [kind, setKind] = useState<Kind>(KINDS.some((k) => k.id === type) ? (type as Kind) : "url");
   const [form, setForm] = useState<Form>(INITIAL);
   const [look, setLook] = useState<QrLook>(QR_DESIGNS[0].look);
@@ -161,7 +164,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
       return { payload, n, get: (r: number, c: number) => !!qr.modules.get(r, c), version: qr.version, error: null as string | null };
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      return { payload: "", n: 0, get: () => false, version: 0, error: /too big|Bad data|amount of data/i.test(msg) ? "That is too much data for one QR code. Shorten the text or lower the error correction." : msg };
+      return { payload: "", n: 0, get: () => false, version: 0, error: /too big|Bad data|amount of data/i.test(msg) ? msg("That is too much data for one QR code. Shorten the text or lower the error correction.") : msg };
     }
   }, [kind, form, effectiveEcc]);
 
@@ -224,8 +227,8 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <div className="kp-scroll min-w-0 space-y-4 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto lg:pr-1">
-        <Panel title="Content">
-          <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label="QR code type">
+        <Panel title={msg("Content")}>
+          <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label={t("QR code type")}>
             {KINDS.map((k) => (
               <Chip key={k.id} active={kind === k.id} onClick={() => setKind(k.id)}>
                 {k.label}
@@ -237,8 +240,8 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             {kind === "url" && <div className="sm:col-span-2">{input("qr-url", "Website address", form.url, (v) => set("url", v), { placeholder: "https://example.com", type: "url", hint: "https:// is added if you leave it out." })}</div>}
             {kind === "text" && (
               <div className="sm:col-span-2">
-                <Field label="Text" htmlFor="qr-text" hint={`${form.text.length} characters`}>
-                  <TextArea id="qr-text" rows={5} value={form.text} onChange={(e) => set("text", e.target.value)} placeholder="Any text: a note, a code, a serial number…" />
+                <Field label={msg("Text")} htmlFor="qr-text" hint={`${form.text.length} characters`}>
+                  <TextArea id="qr-text" rows={5} value={form.text} onChange={(e) => set("text", e.target.value)} placeholder={t("Any text: a note, a code, a serial number…")} />
                 </Field>
               </div>
             )}
@@ -246,20 +249,20 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
               <>
                 {input("qr-ssid", "Network name (SSID)", form.wifi.ssid, (v) => patch("wifi", { ssid: v }), { placeholder: "Home WiFi" })}
                 {form.wifi.security !== "nopass" && input("qr-pass", "Password", form.wifi.password, (v) => patch("wifi", { password: v }))}
-                <Field label="Security" htmlFor="qr-sec">
+                <Field label={msg("Security")} htmlFor="qr-sec">
                   <Select
                     id="qr-sec"
                     value={form.wifi.security}
                     onChange={(v) => patch("wifi", { security: v })}
                     options={[
-                      { value: "WPA", label: "WPA / WPA2 / WPA3" },
-                      { value: "WEP", label: "WEP (old)" },
-                      { value: "nopass", label: "No password" },
+                      { value: "WPA", label: msg("WPA / WPA2 / WPA3") },
+                      { value: "WEP", label: msg("WEP (old)") },
+                      { value: "nopass", label: msg("No password") },
                     ]}
                   />
                 </Field>
                 <div className="flex items-end pb-2">
-                  <Checkbox id="qr-hidden" label="Hidden network" checked={form.wifi.hidden} onChange={(v) => patch("wifi", { hidden: v })} />
+                  <Checkbox id="qr-hidden" label={msg("Hidden network")} checked={form.wifi.hidden} onChange={(v) => patch("wifi", { hidden: v })} />
                 </div>
               </>
             )}
@@ -285,7 +288,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 {input("qr-to", "Send to", form.email.to, (v) => patch("email", { to: v }), { type: "email", placeholder: "hello@example.com" })}
                 {input("qr-sub", "Subject", form.email.subject, (v) => patch("email", { subject: v }))}
                 <div className="sm:col-span-2">
-                  <Field label="Message" htmlFor="qr-body">
+                  <Field label={msg("Message")} htmlFor="qr-body">
                     <TextArea id="qr-body" rows={3} value={form.email.body} onChange={(e) => patch("email", { body: e.target.value })} />
                   </Field>
                 </div>
@@ -295,18 +298,18 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
               <>
                 {input("qr-smsn", "Phone number", form.sms.number, (v) => patch("sms", { number: v }), { type: "tel", placeholder: "+919812345678" })}
                 <div className="sm:col-span-2">
-                  <Field label="Message" htmlFor="qr-smsm">
+                  <Field label={msg("Message")} htmlFor="qr-smsm">
                     <TextArea id="qr-smsm" rows={3} value={form.sms.message} onChange={(e) => patch("sms", { message: e.target.value })} />
                   </Field>
                 </div>
               </>
             )}
-            {kind === "phone" && input("qr-phone", "Phone number", form.phone, (v) => set("phone", v), { type: "tel", placeholder: "+1 555 010 0199", hint: "Include the country code so it works from abroad." })}
+            {kind === "phone" && input("qr-phone", "Phone number", form.phone, (v) => set("phone", v), { type: "tel", placeholder: "+1 555 010 0199", hint: msg("Include the country code so it works from abroad.") })}
             {kind === "whatsapp" && (
               <>
-                {input("qr-wa", "WhatsApp number", form.whatsapp.number, (v) => patch("whatsapp", { number: v }), { type: "tel", placeholder: "919812345678", hint: "Country code first, no + or spaces needed." })}
+                {input("qr-wa", "WhatsApp number", form.whatsapp.number, (v) => patch("whatsapp", { number: v }), { type: "tel", placeholder: "919812345678", hint: msg("Country code first, no + or spaces needed.") })}
                 <div className="sm:col-span-2">
-                  <Field label="Pre-filled message (optional)" htmlFor="qr-wam">
+                  <Field label={msg("Pre-filled message (optional)")} htmlFor="qr-wam">
                     <TextArea id="qr-wam" rows={2} value={form.whatsapp.message} onChange={(e) => patch("whatsapp", { message: e.target.value })} />
                   </Field>
                 </div>
@@ -319,7 +322,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 {input("qr-place", "Place name (optional)", form.location.label, (v) => patch("location", { label: v }))}
                 <div className="flex items-end">
                   <button type="button" onClick={useMyLocation} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-                    <Crosshair size={14} /> Use my location
+                    <Crosshair size={14} />{" "}{t("Use my location")}
                   </button>
                 </div>
                 {geoError && (
@@ -337,8 +340,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 {input("qr-tn", "Note (optional)", form.upi.note, (v) => patch("upi", { note: v }), { placeholder: "Invoice 1042" })}
                 <div className="sm:col-span-2">
                   <Notice>
-                    Works with Google Pay, PhonePe, Paytm, BHIM and every UPI app. Money goes straight to the UPI ID you type; this page never sees it. Scan your
-                    code and pay ₹1 to yourself before printing it.
+                    {t("Works with Google Pay, PhonePe, Paytm, BHIM and every UPI app. Money goes straight to the UPI ID you type; this page never sees it. Scan your code and pay ₹1 to yourself before printing it.")}
                   </Notice>
                 </div>
               </>
@@ -346,18 +348,18 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             {kind === "event" && (
               <>
                 <div className="sm:col-span-2">{input("qr-ev", "Event title", form.event.title, (v) => patch("event", { title: v }))}</div>
-                <Field label={form.event.allDay ? "Start date" : "Starts"} htmlFor="qr-evs">
+                <Field label={form.event.allDay ? msg("Start date") : msg("Starts")} htmlFor="qr-evs">
                   <TextInput id="qr-evs" type={form.event.allDay ? "date" : "datetime-local"} value={form.event.allDay ? form.event.start.slice(0, 10) : form.event.start} onChange={(e) => patch("event", { start: e.target.value })} className="font-mono" />
                 </Field>
-                <Field label={form.event.allDay ? "End date" : "Ends"} htmlFor="qr-eve">
+                <Field label={form.event.allDay ? msg("End date") : msg("Ends")} htmlFor="qr-eve">
                   <TextInput id="qr-eve" type={form.event.allDay ? "date" : "datetime-local"} value={form.event.allDay ? form.event.end.slice(0, 10) : form.event.end} onChange={(e) => patch("event", { end: e.target.value })} className="font-mono" />
                 </Field>
                 {input("qr-evl", "Location", form.event.location, (v) => patch("event", { location: v }))}
                 <div className="flex items-end pb-2">
-                  <Checkbox id="qr-allday" label="All-day event" checked={form.event.allDay} onChange={(v) => patch("event", { allDay: v })} />
+                  <Checkbox id="qr-allday" label={msg("All-day event")} checked={form.event.allDay} onChange={(v) => patch("event", { allDay: v })} />
                 </div>
                 <div className="sm:col-span-2">
-                  <Field label="Description" htmlFor="qr-evd">
+                  <Field label={msg("Description")} htmlFor="qr-evd">
                     <TextArea id="qr-evd" rows={2} value={form.event.description} onChange={(e) => patch("event", { description: e.target.value })} />
                   </Field>
                 </div>
@@ -366,9 +368,9 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
           </div>
         </Panel>
 
-        <Panel title="Designs">
+        <Panel title={msg("Designs")}>
           <TemplateGallery
-            title="QR designs"
+            title={msg("QR designs")}
             templates={QR_DESIGNS}
             selectedId={designId}
             onSelect={applyDesign}
@@ -376,61 +378,61 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             previewClassName="aspect-square p-2"
             renderPreview={(t) => <div className="flex h-full w-full items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbs.get(t.id) ?? "" }} />}
           />
-          <p className="mt-3 text-[11px] text-ink-muted">Designs change only the look. Your data, logo and error correction stay as they are, and every design keeps dark modules on a light background so it scans.</p>
+          <p className="mt-3 text-[11px] text-ink-muted">{t("Designs change only the look. Your data, logo and error correction stay as they are, and every design keeps dark modules on a light background so it scans.")}</p>
         </Panel>
 
-        <Panel title="Style">
+        <Panel title={msg("Style")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Module shape" htmlFor="qr-mod">
+            <Field label={msg("Module shape")} htmlFor="qr-mod">
               <Select id="qr-mod" value={look.module} onChange={(v) => setL("module", v)} options={MODULE_SHAPES} />
             </Field>
             <div className="grid grid-cols-2 gap-2">
-              <Field label="Eye frame" htmlFor="qr-eyef">
+              <Field label={msg("Eye frame")} htmlFor="qr-eyef">
                 <Select id="qr-eyef" value={look.eyeFrame} onChange={(v) => setL("eyeFrame", v)} options={EYE_FRAMES} />
               </Field>
-              <Field label="Eye centre" htmlFor="qr-eyeb">
+              <Field label={msg("Eye centre")} htmlFor="qr-eyeb">
                 <Select id="qr-eyeb" value={look.eyeBall} onChange={(v) => setL("eyeBall", v)} options={EYE_BALLS} />
               </Field>
             </div>
             <div className="space-y-1.5">
-              <Field label="Code colour" htmlFor="qr-fg">
+              <Field label={msg("Code colour")} htmlFor="qr-fg">
                 <ColorInput id="qr-fg" value={look.dark} onChange={(v) => setL("dark", v)} />
               </Field>
-              <Checkbox id="qr-grad" label="Gradient" checked={!!look.dark2} onChange={(v) => setL("dark2", v ? "#5b3df5" : "")} />
+              <Checkbox id="qr-grad" label={msg("Gradient")} checked={!!look.dark2} onChange={(v) => setL("dark2", v ? "#5b3df5" : "")} />
               {look.dark2 && (
-                <Field label="Gradient end" htmlFor="qr-fg2">
+                <Field label={msg("Gradient end")} htmlFor="qr-fg2">
                   <ColorInput id="qr-fg2" value={look.dark2} onChange={(v) => setL("dark2", v)} />
                 </Field>
               )}
             </div>
             <div className="space-y-1.5">
-              <Field label="Background" htmlFor="qr-bg">
+              <Field label={msg("Background")} htmlFor="qr-bg">
                 <ColorInput id="qr-bg" value={look.light} onChange={(v) => setL("light", v)} />
               </Field>
-              <Checkbox id="qr-transp" label="Transparent" checked={transparent} onChange={setTransparent} />
-              <Checkbox id="qr-eyec" label="Different eye colour" checked={!!look.eye} onChange={(v) => setL("eye", v ? "#1d4ed8" : "")} />
+              <Checkbox id="qr-transp" label={msg("Transparent")} checked={transparent} onChange={setTransparent} />
+              <Checkbox id="qr-eyec" label={msg("Different eye colour")} checked={!!look.eye} onChange={(v) => setL("eye", v ? "#1d4ed8" : "")} />
               {look.eye && (
-                <Field label="Eye colour" htmlFor="qr-eye">
+                <Field label={msg("Eye colour")} htmlFor="qr-eye">
                   <ColorInput id="qr-eye" value={look.eye} onChange={(v) => setL("eye", v)} />
                 </Field>
               )}
             </div>
-            <Field label="Frame" htmlFor="qr-frame">
+            <Field label={msg("Frame")} htmlFor="qr-frame">
               <Select id="qr-frame" value={look.frame} onChange={(v) => setL("frame", v)} options={FRAME_STYLES} />
             </Field>
-            <Field label="Caption" htmlFor="qr-cap" hint={look.frame === "none" ? "Shown under the code." : undefined}>
-              <TextInput id="qr-cap" value={look.caption} maxLength={40} placeholder="e.g. SCAN TO PAY" onChange={(e) => setL("caption", e.target.value)} />
+            <Field label={msg("Caption")} htmlFor="qr-cap" hint={look.frame === "none" ? msg("Shown under the code.") : undefined}>
+              <TextInput id="qr-cap" value={look.caption} maxLength={40} placeholder={t("e.g. SCAN TO PAY")} onChange={(e) => setL("caption", e.target.value)} />
             </Field>
-            <Field label={filledFrame(look.frame) ? "Frame colour" : "Caption colour"} htmlFor="qr-framec">
+            <Field label={filledFrame(look.frame) ? msg("Frame colour") : msg("Caption colour")} htmlFor="qr-framec">
               <ColorInput id="qr-framec" value={look.frameColor} onChange={(v) => setL("frameColor", v)} />
             </Field>
             {filledFrame(look.frame) && (
-              <Field label="Caption colour" htmlFor="qr-framet">
+              <Field label={msg("Caption colour")} htmlFor="qr-framet">
                 <ColorInput id="qr-framet" value={look.frameText} onChange={(v) => setL("frameText", v)} />
               </Field>
             )}
             <SegmentedControl
-              label="Error correction"
+              label={msg("Error correction")}
               size="sm"
               value={effectiveEcc}
               onChange={(v) => setEcc(v)}
@@ -441,32 +443,32 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 { value: "H", label: "H 30%" },
               ]}
             />
-            <Field label="Quiet zone (margin)" htmlFor="qr-margin" hint="4 modules is the standard; less may not scan.">
+            <Field label={msg("Quiet zone (margin)")} htmlFor="qr-margin" hint={msg("4 modules is the standard; less may not scan.")}>
               <RangeInput id="qr-margin" min={0} max={10} value={margin} onChange={setMargin} />
             </Field>
-            <Field label="PNG size" htmlFor="qr-size">
+            <Field label={msg("PNG size")} htmlFor="qr-size">
               <RangeInput id="qr-size" min={256} max={4096} step={64} value={size} onChange={setSize} format={(v) => `${v}px`} />
             </Field>
             <div className="space-y-1.5">
-              <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Centre logo</span>
+              <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Centre logo")}</span>
               {logo ? (
                 <div className="flex items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- local data URL preview */}
                   <img src={logo.href} alt="" className="h-9 w-9 rounded border-2 border-ink object-contain" />
                   <span className="min-w-0 flex-1 truncate text-xs text-ink-soft">{logo.name}</span>
-                  <button type="button" aria-label="Remove logo" onClick={() => setLogo(null)} className="rounded p-1.5 text-ink hover:bg-coral-soft">
+                  <button type="button" aria-label={t("Remove logo")} onClick={() => setLogo(null)} className="rounded p-1.5 text-ink hover:bg-coral-soft">
                     <Trash2 size={14} />
                   </button>
                 </div>
               ) : (
                 <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-                  <ImagePlus size={14} /> Add logo
+                  <ImagePlus size={14} />{" "}{t("Add logo")}
                 </button>
               )}
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" tabIndex={-1} onChange={(e) => { onLogo(e.target.files?.[0]); e.target.value = ""; }} />
             </div>
             {logo && (
-              <Field label="Logo size" htmlFor="qr-logosize" hint="Error correction is set to H so the code still scans.">
+              <Field label={msg("Logo size")} htmlFor="qr-logosize" hint={msg("Error correction is set to H so the code still scans.")}>
                 <RangeInput id="qr-logosize" min={12} max={30} value={logoSize} onChange={setLogoSize} format={(v) => `${v}%`} />
               </Field>
             )}
@@ -476,14 +478,14 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
 
       <div className="min-w-0 space-y-3">
         <Panel
-          title={shown.version ? `Preview · version ${shown.version} · ${shown.modules}×${shown.modules}` : "Preview"}
-          actions={shown.payload ? <CopyButton text={shown.payload} label="Copy data" /> : undefined}
+          title={shown.version ? `Preview · version ${shown.version} · ${shown.modules}×${shown.modules}` : msg("Preview")}
+          actions={shown.payload ? <CopyButton text={shown.payload} label={msg("Copy data")} /> : undefined}
         >
           <div className={cn("mx-auto flex min-h-[240px] w-full max-w-[340px] items-center justify-center rounded-lg", transparent && "kp-checker")}>
             {shown.svg ? (
-              <div className={cn("w-full transition-opacity [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[min(400px,48dvh)] [&>svg]:w-full", result.error && "opacity-30")} role="img" aria-label="QR code preview" dangerouslySetInnerHTML={{ __html: shown.svg }} />
+              <div className={cn("w-full transition-opacity [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[min(400px,48dvh)] [&>svg]:w-full", result.error && "opacity-30")} role="img" aria-label={t("QR code preview")} dangerouslySetInnerHTML={{ __html: shown.svg }} />
             ) : (
-              <p className="px-6 text-center text-sm text-ink-muted">Fill in the details and your QR code appears here.</p>
+              <p className="px-6 text-center text-sm text-ink-muted">{t("Fill in the details and your QR code appears here.")}</p>
             )}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -493,21 +495,21 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
         </Panel>
         {result.error && <Notice tone="warning">{result.error}</Notice>}
         {!result.error && ratio < 3 && <Notice tone="warning">The two colours are too similar ({ratio.toFixed(1)}:1). Many scanners need strong contrast; aim for at least 4:1.</Notice>}
-        {!result.error && weakEyes(look) && <Notice tone="warning">Circle eye frames with square centres are harder for some scanners. Pick a round or rounded eye centre for print.</Notice>}
+        {!result.error && weakEyes(look) && <Notice tone="warning">{t("Circle eye frames with square centres are harder for some scanners. Pick a round or rounded eye centre for print.")}</Notice>}
         {!result.error && look.caption.trim() && contrastRatio(filledFrame(look.frame) ? look.frameText : look.frameColor, filledFrame(look.frame) ? look.frameColor : look.light) < 4.5 && (
-          <Notice tone="warning">The caption is hard to read on its background. Choose colours with more contrast.</Notice>
+          <Notice tone="warning">{t("The caption is hard to read on its background. Choose colours with more contrast.")}</Notice>
         )}
-        {!result.error && !darkOnLight && <Notice tone="warning">Light code on a dark background (inverted) does not scan on some older phones. Test it before printing.</Notice>}
+        {!result.error && !darkOnLight && <Notice tone="warning">{t("Light code on a dark background (inverted) does not scan on some older phones. Test it before printing.")}</Notice>}
         {shown.payload && (
           <details className="rounded-xl border-2 border-ink bg-white p-3 text-xs shadow-chunky-sm">
-            <summary className="cursor-pointer font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Encoded data</summary>
+            <summary className="cursor-pointer font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">{t("Encoded data")}</summary>
             <pre className="kp-scroll mt-2 max-h-32 overflow-auto whitespace-pre-wrap break-all font-mono text-[11.5px] text-ink-soft">{shown.payload}</pre>
           </details>
         )}
         <p className="text-xs text-ink-soft">
           Codes are static: they never expire and don&apos;t pass through any redirect service. Need the code inside a document?{" "}
           <Link href="/add-qr-code" className="font-bold text-violet underline">
-            Add a QR code to a PDF
+            {t("Add a QR code to a PDF")}
           </Link>
           .
         </p>

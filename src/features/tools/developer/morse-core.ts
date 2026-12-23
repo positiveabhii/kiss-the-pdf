@@ -1,4 +1,6 @@
 /**
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
  * International Morse code (ITU-R M.1677-1) with common extensions, timing
  * (PARIS standard, Farnsworth spacing) and a WAV writer. Pure; tested in
  * morse-core.test.ts.
@@ -70,7 +72,7 @@ export type DecodeResult = { text: string; unknown: string[] };
 export function morseToText(input: string, prosigns = false): DecodeResult {
   const norm = input.replace(/[·•∙]/g, ".").replace(/[−–—_]/g, "-");
   const bad = norm.match(/[^\s.\-/|]/);
-  if (bad) throw new Error(`"${bad[0]}" is not a Morse symbol. Use dots (.) and dashes (-), with spaces between letters and / between words.`);
+  if (bad) throw new UiError(msg("\"{symbol}\" is not a Morse symbol. Use dots (.) and dashes (-), with spaces between letters and / between words."), { symbol: bad[0] });
   const unknown = new Set<string>();
   const words = norm
     .trim()

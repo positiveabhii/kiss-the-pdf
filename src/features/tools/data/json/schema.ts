@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+
 /**
  * JSON Schema (draft 2020-12) inference from one or more sample documents.
  * Samples are merged: a property is `required` only if every sample object
@@ -110,7 +112,7 @@ export function shapeToSchema(shape: Shape, opts: SchemaOptions = {}): Record<st
 
 /** Builds a draft 2020-12 schema describing every sample. */
 export function generateSchema(samples: unknown[], opts: SchemaOptions = {}): Record<string, unknown> {
-  if (!samples.length) throw new Error("Add at least one JSON sample.");
+  if (!samples.length) throw new Error(msg("Add at least one JSON sample."));
   const shape = emptyShape();
   for (const s of samples) addSample(shape, s);
   const body = shapeToSchema(shape, opts);

@@ -4,6 +4,7 @@
  * Pure, no DOM, so it is unit-tested and also used on raw ImageData.
  */
 import { contrastRatio, deltaE, fromLinear, oklchToRgb, rgbToOklab, rgbToOklch, toLinear, type RGB } from "./color";
+import { msg } from "@/i18n/msg";
 
 /* ------------------------------------------------------------- contrast */
 
@@ -13,11 +14,11 @@ export type WcagCheck = { id: string; label: string; detail: string; min: number
 export function wcagChecks(ratio: number): WcagCheck[] {
   const r = Math.floor(ratio * 100) / 100; // WCAG ratios aren't rounded up: 4.499 fails 4.5.
   return [
-    { id: "aa-normal", label: "AA · normal text", detail: "SC 1.4.3, at least 4.5:1", min: 4.5, pass: r >= 4.5 },
-    { id: "aa-large", label: "AA · large text", detail: "SC 1.4.3, at least 3:1 (24px, or 18.66px bold)", min: 3, pass: r >= 3 },
-    { id: "aaa-normal", label: "AAA · normal text", detail: "SC 1.4.6, at least 7:1", min: 7, pass: r >= 7 },
-    { id: "aaa-large", label: "AAA · large text", detail: "SC 1.4.6, at least 4.5:1", min: 4.5, pass: r >= 4.5 },
-    { id: "ui", label: "AA · UI and graphics", detail: "SC 1.4.11, at least 3:1 for icons, borders, focus rings", min: 3, pass: r >= 3 },
+    { id: "aa-normal", label: msg("AA · normal text"), detail: msg("SC 1.4.3, at least 4.5:1"), min: 4.5, pass: r >= 4.5 },
+    { id: "aa-large", label: msg("AA · large text"), detail: msg("SC 1.4.3, at least 3:1 (24px, or 18.66px bold)"), min: 3, pass: r >= 3 },
+    { id: "aaa-normal", label: msg("AAA · normal text"), detail: msg("SC 1.4.6, at least 7:1"), min: 7, pass: r >= 7 },
+    { id: "aaa-large", label: msg("AAA · large text"), detail: msg("SC 1.4.6, at least 4.5:1"), min: 4.5, pass: r >= 4.5 },
+    { id: "ui", label: msg("AA · UI and graphics"), detail: msg("SC 1.4.11, at least 3:1 for icons, borders, focus rings"), min: 3, pass: r >= 3 },
   ];
 }
 
@@ -69,14 +70,14 @@ export type Deficiency =
   | "achromatomaly";
 
 export const DEFICIENCIES: { value: Deficiency; label: string; short: string; about: string }[] = [
-  { value: "protanopia", label: "Protanopia", short: "No red cones", about: "Red-blind. About 1% of men. Reds look dark and brownish." },
-  { value: "deuteranopia", label: "Deuteranopia", short: "No green cones", about: "Green-blind. About 1% of men. Reds and greens look alike." },
-  { value: "tritanopia", label: "Tritanopia", short: "No blue cones", about: "Blue-blind. Rare (under 0.01%). Blues and greens, yellows and pinks get confused." },
-  { value: "protanomaly", label: "Protanomaly", short: "Weak red", about: "Red-weak. About 1% of men." },
-  { value: "deuteranomaly", label: "Deuteranomaly", short: "Weak green", about: "Green-weak. The most common type, about 5% of men." },
-  { value: "tritanomaly", label: "Tritanomaly", short: "Weak blue", about: "Blue-weak. Rare." },
-  { value: "achromatopsia", label: "Achromatopsia", short: "No colour", about: "Complete colour blindness: only lightness is seen. Very rare." },
-  { value: "achromatomaly", label: "Achromatomaly", short: "Weak colour", about: "Blue cone monochromacy approximated as strongly reduced colour. Very rare." },
+  { value: "protanopia", label: msg("Protanopia"), short: msg("No red cones"), about: msg("Red-blind. About 1% of men. Reds look dark and brownish.") },
+  { value: "deuteranopia", label: msg("Deuteranopia"), short: msg("No green cones"), about: msg("Green-blind. About 1% of men. Reds and greens look alike.") },
+  { value: "tritanopia", label: msg("Tritanopia"), short: msg("No blue cones"), about: msg("Blue-blind. Rare (under 0.01%). Blues and greens, yellows and pinks get confused.") },
+  { value: "protanomaly", label: msg("Protanomaly"), short: msg("Weak red"), about: msg("Red-weak. About 1% of men.") },
+  { value: "deuteranomaly", label: msg("Deuteranomaly"), short: msg("Weak green"), about: msg("Green-weak. The most common type, about 5% of men.") },
+  { value: "tritanomaly", label: msg("Tritanomaly"), short: msg("Weak blue"), about: msg("Blue-weak. Rare.") },
+  { value: "achromatopsia", label: msg("Achromatopsia"), short: msg("No colour"), about: msg("Complete colour blindness: only lightness is seen. Very rare.") },
+  { value: "achromatomaly", label: msg("Achromatomaly"), short: msg("Weak colour"), about: msg("Blue cone monochromacy approximated as strongly reduced colour. Very rare.") },
 ];
 
 type M3 = [number, number, number, number, number, number, number, number, number];

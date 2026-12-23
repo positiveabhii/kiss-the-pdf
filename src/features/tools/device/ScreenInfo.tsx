@@ -75,19 +75,19 @@ export default function ScreenInfo() {
 
   return (
     <div className="space-y-4">
-      <Panel title="Live display & viewport specifications" actions={<CopyButton text={JSON.stringify(info, null, 2)} label="Copy JSON" />}>
+      <Panel title={msg("Live display & viewport specifications")} actions={<CopyButton text={JSON.stringify(info, null, 2)} label={msg("Copy JSON")} />}>
         <StatGrid
           columns={3}
           items={[
-            { label: "Screen resolution (CSS)", value: `${info.screenWidth} × ${info.screenHeight} px` },
-            { label: "Estimated physical pixels", value: `${info.physicalWidth} × ${info.physicalHeight} px`, hint: `DPR ${info.dpr}×` },
-            { label: "Browser viewport", value: `${info.viewportWidth} × ${info.viewportHeight} px` },
-            { label: "Available screen area", value: `${info.availWidth} × ${info.availHeight} px` },
-            { label: "Aspect ratio", value: aspect },
-            { label: "Color gamut & HDR", value: `${info.colorGamut} · ${info.hdr ? "HDR" : "SDR"}` },
-            { label: "Color depth", value: `${info.colorDepth}-bit` },
-            { label: "Touch points", value: String(info.touchPoints) },
-            { label: "Orientation / Theme", value: `${info.orientation} · ${info.darkMode ? "Dark" : "Light"}` },
+            { label: msg("Screen resolution (CSS)"), value: `${info.screenWidth} × ${info.screenHeight} px` },
+            { label: msg("Estimated physical pixels"), value: `${info.physicalWidth} × ${info.physicalHeight} px`, hint: `DPR ${info.dpr}×` },
+            { label: msg("Browser viewport"), value: `${info.viewportWidth} × ${info.viewportHeight} px` },
+            { label: msg("Available screen area"), value: `${info.availWidth} × ${info.availHeight} px` },
+            { label: msg("Aspect ratio"), value: aspect },
+            { label: msg("Color gamut & HDR"), value: `${info.colorGamut} · ${info.hdr ? "HDR" : "SDR"}` },
+            { label: msg("Color depth"), value: `${info.colorDepth}-bit` },
+            { label: msg("Touch points"), value: String(info.touchPoints) },
+            { label: msg("Orientation / Theme"), value: `${info.orientation} · ${info.darkMode ? "Dark" : "Light"}` },
           ]}
         />
       </Panel>

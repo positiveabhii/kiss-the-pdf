@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+
 export type TarEntryInput = { name: string; data: Uint8Array; mode?: number; mtime?: number };
 export type TarExtractedEntry = { name: string; size: number; mode: number; mtime: number; typeFlag: string; data: Uint8Array };
 
@@ -85,7 +87,7 @@ export function parseTarArchive(bytes: Uint8Array): TarExtractedEntry[] {
 
     offset += 512;
     if (!Number.isFinite(size) || size < 0 || offset + size > bytes.length) {
-      throw new Error("Invalid or truncated TAR archive entry.");
+      throw new Error(msg("Invalid or truncated TAR archive entry."));
     }
     const data = bytes.slice(offset, offset + size);
     const blocks = Math.ceil(size / 512) * 512;

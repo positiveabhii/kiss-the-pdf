@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { PDFDocument } from "pdf-lib";
 
 import { SimplePdfTool } from "../core/SimplePdfTool";
@@ -8,14 +10,15 @@ import { Notice } from "../core/ui";
 
 /** Reverse page order: last page first. Reference implementation of a SimplePdfTool. */
 export default function ReversePages() {
+  const t = useT();
   return (
     <SimplePdfTool
-      actionLabel="Reverse page order"
-      processingMessage="Reversing pages…"
-      validate={(doc) => (doc.pageCount < 2 ? "This PDF has only one page." : null)}
+      actionLabel={msg("Reverse page order")}
+      processingMessage={msg("Reversing pages…")}
+      validate={(doc) => (doc.pageCount < 2 ? msg("This PDF has only one page.") : null)}
       options={(doc) => (
         <Notice>
-          Page {doc.pageCount} will become page 1, and page 1 will become page {doc.pageCount}.
+          {t("Page {last} will become page 1, and page 1 will become page {last}.", { last: doc.pageCount })}
         </Notice>
       )}
       run={async ({ file, bytes, onProgress }) => {
@@ -31,8 +34,8 @@ export default function ReversePages() {
           kind: "file",
           data: await savePdf(out),
           fileName: outputName(file, "reversed"),
-          title: "Pages reversed",
-          summary: `${pages.length} pages, now in reverse order.`,
+          title: msg("Pages reversed"),
+          summary: t("{count} pages, now in reverse order.", { count: pages.length }),
         };
       }}
     />

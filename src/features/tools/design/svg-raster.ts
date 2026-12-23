@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /** Output-size maths for SVG rasterising (pure, testable). */
 
 export type SizeMode = "scale" | "width" | "height" | "exact";
@@ -11,27 +12,27 @@ export type SizeOptions = { mode: SizeMode; scale: number; width: number; height
  */
 export function outputSize(natural: { width: number; height: number }, o: SizeOptions): { width: number; height: number } {
   const { width: nw, height: nh } = natural;
-  if (!(nw > 0 && nh > 0)) throw new Error("The SVG has no usable size. Add width/height or a viewBox.");
+  if (!(nw > 0 && nh > 0)) throw new Error(msg("The SVG has no usable size. Add width/height or a viewBox."));
   let w: number;
   let h: number;
   switch (o.mode) {
     case "scale":
-      if (!(o.scale > 0)) throw new Error("Scale must be above 0.");
+      if (!(o.scale > 0)) throw new Error(msg("Scale must be above 0."));
       w = nw * o.scale;
       h = nh * o.scale;
       break;
     case "width":
-      if (!(o.width >= 1)) throw new Error("Enter a width of at least 1 px.");
+      if (!(o.width >= 1)) throw new Error(msg("Enter a width of at least 1 px."));
       w = o.width;
       h = (o.width * nh) / nw;
       break;
     case "height":
-      if (!(o.height >= 1)) throw new Error("Enter a height of at least 1 px.");
+      if (!(o.height >= 1)) throw new Error(msg("Enter a height of at least 1 px."));
       h = o.height;
       w = (o.height * nw) / nh;
       break;
     case "exact":
-      if (!(o.width >= 1 && o.height >= 1)) throw new Error("Enter a width and height of at least 1 px.");
+      if (!(o.width >= 1 && o.height >= 1)) throw new Error(msg("Enter a width and height of at least 1 px."));
       w = o.width;
       h = o.height;
       break;

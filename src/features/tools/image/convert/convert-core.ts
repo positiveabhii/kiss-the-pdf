@@ -5,6 +5,7 @@
  */
 
 import { FORMAT_EXT, type OutputFormat } from "../compress/compress-core";
+import { msg } from "@/i18n/msg";
 
 export type Size = { width: number; height: number };
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -114,16 +115,16 @@ export function planResize(w: number, h: number, spec: ResizeSpec): ResizePlan {
 
 /** Common target sizes offered as presets (pixels mode). */
 export const SIZE_PRESETS: { label: string; width: number; height: number }[] = [
-  { label: "Full HD 1920×1080", width: 1920, height: 1080 },
-  { label: "HD 1280×720", width: 1280, height: 720 },
-  { label: "4K 3840×2160", width: 3840, height: 2160 },
-  { label: "Square 1080×1080", width: 1080, height: 1080 },
-  { label: "Portrait 1080×1350", width: 1080, height: 1350 },
-  { label: "Story 1080×1920", width: 1080, height: 1920 },
-  { label: "Web 1200×630", width: 1200, height: 630 },
-  { label: "Email 800×600", width: 800, height: 600 },
-  { label: "Thumbnail 300×300", width: 300, height: 300 },
-  { label: "Passport 600×600", width: 600, height: 600 },
+  { label: msg("Full HD 1920×1080"), width: 1920, height: 1080 },
+  { label: msg("HD 1280×720"), width: 1280, height: 720 },
+  { label: msg("4K 3840×2160"), width: 3840, height: 2160 },
+  { label: msg("Square 1080×1080"), width: 1080, height: 1080 },
+  { label: msg("Portrait 1080×1350"), width: 1080, height: 1350 },
+  { label: msg("Story 1080×1920"), width: 1080, height: 1920 },
+  { label: msg("Web 1200×630"), width: 1200, height: 630 },
+  { label: msg("Email 800×600"), width: 800, height: 600 },
+  { label: msg("Thumbnail 300×300"), width: 300, height: 300 },
+  { label: msg("Passport 600×600"), width: 600, height: 600 },
 ];
 
 export const LONGEST_PRESETS = [640, 800, 1024, 1280, 1600, 2048, 3840];
@@ -138,8 +139,8 @@ export const MIN_CROP = 8;
 
 /** Common crop ratios (width / height); null = free. "original" is filled in from the image. */
 export const CROP_RATIOS: { id: string; label: string; ratio: number | null }[] = [
-  { id: "free", label: "Free", ratio: null },
-  { id: "original", label: "Original", ratio: null },
+  { id: "free", label: msg("Free"), ratio: null },
+  { id: "original", label: msg("Original"), ratio: null },
   { id: "1:1", label: "1:1", ratio: 1 },
   { id: "4:5", label: "4:5", ratio: 4 / 5 },
   { id: "5:4", label: "5:4", ratio: 5 / 4 },

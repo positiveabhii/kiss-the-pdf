@@ -5,6 +5,7 @@
  * clicks Apply (and Undo brings the old text back).
  */
 
+import { msg } from "@/i18n/msg";
 import { AiInputError, asObject, asString, dataBlock, defineAiAction } from "../ai-kit/core";
 import { AiError } from "../ai-kit/providers";
 
@@ -20,7 +21,7 @@ export function parseBoxText(v: unknown): string {
     .replace(/\r\n?/g, "\n")
     .replace(/^["“]([\s\S]*)["”]$/, "$1")
     .trim();
-  if (!text) throw new AiError("The model returned empty text. Try again.", "format");
+  if (!text) throw new AiError(msg("The model returned empty text. Try again."), "format");
   return text;
 }
 
@@ -30,22 +31,22 @@ const RULES =
 export function rewriteTextAction(current: string, setText: (t: string) => void) {
   return defineAiAction({
     id: "rewrite",
-    label: "Rewrite",
-    description: "Rewrites the selected text box. Only its text and your instruction are sent to your AI provider.",
+    label: msg("Rewrite"),
+    description: msg("Rewrites the selected text box. Only its text and your instruction are sent to your AI provider."),
     input: {
-      label: "How to rewrite it",
+      label: msg("How to rewrite it"),
       required: true,
-      placeholder: "e.g. shorter and more formal",
+      placeholder: msg("e.g. shorter and more formal"),
       examples: ["Make it shorter", "Make it clearer", "More formal", "Friendlier", "Fix grammar and spelling"],
     },
     system: `You edit short pieces of text on documents. Keep the meaning, names, numbers and dates exactly. ${RULES}`,
     prompt: (how) => {
-      if (!current.trim()) throw new AiInputError("This text box is empty. Use Write instead, or type something first.");
+      if (!current.trim()) throw new AiInputError(msg("This text box is empty. Use Write instead, or type something first."));
       return `Rewrite the text below: ${how}\n\n${dataBlock("Text box", current, 8000)}`;
     },
     output: { schema: SCHEMA, parse: parseBoxText },
     apply: setText,
-    applyLabel: "Replace the box's text",
+    applyLabel: msg("Replace the box's text"),
     maxOutput: 2000,
   });
 }
@@ -53,12 +54,12 @@ export function rewriteTextAction(current: string, setText: (t: string) => void)
 export function writeTextAction(current: string, setText: (t: string) => void) {
   return defineAiAction({
     id: "write",
-    label: "Write",
-    description: "Writes new text for the selected box from your description. Your description (and the box's current text, if any) is sent to your AI provider.",
+    label: msg("Write"),
+    description: msg("Writes new text for the selected box from your description. Your description (and the box's current text, if any) is sent to your AI provider."),
     input: {
-      label: "What should it say?",
+      label: msg("What should it say?"),
       required: true,
-      placeholder: "e.g. a polite note asking to sign and return page 3 by Friday",
+      placeholder: msg("e.g. a polite note asking to sign and return page 3 by Friday"),
       examples: ["A short approval note", "A caption for the chart on this page", "A disclaimer that figures are estimates"],
     },
     system: `You write short, clear text for documents. Do not invent facts, names, amounts or dates that the user did not give; use a placeholder like [date] instead. ${RULES}`,
@@ -66,7 +67,7 @@ export function writeTextAction(current: string, setText: (t: string) => void) {
       `Write text for a text box: ${what}${current.trim() ? `\n\nThe box currently says (replace it):\n${dataBlock("Current text", current, 8000)}` : ""}`,
     output: { schema: SCHEMA, parse: parseBoxText },
     apply: setText,
-    applyLabel: "Put it in the box",
+    applyLabel: msg("Put it in the box"),
     maxOutput: 2000,
   });
 }

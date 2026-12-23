@@ -28,24 +28,27 @@ import { AiSwatches, DesignAiRow } from "./ai-preview";
 import { paletteAction } from "./design-ai";
 import { PALETTE_ROLES, PALETTE_TEMPLATES, type PaletteTemplate } from "./templates/palettes";
 import { TemplatePicker } from "./templates/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Exported = "css" | "tailwind4" | "tailwind3" | "scss" | "json";
 
 function Swatch({ color, label, big, onPick }: { color: RGB; label?: string; big?: boolean; onPick?: () => void }) {
+  const t = useT();
   const hex = rgbToHex(color, false);
   return (
     <div className="group relative min-w-0 flex-1">
       <button
         type="button"
         onClick={onPick}
-        aria-label={onPick ? `Use ${hex} as base` : hex}
+        aria-label={onPick ? t("Use {value} as base", { value: hex }) : hex}
         className={`flex w-full flex-col justify-end rounded-lg border-2 border-ink p-1.5 text-left ${big ? "h-24" : "h-14"}`}
         style={{ background: hex, color: readableOn(color) }}
       >
         {label && <span className="font-mono text-[10px] font-bold opacity-80">{label}</span>}
         <span className={`truncate font-mono font-bold uppercase ${big ? "text-[11px]" : "text-[9.5px] tracking-tight"}`}>{big ? hex : hex.slice(1)}</span>
       </button>
-      <CopyButton text={hex} size="icon" label={`Copy ${hex}`} className="absolute right-0.5 top-0.5 bg-white/80 opacity-0 group-hover:opacity-100 focus:opacity-100" />
+      <CopyButton text={hex} size="icon" label={t("Copy {value}", { value: hex })} className="absolute right-0.5 top-0.5 bg-white/80 opacity-0 group-hover:opacity-100 focus:opacity-100" />
     </div>
   );
 }
@@ -83,6 +86,7 @@ async function swatchPng(rows: { title: string; colors: { hex: string; label: st
 }
 
 export default function PaletteGenerator({ initial = "#5b3df5", mode = "complementary" }: { initial?: string; mode?: string }) {
+  const t = useT();
   const [base, setBase] = useState(parseColor(initial) ? rgbToHex(parseColor(initial)!, false) : "#5b3df5");
   const [kind, setKind] = useState<Harmony>(HARMONIES.some((h) => h.value === mode) ? (mode as Harmony) : "complementary");
   const [name, setName] = useState("brand");
@@ -132,11 +136,11 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
   return (
     <SplitTool
       wide
-      title="Base colour"
+      title={msg("Base colour")}
       controls={
         <>
           <TemplatePicker
-            title="Brand palettes"
+            title={msg("Brand palettes")}
             templates={PALETTE_TEMPLATES}
             selectedId={template?.id}
             onSelect={applyTemplate}
@@ -156,8 +160,8 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
             )}
           />
           <DesignAiRow
-            title="AI palette"
-            hint="Describe a brand or mood to pick the base colour and harmony."
+            title={msg("AI palette")}
+            hint={msg("Describe a brand or mood to pick the base colour and harmony.")}
             actions={[
               {
                 ...paletteAction({ base, harmony: kind, name }, (r) => {
@@ -170,7 +174,7 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
                     colors={[{ hex: r.base, name: "base" }, ...r.swatches]}
                     caption={
                       <>
-                        <strong className="text-ink">{r.name}</strong> · {HARMONIES.find((h) => h.value === r.harmony)?.label} harmony. {r.notes}
+                        <strong className="text-ink">{r.name}</strong> · {t("{harmony} harmony.", { harmony: t(HARMONIES.find((h) => h.value === r.harmony)?.label ?? "") })} {r.notes}
                       </>
                     }
                   />
@@ -178,41 +182,41 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
               },
             ]}
           />
-          <ColorField id="pal-base" label="Base colour" value={base} onChange={changeBase} />
+          <ColorField id="pal-base" label={msg("Base colour")} value={base} onChange={changeBase} />
           <button
             type="button"
             onClick={() => changeBase(rgbToHex(randomColor("vibrant"), false))}
             className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold hover:bg-butter-soft"
           >
-            <Shuffle size={13} /> Random base
+            <Shuffle size={13} />{" "}{t("Random base")}
           </button>
-          <Field label="Harmony" htmlFor="pal-harmony" hint={hint}>
+          <Field label={msg("Harmony")} htmlFor="pal-harmony" hint={hint}>
             <Select id="pal-harmony" value={kind} onChange={setKind} options={HARMONIES.map((h) => ({ value: h.value, label: h.label }))} />
           </Field>
-          <Field label="Palette name" htmlFor="pal-name" hint="Used for variable names, e.g. --brand-500.">
+          <Field label={msg("Palette name")} htmlFor="pal-name" hint={msg("Used for variable names, e.g. --brand-500.")}>
             <TextInput id="pal-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
           </Field>
-          <Checkbox id="pal-anchor" label="Keep my exact colour in the 50–950 scale" checked={anchor} onChange={setAnchor} />
+          <Checkbox id="pal-anchor" label={msg("Keep my exact colour in the 50–950 scale")} checked={anchor} onChange={setAnchor} />
           {anchor && (
-            <Field label="Put my colour at step" htmlFor="pal-step" hint="Auto picks the step with the closest lightness.">
+            <Field label={msg("Put my colour at step")} htmlFor="pal-step" hint={msg("Auto picks the step with the closest lightness.")}>
               <Select
                 id="pal-step"
                 value={anchorStep}
                 onChange={setAnchorStep}
-                options={[{ value: "auto", label: "Auto" }, ...SCALE_STEPS.map((s) => ({ value: String(s), label: String(s) }))]}
+                options={[{ value: "auto", label: msg("Auto") }, ...SCALE_STEPS.map((s) => ({ value: String(s), label: String(s) }))]}
               />
             </Field>
           )}
-          <p className="text-[11px] leading-relaxed text-ink-muted">Click any swatch to make it the base colour. Hover a swatch to copy its HEX.</p>
+          <p className="text-[11px] leading-relaxed text-ink-muted">{t("Click any swatch to make it the base colour. Hover a swatch to copy its HEX.")}</p>
         </>
       }
     >
       <Panel
-        title={template ? `${template.name} · roles + ${HARMONIES.find((h) => h.value === kind)!.label.toLowerCase()} harmony` : `${HARMONIES.find((h) => h.value === kind)!.label} harmony`}
+        title={template ? t("{name} · roles + {harmony} harmony", { name: template.name, harmony: t(HARMONIES.find((h) => h.value === kind)!.label).toLowerCase() }) : t("{harmony} harmony", { harmony: t(HARMONIES.find((h) => h.value === kind)!.label) })}
         bodyClassName="p-2"
       >
         {template && (
-          <div className="mb-1.5 flex gap-1.5" title={`${template.description} Ink on surface passes WCAG AA; the roles are included in every export.`}>
+          <div className="mb-1.5 flex gap-1.5" title={`${template.description} ${t("Ink on surface passes WCAG AA; the roles are included in every export.")}`}>
             {PALETTE_ROLES.map((role) => (
               <Swatch key={role} color={parseColor(template.roles[role])!} label={role} big />
             ))}
@@ -225,7 +229,7 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
         </div>
       </Panel>
 
-      <Panel title="50–950 scale" bodyClassName="p-2">
+      <Panel title={msg("50–950 scale")} bodyClassName="p-2">
         <div className="grid grid-cols-6 gap-1 sm:grid-cols-11">
           {scale.map((s) => (
             <Swatch key={s.step} color={s.color} label={`${s.step}${s.isBase ? " •" : ""}`} onPick={() => changeBase(s.hex)} />
@@ -233,10 +237,10 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
         </div>
       </Panel>
 
-      <Panel title="Tints and shades" bodyClassName="p-2">
+      <Panel title={msg("Tints and shades")} bodyClassName="p-2">
         <div className="grid grid-cols-6 gap-1 sm:grid-cols-11">
           {[...tints, baseRgb, ...shades].map((c, i) => (
-            <Swatch key={i} color={c} label={i === 5 ? "base" : undefined} onPick={() => changeBase(rgbToHex(c, false))} />
+            <Swatch key={i} color={c} label={i === 5 ? t("base") : undefined} onPick={() => changeBase(rgbToHex(c, false))} />
           ))}
         </div>
       </Panel>
@@ -273,13 +277,13 @@ export default function PaletteGenerator({ initial = "#5b3df5", mode = "compleme
             value={scope}
             onChange={setScope}
             options={[
-              { value: "all", label: "Scale + harmony" },
-              { value: "scale", label: "Scale" },
-              { value: "harmony", label: "Harmony" },
+              { value: "all", label: msg("Scale + harmony") },
+              { value: "scale", label: msg("Scale") },
+              { value: "harmony", label: msg("Harmony") },
             ]}
           />
           <DownloadButton
-            label="PNG swatches"
+            label={msg("PNG swatches")}
             fileName={`${stem}-palette.png`}
             data={() =>
               swatchPng([

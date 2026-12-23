@@ -4,6 +4,8 @@
  * characters such as € and curly quotes).
  */
 
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 export type Charset = "ascii" | "latin1" | "cp1252";
 
 export type AsciiRow = {
@@ -236,7 +238,7 @@ export function codesToText(input: string, base: Base): string {
       const pattern = base === 16 ? /^[0-9a-f]+$/i : base === 2 ? /^[01]+$/ : base === 8 ? /^[0-7]+$/ : /^\d+$/;
       if (!pattern.test(clean)) throw new Error(`"${t}" is not a valid ${base === 16 ? "hex" : base === 2 ? "binary" : base === 8 ? "octal" : "decimal"} code.`);
       const n = parseInt(clean, base);
-      if (n > 0x10ffff) throw new Error(`${t} is beyond the last Unicode code point.`);
+      if (n > 0x10ffff) throw new UiError(msg("{t} is beyond the last Unicode code point."), { t });
       return String.fromCodePoint(n);
     })
     .join("");

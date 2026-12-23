@@ -2,6 +2,7 @@
 
 import { PAGE_SIZES, layout, paginate, type PageSize } from "./pdf-layout";
 import { PAGE_FONTS, PAGE_FONT_KEYS, contrastRatio, hexToRgb01, onColor, type PageFontKey } from "./page-fonts";
+import { msg } from "@/i18n/msg";
 
 export { onColor };
 
@@ -97,7 +98,7 @@ function fetchFont(url: string): Promise<ArrayBuffer> {
   let p = fontCache.get(url);
   if (!p) {
     p = fetch(url).then((r) => {
-      if (!r.ok) throw new Error("The font file couldn't be loaded. Check your connection and try again.");
+      if (!r.ok) throw new Error(msg("The font file couldn't be loaded. Check your connection and try again."));
       return r.arrayBuffer();
     });
     p.catch(() => fontCache.delete(url));

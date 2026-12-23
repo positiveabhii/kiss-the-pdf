@@ -3,36 +3,37 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { addBusinessDays, addDays, addMonths, dateDiff, dayOfYear, isoWeek, parseYMD, toUTCDate, ymdToString } from "./date-core";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
-  { key: "start", label: "Start date", kind: "date", default: "today" },
+  { key: "start", label: msg("Start date"), kind: "date", default: "today" },
   {
     key: "op",
-    label: "Operation",
+    label: msg("Operation"),
     kind: "segmented",
     default: "add",
     options: [
-      { value: "add", label: "Add" },
-      { value: "sub", label: "Subtract" },
+      { value: "add", label: msg("Add") },
+      { value: "sub", label: msg("Subtract") },
     ],
   },
-  { key: "days", label: "Days", kind: "number", default: 30, min: 0, step: 1 },
-  { key: "weeks", label: "Weeks", kind: "number", default: 0, min: 0, step: 1 },
-  { key: "months", label: "Months", kind: "number", default: 0, min: 0, step: 1 },
-  { key: "years", label: "Years", kind: "number", default: 0, min: 0, step: 1 },
-  { key: "business", label: "Count days as business days (skip Sat & Sun)", kind: "toggle", default: false },
+  { key: "days", label: msg("Days"), kind: "number", default: 30, min: 0, step: 1 },
+  { key: "weeks", label: msg("Weeks"), kind: "number", default: 0, min: 0, step: 1 },
+  { key: "months", label: msg("Months"), kind: "number", default: 0, min: 0, step: 1 },
+  { key: "years", label: msg("Years"), kind: "number", default: 0, min: 0, step: 1 },
+  { key: "business", label: msg("Count days as business days (skip Sat & Sun)"), kind: "toggle", default: false },
 ];
 
 const full = (d: Date) => new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeZone: "UTC" }).format(d);
 
 function compute(v: CalcValues): CalcResult {
   const start = parseYMD(v.s("start"));
-  if (!start) return { error: "Pick a start date." };
+  if (!start) return { error: msg("Pick a start date.") };
   const val = (k: string) => (Number.isFinite(v.n(k)) ? Math.trunc(v.n(k)) : 0);
   const sign = v.s("op") === "sub" ? -1 : 1;
   const [y, m, w, d] = [val("years"), val("months"), val("weeks"), val("days")];
-  if ([y, m, w, d].some((x) => x < 0)) return { error: "Use positive numbers and pick Add or Subtract." };
-  if (Math.abs(y) > 5000 || Math.abs(d) > 2_000_000) return { error: "That is too far to calculate. Use fewer than 5,000 years." };
+  if ([y, m, w, d].some((x) => x < 0)) return { error: msg("Use positive numbers and pick Add or Subtract.") };
+  if (Math.abs(y) > 5000 || Math.abs(d) > 2_000_000) return { error: msg("That is too far to calculate. Use fewer than 5,000 years.") };
   // Calendar units first (years and months), then weeks and days.
   let r = addMonths(start, sign * (y * 12 + m));
   r = addDays(r, sign * w * 7);
@@ -44,10 +45,10 @@ function compute(v: CalcValues): CalcResult {
   return {
     primary: { label: `${sign > 0 ? "Adding" : "Subtracting"} ${what}`, value: full(toUTCDate(r)), sub: `from ${full(toUTCDate(start))}` },
     items: [
-      { label: "Date (ISO)", value: ymdToString(r) },
-      { label: "Calendar days apart", value: `${diff.sign < 0 ? "−" : ""}${num(diff.totalDays, 0)}` },
-      { label: "ISO week", value: `Week ${iw.week}, ${iw.year}` },
-      { label: "Day of the year", value: `${dayOfYear(r)}` },
+      { label: msg("Date (ISO)"), value: ymdToString(r) },
+      { label: msg("Calendar days apart"), value: `${diff.sign < 0 ? "−" : ""}${num(diff.totalDays, 0)}` },
+      { label: msg("ISO week"), value: `Week ${iw.week}, ${iw.year}` },
+      { label: msg("Day of the year"), value: `${dayOfYear(r)}` },
     ],
     notes: [
       business

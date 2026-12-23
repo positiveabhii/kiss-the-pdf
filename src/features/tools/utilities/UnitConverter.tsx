@@ -7,10 +7,10 @@ import { Chip, CopyButton, DataTable, ResultHero } from "@/features/tools/kit/ui
 import { QUANTITIES, convert, formatValue, getQuantity, getUnit, plainValue } from "./units";
 
 const PRECISION = [
-  { value: "4", label: "4 significant digits" },
-  { value: "6", label: "6 significant digits" },
-  { value: "10", label: "10 significant digits" },
-  { value: "15", label: "Full precision" },
+  { value: "4", label: msg("4 significant digits") },
+  { value: "6", label: msg("6 significant digits") },
+  { value: "10", label: msg("10 significant digits") },
+  { value: "15", label: msg("Full precision") },
 ];
 
 export default function UnitConverter({
@@ -67,7 +67,7 @@ export default function UnitConverter({
           </div>
         </div>
 
-        <Field label="Value" htmlFor="uc-value">
+        <Field label={msg("Value")} htmlFor="uc-value">
           <input
             id="uc-value"
             type="text"
@@ -79,7 +79,7 @@ export default function UnitConverter({
         </Field>
 
         <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <Field label="From" htmlFor="uc-from">
+          <Field label={msg("From")} htmlFor="uc-from">
             <Select id="uc-from" value={a.id} onChange={setFromId} options={unitOptions} />
           </Field>
           <button
@@ -90,17 +90,17 @@ export default function UnitConverter({
               if (Number.isFinite(result)) setRaw(plainValue(result, 12));
             }}
             aria-label="Swap units"
-            title="Swap units"
+            title={msg("Swap units")}
             className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-butter shadow-chunky-sm transition-transform hover:-translate-y-px active:translate-y-0.5 active:shadow-none"
           >
             <ArrowLeftRight size={16} />
           </button>
-          <Field label="To" htmlFor="uc-to">
+          <Field label={msg("To")} htmlFor="uc-to">
             <Select id="uc-to" value={b.id} onChange={setToId} options={unitOptions} />
           </Field>
         </div>
 
-        <Field label="Precision" htmlFor="uc-sig">
+        <Field label={msg("Precision")} htmlFor="uc-sig">
           <Select id="uc-sig" value={sig} onChange={setSig} options={PRECISION} />
         </Field>
 
@@ -124,7 +124,7 @@ export default function UnitConverter({
                   <span>
                     {formatValue(v, 15)} {a.symbol} = {formatValue(result, digits)} {b.symbol}
                   </span>
-                  <CopyButton text={plainValue(result, digits)} label="Copy value" />
+                  <CopyButton text={plainValue(result, digits)} label={msg("Copy value")} />
                 </span>
               }
             />
@@ -133,7 +133,7 @@ export default function UnitConverter({
                 <span className="font-bold">Formula:</span> multiply by {formatValue(ratio, 12)} &nbsp;·&nbsp; 1 {b.symbol} = {formatValue(1 / ratio, 12)} {a.symbol}
               </p>
             )}
-            <DataTable caption={`${formatValue(v, 15)} ${a.symbol} in every ${q.name.toLowerCase()} unit`} columns={["Unit", "Symbol", "Value"]} rows={rows} csvName={`${q.id}-conversions.csv`} maxHeight="44vh" />
+            <DataTable caption={`${formatValue(v, 15)} ${a.symbol} in every ${q.name.toLowerCase()} unit`} columns={[msg("Unit"), msg("Symbol"), msg("Value")]} rows={rows} csvName={`${q.id}-conversions.csv`} maxHeight="44vh" />
           </>
         ) : (
           <Notice tone="warning">Enter a number to convert, for example 12.5 or -40.</Notice>

@@ -3,6 +3,8 @@
  * search and file-type detection from magic numbers. No DOM here.
  */
 
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 export const BYTES_PER_ROW = 16;
 
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0").toUpperCase());
@@ -67,14 +69,14 @@ export function parseOffset(text: string): number | null {
  */
 export function parseHexPattern(text: string): (number | null)[] {
   const cleaned = text.replace(/0x/gi, "").replace(/[\s,;:-]/g, "");
-  if (!cleaned) throw new Error("Type some hex bytes, e.g. 89 50 4E 47.");
-  if (cleaned.length % 2) throw new Error("Hex bytes come in pairs of digits; the pattern has an odd number of digits.");
+  if (!cleaned) throw new Error(msg("Type some hex bytes, e.g. 89 50 4E 47."));
+  if (cleaned.length % 2) throw new Error(msg("Hex bytes come in pairs of digits; the pattern has an odd number of digits."));
   const out: (number | null)[] = [];
   for (let i = 0; i < cleaned.length; i += 2) {
     const pair = cleaned.slice(i, i + 2);
     if (pair === "??") out.push(null);
     else if (/^[0-9a-f]{2}$/i.test(pair)) out.push(parseInt(pair, 16));
-    else throw new Error(`"${pair}" is not a hex byte. Use 0–9 and A–F, or ?? for any byte.`);
+    else throw new UiError(msg("\"{pair}\" is not a hex byte. Use 0–9 and A–F, or ?? for any byte."), { pair });
   }
   return out;
 }

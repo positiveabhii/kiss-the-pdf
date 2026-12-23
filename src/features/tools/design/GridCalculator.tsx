@@ -8,16 +8,19 @@ import { SmallButton, SplitTool } from "./design-ui";
 import { CodeTabs } from "./type-ui";
 import { gridFriendlyContainer, layoutGrid, snap } from "./calc-core";
 import { fmt } from "./type-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PRESETS = [
-  { label: "Desktop", container: 1440, columns: 12, gutter: 24, margin: 72 },
-  { label: "Laptop", container: 1280, columns: 12, gutter: 24, margin: 64 },
-  { label: "Tablet", container: 768, columns: 8, gutter: 16, margin: 32 },
-  { label: "Mobile", container: 390, columns: 4, gutter: 16, margin: 16 },
+  { label: msg("Desktop"), container: 1440, columns: 12, gutter: 24, margin: 72 },
+  { label: msg("Laptop"), container: 1280, columns: 12, gutter: 24, margin: 64 },
+  { label: msg("Tablet"), container: 768, columns: 8, gutter: 16, margin: 32 },
+  { label: msg("Mobile"), container: 390, columns: 4, gutter: 16, margin: 16 },
 ];
 
 /** Column grid calculator on an 8-pt baseline: column width, spans, CSS. */
 export default function GridCalculator() {
+  const t = useT();
   const [container, setContainer] = useState(1440);
   const [columns, setColumns] = useState(12);
   const [gutter, setGutter] = useState(24);
@@ -66,35 +69,35 @@ export default function GridCalculator() {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Container width" htmlFor="gc-container">
+            <Field label={msg("Container width")} htmlFor="gc-container">
               <NumberInput id="gc-container" value={container} min={1} step={8} onChange={setContainer} suffix="px" />
             </Field>
-            <Field label="Columns" htmlFor="gc-columns">
+            <Field label={msg("Columns")} htmlFor="gc-columns">
               <NumberInput id="gc-columns" value={columns} min={1} max={48} step={1} onChange={(v) => setColumns(Math.max(1, Math.round(v)))} />
             </Field>
-            <Field label="Gutter" htmlFor="gc-gutter">
+            <Field label={msg("Gutter")} htmlFor="gc-gutter">
               <NumberInput id="gc-gutter" value={gutter} min={0} step={unit || 1} onChange={setGutter} suffix="px" />
             </Field>
-            <Field label="Outer margin" htmlFor="gc-margin">
+            <Field label={msg("Outer margin")} htmlFor="gc-margin">
               <NumberInput id="gc-margin" value={margin} min={0} step={unit || 1} onChange={setMargin} suffix="px" />
             </Field>
           </div>
           <SegmentedControl
-            label="Baseline unit"
+            label={msg("Baseline unit")}
             size="sm"
             value={unit}
             onChange={setUnit}
             options={[
-              { value: 4, label: "4-pt" },
-              { value: 8, label: "8-pt" },
-              { value: 0, label: "None" },
+              { value: 4, label: msg("4-pt") },
+              { value: 8, label: msg("8-pt") },
+              { value: 0, label: msg("None") },
             ]}
           />
-          {offGrid.length > 0 && <Notice tone="warning">Gutter or margin isn&apos;t a multiple of {unit}px. Snap them to keep spacing on the grid.</Notice>}
+          {offGrid.length > 0 && <Notice tone="warning">{t("Gutter or margin isn’t a multiple of {unit}px. Snap them to keep spacing on the grid.", { unit: String(unit) })}</Notice>}
           <div className="space-y-2 rounded-xl border-2 border-ink bg-cream p-3">
-            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Snap any value to the grid</span>
+            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Snap any value to the grid")}</span>
             <div className="flex flex-wrap items-end gap-3">
-              <Field label="Value" htmlFor="gc-snap">
+              <Field label={msg("Value")} htmlFor="gc-snap">
                 <NumberInput id="gc-snap" value={snapValue} step={1} onChange={setSnapValue} suffix="px" />
               </Field>
               <SegmentedControl
@@ -102,9 +105,9 @@ export default function GridCalculator() {
                 value={snapMode}
                 onChange={setSnapMode}
                 options={[
-                  { value: "round", label: "Nearest" },
-                  { value: "floor", label: "Down" },
-                  { value: "ceil", label: "Up" },
+                  { value: "round", label: msg("Nearest") },
+                  { value: "floor", label: msg("Down") },
+                  { value: "ceil", label: msg("Up") },
                 ]}
               />
             </div>
@@ -116,11 +119,11 @@ export default function GridCalculator() {
       }
     >
       {"error" in result ? (
-        <Notice tone="warning">{result.error}</Notice>
+        <Notice tone="warning">{t(result.error ?? "")}</Notice>
       ) : (
         <>
-          <ResultHero label="Column width" value={`${fmt(result.g!.column, 3)}px`} sub={result.g!.onGrid ? `On the ${unit}-pt grid` : unit ? `Not on the ${unit}-pt grid${suggestion ? `. A ${suggestion}px container gives ${fmt((suggestion - 2 * margin - (columns - 1) * gutter) / columns)}px columns.` : ""}` : undefined} />
-          <Panel title="Preview" bodyClassName="p-3">
+          <ResultHero label={msg("Column width")} value={`${fmt(result.g!.column, 3)}px`} sub={result.g!.onGrid ? t("On the {unit}-pt grid", { unit: String(unit) }) : unit ? (suggestion ? t("Not on the {unit}-pt grid. A {width}px container gives {column}px columns.", { unit: String(unit), width: String(suggestion), column: fmt((suggestion - 2 * margin - (columns - 1) * gutter) / columns) }) : t("Not on the {unit}-pt grid", { unit: String(unit) })) : undefined} />
+          <Panel title={msg("Preview")} bodyClassName="p-3">
             <div className="flex h-16 w-full overflow-hidden rounded-md border-2 border-ink bg-white" style={{ paddingInline: `${(margin / container) * 100}%`, columnGap: `${(gutter / container) * 100}%` }} aria-hidden="true">
               {Array.from({ length: Math.min(columns, 48) }, (_, i) => (
                 <span key={i} className="h-full flex-1 bg-pink/60" />
@@ -130,15 +133,15 @@ export default function GridCalculator() {
           <StatGrid
             columns={3}
             items={[
-              { label: "Content width", value: `${fmt(result.g!.content)}px` },
-              ...[2, 3, 4, 6, 8].filter((n) => n < columns).slice(0, 5).map((n) => ({ label: `Span ${n} columns`, value: `${fmt(result.g!.span(n), 3)}px` })),
+              { label: msg("Content width"), value: `${fmt(result.g!.content)}px` },
+              ...[2, 3, 4, 6, 8].filter((n) => n < columns).slice(0, 5).map((n) => ({ label: t("Span {count} columns", { count: n }), value: `${fmt(result.g!.span(n), 3)}px` })),
             ]}
           />
           <CodeTabs
             maxHeight="22dvh"
             outputs={[
-              { label: "CSS grid", code: css, fileName: "grid.css", mime: "text/css" },
-              { label: "CSS variables", code: vars, fileName: "grid-vars.css", mime: "text/css" },
+              { label: msg("CSS grid"), code: css, fileName: "grid.css", mime: "text/css" },
+              { label: msg("CSS variables"), code: vars, fileName: "grid-vars.css", mime: "text/css" },
               { label: "Tailwind", code: tw },
             ]}
           />

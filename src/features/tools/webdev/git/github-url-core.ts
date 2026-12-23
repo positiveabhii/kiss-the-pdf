@@ -5,6 +5,8 @@
  * folder; the caller chooses how many path segments belong to the ref.
  */
 
+import { UiError } from "../ui-error";
+import { msg } from "@/i18n/msg";
 export type GithubKind = "repo" | "tree" | "blob" | "raw" | "blame" | "commit" | "pull" | "issue" | "release" | "releases" | "archive" | "compare" | "actions" | "gist" | "user";
 
 export type GithubRef = {
@@ -48,7 +50,7 @@ function decode(s: string) {
 /** Throws an Error with a helpful message when the input isn't a GitHub URL. */
 export function parseGithubUrl(input: string, refSegments = 1): GithubRef {
   let s = input.trim();
-  if (!s) throw new Error("Paste a GitHub URL, an SSH clone address or owner/repo.");
+  if (!s) throw new Error(msg("Paste a GitHub URL, an SSH clone address or owner/repo."));
 
   // SSH: git@github.com:owner/repo.git
   let m = /^(?:ssh:\/\/)?git@github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(s);
@@ -65,7 +67,7 @@ export function parseGithubUrl(input: string, refSegments = 1): GithubRef {
   try {
     url = new URL(s);
   } catch {
-    throw new Error("That doesn't look like a URL. Try https://github.com/owner/repo.");
+    throw new Error(msg("That doesn't look like a URL. Try https://github.com/owner/repo."));
   }
   const host = url.hostname.replace(/^www\./, "").toLowerCase();
   const segs = url.pathname.split("/").filter(Boolean).map(decode);
@@ -73,7 +75,7 @@ export function parseGithubUrl(input: string, refSegments = 1): GithubRef {
   const lines = /^L\d+(?:C\d+)?(?:-L\d+(?:C\d+)?)?$/.test(hash) ? hash : undefined;
 
   if (host === "raw.githubusercontent.com") {
-    if (segs.length < 3) throw new Error("A raw URL needs owner, repo, branch and file path.");
+    if (segs.length < 3) throw new Error(msg("A raw URL needs owner, repo, branch and file path."));
     const [owner, repo, ...rest] = segs;
     // Newer raw links spell the ref out: refs/heads/<branch>/path
     if (rest[0] === "refs" && (rest[1] === "heads" || rest[1] === "tags") && rest.length > 2) {
@@ -92,14 +94,14 @@ export function parseGithubUrl(input: string, refSegments = 1): GithubRef {
 
   if (host === "gist.github.com" || host === "gist.githubusercontent.com") {
     if (segs.length >= 2) return { kind: "gist", owner: segs[0], repo: "", gistId: segs[1] };
-    throw new Error("A gist URL looks like gist.github.com/user/id.");
+    throw new Error(msg("A gist URL looks like gist.github.com/user/id."));
   }
 
-  if (host !== "github.com") throw new Error(`"${host}" is not github.com. This tool reads github.com, raw.githubusercontent.com, gist and jsDelivr links.`);
-  if (segs.length === 0) throw new Error("Add the owner and repository, e.g. github.com/vercel/next.js.");
+  if (host !== "github.com") throw new UiError(msg("\"{host}\" is not github.com. This tool reads github.com, raw.githubusercontent.com, gist and jsDelivr links."), { host });
+  if (segs.length === 0) throw new Error(msg("Add the owner and repository, e.g. github.com/vercel/next.js."));
   const [owner, rawRepo, section, ...rest] = segs;
   if (!rawRepo) return { kind: "user", owner, repo: "" };
-  if (!NAME.test(owner) || !NAME.test(rawRepo)) throw new Error("The owner or repository name has characters GitHub doesn't allow.");
+  if (!NAME.test(owner) || !NAME.test(rawRepo)) throw new Error(msg("The owner or repository name has characters GitHub doesn't allow."));
   const repo = clean(rawRepo);
   const base = { owner, repo };
 

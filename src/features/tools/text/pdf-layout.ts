@@ -1,11 +1,12 @@
 /** Line wrapping and pagination for Text to PDF. Pure: the width function is injected. */
+import { msg } from "@/i18n/msg";
 
 export type PageSize = "a4" | "letter" | "legal" | "a5";
 /** Page sizes in PDF points (1/72 inch), portrait. */
 export const PAGE_SIZES: Record<PageSize, { label: string; w: number; h: number }> = {
   a4: { label: "A4", w: 595.28, h: 841.89 },
-  letter: { label: "US Letter", w: 612, h: 792 },
-  legal: { label: "US Legal", w: 612, h: 1008 },
+  letter: { label: msg("US Letter"), w: 612, h: 792 },
+  legal: { label: msg("US Legal"), w: 612, h: 1008 },
   a5: { label: "A5", w: 419.53, h: 595.28 },
 };
 

@@ -1,4 +1,6 @@
 /**
+import { msg } from "@/i18n/msg";
+import { UiError } from "./ui-error";
  * Pure helpers for the regex tools (tester, escape, match extractor, splitter).
  * Everything here uses the browser's own JavaScript (ECMAScript) regex engine.
  * Matching that could hang (catastrophic backtracking) is run in a worker by
@@ -9,14 +11,14 @@ export const ALL_FLAGS = ["g", "i", "m", "s", "u", "v", "y", "d"] as const;
 export type RegexFlag = (typeof ALL_FLAGS)[number];
 
 export const FLAG_INFO: Record<RegexFlag, { name: string; help: string }> = {
-  g: { name: "global", help: "Find every match, not just the first." },
-  i: { name: "ignore case", help: "Letters match regardless of case." },
-  m: { name: "multiline", help: "^ and $ match at the start and end of every line." },
-  s: { name: "dotAll", help: ". also matches line breaks." },
-  u: { name: "unicode", help: "Full Unicode: astral characters, \\u{…} and \\p{…} escapes, strict syntax." },
-  v: { name: "unicodeSets", help: "Like u, plus set operations in classes ([\\p{L}--[a-z]]). Cannot be combined with u." },
-  y: { name: "sticky", help: "Each match must start exactly where the previous one ended." },
-  d: { name: "indices", help: "Report start and end positions of every capture group." },
+  g: { name: msg("global"), help: msg("Find every match, not just the first.") },
+  i: { name: msg("ignore case"), help: msg("Letters match regardless of case.") },
+  m: { name: msg("multiline"), help: msg("^ and $ match at the start and end of every line.") },
+  s: { name: msg("dotAll"), help: msg(". also matches line breaks.") },
+  u: { name: msg("unicode"), help: msg("Full Unicode: astral characters, \\u{…} and \\p{…} escapes, strict syntax.") },
+  v: { name: msg("unicodeSets"), help: msg("Like u, plus set operations in classes ([\\p{L}--[a-z]]). Cannot be combined with u.") },
+  y: { name: msg("sticky"), help: msg("Each match must start exactly where the previous one ended.") },
+  d: { name: msg("indices"), help: msg("Report start and end positions of every capture group.") },
 };
 
 /** Whether this JavaScript engine accepts a flag (v and d are newer). */
@@ -47,28 +49,28 @@ export function normalizeFlags(flags: string): string {
 
 /** Plain-language explanations of the engine's syntax errors (V8, SpiderMonkey and JavaScriptCore wording). */
 const ERROR_HELP: [RegExp, string][] = [
-  [/unterminated group|missing \)|unterminated parenthetical/i, "A group was opened with ( but never closed. Add the matching ), or write \\( for a literal bracket."],
-  [/unmatched '?\)'?|unmatched parenthes|unbalanced parenthes/i, "There is a ) without an opening (. Write \\) if you mean a literal bracket."],
-  [/nothing to repeat|quantifier without|nothing to quantify/i, "A quantifier (*, +, ? or {n}) has nothing before it to repeat. This happens at the very start, right after | or (, or with two quantifiers in a row such as a**. Escape it (\\*, \\+, \\?) to match the character itself."],
-  [/unterminated character class|missing terminating \]|unterminated class/i, "A character class was opened with [ but never closed. Add the ], or write \\[ for a literal bracket."],
-  [/lone quantifier brackets|incomplete quantifier/i, "A { or } is on its own. With the u or v flag braces must form a quantifier like {2,5}; write \\{ or \\} for literal braces."],
-  [/numbers out of order/i, "In a {min,max} quantifier the first number must not be larger than the second, e.g. {2,5} not {5,2}."],
-  [/range out of order|out of order in character class/i, "A range in a character class goes backwards, like [z-a]. Put the lower character first, or escape the hyphen (\\-) to match it literally."],
-  [/invalid (?:named )?capture group name|invalid capture group name/i, "Group names must start with a letter, _ or $ and contain only letters, digits, _ or $, e.g. (?<year>\\d{4})."],
-  [/duplicate capture group name/i, "Two groups have the same name. Rename one of them; names must be unique (except in separate alternatives on the newest engines)."],
-  [/invalid named (?:capture )?reference|invalid named capture referenced|invalid named back ?reference/i, "\\k<name> refers to a group name that does not exist in the pattern. Check the spelling of the (?<name>…) group."],
-  [/invalid property name|invalid unicode property|unknown unicode property/i, "The \\p{…} property name is not recognised. Examples that work: \\p{L} (letter), \\p{Lu} (uppercase letter), \\p{N} (number), \\p{Script=Devanagari}. \\p needs the u or v flag."],
-  [/invalid (?:class )?escape|invalid escape|invalid identity escape|\\ at end of pattern|escape at end/i, "There is a backslash escape the engine does not accept. With the u or v flag only escapes with a defined meaning are allowed (\\d, \\w, \\., \\n…), so \\a, \\- outside a class or \\ at the very end are errors. Remove the backslash, or turn off u/v."],
-  [/invalid group|invalid regular expression: .*\(\?/i, "Unknown (? syntax. JavaScript supports (?:…), (?=…), (?!…), (?<=…), (?<!…) and (?<name>…). Inline flags such as (?i) are not supported (newer engines only accept the scoped form (?i:…)). Very old browsers also reject lookbehind (?<=…)."],
-  [/invalid regular expression flags|invalid flags|invalid regular expression: \/.*\/: invalid flag/i, "A flag is unknown, repeated, or not allowed with another one. Valid flags are d g i m s u v y, and u and v cannot be used together."],
-  [/invalid character class|invalid set operation|invalid class set/i, "This character class is not valid in v (unicodeSets) mode. With v, characters like ( ) [ ] { } / - | must be escaped inside classes, and && or -- must sit between two operands."],
-  [/regular expression too large/i, "The pattern is too large for the engine. Simplify it or split it into several patterns."],
-  [/invalid decimal escape|invalid back ?reference/i, "A backreference like \\2 points to a group that does not exist. Count your capturing groups, or use (?:…) for groups you do not want to capture."],
+  [/unterminated group|missing \)|unterminated parenthetical/i, msg("A group was opened with ( but never closed. Add the matching ), or write \\( for a literal bracket.")],
+  [/unmatched '?\)'?|unmatched parenthes|unbalanced parenthes/i, msg("There is a ) without an opening (. Write \\) if you mean a literal bracket.")],
+  [/nothing to repeat|quantifier without|nothing to quantify/i, msg("A quantifier (*, +, ? or {n}) has nothing before it to repeat. This happens at the very start, right after | or (, or with two quantifiers in a row such as a**. Escape it (\\*, \\+, \\?) to match the character itself.")],
+  [/unterminated character class|missing terminating \]|unterminated class/i, msg("A character class was opened with [ but never closed. Add the ], or write \\[ for a literal bracket.")],
+  [/lone quantifier brackets|incomplete quantifier/i, msg("A { or } is on its own. With the u or v flag braces must form a quantifier like {2,5}; write \\{ or \\} for literal braces.")],
+  [/numbers out of order/i, msg("In a {min,max} quantifier the first number must not be larger than the second, e.g. {2,5} not {5,2}.")],
+  [/range out of order|out of order in character class/i, msg("A range in a character class goes backwards, like [z-a]. Put the lower character first, or escape the hyphen (\\-) to match it literally.")],
+  [/invalid (?:named )?capture group name|invalid capture group name/i, msg("Group names must start with a letter, _ or $ and contain only letters, digits, _ or $, e.g. (?<year>\\d{4}).")],
+  [/duplicate capture group name/i, msg("Two groups have the same name. Rename one of them; names must be unique (except in separate alternatives on the newest engines).")],
+  [/invalid named (?:capture )?reference|invalid named capture referenced|invalid named back ?reference/i, msg("\\k<name> refers to a group name that does not exist in the pattern. Check the spelling of the (?<name>…) group.")],
+  [/invalid property name|invalid unicode property|unknown unicode property/i, msg("The \\p{…} property name is not recognised. Examples that work: \\p{L} (letter), \\p{Lu} (uppercase letter), \\p{N} (number), \\p{Script=Devanagari}. \\p needs the u or v flag.")],
+  [/invalid (?:class )?escape|invalid escape|invalid identity escape|\\ at end of pattern|escape at end/i, msg("There is a backslash escape the engine does not accept. With the u or v flag only escapes with a defined meaning are allowed (\\d, \\w, \\., \\n…), so \\a, \\- outside a class or \\ at the very end are errors. Remove the backslash, or turn off u/v.")],
+  [/invalid group|invalid regular expression: .*\(\?/i, msg("Unknown (? syntax. JavaScript supports (?:…), (?=…), (?!…), (?<=…), (?<!…) and (?<name>…). Inline flags such as (?i) are not supported (newer engines only accept the scoped form (?i:…)). Very old browsers also reject lookbehind (?<=…).")],
+  [/invalid regular expression flags|invalid flags|invalid regular expression: \/.*\/: invalid flag/i, msg("A flag is unknown, repeated, or not allowed with another one. Valid flags are d g i m s u v y, and u and v cannot be used together.")],
+  [/invalid character class|invalid set operation|invalid class set/i, msg("This character class is not valid in v (unicodeSets) mode. With v, characters like ( ) [ ] { } / - | must be escaped inside classes, and && or -- must sit between two operands.")],
+  [/regular expression too large/i, msg("The pattern is too large for the engine. Simplify it or split it into several patterns.")],
+  [/invalid decimal escape|invalid back ?reference/i, msg("A backreference like \\2 points to a group that does not exist. Count your capturing groups, or use (?:…) for groups you do not want to capture.")],
 ];
 
 export function explainRegexError(raw: string): string {
   for (const [re, help] of ERROR_HELP) if (re.test(raw)) return help;
-  return "The pattern is not valid JavaScript regex syntax. Check brackets, escapes and quantifiers.";
+  return msg("The pattern is not valid JavaScript regex syntax. Check brackets, escapes and quantifiers.");
 }
 
 export class RegexSyntaxError extends Error {
@@ -234,14 +236,14 @@ export function unescapeRegex(text: string): string {
     const c = text[i];
     if (c !== "\\") {
       if ("*+?{}()|^$.[]".includes(c) && !/[\]}]/.test(c)) {
-        throw new Error(`"${c}" at position ${i + 1} is a regex operator, not a literal character. Escape it as \\${c}, or this text isn't a plain escaped string.`);
+        throw new UiError(msg("\"{char}\" at position {position} is a regex operator, not a literal character. Escape it as \\{char}, or this text isn't a plain escaped string."), { char: c, position: String(i + 1) });
       }
       out += c;
       continue;
     }
     const n = text[i + 1];
-    if (n === undefined) throw new Error("The text ends with a lone backslash.");
-    if (CLASS_ESCAPES.test(n)) throw new Error(`\\${n} at position ${i + 1} is a character class or assertion, not a literal character, so it can't be unescaped to fixed text.`);
+    if (n === undefined) throw new Error(msg("The text ends with a lone backslash."));
+    if (CLASS_ESCAPES.test(n)) throw new UiError(msg("\\{char} at position {position} is a character class or assertion, not a literal character, so it can't be unescaped to fixed text."), { char: n, position: String(i + 1) });
     const simple: Record<string, string> = { n: "\n", t: "\t", r: "\r", f: "\f", v: "\v", "0": "\0" };
     if (n in simple) {
       out += simple[n];
@@ -252,7 +254,7 @@ export function unescapeRegex(text: string): string {
     } else if (n === "u" && text[i + 2] === "{") {
       const close = text.indexOf("}", i);
       const hex = text.slice(i + 3, close);
-      if (close === -1 || !/^[0-9a-fA-F]{1,6}$/.test(hex) || parseInt(hex, 16) > 0x10ffff) throw new Error(`Invalid \\u{…} escape at position ${i + 1}.`);
+      if (close === -1 || !/^[0-9a-fA-F]{1,6}$/.test(hex) || parseInt(hex, 16) > 0x10ffff) throw new UiError(msg("Invalid \\u{…} escape at position {position}."), { position: String(i + 1) });
       out += String.fromCodePoint(parseInt(hex, 16));
       i = close;
     } else if (n === "u" && /^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) {
@@ -302,10 +304,14 @@ export function extractMatches(source: string, flags: string, text: string, o: E
   if (o.group !== "all" && o.group !== "0") {
     if (/^\d+$/.test(o.group)) {
       groupIndex = +o.group;
-      if (groupIndex > n) throw new Error(`The pattern has ${n} capture group${n === 1 ? "" : "s"}, so group ${groupIndex} doesn't exist.`);
+      if (groupIndex > n) {
+        const vars = { count: String(n), group: String(groupIndex) };
+        if (n === 1) throw new UiError(msg("The pattern has {count} capture group, so group {group} doesn't exist."), vars);
+        throw new UiError(msg("The pattern has {count} capture groups, so group {group} doesn't exist."), vars);
+      }
     } else {
       groupIndex = names.indexOf(o.group);
-      if (groupIndex < 1) throw new Error(`There is no group named "${o.group}". Name a group with (?<${o.group}>…).`);
+      if (groupIndex < 1) throw new UiError(msg("There is no group named \"{group}\". Name a group with (?<{group}>…)."), { group: o.group });
     }
   }
   const clean = (s: string | undefined) => (s === undefined ? "" : o.trim ? s.trim() : s);
@@ -381,7 +387,7 @@ export type SplitOptions = {
 };
 
 export function splitText(pattern: string, flags: string, text: string, o: SplitOptions): string[] {
-  if (pattern === "") throw new Error("Enter a delimiter to split on.");
+  if (pattern === "") throw new Error(msg("Enter a delimiter to split on."));
   const source = o.literal ? escapeRegex(pattern, "js") : pattern;
   const f = normalizeFlags(`${flags.replace(/[gy]/g, "")}g`);
   const { matches } = findMatches(source, f, text, o.maxSplits > 0 ? o.maxSplits + 1 : 1_000_000);
@@ -469,7 +475,7 @@ export function patternSnippet(pattern: string, flags: string, lang: SnippetLang
       const call = flags.includes("g") ? "re.findall(pattern, text)" : "re.search(pattern, text)";
       return {
         code: `import re\n\npattern = re.compile(${pyString(py)}${pf.length ? `, ${pf.join(" | ")}` : ""})\n# ${call}`,
-        caveat: unicodeProps ? "Python's built-in re module has no \\p{…} classes; install the regex package and use regex.compile instead." : undefined,
+        caveat: unicodeProps ? msg("Python's built-in re module has no \\p{…} classes; install the regex package and use regex.compile instead.") : undefined,
       };
     }
     case "php": {
