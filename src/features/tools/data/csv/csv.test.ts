@@ -28,7 +28,7 @@ import {
   trimCells,
 } from "./ops";
 import { exportTable } from "./export";
-import { profileColumn } from "./profile";
+import { correlation, profileColumn } from "./profile";
 
 const T = (csv: string) => {
   const { headers, rows } = parseCsv(csv);
@@ -277,5 +277,24 @@ describe("profileColumn", () => {
     expect(p.type).toBe("string");
     expect(p.top[0]).toEqual({ value: "red", count: 2 });
     expect(p.text).toMatchObject({ minLength: 3, maxLength: 4 });
+  });
+});
+
+describe("correlation", () => {
+  it("preserves a linear relationship with a large offset on either axis", () => {
+    const t = T("x,y\n1000000001,5\n1000000002,4\n1000000003,3\n1000000004,2\n1000000005,1");
+    expect(correlation(t, 0, 1).r).toBeCloseTo(-1);
+    expect(correlation(t, 1, 0).r).toBeCloseTo(-1);
+  });
+  it("is symmetric for noisy timestamp data", () => {
+    const t = T("x,y\n1700000000000,1\n1700000000001,3\n1700000000002,2\n1700000000003,4");
+    expect(correlation(t, 0, 1).r).toBeCloseTo(0.8, 10);
+    expect(correlation(t, 0, 1)).toEqual(correlation(t, 1, 0));
+  });
+  it("counts only complete pairs and keeps constant columns undefined", () => {
+    const t = T("x,y,z\n1,2,7\n2,,7\n3,6,7\nNA,8,7\n5,10,7");
+    expect(correlation(t, 0, 1)).toEqual({ r: 1, n: 3 });
+    expect(correlation(t, 1, 2).r).toBeNaN();
+    expect(correlation(T("x,y\n1,2\n2,4"), 0, 1).r).toBeNaN();
   });
 });
