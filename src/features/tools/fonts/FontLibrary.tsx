@@ -138,6 +138,7 @@ export default function FontLibrary({ family }: { family?: string }) {
       </section>
 
       <div className="kp-scroll min-h-0 flex-1 overflow-y-auto pb-1.5 pr-1.5 max-lg:max-h-[75vh]">
+        <h2 className="sr-only">Font families</h2>
         {list.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 py-12 text-center text-sm text-ink-soft">
             <p>No family matches these filters.</p>
@@ -167,7 +168,7 @@ function FontCard({ f, text, size, weight, onOpen, note }: { f: FontFamily; text
     <li className="group flex min-w-0 flex-col rounded-xl border-2 border-ink bg-white shadow-chunky-sm transition-transform focus-within:-translate-y-0.5 hover:-translate-y-0.5">
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 flex-col gap-2 p-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" aria-label={`Open ${f.family}`}>
         <div className="flex min-w-0 items-baseline gap-2">
-          <h3 className="min-w-0 flex-1 truncate font-display text-[15px] font-extrabold text-ink">{f.family}</h3>
+          <span className="min-w-0 flex-1 truncate font-display text-[15px] font-extrabold text-ink">{f.family}</span>
           <span className="shrink-0 font-mono text-[10.5px] font-bold text-ink-muted">{f.variable ? `${f.weights[0]}–${f.weights[f.weights.length - 1]}` : `${f.weights.length} wt`}</span>
         </div>
         <p className="truncate text-[11.5px] text-ink-muted">

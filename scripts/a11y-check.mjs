@@ -41,6 +41,7 @@ const DEFAULT_PAGES = [
   "/redact-pdf",
   "/remove-pdf-password",
   "/invoice-generator",
+  "/gst-invoice-generator",
   "/json-formatter",
   "/free-fonts",
   "/resume-maker",
