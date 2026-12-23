@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, FileSpreadsheet, Loader2, Settings2, Sparkles, X } from "lucide-react";
 import { Checkbox, Field, Notice, Select } from "@/features/tools/core/ui";

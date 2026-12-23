@@ -1,5 +1,8 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { ArrowRight, BookOpen, Check, Headphones, Lock, Music2, Play } from "lucide-react";
+import { getT } from "@/i18n/server";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 /**
  * Two "quiet room" tools sold on the home page: the Book Reader (PDF and EPUB
@@ -9,18 +12,18 @@ import { ArrowRight, BookOpen, Check, Headphones, Lock, Music2, Play } from "luc
  */
 
 const BOOK_POINTS = [
-  "PDF and EPUB open as a two-page book, with a page that turns",
-  "Full-screen focus mode: the controls fade away until you move",
-  "Optional calm music or rain, made for this site, off by default",
-  "Arrow keys or Space to turn; it remembers your page",
+  msg("PDF and EPUB open as a two-page book, with a page that turns"),
+  msg("Full-screen focus mode: the controls fade away until you move"),
+  msg("Optional calm music or rain, made for this site, off by default"),
+  msg("Arrow keys or Space to turn; it remembers your page"),
 ];
 
 const VIDEO_POINTS = [
-  "Double-tap the sides to skip 10 or 30 seconds, hold for 2×",
-  "Speed from 0.1× up to 16×, volume boost and 8D headphone sound",
-  "Load or generate captions, translate them, read two languages at once",
-  "Lock the screen, sleep timer, and no feed of other videos",
-  "Paste a YouTube link to watch it the same quiet way, with notes",
+  msg("Double-tap the sides to skip 10 or 30 seconds, hold for 2×"),
+  msg("Speed from 0.1× up to 16×, volume boost and 8D headphone sound"),
+  msg("Load or generate captions, translate them, read two languages at once"),
+  msg("Lock the screen, sleep timer, and no feed of other videos"),
+  msg("Paste a YouTube link to watch it the same quiet way, with notes"),
 ];
 
 function Points({ items, dark }: { items: string[]; dark?: boolean }) {
@@ -37,7 +40,8 @@ function Points({ items, dark }: { items: string[]; dark?: boolean }) {
 }
 
 /** An open book whose right page keeps turning. */
-function BookArt() {
+async function BookArt() {
+  const t = await getT();
   const lines = (n: number, offset = 0) =>
     Array.from({ length: n }, (_, i) => (
       <span key={i} className="block h-[5px] rounded-full bg-ink/15" style={{ width: `${70 + ((i * 37 + offset) % 30)}%` }} />
@@ -47,7 +51,7 @@ function BookArt() {
       <div className="absolute inset-x-2 bottom-0 top-3 rounded-[14px] border-2 border-ink bg-violet-night" />
       <div className="absolute inset-x-0 bottom-2 top-0 flex rounded-[12px] border-2 border-ink bg-paper shadow-chunky">
         <div className="flex-1 space-y-2.5 border-r-2 border-ink/20 p-5">
-          <span className="block font-display text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink-muted">Chapter 3</span>
+          <span className="block font-display text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink-muted">{t("Chapter 3")}</span>
           {lines(7)}
         </div>
         <div className="flex-1 space-y-2.5 p-5">{lines(8, 11)}</div>
@@ -63,7 +67,7 @@ function BookArt() {
         </div>
       </div>
       <span className="absolute -right-1 -top-3 flex items-center gap-1.5 rounded-full border-2 border-ink bg-butter px-2.5 py-1 font-mono text-[11px] font-bold text-ink shadow-[2px_2px_0_0_var(--color-ink)]">
-        <Music2 size={12} /> Rain · on
+        <Music2 size={12} /> {t("Rain · on")}
       </span>
       <span className="absolute -bottom-3 left-3 flex gap-1">
         {["←", "→"].map((k) => (
@@ -77,14 +81,15 @@ function BookArt() {
 }
 
 /** A player frame: resolution badge, side skip ripples, 8D orbit and two-language captions. */
-function PlayerArt() {
+async function PlayerArt() {
+  const t = await getT();
   return (
     <div className="relative mx-auto aspect-video w-full max-w-[460px]" aria-hidden="true">
       <div className="absolute inset-0 overflow-hidden rounded-[14px] border-2 border-white/80 bg-[linear-gradient(160deg,#2b2160_0%,#4b2f86_45%,#f08a5d_100%)] shadow-[0_0_60px_-10px_rgba(240,138,93,0.55)]">
         <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-[linear-gradient(180deg,transparent,rgba(10,8,30,0.85))]" />
         <span className="absolute left-3 top-3 rounded-md bg-black/55 px-2 py-0.5 font-mono text-[11px] font-bold text-white">4K · 3840×2160</span>
         <span className="absolute right-3 top-3 flex items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
-          <Lock size={11} /> Locked
+          <Lock size={11} /> {t("Locked")}
         </span>
         {/* Double-tap ripples on both sides. */}
         <span className="absolute left-[9%] top-[38%] -translate-y-1/2">
@@ -119,19 +124,22 @@ function PlayerArt() {
   );
 }
 
-export function FocusRooms() {
+export async function FocusRooms() {
+  const t = await getT();
   return (
     <section id="focus" aria-labelledby="focus-heading" className="scroll-mt-20 px-4 py-14 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl">
-          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">Focus modes</p>
+          <p className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("Focus modes")}</p>
           <h2 id="focus-heading" className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
-            Read and watch{" "}
-            <span className="inline-block -rotate-1 border-[3px] border-ink bg-mint px-2 shadow-chunky">without the noise.</span>
+            {rich(t("Read and watch <m>without the noise.</m>"), {
+              m: (c) => <span className="inline-block -rotate-1 border-[3px] border-ink bg-mint px-2 shadow-chunky">{c}</span>,
+            })}
           </h2>
           <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">
-            Two quiet rooms for your own files: a book reader that turns pages like paper, and a video player with no feed, no autoplaying suggestions and
-            nothing uploaded.
+            {t(
+              "Two quiet rooms for your own files: a book reader that turns pages like paper, and a video player with no feed, no autoplaying suggestions and nothing uploaded.",
+            )}
           </p>
         </div>
 
@@ -142,14 +150,16 @@ export function FocusRooms() {
             </div>
             <div className="flex flex-1 flex-col p-6">
               <h3 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-                <BookOpen size={22} aria-hidden="true" /> Book Reader
+                <BookOpen size={22} aria-hidden="true" /> {t("Book Reader")}
               </h3>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-                Turn any PDF or e-book into a calm, full-screen book. Two pages side by side, a page that turns when you press a key, and nothing else on the screen.
+                {t(
+                  "Turn any PDF or e-book into a calm, full-screen book. Two pages side by side, a page that turns when you press a key, and nothing else on the screen.",
+                )}
               </p>
-              <Points items={BOOK_POINTS} />
+              <Points items={BOOK_POINTS.map((p) => t(p))} />
               <Link href="/book-reader" className="kp-btn-primary mt-6 self-start">
-                Open a book <ArrowRight size={15} />
+                {t("Open a book")} <ArrowRight size={15} />
               </Link>
             </div>
           </article>
@@ -160,15 +170,16 @@ export function FocusRooms() {
             </div>
             <div className="flex flex-1 flex-col p-6">
               <h3 className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight text-white">
-                <Play size={22} aria-hidden="true" /> Video Player
+                <Play size={22} aria-hidden="true" /> {t("Video Player")}
               </h3>
               <p className="mt-2 text-[15px] leading-relaxed text-white/80">
-                Play the videos on your device in a player built for focus: the gestures and shortcuts you already know, plus sound, speed and caption controls
-                most players don&apos;t have.
+                {t(
+                  "Play the videos on your device in a player built for focus: the gestures and shortcuts you already know, plus sound, speed and caption controls most players don't have.",
+                )}
               </p>
-              <Points items={VIDEO_POINTS} dark />
+              <Points items={VIDEO_POINTS.map((p) => t(p))} dark />
               <Link href="/video-player" className="kp-btn-butter mt-6 self-start">
-                Play a video <ArrowRight size={15} />
+                {t("Play a video")} <ArrowRight size={15} />
               </Link>
             </div>
           </article>

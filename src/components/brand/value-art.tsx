@@ -1,5 +1,8 @@
 import { ArrowRight, Check, Lock, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Translate } from "@/i18n/format";
+
+const same: Translate = (s) => s;
 
 /**
  * "Show the output" illustrations. Each one is a tiny, hand-built scene of
@@ -127,7 +130,7 @@ function Badge({ children, className }: { children: React.ReactNode; className?:
 
 /* ----------------------------------------------------------------- scenes */
 
-function Scene({ kind }: { kind: ValueKind }) {
+function Scene({ kind, t }: { kind: ValueKind; t: Translate }) {
   switch (kind) {
     case "image":
       return (
@@ -222,7 +225,7 @@ function Scene({ kind }: { kind: ValueKind }) {
           <p className="flex items-center gap-1.5 text-[10px] font-semibold text-ink">
             Email: <span className="h-3 w-20 rounded-sm bg-ink" />
           </p>
-          <Badge className="absolute -bottom-3 -right-3 -rotate-3 bg-butter">0 text left</Badge>
+          <Badge className="absolute -bottom-3 -right-3 -rotate-3 bg-butter">{t("0 text left")}</Badge>
         </div>
       );
     case "protect":
@@ -257,7 +260,7 @@ function Scene({ kind }: { kind: ValueKind }) {
             <span className="absolute -inset-y-1 left-2 w-20 rounded-sm bg-butter/80" />
           </span>
           <span className="h-1.5 w-[95%] rounded-full bg-ink/15" />
-          <span className="mt-1 w-fit rounded border-2 border-dashed border-violet px-1.5 text-[11px] font-bold text-violet">Approved ✓</span>
+          <span className="mt-1 w-fit rounded border-2 border-dashed border-violet px-1.5 text-[11px] font-bold text-violet">{t("Approved ✓")}</span>
           <span className="h-1.5 w-[70%] rounded-full bg-ink/15" />
           <span className="absolute bottom-3 right-3 h-6 w-6 rounded-full border-[3px] border-coral" />
         </Sheet>
@@ -276,14 +279,14 @@ function Scene({ kind }: { kind: ValueKind }) {
     case "forms":
       return (
         <div className="w-48 space-y-2 rounded-md border-2 border-ink bg-white p-3 shadow-chunky-sm">
-          {["Full name", "Start date"].map((l) => (
+          {[t("Full name"), t("Start date")].map((l) => (
             <div key={l}>
               <p className="text-[9px] font-bold uppercase tracking-wide text-ink-muted">{l}</p>
               <div className="h-5 rounded border-2 border-ink bg-cream" />
             </div>
           ))}
           <div className="flex gap-3">
-            {["Yes", "No"].map((l, i) => (
+            {[t("Yes"), t("No")].map((l, i) => (
               <span key={l} className="flex items-center gap-1 text-[10px] font-bold text-ink">
                 <span className={cn("flex h-3.5 w-3.5 items-center justify-center rounded-sm border-2 border-ink", i === 0 && "bg-mint")}>
                   {i === 0 && <Check size={9} strokeWidth={4} />}
@@ -309,7 +312,7 @@ function Scene({ kind }: { kind: ValueKind }) {
     case "enhance":
       return (
         <Sheet className="h-28 w-24 overflow-hidden" lines={6}>
-          <span className="pointer-events-none absolute inset-0 flex -rotate-30 items-center justify-center font-display text-lg font-extrabold text-coral/50">DRAFT</span>
+          <span className="pointer-events-none absolute inset-0 flex -rotate-30 items-center justify-center font-display text-lg font-extrabold text-coral/50">{t("DRAFT")}</span>
           <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-display text-[10px] font-extrabold text-ink">— 7 —</span>
         </Sheet>
       );
@@ -328,6 +331,7 @@ export function ValueArt({
   className,
   caption,
   size = "md",
+  t = same,
 }: {
   kind: ValueKind;
   tone?: string;
@@ -335,12 +339,14 @@ export function ValueArt({
   caption?: string;
   /** Scales the scene inside the frame: "sm" for compact headers, "lg" for big showcase panels. */
   size?: keyof typeof SCALE;
+  /** Translates the scene's sample text (useT() or getT() from the caller); English by default. */
+  t?: Translate;
 }) {
   return (
     <figure className={cn("relative flex flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border-2 border-ink p-6", tone, className)} aria-hidden={caption ? undefined : true}>
       <div className="kp-stripes pointer-events-none absolute inset-0 opacity-60" />
       <div className={cn("relative", SCALE[size])}>
-        <Scene kind={kind} />
+        <Scene kind={kind} t={t} />
       </div>
       {caption && <figcaption className="relative font-display text-xs font-bold text-ink">{caption}</figcaption>}
     </figure>

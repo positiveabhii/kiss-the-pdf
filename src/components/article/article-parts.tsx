@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 
 import { GuideText } from "@/components/guides/guide-text";
 import { NEW_TAB } from "@/lib/new-tab";
+import { getT } from "@/i18n/server";
 
 /**
  * Shared article chrome for blog posts and how-to guides, in the chunky
@@ -14,18 +15,20 @@ export const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 
 const focusRing = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lilac";
 
-export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+/** Labels are English source strings or already-translated text; either way they are run through t(). */
+export async function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+  const t = await getT();
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 font-display text-xs font-bold text-ink-muted">
+    <nav aria-label={t("Breadcrumb")} className="flex flex-wrap items-center gap-1.5 font-display text-xs font-bold text-ink-muted">
       {items.map((it, i) => (
         <span key={`${it.label}-${i}`} className="flex items-center gap-1.5">
           {i > 0 && <span aria-hidden="true">/</span>}
           {it.href ? (
             <Link href={it.href} className={`rounded hover:text-ink hover:underline ${focusRing}`}>
-              {it.label}
+              {t(it.label)}
             </Link>
           ) : (
-            <span className="text-ink">{it.label}</span>
+            <span className="text-ink">{t(it.label)}</span>
           )}
         </span>
       ))}
@@ -54,9 +57,10 @@ export function QuickAnswer({ label, text }: { label: string; text: string }) {
   );
 }
 
-export function TableOfContents({ title, headings, faqLabel }: { title: string; headings: string[]; faqLabel?: string }) {
+export async function TableOfContents({ title, headings, faqLabel }: { title: string; headings: string[]; faqLabel?: string }) {
+  const t = await getT();
   return (
-    <nav aria-label="Contents" className="kp-card px-6 py-5">
+    <nav aria-label={t("Contents")} className="kp-card px-6 py-5">
       <p className="kp-label mb-3 text-ink-muted">{title}</p>
       <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
         {[...headings, ...(faqLabel ? [faqLabel] : [])].map((h, i) => (
@@ -77,10 +81,11 @@ export function TableOfContents({ title, headings, faqLabel }: { title: string; 
   );
 }
 
-export function FaqList({ faqs }: { faqs: { question: string; answer: string }[] }) {
+export async function FaqList({ faqs }: { faqs: { question: string; answer: string }[] }) {
+  const t = await getT();
   return (
     <section id="faq" className="scroll-mt-20 space-y-5">
-      <SectionHeading>Frequently asked questions</SectionHeading>
+      <SectionHeading>{t("Frequently asked questions")}</SectionHeading>
       <div className="space-y-3">
         {faqs.map((f) => (
           <div key={f.question} className="kp-card space-y-1.5 px-6 py-5">
@@ -96,7 +101,8 @@ export function FaqList({ faqs }: { faqs: { question: string; answer: string }[]
 }
 
 /** Big violet call to action for one tool. */
-export function ToolCta({ href, name }: { href: string; name: string }) {
+export async function ToolCta({ href, name }: { href: string; name: string }) {
+  const t = await getT();
   return (
     <Link
       href={href}
@@ -104,9 +110,9 @@ export function ToolCta({ href, name }: { href: string; name: string }) {
     >
       <span className="kp-dot-grid-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <span className="relative space-y-1">
-        <span className="block font-display text-xl font-extrabold tracking-tight">Open the {name} tool</span>
+        <span className="block font-display text-xl font-extrabold tracking-tight">{t("Open the {name} tool", { name })}</span>
         <span className="flex items-center gap-1.5 text-xs font-semibold text-white/85">
-          <ShieldCheck size={13} aria-hidden="true" /> Free · No upload · No sign-up
+          <ShieldCheck size={13} aria-hidden="true" /> {t("Free · No upload · No sign-up")}
         </span>
       </span>
       <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-butter text-ink shadow-chunky-sm transition-transform group-hover:translate-x-0.5">

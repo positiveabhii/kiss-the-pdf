@@ -2,6 +2,8 @@ import type { ToolCategory } from "@/types";
 import { tools } from "./tools";
 import { toolVariants } from "./tool-variants";
 import { PROMPTS } from "@/features/tools/prompts/prompt-library-data";
+import type { Locale } from "@/i18n/locales";
+import { loadToolTranslations } from "@/i18n/tool-content";
 
 /**
  * The few fields client components need about every tool (sidebar, search,
@@ -35,13 +37,17 @@ export type ToolIndex = {
   prompts: { id: string; title: string }[];
 };
 
-let cached: ToolIndex | undefined;
+const cached = new Map<Locale, ToolIndex>();
 
-export function buildToolIndex(): ToolIndex {
-  cached ??= {
+/** The index with tool names in the page's language (English where a name is not translated). */
+export async function buildToolIndex(locale: Locale = "en"): Promise<ToolIndex> {
+  const hit = cached.get(locale);
+  if (hit) return hit;
+  const tr = await loadToolTranslations(locale);
+  const index: ToolIndex = {
     tools: tools.map((t) => ({
       id: t.id,
-      name: t.name,
+      name: tr[t.id]?.name || t.name,
       category: t.category,
       href: t.href,
       icon: t.icon,
@@ -49,15 +55,29 @@ export function buildToolIndex(): ToolIndex {
     variantPaths: toolVariants.map((v) => `/${v.slug}`),
     prompts: PROMPTS.map((p) => ({ id: p.id, title: p.title })),
   };
-  return cached;
+  cached.set(locale, index);
+  return index;
 }
 
-let cachedSearch: ToolSearchData | undefined;
+const cachedSearch = new Map<Locale, ToolSearchData>();
 
-export function buildToolSearchData(): ToolSearchData {
-  cachedSearch ??= Object.fromEntries(
-    tools.map((t) => [t.id, { description: t.description, ...(t.keywords?.length ? { keywords: t.keywords.slice(0, 6) } : {}) }])
+/** For other languages the description is translated and the translated search phrases come first; English phrases stay so either language finds a tool. */
+export async function buildToolSearchData(locale: Locale = "en"): Promise<ToolSearchData> {
+  const hit = cachedSearch.get(locale);
+  if (hit) return hit;
+  const tr = await loadToolTranslations(locale);
+  const data: ToolSearchData = Object.fromEntries(
+    tools.map((t) => {
+      const local = tr[t.id];
+      // The index shows translated names, so the English name is kept as a phrase too.
+      const keywords = [
+        ...(locale === "en" ? [] : [t.name]),
+        ...(local?.keywords ?? []).slice(0, 4),
+        ...(t.keywords ?? []).slice(0, 6),
+      ];
+      return [t.id, { description: local?.description || t.description, ...(keywords.length ? { keywords } : {}) }];
+    })
   );
-  return cachedSearch;
+  cachedSearch.set(locale, data);
+  return data;
 }
-

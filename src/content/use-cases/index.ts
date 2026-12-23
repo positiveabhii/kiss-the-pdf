@@ -1,4 +1,5 @@
 import data from "./use-cases.json";
+import { msg } from "@/i18n/msg";
 
 /**
  * Use-case landing pages: an existing tool, preset for one official upload
@@ -72,55 +73,55 @@ export function casePath(slug: string = HUB_SLUG): string {
 
 /** UI strings for the use-case pages and hub. */
 export const UC_TEXT = {
-  home: "Home",
-  hub: "Government exam & ID PDF tools",
-  target: "Target",
-  lastVerified: "Last verified",
-  officialHeading: "Official requirement",
-  officialFor: "Applies to",
-  source: "Source",
+  home: msg("Home"),
+  hub: msg("Government exam & ID PDF tools"),
+  target: msg("Target"),
+  lastVerified: msg("Last verified"),
+  officialHeading: msg("Official requirement"),
+  officialFor: msg("Applies to"),
+  source: msg("Source"),
   officialNote:
-    "Quoted word for word from the official source. Portals change their rules between cycles, so check the latest notice before you submit.",
-  stepsHeading: "How to do it in 3 steps",
-  faqHeading: "Frequently asked questions",
-  privacyHeading: "Your document stays on your device",
+    msg("Quoted word for word from the official source. Portals change their rules between cycles, so check the latest notice before you submit."),
+  stepsHeading: msg("How to do it in 3 steps"),
+  faqHeading: msg("Frequently asked questions"),
+  privacyHeading: msg("Your document stays on your device"),
   privacyId:
-    "ID documents carry your name, photo, date of birth and ID number. This tool opens the file in your browser and processes it there: nothing is uploaded to KissThePDF or anyone else, and nothing is stored after you close the tab. You can switch off your internet after the page loads and it still works.",
+    msg("ID documents carry your name, photo, date of birth and ID number. This tool opens the file in your browser and processes it there: nothing is uploaded to KissThePDF or anyone else, and nothing is stored after you close the tab. You can switch off your internet after the page loads and it still works."),
   privacyExam:
-    "Certificates and application documents carry personal details such as your category, address and roll numbers. The file is processed in your browser and never uploaded, stored or seen by anyone, and the page keeps working offline once loaded.",
-  relatedHeading: "Related pages",
-  groups: { document: "ID & certificate documents", exam: "Exam & job application forms", format: "Sizes & formats" } as Record<UseCaseKind, string>,
+    msg("Certificates and application documents carry personal details such as your category, address and roll numbers. The file is processed in your browser and never uploaded, stored or seen by anyone, and the page keeps working offline once loaded."),
+  relatedHeading: msg("Related pages"),
+  groups: { document: msg("ID & certificate documents"), exam: msg("Exam & job application forms"), format: msg("Sizes & formats") } as Record<UseCaseKind, string>,
   hubTitle: "Government Exam & ID PDF Tools – Free, No Upload",
   hubDescription:
     "Tools set to official Indian exam and ID upload rules: compress certificates to the KB limit, mask Aadhaar, JPG to PDF. Nothing uploaded.",
-  hubH1: "Government exam & ID PDF tools",
+  hubH1: msg("Government exam & ID PDF tools"),
   /** Answer-first: what to do when an exam or ID portal rejects a file. */
   hubIntro:
-    "To make a certificate or ID document meet an Indian exam or government portal's upload rule, open its page below. Each page sets an existing KissThePDF tool, such as Compress PDF, JPG to PDF, Merge PDF or Redact PDF, to one official rule, quotes that rule word for word from the portal or notice, and shows when it was last checked. Files are processed in your browser and never uploaded.",
-  hubEmpty: "No pages yet.",
-  hubFaqHeading: "Questions about exam and ID uploads",
+    msg("To make a certificate or ID document meet an Indian exam or government portal's upload rule, open its page below. Each page sets an existing KissThePDF tool, such as Compress PDF, JPG to PDF, Merge PDF or Redact PDF, to one official rule, quotes that rule word for word from the portal or notice, and shows when it was last checked. Files are processed in your browser and never uploaded."),
+  hubEmpty: msg("No pages yet."),
+  hubFaqHeading: msg("Questions about exam and ID uploads"),
   /** Shown before these: a generated answer listing the exams and documents covered (see use-case-hub.tsx). */
-  hubCoverageQuestion: "Which exams and documents have a page?",
+  hubCoverageQuestion: msg("Which exams and documents have a page?"),
   hubFaqs: [
     {
-      question: "Where do the size limits on these pages come from?",
+      question: msg("Where do the size limits on these pages come from?"),
       answer:
-        "Each page quotes its rule word for word from an official source, such as an information bulletin, a recruitment notification, a regulation or a portal's FAQ, links to that source and shows the date it was last checked. Nothing is paraphrased or estimated, and a page is added only after the rule has been read on the official source.",
+        msg("Each page quotes its rule word for word from an official source, such as an information bulletin, a recruitment notification, a regulation or a portal's FAQ, links to that source and shows the date it was last checked. Nothing is paraphrased or estimated, and a page is added only after the rule has been read on the official source."),
     },
     {
-      question: "What if my exam or document isn't listed?",
+      question: msg("What if my exam or document isn't listed?"),
       answer:
-        "Read the limit in your own notice or on the portal, then use the tool directly: Compress PDF can aim for an exact size in KB, JPG to PDF turns photos of a document into one PDF, and Merge PDF combines several pages into one file.",
+        msg("Read the limit in your own notice or on the portal, then use the tool directly: Compress PDF can aim for an exact size in KB, JPG to PDF turns photos of a document into one PDF, and Merge PDF combines several pages into one file."),
     },
     {
-      question: "Do the official rules change?",
+      question: msg("Do the official rules change?"),
       answer:
-        "Yes. Portals can change formats and size limits between application cycles. Each page shows when its rule was last verified; check the latest notice for your cycle before you submit.",
+        msg("Yes. Portals can change formats and size limits between application cycles. Each page shows when its rule was last verified; check the latest notice for your cycle before you submit."),
     },
     {
-      question: "Are my certificates and ID documents uploaded to KissThePDF?",
+      question: msg("Are my certificates and ID documents uploaded to KissThePDF?"),
       answer:
-        "No. The file is opened and processed in your browser, and nothing is uploaded, stored or seen by anyone. Once the page has loaded it keeps working even if you switch off your internet.",
+        msg("No. The file is opened and processed in your browser, and nothing is uploaded, stored or seen by anyone. Once the page has loaded it keeps working even if you switch off your internet."),
     },
   ],
 } as const;

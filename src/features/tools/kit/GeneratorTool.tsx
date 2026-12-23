@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CopyButton, DownloadButton, Panel } from "./ui";
+import { useT } from "@/i18n/client";
 
 /**
  * Options → list of generated values (passwords, UUIDs, keys, names…).
@@ -14,8 +15,8 @@ import { CopyButton, DownloadButton, Panel } from "./ui";
 export function GeneratorTool({
   generate,
   options,
-  title = "Generated",
-  actionLabel = "Regenerate",
+  title: titleProp,
+  actionLabel,
   fileName = "generated.txt",
   mono = true,
   renderItem,
@@ -33,6 +34,8 @@ export function GeneratorTool({
   /** Content under the list (explanations, QR preview…). */
   aside?: (values: string[]) => React.ReactNode;
 }) {
+  const t = useT();
+  const title = titleProp ? t(titleProp) : t("Generated");
   const [items, setItems] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,14 +58,14 @@ export function GeneratorTool({
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
       <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Options</h2>
+        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Options")}</h2>
         {options}
         <button
           type="button"
           onClick={run}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
-          <RefreshCw size={16} /> {actionLabel}
+          <RefreshCw size={16} /> {actionLabel ? t(actionLabel) : t("Regenerate")}
         </button>
       </div>
 
@@ -74,13 +77,13 @@ export function GeneratorTool({
             items.length > 1 ? (
               <>
                 <DownloadButton data={all} fileName={fileName} />
-                <CopyButton text={all} label="Copy all" />
+                <CopyButton text={all} label={t("Copy all")} />
               </>
             ) : undefined
           }
         >
           {error ? (
-            <p className="p-3 text-sm font-semibold text-coral">{error}</p>
+            <p className="p-3 text-sm font-semibold text-coral">{t(error)}</p>
           ) : (
             <ul className="kp-scroll max-h-[min(55vh,520px)] divide-y-2 divide-ink/10 overflow-auto">
               {items.map((v, i) => (

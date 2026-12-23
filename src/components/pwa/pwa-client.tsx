@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, WifiOff, X } from "lucide-react";
 import { useOnline } from "@/hooks/use-online";
+import { useT } from "@/i18n/client";
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -17,6 +18,7 @@ export function PwaClient() {
   const [dismissed, setDismissed] = useState(false);
   const [reloading, setReloading] = useState(false);
   const reloadRequested = useRef(false);
+  const t = useT();
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
@@ -102,7 +104,7 @@ export function PwaClient() {
     <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-start gap-2 sm:inset-x-auto sm:left-4">
       {showUpdate && (
         <div role="status" className="pointer-events-auto flex items-center gap-2.5 rounded-xl border-2 border-ink bg-white py-2 pl-3 pr-2 text-ink shadow-chunky">
-          <span className="font-display text-[13px] font-bold">Update available</span>
+          <span className="font-display text-[13px] font-bold">{t("Update available")}</span>
           <button
             type="button"
             onClick={applyUpdate}
@@ -110,9 +112,9 @@ export function PwaClient() {
             className="flex h-9 items-center gap-1.5 rounded-lg border-2 border-ink bg-violet px-3 font-display text-[13px] font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px focus:outline-none focus-visible:ring-4 focus-visible:ring-lilac disabled:opacity-60"
           >
             <RefreshCw size={14} className={reloading ? "animate-spin" : undefined} aria-hidden="true" />
-            Reload
+            {t("Reload")}
           </button>
-          <button type="button" onClick={() => setDismissed(true)} className="rounded-md p-1 text-ink-muted hover:text-ink" aria-label="Dismiss update notice">
+          <button type="button" onClick={() => setDismissed(true)} className="rounded-md p-1 text-ink-muted hover:text-ink" aria-label={t("Dismiss update notice")}>
             <X size={16} />
           </button>
         </div>
@@ -120,7 +122,7 @@ export function PwaClient() {
       {!online && (
         <div role="status" className="pointer-events-auto flex h-9 items-center gap-1.5 rounded-lg border-2 border-ink bg-butter px-3 font-display text-[12px] font-bold text-ink shadow-chunky-sm">
           <WifiOff size={13} aria-hidden="true" />
-          <span>Offline: saved tools still work</span>
+          <span>{t("Offline: saved tools still work")}</span>
         </div>
       )}
     </div>

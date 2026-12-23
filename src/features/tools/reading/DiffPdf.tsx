@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Copy, Download, FileText, Image as ImageIcon, Loader2, Sparkles, Type, X } from "lucide-react";
 

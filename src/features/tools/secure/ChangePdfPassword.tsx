@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Loader2 } from "lucide-react";
 
 import { SimplePdfTool, type LoadedPdf } from "@/features/tools/core/SimplePdfTool";

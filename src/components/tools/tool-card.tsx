@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { ToolDefinition } from "@/types";
 import { cn } from "@/lib/utils";
 import { categoryStyle } from "@/config/category-style";
 import { NEW_TAB } from "@/lib/new-tab";
+import { useT } from "@/i18n/client";
 
 interface ToolCardProps {
   tool: ToolDefinition;
@@ -13,6 +14,7 @@ interface ToolCardProps {
 
 export function ToolCard({ tool }: ToolCardProps) {
   const isPlanned = tool.status === "planned";
+  const t = useT();
 
   return (
     <Link
@@ -30,7 +32,7 @@ export function ToolCard({ tool }: ToolCardProps) {
         </div>
         {isPlanned && (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-paper text-ink-soft">
-            Planned
+            {t("Planned")}
           </span>
         )}
       </div>

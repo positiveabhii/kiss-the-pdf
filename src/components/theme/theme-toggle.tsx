@@ -3,12 +3,14 @@
 import { useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { getServerTheme, getTheme, setTheme, subscribeTheme, type ThemeChoice } from "@/lib/theme";
 
 const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
+  { value: "light", label: msg("Light"), icon: Sun },
+  { value: "dark", label: msg("Dark"), icon: Moon },
+  { value: "system", label: msg("System"), icon: Monitor },
 ];
 
 /**
@@ -17,6 +19,7 @@ const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
  */
 export function ThemeToggle({ className, vertical = false }: { className?: string; vertical?: boolean }) {
   const theme = useSyncExternalStore(subscribeTheme, getTheme, getServerTheme);
+  const t = useT();
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
@@ -31,7 +34,7 @@ export function ThemeToggle({ className, vertical = false }: { className?: strin
   return (
     <div
       role="radiogroup"
-      aria-label="Color theme"
+      aria-label={t("Color theme")}
       aria-orientation={vertical ? "vertical" : "horizontal"}
       className={cn("inline-flex shrink-0 items-center gap-0.5 rounded-[0.65rem] border-2 border-ink bg-white p-0.5 shadow-chunky-sm", vertical && "flex-col", className)}
     >
@@ -43,8 +46,8 @@ export function ThemeToggle({ className, vertical = false }: { className?: strin
             type="button"
             role="radio"
             aria-checked={checked}
-            aria-label={`${label} theme`}
-            title={`${label} theme`}
+            aria-label={t("{name} theme", { name: t(label) })}
+            title={t("{name} theme", { name: t(label) })}
             tabIndex={checked ? 0 : -1}
             onClick={() => setTheme(value)}
             onKeyDown={(event) => onKeyDown(event, index)}

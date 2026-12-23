@@ -3,6 +3,7 @@
  * Descriptions are 110–140 characters (DESCRIPTION_MIN/MAX in src/lib/seo.ts, enforced by scripts/check-seo-data.mjs and scripts/validate-seo.mjs).
  */
 import { PDF_TOOL_COUNT, TOOL_COUNT_LABEL } from "@/lib/site-facts";
+import { msg } from "@/i18n/msg";
 
 export type PageCopy = { title: string; description: string };
 
@@ -27,44 +28,44 @@ export const PAGE_SEO = {
     description: "Use AI in free tools with your own Claude, OpenAI, Gemini, DeepSeek or OpenRouter key. Requests go straight to that provider.",
   },
   "contact": {
-    title: "Contact KissThePDF – Bug Reports, Tool Ideas & Security",
-    description: "Contact Abhi Jain, the maker of KissThePDF, by email for bug reports, feature requests and security issues, or on LinkedIn.",
+    title: msg("Contact KissThePDF – Bug Reports, Tool Ideas & Security"),
+    description: msg("Contact Abhi Jain, the maker of KissThePDF, by email for bug reports, feature requests and security issues, or on LinkedIn."),
   },
   "about": {
-    title: "About KissThePDF: Who Builds It and How It Works",
-    description: "Who makes KissThePDF, how its free browser tools work without uploading your files, and how each tool is tested before it ships.",
+    title: msg("About KissThePDF: Who Builds It and How It Works"),
+    description: msg("Who makes KissThePDF, how its free browser tools work without uploading your files, and how each tool is tested before it ships."),
   },
   "terms": {
-    title: "Terms of Use for Free Browser PDF Tools",
-    description: "KissThePDF terms of use: free browser tools with no account, provided as is. You check the results; AI uses your own key and terms.",
+    title: msg("Terms of Use for Free Browser PDF Tools"),
+    description: msg("KissThePDF terms of use: free browser tools with no account, provided as is. You check the results; AI uses your own key and terms."),
   },
   "privacy": {
-    title: "Privacy Model: Your Files Are Never Uploaded",
-    description: "How KissThePDF keeps your files in your browser and never uploads them, what is stored locally, how AI tools differ and how to check.",
+    title: msg("Privacy Model: Your Files Are Never Uploaded"),
+    description: msg("How KissThePDF keeps your files in your browser and never uploads them, what is stored locally, how AI tools differ and how to check."),
   },
   "security": {
-    title: "Security Policy & Vulnerability Reporting",
-    description: "KissThePDF security policy: what in-browser processing protects, how untrusted PDFs are handled and how to report a vulnerability.",
+    title: msg("Security Policy & Vulnerability Reporting"),
+    description: msg("KissThePDF security policy: what in-browser processing protects, how untrusted PDFs are handled and how to report a vulnerability."),
   },
   "check-if-pdf-tool-uploads-files": {
-    title: "How to Check If a PDF Tool Uploads Your File",
-    description: "Test whether an online PDF tool uploads your file in two minutes: the browser Network tab, airplane mode and reading the source code.",
+    title: msg("How to Check If a PDF Tool Uploads Your File"),
+    description: msg("Test whether an online PDF tool uploads your file in two minutes: the browser Network tab, airplane mode and reading the source code."),
   },
   "are-online-pdf-tools-safe": {
-    title: "Are Online PDF Tools Safe? What Happens to Files",
-    description: "Is it safe to upload PDFs to online tools? What happens to an uploaded file, five questions to ask, and when an in-browser tool is better.",
+    title: msg("Are Online PDF Tools Safe? What Happens to Files"),
+    description: msg("Is it safe to upload PDFs to online tools? What happens to an uploaded file, five questions to ask, and when an in-browser tool is better."),
   },
   "open-source": {
-    title: "Open-Source PDF & File Tools in Your Browser (MIT)",
+    title: msg("Open-Source PDF & File Tools in Your Browser (MIT)"),
     description: `KissThePDF is open source under MIT: ${TOOL_COUNT_LABEL} browser tools. Read the code on GitHub, run your own copy with Node.js, or contribute a fix.`,
   },
   "mcp": {
-    title: "KissThePDF MCP Server for Claude, ChatGPT & Gemini",
-    description: "Use KissThePDF tools inside Claude, ChatGPT, Gemini, Cursor or VS Code: a free MCP server that edits PDFs and images on your own computer.",
+    title: msg("KissThePDF MCP Server for Claude, ChatGPT & Gemini"),
+    description: msg("Use KissThePDF tools inside Claude, ChatGPT, Gemini, Cursor or VS Code: a free MCP server that edits PDFs and images on your own computer."),
   },
   "offline-pdf-tools": {
-    title: "Use PDF Tools Offline in Your Browser, No Install",
-    description: "Save the PDF tools for offline use in your browser, then merge, split, compress, sign or protect PDFs with no connection and no upload.",
+    title: msg("Use PDF Tools Offline in Your Browser, No Install"),
+    description: msg("Save the PDF tools for offline use in your browser, then merge, split, compress, sign or protect PDFs with no connection and no upload."),
   },
 } satisfies Record<string, PageCopy>;
 
@@ -163,11 +164,11 @@ export const CATEGORY_SEO: Record<string, PageCopy> = {
  * `reviewed` is the visible "Last updated" date and the sitemap lastModified.
  */
 export const ANSWER_PAGES = [
-  { path: "/check-if-pdf-tool-uploads-files", name: "How to check whether a PDF tool uploads your file", reviewed: "2026-12-10" },
-  { path: "/are-online-pdf-tools-safe", name: "Is it safe to upload PDFs to online tools?", reviewed: "2026-12-10" },
-  { path: "/open-source", name: "KissThePDF is open source (MIT): run, self-host or contribute", reviewed: "2026-12-10" },
-  { path: "/offline-pdf-tools", name: "Use the PDF tools offline in your browser", reviewed: "2026-12-10" },
-  { path: "/mcp", name: "KissThePDF MCP server: PDF and image tools for Claude, ChatGPT, Gemini and other AI apps", reviewed: "2026-12-20" },
+  { path: "/check-if-pdf-tool-uploads-files", name: msg("How to check whether a PDF tool uploads your file"), reviewed: "2026-12-10" },
+  { path: "/are-online-pdf-tools-safe", name: msg("Is it safe to upload PDFs to online tools?"), reviewed: "2026-12-10" },
+  { path: "/open-source", name: msg("KissThePDF is open source (MIT): run, self-host or contribute"), reviewed: "2026-12-10" },
+  { path: "/offline-pdf-tools", name: msg("Use the PDF tools offline in your browser"), reviewed: "2026-12-10" },
+  { path: "/mcp", name: msg("KissThePDF MCP server: PDF and image tools for Claude, ChatGPT, Gemini and other AI apps"), reviewed: "2026-12-20" },
 ] as const;
 
 export type AnswerPagePath = (typeof ANSWER_PAGES)[number]["path"];

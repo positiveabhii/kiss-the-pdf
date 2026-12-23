@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+
 interface SegmentedControlOption<T extends string | number> {
   value: T;
   label: string;
@@ -21,19 +23,20 @@ export function SegmentedControl<T extends string | number>({
   label,
   size = "md",
 }: SegmentedControlProps<T>) {
+  const t = useT();
   const padding = size === "sm" ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-xs";
 
   return (
     <div>
       {label && (
         <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-          {label}
+          {t(label)}
         </span>
       )}
       <div
         className="inline-flex flex-wrap gap-1 rounded-xl border-2 border-ink bg-white p-1 shadow-chunky-sm"
         role="group"
-        aria-label={label}
+        aria-label={label ? t(label) : undefined}
       >
         {options.map((option) => {
           const selected = option.value === value;
@@ -50,7 +53,7 @@ export function SegmentedControl<T extends string | number>({
               }`}
             >
               {option.icon}
-              <span>{option.label}</span>
+              <span>{t(option.label)}</span>
             </button>
           );
         })}

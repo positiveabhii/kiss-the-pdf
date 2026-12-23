@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 import { AlertCircle, Ban, Check, Clock, Download, FileText, Loader2, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
 
 import { downloadBlob } from "@/features/pdf/utils/download-utils";
@@ -26,6 +28,7 @@ import { usePdfJsDocument } from "./pdfjs";
 import type { LoadedPdf, RunContext } from "./SimplePdfTool";
 import { mimeFor, type ToolOutput } from "./ToolResult";
 import { Notice, PrimaryButton, SecondaryButton } from "./ui";
+import { rich } from "@/i18n/rich";
 
 /**
  * Batch mode for SimplePdfTool: several PDFs, one set of options, the tool's
@@ -73,11 +76,11 @@ export interface BatchRunnerProps {
   onSingle: (file: File) => void;
 }
 
-function reasonFor(err: unknown): string {
-  if (err instanceof UserFacingError) return err.message;
+function reasonFor(err: unknown, t: Translate): string {
+  if (err instanceof UserFacingError) return t(err.message);
   // Expected, user-fixable failures aren't bugs; only log the rest.
   console.error(err);
-  return `Something went wrong: ${err instanceof Error ? err.message : String(err)}`;
+  return t("Something went wrong: {message}", { message: err instanceof Error ? err.message : String(err) });
 }
 
 function saveBlob(blob: Blob, fileName: string) {
@@ -113,11 +116,12 @@ export function BatchRunner({
   onExit,
   onSingle,
 }: BatchRunnerProps) {
+  const t = useT();
   const [state, dispatch] = useReducer(batchReducer<File, BatchOutput>, initialFiles, (files) =>
     initialBatchState<File, BatchOutput>(files)
   );
   const [notice, setNotice] = useState<string | null>(() => {
-    const overflow = describeSkipped([], [], takeWithinLimit(0, initialFiles).overflow);
+    const overflow = describeSkipped([], [], takeWithinLimit(0, initialFiles).overflow, undefined, t);
     return [initialNotice, overflow].filter(Boolean).join(" ") || null;
   });
   const [rep, setRep] = useState<(OpenedPdf & { id: number; file: File }) | null>(null);
@@ -158,13 +162,13 @@ export function BatchRunner({
         if (!cancelled) setRep({ ...opened, id: candidateId, file: candidateFile });
       },
       (err: unknown) => {
-        if (!cancelled) dispatch({ type: "fail", id: candidateId, reason: reasonFor(err) });
+        if (!cancelled) dispatch({ type: "fail", id: candidateId, reason: reasonFor(err, t) });
       }
     );
     return () => {
       cancelled = true;
     };
-  }, [candidateId, candidateFile, acceptEncrypted]);
+  }, [candidateId, candidateFile, acceptEncrypted, t]);
 
   const { doc: pdfjs } = usePdfJsDocument(preview && activeRep && !activeRep.encrypted ? activeRep.bytes : null);
 
@@ -245,7 +249,7 @@ export function BatchRunner({
       } catch (err) {
         if (controller.signal.aborted) return;
         // One bad file must not take the rest down with it.
-        dispatch({ type: "fail", id, reason: reasonFor(err) });
+        dispatch({ type: "fail", id, reason: reasonFor(err, t) });
       }
       await pause();
     }
@@ -277,7 +281,9 @@ export function BatchRunner({
       describeSkipped(
         rejected.map((f) => f.name),
         emptyFolders,
-        overflow
+        overflow,
+        undefined,
+        t
       )
     );
   };
@@ -299,7 +305,7 @@ export function BatchRunner({
       console.error(err);
       if (aliveRef.current) {
         setZipError(
-          "The ZIP couldn't be built — the browser may have run out of memory. Download the files one by one instead."
+          t("The ZIP couldn't be built — the browser may have run out of memory. Download the files one by one instead.")
         );
       }
     } finally {
@@ -310,7 +316,7 @@ export function BatchRunner({
   const list = (
     <ul
       className="max-h-80 w-full divide-y-2 divide-ink/10 overflow-y-auto rounded-xl border-2 border-ink bg-white text-left shadow-chunky-sm"
-      aria-label="Files in this batch"
+      aria-label={t("Files in this batch")}
     >
       {items.map((item) => (
         <FileRow
@@ -333,15 +339,15 @@ export function BatchRunner({
           <span className="kp-tile mb-4 h-14 w-14 rounded-2xl bg-lilac shadow-chunky">
             <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
           </span>
-          <p className="font-display text-lg font-extrabold tracking-tight text-ink">{processingMessage}</p>
+          <p className="font-display text-lg font-extrabold tracking-tight text-ink">{t(processingMessage)}</p>
           <p className="mt-1.5 font-mono text-xs font-semibold text-ink-soft">
-            File {position} of {overall.total}
-            {counts.failed ? ` · ${counts.failed} failed` : ""}
+            {t("File {position} of {total}", { position, total: overall.total })}
+            {counts.failed ? ` · ${t("{count} failed", { count: counts.failed })}` : ""}
           </p>
           <div
             className="mt-3 h-3 w-full max-w-sm overflow-hidden rounded-full border-2 border-ink bg-white"
             role="progressbar"
-            aria-label="Batch progress"
+            aria-label={t("Batch progress")}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={overall.percent}
@@ -355,11 +361,11 @@ export function BatchRunner({
             className="kp-btn-secondary mt-5 !px-4 !py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={13} aria-hidden="true" />
-            {state.stopRequested ? "Stopping after this file…" : "Cancel"}
+            {state.stopRequested ? t("Stopping after this file…") : t("Cancel")}
           </button>
           {!state.stopRequested && (
             <p className="mt-2 text-[11px] text-ink-muted">
-              Cancel stops after the current file. Files already done stay downloadable.
+              {t("Cancel stops after the current file. Files already done stay downloadable.")}
             </p>
           )}
         </div>
@@ -371,15 +377,15 @@ export function BatchRunner({
   if (phase === "finished") {
     const title =
       counts.done === counts.total
-        ? `All ${counts.total} files done`
+        ? t("All {count} files done", { count: counts.total })
         : counts.done === 0
-          ? "No file could be processed"
-          : `${counts.done} of ${counts.total} files done`;
+          ? t("No file could be processed")
+          : t("{done} of {total} files done", { done: counts.done, total: counts.total });
     const totalBytes = finished.reduce((sum, i) => sum + i.output.blob.size, 0);
     const pill = [
-      counts.done ? `${formatFileSize(totalBytes)} ready` : null,
-      counts.failed ? `${counts.failed} failed` : null,
-      counts.cancelled ? `${counts.cancelled} cancelled` : null,
+      counts.done ? t("{size} ready", { size: formatFileSize(totalBytes) }) : null,
+      counts.failed ? t("{count} failed", { count: counts.failed }) : null,
+      counts.cancelled ? t("{count} cancelled", { count: counts.cancelled }) : null,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -401,7 +407,7 @@ export function BatchRunner({
             {finished.length > 1 && (
               <button type="button" onClick={() => void downloadAll()} disabled={zipping} className="kp-btn-primary disabled:opacity-60">
                 <Download size={16} aria-hidden="true" />
-                <span>{zipping ? "Preparing ZIP…" : `Download all ${finished.length} (ZIP)`}</span>
+                <span>{zipping ? t("Preparing ZIP…") : t("Download all {count} (ZIP)", { count: finished.length })}</span>
               </button>
             )}
             {finished.length === 1 && (
@@ -411,25 +417,26 @@ export function BatchRunner({
                 className="kp-btn-primary"
               >
                 <Download size={16} aria-hidden="true" />
-                <span>Download {finished[0].output.fileName.split(".").pop()?.toUpperCase() ?? "file"}</span>
+                <span>{t("Download {format}", { format: finished[0].output.fileName.split(".").pop()?.toUpperCase() ?? "file" })}</span>
               </button>
             )}
             <button type="button" onClick={exit} className="kp-btn-secondary">
               <RotateCcw size={14} aria-hidden="true" />
-              <span>Process more files</span>
+              <span>{t("Process more files")}</span>
             </button>
           </div>
         </div>
         {zipError && <Notice tone="error">{zipError}</Notice>}
         {counts.cancelled > 0 && (
           <Notice tone="warning">
-            You cancelled the batch, so {counts.cancelled} file{counts.cancelled === 1 ? " was" : "s were"} not
-            processed.
+            {counts.cancelled === 1
+              ? t("You cancelled the batch, so 1 file was not processed.")
+              : t("You cancelled the batch, so {count} files were not processed.", { count: counts.cancelled })}
           </Notice>
         )}
         {list}
         <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-ink-muted">
-          <ShieldCheck size={13} aria-hidden="true" /> Created on your device · nothing was uploaded
+          <ShieldCheck size={13} aria-hidden="true" /> {t("Created on your device · nothing was uploaded")}
         </p>
       </div>
     );
@@ -441,10 +448,10 @@ export function BatchRunner({
     <div className="mx-auto w-full min-w-0 max-w-3xl space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">
-          {items.length} PDF{items.length === 1 ? "" : "s"} selected
+          {items.length === 1 ? t("1 PDF selected") : t("{count} PDFs selected", { count: items.length })}
         </h3>
         <SecondaryButton onClick={exit}>
-          <Trash2 size={13} aria-hidden="true" /> Remove all
+          <Trash2 size={13} aria-hidden="true" /> {t("Remove all")}
         </SecondaryButton>
       </div>
       {list}
@@ -454,7 +461,7 @@ export function BatchRunner({
           multiple
           directories
           accept="application/pdf,.pdf"
-          title="Add more PDFs"
+          title={t("Add more PDFs")}
           onFiles={(files, info) => addFiles(files, info.rejected, info.emptyFolders)}
           onRejected={(files, emptyFolders) => addFiles([], files, emptyFolders)}
         />
@@ -465,27 +472,31 @@ export function BatchRunner({
         <>
           {options && (
             <Notice>
-              These settings are applied to every file. Anything below that describes the document itself — page
-              count, previews — is from <strong className="break-all">{repDoc.file.name}</strong>.
+              {rich(
+                t("These settings are applied to every file. Anything below that describes the document itself — page count, previews — is from <b>{name}</b>.", { name: repDoc.file.name }),
+                { b: (c) => <strong className="break-all">{c}</strong> }
+              )}
             </Notice>
           )}
           {options?.(repDoc)}
           <PrimaryButton onClick={() => void start()} disabled={!!blocked}>
-            {actionLabel} · {counts.queued} file{counts.queued === 1 ? "" : "s"}
+            {t(actionLabel)} · {counts.queued === 1 ? t("1 file") : t("{count} files", { count: counts.queued })}
           </PrimaryButton>
-          {blocked && <p className="-mt-2 text-center text-[11px] text-ink-muted">{blocked}</p>}
+          {blocked && <p className="-mt-2 text-center text-[11px] text-ink-muted">{t(blocked)}</p>}
           {counts.failed > 0 && (
             <p className="-mt-2 text-center text-[11px] text-ink-muted">
-              {counts.failed} file{counts.failed === 1 ? "" : "s"} above can&apos;t be opened and will be skipped.
+              {counts.failed === 1
+                ? t("1 file above can't be opened and will be skipped.")
+                : t("{count} files above can't be opened and will be skipped.", { count: counts.failed })}
             </p>
           )}
         </>
       ) : candidate ? (
         <div className="flex items-center justify-center gap-2 py-4 text-xs text-ink-soft" aria-live="polite">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Opening {candidate.input.name}…
+          <Loader2 size={14} className="animate-spin" aria-hidden="true" /> {t("Opening {name}…", { name: candidate.input.name })}
         </div>
       ) : (
-        <Notice tone="error">None of these files can be processed. Remove them, or add other PDFs.</Notice>
+        <Notice tone="error">{t("None of these files can be processed. Remove them, or add other PDFs.")}</Notice>
       )}
     </div>
   );
@@ -503,6 +514,7 @@ function FileRow({
   onDownload: () => void;
 }) {
   const name = item.input.name;
+  const t = useT();
   let icon: React.ReactNode;
   let detail: React.ReactNode;
 
@@ -513,31 +525,31 @@ function FileRow({
       ) : (
         <Clock size={14} className="text-ink-muted" aria-hidden="true" />
       );
-      detail = setup ? formatFileSize(item.input.size) : "Queued";
+      detail = setup ? formatFileSize(item.input.size) : t("Queued");
       break;
     case "working":
       icon = <Loader2 size={14} className="animate-spin text-violet" aria-hidden="true" />;
       detail =
         item.progress && item.progress.total > 0
-          ? `Working… ${item.progress.current} of ${item.progress.total}`
-          : "Working…";
+          ? t("Working… {current} of {total}", { current: item.progress.current, total: item.progress.total })
+          : t("Working…");
       break;
     case "done":
       icon = <Check size={14} strokeWidth={3} className="text-ink" aria-hidden="true" />;
       detail = (
         <>
-          {item.output ? `${item.output.fileName} · ${formatFileSize(item.output.blob.size)}` : "Done"}
+          {item.output ? `${item.output.fileName} · ${formatFileSize(item.output.blob.size)}` : t("Done")}
           {item.output?.note && <span className="text-ink-muted"> — {item.output.note}</span>}
         </>
       );
       break;
     case "failed":
       icon = <AlertCircle size={14} className="text-ink" aria-hidden="true" />;
-      detail = <span className="text-ink">{setup ? "Can't be opened: " : "Failed: "}{item.reason}</span>;
+      detail = <span className="text-ink">{setup ? t("Can't be opened: {reason}", { reason: item.reason ?? "" }) : t("Failed: {reason}", { reason: item.reason ?? "" })}</span>;
       break;
     case "cancelled":
       icon = <Ban size={14} className="text-ink-muted" aria-hidden="true" />;
-      detail = "Cancelled — not processed";
+      detail = t("Cancelled — not processed");
       break;
   }
 
@@ -556,7 +568,7 @@ function FileRow({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={`Remove ${name}`}
+          aria-label={t("Remove {name}", { name })}
           className="shrink-0 rounded-md border-2 border-transparent p-1 text-ink hover:border-ink hover:bg-butter focus:outline-none focus-visible:border-ink"
         >
           <X size={14} aria-hidden="true" />
@@ -566,7 +578,7 @@ function FileRow({
         <button
           type="button"
           onClick={onDownload}
-          aria-label={`Download ${item.output.fileName}`}
+          aria-label={t("Download {name}", { name: item.output.fileName })}
           className="shrink-0 rounded-md border-2 border-transparent p-1 text-ink hover:border-ink hover:bg-butter focus:outline-none focus-visible:border-ink"
         >
           <Download size={14} aria-hidden="true" />

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useEffect, useRef, useState } from "react";
 import { FileKey2, RotateCcw } from "lucide-react";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";

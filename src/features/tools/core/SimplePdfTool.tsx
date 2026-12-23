@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Lock } from "lucide-react";
@@ -108,8 +109,9 @@ export function SimplePdfTool({
   onReset,
   batch = false,
 }: SimplePdfToolProps) {
-  const processingMessage = processingMessageProp ?? "Processing…";
-  const uploadTitle = uploadTitleProp ?? "Select a PDF file";
+  const t = useT();
+  const processingMessage = processingMessageProp ? t(processingMessageProp) : t("Processing…");
+  const uploadTitle = uploadTitleProp ? t(uploadTitleProp) : t("Select a PDF file");
   const batchConfig: BatchConfig | null = batch === true ? {} : batch || null;
   /** Non-null while in batch mode: the files (and any note about the drop) it started with. */
   const [batchStart, setBatchStart] = useState<{ files: File[]; notice: string | null } | null>(null);
@@ -134,7 +136,7 @@ export function SimplePdfTool({
       setRunError(null);
       setPhase("idle");
       setOutput(null);
-      const tooBig = oversizeReason(file);
+      const tooBig = oversizeReason(file, t);
       if (tooBig) {
         setLoadError(tooBig);
         return;
@@ -148,12 +150,12 @@ export function SimplePdfTool({
         setLoaded({ file, bytes, pageCount, encrypted });
       } catch (err) {
         setLoaded(null);
-        setLoadError(err instanceof Error ? err.message : "Could not open this file.");
+        setLoadError(err instanceof Error ? t(err.message) : t("Could not open this file."));
       } finally {
         setLoading(false);
       }
     },
-    [acceptEncrypted, onReset]
+    [acceptEncrypted, onReset, t]
   );
 
   const startOver = () => {
@@ -219,8 +221,8 @@ export function SimplePdfTool({
       if (!(err instanceof UserFacingError)) console.error(err);
       setRunError(
         err instanceof UserFacingError
-          ? err.message
-          : `Something went wrong: ${err instanceof Error ? err.message : String(err)}`
+          ? t(err.message)
+          : t("Something went wrong: {message}", { message: err instanceof Error ? err.message : String(err) })
       );
       setPhase("error");
     }
@@ -257,15 +259,17 @@ export function SimplePdfTool({
               accept="application/pdf,.pdf"
               multiple
               directories
-              title={loading ? "Opening…" : uploadTitle}
-              subtitle={"Drop one PDF — or several, or a folder, to give them all the same settings"}
-              formatsLabel={"PDF · Processed locally in your browser"}
+              title={loading ? t("Opening…") : uploadTitle}
+              subtitle={t("Drop one PDF — or several, or a folder, to give them all the same settings")}
+              formatsLabel={t("PDF · Processed locally in your browser")}
               disabled={loading}
               onFiles={(files, info) => {
                 const note = describeSkipped(
                   info.rejected.map((f) => f.name),
                   info.emptyFolders,
-                  0
+                  0,
+                  undefined,
+                  t
                 );
                 if (files.length > 1) {
                   setLoadError(null);
@@ -283,7 +287,9 @@ export function SimplePdfTool({
                   describeSkipped(
                     files.map((f) => f.name),
                     emptyFolders,
-                    0
+                    0,
+                    undefined,
+                    t
                   )
                 )
               }
@@ -291,11 +297,11 @@ export function SimplePdfTool({
           ) : (
             <FileDropZone
               accept="application/pdf,.pdf"
-              title={loading ? "Opening…" : uploadTitle}
-              formatsLabel={"PDF · Processed locally in your browser"}
+              title={loading ? t("Opening…") : uploadTitle}
+              formatsLabel={t("PDF · Processed locally in your browser")}
               disabled={loading}
               onFiles={([f]) => void loadFile(f)}
-              onRejected={([f]) => setLoadError(`"${f.name}" isn't a PDF.`)}
+              onRejected={([f]) => setLoadError(t('"{name}" isn\'t a PDF.', { name: f.name }))}
             />
           )}
           {loadError && <Notice tone="error">{loadError}</Notice>}
@@ -316,16 +322,16 @@ export function SimplePdfTool({
           />
           {doc.encrypted && (
             <div className="flex items-center gap-2 text-xs text-ink-soft">
-              <Lock size={13} /> {"This PDF is password-protected."}
+              <Lock size={13} /> {t("This PDF is password-protected.")}
             </div>
           )}
           {loadError && <Notice tone="error">{loadError}</Notice>}
           {skipped && <Notice tone="warning">{skipped}</Notice>}
           {options?.(doc)}
           <PrimaryButton onClick={() => void execute()} disabled={!!blocked}>
-            {actionLabel}
+            {t(actionLabel)}
           </PrimaryButton>
-          {blocked && <p className="text-[11px] text-ink-muted text-center -mt-2">{blocked}</p>}
+          {blocked && <p className="text-[11px] text-ink-muted text-center -mt-2">{t(blocked)}</p>}
           {phase === "error" && runError && <Notice tone="error">{runError}</Notice>}
         </>
       )}

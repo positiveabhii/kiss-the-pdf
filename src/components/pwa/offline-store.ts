@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { ToolIndex } from "@/config/tool-index";
+import { msg } from "@/i18n/msg";
 
 /**
  * "Make all tools available offline": asks the service worker to cache every
@@ -164,7 +165,7 @@ export async function saveAllForOffline(index: ToolIndex): Promise<void> {
     const offline = typeof navigator !== "undefined" && !navigator.onLine;
     update({
       phase: "done",
-      error: offline ? "You're offline. Connect to the internet to save the tools." : e instanceof Error ? e.message : "Couldn't save the tools for offline use.",
+      error: offline ? msg("You're offline. Connect to the internet to save the tools.") : e instanceof Error ? e.message : msg("Couldn't save the tools for offline use."),
     });
   }
 }

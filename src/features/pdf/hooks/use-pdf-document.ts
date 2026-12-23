@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { getPdfInfo } from "../engine/pdf-utils";
 import { PdfRenderer } from "../render/pdf-renderer";
+import { msg } from "@/i18n/msg";
 
 export interface PdfDocumentState {
   file: File | null;
@@ -59,7 +60,7 @@ export function usePdfDocument() {
         setThumbnails(new Map());
       } catch (err) {
         if (seq !== loadSeqRef.current) return;
-        setError(err instanceof Error ? err.message : "Failed to load PDF.");
+        setError(err instanceof Error ? err.message : msg("Failed to load PDF."));
         setFile(null);
         setPdfBytes(null);
         setPageCount(0);

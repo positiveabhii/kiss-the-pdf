@@ -6,6 +6,7 @@
  * Everything here is unit-testable in Node with a mocked `fetch`.
  */
 
+import { msg } from "@/i18n/msg";
 import type { ReactNode } from "react";
 import { PROVIDERS } from "./provider-meta";
 import { AiError, streamAnswer, type AiDocument, type AiImage, type ModelOption, type ProviderConfig, type StreamResult, type Usage } from "./providers";
@@ -296,7 +297,7 @@ export function providerLine(cfg: ProviderConfig): string {
     try {
       return new URL(cfg.baseUrl ?? "").host;
     } catch {
-      return "your endpoint";
+      return msg("your endpoint");
     }
   }
   return PROVIDERS[cfg.provider].company;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Eraser, FileUp, Printer, Sparkles } from "lucide-react";
 import { Checkbox, Field, Notice, Select } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";

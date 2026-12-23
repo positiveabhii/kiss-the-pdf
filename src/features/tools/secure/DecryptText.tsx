@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useState } from "react";
 import { Eraser, LockKeyholeOpen, Sparkles } from "lucide-react";
 import { Notice, PrimaryButton } from "@/features/tools/core/ui";

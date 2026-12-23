@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { siteConfig } from "@/config/site";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { tools } from "@/config/tools";
@@ -7,7 +6,6 @@ import { CATEGORIES, categoryHref } from "@/config/categories";
 import { categoryName } from "@/config/category-copy";
 import { toolVariants } from "@/config/tool-variants";
 import { casePath, useCases } from "@/content/use-cases";
-import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd as toJsonLd } from "@/lib/json-ld";
 import { publisherRef } from "@/lib/schema";
@@ -15,10 +13,20 @@ import { ToolDirectory } from "./tool-directory";
 import { buildToolSearchData } from "@/config/tool-index";
 import { NEW_TAB } from "@/lib/new-tab";
 
-export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.tools, path: "/tools" });
+import { localizedMetadata } from "@/i18n/page-meta";
+import { getLocale, getT } from "@/i18n/server";
+import { localizePath } from "@/i18n/locales";
+import { loadToolTranslations } from "@/i18n/tool-content";
+
+export function generateMetadata() {
+  return localizedMetadata({ ...PAGE_SEO.tools, path: "/tools" });
+}
 
 /** /tools: the searchable directory (client) plus SSR links to every category hub, exam page and preset so all pages stay <= 2 clicks from /. */
-export default function AllToolsPage() {
+export default async function AllToolsPage() {
+  const locale = await getLocale();
+  const t = await getT(locale);
+  const trs = await loadToolTranslations(locale);
   const byToolId = new Map(tools.map((t) => [t.id, t]));
   const presetGroups = CATEGORIES.map((category) => ({
     category,
@@ -28,8 +36,8 @@ export default function AllToolsPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "All free tools",
-    url: `${siteConfig.url}/tools`,
+    name: t("All free tools"),
+    url: `${siteConfig.url}${localizePath("/tools", locale)}`,
     publisher: publisherRef(),
     mainEntity: {
       "@type": "ItemList",
@@ -37,34 +45,38 @@ export default function AllToolsPage() {
       itemListElement: tools.map((tool, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: tool.name,
-        url: `${siteConfig.url}${tool.href}`,
+        name: trs[tool.id]?.name || tool.name,
+        url: `${siteConfig.url}${localizePath(tool.href, locale)}`,
       })),
     },
   };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
-      <BreadcrumbJsonLd trail={[{ name: "All tools", path: "/tools" }]} />
-      <ToolDirectory searchData={buildToolSearchData()} />
+      <BreadcrumbJsonLd trail={[{ name: t("All tools"), path: "/tools" }]} />
+      <ToolDirectory searchData={await buildToolSearchData(locale)} />
 
       <section aria-labelledby="directory-index" className="mx-auto mt-12 w-full max-w-6xl space-y-8 border-t-2 border-ink pt-10">
         <div>
           <h2 id="directory-index" className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
-            Browse by Category, Exam Rules &amp; Presets
+            {t("Browse by Category, Exam Rules & Presets")}
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Direct links to all {CATEGORIES.length} category hubs, {useCases.length} exam and ID upload presets, and {toolVariants.length} ready-made tool shortcuts.
+            {t("Direct links to all {hubs} category hubs, {cases} exam and ID upload presets, and {presets} ready-made tool shortcuts.", {
+              hubs: CATEGORIES.length,
+              cases: useCases.length,
+              presets: toolVariants.length,
+            })}
           </p>
         </div>
 
         <div className="space-y-3">
-          <h3 className="font-display text-lg font-extrabold text-ink">Category Hubs</h3>
+          <h3 className="font-display text-lg font-extrabold text-ink">{t("Category Hubs")}</h3>
           <ul className="flex flex-wrap gap-2">
             {CATEGORIES.map((category) => (
               <li key={category}>
                 <Link href={categoryHref(category)} className="inline-block rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                  {categoryName(category)}
+                  {t(categoryName(category))}
                 </Link>
               </li>
             ))}
@@ -74,7 +86,7 @@ export default function AllToolsPage() {
         <div className="space-y-3">
           <h3 className="font-display text-lg font-extrabold text-ink">
             <Link href={casePath()} className="underline decoration-2 decoration-ink/30 underline-offset-4 hover:decoration-violet">
-              Government Exam &amp; ID PDF Presets
+              {t("Government Exam & ID PDF Presets")}
             </Link>
           </h3>
           <ul className="flex flex-wrap gap-2">
@@ -92,7 +104,7 @@ export default function AllToolsPage() {
           {presetGroups.map(({ category, presets }) => (
             <div key={category} className="space-y-2">
               <h3 className="font-display text-base font-extrabold text-ink">
-                {categoryName(category)} Presets ({presets.length})
+                {t("{category} Presets ({count})", { category: t(categoryName(category)), count: presets.length })}
               </h3>
               <ul className="flex flex-wrap gap-1.5">
                 {presets.map((v) => (

@@ -24,6 +24,10 @@
  * so VoiceOver's Ctrl+Option+Arrow navigation passes straight through.
  */
 
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const english = makeTranslate(undefined);
+
 export interface Rect {
   x: number;
   y: number;
@@ -315,8 +319,8 @@ export function objectName(type: string, content?: string | null): string {
 }
 
 /** Accessible name of one object among `count` on the page (`index` is 0-based). */
-export function positionedName(name: string, index: number, count: number): string {
-  return count > 1 ? `${name}, ${index + 1} of ${count}` : name;
+export function positionedName(name: string, index: number, count: number, t: Translate = english): string {
+  return count > 1 ? t("{name}, {n} of {count}", { name, n: index + 1, count }) : name;
 }
 
 const n0 = (v: number) => {
@@ -324,26 +328,28 @@ const n0 = (v: number) => {
   return r === 0 ? 0 : r; // no "-0"
 };
 
-export function pageLabel(page: number, count: number): string {
-  return count > 0 ? `Page ${page} of ${count}` : `Page ${page}`;
+// Each wording helper takes the page's translator (useT()) last; English by default.
+
+export function pageLabel(page: number, count: number, t: Translate = english): string {
+  return count > 0 ? t("Page {n} of {total}", { n: page, total: count }) : t("Page {n}", { n: page });
 }
 
 /** `page` is 1-based. */
-export function msgAdded(type: string, page: number): string {
-  return `${type} added on page ${page}`;
+export function msgAdded(type: string, page: number, t: Translate = english): string {
+  return t("{type} added on page {page}", { type, page });
 }
 
-export function msgDeleted(name: string): string {
-  return `${name} deleted`;
+export function msgDeleted(name: string, t: Translate = english): string {
+  return t("{name} deleted", { name });
 }
 
 /** Position of the object's top-left corner, measured from the page's top-left. */
-export function msgMoved(x: number, y: number): string {
-  return `Moved to ${n0(x)}, ${n0(y)} points`;
+export function msgMoved(x: number, y: number, t: Translate = english): string {
+  return t("Moved to {x}, {y} points", { x: n0(x), y: n0(y) });
 }
 
-export function msgResized(width: number, height: number): string {
-  return `Resized to ${n0(width)} by ${n0(height)} points`;
+export function msgResized(width: number, height: number, t: Translate = english): string {
+  return t("Resized to {width} by {height} points", { width: n0(width), height: n0(height) });
 }
 
 // ------------------------------------------------------------------ announcing

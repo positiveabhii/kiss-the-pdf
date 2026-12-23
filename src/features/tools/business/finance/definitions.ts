@@ -106,6 +106,7 @@ export const financeDefinitions: ToolDefinition[] = [
     },
     faqs: [
       { question: "How is FD interest calculated?", answer: "For a cumulative FD, A = P × (1 + r/n)^(n × t), with n = 4 for quarterly compounding. ₹1,00,000 at 7% for 5 years compounded quarterly matures at about ₹1,41,478." },
+      { question: "Can I use this as an SBI, HDFC, ICICI or Axis Bank FD calculator?", answer: "Yes. Enter the rate your bank shows for your tenure. Indian banks compound cumulative FDs quarterly, which is what this calculator does. Senior citizens usually get about 0.5% more, so use that higher rate if it applies. Rates change often, so check the bank's current rate card first." },
       { question: "Why is my bank's figure slightly different?", answer: "Banks count the exact number of days, may treat leap years differently and round each quarter's interest. The difference is usually a few rupees." },
       { question: "What is the difference between cumulative and non-cumulative FDs?", answer: "A cumulative FD reinvests interest and pays it all at maturity, so it compounds. A non-cumulative (payout) FD pays interest monthly or quarterly to your account, so it earns simple interest. Choose 'Simple interest (paid out)' for the second type." },
       { question: "Is FD interest taxable?", answer: "Yes. In India it is added to your income and taxed at your slab rate, and banks deduct TDS when the year's interest crosses the threshold. The calculator shows pre-tax figures." },
@@ -316,6 +317,7 @@ export const financeDefinitions: ToolDefinition[] = [
     faqs: [
       { question: "What formula do banks use for RD?", answer: "M = Σ R × (1 + r/4)^(4 × k/12) for k = 1 to n, where R is the monthly deposit, r the yearly rate as a decimal and k the months each instalment stays deposited. It is equivalent to M = R × ((1 + i)^q − 1) / (1 − (1 + i)^(−1/3)), with i = r/4 and q the number of quarters." },
       { question: "How much will ₹5,000 a month for 5 years at 7% give?", answer: "About ₹3,59,664. You deposit ₹3,00,000 and earn roughly ₹59,664 in interest." },
+      { question: "Can I use this as a Post Office, SBI or HDFC RD calculator?", answer: "Yes. Post Office and most bank RDs compound interest quarterly, which is the formula used here. A Post Office RD runs for 5 years (60 months); bank RDs usually allow 6 months to 10 years. Enter the current rate for your scheme and tenure, since rates are revised every quarter." },
       { question: "What happens if I miss an instalment?", answer: "Most banks charge a small penalty and the late instalment earns less interest. Several missed instalments can lead to the RD being closed early." },
       { question: "Is an RD better than a SIP?", answer: "An RD gives a guaranteed return; a SIP in an equity fund can earn more but can also fall. Compare with the [SIP Calculator](/sip-calculator)." },
     ],

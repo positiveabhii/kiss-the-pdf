@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Fragment, type ReactNode } from "react";
 import { getGuide } from "@/content/guides";
 

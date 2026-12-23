@@ -231,6 +231,8 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
         `reduce pdf size to ${short.toLowerCase()}`,
         `pdf to ${short.toLowerCase()}`,
         `compress pdf under ${short.toLowerCase()}`,
+        `resize pdf to ${short.toLowerCase()}`,
+        `pdf size reducer ${short.toLowerCase()}`,
       ],
       introParagraph: `${s.useCase} ${s.realistic} The tool above is already set to a ${s.label} target: it re-encodes the photos and scanned pages inside your PDF at lower quality, one step at a time, and stops as soon as the file is under ${s.label}. Text, fonts and vector graphics are not re-encoded, so typed text stays sharp. If ${s.label} can't be reached without making the pages unreadable, you get the smallest version it could make and a message saying so. PDFs up to 40 MB can be opened, and a file already under ${s.label} is not compressed.`,
       howTo: {
@@ -245,6 +247,10 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
       faqs: [
         ...s.faqs,
         {
+          question: `Is resizing a PDF to ${s.label} the same as compressing it?`,
+          answer: `Yes. When a form asks you to "resize" a PDF to ${s.label}, it means the file size, which is what this page reduces. To change the page dimensions instead, such as A4 to Letter, use [Resize PDF](/resize-pdf).`,
+        },
+        {
           question: "Is my document uploaded anywhere?",
           answer: "No. Compression runs entirely in your browser, so the file never leaves your device.",
         },
@@ -253,8 +259,44 @@ const compressVariant = (s: SizeSpec): ToolVariant => {
   };
 };
 
+// Online sellers search for this by marketplace name ("crop pdf flipkart label").
+const cropShippingLabel: ToolVariant = {
+  slug: "crop-shipping-label-pdf",
+  baseToolId: "crop-pdf",
+  label: "Shipping labels",
+  toolProps: {},
+  definition: {
+    name: "Crop Shipping Label PDF",
+    description: "Crop Flipkart, Meesho and Amazon shipping labels out of the A4 label PDF.",
+    seoTitle: "Crop Shipping Label PDF – Flipkart, Meesho, Amazon",
+    seoDescription: "Crop Flipkart, Meesho and Amazon shipping labels from the A4 PDF in one go, ready for 4×6 thermal printers. Free, no upload, no sign-up.",
+    seoH1: "Crop Flipkart, Meesho and Amazon Shipping Labels",
+    keywords: ["crop pdf flipkart label", "crop meesho label", "crop shipping label pdf", "flipkart label crop", "meesho label crop online", "amazon label crop"],
+    introParagraph:
+      "Crop shipping label PDFs from Flipkart, Meesho, Amazon and other marketplaces so you print only the label, not the whole A4 page with the invoice. Seller panels put every order's label in the same spot on each page, so you draw the box once on the first page and it crops every page in the file, whether that is 5 orders or 500. Drag on the preview to draw the box around the label, or type the margins in mm, then click Crop PDF and download. Print the result on a 4×6 inch (100×150 mm) thermal printer with Fit to page, or on plain A4 paper. Text and barcodes are not re-rendered, so they stay sharp and scan correctly. Cropping hides the rest of the page rather than deleting it. The PDF is processed in your browser and never uploaded, which matters because labels carry customers' names, phone numbers and addresses.",
+    howTo: {
+      name: "How to crop shipping labels from a PDF",
+      description: "Crop every label in a marketplace label PDF in four steps.",
+      steps: [
+        { name: "Download the label PDF", text: "In your Flipkart, Meesho or Amazon seller panel, download the labels for the orders you are shipping, then open that PDF here." },
+        { name: "Draw the label area", text: "On the first page, drag a box around the label only. Leave a few millimetres around the barcode so it scans." },
+        { name: "Keep All pages selected", text: "The same box is used on every page, so every order's label is cropped at once. Step through a few pages to check." },
+        { name: "Crop, download and print", text: "Click Crop PDF, then Download PDF. Print on your 4×6 thermal printer with Fit to page, or on A4." },
+      ],
+    },
+    faqs: [
+      { question: "Will this work for Meesho labels with the invoice below?", answer: "Yes. Draw the box around the label and leave the invoice outside it. Only what is inside the box prints. To keep the invoice too, crop the file twice, once for labels and once for invoices." },
+      { question: "My labels print small on the thermal printer. What do I do?", answer: "Choose Fit to page or Scale to fit in the print dialog and pick the 4×6 in (100×150 mm) paper size. The cropped page is resized to fill the label." },
+      { question: "Does cropping damage the barcode or QR code?", answer: "No. Cropping only changes each page's visible area. Nothing is re-rendered, so barcodes and QR codes stay sharp and scan normally." },
+      { question: "Is my customers' data uploaded?", answer: "No. The PDF is cropped in your browser and downloaded from there, so names, phone numbers and addresses never leave your device." },
+      { question: "Can I crop labels from several PDFs at once?", answer: "Yes, if they come from the same marketplace and share a layout. Combine them first with [Merge PDF](/merge-pdf), then crop the merged file in one go." },
+    ],
+  },
+};
+
 export const toolVariants: ToolVariant[] = [
   ...SIZES.map(compressVariant),
+  cropShippingLabel,
   ...designVariants,
   ...developerVariants,
   ...developerWebVariants,

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import { msg } from "@/i18n/msg";
 
 /**
  * pdf.js access for tools that need more than thumbnails: rendering a page
@@ -57,7 +58,7 @@ export async function renderPageToCanvas(
   canvas.width = Math.max(1, Math.floor(viewport.width));
   canvas.height = Math.max(1, Math.floor(viewport.height));
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not create canvas context.");
+  if (!ctx) throw new Error(msg("Could not create canvas context."));
   if (background) {
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -110,7 +111,7 @@ export function usePdfJsDocument(bytes: Uint8Array | null, password?: string) {
             bytes,
             password,
             doc: null,
-            error: e instanceof Error ? e.message : "Could not open PDF.",
+            error: e instanceof Error ? e.message : msg("Could not open PDF."),
           });
         }
       });

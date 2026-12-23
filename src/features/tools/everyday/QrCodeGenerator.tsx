@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import QRCode from "qrcode";
 import { Crosshair, ImagePlus, Trash2 } from "lucide-react";
 import { Checkbox, ColorInput, Field, Notice, RangeInput, Select, TextArea, TextInput } from "@/features/tools/core/ui";

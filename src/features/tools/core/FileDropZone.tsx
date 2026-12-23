@@ -8,6 +8,7 @@ import { matchesAccept } from "@/lib/accept";
 import { takePendingFiles } from "@/lib/file-handoff";
 import { ValueArt } from "@/components/brand/value-art";
 import { useToolPreview } from "@/components/tools/tool-preview-context";
+import { useT } from "@/i18n/client";
 
 /** What else came with the files handed to `onFiles`. */
 export interface DropInfo {
@@ -61,6 +62,7 @@ export function FileDropZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const preview = useToolPreview();
+  const t = useT();
 
   // A file dropped on the home page's "Drop a file" card arrives here, once, when the tool opens.
   useEffect(() => {
@@ -127,23 +129,23 @@ export function FileDropZone({
             <span className="kp-tile h-7 w-7 bg-white">
               <FileUp className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="font-display text-[13px] font-bold text-ink">{title}</span>
+            <span className="font-display text-[13px] font-bold text-ink">{t(title)}</span>
           </>
         ) : (
           <>
             <span className="kp-tile mb-5 h-[72px] w-[72px] -rotate-3 rounded-2xl bg-white shadow-chunky transition-transform group-hover:rotate-0">
               <Plus className="h-9 w-9" strokeWidth={2.75} aria-hidden="true" />
             </span>
-            <p className="text-center font-display text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-[28px]">{title}</p>
+            <p className="text-center font-display text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-[28px]">{t(title)}</p>
             <p className="mt-1 text-sm text-ink-soft">
-              {subtitle ?? (multiple ? "Drag and drop files here, or click to browse" : "Drag and drop a file here, or click to browse")}
+              {subtitle ? t(subtitle) : multiple ? t("Drag and drop files here, or click to browse") : t("Drag and drop a file here, or click to browse")}
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-ink px-5 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform group-hover:-translate-x-px group-hover:-translate-y-px">
-              {(multiple ? "Choose files" : "Choose file")}
+              {multiple ? t("Choose files") : t("Choose file")}
             </span>
             <span className="mt-3.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
               <span className="h-2 w-2 rounded-full border border-ink bg-mint" aria-hidden="true" />
-              {formatsLabel ?? "Nothing leaves this device"}
+              {formatsLabel ? t(formatsLabel) : t("Nothing leaves this device")}
             </span>
           </>
         )}
@@ -153,7 +155,7 @@ export function FileDropZone({
         type="file"
         accept={accept}
         multiple={multiple}
-        aria-label={multiple ? "Choose files" : "Choose file"}
+        aria-label={multiple ? t("Choose files") : t("Choose file")}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {
@@ -170,7 +172,7 @@ export function FileDropZone({
     <div className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
       {zone}
       <div className="hidden flex-col overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-chunky lg:flex">
-        <p className="border-b-2 border-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{"You'll get"}</p>
+        <p className="border-b-2 border-ink px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{t("You'll get")}</p>
         <ValueArt kind={preview.kind} tone={preview.tone} className="flex-1 rounded-none border-0" />
         <p className="border-t-2 border-ink px-4 py-3 text-sm font-semibold leading-snug text-ink">{preview.caption}</p>
       </div>

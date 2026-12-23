@@ -5,6 +5,8 @@ import { RotateCcw } from "lucide-react";
 import { Checkbox, Field, Notice, Select, TextInput } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { CURRENCIES, defaultCurrency, isoDate } from "./format";
 import { BreakdownBar, DataTable, ResultHero, StatGrid } from "./ui";
 
@@ -68,6 +70,7 @@ export function CalculatorTool({
   /** Extra content under the results (explanations, formula). */
   footer?: React.ReactNode;
 }) {
+  const t = useT();
   const [raw, setRaw] = useState<Raw>(() => initial(fields));
   const set = (k: string, v: string | boolean) => setRaw((r) => ({ ...r, [k]: v }));
 
@@ -83,7 +86,7 @@ export function CalculatorTool({
     try {
       return compute(values);
     } catch (e) {
-      return { error: e instanceof Error ? e.message : "Check the values." } as CalcResult;
+      return { error: e instanceof Error ? e.message : msg("Check the values.") } as CalcResult;
     }
   }, [raw, compute, values]);
 
@@ -91,9 +94,9 @@ export function CalculatorTool({
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div className="kp-scroll space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-170px)] lg:overflow-auto">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Inputs</h2>
+          <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Inputs")}</h2>
           <button type="button" onClick={() => setRaw(initial(fields))} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-            <RotateCcw size={13} /> Reset
+            <RotateCcw size={13} /> {t("Reset")}
           </button>
         </div>
         <div className={cn("grid gap-4", columns === 2 && "sm:grid-cols-2")}>
@@ -116,7 +119,7 @@ export function CalculatorTool({
                         onChange={(e) => set(f.key, e.target.value)}
                         className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                       />
-                      {f.suffix && <span className="shrink-0 text-xs font-semibold text-ink-muted">{f.suffix}</span>}
+                      {f.suffix && <span className="shrink-0 text-xs font-semibold text-ink-muted">{t(f.suffix)}</span>}
                     </div>
                   </Field>
                 );
@@ -144,7 +147,7 @@ export function CalculatorTool({
               case "text":
                 return (
                   <Field key={f.key} label={f.label} hint={f.hint} htmlFor={id}>
-                    <TextInput id={id} value={raw[f.key] as string} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} />
+                    <TextInput id={id} value={raw[f.key] as string} placeholder={f.placeholder ? t(f.placeholder) : undefined} onChange={(e) => set(f.key, e.target.value)} />
                   </Field>
                 );
               case "toggle":
@@ -156,10 +159,10 @@ export function CalculatorTool({
 
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto lg:pb-2 lg:pr-2">
         {result.error ? (
-          <Notice tone="warning">{result.error}</Notice>
+          <Notice tone="warning">{t(result.error)}</Notice>
         ) : (
           <>
-            {result.primary && <ResultHero label={result.primary.label} value={result.primary.value} sub={result.primary.sub} />}
+            {result.primary && <ResultHero label={result.primary.label} value={result.primary.value} sub={result.primary.sub ? t(result.primary.sub) : undefined} />}
             {result.items && result.items.length > 0 && <StatGrid items={result.items} />}
             {result.breakdown && result.breakdown.length > 0 && (
               <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
@@ -170,7 +173,7 @@ export function CalculatorTool({
               <DataTable columns={result.table.columns} rows={result.table.rows} caption={result.table.caption} csvName={result.table.csvName} maxHeight="34vh" />
             )}
             {result.notes?.map((n) => (
-              <Notice key={n}>{n}</Notice>
+              <Notice key={n}>{t(n)}</Notice>
             ))}
           </>
         )}

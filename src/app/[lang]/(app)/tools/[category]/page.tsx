@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { tools } from "@/config/tools";
@@ -13,7 +13,11 @@ import { FEATURED, FeaturedCard } from "@/components/home/home-sections";
 import { ToolIcon } from "@/components/layout/tool-icon";
 import { cn } from "@/lib/utils";
 import type { ToolCategory } from "@/types";
-import { pageMetadata, pickDescription } from "@/lib/seo";
+import { pickDescription } from "@/lib/seo";
+import { localizedMetadata } from "@/i18n/page-meta";
+import { getLocale, getT } from "@/i18n/server";
+import { DEFAULT_LOCALE, localizePath } from "@/i18n/locales";
+import { applyToolTranslation, loadToolTranslations } from "@/i18n/tool-content";
 import { CATEGORY_SEO } from "@/config/seo/pages";
 import { categoryH1, categoryHeading } from "@/config/category-copy";
 import { publisherRef } from "@/lib/schema";
@@ -65,27 +69,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${details.description} Free, in your browser, no sign-up.`,
     ]),
   };
-  return pageMetadata({
+  // Title and description go through the interface catalogs; the hub is listed in every language that translates them and its H1.
+  return localizedMetadata({
     ...copy,
     path: categoryHref(category),
     keywords: [...new Set([hubName(category, details.name).toLowerCase(), ...toolsIn(category).flatMap((tool) => tool.keywords?.slice(0, 2) ?? [])])].slice(0, 20),
-  });
+  }, [categoryH1(category), details.description]);
 }
 
 export default async function CategoryPage({ params }: Props) {
   const category = categoryFromSlug((await params).category);
   if (!category) notFound();
 
+  const locale = await getLocale();
+  const t = await getT(locale);
+  const english = locale === DEFAULT_LOCALE;
+  const trs = await loadToolTranslations(locale);
   const slug = categorySlug(category);
   const details = CATEGORY_DETAILS[slug];
   const style = categoryStyle(category);
-  const list = toolsIn(category);
+  const list = toolsIn(category).map((tool) => (english ? tool : applyToolTranslation(tool, trs[tool.id])));
+  const title = (c: ToolCategory) => t(heading(c));
+  /** The heading inside a sentence: lower-cased in English, as translated elsewhere. */
+  const inText = english ? inline(category) : title(category);
+  const inTextShort = english ? inline(category).replace(/ tools$/, "") : title(category);
   const featured = (FEATURED[category] ?? []).map((id) => list.find((tool) => tool.id === id)).filter((tool) => !!tool);
   const index = CATEGORIES.indexOf(category);
   const number = (n: number) => String(n).padStart(2, "0");
   const presets = presetsIn(category);
 
-  const url = `${siteConfig.url}${categoryHref(category)}`;
+  const url = `${siteConfig.url}${localizePath(categoryHref(category), locale)}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -93,8 +106,8 @@ export default async function CategoryPage({ params }: Props) {
         "@type": "CollectionPage",
         "@id": url,
         url,
-        name: hubName(category, heading(category)),
-        description: details.description,
+        name: english ? hubName(category, heading(category)) : title(category),
+        description: t(details.description),
         isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
         publisher: publisherRef(),
         mainEntity: {
@@ -105,7 +118,7 @@ export default async function CategoryPage({ params }: Props) {
             position: i + 1,
             name: tool.name,
             description: tool.description,
-            url: `${siteConfig.url}${tool.href}`,
+            url: `${siteConfig.url}${localizePath(tool.href, locale)}`,
           })),
         },
       },
@@ -113,16 +126,16 @@ export default async function CategoryPage({ params }: Props) {
         ? [
             {
               "@type": "FAQPage",
-              mainEntity: details.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+              mainEntity: details.faqs.map((f) => ({ "@type": "Question", name: t(f.question), acceptedAnswer: { "@type": "Answer", text: t(f.answer) } })),
             },
           ]
         : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
-          { "@type": "ListItem", position: 2, name: "Tools", item: `${siteConfig.url}/tools` },
-          { "@type": "ListItem", position: 3, name: heading(category), item: url },
+          { "@type": "ListItem", position: 1, name: t("Home"), item: `${siteConfig.url}${english ? "" : localizePath("/", locale)}` },
+          { "@type": "ListItem", position: 2, name: t("Tools"), item: `${siteConfig.url}${localizePath("/tools", locale)}` },
+          { "@type": "ListItem", position: 3, name: title(category), item: url },
         ],
       },
     ],
@@ -131,26 +144,26 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <div className="space-y-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">
+      <nav aria-label={t("Breadcrumb")} className="flex items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink">
         <Link href="/tools" className="flex items-center gap-1.5 hover:text-violet">
-          <ArrowLeft size={14} aria-hidden="true" /> All tools
+          <ArrowLeft size={14} aria-hidden="true" /> {t("All tools")}
         </Link>
         <span className="h-4 w-0.5 bg-ink" aria-hidden="true" />
         <span className="text-ink-muted">
-          {number(index + 1)} / {number(CATEGORIES.length)} · {heading(category)}
+          {number(index + 1)} / {number(CATEGORIES.length)} · {title(category)}
         </span>
       </nav>
 
       <header className={cn("relative overflow-hidden rounded-2xl border-2 border-ink p-5 shadow-chunky sm:p-8", style.band)}>
         <div className={cn("pointer-events-none absolute inset-0", "kp-dot-grid")} aria-hidden="true" />
         <div className="relative">
-          <h1 className="max-w-3xl text-balance font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">{categoryH1(category)}</h1>
-          <p className={cn("mt-3 max-w-2xl text-[16px] font-medium leading-snug", "text-ink")}>{details.description}</p>
+          <h1 className="max-w-3xl text-balance font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">{t(categoryH1(category))}</h1>
+          <p className={cn("mt-3 max-w-2xl text-[16px] font-medium leading-snug", "text-ink")}>{t(details.description)}</p>
           <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
-            <span className={cn("rounded-lg px-3 py-2", "bg-ink text-white")}>{category === "Prompts" ? `${PROMPTS.length} prompts` : `${list.length} tools`}</span>
+            <span className={cn("rounded-lg px-3 py-2", "bg-ink text-white")}>{category === "Prompts" ? t("{count} prompts", { count: PROMPTS.length }) : t("{count} tools", { count: list.length })}</span>
             <span className="flex items-center gap-2">
               <span className={cn("h-2.5 w-2.5 rounded-full border-2 bg-mint", "border-ink")} aria-hidden="true" />
-              Everything runs in your browser
+              {t("Everything runs in your browser")}
             </span>
           </p>
         </div>
@@ -159,13 +172,13 @@ export default async function CategoryPage({ params }: Props) {
       {category === "Fonts" && (
         <Link href="/free-fonts" className="kp-card kp-card-hover group flex flex-wrap items-center justify-between gap-3 bg-plum-soft p-5 sm:p-6">
           <span>
-            <span className="block font-display text-xl font-extrabold tracking-tight text-ink">Looking for free fonts to download?</span>
+            <span className="block font-display text-xl font-extrabold tracking-tight text-ink">{t("Looking for free fonts to download?")}</span>
             <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
-              The Free Fonts library has {FONTS.length} open-licensed families you can preview and use commercially.
+              {t("The Free Fonts library has {count} open-licensed families you can preview and use commercially.", { count: FONTS.length })}
             </span>
           </span>
           <span className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm">
-            Browse free fonts <ArrowRight size={15} aria-hidden="true" />
+            {t("Browse free fonts")} <ArrowRight size={15} aria-hidden="true" />
           </span>
         </Link>
       )}
@@ -173,20 +186,20 @@ export default async function CategoryPage({ params }: Props) {
       {category === "Prompts" && (
         <Link href="/claude-prompts" className="kp-card kp-card-hover group flex flex-wrap items-center justify-between gap-3 bg-lilac p-5 sm:p-6">
           <span>
-            <span className="block font-display text-xl font-extrabold tracking-tight text-ink">Want to fill in a prompt and copy it?</span>
+            <span className="block font-display text-xl font-extrabold tracking-tight text-ink">{t("Want to fill in a prompt and copy it?")}</span>
             <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
-              This page lists the prompts by area. The Claude Prompt Library lets you search them, fill in the blanks and copy the finished prompt or open it in Claude.
+              {t("This page lists the prompts by area. The Claude Prompt Library lets you search them, fill in the blanks and copy the finished prompt or open it in Claude.")}
             </span>
           </span>
           <span className="kp-btn-ink shrink-0 !px-4 !py-2 text-sm">
-            Open the Claude Prompt Library <ArrowRight size={15} aria-hidden="true" />
+            {t("Open the Claude Prompt Library")} <ArrowRight size={15} aria-hidden="true" />
           </span>
         </Link>
       )}
 
       {featured.length > 0 && (
         <section aria-labelledby="featured">
-          <SectionTitle id="featured">Featured</SectionTitle>
+          <SectionTitle id="featured">{t("Featured")}</SectionTitle>
           <div className="grid gap-4 md:grid-cols-3">
             {featured.map((tool) => (
               <FeaturedCard key={tool.id} tool={tool} />
@@ -198,7 +211,7 @@ export default async function CategoryPage({ params }: Props) {
       {/* The prompt category shows the prompts themselves; each card opens with copy buttons. */}
       {category === "Prompts" && (
         <section aria-labelledby="all-prompts">
-          <SectionTitle id="all-prompts">All {PROMPTS.length} Claude prompts</SectionTitle>
+          <SectionTitle id="all-prompts">{t("All {count} Claude prompts", { count: PROMPTS.length })}</SectionTitle>
           <PromptGallery />
         </section>
       )}
@@ -206,7 +219,9 @@ export default async function CategoryPage({ params }: Props) {
       {category !== "Prompts" && (
       <section aria-labelledby="all-tools">
         <SectionTitle id="all-tools">
-          All {list.length} {heading(category).replace(/ tools$/i, "").toLowerCase()} tools
+          {english
+            ? `All ${list.length} ${heading(category).replace(/ tools$/i, "").toLowerCase()} tools`
+            : t("All {count} tools in {category}", { count: list.length, category: title(category) })}
         </SectionTitle>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((tool) => (
@@ -231,7 +246,7 @@ export default async function CategoryPage({ params }: Props) {
 
       {presets.length > 0 && (
         <section aria-labelledby="presets">
-          <SectionTitle id="presets">Ready-made presets ({presets.length})</SectionTitle>
+          <SectionTitle id="presets">{t("Ready-made presets ({count})", { count: presets.length })}</SectionTitle>
           <ul className="flex flex-wrap gap-2">
             {presets.map((v) => (
               <li key={v.slug}>
@@ -246,22 +261,22 @@ export default async function CategoryPage({ params }: Props) {
 
       {details.chooser && details.chooser.length > 0 && (
         <section aria-labelledby="which-tool">
-          <SectionTitle id="which-tool">Which {inline(category).replace(/ tools$/, "")} tool do I need?</SectionTitle>
+          <SectionTitle id="which-tool">{t("Which {category} tool do I need?", { category: inTextShort })}</SectionTitle>
           <div className="kp-card overflow-x-auto">
             <table className="w-full min-w-[480px] text-left text-sm">
               <thead className="border-b-2 border-ink bg-cream font-mono text-[11px] uppercase tracking-wider text-ink">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5">If you want to</th>
-                  <th scope="col" className="px-4 py-2.5">Use</th>
+                  <th scope="col" className="px-4 py-2.5">{t("If you want to")}</th>
+                  <th scope="col" className="px-4 py-2.5">{t("Use")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink/10">
                 {details.chooser.map((row) => (
                   <tr key={row.href} className="align-top">
-                    <td className="px-4 py-3 text-ink-soft">{row.need}</td>
+                    <td className="px-4 py-3 text-ink-soft">{t(row.need)}</td>
                     <td className="px-4 py-3">
                       <Link href={row.href} className="font-bold text-violet-deep underline decoration-2 decoration-violet/40 underline-offset-[3px] hover:decoration-violet">
-                        {row.tool}
+                        {t(row.tool)}
                       </Link>
                     </td>
                   </tr>
@@ -274,16 +289,16 @@ export default async function CategoryPage({ params }: Props) {
 
       <section aria-labelledby="about" className="kp-card p-6 sm:p-8">
         <h2 id="about" className="font-display text-2xl font-extrabold tracking-tight text-ink">
-          What people use {inline(category)} for
+          {t("What people use {category} for", { category: inText })}
         </h2>
-        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{details.summary}</p>
+        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{t(details.summary)}</p>
         <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
           {details.workflows.map((workflow) => (
             <li key={workflow} className="flex items-start gap-2.5 text-sm font-medium text-ink">
               <span className={cn("kp-tile mt-0.5 h-5 w-5 shrink-0 !rounded-md !shadow-none", style.tile)}>
                 <Check size={12} strokeWidth={3} aria-hidden="true" />
               </span>
-              {workflow}
+              {t(workflow)}
             </li>
           ))}
         </ul>
@@ -291,12 +306,12 @@ export default async function CategoryPage({ params }: Props) {
 
       {details.faqs && details.faqs.length > 0 && (
         <section aria-labelledby="hub-faq">
-          <SectionTitle id="hub-faq">Questions about {inline(category).replace(/ tools$/, "")} tools</SectionTitle>
+          <SectionTitle id="hub-faq">{t("Questions about {category} tools", { category: inTextShort })}</SectionTitle>
           <div className="space-y-3">
             {details.faqs.map((faq) => (
               <div key={faq.question} className="kp-card p-5">
-                <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">{faq.question}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{faq.answer}</p>
+                <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">{t(faq.question)}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{t(faq.answer)}</p>
               </div>
             ))}
           </div>
@@ -304,7 +319,7 @@ export default async function CategoryPage({ params }: Props) {
       )}
 
       <section aria-labelledby="more-categories">
-        <SectionTitle id="more-categories">More categories</SectionTitle>
+        <SectionTitle id="more-categories">{t("More categories")}</SectionTitle>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CATEGORIES.filter((other) => other !== category).map((other) => {
             const otherStyle = categoryStyle(other);
@@ -314,7 +329,7 @@ export default async function CategoryPage({ params }: Props) {
                   <span className={cn("kp-tile h-9 w-9 shrink-0", otherStyle.tile)}>
                     <ToolIcon name={otherStyle.icon} size={16} strokeWidth={2.2} aria-hidden="true" />
                   </span>
-                  <span className="flex-1 font-display text-[15px] font-extrabold tracking-tight text-ink">{heading(other)}</span>
+                  <span className="flex-1 font-display text-[15px] font-extrabold tracking-tight text-ink">{title(other)}</span>
                   <span className="font-mono text-[11px] font-bold tabular-nums text-ink-muted">{toolsIn(other).length}</span>
                 </Link>
               </li>

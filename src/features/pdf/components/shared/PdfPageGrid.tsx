@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import { RotateCw, RotateCcw, Check } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface PdfPageGridProps {
   pageCount: number;
@@ -35,6 +36,7 @@ function PageTile({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
+  const t = useT();
 
   useEffect(() => {
     if (loaded.current) return;
@@ -63,7 +65,7 @@ function PageTile({
         onClick={selectable ? onToggle : undefined}
         disabled={!selectable}
         aria-pressed={selected}
-        aria-label={`Page ${pageNumber}${selected ? ", selected" : ""}`}
+        aria-label={selected ? t("Page {n}, selected", { n: pageNumber }) : t("Page {n}", { n: pageNumber })}
         className={`relative w-full aspect-[3/4] bg-white rounded-md border transition-all overflow-hidden ${
           selected
             ? "border-violet ring-2 ring-violet/20 shadow-chunky-sm"
@@ -117,7 +119,7 @@ function PageTile({
               e.stopPropagation();
               onRotatePage("cw");
             }}
-            aria-label={`Rotate page ${pageNumber} clockwise`}
+            aria-label={t("Rotate page {n} clockwise", { n: pageNumber })}
             className="p-1 bg-white/95 hover:bg-white border-2 border-ink rounded shadow-chunky-sm text-ink-soft hover:text-ink"
           >
             <RotateCw className="w-3 h-3" />
@@ -128,7 +130,7 @@ function PageTile({
               e.stopPropagation();
               onRotatePage("ccw");
             }}
-            aria-label={`Rotate page ${pageNumber} counter-clockwise`}
+            aria-label={t("Rotate page {n} counter-clockwise", { n: pageNumber })}
             className="p-1 bg-white/95 hover:bg-white border-2 border-ink rounded shadow-chunky-sm text-ink-soft hover:text-ink"
           >
             <RotateCcw className="w-3 h-3" />
@@ -149,6 +151,7 @@ export function PdfPageGrid({
   onRotatePage,
   selectable = true,
 }: PdfPageGridProps) {
+  const t = useT();
   const handleLoad = useCallback(
     (page: number) => () => onLoadThumbnail(page),
     [onLoadThumbnail]
@@ -162,7 +165,7 @@ export function PdfPageGrid({
     <div className="w-full min-w-0">
       {showLargeDocNote && (
         <p className="text-xs font-mono text-ink-muted mb-3 bg-cream px-2.5 py-1 rounded border-2 border-ink inline-block">
-          Document has {pageCount} pages. Thumbnails load dynamically.
+          {t("Document has {count} pages. Thumbnails load dynamically.", { count: pageCount })}
         </p>
       )}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 w-full min-w-0">

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
 import { categoryLabel } from "@/config/category-copy";
 import { openInNewTab } from "@/lib/new-tab";
+import { useLocalizePath, useT } from "@/i18n/client";
 
 const OPEN_EVENT = "kp:open-search";
 
@@ -25,6 +26,8 @@ export function SearchModal() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useT();
+  const localize = useLocalizePath();
 
   const close = () => {
     setOpen(false);
@@ -52,8 +55,8 @@ export function SearchModal() {
 
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => inputRef.current?.focus(), 30);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => inputRef.current?.focus(), 30);
+    return () => clearTimeout(timer);
   }, [open]);
 
   if (!open) return null;
@@ -66,13 +69,13 @@ export function SearchModal() {
 
   const go = (href: string) => {
     close();
-    openInNewTab(href);
+    openInNewTab(localize(href));
   };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/40 px-4 pt-[12vh]">
       <div className="fixed inset-0" onClick={close} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label={"Search tools"} className="relative z-10 flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
+      <div role="dialog" aria-modal="true" aria-label={t("Search tools")} className="relative z-10 flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
         <div className="flex items-center gap-2.5 border-b-2 border-ink bg-white px-4 py-3.5">
           <Search size={18} className="shrink-0 text-ink" aria-hidden="true" />
           <input
@@ -93,11 +96,11 @@ export function SearchModal() {
                 go(results[active].href);
               }
             }}
-            placeholder={`Search ${tools.length} tools…`}
-            aria-label={"Search tools"}
+            placeholder={t("Search {count} tools…", { count: tools.length })}
+            aria-label={t("Search tools")}
             className="w-full bg-transparent text-base font-medium text-ink outline-none placeholder:text-ink-muted"
           />
-          <button onClick={close} className="kp-kbd" aria-label={"Close search"}>
+          <button onClick={close} className="kp-kbd" aria-label={t("Close search")}>
             esc
           </button>
         </div>
@@ -123,18 +126,18 @@ export function SearchModal() {
                       <span className="block font-display text-sm font-extrabold text-ink">{tool.name}</span>
                       <span className="block truncate text-xs text-ink-muted">{searchData[tool.id]?.description ?? ""}</span>
                     </span>
-                    <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{categoryLabel(tool.category)}</span>
+                    <span className="hidden font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:block">{t(categoryLabel(tool.category))}</span>
                   </button>
                 </li>
               );
             })
           ) : (
-            <li className="p-8 text-center text-sm text-ink-muted">{`No tools match “${query}”.`}</li>
+            <li className="p-8 text-center text-sm text-ink-muted">{t("No tools match “{query}”.", { query })}</li>
           )}
         </ul>
         <div className="flex items-center justify-between border-t-2 border-ink bg-white px-4 py-2 font-mono text-[11px] text-ink-muted">
-          <span>{"↑↓ to move · ↵ to open"}</span>
-          <span>{`${results.length} tools`}</span>
+          <span>{t("↑↓ to move · ↵ to open")}</span>
+          <span>{t("{count} tools", { count: results.length })}</span>
         </div>
       </div>
     </div>

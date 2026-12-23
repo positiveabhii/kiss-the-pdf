@@ -22,6 +22,8 @@ import { PageScopeSelector } from "./shared/PageScopeSelector";
 import { SegmentedControl } from "./shared/SegmentedControl";
 import { ToolProcessingState } from "./shared/ToolProcessingState";
 import { ToolSuccessState } from "./shared/ToolSuccessState";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * PDF pages → images. One component for PDF to JPG / PNG / WebP / TIFF and
@@ -35,9 +37,9 @@ type TiffCompression = "deflate" | "none";
 type TiffPacking = "multipage" | "perpage";
 
 const QUALITY_OPTIONS: { value: Quality; label: string }[] = [
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
+  { value: "high", label: msg("High") },
+  { value: "medium", label: msg("Medium") },
+  { value: "low", label: msg("Low") },
 ];
 
 const DPI_OPTIONS: { value: number; label: string }[] = [
@@ -48,8 +50,8 @@ const DPI_OPTIONS: { value: number; label: string }[] = [
 ];
 
 const BACKGROUND_OPTIONS: { value: Background; label: string }[] = [
-  { value: "white", label: "White" },
-  { value: "transparent", label: "Transparent" },
+  { value: "white", label: msg("White") },
+  { value: "transparent", label: msg("Transparent") },
 ];
 
 const ZIP_FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
@@ -59,13 +61,13 @@ const ZIP_FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
 ];
 
 const TIFF_COMPRESSION_OPTIONS: { value: TiffCompression; label: string }[] = [
-  { value: "deflate", label: "Deflate (lossless, smaller)" },
-  { value: "none", label: "None" },
+  { value: "deflate", label: msg("Deflate (lossless, smaller)") },
+  { value: "none", label: msg("None") },
 ];
 
 const TIFF_PACKING_OPTIONS: { value: TiffPacking; label: string }[] = [
-  { value: "multipage", label: "One multi-page TIFF" },
-  { value: "perpage", label: "One TIFF per page (ZIP)" },
+  { value: "multipage", label: msg("One multi-page TIFF") },
+  { value: "perpage", label: msg("One TIFF per page (ZIP)") },
 ];
 
 const PAGE_WARNING_THRESHOLD = 40;
@@ -94,6 +96,7 @@ function rawPageBytes(dpi: number) {
 }
 
 export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = false }: PdfToImageToolProps) {
+  const t = useT();
   const {
     file,
     pdfBytes,
@@ -154,16 +157,12 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
       file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
 
     if (!isPdf) {
-      setInvalidFileError(
-        `"${file.name}" is not a PDF file. Only PDF files can be processed.`
-      );
+      setInvalidFileError(t('"{name}" is not a PDF file. Only PDF files can be processed.', { name: file.name }));
       return;
     }
 
     if (file.size > UPLOAD_LIMITS.maxPdfSizeBytes) {
-      setInvalidFileError(
-        `"${file.name}" exceeds the ${formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} PDF size limit.`
-      );
+      setInvalidFileError(t('"{name}" exceeds the {size} PDF size limit.', { name: file.name, size: formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes) }));
       return;
     }
 
@@ -195,7 +194,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
       },
       async (canvas, pageNumber) => {
         const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Could not read the rendered page.");
+        if (!ctx) throw new Error(msg("Could not read the rendered page."));
         const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const page = await encodeTiffPage({ width, height, pixels: data, channels: 4, dpi }, tiffCompression);
         if (tiffPacking === "multipage") encoded.push(page);
@@ -296,55 +295,54 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
   const isProcessing = state === "processing";
   const resultLabel = result ? LABEL[result.format] : label;
   const singleDownload = result && (result.combined || (result.files.length === 1 && !chooseFormat));
-  const pageWord = (n: number) => `page${n === 1 ? "" : "s"}`;
 
   return (
     <div className="w-full min-w-0 max-w-3xl mx-auto space-y-6">
       {isProcessing ? (
         <ToolProcessingState
-          message={`Converting pages to ${label}...`}
+          message={t("Converting pages to {format}...", { format: label })}
           progress={progress}
           onCancel={handleCancel}
         />
       ) : state === "success" && result ? (
         <ToolSuccessState
-          title="Conversion complete!"
+          title={t("Conversion complete!")}
           description={
             result.combined
-              ? `Exported ${resolvedPages.length} ${pageWord(resolvedPages.length)} into one multi-page TIFF · ${formatFileSize(result.totalBytes)}`
-              : `Exported ${result.files.length} ${pageWord(result.files.length)} as ${resultLabel} · ${formatFileSize(result.totalBytes)}`
+              ? t("Exported {count} page(s) into one multi-page TIFF · {size}", { count: resolvedPages.length, size: formatFileSize(result.totalBytes) })
+              : t("Exported {count} page(s) as {format} · {size}", { count: result.files.length, format: resultLabel, size: formatFileSize(result.totalBytes) })
           }
           primaryAction={{
-            label: singleDownload ? `Download ${resultLabel}` : `Download ${resultLabel}s (ZIP)`,
+            label: singleDownload ? t("Download {format}", { format: resultLabel }) : t("Download {format} files (ZIP)", { format: resultLabel }),
             onClick: handleDownload,
           }}
-          secondaryAction={{ label: "Convert another file", onClick: handleRemove }}
+          secondaryAction={{ label: t("Convert another file"), onClick: handleRemove }}
         />
       ) : (
         <>
           {loadError && (
             <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
               <AlertCircle size={14} className="shrink-0 mt-0.5" />
-              <span>{loadError}</span>
+              <span>{t(loadError)}</span>
             </div>
           )}
 
           {loading && !file ? (
-            <ToolProcessingState message="Preparing document..." />
+            <ToolProcessingState message={t("Preparing document...")} />
           ) : !file ? (
             <>
               {invalidFileError && (
                 <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-800">
                   <AlertCircle size={14} className="shrink-0 mt-0.5" />
-                  <span>{invalidFileError}</span>
+                  <span>{t(invalidFileError)}</span>
                 </div>
               )}
               <PdfUploadArea
                 onFileSelect={handleFileSelect}
-                label={chooseFormat ? "Select PDF to export as images" : `Select PDF to convert to ${label}`}
+                label={chooseFormat ? t("Select PDF to export as images") : t("Select PDF to convert to {format}", { format: label })}
               />
               <p className="text-[11px] text-slate-500">
-                Up to {formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} per file
+                {t("Up to {size} per file", { size: formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes) })}
               </p>
             </>
           ) : (
@@ -359,14 +357,14 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
 
               {loading && (
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-500 text-center">
-                  Preparing document...
+                  {t("Preparing document...")}
                 </div>
               )}
 
               {loadError && (
                 <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
                   <AlertCircle size={14} className="shrink-0 mt-0.5" />
-                  <span>{loadError}</span>
+                  <span>{t(loadError)}</span>
                 </div>
               )}
 
@@ -383,7 +381,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                 <div className="flex flex-wrap items-end gap-4 pt-3 border-t border-slate-100">
                   {chooseFormat && (
                     <SegmentedControl
-                      label="Image format"
+                      label={t("Image format")}
                       options={ZIP_FORMAT_OPTIONS}
                       value={zipFormat}
                       onChange={setZipFormat}
@@ -392,7 +390,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                   )}
                   {(format === "jpeg" || format === "webp") && (
                     <SegmentedControl
-                      label="Quality"
+                      label={t("Quality")}
                       options={QUALITY_OPTIONS}
                       value={quality}
                       onChange={setQuality}
@@ -400,7 +398,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                     />
                   )}
                   <SegmentedControl
-                    label="Resolution (DPI)"
+                    label={t("Resolution (DPI)")}
                     options={DPI_OPTIONS}
                     value={dpi}
                     onChange={setDpi}
@@ -408,7 +406,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                   />
                   {(format === "png" || format === "webp") && (
                     <SegmentedControl
-                      label="Background"
+                      label={t("Background")}
                       options={BACKGROUND_OPTIONS}
                       value={background}
                       onChange={setBackground}
@@ -418,14 +416,14 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                   {format === "tiff" && (
                     <>
                       <SegmentedControl
-                        label="Output"
+                        label={t("Output")}
                         options={TIFF_PACKING_OPTIONS}
                         value={tiffPacking}
                         onChange={setTiffPacking}
                         size="sm"
                       />
                       <SegmentedControl
-                        label="Compression"
+                        label={t("Compression")}
                         options={TIFF_COMPRESSION_OPTIONS}
                         value={tiffCompression}
                         onChange={setTiffCompression}
@@ -440,15 +438,15 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                     <Info size={14} className="shrink-0 mt-0.5" />
                     <span>
                       {tiffCompression === "none"
-                        ? `Uncompressed TIFF is large: about ${formatFileSize(rawPageBytes(dpi))} per Letter-size page at ${dpi} DPI.`
-                        : "Deflate is lossless and opens in Photoshop, GIMP, Preview, Windows Photos and most scanners' software. Pick None only if an old program can't read it."}{" "}
-                      Pages are saved as 24-bit RGB with the DPI recorded in the file.
+                        ? t("Uncompressed TIFF is large: about {size} per Letter-size page at {dpi} DPI.", { size: formatFileSize(rawPageBytes(dpi)), dpi })
+                        : t("Deflate is lossless and opens in Photoshop, GIMP, Preview, Windows Photos and most scanners' software. Pick None only if an old program can't read it.")}{" "}
+                      {t("Pages are saved as 24-bit RGB with the DPI recorded in the file.")}
                     </span>
                   </div>
                 )}
                 {format === "webp" && (
                   <p className="text-[11px] text-slate-500">
-                    WebP needs a current browser to create (Safari 17 or newer).
+                    {t("WebP needs a current browser to create (Safari 17 or newer).")}
                   </p>
                 )}
               </div>
@@ -456,7 +454,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Pages
+                    {t("Pages")}
                   </h3>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -465,7 +463,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded transition-colors"
                     >
                       <CheckSquare size={13} className="text-slate-400" />
-                      Select all
+                      {t("Select all")}
                     </button>
                     <button
                       type="button"
@@ -473,7 +471,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded transition-colors"
                     >
                       <Square size={13} className="text-slate-400" />
-                      Clear
+                      {t("Clear")}
                     </button>
                   </div>
                 </div>
@@ -498,8 +496,8 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
               >
                 <ImageDown size={16} />
                 {resolvedPages.length > 0
-                  ? `Convert to ${label} (${resolvedPages.length} ${pageWord(resolvedPages.length)})`
-                  : "Select at least one page"}
+                  ? t("Convert to {format} ({count} page(s))", { format: label, count: resolvedPages.length })
+                  : t("Select at least one page")}
               </button>
 
               {(resolvedPages.length > PAGE_WARNING_THRESHOLD ||
@@ -507,9 +505,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
                 <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-800">
                   <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                   <span>
-                    {resolvedPages.length} pages selected — converting many pages at high resolution
-                    can be slow and memory-hungry. Consider lowering the DPI or selecting fewer
-                    pages.
+                    {t("{count} pages selected — converting many pages at high resolution can be slow and memory-hungry. Consider lowering the DPI or selecting fewer pages.", { count: resolvedPages.length })}
                   </span>
                 </div>
               )}
@@ -517,7 +513,7 @@ export function PdfToImageTool({ format: fixedFormat = "jpeg", chooseFormat = fa
               {state === "error" && error && (
                 <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
                   <AlertCircle size={14} className="shrink-0 mt-0.5" />
-                  <span>Conversion failed: {error.message}</span>
+                  <span>{t("Conversion failed: {message}", { message: t(error.message) })}</span>
                 </div>
               )}
             </>

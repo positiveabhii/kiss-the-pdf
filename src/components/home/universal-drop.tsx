@@ -8,6 +8,7 @@ import { categoryStyle } from "@/config/category-style";
 import { toolIcon } from "@/components/layout/tool-icon";
 import { setPendingFiles } from "@/lib/file-handoff";
 import { cn } from "@/lib/utils";
+import { useLocalizePath, useT } from "@/i18n/client";
 
 const PDF_TOOLS = ["compress-pdf", "edit-pdf", "draw-signature", "split-pdf", "redact-pdf", "protect-pdf", "pdf-to-jpg", "rotate-pdf", "page-numbers", "pdf-to-txt", "chat-with-pdf", "organize-pdf"];
 const MULTI_PDF_TOOLS = ["merge-pdf", ...PDF_TOOLS];
@@ -24,6 +25,8 @@ const isImage = (f: File) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|g
 export function UniversalDrop() {
   const { tools } = useToolIndex();
   const router = useRouter();
+  const t = useT();
+  const localize = useLocalizePath();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -31,7 +34,7 @@ export function UniversalDrop() {
 
   const accept = (list: FileList | File[] | null) => {
     const all = Array.from(list ?? []).filter((f) => isPdf(f) || isImage(f));
-    setNote(list && Array.from(list).length && !all.length ? "That file type isn't supported here. Drop a PDF or an image." : null);
+    setNote(list && Array.from(list).length && !all.length ? t("That file type isn't supported here. Drop a PDF or an image.") : null);
     if (all.length) setFiles(all);
   };
 
@@ -43,7 +46,7 @@ export function UniversalDrop() {
 
   const open = (href: string) => {
     setPendingFiles(files);
-    router.push(href);
+    router.push(localize(href));
   };
 
   return (
@@ -70,20 +73,20 @@ export function UniversalDrop() {
             type="button"
             onClick={() => inputRef.current?.click()}
             className="kp-tile h-12 w-12 shrink-0 -rotate-3 rounded-xl bg-white shadow-chunky-sm transition-transform hover:rotate-0"
-            aria-label={"Choose a file"}
+            aria-label={t("Choose a file")}
           >
             <Plus className="h-6 w-6" strokeWidth={2.75} />
           </button>
           <div className="min-w-0 flex-1 basis-56">
-            <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-ink">{"Got a file? Drop a PDF or image here"}</p>
-            <p className="mt-0.5 text-[13px] font-semibold text-ink">{"We'll show the tools that fit. Nothing leaves this device."}</p>
+            <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-ink">{t("Got a file? Drop a PDF or image here")}</p>
+            <p className="mt-0.5 text-[13px] font-semibold text-ink">{t("We'll show the tools that fit. Nothing leaves this device.")}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={() => inputRef.current?.click()} className="kp-btn-ink !rounded-xl !px-4 !py-2 text-sm">
-              {"Choose file"}
+              {t("Choose file")}
             </button>
             <span className="hidden items-center gap-1 text-[13px] font-bold text-ink sm:flex" aria-hidden="true">
-              <ClipboardPaste size={15} /> {"or paste"} <kbd className="kp-kbd">⌘</kbd>
+              <ClipboardPaste size={15} /> {t("or paste")} <kbd className="kp-kbd">⌘</kbd>
               <kbd className="kp-kbd">V</kbd>
             </span>
           </div>
@@ -94,10 +97,10 @@ export function UniversalDrop() {
           <div className="flex items-center gap-3">
             <span className="kp-tile h-11 w-11 shrink-0 bg-white">{pdfs.length ? <FileText size={20} /> : <ImageIcon size={20} />}</span>
             <div className="min-w-0">
-              <p className="truncate font-display text-lg font-extrabold text-ink">{files.length === 1 ? files[0].name : `${files.length} files`}</p>
-              <p className="text-sm font-semibold text-ink-soft">{(files.length === 1 ? "Pick a tool. Your file opens in it straight away." : "Pick a tool. Your files open in it straight away.")}</p>
+              <p className="truncate font-display text-lg font-extrabold text-ink">{files.length === 1 ? files[0].name : t("{count} files", { count: files.length })}</p>
+              <p className="text-sm font-semibold text-ink-soft">{files.length === 1 ? t("Pick a tool. Your file opens in it straight away.") : t("Pick a tool. Your files open in it straight away.")}</p>
             </div>
-            <button type="button" onClick={() => setFiles([])} className="ml-auto rounded-lg p-1 text-ink hover:bg-white" aria-label={"Clear file"}>
+            <button type="button" onClick={() => setFiles([])} className="ml-auto rounded-lg p-1 text-ink hover:bg-white" aria-label={t("Clear file")}>
               <X size={18} />
             </button>
           </div>
@@ -129,7 +132,7 @@ export function UniversalDrop() {
         type="file"
         multiple
         accept="application/pdf,.pdf,image/*"
-        aria-label={"Choose a PDF or image"}
+        aria-label={t("Choose a PDF or image")}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

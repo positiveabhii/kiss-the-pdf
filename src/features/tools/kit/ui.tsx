@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 /**
  * Building blocks for the non-PDF tools (design, developer, data, business,
@@ -10,6 +11,9 @@ import { cn } from "@/lib/utils";
  * 2px ink outlines, hard shadows. Form inputs (TextInput, NumberInput, Select,
  * Checkbox, RangeInput, ColorInput, Field, Notice) come from core/ui.tsx and
  * SegmentedControl from features/pdf/components/shared.
+ *
+ * String labels and titles are passed through t(): callers mark their English
+ * text with msg() and it shows in the page's language.
  */
 
 /** The tool's outer frame: full width of the editor canvas, left-aligned content. */
@@ -31,11 +35,12 @@ export function Panel({
   className?: string;
   bodyClassName?: string;
 }) {
+  const t = useT();
   return (
     <section className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky-sm", className)}>
       {(title || actions) && (
         <header className="flex min-h-[44px] items-center gap-2 border-b-2 border-ink bg-cream px-3 py-1.5">
-          {title && <h2 className="min-w-0 flex-1 truncate font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{title}</h2>}
+          {title && <h2 className="min-w-0 flex-1 truncate font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{typeof title === "string" ? t(title) : title}</h2>}
           {actions && <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
         </header>
       )}
@@ -47,7 +52,7 @@ export function Panel({
 /** Copies `text` (or the result of calling it) to the clipboard and confirms. */
 export function CopyButton({
   text,
-  label = "Copy",
+  label: labelProp,
   className,
   size = "sm",
 }: {
@@ -56,6 +61,8 @@ export function CopyButton({
   className?: string;
   size?: "sm" | "icon";
 }) {
+  const t = useT();
+  const label = labelProp ? t(labelProp) : t("Copy");
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -87,7 +94,7 @@ export function CopyButton({
         type="button"
         onClick={copy}
         disabled={disabled}
-        aria-label={done ? "Copied" : label}
+        aria-label={done ? t("Copied") : label}
         title={label}
         className={cn("rounded-md p-1.5 text-ink transition-colors hover:bg-butter-soft disabled:opacity-40", className)}
       >
@@ -107,7 +114,7 @@ export function CopyButton({
       )}
     >
       {done ? <Check size={13} /> : <Copy size={13} />}
-      {done ? "Copied" : label}
+      {done ? t("Copied") : label}
     </button>
   );
 }
@@ -129,7 +136,7 @@ export function DownloadButton({
   data,
   fileName,
   mime,
-  label = "Download",
+  label,
   className,
   primary,
 }: {
@@ -141,6 +148,7 @@ export function DownloadButton({
   /** Violet call-to-action style instead of the small outline button. */
   primary?: boolean;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const empty = typeof data === "string" && !data;
   return (
@@ -165,7 +173,7 @@ export function DownloadButton({
       )}
     >
       <Download size={primary ? 16 : 13} />
-      {label}
+      {label ? t(label) : t("Download")}
     </button>
   );
 }
@@ -173,7 +181,7 @@ export function DownloadButton({
 /** Read-only monospaced output with copy (and optional download). */
 export function CodeOutput({
   code,
-  title = "Output",
+  title,
   fileName,
   mime,
   className,
@@ -186,9 +194,10 @@ export function CodeOutput({
   className?: string;
   wrap?: boolean;
 }) {
+  const t = useT();
   return (
     <Panel
-      title={title}
+      title={title ?? t("Output")}
       className={className}
       bodyClassName="p-0"
       actions={
@@ -204,7 +213,7 @@ export function CodeOutput({
           wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre"
         )}
       >
-        {code || <span className="text-ink-muted">Nothing yet.</span>}
+        {code || <span className="text-ink-muted">{t("Nothing yet.")}</span>}
       </pre>
     </Panel>
   );
@@ -212,10 +221,11 @@ export function CodeOutput({
 
 /** Big headline result (the number people came for). */
 export function ResultHero({ label, value, sub, tone = "bg-butter" }: { label: string; value: React.ReactNode; sub?: React.ReactNode; tone?: string }) {
+  const t = useT();
   return (
     <div className={cn("relative overflow-hidden rounded-xl border-2 border-ink p-4 shadow-chunky-sm", tone)}>
       <div className="kp-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-      <p className="relative font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{label}</p>
+      <p className="relative font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{t(label)}</p>
       <p className="relative mt-1 break-words font-display text-[clamp(1.6rem,4vw,2.6rem)] font-extrabold leading-none tracking-tight text-ink" aria-live="polite">
         {value}
       </p>
@@ -232,18 +242,19 @@ export function StatGrid({
   items: { label: string; value: string; hint?: string; copy?: boolean }[];
   columns?: 2 | 3 | 4;
 }) {
+  const t = useT();
   const cols = columns === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
   return (
     <dl className={cn("grid gap-2", cols)}>
       {items.map((it) => (
         // Only <dt>/<dd> inside each group (valid <dl>); the copy button sits in its own <dd>, pinned top-right.
         <div key={it.label} className={cn("group relative min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2", it.copy !== false && "pr-11")}>
-          <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{it.label}</dt>
+          <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t(it.label)}</dt>
           <dd className="mt-0.5 break-words [overflow-wrap:anywhere] font-display text-[17px] font-extrabold text-ink">{it.value}</dd>
-          {it.hint && <dd className="text-[11px] text-ink-muted">{it.hint}</dd>}
+          {it.hint && <dd className="text-[11px] text-ink-muted">{t(it.hint)}</dd>}
           {it.copy !== false && (
             <dd className="absolute right-2 top-2">
-              <CopyButton text={it.value} size="icon" label={`Copy ${it.label}`} className="opacity-60 group-hover:opacity-100" />
+              <CopyButton text={it.value} size="icon" label={t("Copy {label}", { label: t(it.label) })} className="opacity-60 group-hover:opacity-100" />
             </dd>
           )}
         </div>
@@ -254,11 +265,12 @@ export function StatGrid({
 
 /** Horizontal proportion bar with a legend (e.g. principal vs interest). */
 export function BreakdownBar({ parts }: { parts: { label: string; value: number; display?: string; tone?: string }[] }) {
+  const t = useT();
   const total = parts.reduce((s, p) => s + Math.max(0, p.value), 0) || 1;
   const tones = ["bg-violet", "bg-butter", "bg-mint", "bg-coral", "bg-sky", "bg-pink"];
   return (
     <div className="space-y-2">
-      <div className="flex h-5 overflow-hidden rounded-full border-2 border-ink bg-white" role="img" aria-label={parts.map((p) => `${p.label} ${Math.round((p.value / total) * 100)}%`).join(", ")}>
+      <div className="flex h-5 overflow-hidden rounded-full border-2 border-ink bg-white" role="img" aria-label={parts.map((p) => `${t(p.label)} ${Math.round((p.value / total) * 100)}%`).join(", ")}>
         {parts.map((p, i) => (
           <span key={p.label} className={cn("h-full border-ink [&:not(:last-child)]:border-r-2", p.tone ?? tones[i % tones.length])} style={{ width: `${(Math.max(0, p.value) / total) * 100}%` }} />
         ))}
@@ -267,7 +279,7 @@ export function BreakdownBar({ parts }: { parts: { label: string; value: number;
         {parts.map((p, i) => (
           <li key={p.label} className="flex items-center gap-1.5">
             <span className={cn("h-3 w-3 rounded-sm border-2 border-ink", p.tone ?? tones[i % tones.length])} aria-hidden="true" />
-            {p.label} <span className="text-ink-muted">{p.display ?? `${Math.round((p.value / total) * 100)}%`}</span>
+            {t(p.label)} <span className="text-ink-muted">{p.display ?? `${Math.round((p.value / total) * 100)}%`}</span>
           </li>
         ))}
       </ul>
@@ -289,17 +301,18 @@ export function DataTable({
   csvName?: string;
   maxHeight?: string;
 }) {
+  const t = useT();
   const csv = () =>
     [columns, ...rows].map((r) => r.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\n");
   return (
-    <Panel title={caption ?? `${rows.length} rows`} bodyClassName="p-0" actions={csvName ? <DownloadButton data={csv} fileName={csvName} mime="text/csv;charset=utf-8" label="CSV" /> : undefined}>
-      <div role="region" aria-label={caption || "Results table"} tabIndex={0} className="kp-scroll overflow-auto" style={{ maxHeight }}>
+    <Panel title={caption ? t(caption) : t("{count} rows", { count: rows.length })} bodyClassName="p-0" actions={csvName ? <DownloadButton data={csv} fileName={csvName} mime="text/csv;charset=utf-8" label="CSV" /> : undefined}>
+      <div role="region" aria-label={caption ? t(caption) : t("Results table")} tabIndex={0} className="kp-scroll overflow-auto" style={{ maxHeight }}>
         <table className="w-full border-collapse text-left text-[12.5px]">
           <thead className="sticky top-0 z-10 bg-butter-soft">
             <tr>
               {columns.map((c) => (
                 <th key={c} scope="col" className="whitespace-nowrap border-b-2 border-ink px-3 py-2 font-display text-[11px] font-bold uppercase tracking-wide text-ink">
-                  {c}
+                  {t(c)}
                 </th>
               ))}
             </tr>

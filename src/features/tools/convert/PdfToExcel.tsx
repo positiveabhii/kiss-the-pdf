@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { DownloadButton } from "@/features/tools/kit/ui";

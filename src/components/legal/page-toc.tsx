@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { List } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 export interface TocHeading {
   id: string;
@@ -15,6 +16,7 @@ interface PageTocProps {
 
 export function PageToc({ headings }: PageTocProps) {
   const [activeId, setActiveId] = useState<string>("");
+  const t = useT();
 
   useEffect(() => {
     if (!headings.length) return;
@@ -41,11 +43,11 @@ export function PageToc({ headings }: PageTocProps) {
   if (!headings.length) return null;
 
   return (
-    <nav className="hidden w-56 shrink-0 select-none pl-6 text-[13px] xl:block" aria-label="On this page">
+    <nav className="hidden w-56 shrink-0 select-none pl-6 text-[13px] xl:block" aria-label={t("On this page")}>
       <div className="sticky top-24 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <p className="mb-3 flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
           <List size={13} />
-          On this page
+          {t("On this page")}
         </p>
         <ul className="space-y-1.5">
           {headings.map((h) => {
@@ -59,7 +61,7 @@ export function PageToc({ headings }: PageTocProps) {
                     isActive ? "bg-butter font-semibold text-ink" : "text-ink-soft hover:bg-butter-soft hover:text-ink"
                   }`}
                 >
-                  {h.text}
+                  {t(h.text)}
                 </a>
               </li>
             );

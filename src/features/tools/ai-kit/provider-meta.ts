@@ -8,6 +8,8 @@
  * user's key. A custom endpoint only works if that server allows it too.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type ProviderId = "anthropic" | "openai" | "gemini" | "deepseek" | "openrouter" | "custom";
 
 export interface ProviderMeta {
@@ -44,7 +46,7 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     privacyUrl: "https://www.anthropic.com/legal/privacy",
     defaultModel: "claude-opus-5-5",
     nativePdf: true,
-    blurb: "Claude models. Reads PDFs, including scans, directly.",
+    blurb: msg("Claude models. Reads PDFs, including scans, directly."),
   },
   openai: {
     id: "openai",
@@ -55,7 +57,7 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     privacyUrl: "https://openai.com/policies/privacy-policy/",
     defaultModel: "",
     nativePdf: false,
-    blurb: "GPT models. PDFs are sent as extracted text.",
+    blurb: msg("GPT models. PDFs are sent as extracted text."),
   },
   gemini: {
     id: "gemini",
@@ -66,8 +68,8 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     privacyUrl: "https://ai.google.dev/gemini-api/terms",
     defaultModel: "",
     nativePdf: true,
-    blurb: "Gemini models. Reads PDFs, including scans, directly.",
-    note: "On Google's free tier, Google may use what you send to improve its products. A paid (billing-enabled) key is not used that way.",
+    blurb: msg("Gemini models. Reads PDFs, including scans, directly."),
+    note: msg("On Google's free tier, Google may use what you send to improve its products. A paid (billing-enabled) key is not used that way."),
   },
   deepseek: {
     id: "deepseek",
@@ -79,8 +81,8 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     baseUrl: "https://api.deepseek.com",
     defaultModel: "deepseek-chat",
     nativePdf: false,
-    blurb: "Low-cost DeepSeek models. Text only.",
-    note: "DeepSeek's privacy policy says it stores data on servers in the People's Republic of China.",
+    blurb: msg("Low-cost DeepSeek models. Text only."),
+    note: msg("DeepSeek's privacy policy says it stores data on servers in the People's Republic of China."),
   },
   openrouter: {
     id: "openrouter",
@@ -92,21 +94,21 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     baseUrl: "https://openrouter.ai/api/v1",
     defaultModel: "openrouter/auto",
     nativePdf: false,
-    blurb: "One key for hundreds of models: DeepSeek, Llama, Mistral, Qwen, Claude, GPT and more.",
-    note: "OpenRouter forwards your request to the company that runs the model you pick, so that company's policy applies too. You can limit logging and providers in your OpenRouter privacy settings.",
+    blurb: msg("One key for hundreds of models: DeepSeek, Llama, Mistral, Qwen, Claude, GPT and more."),
+    note: msg("OpenRouter forwards your request to the company that runs the model you pick, so that company's policy applies too. You can limit logging and providers in your OpenRouter privacy settings."),
   },
   custom: {
     id: "custom",
     label: "Custom",
-    company: "OpenAI-compatible endpoint",
-    keyHint: "Key, if the server needs one",
+    company: msg("OpenAI-compatible endpoint"),
+    keyHint: msg("Key, if the server needs one"),
     keyUrl: null,
     privacyUrl: null,
     defaultModel: "",
     nativePdf: false,
     keyOptional: true,
-    blurb: "Groq, Together, Mistral, Fireworks, or a local Ollama / LM Studio server.",
-    note: "The server must allow browser requests (CORS). Ollama: start it with OLLAMA_ORIGINS set to this site's address. LM Studio: turn on Enable CORS. Safari blocks http://localhost from an https page; use Chrome, Edge or Firefox for local servers.",
+    blurb: msg("Groq, Together, Mistral, Fireworks, or a local Ollama / LM Studio server."),
+    note: msg("The server must allow browser requests (CORS). Ollama: start it with OLLAMA_ORIGINS set to this site's address. LM Studio: turn on Enable CORS. Safari blocks http://localhost from an https page; use Chrome, Edge or Firefox for local servers."),
   },
 };
 
@@ -114,8 +116,8 @@ export const PROVIDER_IDS = Object.keys(PROVIDERS) as ProviderId[];
 
 /** Base URLs offered as one-click presets for the custom endpoint. */
 export const CUSTOM_PRESETS: { label: string; url: string }[] = [
-  { label: "Ollama (local)", url: "http://localhost:11434/v1" },
-  { label: "LM Studio (local)", url: "http://localhost:1234/v1" },
+  { label: msg("Ollama (local)"), url: "http://localhost:11434/v1" },
+  { label: msg("LM Studio (local)"), url: "http://localhost:1234/v1" },
   { label: "Groq", url: "https://api.groq.com/openai/v1" },
   { label: "Together", url: "https://api.together.xyz/v1" },
   { label: "Mistral", url: "https://api.mistral.ai/v1" },

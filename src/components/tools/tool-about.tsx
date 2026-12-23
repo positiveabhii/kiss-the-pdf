@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { ArrowLeft, ArrowRight, Check, ServerOff } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { categoryStyle } from "@/config/category-style";
@@ -11,6 +11,9 @@ import type { ToolChange } from "@/lib/tool-dates";
 import type { ToolDefinition } from "@/types";
 import type { GuideSection } from "@/content/guides/types";
 import { NEW_TAB } from "@/lib/new-tab";
+import { getLocale, getT } from "@/i18n/server";
+import { LOCALE_INFO } from "@/i18n/locales";
+import { rich } from "@/i18n/rich";
 
 export type AboutStep = { name: string; text: string };
 export type AboutFaq = { question: string; answer: string };
@@ -23,7 +26,7 @@ export type AboutTable = NonNullable<ToolDefinition["tables"]>[number];
  * this section is where the page scrolls to (and what "About & FAQ" in the
  * top bar jumps to). Server component: the text is in the HTML, visible.
  */
-export function ToolAbout({
+export async function ToolAbout({
   tool,
   aboutHeading,
   intro,
@@ -63,15 +66,18 @@ export function ToolAbout({
   tables?: AboutTable[];
 }) {
   const style = categoryStyle(tool.category);
+  const locale = await getLocale();
+  const t = await getT(locale);
+  const tag = LOCALE_INFO[locale].tag;
   return (
     <section id="about-tool" aria-labelledby="about-tool-heading" className="scroll-mt-[74px] border-t-2 border-ink bg-cream px-4 py-10 sm:px-8 sm:py-14">
       <div className="mx-auto max-w-6xl space-y-10">
         {/* Summary */}
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
           <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">About this tool</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t("About this tool")}</p>
             <h2 id="about-tool-heading" className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
-              {aboutHeading || `About ${tool.name}`}
+              {aboutHeading || t("About {name}", { name: tool.name })}
             </h2>
             <p className="mt-4 max-w-3xl text-[16px] leading-[1.75] text-ink-soft">
               <GuideText text={intro} />
@@ -90,28 +96,31 @@ export function ToolAbout({
             )}
             <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-ink-muted">
               <span>
-                Built and maintained by{" "}
-                <Link href="/about" className="text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
-                  {siteConfig.author.name}
-                </Link>
+                {rich(t("Built and maintained by <a>{author}</a>", { author: siteConfig.author.name }), {
+                  a: (c) => (
+                    <Link href="/about" className="text-ink underline decoration-violet/50 decoration-2 underline-offset-[3px] hover:decoration-violet">
+                      {c}
+                    </Link>
+                  ),
+                })}
               </span>
               {updated && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    Updated <time dateTime={updated}>{formatDate(updated)}</time>
+                    {rich(t("Updated <d>{date}</d>", { date: formatDate(updated, tag) }), { d: (c) => <time dateTime={updated}>{c}</time> })}
                   </span>
                 </>
               )}
             </p>
             {changes.length > 0 && (
               <div className="mt-3 text-[13px] text-ink-muted">
-                <p className="font-semibold">Recent changes</p>
+                <p className="font-semibold">{t("Recent changes")}</p>
                 <ul className="mt-1 space-y-0.5">
                   {changes.map((c) => (
                     <li key={`${c.date}-${c.subject}`} className="flex gap-2">
                       <time dateTime={c.date} className="shrink-0 tabular-nums">
-                        {formatDate(c.date)}
+                        {formatDate(c.date, tag)}
                       </time>
                       <span className="text-ink-soft">{c.subject}</span>
                     </li>
@@ -122,29 +131,29 @@ export function ToolAbout({
           </div>
 
           {/* Proof of the no-upload claim, the same two checks on every tool. */}
-          <aside aria-label="Check that nothing is uploaded" className="kp-card bg-mint-soft p-5">
+          <aside aria-label={t("Check that nothing is uploaded")} className="kp-card bg-mint-soft p-5">
             <p className="flex items-center gap-2 font-display text-[17px] font-extrabold text-ink">
-              <ServerOff size={18} aria-hidden="true" /> Your file stays on this device
+              <ServerOff size={18} aria-hidden="true" /> {t("Your file stays on this device")}
             </p>
             <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-              {tool.name} runs in this browser tab. There is no upload step, so you can check it yourself:
+              {t("{name} runs in this browser tab. There is no upload step, so you can check it yourself:", { name: tool.name })}
             </p>
             <ol className="mt-3 space-y-2 text-[14px] leading-relaxed text-ink">
               <li className="flex gap-2.5">
                 <span className="kp-tile h-6 w-6 shrink-0 rounded-full bg-white font-display text-[12px] font-extrabold">1</span>
-                <span>Open your browser&apos;s developer tools, go to the Network tab, then use the tool. No request carries your file.</span>
+                <span>{t("Open your browser's developer tools, go to the Network tab, then use the tool. No request carries your file.")}</span>
               </li>
               <li className="flex gap-2.5">
                 <span className="kp-tile h-6 w-6 shrink-0 rounded-full bg-white font-display text-[12px] font-extrabold">2</span>
-                <span>Or load this page, switch on airplane mode, and run it. It still works.</span>
+                <span>{t("Or load this page, switch on airplane mode, and run it. It still works.")}</span>
               </li>
             </ol>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               <Link href="/check-if-pdf-tool-uploads-files" className="inline-flex items-center gap-1 text-[13px] font-bold text-violet-deep underline-offset-4 hover:underline">
-                How to check any tool for uploads <ArrowRight size={13} aria-hidden="true" />
+                {t("How to check any tool for uploads")} <ArrowRight size={13} aria-hidden="true" />
               </Link>
               <Link href="/privacy" className="inline-flex items-center gap-1 text-[13px] font-bold text-violet-deep underline-offset-4 hover:underline">
-                How your data is handled <ArrowRight size={13} aria-hidden="true" />
+                {t("How your data is handled")} <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           </aside>
@@ -208,7 +217,7 @@ export function ToolAbout({
                   if (block.type === "tip") {
                     return (
                       <p key={idx} className="rounded-xl border-2 border-ink bg-butter-soft px-4 py-3 text-[14px] font-medium leading-relaxed text-ink">
-                        <strong className="mr-1 font-extrabold">Tip:</strong>
+                        <strong className="mr-1 font-extrabold">{t("Tip:")}</strong>
                         <GuideText text={block.text} />
                       </p>
                     );
@@ -270,20 +279,20 @@ export function ToolAbout({
           <div>
             <SectionHeading>{relatedHeading}</SectionHeading>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((t) => {
-                const s = categoryStyle(t.category);
+              {related.map((rt) => {
+                const s = categoryStyle(rt.category);
                 return (
-                  <li key={t.id}>
-                    <Link href={t.href} {...NEW_TAB} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
+                  <li key={rt.id}>
+                    <Link href={rt.href} {...NEW_TAB} className="kp-card kp-card-hover group flex h-full items-start gap-3 p-4">
                       <span className={cn("kp-tile h-10 w-10 shrink-0", s.tile)}>
-                        <ToolIcon name={t.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
+                        <ToolIcon name={rt.icon} size={17} strokeWidth={2.2} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center justify-between gap-2">
-                          <span className="font-display text-[15.5px] font-extrabold tracking-tight text-ink">{t.name}</span>
+                          <span className="font-display text-[15.5px] font-extrabold tracking-tight text-ink">{rt.name}</span>
                           <ArrowRight size={15} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                         </span>
-                        <span className="mt-1 block text-[13px] leading-relaxed text-ink-soft">{t.description}</span>
+                        <span className="mt-1 block text-[13px] leading-relaxed text-ink-soft">{rt.description}</span>
                       </span>
                     </Link>
                   </li>

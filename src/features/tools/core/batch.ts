@@ -1,4 +1,8 @@
 import type { ToolOutput } from "./ToolResult";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const english = makeTranslate(undefined);
 
 /**
  * The DOM-free half of batch mode (see BatchRunner.tsx for the UI and the
@@ -305,12 +309,12 @@ export function batchResultFrom(output: ToolOutput): BatchFileResult {
   if (output.kind === "files") {
     return {
       ok: false,
-      reason: "This tool made several files from this PDF, which batch mode can't collect. Process this file on its own.",
+      reason: msg("This tool made several files from this PDF, which batch mode can't collect. Process this file on its own."),
     };
   }
   return {
     ok: false,
-    reason: "This tool produced a report instead of a file for this PDF. Process this file on its own to see it.",
+    reason: msg("This tool produced a report instead of a file for this PDF. Process this file on its own to see it."),
   };
 }
 
@@ -336,18 +340,22 @@ export function describeSkipped(
   rejectedNames: string[],
   emptyFolders: string[],
   overflow: number,
-  limit: number = BATCH_MAX_FILES
+  limit: number = BATCH_MAX_FILES,
+  /** The page's translator (useT()); English by default. */
+  t: Translate = english
 ): string | null {
   const parts: string[] = [];
-  if (rejectedNames.length === 1) parts.push(`${listNames(rejectedNames)} isn't a PDF, so it was left out.`);
+  if (rejectedNames.length === 1) parts.push(t("{names} isn't a PDF, so it was left out.", { names: listNames(rejectedNames) }));
   else if (rejectedNames.length > 1) {
-    parts.push(`${rejectedNames.length} files aren't PDFs, so they were left out: ${listNames(rejectedNames)}.`);
+    parts.push(t("{count} files aren't PDFs, so they were left out: {names}.", { count: rejectedNames.length, names: listNames(rejectedNames) }));
   }
-  if (emptyFolders.length === 1) parts.push(`No PDFs were found in the folder ${listNames(emptyFolders)}.`);
-  else if (emptyFolders.length > 1) parts.push(`No PDFs were found in these folders: ${listNames(emptyFolders)}.`);
+  if (emptyFolders.length === 1) parts.push(t("No PDFs were found in the folder {names}.", { names: listNames(emptyFolders) }));
+  else if (emptyFolders.length > 1) parts.push(t("No PDFs were found in these folders: {names}.", { names: listNames(emptyFolders) }));
   if (overflow > 0) {
     parts.push(
-      `A batch takes up to ${limit} files, so ${overflow} ${overflow === 1 ? "file was" : "files were"} left out. Run them as a second batch.`
+      overflow === 1
+        ? t("A batch takes up to {limit} files, so 1 file was left out. Run it as a second batch.", { limit })
+        : t("A batch takes up to {limit} files, so {count} files were left out. Run them as a second batch.", { limit, count: overflow })
     );
   }
   return parts.length ? parts.join(" ") : null;

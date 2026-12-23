@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PREFIXED_LOCALES } from "./src/i18n/locales";
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, USER_CODE_CONTENT_SECURITY_POLICY, USER_CODE_PATHS } from "./src/lib/security-headers";
 
 /**
@@ -160,6 +161,15 @@ const ALTERNATIVE_PAGES: Record<string, string> = {
   "stirling-pdf-alternative": "/tools",
 };
 
+/**
+ * Languages: English pages keep their unprefixed URLs (/merge-pdf) and are
+ * served from the /en/... routes under src/app/[lang]; other languages are
+ * real paths (/es/merge-pdf). Root-level routes (sitemaps, OG images, API,
+ * search data) are not language pages.
+ */
+const LANG_ALT = PREFIXED_LOCALES.join("|");
+const NOT_A_PAGE = `(?!(?:en|${LANG_ALT})(?:/|$)|api/|og/|sitemap/|tool-search/|_next/)`;
+
 const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
@@ -180,7 +190,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY }],
       },
       // Tools that preview code the visitor writes (CDN scripts, remote stylesheets) get a looser script/style policy.
-      ...USER_CODE_PATHS.map((source) => ({
+      ...USER_CODE_PATHS.flatMap((path) => [path, `/:lang(${LANG_ALT})${path}`]).map((source) => ({
         source,
         headers: [{ key: "Content-Security-Policy", value: USER_CODE_CONTENT_SECURITY_POLICY }],
       })),
@@ -233,11 +243,21 @@ const nextConfig: NextConfig = {
       { source: "/guides/:path*", destination: "/tools", permanent: true },
       // The competitor comparison pages were removed (Dec 2026).
       ...Object.entries(ALTERNATIVE_PAGES).map(([slug, destination]) => ({ source: `/${slug}`, destination, permanent: true })),
-      // The site is English-only: the former Hindi and Portuguese pages (Dec 2026)
-      // go to their English equivalents.
-      { source: "/:lang(hi|pt)", destination: "/", permanent: true },
-      { source: "/:lang(hi|pt)/:path*", destination: "/:path*", permanent: true },
+      // English has no prefix: /en/... is the internal route, never a public URL.
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
     ];
+  },
+  async rewrites() {
+    return {
+      // After files, so public/ files, sitemaps and other root routes are served as they are.
+      afterFiles: [
+        { source: "/", destination: "/en" },
+        { source: `/:path(${NOT_A_PAGE}.+)`, destination: "/en/:path" },
+      ],
+      beforeFiles: [],
+      fallback: [],
+    };
   },
 };
 

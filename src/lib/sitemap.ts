@@ -8,6 +8,11 @@ import { HUB_SLUG, casePath, useCases } from "@/content/use-cases";
 import { getAllTemplates, templatePath } from "@/lib/templates";
 import { CONTENT_REVIEWED } from "@/lib/site-facts";
 import { HOME_UPDATED, toolDates } from "@/lib/tool-dates";
+import { PAGE_SEO, CATEGORY_SEO } from "@/config/seo/pages";
+import { categorySlug } from "@/config/categories";
+import { PREFIXED_LOCALES, localizePath, type Locale } from "@/i18n/locales";
+import { loadCatalog } from "@/i18n/catalogs";
+import { isFullyTranslated, loadToolTranslations } from "@/i18n/tool-content";
 
 /**
  * The sitemap is split by section: /sitemap.xml is an index
@@ -22,6 +27,9 @@ import { HOME_UPDATED, toolDates } from "@/lib/tool-dates";
  */
 export const SITEMAP_SECTIONS = ["pages", "pdf", "tools", "presets", "fonts", "templates"] as const;
 export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
+
+/** One sitemap per other language (/sitemap/lang-es.xml), listing only that language's fully translated pages. */
+export const LOCALE_SITEMAPS = PREFIXED_LOCALES.map((l) => `lang-${l}` as const);
 
 export type SitemapEntry = { url: string; lastModified?: string };
 
@@ -108,6 +116,32 @@ export function sitemapEntries(section: SitemapSection): SitemapEntry[] {
   }
 }
 
+/**
+ * A language's indexable pages: the same rule the pages use for their own
+ * canonical (src/i18n/page-meta.ts, src/i18n/tool-content.ts), so the sitemap
+ * never lists a page that points its canonical at English.
+ */
+export async function localeSitemapEntries(locale: Locale): Promise<SitemapEntry[]> {
+  const catalog = await loadCatalog(locale);
+  const has = (copy: { title: string; description: string } | undefined) => !!copy && !!catalog[copy.title] && !!catalog[copy.description];
+  const out: SitemapEntry[] = [];
+  const add = (path: string, iso?: string) => out.push(entry(localizePath(path, locale), iso));
+  const seo = PAGE_SEO as Record<string, { title: string; description: string }>;
+  for (const [key, copy] of Object.entries(seo)) {
+    if (has(copy)) add(key === "home" ? "/" : `/${key}`, key === "home" || key === "tools" ? (HOME_UPDATED ?? CONTENT_REVIEWED) : CONTENT_REVIEWED);
+  }
+  for (const category of CATEGORIES) {
+    if (has(CATEGORY_SEO[categorySlug(category)])) add(categoryHref(category), CONTENT_REVIEWED);
+  }
+  const trs = await loadToolTranslations(locale);
+  for (const tool of tools) {
+    if (isIndexable(tool.href.replace(/^\//, "")) && isFullyTranslated(tool, trs[tool.id])) {
+      add(tool.href, tool.updated ?? toolDates(tool.id).updated ?? CONTENT_REVIEWED);
+    }
+  }
+  return out;
+}
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function xmlResponse(xml: string): Response {
@@ -122,6 +156,6 @@ export function urlsetXml(entries: SitemapEntry[]): string {
 }
 
 export function sitemapIndexXml(): string {
-  const items = SITEMAP_SECTIONS.map((id) => `<sitemap>\n<loc>${siteConfig.url}/sitemap/${id}.xml</loc>\n</sitemap>`).join("\n");
+  const items = [...SITEMAP_SECTIONS, ...LOCALE_SITEMAPS].map((id) => `<sitemap>\n<loc>${siteConfig.url}/sitemap/${id}.xml</loc>\n</sitemap>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`;
 }

@@ -167,12 +167,14 @@ KissThePDF is better because of the people who have given their time to it. Than
 <a href="https://github.com/TariQMah"><img src="public/contributors/tariqmah.png" width="64" height="64" alt="Tariq Mahmood" /></a>
 <a href="https://github.com/AmmarBasha2011"><img src="public/contributors/ammarbasha2011.png" width="64" height="64" alt="Ammar Elkhateeb" /></a>
 <a href="https://github.com/Valexander7"><img src="public/contributors/valexander7.png" width="64" height="64" alt="Valexander7" /></a>
+<a href="https://github.com/RavikantBedi"><img src="public/contributors/ravikantbedi.png" width="64" height="64" alt="Ravikant Bedi" /></a>
 
 - [Abhi Jain (@positiveabhii)](https://github.com/positiveabhii), maintainer
 - [Steven ML (@zer0sh)](https://github.com/zer0sh)
 - [Tariq Mahmood (@TariQMah)](https://github.com/TariQMah)
 - [Ammar Elkhateeb (@AmmarBasha2011)](https://github.com/AmmarBasha2011)
-- [@Valexander7](https://github.com/Valexander7): non-Latin text in PDF form defaults and options ([#63](https://github.com/positiveabhii/kiss-the-pdf/pull/63))
+- [@Valexander7](https://github.com/Valexander7): non-Latin text in PDF form defaults and options ([#63](https://github.com/positiveabhii/kiss-the-pdf/pull/63)), readable résumé section headings in extracted PDF text ([#61](https://github.com/positiveabhii/kiss-the-pdf/pull/61))
+- [Ravikant Bedi (@RavikantBedi)](https://github.com/RavikantBedi): precise CSV correlations for large, closely spaced values ([#64](https://github.com/positiveabhii/kiss-the-pdf/pull/64))
 
 Want to see your face here? Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick up an issue. Every merged pull request counts, from a typo fix to a whole new tool.
 

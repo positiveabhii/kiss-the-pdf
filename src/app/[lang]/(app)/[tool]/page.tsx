@@ -10,6 +10,9 @@ import { getUseCase, useCases } from "@/content/use-cases";
 import { UseCasePage } from "@/components/use-cases/use-case-page";
 import { caseMetadata } from "@/components/use-cases/metadata";
 import { isIndexable } from "@/config/seo/index-policy";
+import { getLocale } from "@/i18n/server";
+import { toolLanguages, localizeTool } from "@/i18n/tool-content";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 
 interface Props {
   params: Promise<{
@@ -47,21 +50,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: { absolute: `Page Not Found (404) | ${siteConfig.name}` },
     };
   }
-  const { toolConfig, variant } = resolved;
+  const { toolConfig: english, variant } = resolved;
+  const locale = await getLocale();
+  // Preset pages are English-only for now; other languages show them with translated chrome and an English canonical.
+  const { tool: toolConfig } = variant ? { tool: english } : await localizeTool(english, locale);
 
   return pageMetadata({
     title: toolConfig.seoTitle,
     description: toolConfig.seoDescription,
-    path: toolConfig.href,
+    path: english.href,
     // The tool's own search phrases only (see the note on siteConfig.keywords).
     keywords: toolConfig.keywords,
-    image: toolOgImage(toolConfig.id, toolConfig.name),
+    image: toolOgImage(english.id, english.name),
     // Kept out of the index and the sitemap by src/config/seo/index-policy.ts.
     noindex: !isIndexable(resolvedParams.tool, variant?.baseToolId),
+    locale,
+    languages: variant ? [] : await toolLanguages(english),
   });
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  // Other languages render on first visit and are cached (keeps the build from growing 15×).
+  if ((await getLocale()) !== DEFAULT_LOCALE) return [];
   return [
     ...tools.map((tool) => ({ tool: tool.id })),
     ...toolVariants.map((v) => ({ tool: v.slug })),
@@ -79,5 +89,7 @@ export default async function ToolPage({ params }: Props) {
     notFound();
   }
   const { toolConfig, baseId, variant } = resolved;
-  return <ToolPageView toolConfig={toolConfig} baseId={baseId} variant={variant} />;
+  const locale = await getLocale();
+  const localized = variant ? { tool: toolConfig, complete: locale === DEFAULT_LOCALE } : await localizeTool(toolConfig, locale);
+  return <ToolPageView toolConfig={localized.tool} baseId={baseId} variant={variant} translated={localized.complete} />;
 }

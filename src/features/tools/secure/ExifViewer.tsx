@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { ExternalLink, Loader2, MapPin, ShieldAlert, ShieldCheck } from "lucide-react";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Notice, SecondaryButton } from "@/features/tools/core/ui";

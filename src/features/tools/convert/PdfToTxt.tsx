@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Check, Copy, Download, Undo2 } from "lucide-react";
 
 import { SimplePdfTool } from "../core/SimplePdfTool";

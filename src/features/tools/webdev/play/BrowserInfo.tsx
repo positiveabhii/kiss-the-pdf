@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { CopyButton, DownloadButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { aspectRatio, reportText, utcOffsetLabel, yesNo, type InfoSection } from "./browser-info-core";

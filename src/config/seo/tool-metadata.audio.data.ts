@@ -124,9 +124,9 @@ export const TOOL_SEO_AUDIO: Record<string, ToolSeo> = {
     lead: "Measure the loudness of a file with this LUFS meter before you publish it.",
   },
   "free-sound-effects": {
-    title: "Free Sound Effects & Music – CC0, No Sign-Up",
+    title: "Free Sound Effects MP3 Download – No Copyright, CC0",
     description: "Free sound effects and music loops you can use anywhere: original CC0 whooshes, clicks, ambience and music beds. Preview and download MP3.",
-    h1: "Free Sound Effects and Music Loops (CC0)",
+    h1: "Free Sound Effects and Music – No Copyright (CC0)",
     subtitle: "Original whooshes, UI sounds, game sounds, ambience and music beds, made by KissThePDF and free for any use.",
     aboutHeading: "About This Original Sound Library",
     h2s: ["How to Download Free Sound Effects", "Free Sound Effects: Questions & Answers", "More Audio Tools"],

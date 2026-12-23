@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import { Loader2, Search, X } from "lucide-react";
 

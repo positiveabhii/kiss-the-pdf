@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/i18n/client";
 import { useEffect, useMemo, useState } from "react";
 import { useToolIndex } from "@/components/tool-index-provider";
 import { Sidebar } from "./sidebar";
@@ -49,7 +49,7 @@ function useFileShortcuts() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   useFileShortcuts();

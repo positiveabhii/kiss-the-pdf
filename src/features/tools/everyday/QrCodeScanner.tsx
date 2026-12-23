@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import jsQR from "jsqr";
 import { Camera, CameraOff, ExternalLink, Eye, EyeOff, ImageUp } from "lucide-react";
 import { Notice, Select } from "@/features/tools/core/ui";

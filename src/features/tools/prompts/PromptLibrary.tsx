@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { ExternalLink, Paperclip, RotateCcw, Search } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
 import { CopyButton, Panel, Workbench } from "@/features/tools/kit/ui";

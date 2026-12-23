@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { usePagePath, useT } from "@/i18n/client";
+import Link from "@/i18n/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ToolIndexEntry } from "@/config/tool-index";
 import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
@@ -33,12 +33,14 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = Object.fromEntries(
 const PREVIEW = 3;
 
 export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, forceOpen, onNavigate }: SidebarGroupProps) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
+  const t = useT();
   /** The category's name in the page's language ("Organization" in English). */
-  const name = categoryName(title);
+  const englishName = categoryName(title);
+  const name = t(englishName);
   /** "Design tools" stays as it is; "Convert" becomes "Convert tools" (never "Design tools tools"). */
-  const toolsLabel = /\btools$/i.test(name) ? name : `${name} tools`;
-  const activeIndex = tools.findIndex((t) => t.href === pathname);
+  const toolsLabel = /\btools$/i.test(englishName) ? name : t("{name} tools", { name });
+  const activeIndex = tools.findIndex((tool) => tool.href === pathname);
   const hasActiveTool = activeIndex >= 0;
   const style = categoryStyle(title);
   const CategoryIcon = CATEGORY_ICONS[title] ?? FALLBACK_ICON;
@@ -56,7 +58,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
     return (
       <Link
         href={allHref}
-        title={`${name} · ${tools.length} tools`}
+        title={t("{name} · {count} tools", { name, count: tools.length })}
         aria-label={`${toolsLabel} (${tools.length})`}
         className={cn("kp-tile mx-auto my-1 flex h-10 w-10", style.tile, isCurrent && "ring-2 ring-violet ring-offset-2 ring-offset-cream")}
       >
@@ -100,7 +102,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           disabled={forceOpen}
           aria-expanded={expanded}
           aria-controls={panelId}
-          aria-label={`${toolsLabel} list`}
+          aria-label={t("{name} list", { name: toolsLabel })}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
           {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
@@ -135,7 +137,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           {!forceOpen && tools.length > visible.length && (
             <li>
               <Link href={allHref} onClick={onNavigate} className="block px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:text-violet">
-                {`All ${tools.length} →`}
+                {t("All {count} →", { count: tools.length })}
               </Link>
             </li>
           )}

@@ -2,6 +2,7 @@
 
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 import { BrandMark } from "./brand-mark";
 import { SidebarContent } from "./sidebar-content";
 
@@ -12,6 +13,7 @@ interface SidebarProps {
 
 /** Desktop sidebar: brand row, search, Home/Recent/Favorites, tool categories, footer links. */
 export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
+  const t = useT();
   return (
     <aside
       className={cn(
@@ -24,7 +26,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="rounded-lg border-2 border-transparent p-1.5 text-ink transition-colors hover:border-ink hover:bg-white"
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={isCollapsed ? t("Expand sidebar") : t("Collapse sidebar")}
         >
           {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </button>

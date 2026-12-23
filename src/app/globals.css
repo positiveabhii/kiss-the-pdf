@@ -924,3 +924,11 @@ pre.bg-ink,
 /* Rule lines drawn as thin ink bars (section titles, top-bar separators). */
 .h-0\.5.bg-ink { height: 1px; background-color: color-mix(in srgb, var(--color-ink) 20%, transparent); }
 .w-0\.5.bg-ink { width: 1px; background-color: color-mix(in srgb, var(--color-ink) 20%, transparent); }
+
+/*
+ * Languages whose scripts break or crowd with letter-spacing (Arabic letters must
+ * join; Indic conjuncts and CJK glyphs overlap with the headings' negative tracking).
+ */
+html:is([lang="ar"], [lang="hi"], [lang="bn"], [lang="ta"], [lang="ja"], [lang="zh-Hans"]) * {
+  letter-spacing: 0 !important;
+}

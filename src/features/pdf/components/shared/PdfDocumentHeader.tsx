@@ -2,6 +2,7 @@
 
 import { formatFileSize } from "../../utils/format-file-size";
 import { FileText, RefreshCw, Trash2 } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface PdfDocumentHeaderProps {
   filename: string;
@@ -18,6 +19,7 @@ export function PdfDocumentHeader({
   onReplace,
   onRemove,
 }: PdfDocumentHeaderProps) {
+  const t = useT();
   const handleReplace = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) onReplace(file);
@@ -33,7 +35,7 @@ export function PdfDocumentHeader({
         <div className="min-w-0">
           <p className="text-xs font-semibold text-ink truncate">{filename}</p>
           <p className="text-[11px] font-mono text-ink-muted mt-0.5">
-            {pageCount > 0 ? (pageCount === 1 ? `${formatFileSize(fileSize)} · ${pageCount} page` : `${formatFileSize(fileSize)} · ${pageCount} pages`) : formatFileSize(fileSize)}
+            {pageCount > 0 ? (pageCount === 1 ? t("{size} · 1 page", { size: formatFileSize(fileSize) }) : t("{size} · {count} pages", { size: formatFileSize(fileSize), count: pageCount })) : formatFileSize(fileSize)}
           </p>
         </div>
       </div>
@@ -41,7 +43,7 @@ export function PdfDocumentHeader({
       <div className="flex items-center gap-1.5 shrink-0">
         <label className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-ink-soft bg-white border-2 border-ink hover:bg-paper hover:border-ink/20 rounded cursor-pointer transition-colors shadow-chunky-sm">
           <RefreshCw className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
-          <span>{"Replace"}</span>
+          <span>{t("Replace")}</span>
           <input type="file" accept="application/pdf" onChange={handleReplace} className="sr-only" />
         </label>
         <button
@@ -50,7 +52,7 @@ export function PdfDocumentHeader({
           className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-ink-soft hover:text-red-700 hover:bg-red-50 rounded transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5 text-ink-muted hover:text-red-600" aria-hidden="true" />
-          <span>{"Remove"}</span>
+          <span>{t("Remove")}</span>
         </button>
       </div>
     </div>

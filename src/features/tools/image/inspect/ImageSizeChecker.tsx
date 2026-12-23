@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Check, Trash2, X, XCircle } from "lucide-react";
 import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { Checkbox, Field, Notice, NumberInput, Select, SecondaryButton } from "@/features/tools/core/ui";

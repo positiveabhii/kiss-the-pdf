@@ -1,5 +1,4 @@
 /** Home: the dashboard, inside the app shell (sidebar + top bar). */
-import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { FaqSection } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
@@ -10,14 +9,16 @@ import { ValueProps } from "@/components/home/value-props";
 import { FocusRooms } from "@/components/home/focus-rooms";
 import { OpenSource } from "@/components/home/open-source";
 import { CONTRIBUTORS, REPO, REPO_LINKS } from "@/components/home/repo-snapshot";
-import { pageMetadata } from "@/lib/seo";
+import { localizedMetadata } from "@/i18n/page-meta";
+import { getT } from "@/i18n/server";
 import { PAGE_SEO } from "@/config/seo/pages";
 import { jsonLd } from "@/lib/json-ld";
 import { authorRef, publisherRef, sourceCodeJsonLd } from "@/lib/schema";
 import { FILE_SIZE_STATEMENT, PDF_TOOL_COUNT, TOOL_COUNT, TOOL_COUNT_LABEL } from "@/lib/site-facts";
 import { HOME_UPDATED } from "@/lib/tool-dates";
 
-export const metadata: Metadata = pageMetadata({
+export function generateMetadata() {
+  return localizedMetadata({
   ...PAGE_SEO.home,
   path: "/",
   absoluteTitle: true,
@@ -38,7 +39,10 @@ export const metadata: Metadata = pageMetadata({
     "free online tools",
     "tools without upload",
   ],
-});
+  },
+  // The H1: the home page counts as translated only once its headline is.
+  ["Free, open-source PDF & file tools that <m>never upload</m> your files"]);
+}
 
 /**
  * Section order: hero (H1, promise, file drop as the main action; search,
@@ -47,7 +51,8 @@ export const metadata: Metadata = pageMetadata({
  * #verify) → the focus rooms (Book Reader, Video Player; #focus) → the toolbox (PDF as one tile, then every other category) → open
  * source and contributors (#open-source) → FAQ → footer.
  */
-export default function Home() {
+export default async function Home() {
+  const t = await getT();
   // Organization and WebSite are emitted once for every page by the root layout.
   const jsonLdApp = {
     "@context": "https://schema.org",
@@ -62,12 +67,12 @@ export default function Home() {
     "browserRequirements": "Requires JavaScript.",
     "isAccessibleForFree": true,
     "featureList": [
-      `${PDF_TOOL_COUNT} PDF tools: merge, split, compress, edit, sign, convert, protect and redact`,
-      "Invoices, quotations and receipts as PDF, with GST support",
-      "Free fonts, design, developer, data, text and everyday tools",
-      "Files and text are processed in the browser and never uploaded",
-      "Optional AI features with your own API key",
-      "Open source under the MIT licence",
+      t("{count} PDF tools: merge, split, compress, edit, sign, convert, protect and redact", { count: PDF_TOOL_COUNT }),
+      t("Invoices, quotations and receipts as PDF, with GST support"),
+      t("Free fonts, design, developer, data, text and everyday tools"),
+      t("Files and text are processed in the browser and never uploaded"),
+      t("Optional AI features with your own API key"),
+      t("Open source under the MIT licence"),
     ],
     "license": "https://opensource.org/licenses/MIT",
     "isBasedOn": sourceCodeJsonLd(),

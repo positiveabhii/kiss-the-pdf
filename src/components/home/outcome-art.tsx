@@ -1,5 +1,8 @@
 import { ArrowRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Translate } from "@/i18n/format";
+
+const same: Translate = (s) => s;
 
 /**
  * Small "show the result" scenes for the non-PDF outcomes on the home page
@@ -29,12 +32,12 @@ function Label({ children, className }: { children: React.ReactNode; className?:
   );
 }
 
-function Scene({ kind }: { kind: OutcomeKind }) {
+function Scene({ kind, t }: { kind: OutcomeKind; t: Translate }) {
   switch (kind) {
     case "invoice":
       return (
         <Card className="flex h-28 w-24 flex-col gap-1 p-2">
-          <span className="font-display text-[9px] font-extrabold uppercase tracking-wide text-ink">Tax invoice</span>
+          <span className="font-display text-[9px] font-extrabold uppercase tracking-wide text-ink">{t("Tax invoice")}</span>
           {[90, 70, 80].map((w) => (
             <span key={w} className="flex items-center justify-between gap-1">
               <span className="h-1.5 rounded-full bg-ink/15" style={{ width: `${w - 30}%` }} />
@@ -53,14 +56,14 @@ function Scene({ kind }: { kind: OutcomeKind }) {
         <div className="flex items-center gap-3">
           <Card className="flex h-20 w-20 flex-col items-center justify-center bg-plum-soft">
             <span className="font-display text-3xl font-extrabold leading-none text-ink/40">Aa</span>
-            <Label>Gotham · paid</Label>
+            <Label>{t("Gotham · paid")}</Label>
           </Card>
           <Arrow />
           <Card className="flex h-20 w-20 flex-col items-center justify-center">
             <span className="text-3xl font-bold leading-none text-ink" style={{ fontFamily: "Montserrat, var(--font-display), sans-serif" }}>
               Aa
             </span>
-            <Label className="bg-mint">Free · OFL</Label>
+            <Label className="bg-mint">{t("Free · OFL")}</Label>
           </Card>
         </div>
       );
@@ -92,12 +95,12 @@ function Scene({ kind }: { kind: OutcomeKind }) {
   }
 }
 
-export function OutcomeArt({ kind, tone = "bg-butter-soft", className }: { kind: OutcomeKind; tone?: string; className?: string }) {
+export function OutcomeArt({ kind, tone = "bg-butter-soft", className, t = same }: { kind: OutcomeKind; tone?: string; className?: string; t?: Translate }) {
   return (
     <figure className={cn("relative flex items-center justify-center overflow-hidden rounded-2xl border-2 border-ink p-6", tone, className)} aria-hidden="true">
       <div className="kp-stripes pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative scale-[0.8]">
-        <Scene kind={kind} />
+        <Scene kind={kind} t={t} />
       </div>
     </figure>
   );

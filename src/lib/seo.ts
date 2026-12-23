@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_LOCALE, LOCALE_INFO, localizePath, type Locale } from "@/i18n/locales";
 
 /**
  * One place that builds a page's search and social metadata, so the title,
@@ -46,24 +47,46 @@ export type PageSeo = {
   article?: { publishedTime: string; modifiedTime?: string; section?: string; tags?: string[] };
   /** Keep the page out of the index but let its links be followed. */
   noindex?: boolean;
+  /** The page's language (default English). `path` stays the English path; it is prefixed here. */
+  locale?: Locale;
+  /**
+   * Languages this page is fully translated into (English is always one). They are
+   * listed as hreflang alternates; a language version that is not in the list
+   * points its canonical at the English page instead of competing with it.
+   */
+  languages?: readonly Locale[];
 };
+
+/** hreflang alternates for a page that exists in `languages`, plus x-default (English). */
+export function languageAlternates(path: string, languages: readonly Locale[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of new Set<Locale>([DEFAULT_LOCALE, ...languages])) out[LOCALE_INFO[l].tag] = absoluteUrl(localizePath(path, l));
+  out["x-default"] = absoluteUrl(path);
+  return out;
+}
 
 export function pageMetadata(page: PageSeo): Metadata {
   const title = page.absoluteTitle ? page.title : fullTitle(page.title, page.titleSuffix);
-  const url = absoluteUrl(page.path);
+  const locale = page.locale ?? DEFAULT_LOCALE;
+  const languages = page.languages ?? [];
+  const translated = locale === DEFAULT_LOCALE || languages.includes(locale);
+  const url = absoluteUrl(translated ? localizePath(page.path, locale) : page.path);
   const image = absoluteUrl(page.image?.url ?? siteConfig.ogImage);
   return {
     title: { absolute: title },
     description: page.description,
     ...(page.keywords?.length ? { keywords: page.keywords } : {}),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(translated && languages.some((l) => l !== DEFAULT_LOCALE) ? { languages: languageAlternates(page.path, languages) } : {}),
+    },
     ...(page.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description: page.description,
       url,
       siteName: siteConfig.name,
-      locale: "en_US",
+      locale: LOCALE_INFO[locale].og,
       images: [{ url: image, width: 1200, height: 630, alt: page.image?.alt ?? title }],
       ...(page.article ? { type: "article", ...page.article } : { type: "website" }),
     },

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Plus } from "lucide-react";
 import { takePendingFiles } from "@/lib/file-handoff";
+import { useT } from "@/i18n/client";
 
 interface PdfUploadAreaProps {
   onFileSelect: (file: File) => void;
@@ -14,9 +15,10 @@ interface PdfUploadAreaProps {
 export function PdfUploadArea({
   onFileSelect,
   accept = "application/pdf",
-  label = "Select PDF File",
+  label,
   disabled = false,
 }: PdfUploadAreaProps) {
+  const t = useT();
   // A file dropped on the home page's "Drop a file" card arrives here.
   useEffect(() => {
     if (disabled) return;
@@ -59,14 +61,14 @@ export function PdfUploadArea({
         <span className="kp-tile mb-4 h-14 w-14 -rotate-3 rounded-xl bg-white shadow-chunky transition-transform group-hover:rotate-0">
           <Plus className="h-7 w-7" strokeWidth={2.75} aria-hidden="true" />
         </span>
-        <p className="font-display text-xl font-extrabold tracking-tight text-ink">{label}</p>
-        <p className="mt-1 text-sm text-ink-soft">Drag and drop your PDF here, or click to browse</p>
+        <p className="font-display text-xl font-extrabold tracking-tight text-ink">{label ? t(label) : t("Select PDF File")}</p>
+        <p className="mt-1 text-sm text-ink-soft">{t("Drag and drop your PDF here, or click to browse")}</p>
         <span className="mt-4 inline-flex items-center rounded-full border-2 border-ink bg-ink px-5 py-2 font-display text-sm font-bold text-white shadow-chunky-sm">
-          Choose file
+          {t("Choose file")}
         </span>
         <span className="mt-3.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
           <span className="h-2 w-2 rounded-full border border-ink bg-mint" aria-hidden="true" />
-          PDF format · Local processing
+          {t("PDF format · Local processing")}
         </span>
         <input type="file" accept={accept} onChange={handleChange} disabled={disabled} className="sr-only" />
       </label>

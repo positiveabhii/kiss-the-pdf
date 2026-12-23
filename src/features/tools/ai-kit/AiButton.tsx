@@ -2,6 +2,7 @@
 
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 import { PROVIDERS } from "./provider-meta";
 import { isAiConfigured, openAiSettings, useAiSettings } from "./settings";
 
@@ -13,7 +14,8 @@ import { isAiConfigured, openAiSettings, useAiSettings } from "./settings";
 export function AiButton({ variant = "tile", className }: { variant?: "tile" | "rail" | "row"; className?: string }) {
   const s = useAiSettings();
   const on = isAiConfigured(s);
-  const status = on ? `Connected to ${PROVIDERS[s.provider].label}` : "Not connected: add your own AI key";
+  const t = useT();
+  const status = on ? t("Connected to {provider}", { provider: PROVIDERS[s.provider].label }) : t("Not connected: add your own AI key");
   const dot = on && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />;
 
   if (variant === "row") {
@@ -28,8 +30,8 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
           <Sparkles size={14} aria-hidden="true" />
           {dot}
         </span>
-        <span className="flex-1 truncate">{"AI settings"}</span>
-        <span className={cn("font-mono text-[10px] font-bold uppercase tracking-wider", on ? "text-emerald-700" : "text-ink-muted")}>{on ? PROVIDERS[s.provider].label : "Connect"}</span>
+        <span className="flex-1 truncate">{t("AI settings")}</span>
+        <span className={cn("font-mono text-[10px] font-bold uppercase tracking-wider", on ? "text-emerald-700" : "text-ink-muted")}>{on ? PROVIDERS[s.provider].label : t("Connect")}</span>
       </button>
     );
   }
@@ -38,7 +40,7 @@ export function AiButton({ variant = "tile", className }: { variant?: "tile" | "
     <button
       type="button"
       onClick={openAiSettings}
-      aria-label={`${"AI settings"}: ${status}`}
+      aria-label={`${t("AI settings")}: ${status}`}
       title={status}
       className={cn(
         "relative kp-tile shrink-0 bg-white",

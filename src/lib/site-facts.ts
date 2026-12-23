@@ -40,8 +40,8 @@ export const FILE_SIZE_STATEMENT = `Nothing is uploaded, so there is no server l
 export const CONTENT_REVIEWED = "2026-12-04";
 
 /** "4 December 2026" (en-GB, UTC so the build machine's timezone can't shift it). */
-export function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export function formatDate(iso: string, tag: string = "en-GB"): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag === "en" ? "en-GB" : tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /** The tool count as the site's headlines say it: "400+" style once there are 400 or more, the exact number below that. */

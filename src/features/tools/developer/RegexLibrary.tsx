@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Check, Search, X } from "lucide-react";
 import { Field, Notice } from "@/features/tools/core/ui";
 import { Chip, CopyButton, Panel, Workbench } from "@/features/tools/kit/ui";

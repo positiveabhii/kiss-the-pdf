@@ -5,6 +5,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { MCP_CLIENTS } from "@/config/mcp";
 import { CopyButton } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 /** Text with `inline code` spans. */
 function Code({ text }: { text: string }) {
@@ -29,6 +30,7 @@ export function McpSetup() {
   const base = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const client = MCP_CLIENTS[active];
+  const t = useT();
 
   const onKey = (e: KeyboardEvent) => {
     const last = MCP_CLIENTS.length - 1;
@@ -46,7 +48,7 @@ export function McpSetup() {
 
   return (
     <div className="kp-card overflow-hidden">
-      <div role="tablist" aria-label="AI app" onKeyDown={onKey} className="flex flex-wrap gap-2 border-b-2 border-ink bg-cream p-3">
+      <div role="tablist" aria-label={t("AI app")} onKeyDown={onKey} className="flex flex-wrap gap-2 border-b-2 border-ink bg-cream p-3">
         {MCP_CLIENTS.map((c, i) => (
           <button
             key={c.id}
@@ -71,7 +73,7 @@ export function McpSetup() {
       </div>
       <div id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${client.id}`} className="space-y-3 p-4 sm:p-5">
         <p className="text-[15px] leading-relaxed text-ink-soft">
-          <Code text={client.where} />
+          <Code text={t(client.where)} />
         </p>
         <div className="relative">
           <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-ink p-4 pr-24 font-mono text-[13px] leading-relaxed text-cream">
@@ -79,7 +81,7 @@ export function McpSetup() {
           </pre>
           <CopyButton text={client.snippet} className="absolute right-2 top-2" />
         </div>
-        {client.note && <p className="text-sm leading-relaxed text-ink-soft">{client.note}</p>}
+        {client.note && <p className="text-sm leading-relaxed text-ink-soft">{t(client.note)}</p>}
       </div>
     </div>
   );

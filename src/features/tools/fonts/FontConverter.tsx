@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";

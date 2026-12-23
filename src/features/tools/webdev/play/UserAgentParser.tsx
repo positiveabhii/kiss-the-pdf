@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Eraser, MonitorSmartphone } from "lucide-react";
 import { Field, Notice } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";

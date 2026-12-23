@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Field, Notice, TextArea } from "@/features/tools/core/ui";
 import { Chip, CopyButton, Panel, Workbench } from "@/features/tools/kit/ui";

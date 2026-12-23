@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ToolIndex, ToolSearchData } from "@/config/tool-index";
+import { useLocale } from "@/i18n/client";
 
 const EMPTY: ToolIndex = { tools: [], variantPaths: [], prompts: [] };
 const ToolIndexContext = createContext<ToolIndex>(EMPTY);
@@ -16,7 +17,7 @@ export function useToolIndex(): ToolIndex {
   return useContext(ToolIndexContext);
 }
 
-let searchDataPromise: Promise<ToolSearchData> | undefined;
+const searchDataPromises = new Map<string, Promise<ToolSearchData>>();
 
 /**
  * Tool descriptions and keywords for search, fetched from /tool-search.json the
@@ -25,19 +26,24 @@ let searchDataPromise: Promise<ToolSearchData> | undefined;
  */
 export function useToolSearchData(enabled: boolean): ToolSearchData {
   const [data, setData] = useState<ToolSearchData>({});
+  const locale = useLocale();
   useEffect(() => {
     if (!enabled) return;
-    searchDataPromise ??= fetch("/tool-search.json")
-      .then((r) => (r.ok ? (r.json() as Promise<ToolSearchData>) : {}))
-      .catch(() => {
-        searchDataPromise = undefined;
-        return {};
-      });
+    let promise = searchDataPromises.get(locale);
+    if (!promise) {
+      promise = fetch(locale === "en" ? "/tool-search.json" : `/tool-search/${locale}`)
+        .then((r) => (r.ok ? (r.json() as Promise<ToolSearchData>) : {}))
+        .catch(() => {
+          searchDataPromises.delete(locale);
+          return {};
+        });
+      searchDataPromises.set(locale, promise);
+    }
     let live = true;
-    searchDataPromise.then((d) => live && setData(d));
+    promise.then((d) => live && setData(d));
     return () => {
       live = false;
     };
-  }, [enabled]);
+  }, [enabled, locale]);
   return data;
 }

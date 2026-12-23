@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";

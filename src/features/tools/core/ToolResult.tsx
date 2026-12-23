@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/i18n/link";
+import { usePagePath, useT } from "@/i18n/client";
 import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
 
 import { useToolIndex } from "@/components/tool-index-provider";
@@ -75,6 +75,7 @@ function isPdfName(name: string) {
 
 /** Opens a PDF result in a new tab with the browser's own viewer. */
 function PreviewLink({ data, fileName }: { data: Uint8Array; fileName: string }) {
+  const t = useT();
   const url = useMemo(
     () => URL.createObjectURL(new Blob([data as unknown as BlobPart], { type: "application/pdf" })),
     [data]
@@ -87,7 +88,7 @@ function PreviewLink({ data, fileName }: { data: Uint8Array; fileName: string })
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet underline-offset-2 hover:underline"
     >
-      <ExternalLink size={13} /> {`Preview ${fileName} in a new tab`}
+      <ExternalLink size={13} /> {t("Preview {name} in a new tab", { name: fileName })}
     </a>
   );
 }
@@ -100,14 +101,15 @@ type ResultFile = { fileName: string; data: Uint8Array; mimeType?: string };
  * uploaded) and that tool opens with it already loaded.
  */
 function ContinueWith({ files }: { files: ResultFile[] }) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const { tools } = useToolIndex();
+  const t = useT();
   const steps = useMemo(() => {
     // Name and type are all the matching needs; the bytes are only copied on click.
     const probes = files.map((f) => new File([], f.fileName, { type: mimeFor(f.fileName, f.mimeType) }));
     const currentId = resolveToolId(pathname ?? "", tools);
     return nextStepsFor(currentId, probes)
-      .map((step) => ({ ...step, tool: tools.find((t) => t.id === step.id) }))
+      .map((step) => ({ ...step, tool: tools.find((x) => x.id === step.id) }))
       .filter((step) => !!step.tool);
   }, [files, pathname, tools]);
 
@@ -117,7 +119,7 @@ function ContinueWith({ files }: { files: ResultFile[] }) {
   return (
     <nav aria-labelledby="continue-with-heading" className="mx-auto w-full max-w-lg px-4 pb-8 text-center">
       <p id="continue-with-heading" className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-        Continue with
+        {t("Continue with")}
       </p>
       <ul className="mt-3 flex flex-wrap justify-center gap-2">
         {steps.map(({ id, handoff, tool }) => (
@@ -134,7 +136,7 @@ function ContinueWith({ files }: { files: ResultFile[] }) {
               className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lilac"
             >
               {tool!.name}
-              {handoff && <span className="sr-only">{many ? " (opens with your files)" : " (opens with your file)"}</span>}
+              {handoff && <span className="sr-only">{many ? ` ${t("(opens with your files)")}` : ` ${t("(opens with your file)")}`}</span>}
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </li>
@@ -142,7 +144,7 @@ function ContinueWith({ files }: { files: ResultFile[] }) {
       </ul>
       {steps.every((s) => s.handoff) && (
         <p className="mt-2 text-[11px] font-semibold text-ink-muted" aria-hidden="true">
-          {many ? "Each opens with your files already loaded, still on this device." : "Each opens with this file already loaded, still on this device."}
+          {many ? t("Each opens with your files already loaded, still on this device.") : t("Each opens with this file already loaded, still on this device.")}
         </p>
       )}
     </nav>
@@ -160,7 +162,8 @@ export function ToolResultView({
   startOverLabel?: string;
 }) {
   const [zipping, setZipping] = useState(false);
-  const startOverLabel = startOverLabelProp ?? "Process another file";
+  const t = useT();
+  const startOverLabel = startOverLabelProp ? t(startOverLabelProp) : t("Process another file");
 
   if (output.kind === "file") {
     const extension = output.fileName.split(".").pop()?.toUpperCase();
@@ -172,7 +175,7 @@ export function ToolResultView({
           output.summary ?? `${output.fileName} · ${formatFileSize(output.data.byteLength)}`
         }
         primaryAction={{
-          label: extension ? `Download ${extension}` : "Download file",
+          label: extension ? t("Download {format}", { format: extension }) : t("Download file"),
           onClick: () =>
             downloadBlob(output.data, output.fileName, mimeFor(output.fileName, output.mimeType)),
         }}
@@ -204,10 +207,10 @@ export function ToolResultView({
         title={output.title ?? "Done!"}
         description={
           output.summary ??
-          (output.files.length === 1 ? `${output.files.length} file · ${formatFileSize(total)}` : `${output.files.length} files · ${formatFileSize(total)}`)
+          (output.files.length === 1 ? t("1 file · {size}", { size: formatFileSize(total) }) : t("{count} files · {size}", { count: output.files.length, size: formatFileSize(total) }))
         }
         primaryAction={{
-          label: zipping ? "Preparing ZIP…" : "Download all (ZIP)",
+          label: zipping ? t("Preparing ZIP…") : t("Download all (ZIP)"),
           onClick: () => void downloadZip(),
         }}
         secondaryAction={{ label: startOverLabel, onClick: onStartOver }}
@@ -225,7 +228,7 @@ export function ToolResultView({
               <button
                 type="button"
                 onClick={() => downloadBlob(f.data, f.fileName, mimeFor(f.fileName, f.mimeType))}
-                aria-label={`Download ${f.fileName}`}
+                aria-label={t("Download {name}", { name: f.fileName })}
                 className="rounded-md border-2 border-transparent p-1 text-ink hover:border-ink hover:bg-butter"
               >
                 <Download size={14} />
@@ -244,8 +247,8 @@ export function ToolResultView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl font-extrabold tracking-tight text-ink">{output.title}</h3>
-          {output.summary && <p className="mt-0.5 text-xs text-ink-soft">{output.summary}</p>}
+          <h3 className="font-display text-xl font-extrabold tracking-tight text-ink">{t(output.title)}</h3>
+          {output.summary && <p className="mt-0.5 text-xs text-ink-soft">{t(output.summary)}</p>}
         </div>
         <div className="flex gap-2">
           {output.download && (
@@ -260,7 +263,7 @@ export function ToolResultView({
               }
               className="kp-btn-primary !px-4 !py-2 text-xs"
             >
-              <Download size={13} /> {output.download.label ?? "Download"}
+              <Download size={13} /> {output.download.label ? t(output.download.label) : t("Download")}
             </button>
           )}
           <button

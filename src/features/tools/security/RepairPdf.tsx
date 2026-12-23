@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { FileWarning, ImageIcon, Wrench, X } from "lucide-react";
 
 import { ToolProcessingState } from "@/features/pdf/components/shared/ToolProcessingState";

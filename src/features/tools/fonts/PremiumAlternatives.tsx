@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ExternalLink, Search, Sparkles, X } from "lucide-react";
 import { AiAssist } from "../ai-kit/AiAssist";

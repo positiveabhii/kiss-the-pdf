@@ -5,6 +5,8 @@ import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import { Loader2 } from "lucide-react";
 
 import { renderPageToCanvas, releaseCanvas } from "./pdfjs";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * Renders one page at the container's width and overlays tool UI on it.
@@ -78,6 +80,7 @@ function makeGeometry(viewport: PageViewport, cssScale: number, rotation: number
 }
 
 export function PageViewer({ doc, pageNumber, maxWidth, className, children }: PageViewerProps) {
+  const t = useT();
   const containerRef = useRef<HTMLDivElement>(null);
   const holderRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -125,7 +128,7 @@ export function PageViewer({ doc, pageNumber, maxWidth, className, children }: P
       setGeom(g);
       setError(null);
     })().catch((e: unknown) => {
-      if (!cancelled) setError(e instanceof Error ? e.message : "Could not render page.");
+      if (!cancelled) setError(e instanceof Error ? e.message : msg("Could not render page."));
     });
 
     return () => {
@@ -139,7 +142,7 @@ export function PageViewer({ doc, pageNumber, maxWidth, className, children }: P
         className="kp-light relative mx-auto bg-white shadow-sm ring-1 ring-violet select-none"
         style={geom ? { width: geom.width, height: geom.height } : { minHeight: 240 }}
       >
-        <div ref={holderRef} role="img" aria-label={`Page ${pageNumber} of ${doc.numPages}`} />
+        <div ref={holderRef} role="img" aria-label={t("Page {n} of {total}", { n: pageNumber, total: doc.numPages })} />
         {!geom && !error && (
           <div className="absolute inset-0 flex items-center justify-center text-ink-muted">
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -147,7 +150,7 @@ export function PageViewer({ doc, pageNumber, maxWidth, className, children }: P
         )}
         {error && (
           <div className="absolute inset-0 flex items-center justify-center p-4 text-xs text-red-700">
-            {error}
+            {t(error)}
           </div>
         )}
         {geom && children && <div className="absolute inset-0">{children(geom)}</div>}

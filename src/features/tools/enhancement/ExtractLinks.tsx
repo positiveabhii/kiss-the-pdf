@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Check, Copy, FileJson } from "lucide-react";
 
 import { downloadBlob } from "@/features/pdf/utils/download-utils";

@@ -5,6 +5,7 @@ import { ArrowDownUp, Eraser, FileUp, Sparkles } from "lucide-react";
 import { Notice } from "@/features/tools/core/ui";
 import { cn } from "@/lib/utils";
 import { CopyButton, DownloadButton, Panel } from "./ui";
+import { useT } from "@/i18n/client";
 
 /**
  * Input → output text tool (formatters, encoders, converters, case tools…).
@@ -23,9 +24,9 @@ export function TextTransformTool({
   options,
   sample,
   initialInput = "",
-  inputLabel = "Input",
-  outputLabel = "Output",
-  inputPlaceholder = "Paste or type here…",
+  inputLabel: inputLabelProp,
+  outputLabel: outputLabelProp,
+  inputPlaceholder: inputPlaceholderProp,
   outputFileName,
   outputMime,
   acceptFile,
@@ -58,6 +59,10 @@ export function TextTransformTool({
   /** Extra content under the panes (tables, previews, explanations). */
   belowOutput?: (output: string) => React.ReactNode;
 }) {
+  const t = useT();
+  const inputLabel = inputLabelProp ? t(inputLabelProp) : t("Input");
+  const outputLabel = outputLabelProp ? t(outputLabelProp) : t("Output");
+  const inputPlaceholder = inputPlaceholderProp ? t(inputPlaceholderProp) : t("Paste or type here…");
   const [input, setInput] = useState(initialInput);
   const deferred = useDeferredValue(input);
   const [output, setOutput] = useState("");
@@ -114,15 +119,15 @@ export function TextTransformTool({
             <>
               {sample !== undefined && (
                 <button type="button" onClick={() => setInput(sample)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                  <Sparkles size={13} /> Sample
+                  <Sparkles size={13} /> {t("Sample")}
                 </button>
               )}
               {acceptFile && (
                 <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                  <FileUp size={13} /> Open
+                  <FileUp size={13} /> {t("Open")}
                 </button>
               )}
-              <button type="button" onClick={() => setInput("")} disabled={!input} aria-label="Clear input" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+              <button type="button" onClick={() => setInput("")} disabled={!input} aria-label={t("Clear input")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
                 <Eraser size={14} />
               </button>
             </>
@@ -159,7 +164,7 @@ export function TextTransformTool({
                   disabled={!output}
                   className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30"
                 >
-                  <ArrowDownUp size={13} /> Use as input
+                  <ArrowDownUp size={13} /> {t("Use as input")}
                 </button>
               )}
               {outputFileName && <DownloadButton data={output} fileName={outputFileName} mime={outputMime} />}
@@ -170,20 +175,20 @@ export function TextTransformTool({
           {renderOutput && output ? (
             <div className="kp-scroll h-full overflow-auto p-3">{renderOutput(output)}</div>
           ) : (
-            <textarea readOnly value={output} placeholder="The result appears here as you type." aria-label={outputLabel} className={textClass} />
+            <textarea readOnly value={output} placeholder={t("The result appears here as you type.")} aria-label={outputLabel} className={textClass} />
           )}
         </Panel>
       </div>
 
       {(stats || error || note || warning) && (
         <div className="space-y-2">
-          {error && <Notice tone="error">{error}</Notice>}
-          {warning && !error && <Notice tone="warning"><span className="whitespace-pre-line">{warning}</span></Notice>}
-          {note && !error && <Notice><span className="whitespace-pre-line">{note}</span></Notice>}
+          {error && <Notice tone="error">{t(error)}</Notice>}
+          {warning && !error && <Notice tone="warning"><span className="whitespace-pre-line">{t(warning)}</span></Notice>}
+          {note && !error && <Notice><span className="whitespace-pre-line">{t(note)}</span></Notice>}
           {stats && (
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-              {input.length.toLocaleString()} chars · {lines.toLocaleString()} lines · {inBytes.toLocaleString()} B in
-              {output ? ` → ${outBytes.toLocaleString()} B out` : ""}
+              {t("{chars} chars · {lines} lines · {bytes} B in", { chars: input.length, lines, bytes: inBytes })}
+              {output ? ` → ${t("{bytes} B out", { bytes: outBytes })}` : ""}
             </p>
           )}
         </div>

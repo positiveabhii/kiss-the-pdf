@@ -6,6 +6,7 @@ import { Check, ChevronDown, KeyRound, Loader2, Search } from "lucide-react";
 import { PROVIDERS, type ProviderId } from "./providers";
 import type { ModelState } from "./models-store";
 import { updateAiSettings, useAiSettings } from "./settings";
+import { useT } from "@/i18n/client";
 
 /**
  * Header dropdown to switch provider and model mid-conversation. Lists every
@@ -21,6 +22,7 @@ export function ModelSwitcher({
   disabled?: boolean;
 }) {
   const s = useAiSettings();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -40,7 +42,7 @@ export function ModelSwitcher({
   }, [open]);
 
   const current = lists[s.provider]?.models.find((m) => m.id === s.models[s.provider]);
-  const label = current?.label ?? (s.models[s.provider] || "Choose a model");
+  const label = current?.label ?? (s.models[s.provider] || t("Choose a model"));
   const providers = Object.keys(PROVIDERS) as ProviderId[];
   const needle = q.trim().toLowerCase();
   const filtered = useMemo(
@@ -83,7 +85,7 @@ export function ModelSwitcher({
               ref={search}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search models"
+              placeholder={t("Search models")}
               className="w-full text-sm outline-none placeholder:text-ink-muted"
             />
           </div>
@@ -103,16 +105,16 @@ export function ModelSwitcher({
                     }}
                     className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-violet hover:bg-cream"
                   >
-                    <KeyRound size={13} /> Add a {PROVIDERS[p].label} key to use its models
+                    <KeyRound size={13} /> {t("Add a {provider} key to use its models", { provider: PROVIDERS[p].label })}
                   </button>
                 ) : state.status === "loading" ? (
                   <p className="flex items-center gap-2 px-3 py-1.5 text-xs text-ink-muted">
-                    <Loader2 size={13} className="animate-spin" /> Loading models…
+                    <Loader2 size={13} className="animate-spin" /> {t("Loading models…")}
                   </p>
                 ) : state.status === "error" ? (
                   <p className="px-3 py-1.5 text-xs text-red-600">{state.error}</p>
                 ) : models.length === 0 ? (
-                  <p className="px-3 py-1.5 text-xs text-ink-muted">No matching models</p>
+                  <p className="px-3 py-1.5 text-xs text-ink-muted">{t("No matching models")}</p>
                 ) : (
                   models.map((m) => {
                     const active = s.provider === p && s.models[p] === m.id;
@@ -145,7 +147,7 @@ export function ModelSwitcher({
             }}
             className="flex w-full items-center gap-2 border-t border-ink/20 px-3 py-2 text-xs font-medium text-ink-soft hover:bg-cream"
           >
-            <KeyRound size={13} /> Manage API keys
+            <KeyRound size={13} /> {t("Manage API keys")}
           </button>
         </div>
       )}

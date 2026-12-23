@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { cn } from "@/lib/utils";
 
 /** KissThePDF logo: a butter "KP" tile with an ink outline, plus the wordmark. */

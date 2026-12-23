@@ -3,7 +3,9 @@ import { PDFDocument } from "pdf-lib";
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 
-import { readFileBytes, UserFacingError } from "./pdf-io";
+import { PDF_PASSWORD_MESSAGE, readFileBytes, UserFacingError } from "./pdf-io";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 /**
  * How SimplePdfTool opens a picked file. Shared by the single-file flow and
@@ -19,9 +21,13 @@ export interface OpenedPdf {
 }
 
 /** Why a file is too big to open, or null when it's fine. */
-export function oversizeReason(file: File): string | null {
+export function oversizeReason(file: File, t: Translate = makeTranslate(undefined)): string | null {
   if (file.size <= UPLOAD_LIMITS.maxPdfSizeBytes) return null;
-  return `"${file.name}" is ${formatFileSize(file.size)}. The limit is ${formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} so your browser doesn't run out of memory.`;
+  return t("\"{name}\" is {size}. The limit is {limit} so your browser doesn't run out of memory.", {
+    name: file.name,
+    size: formatFileSize(file.size),
+    limit: formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes),
+  });
 }
 
 /**
@@ -36,14 +42,12 @@ export async function readPdfForTool(file: File, acceptEncrypted: boolean): Prom
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
     return { bytes, pageCount: doc.getPageCount(), encrypted: false };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "";
-    if (!/encrypt/i.test(msg)) {
-      throw new UserFacingError("This file couldn't be read as a PDF. It may be damaged or not a real PDF.");
+    const reason = err instanceof Error ? err.message : "";
+    if (!/encrypt/i.test(reason)) {
+      throw new UserFacingError(msg("This file couldn't be read as a PDF. It may be damaged or not a real PDF."));
     }
     if (!acceptEncrypted) {
-      throw new UserFacingError(
-        "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again."
-      );
+      throw new UserFacingError(PDF_PASSWORD_MESSAGE);
     }
     // The page tree is only readable without the key when it isn't stored in an
     // (encrypted) object stream. qpdf, and so our own Protect PDF, writes object

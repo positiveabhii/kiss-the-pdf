@@ -1,18 +1,23 @@
 "use client";
 
 import { AlertCircle, Info, AlertTriangle } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 /**
  * Small form primitives in the toolkit's visual language: cream paper, 2px
  * ink outlines, hard offset shadows, violet focus and primary actions. Use
  * these instead of hand-styling so every tool looks like one product. For
  * choice-of-few use the `SegmentedControl` from features/pdf/components/shared.
+ *
+ * Text props (title, label, hint, option labels) are passed through t(), so a
+ * caller can mark its English strings with msg() and they show translated.
  */
 
 export function OptionsPanel({ children, title }: { children: React.ReactNode; title?: string }) {
+  const t = useT();
   return (
     <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-      {title && <h3 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{title}</h3>}
+      {title && <h3 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t(title)}</h3>}
       {children}
     </div>
   );
@@ -29,13 +34,14 @@ export function Field({
   htmlFor?: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="min-w-0 space-y-1.5">
       <label htmlFor={htmlFor} className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-        {label}
+        {t(label)}
       </label>
       {children}
-      {hint && <p className="text-[11px] text-ink-muted">{hint}</p>}
+      {hint && <p className="text-[11px] text-ink-muted">{t(hint)}</p>}
     </div>
   );
 }
@@ -103,11 +109,12 @@ export function Select<T extends string>({
   options: { value: T; label: string }[];
   id?: string;
 }) {
+  const t = useT();
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value as T)} className={`${inputClass} max-w-xs cursor-pointer`}>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
-          {o.label}
+          {t(o.label)}
         </option>
       ))}
     </select>
@@ -148,6 +155,7 @@ export function Checkbox({
   label: string;
   id?: string;
 }) {
+  const t = useT();
   return (
     <label htmlFor={id} className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
       <input
@@ -157,7 +165,7 @@ export function Checkbox({
         onChange={(e) => onChange(e.target.checked)}
         className="h-4 w-4 cursor-pointer rounded border-2 border-ink accent-violet"
       />
-      {label}
+      {t(label)}
     </label>
   );
 }

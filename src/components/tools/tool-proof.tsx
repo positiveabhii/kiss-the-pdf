@@ -1,11 +1,17 @@
 /* eslint-disable @next/next/no-img-element -- static, pre-sized WebP files from public/proof; next/image would add nothing but a client loader */
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { FlaskConical } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { getToolVariant } from "@/config/tool-variants";
 import { jsonLd } from "@/lib/json-ld";
 import { formatDate } from "@/lib/site-facts";
+import { getLocale, getT } from "@/i18n/server";
+import { LOCALE_INFO } from "@/i18n/locales";
+import { rich } from "@/i18n/rich";
+import type { Translate } from "@/i18n/format";
+
+const same: Translate = (s, v) => (v ? s.replace(/\{(\w+)\}/g, (w, k: string) => (v[k] === undefined ? w : String(v[k]))) : s);
 
 import benchmarksData from "@/content/proof/benchmarks.json";
 import atsData from "@/content/proof/resume-ats.json";
@@ -74,34 +80,34 @@ const kindOf = (id: string) => bench.corpus.find((c) => c.id === id)?.kind ?? id
 
 type Table = { caption: string; columns: string[]; rows: string[][]; notes?: string[] };
 
-function compressCell(r: CompressRow | undefined): string {
+function compressCell(r: CompressRow | undefined, t: Translate): string {
   if (!r) return "–";
-  const t = ` (${time(r.ms)})`;
-  const target = r.mode === "target-size" ? (r.targetAchieved ? ", target met" : ", target not reached") : "";
-  if (r.keptOriginal) return `No saving, original kept${target}${t}`;
-  if (r.savedPercent < 0.1) return `Under 0.1% smaller${target}${t}`;
-  return `${r.savedPercent}% smaller, ${size(r.outputBytes)}${target}${t}`;
+  const took = ` (${time(r.ms)})`;
+  const target = r.mode === "target-size" ? (r.targetAchieved ? t(", target met") : t(", target not reached")) : "";
+  if (r.keptOriginal) return `${t("No saving, original kept")}${target}${took}`;
+  if (r.savedPercent < 0.1) return `${t("Under 0.1% smaller")}${target}${took}`;
+  return `${t("{percent}% smaller, {size}", { percent: r.savedPercent, size: size(r.outputBytes) })}${target}${took}`;
 }
 
-export function benchTable(toolId: string): Table | null {
+export function benchTable(toolId: string, t: Translate = same): Table | null {
   switch (toolId) {
     case "compress-pdf": {
       const files = [...new Set(bench.compress.map((r) => r.file))];
-      const cell = (f: string, m: string) => compressCell(bench.compress.find((r) => r.file === f && r.mode === m));
+      const cell = (f: string, m: string) => compressCell(bench.compress.find((r) => r.file === f && r.mode === m), t);
       return {
-        caption: "Compress PDF on six sample files",
-        columns: ["Sample file", "Original", "Best quality", "Balanced", "Smaller", "Target size (a quarter of the original)"],
+        caption: t("Compress PDF on six sample files"),
+        columns: [t("Sample file"), t("Original"), t("Best quality"), t("Balanced"), t("Smaller"), t("Target size (a quarter of the original)")],
         rows: files.map((f) => [kindOf(f), size(bench.compress.find((r) => r.file === f)!.inputBytes), cell(f, "maximum-quality"), cell(f, "balanced"), cell(f, "smaller"), cell(f, "target-size")]),
         notes: [
-          "Only photos can be made smaller here: the text-only samples (report, form, book) barely change in any mode, and Balanced re-encodes a photo only when that actually saves space.",
-          "Every result was reopened with pdf.js after the run: each one had the same number of pages as its original.",
+          t("Only photos can be made smaller here: the text-only samples (report, form, book) barely change in any mode, and Balanced re-encodes a photo only when that actually saves space."),
+          t("Every result was reopened with pdf.js after the run: each one had the same number of pages as its original."),
         ],
       };
     }
     case "merge-pdf":
       return {
-        caption: "Merge PDF on the sample files",
-        columns: ["Files merged", "Pages in → out", "Bookmarks in → out", "Size in → out", "Time"],
+        caption: t("Merge PDF on the sample files"),
+        columns: [t("Files merged"), t("Pages in → out"), t("Bookmarks in → out"), t("Size in → out"), t("Time")],
         rows: bench.merge.map((r) => [
           r.files.map(kindOf).join(", "),
           `${r.pagesIn} → ${r.pagesOut}`,
@@ -112,47 +118,47 @@ export function benchTable(toolId: string): Table | null {
       };
     case "pdf-to-word":
       return {
-        caption: "PDF to Word: what reached the .docx",
-        columns: ["Sample file", "Words kept", "Headings (PDF → Word)", "Tables (PDF → Word)", "Images (PDF → Word)", "Time"],
+        caption: t("PDF to Word: what reached the .docx"),
+        columns: [t("Sample file"), t("Words kept"), t("Headings (PDF → Word)"), t("Tables (PDF → Word)"), t("Images (PDF → Word)"), t("Time")],
         rows: bench.word.map((r) =>
           r.produced
             ? [
                 kindOf(r.file),
                 `${r.textCoveragePercent}%`,
                 `${r.source.headings ?? "?"} → ${r.headings?.total ?? 0}`,
-                r.source.tables ? `${r.source.tables} → ${r.tables} (cells come through as paragraphs)` : `${r.source.tables ?? 0} → ${r.tables}`,
+                r.source.tables ? `${r.source.tables} → ${r.tables} ${t("(cells come through as paragraphs)")}` : `${r.source.tables ?? 0} → ${r.tables}`,
                 `${r.source.images ?? 0} → ${r.images}`,
                 time(r.ms),
               ]
-            : [kindOf(r.file), "No .docx made", "–", "–", "–", `${time(r.ms)}: no text layer, the tool points to OCR PDF instead of writing an empty file`]
+            : [kindOf(r.file), t("No .docx made"), "–", "–", "–", `${time(r.ms)}: ${t("no text layer, the tool points to OCR PDF instead of writing an empty file")}`]
         ),
         notes: [
-          "Counted by opening each .docx and reading word/document.xml: Word heading styles, tables, embedded pictures, and the share of the PDF's words that are present.",
-          "Headings are recognised from font size, so a bold caption can also become a heading (the brochure's photo titles did).",
+          t("Counted by opening each .docx and reading word/document.xml: Word heading styles, tables, embedded pictures, and the share of the PDF's words that are present."),
+          t("Headings are recognised from font size, so a bold caption can also become a heading (the brochure's photo titles did)."),
         ],
       };
     case "pdf-to-jpg": {
       const files = [...new Set(bench.jpg.map((r) => r.file))];
       const at = (f: string, dpi: number) => bench.jpg.find((r) => r.file === f && r.dpi === dpi)!;
       return {
-        caption: "PDF to JPG rendering speed (quality: high)",
-        columns: ["Sample file", "Pages rendered", "150 dpi, per page", "300 dpi, per page", "Average JPG at 300 dpi"],
+        caption: t("PDF to JPG rendering speed (quality: high)"),
+        columns: [t("Sample file"), t("Pages rendered"), t("150 dpi, per page"), t("300 dpi, per page"), t("Average JPG at 300 dpi")],
         rows: files.map((f) => {
           const a = at(f, 150);
           const b = at(f, 300);
-          return [kindOf(f), a.pages < a.pagesInFile ? `${a.pages} of ${a.pagesInFile}` : `${a.pages}`, time(a.msPerPage), time(b.msPerPage), size(b.avgJpgBytes)];
+          return [kindOf(f), a.pages < a.pagesInFile ? t("{count} of {total}", { count: a.pages, total: a.pagesInFile }) : `${a.pages}`, time(a.msPerPage), time(b.msPerPage), size(b.avgJpgBytes)];
         }),
       };
     }
     case "protect-pdf":
       return {
-        caption: "Protect PDF with AES-256 (including the tool's verification pass)",
-        columns: ["Sample file", "Size before → after", "Cipher", "Opens without the password?", "Time"],
+        caption: t("Protect PDF with AES-256 (including the tool's verification pass)"),
+        columns: [t("Sample file"), t("Size before → after"), t("Cipher"), t("Opens without the password?"), t("Time")],
         rows: bench.protect.map((r) => [
           kindOf(r.file),
           `${size(r.inputBytes)} → ${size(r.outputBytes)}`,
           r.cipher === "AESv3" ? "AES-256" : r.cipher,
-          r.opensWithoutPassword || r.qpdfCheckWithoutPassword !== "refused" ? "Yes" : "No: qpdf refused it",
+          r.opensWithoutPassword || r.qpdfCheckWithoutPassword !== "refused" ? t("Yes") : t("No: qpdf refused it"),
           time(r.ms),
         ]),
       };
@@ -161,11 +167,11 @@ export function benchTable(toolId: string): Table | null {
   }
 }
 
-export function proofFor(toolId: string) {
+export function proofFor(toolId: string, t: Translate = same) {
   const id = getToolVariant(toolId)?.baseToolId ?? toolId;
   return {
     id,
-    table: benchTable(id),
+    table: benchTable(id, t),
     ats: id === "resume-maker" ? ats : null,
     shot: screens.tools[id] ?? null,
     gallery: galleries.tools[id] ?? null,
@@ -217,11 +223,11 @@ function DataTable({ table, label }: { table: Table; label?: string }) {
   );
 }
 
-function Method({ items, corpus }: { items: string[]; corpus?: CorpusFile[] }) {
+function Method({ items, corpus, t }: { items: string[]; corpus?: CorpusFile[]; t: Translate }) {
   return (
     <details className="kp-card p-0 [&_summary::-webkit-details-marker]:hidden">
       <summary className="cursor-pointer list-none rounded-2xl px-4 py-3 font-display text-[15px] font-extrabold text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-lilac">
-        How this was measured{corpus ? " and the sample files" : ""}
+        {corpus ? t("How this was measured and the sample files") : t("How this was measured")}
       </summary>
       <div className="space-y-3 px-4 pb-4 text-[13.5px] leading-relaxed text-ink-soft">
         <ul className="list-disc space-y-1 pl-5">
@@ -231,7 +237,7 @@ function Method({ items, corpus }: { items: string[]; corpus?: CorpusFile[] }) {
         </ul>
         {corpus && (
           <>
-            <p className="font-semibold text-ink">Sample files (download them and try the same test):</p>
+            <p className="font-semibold text-ink">{t("Sample files (download them and try the same test):")}</p>
             <ul className="space-y-1.5">
               {corpus.map((c) => (
                 <li key={c.id}>
@@ -240,7 +246,7 @@ function Method({ items, corpus }: { items: string[]; corpus?: CorpusFile[] }) {
                   </a>{" "}
                   <span className="text-ink-muted">
                     ({size(c.bytes)}
-                    {c.pages ? `, ${c.pages} pages` : ""}). {c.notes} {c.sources.length > 0 && `Source: ${c.sources.map((s) => s.title).join("; ")}. ${c.sources[0].licence}`}
+                    {c.pages ? `, ${t("{count} pages", { count: c.pages })}` : ""}). {c.notes} {c.sources.length > 0 && `${t("Source: {list}.", { list: c.sources.map((s) => s.title).join("; ") })} ${c.sources[0].licence}`}
                   </span>
                 </li>
               ))}
@@ -252,31 +258,31 @@ function Method({ items, corpus }: { items: string[]; corpus?: CorpusFile[] }) {
   );
 }
 
-function AtsTable({ data }: { data: AtsData }) {
-  const passed = data.templates.filter((t) => t.pass).length;
+function AtsTable({ data, t }: { data: AtsData; t: Translate }) {
+  const passed = data.templates.filter((tpl) => tpl.pass).length;
   const table: Table = {
-    caption: `ATS read-back test: ${passed} of ${data.templates.length} templates pass`,
-    columns: ["Template", "Layout", "Result", "What the parser saw", "Position-based read"],
-    rows: data.templates.map((t) => {
-      const failed = t.checks.filter((c) => !c.pass);
+    caption: t("ATS read-back test: {passed} of {total} templates pass", { passed, total: data.templates.length }),
+    columns: [t("Template"), t("Layout"), t("Result"), t("What the parser saw"), t("Position-based read")],
+    rows: data.templates.map((tpl) => {
+      const failed = tpl.checks.filter((c) => !c.pass);
       return [
-        `${t.name} (${t.group})`,
-        t.columns === "one" ? "One column" : "Two columns",
-        t.pass ? "Pass" : "Fail",
-        failed.length ? failed.map((c) => `${c.label}: ${c.detail}`).join(". ") : `All ${t.checks.length} checks passed`,
-        t.positionalPass ? "Same result" : t.columns === "one" ? "Some lines merge" : "Columns mix",
+        `${tpl.name} (${tpl.group})`,
+        tpl.columns === "one" ? t("One column") : t("Two columns"),
+        tpl.pass ? t("Pass") : t("Fail"),
+        failed.length ? failed.map((c) => `${c.label}: ${c.detail}`).join(". ") : t("All {count} checks passed", { count: tpl.checks.length }),
+        tpl.positionalPass ? t("Same result") : tpl.columns === "one" ? t("Some lines merge") : t("Columns mix"),
       ];
     }),
   };
   return (
     <div className="space-y-3">
       <DataTable table={table} />
-      <Method items={[data.sample, ...data.method]} />
+      <Method items={[data.sample, ...data.method]} t={t} />
     </div>
   );
 }
 
-function Screens({ shot, name }: { shot: { captured: string; empty: Shot; result: Shot }; name: string }) {
+function Screens({ shot, name, t, tag }: { shot: { captured: string; empty: Shot; result: Shot }; name: string; t: Translate; tag: string }) {
   const fig = (s: Shot, caption: string) => (
     <figure className="kp-card overflow-hidden p-0">
       <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" className="block h-auto w-full border-b-2 border-ink bg-white" />
@@ -286,7 +292,7 @@ function Screens({ shot, name }: { shot: { captured: string; empty: Shot; result
   const cap = (s: Shot) => s.caption.charAt(0).toUpperCase() + s.caption.slice(1);
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      {fig(shot.result, `${cap(shot.result)}. Screenshot of ${name}, ${formatDate(shot.captured)}.`)}
+      {fig(shot.result, `${cap(shot.result)}. ${t("Screenshot of {name}, {date}.", { name, date: formatDate(shot.captured, tag) })}`)}
       {fig(shot.empty, `${cap(shot.empty)}.`)}
     </div>
   );
@@ -347,8 +353,11 @@ function galleryJsonLd(toolId: string, gallery: { title: string; items: GalleryI
 
 // ---------------------------------------------------------------- the section
 
-export function ToolProof({ toolId, toolName }: { toolId: string; toolName: string }) {
-  const p = proofFor(toolId);
+export async function ToolProof({ toolId, toolName }: { toolId: string; toolName: string }) {
+  const locale = await getLocale();
+  const t = await getT(locale);
+  const tag = LOCALE_INFO[locale].tag;
+  const p = proofFor(toolId, t);
   if (!p.table && !p.ats && !p.shot && !p.gallery) return null;
   const tested = p.table ? bench.generated : p.ats ? ats.generated : p.gallery ? galleries.generated : p.shot!.captured;
   const env = bench.environment;
@@ -356,28 +365,36 @@ export function ToolProof({ toolId, toolName }: { toolId: string; toolName: stri
     <section aria-labelledby="tool-proof-heading" className="space-y-5">
       <div>
         <p className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-          <FlaskConical size={14} aria-hidden="true" /> Measured, not claimed
+          <FlaskConical size={14} aria-hidden="true" /> {t("Measured, not claimed")}
         </p>
         <h2 id="tool-proof-heading" className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-[28px]">
-          {p.table || p.ats ? `${toolName}, tested` : `${toolName}, as it looks`}
+          {p.table || p.ats ? t("{name}, tested", { name: toolName }) : t("{name}, as it looks", { name: toolName })}
         </h2>
         <p className="mt-2 max-w-3xl text-[14.5px] leading-relaxed text-ink-soft">
-          Tested on <time dateTime={tested}>{formatDate(tested)}</time>
-          {p.table
-            ? ` by running this tool's own code on public sample files in ${env.browser.replace(/ \(.*\)$/, "")} on a laptop (${env.cpu}, ${env.cores} cores, ${env.memoryGb} GB). A phone will be slower. Times are the median of repeated runs.`
-            : p.ats
-              ? " by exporting every template with the same sample resume and reading the PDF's text back the way applicant tracking systems do."
-              : ". Everything below was generated by this tool, not mocked up."}
+          {rich(
+            p.table
+              ? t("Tested on <d>{date}</d> by running this tool's own code on public sample files in {browser} on a laptop ({cpu}, {cores} cores, {memory} GB). A phone will be slower. Times are the median of repeated runs.", {
+                  date: formatDate(tested, tag),
+                  browser: env.browser.replace(/ \(.*\)$/, ""),
+                  cpu: env.cpu,
+                  cores: env.cores,
+                  memory: env.memoryGb,
+                })
+              : p.ats
+                ? t("Tested on <d>{date}</d> by exporting every template with the same sample resume and reading the PDF's text back the way applicant tracking systems do.", { date: formatDate(tested, tag) })
+                : t("Tested on <d>{date}</d>. Everything below was generated by this tool, not mocked up.", { date: formatDate(tested, tag) }),
+            { d: (c) => <time dateTime={tested}>{c}</time> },
+          )}
         </p>
       </div>
       {p.table && (
         <div className="space-y-3">
           <DataTable table={p.table} />
-          <Method items={bench.method} corpus={bench.corpus.filter((c) => c.file.endsWith(".pdf"))} />
+          <Method items={bench.method} corpus={bench.corpus.filter((c) => c.file.endsWith(".pdf"))} t={t} />
         </div>
       )}
-      {p.ats && <AtsTable data={p.ats} />}
-      {p.shot && <Screens shot={p.shot} name={toolName} />}
+      {p.ats && <AtsTable data={p.ats} t={t} />}
+      {p.shot && <Screens shot={p.shot} name={toolName} t={t} tag={tag} />}
       {p.gallery && (
         <>
           <Gallery toolId={p.id} gallery={p.gallery} />

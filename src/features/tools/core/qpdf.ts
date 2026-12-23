@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * qpdf (compiled to WebAssembly) for the things pdf-lib cannot do:
  * real encryption (AES-256), removing a password, and permission flags.
@@ -40,7 +41,7 @@ function loadScript(src: string): Promise<void> {
     if (existing) {
       if (existing.dataset.loaded === "1") return resolve();
       existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("Failed to load the PDF security engine.")));
+      existing.addEventListener("error", () => reject(new Error(msg("Failed to load the PDF security engine."))));
       return;
     }
     const s = document.createElement("script");
@@ -51,7 +52,7 @@ function loadScript(src: string): Promise<void> {
       s.dataset.loaded = "1";
       resolve();
     };
-    s.onerror = () => reject(new Error("Failed to load the PDF security engine."));
+    s.onerror = () => reject(new Error(msg("Failed to load the PDF security engine.")));
     document.head.appendChild(s);
   });
 }
@@ -61,7 +62,7 @@ async function getQpdf(): Promise<QpdfInstance> {
     instancePromise = (async () => {
       await loadScript(`${BASE}qpdf.js`);
       const factory = (window as unknown as { Module?: QpdfFactory }).Module;
-      if (typeof factory !== "function") throw new Error("PDF security engine did not initialise.");
+      if (typeof factory !== "function") throw new Error(msg("PDF security engine did not initialise."));
       // This Emscripten build ignores the `print`/`printErr` options: it binds
       // `console.log` / `console.error` while the factory runs and writes to
       // those forever after. Swap in capturing wrappers for exactly that

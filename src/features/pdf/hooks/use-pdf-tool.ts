@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { useState, useCallback } from "react";
 
 export type ToolState = "idle" | "processing" | "success" | "error";
@@ -37,7 +38,7 @@ export function usePdfTool<TResult = Uint8Array>(): UsePdfToolResult<TResult> {
     } else if (typeof err === "string") {
       setError(new Error(err));
     } else {
-      setError(new Error("An unknown error occurred during PDF processing."));
+      setError(new Error(msg("An unknown error occurred during PDF processing.")));
     }
   }, []);
 
