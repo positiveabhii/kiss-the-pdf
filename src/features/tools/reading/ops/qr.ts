@@ -2,6 +2,7 @@ import { PDFDocument, degrees, drawImage, type PDFOperator } from "pdf-lib";
 
 import { UserFacingError } from "../../core/pdf-io";
 import { addPageContent, visibleBox } from "../../enhancement/ops/page-draw";
+import { msg } from "@/i18n/msg";
 
 /**
  * Stamp a QR code (a PNG made by the `qrcode` library) onto pages.
@@ -39,7 +40,7 @@ export function placeSquare(pageW: number, pageH: number, p: QrPlacement): { u: 
 }
 
 export async function addQrCode(bytes: Uint8Array, opts: QrStampOptions): Promise<Uint8Array> {
-  if (!opts.pages.length) throw new UserFacingError("Choose at least one page for the QR code.");
+  if (!opts.pages.length) throw new UserFacingError(msg("Choose at least one page for the QR code."));
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   const pages = doc.getPages();
   const image = await doc.embedPng(opts.png);

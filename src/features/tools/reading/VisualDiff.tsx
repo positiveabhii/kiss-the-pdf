@@ -18,6 +18,8 @@ import {
   type DiffBox,
   type VisualDiffOptions,
 } from "./ops/visual-diff";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * Visual mode of Compare PDF Text: pages of A and B are rendered with pdf.js
@@ -284,6 +286,7 @@ function MissingPage({ children }: { children: React.ReactNode }) {
 }
 
 export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File; fileB: File; nameA: string; nameB: string }) {
+  const t = useT();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [openError, setOpenError] = useState<{ a: File; b: File; message: string } | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("side");
@@ -320,7 +323,7 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
         }
         setOpened({ a: fileA, b: fileB, docA: docs[0], docB: docs[1] });
       } catch {
-        if (!cancelled) setOpenError({ a: fileA, b: fileB, message: "These PDFs couldn't be opened for rendering." });
+        if (!cancelled) setOpenError({ a: fileA, b: fileB, message: msg("These PDFs couldn't be opened for rendering.") });
       }
     })();
     return () => {
@@ -331,8 +334,8 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
 
   // Apply the sensitivity a moment after the slider stops moving: every change re-renders pages.
   useEffect(() => {
-    const t = window.setTimeout(() => setApplied(sensitivity), 250);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setApplied(sensitivity), 250);
+    return () => window.clearTimeout(timer);
   }, [sensitivity]);
 
   // Release the held page canvases when the component goes away.
@@ -428,10 +431,10 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
     return (
       <div className="flex min-h-[320px] flex-1 items-center justify-center rounded-lg border border-slate-200 bg-white p-6 lg:min-h-0">
         {error ? (
-          <Notice tone="error">{error}</Notice>
+          <Notice tone="error">{t(error)}</Notice>
         ) : (
           <p className="flex items-center gap-2 text-sm text-slate-500">
-            <Loader2 size={15} className="animate-spin" /> Opening pages…
+            <Loader2 size={15} className="animate-spin" /> {t("Opening pages…")}
           </p>
         )}
       </div>
@@ -467,33 +470,33 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
       {/* Settings */}
       <div className="flex shrink-0 flex-wrap items-end gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
         <SegmentedControl<ViewMode>
-          label="View"
+          label={msg("View")}
           size="sm"
           value={viewMode}
           onChange={setViewMode}
           options={[
-            { value: "side", label: "Side by side" },
-            { value: "overlay", label: "Overlay" },
-            { value: "diff", label: "Difference only" },
+            { value: "side", label: msg("Side by side") },
+            { value: "overlay", label: msg("Overlay") },
+            { value: "diff", label: msg("Difference only") },
           ]}
         />
         <div className="w-56">
-          <Field label="Sensitivity" htmlFor="visual-sensitivity">
+          <Field label={msg("Sensitivity")} htmlFor="visual-sensitivity">
             <RangeInput id="visual-sensitivity" value={sensitivity} onChange={setSensitivity} min={MIN_SENSITIVITY} max={MAX_SENSITIVITY} step={5} />
           </Field>
         </div>
         {viewMode === "overlay" && (
           <div className="w-56">
-            <Field label="Blend A to B" htmlFor="visual-mix">
+            <Field label={msg("Blend A to B")} htmlFor="visual-mix">
               <RangeInput id="visual-mix" value={mix} onChange={setMix} min={0} max={100} step={1} format={(v) => `${v}% B`} />
             </Field>
           </div>
         )}
         <div className="pb-1">
-          <Checkbox id="visual-boxes" checked={showBoxes} onChange={setShowBoxes} label="Outline changed regions" />
+          <Checkbox id="visual-boxes" checked={showBoxes} onChange={setShowBoxes} label={msg("Outline changed regions")} />
         </div>
         <p className="basis-full text-[11px] text-slate-500">
-          Lower sensitivity ignores faint anti-aliasing, one-pixel shifts and scan speckle; higher reports subtler differences. Changed pixels are marked in red.
+          {t("Lower sensitivity ignores faint anti-aliasing, one-pixel shifts and scan speckle; higher reports subtler differences. Changed pixels are marked in red.")}
         </p>
       </div>
 
@@ -502,13 +505,13 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
           <p>
             <span className="font-semibold text-slate-900">
-              {scanDone && changedPages.length === 0 ? "No visual differences found" : `${changedPages.length} of ${total} pages differ`}
+              {scanDone && changedPages.length === 0 ? t("No visual differences found") : t("{count} of {total} pages differ", { count: changedPages.length, total })}
             </span>
             <span className="text-slate-500">
-              {scanDone ? (changedPages.length === 0 ? " at this sensitivity" : "") : ` so far · checked ${checked} of ${comparable}`}
+              {scanDone ? (changedPages.length === 0 ? ` ${t("at this sensitivity")}` : "") : ` ${t("so far · checked {checked} of {total}", { checked, total: comparable })}`}
             </span>
           </p>
-          {failedPages > 0 && <span className="text-xs text-red-700">{failedPages} could not be compared</span>}
+          {failedPages > 0 && <span className="text-xs text-red-700">{t("{count} could not be compared", { count: failedPages })}</span>}
           {!scanDone && (
             <button
               type="button"
@@ -516,19 +519,19 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
               className="flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               {paused ? <Play size={12} /> : <Pause size={12} />}
-              {paused ? "Resume scan" : "Stop scan"}
+              {paused ? t("Resume scan") : t("Stop scan")}
             </button>
           )}
           {!scanDone && !paused && <Loader2 size={14} className="animate-spin text-slate-400" aria-hidden="true" />}
         </div>
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => prevChanged && goToPage(prevChanged)} disabled={!prevChanged} className={navButton} aria-label="Previous changed page">
+          <button type="button" onClick={() => prevChanged && goToPage(prevChanged)} disabled={!prevChanged} className={navButton} aria-label={t("Previous changed page")}>
             <ChevronLeft size={15} />
           </button>
           <span className="text-xs tabular-nums text-slate-500">
-            Page {page} of {total}
+            {t("Page {page} of {total}", { page, total })}
           </span>
-          <button type="button" onClick={() => nextChanged && goToPage(nextChanged)} disabled={!nextChanged} className={navButton} aria-label="Next changed page">
+          <button type="button" onClick={() => nextChanged && goToPage(nextChanged)} disabled={!nextChanged} className={navButton} aria-label={t("Next changed page")}>
             <ChevronRight size={15} />
           </button>
         </div>
@@ -536,25 +539,28 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
 
       {countA !== countB && (
         <Notice tone="warning">
-          The files have different page counts (A has {countA}, B has {countB}). Pages are matched by page number, so pages {comparable + 1}
-          {total > comparable + 1 ? `–${total}` : ""} exist only in {countA > countB ? "A (removed in B)" : "B (added)"}. If pages were inserted or
-          deleted in the middle, every page after that point will show as changed.
+          {t("The files have different page counts (A has {a}, B has {b}). Pages are matched by page number, so pages {pages} exist only in {where}. If pages were inserted or deleted in the middle, every page after that point will show as changed.", {
+            a: countA,
+            b: countB,
+            pages: total > comparable + 1 ? `${comparable + 1}–${total}` : String(comparable + 1),
+            where: countA > countB ? t("A (removed in B)") : t("B (added)"),
+          })}
         </Notice>
       )}
 
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[13rem_minmax(0,1fr)]">
         {/* Per-page list */}
-        <nav aria-label="Pages" className="max-h-44 overflow-y-auto rounded-lg border border-slate-200 bg-white lg:max-h-none">
+        <nav aria-label={t("Pages")} className="max-h-44 overflow-y-auto rounded-lg border border-slate-200 bg-white lg:max-h-none">
           <ol className="divide-y divide-slate-100">
             {pages.map((p) => {
               const stat = stats[p];
               const only = onlyIn(p);
               let status: React.ReactNode;
-              if (only === "a") status = <span className="rounded bg-red-50 px-1.5 py-0.5 font-medium text-red-700">Removed</span>;
-              else if (only === "b") status = <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">Added</span>;
-              else if (!stat) status = <span className="text-slate-400">{paused ? "Not checked" : "…"}</span>;
-              else if (stat.error) status = <span className="font-medium text-red-700">Failed</span>;
-              else if (stat.changedPixels === 0) status = <span className="text-slate-400">Same</span>;
+              if (only === "a") status = <span className="rounded bg-red-50 px-1.5 py-0.5 font-medium text-red-700">{t("Removed")}</span>;
+              else if (only === "b") status = <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">{t("Added")}</span>;
+              else if (!stat) status = <span className="text-slate-400">{paused ? t("Not checked") : "…"}</span>;
+              else if (stat.error) status = <span className="font-medium text-red-700">{t("Failed")}</span>;
+              else if (stat.changedPixels === 0) status = <span className="text-slate-400">{t("Same")}</span>;
               else status = <span className="rounded bg-amber-50 px-1.5 py-0.5 font-medium tabular-nums text-amber-800">{formatPercent(stat.percent)}</span>;
               return (
                 <li key={p}>
@@ -570,7 +576,7 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
                       p === page ? "bg-amber-50/40 ring-1 ring-inset ring-amber-200" : ""
                     }`}
                   >
-                    <span className={`tabular-nums ${isChanged(p) ? "font-semibold text-slate-900" : "text-slate-600"}`}>Page {p}</span>
+                    <span className={`tabular-nums ${isChanged(p) ? "font-semibold text-slate-900" : "text-slate-600"}`}>{t("Page {page}", { page: p })}</span>
                     {status}
                   </button>
                 </li>
@@ -580,39 +586,42 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
         </nav>
 
         {/* Viewer */}
-        <div className="min-h-[320px] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 lg:min-h-0" aria-label={`Page ${page} comparison`}>
+        <div className="min-h-[320px] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 lg:min-h-0" aria-label={t("Page {page} comparison", { page })}>
           {currentError ? (
-            <Notice tone="error">Page {page} couldn&apos;t be rendered for comparison ({currentError}).</Notice>
+            <Notice tone="error">{t("Page {page} couldn't be rendered for comparison ({error}).", { page, error: currentError })}</Notice>
           ) : !current ? (
             <div className="flex h-full min-h-40 items-center justify-center gap-2 text-sm text-slate-500">
-              <Loader2 size={15} className="animate-spin" /> Rendering page {page}…
+              <Loader2 size={15} className="animate-spin" /> {t("Rendering page {page}…", { page })}
             </div>
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="font-semibold text-slate-900">Page {page}</span>
+                <span className="font-semibold text-slate-900">{t("Page {page}", { page })}</span>
                 {missing === "a" ? (
-                  <span className="text-red-700">Only in A: this page was removed in B.</span>
+                  <span className="text-red-700">{t("Only in A: this page was removed in B.")}</span>
                 ) : missing === "b" ? (
-                  <span className="text-emerald-700">Only in B: this page was added.</span>
+                  <span className="text-emerald-700">{t("Only in B: this page was added.")}</span>
                 ) : current.stat.changedPixels === 0 ? (
-                  <span className="text-slate-500">No visual differences at this sensitivity.</span>
+                  <span className="text-slate-500">{t("No visual differences at this sensitivity.")}</span>
                 ) : (
                   <span className="text-slate-600">
-                    {formatPercent(current.stat.percent)} of pixels differ ({current.stat.changedPixels.toLocaleString()} px in{" "}
-                    {current.stat.regions.toLocaleString()} {current.stat.regions === 1 ? "region" : "regions"})
+                    {current.stat.regions === 1
+                      ? t("{percent} of pixels differ ({pixels} px in 1 region)", { percent: formatPercent(current.stat.percent), pixels: current.stat.changedPixels })
+                      : t("{percent} of pixels differ ({pixels} px in {regions} regions)", { percent: formatPercent(current.stat.percent), pixels: current.stat.changedPixels, regions: current.stat.regions })}
                   </span>
                 )}
               </div>
               {current.stat.sizeDiffers && current.sizeA && current.sizeB && (
                 <Notice tone="warning">
-                  The page sizes differ: A is {formatSize(current.sizeA)}, B is {formatSize(current.sizeB)}. Both were placed at the top-left of a common
-                  canvas at the same scale, without stretching, so content that moved with the page size shows as changed.
+                  {t("The page sizes differ: A is {a}, B is {b}. Both were placed at the top-left of a common canvas at the same scale, without stretching, so content that moved with the page size shows as changed.", {
+                    a: formatSize(current.sizeA),
+                    b: formatSize(current.sizeB),
+                  })}
                 </Notice>
               )}
               {showBoxes && current.boxes.length > MAX_BOXES && (
                 <p className="text-[11px] text-slate-500">
-                  Outlining the first {MAX_BOXES} of {current.boxes.length.toLocaleString()} changed regions; all changed pixels are still marked in red.
+                  {t("Outlining the first {max} of {total} changed regions; all changed pixels are still marked in red.", { max: MAX_BOXES, total: current.boxes.length })}
                 </p>
               )}
 
@@ -621,17 +630,17 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
                   <figure className="min-w-0 space-y-1.5">
                     <figcaption className="truncate text-xs font-semibold text-slate-600">A · {nameA}</figcaption>
                     {current.a ? (
-                      <PageCanvas width={current.width} height={current.height} base={current.a} overlay={current.overlay} boxes={boxes} label={`Page ${page} of A with changes marked`} className={PAGE_FRAME} />
+                      <PageCanvas width={current.width} height={current.height} base={current.a} overlay={current.overlay} boxes={boxes} label={t("Page {page} of A with changes marked", { page })} className={PAGE_FRAME} />
                     ) : (
-                      <MissingPage>A has no page {page}.</MissingPage>
+                      <MissingPage>{t("A has no page {page}.", { page })}</MissingPage>
                     )}
                   </figure>
                   <figure className="min-w-0 space-y-1.5">
                     <figcaption className="truncate text-xs font-semibold text-slate-600">B · {nameB}</figcaption>
                     {current.b ? (
-                      <PageCanvas width={current.width} height={current.height} base={current.b} overlay={current.overlay} boxes={boxes} label={`Page ${page} of B with changes marked`} className={PAGE_FRAME} />
+                      <PageCanvas width={current.width} height={current.height} base={current.b} overlay={current.overlay} boxes={boxes} label={t("Page {page} of B with changes marked", { page })} className={PAGE_FRAME} />
                     ) : (
-                      <MissingPage>B has no page {page}.</MissingPage>
+                      <MissingPage>{t("B has no page {page}.", { page })}</MissingPage>
                     )}
                   </figure>
                 </div>
@@ -640,16 +649,16 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
               {viewMode === "overlay" && (
                 <div className="mx-auto max-w-3xl space-y-1.5">
                   <p className="text-xs font-semibold text-slate-600">
-                    {current.a && current.b ? `A blended with B (${mix}% B)` : current.a ? `A · ${nameA} (B has no page ${page})` : `B · ${nameB} (A has no page ${page})`}
+                    {current.a && current.b ? t("A blended with B ({mix}% B)", { mix }) : current.a ? t("A · {name} (B has no page {page})", { name: nameA, page }) : t("B · {name} (A has no page {page})", { name: nameB, page })}
                   </p>
                   <div className="relative">
-                    <PageCanvas width={current.width} height={current.height} base={current.a ?? current.b} label={`Page ${page} of ${current.a ? "A" : "B"}`} className={PAGE_FRAME} />
+                    <PageCanvas width={current.width} height={current.height} base={current.a ?? current.b} label={current.a ? t("Page {page} of A", { page }) : t("Page {page} of B", { page })} className={PAGE_FRAME} />
                     {current.a && current.b && (
                       <PageCanvas
                         width={current.width}
                         height={current.height}
                         base={current.b}
-                        label={`Page ${page} of B`}
+                        label={t("Page {page} of B", { page })}
                         className="absolute inset-0 h-full w-full rounded border border-transparent"
                         opacity={mix / 100}
                       />
@@ -660,7 +669,7 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
                         height={current.height}
                         overlay={current.overlay}
                         boxes={boxes}
-                        label="Changed regions"
+                        label={t("Changed regions")}
                         className="pointer-events-none absolute inset-0 h-full w-full rounded border border-transparent"
                       />
                     )}
@@ -671,7 +680,7 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
               {viewMode === "diff" && (
                 <div className="mx-auto max-w-3xl space-y-1.5">
                   <p className="text-xs font-semibold text-slate-600">
-                    {current.a && current.b ? "Changed pixels in red over a faded copy of B" : `Page ${page} exists in only one file, so there is nothing to subtract.`}
+                    {current.a && current.b ? t("Changed pixels in red over a faded copy of B") : t("Page {page} exists in only one file, so there is nothing to subtract.", { page })}
                   </p>
                   <PageCanvas
                     width={current.width}
@@ -681,7 +690,7 @@ export default function VisualDiff({ fileA, fileB, nameA, nameB }: { fileA: File
                     baseAlpha={0.14}
                     overlay={current.overlay}
                     boxes={boxes}
-                    label={`Differences on page ${page}`}
+                    label={t("Differences on page {page}", { page })}
                     className={PAGE_FRAME}
                   />
                 </div>

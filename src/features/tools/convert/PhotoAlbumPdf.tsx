@@ -23,6 +23,8 @@ import type { AlbumPerPage, FitMode } from "./ops/layout";
 import { acceptFor, type ImageFormat } from "./ops/sniff";
 import { useImageList, type ImageItem } from "./useImageList";
 import { useRunner } from "./useRunner";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const FORMATS: ImageFormat[] = ["jpg", "png", "webp", "gif", "bmp", "tiff", "svg"];
 const MM = 72 / 25.4;
@@ -39,26 +41,27 @@ const SIZES: { value: "A4" | "Letter"; label: string }[] = [
   { value: "Letter", label: "Letter" },
 ];
 const ORIENTATIONS: { value: "portrait" | "landscape"; label: string }[] = [
-  { value: "portrait", label: "Portrait" },
-  { value: "landscape", label: "Landscape" },
+  { value: "portrait", label: msg("Portrait") },
+  { value: "landscape", label: msg("Landscape") },
 ];
 const FITS: { value: FitMode; label: string }[] = [
-  { value: "fit", label: "Fit whole photo" },
-  { value: "fill", label: "Fill cell (crop)" },
+  { value: "fit", label: msg("Fit whole photo") },
+  { value: "fill", label: msg("Fill cell (crop)") },
 ];
 
 type Settings = AlbumSettings;
 
 const CAPTION_FONTS: { value: CaptionFont; label: string }[] = [
-  { value: "sans", label: "Sans" },
-  { value: "sans-bold", label: "Sans bold" },
-  { value: "serif", label: "Serif" },
-  { value: "serif-italic", label: "Serif italic" },
-  { value: "mono", label: "Typewriter" },
+  { value: "sans", label: msg("Sans") },
+  { value: "sans-bold", label: msg("Sans bold") },
+  { value: "serif", label: msg("Serif") },
+  { value: "serif-italic", label: msg("Serif italic") },
+  { value: "mono", label: msg("Typewriter") },
 ];
 
 /** Live mock of the first album page, drawn from the same layout math as the PDF. */
 function AlbumPreview({ items, s, style }: { items: ImageItem[]; s: Settings; style: AlbumStyle }) {
+  const t = useT();
   const layout = albumPageLayout({
     pageSize: s.pageSize,
     orientation: s.orientation,
@@ -81,7 +84,7 @@ function AlbumPreview({ items, s, style }: { items: ImageItem[]; s: Settings; st
           backgroundColor: s.background,
           containerType: "inline-size",
         }}
-        aria-label="Preview of the first album page"
+        aria-label={t("Preview of the first album page")}
       >
         {layout.cells.map((c, i) => {
           const item = items[i];
@@ -143,6 +146,7 @@ function AlbumPreview({ items, s, style }: { items: ImageItem[]; s: Settings; st
 }
 
 export default function PhotoAlbumPdf() {
+  const t = useT();
   const list = useImageList(ALBUM_LIMITS, FORMATS);
   const runner = useRunner();
   const [s, setS] = useState<Settings>({
@@ -159,7 +163,7 @@ export default function PhotoAlbumPdf() {
   const [templateId, setTemplateId] = useState<string | undefined>();
   const [coverTitle, setCoverTitle] = useState("");
   const [coverSubtitle, setCoverSubtitle] = useState("");
-  const coverHint = ALBUM_TEMPLATES.find((t) => t.id === templateId)?.coverHint ?? "Our album";
+  const coverHint = ALBUM_TEMPLATES.find((tpl) => tpl.id === templateId)?.coverHint ?? "Our album";
   const setStyleKey = <K extends keyof AlbumStyle>(k: K, v: AlbumStyle[K]) => setStyle((p) => ({ ...p, [k]: v }));
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v }));
   const { items } = list;
@@ -174,14 +178,14 @@ export default function PhotoAlbumPdf() {
         // Albums use one picture per photo: the first frame / page of GIFs and TIFFs.
         const report = await decodeImageFile(
           items[i].file,
-          { gifFrames: "first", maxFrames: 1, svgDpi: 300, maxDimension: ALBUM_MAX_DIMENSION },
+          { gifFrames: "first", maxFrames: 1, svgDpi: 300, maxDimension: ALBUM_MAX_DIMENSION, skipFrameNotes: true, t },
           async (img) => {
             got.img ??= img;
           },
           signal
         );
         report.notes.forEach((n) => notes.add(n));
-        if (!got.img) throw new Error(`"${items[i].file.name}" produced no image.`);
+        if (!got.img) throw new Error(t("\"{name}\" produced no image.", { name: items[i].file.name }));
         return got.img;
       };
       const { bytes, pageCount } = await buildAlbumPdf({
@@ -206,10 +210,13 @@ export default function PhotoAlbumPdf() {
         kind: "file",
         data: bytes,
         fileName: "photo-album.pdf",
-        title: "Album created!",
+        title: msg("Album created!"),
         summary: [
-          `${items.length} photo${items.length === 1 ? "" : "s"}${style.cover ? " and a cover" : ""} on ${pageCount} page${pageCount === 1 ? "" : "s"} · ${formatFileSize(bytes.byteLength)}`,
-          ...[...notes].filter((n) => !/first of \d+ frames/.test(n)),
+          `${t(style.cover ? msg("{photos} and a cover on {pages}") : msg("{photos} on {pages}"), {
+            photos: items.length === 1 ? t("1 photo") : t("{count} photos", { count: items.length }),
+            pages: pageCount === 1 ? t("1 page") : t("{count} pages", { count: pageCount }),
+          })} · ${formatFileSize(bytes.byteLength)}`,
+          ...notes,
         ].join(" "),
       };
     });
@@ -222,14 +229,14 @@ export default function PhotoAlbumPdf() {
   if (runner.phase === "processing") {
     return (
       <div className="w-full min-w-0 max-w-3xl mx-auto">
-        <ToolProcessingState message="Building your album..." progress={runner.progress} onCancel={runner.cancel} />
+        <ToolProcessingState message={msg("Building your album...")} progress={runner.progress} onCancel={runner.cancel} />
       </div>
     );
   }
   if (runner.phase === "done" && runner.output) {
     return (
       <div className="w-full min-w-0 max-w-3xl mx-auto">
-        <ToolResultView output={runner.output} onStartOver={startOver} startOverLabel="Make another album" />
+        <ToolResultView output={runner.output} onStartOver={startOver} startOverLabel={msg("Make another album")} />
       </div>
     );
   }
@@ -239,36 +246,41 @@ export default function PhotoAlbumPdf() {
       <FileDropZone
         accept={acceptFor(FORMATS)}
         multiple
-        title={list.adding ? "Reading photos…" : "Select photos"}
-        subtitle="Drag and drop your photos here, or click to browse"
-        formatsLabel="JPG · PNG · WebP · GIF · BMP · TIFF · SVG · Local processing"
+        title={list.adding ? msg("Reading photos…") : msg("Select photos")}
+        subtitle={msg("Drag and drop your photos here, or click to browse")}
+        formatsLabel={msg("JPG · PNG · WebP · GIF · BMP · TIFF · SVG · Local processing")}
         onFiles={(f) => void list.add(f)}
         onRejected={list.reject}
       />
       <p className="text-[11px] text-slate-500">
-        Up to {ALBUM_LIMITS.maxImages} photos · {formatFileSize(ALBUM_LIMITS.maxImageSizeBytes)} each. Photos
-        are scaled to at most {ALBUM_MAX_DIMENSION}px on the long side — plenty for print.
+        {t("Up to {count} photos · {size} each. Photos are scaled to at most {px}px on the long side — plenty for print.", {
+          count: ALBUM_LIMITS.maxImages,
+          size: formatFileSize(ALBUM_LIMITS.maxImageSizeBytes),
+          px: String(ALBUM_MAX_DIMENSION),
+        })}
       </p>
       {list.skipped.length > 0 && (
         <Notice tone="warning">
-          {list.skipped.length} file{list.skipped.length === 1 ? "" : "s"} skipped — not an image this tool can read.
+          {list.skipped.length === 1
+            ? t("1 file skipped — not an image this tool can read.")
+            : t("{count} files skipped — not an image this tool can read.", { count: list.skipped.length })}
         </Notice>
       )}
       {list.error && <Notice tone="error">{list.error}</Notice>}
 
       <div className="max-h-[360px] overflow-y-auto kp-scroll rounded-lg border border-slate-200 bg-white p-3">
         <TemplateGallery
-          title="Album templates"
+          title={msg("Album templates")}
           templates={ALBUM_TEMPLATES}
           selectedId={templateId}
           columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
           previewClassName="aspect-[4/3]"
-          onSelect={(t) => {
-            setTemplateId(t.id);
-            setS({ ...t.settings });
-            setStyle({ ...t.style });
+          onSelect={(tpl) => {
+            setTemplateId(tpl.id);
+            setS({ ...tpl.settings });
+            setStyle({ ...tpl.style });
           }}
-          renderPreview={(t) => <AlbumThumb t={t} />}
+          renderPreview={(tpl) => <AlbumThumb t={tpl} />}
         />
       </div>
 
@@ -276,13 +288,13 @@ export default function PhotoAlbumPdf() {
         <>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Photos ({items.length})</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t("Photos ({count})", { count: items.length })}</h3>
               <button
                 type="button"
                 onClick={startOver}
                 className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
               >
-                <Trash2 size={13} /> Clear all
+                <Trash2 size={13} /> {t("Clear all")}
               </button>
             </div>
             <ImageCards
@@ -293,29 +305,29 @@ export default function PhotoAlbumPdf() {
             />
             {multiFrame && (
               <p className="text-[11px] text-slate-500">
-                Animated GIFs and multi-page TIFFs contribute their first frame / page.
+                {t("Animated GIFs and multi-page TIFFs contribute their first frame / page.")}
               </p>
             )}
           </div>
 
           <div className="grid gap-4 md:grid-cols-[1fr_auto]">
             <div className="p-4 bg-white border border-slate-200 rounded-lg space-y-4 min-w-0">
-              <SegmentedControl label="Photos per page" options={PER_PAGE} value={s.perPage} onChange={(v) => set("perPage", v)} size="sm" />
+              <SegmentedControl label={msg("Photos per page")} options={PER_PAGE} value={s.perPage} onChange={(v) => set("perPage", v)} size="sm" />
               <div className="flex flex-wrap gap-4">
-                <SegmentedControl label="Page size" options={SIZES} value={s.pageSize} onChange={(v) => set("pageSize", v)} size="sm" />
-                <SegmentedControl label="Orientation" options={ORIENTATIONS} value={s.orientation} onChange={(v) => set("orientation", v)} size="sm" />
+                <SegmentedControl label={msg("Page size")} options={SIZES} value={s.pageSize} onChange={(v) => set("pageSize", v)} size="sm" />
+                <SegmentedControl label={msg("Orientation")} options={ORIENTATIONS} value={s.orientation} onChange={(v) => set("orientation", v)} size="sm" />
               </div>
-              <SegmentedControl label="Photo placement" options={FITS} value={s.fit} onChange={(v) => set("fit", v)} size="sm" />
-              <Field label="Margin" htmlFor="album-margin">
+              <SegmentedControl label={msg("Photo placement")} options={FITS} value={s.fit} onChange={(v) => set("fit", v)} size="sm" />
+              <Field label={msg("Margin")} htmlFor="album-margin">
                 <RangeInput id="album-margin" min={0} max={40} value={s.marginMm} onChange={(v) => set("marginMm", v)} format={(v) => `${v} mm`} />
               </Field>
-              <Field label="Gap between photos" htmlFor="album-gap">
+              <Field label={msg("Gap between photos")} htmlFor="album-gap">
                 <RangeInput id="album-gap" min={0} max={20} value={s.gapMm} onChange={(v) => set("gapMm", v)} format={(v) => `${v} mm`} />
               </Field>
-              <Field label="Background">
+              <Field label={msg("Background")}>
                 <ColorInput value={s.background} onChange={(v) => set("background", v)} />
               </Field>
-              <Field label="Photo mat" htmlFor="album-mat" hint="A border of colour around each photo, like a mounted print.">
+              <Field label={msg("Photo mat")} htmlFor="album-mat" hint={msg("A border of colour around each photo, like a mounted print.")}>
                 <div className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <RangeInput id="album-mat" min={0} max={20} value={style.matPt} onChange={(v) => setStyleKey("matPt", v)} format={(v) => `${v} pt`} />
@@ -324,39 +336,38 @@ export default function PhotoAlbumPdf() {
                 </div>
               </Field>
               <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <Checkbox id="album-shadow" checked={style.shadow} onChange={(v) => setStyleKey("shadow", v)} label="Soft shadow" />
-                <Checkbox id="album-cover" checked={style.cover} onChange={(v) => setStyleKey("cover", v)} label="Cover page" />
+                <Checkbox id="album-shadow" checked={style.shadow} onChange={(v) => setStyleKey("shadow", v)} label={msg("Soft shadow")} />
+                <Checkbox id="album-cover" checked={style.cover} onChange={(v) => setStyleKey("cover", v)} label={msg("Cover page")} />
               </div>
               {style.cover && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Cover title" htmlFor="album-cover-title">
+                  <Field label={msg("Cover title")} htmlFor="album-cover-title">
                     <TextInput id="album-cover-title" value={coverTitle} onChange={(e) => setCoverTitle(e.target.value)} placeholder={coverHint} maxLength={80} />
                   </Field>
-                  <Field label="Subtitle (optional)" htmlFor="album-cover-sub">
+                  <Field label={msg("Subtitle (optional)")} htmlFor="album-cover-sub">
                     <TextInput id="album-cover-sub" value={coverSubtitle} onChange={(e) => setCoverSubtitle(e.target.value)} placeholder="e.g. Goa · June 2026" maxLength={80} />
                   </Field>
                 </div>
               )}
               <div className="space-y-1">
-                <Checkbox id="album-captions" checked={s.captions} onChange={(v) => set("captions", v)} label="Add captions" />
+                <Checkbox id="album-captions" checked={s.captions} onChange={(v) => set("captions", v)} label={msg("Add captions")} />
                 {s.captions && (
-                  <Field label="Caption font" htmlFor="album-cap-font">
+                  <Field label={msg("Caption font")} htmlFor="album-cap-font">
                     <Select id="album-cap-font" value={style.captionFont} onChange={(v) => setStyleKey("captionFont", v)} options={CAPTION_FONTS} />
                   </Field>
                 )}
                 {s.captions && (
                   <p className="text-[11px] text-slate-500">
-                    Captions start as the file name — edit them under each photo above. Characters outside
-                    Western European scripts print as “?”.
+                    {t("Captions start as the file name — edit them under each photo above. Characters outside Western European scripts print as “?”.")}
                   </p>
                 )}
               </div>
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Page 1 preview</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t("Page 1 preview")}</p>
               <AlbumPreview items={items} s={s} style={style} />
               <p className="text-[11px] text-slate-500 text-center">
-                {pages} page{pages === 1 ? "" : "s"}
+                {pages === 1 ? t("1 page") : t("{count} pages", { count: pages })}
               </p>
             </div>
           </div>
@@ -368,12 +379,12 @@ export default function PhotoAlbumPdf() {
             className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md text-sm font-semibold transition-all shadow-2xs bg-slate-900 hover:bg-slate-800 text-white hover:shadow-xs active:translate-y-0.5 disabled:opacity-40"
           >
             <BookImage size={16} />
-            Create album ({pages} page{pages === 1 ? "" : "s"})
+            {pages === 1 ? t("Create album (1 page)") : t("Create album ({count} pages)", { count: pages })}
           </button>
           {runner.phase === "error" && runner.error && (
             <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
               <AlertCircle size={14} className="shrink-0 mt-0.5" />
-              <span>Could not create the album: {runner.error}</span>
+              <span>{t("Could not create the album: {error}", { error: runner.error })}</span>
             </div>
           )}
         </>

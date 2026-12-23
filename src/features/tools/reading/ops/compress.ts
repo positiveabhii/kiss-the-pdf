@@ -5,6 +5,7 @@ import {
 } from "@/features/pdf/engine/operations/compress";
 
 import { UserFacingError } from "../../core/pdf-io";
+import { msg } from "@/i18n/msg";
 
 /**
  * Wraps the existing compression engine with the one rule the UI needs:
@@ -35,10 +36,10 @@ export async function compressSafely(
   try {
     r = await compressPdf(bytes, { mode, targetSizeBytes });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (/encrypt/i.test(msg)) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (/encrypt/i.test(message)) {
       throw new UserFacingError(
-        "This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again."
+        msg("This PDF is password-protected. Unlock it first with the Remove PDF Password tool, then try again.")
       );
     }
     throw err;

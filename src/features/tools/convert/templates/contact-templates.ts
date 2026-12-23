@@ -1,5 +1,6 @@
 import type { TemplateMeta } from "../../kit/templates/TemplateGallery";
 import type { FitMode } from "../ops/layout";
+import { msg } from "@/i18n/msg";
 
 /**
  * Contact-sheet layouts for real jobs: proofing, casting, storyboards,
@@ -53,7 +54,7 @@ export const ASPECTS: { value: number; label: string }[] = [
   { value: 1.25, label: "4:5" },
   { value: 4 / 3, label: "3:4" },
   { value: 1.5, label: "2:3" },
-  { value: 1.414, label: "Document (A4)" },
+  { value: 1.414, label: msg("Document (A4)") },
 ];
 
 export const CONTACT_TEMPLATES: ContactTemplate[] = [
@@ -61,7 +62,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "proof-sheet-classic",
     name: "Proof sheet",
-    group: "Photography",
+    group: msg("Photography"),
     description: "Five 3:2 frames across with frame numbers and file names, for picking shots.",
     tags: ["proof", "photographer", "shoot"],
     settings: c({ cols: 5, aspect: 2 / 3, labelMode: "number-filename" }),
@@ -70,7 +71,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "film-strip-dark",
     name: "Darkroom proof",
-    group: "Photography",
+    group: msg("Photography"),
     description: "Black page with dark frames and light frame numbers, like a film contact print.",
     tags: ["film", "dark", "negative", "proof"],
     settings: c({ cols: 6, orientation: "landscape", aspect: 2 / 3, labelMode: "number", background: "#0b0b0c", gapPt: 6 }),
@@ -78,7 +79,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "client-proofing",
     name: "Client proofing",
-    group: "Photography",
+    group: msg("Photography"),
     description: "Four large frames across with numbers and a line under each for the client's picks.",
     tags: ["client", "selection", "proofing"],
     settings: c({ cols: 4, aspect: 2 / 3, labelMode: "number", noteLines: 1 }),
@@ -87,7 +88,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "portrait-session",
     name: "Portrait session",
-    group: "Photography",
+    group: msg("Photography"),
     description: "Tall 2:3 frames, five across, for headshots and portrait sittings.",
     tags: ["portrait", "headshot", "vertical"],
     settings: c({ cols: 5, aspect: 1.5, labelMode: "number-filename" }),
@@ -95,7 +96,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "event-coverage",
     name: "Event coverage",
-    group: "Photography",
+    group: msg("Photography"),
     description: "Seven small frames across on landscape pages to review a whole event at a glance.",
     tags: ["event", "wedding", "coverage", "overview"],
     settings: c({ cols: 7, orientation: "landscape", aspect: 2 / 3, labelMode: "number", gapPt: 5, marginPt: 22 }),
@@ -104,7 +105,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "storyboard-16x9",
     name: "Storyboard",
-    group: "Production",
+    group: msg("Production"),
     description: "Three 16:9 frames across, numbered, with two ruled lines for action and dialogue.",
     tags: ["storyboard", "film", "video", "frames"],
     settings: c({ cols: 3, orientation: "landscape", aspect: 0.5625, labelMode: "number", noteLines: 2, gapPt: 10, marginPt: 24 }),
@@ -113,7 +114,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "shot-list-review",
     name: "Shot list review",
-    group: "Production",
+    group: msg("Production"),
     description: "Four 16:9 stills across with file names and a note line for retakes.",
     tags: ["shot list", "stills", "video"],
     settings: c({ cols: 4, orientation: "landscape", aspect: 0.5625, labelMode: "filename", noteLines: 1 }),
@@ -121,7 +122,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "casting-sheet",
     name: "Casting sheet",
-    group: "Production",
+    group: msg("Production"),
     description: "Tall headshots four across, cropped evenly, with the name and two lines for notes.",
     tags: ["casting", "audition", "talent", "headshots"],
     settings: c({ cols: 4, aspect: 1.5, fit: "fill", labelMode: "filename", noteLines: 2, gapPt: 12 }),
@@ -130,7 +131,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "location-scout",
     name: "Location scout",
-    group: "Production",
+    group: msg("Production"),
     description: "Three wide frames across with file names and a line for address and access notes.",
     tags: ["location", "recce", "scouting"],
     settings: c({ cols: 3, orientation: "landscape", aspect: 2 / 3, labelMode: "filename", noteLines: 1, gapPt: 12 }),
@@ -138,7 +139,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "moodboard-grid",
     name: "Moodboard",
-    group: "Production",
+    group: msg("Production"),
     description: "Square crops five across with tight gaps and no labels, for references and moods.",
     tags: ["moodboard", "inspiration", "references"],
     settings: c({ cols: 5, aspect: 1, fit: "fill", labelMode: "none", gapPt: 4, pageNumbers: false }),
@@ -147,7 +148,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "product-inventory",
     name: "Product inventory",
-    group: "Business",
+    group: msg("Business"),
     description: "Six square thumbnails across with file names, so SKUs named in the file read clearly.",
     tags: ["inventory", "sku", "stock", "products"],
     settings: c({ cols: 6, aspect: 1, labelMode: "filename" }),
@@ -156,7 +157,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "catalogue-check",
     name: "Catalogue check",
-    group: "Business",
+    group: msg("Business"),
     description: "Square crops five across with numbers, to check listing photos are consistent.",
     tags: ["ecommerce", "catalogue", "listing"],
     settings: c({ cols: 5, aspect: 1, fit: "fill", labelMode: "number-filename", gapPt: 6 }),
@@ -164,7 +165,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "insurance-inventory",
     name: "Home insurance inventory",
-    group: "Business",
+    group: msg("Business"),
     description: "Three large frames across, numbered with file names and two lines for value and serial.",
     tags: ["insurance", "claim", "valuables", "home"],
     settings: c({ cols: 3, aspect: 0.75, labelMode: "number-filename", noteLines: 2, gapPt: 12 }),
@@ -173,7 +174,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "property-condition",
     name: "Property condition report",
-    group: "Business",
+    group: msg("Business"),
     description: "Three frames across with a numbered label and two lines for the condition of each room.",
     tags: ["rental", "move in", "condition", "deposit"],
     settings: c({ cols: 3, aspect: 0.75, labelMode: "number", noteLines: 2, gapPt: 12 }),
@@ -182,7 +183,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "asset-register",
     name: "Asset register",
-    group: "Business",
+    group: msg("Business"),
     description: "Four frames across, numbered with file names, for office equipment and tagged assets.",
     tags: ["assets", "equipment", "audit"],
     settings: c({ cols: 4, aspect: 0.75, labelMode: "number-filename", noteLines: 1 }),
@@ -191,7 +192,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "scan-index",
     name: "Scan index",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Eight tall document thumbnails across with numbers, to index a batch of scans.",
     tags: ["scans", "documents", "index", "archive"],
     settings: c({ cols: 8, aspect: 1.414, labelMode: "number", gapPt: 5, marginPt: 22 }),
@@ -199,7 +200,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "photo-archive-index",
     name: "Photo archive index",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Seven frames across with file names, to catalogue a folder of old photos.",
     tags: ["archive", "family photos", "catalogue"],
     settings: c({ cols: 7, aspect: 0.75, labelMode: "filename", gapPt: 6, marginPt: 24 }),
@@ -207,7 +208,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "receipt-index",
     name: "Receipt index",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Six tall frames across with file names, so a month of receipts fits on one page.",
     tags: ["receipts", "expenses", "bills"],
     settings: c({ cols: 6, aspect: 1.5, labelMode: "filename", gapPt: 6 }),
@@ -216,7 +217,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "screenshot-review",
     name: "Screenshot review",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Three 16:9 screenshots across with file names and a line for feedback.",
     tags: ["screenshots", "ui review", "qa", "bugs"],
     settings: c({ cols: 3, orientation: "landscape", aspect: 0.5625, labelMode: "filename", noteLines: 1, gapPt: 12 }),
@@ -224,7 +225,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "design-review",
     name: "Design review",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Four 4:3 frames across, numbered with file names, on a soft grey page for critiques.",
     tags: ["design", "review", "critique", "options"],
     settings: c({ cols: 4, orientation: "landscape", aspect: 0.75, labelMode: "number-filename", noteLines: 1, background: "#f1f5f9" }),
@@ -232,7 +233,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "social-grid-preview",
     name: "Social grid preview",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Three 4:5 crops across with thin gaps, to see how a set of posts reads as a grid.",
     tags: ["social", "feed", "grid", "posts"],
     settings: c({ cols: 3, aspect: 1.25, fit: "fill", labelMode: "none", gapPt: 3, pageNumbers: false }),
@@ -240,7 +241,7 @@ export const CONTACT_TEMPLATES: ContactTemplate[] = [
   {
     id: "texture-library",
     name: "Texture library",
-    group: "Archive & review",
+    group: msg("Archive & review"),
     description: "Eight square crops across with file names, for textures, patterns and swatches.",
     tags: ["textures", "patterns", "swatches", "materials"],
     settings: c({ cols: 8, aspect: 1, fit: "fill", labelMode: "filename", gapPt: 5, marginPt: 22 }),

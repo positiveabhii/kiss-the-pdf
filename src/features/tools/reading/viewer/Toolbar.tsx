@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 /** Small shared toolbar pieces for the viewers. */
 
@@ -17,6 +18,7 @@ export function PageInput({
   pageCount: number;
   onGo: (n: number) => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const commit = () => {
     if (draft === null) return;
@@ -26,11 +28,11 @@ export function PageInput({
   };
   return (
     <div className="flex items-center gap-1">
-      <button type="button" className={toolBtn} aria-label="Previous page" disabled={page <= 1} onClick={() => onGo(page - 1)}>
+      <button type="button" className={toolBtn} aria-label={t("Previous page")} disabled={page <= 1} onClick={() => onGo(page - 1)}>
         <ChevronLeft size={16} />
       </button>
       <input
-        aria-label="Page number"
+        aria-label={t("Page number")}
         inputMode="numeric"
         value={draft ?? String(page)}
         onFocus={(e) => e.target.select()}
@@ -48,7 +50,7 @@ export function PageInput({
         className="w-12 h-8 px-1 text-center text-xs font-mono text-slate-900 border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
       />
       <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">/ {pageCount}</span>
-      <button type="button" className={toolBtn} aria-label="Next page" disabled={page >= pageCount} onClick={() => onGo(page + 1)}>
+      <button type="button" className={toolBtn} aria-label={t("Next page")} disabled={page >= pageCount} onClick={() => onGo(page + 1)}>
         <ChevronRight size={16} />
       </button>
     </div>
@@ -74,14 +76,15 @@ export function ZoomControls({
   effective: number;
   onChange: (m: ZoomMode) => void;
 }) {
+  const t = useT();
   const value = typeof mode === "number" ? String(mode) : mode;
   return (
     <div className="flex items-center gap-1">
-      <button type="button" className={toolBtn} aria-label="Zoom out" onClick={() => onChange(nextZoom(effective, -1))}>
+      <button type="button" className={toolBtn} aria-label={t("Zoom out")} onClick={() => onChange(nextZoom(effective, -1))}>
         <ZoomOut size={16} />
       </button>
       <select
-        aria-label="Zoom"
+        aria-label={t("Zoom")}
         value={value}
         onChange={(e) => {
           const v = e.target.value;
@@ -89,8 +92,8 @@ export function ZoomControls({
         }}
         className="h-8 px-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none"
       >
-        <option value="fit-width">Fit width</option>
-        <option value="fit-page">Fit page</option>
+        <option value="fit-width">{t("Fit width")}</option>
+        <option value="fit-page">{t("Fit page")}</option>
         {typeof mode === "number" && !STEPS.includes(mode) && <option value={String(mode)}>{Math.round(mode * 100)}%</option>}
         {STEPS.map((s) => (
           <option key={s} value={String(s)}>
@@ -98,7 +101,7 @@ export function ZoomControls({
           </option>
         ))}
       </select>
-      <button type="button" className={toolBtn} aria-label="Zoom in" onClick={() => onChange(nextZoom(effective, 1))}>
+      <button type="button" className={toolBtn} aria-label={t("Zoom in")} onClick={() => onChange(nextZoom(effective, 1))}>
         <ZoomIn size={16} />
       </button>
       <span className="hidden sm:inline w-10 text-[11px] text-slate-500 tabular-nums">{Math.round(effective * 100)}%</span>

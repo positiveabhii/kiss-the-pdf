@@ -10,10 +10,13 @@ import { FileDropZone } from "../core/FileDropZone";
 import { openPdfJs } from "../core/pdfjs";
 import { outputName, readFileBytes, UserFacingError } from "../core/pdf-io";
 import { Checkbox, Notice } from "../core/ui";
-import { diffDocuments, pageRef, textReport, type Change, type DiffOptions, type DiffResult, type DocText, type Seg } from "./ops/diff";
+import { MAX_LINES, diffDocuments, pageRef, textReport, type Change, type DiffOptions, type DiffResult, type DocText, type Seg } from "./ops/diff";
 import VisualDiff from "./VisualDiff";
 import { explainDiffAction } from "./ops/reading-ai";
 import { AiAssist } from "../ai-kit/AiAssist";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 /**
  * Compare two PDFs entirely in the browser: word by word (Text mode) or
@@ -40,9 +43,9 @@ async function extractText(file: File, onProgress: (done: number, total: number)
     doc = await openPdfJs(bytes);
   } catch (e) {
     if (e instanceof Error && e.name === "PasswordException") {
-      throw new UserFacingError("This PDF is password-protected. Remove the password first with the Remove PDF Password tool.");
+      throw new UserFacingError(msg("This PDF is password-protected. Remove the password first with the Remove PDF Password tool."));
     }
-    throw new UserFacingError("This file couldn't be read as a PDF.");
+    throw new UserFacingError(msg("This file couldn't be read as a PDF."));
   }
   const pages: string[][] = [];
   let emptyPages = 0;
@@ -111,7 +114,7 @@ function Segs({ segs, show }: { segs: Seg[]; show: "a" | "b" | "both" }) {
   );
 }
 
-const KIND_LABEL: Record<Change["kind"], string> = { added: "Added", removed: "Removed", changed: "Changed", formatting: "Line breaks / spacing" };
+const KIND_LABEL: Record<Change["kind"], string> = { added: msg("Added"), removed: msg("Removed"), changed: msg("Changed"), formatting: msg("Line breaks / spacing") };
 const KIND_STYLE: Record<Change["kind"], string> = {
   added: "bg-emerald-50 text-emerald-700",
   removed: "bg-red-50 text-red-700",
@@ -120,6 +123,7 @@ const KIND_STYLE: Record<Change["kind"], string> = {
 };
 
 export default function DiffPdf() {
+  const t = useT();
   const [docs, setDocs] = useState<(LoadedDoc | null)[]>([null, null]);
   const [loading, setLoading] = useState<{ slot: number; text: string } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -142,25 +146,32 @@ export default function DiffPdf() {
     if (!docA || !docB) return;
     let cancelled = false;
     const key = runKey;
-    const t = window.setTimeout(() => {
-      setProgress("Comparing…");
+    const timer = window.setTimeout(() => {
+      setProgress(t("Comparing…"));
       diffDocuments(docA, docB, options, {
         isCancelled: () => cancelled,
-        onProgress: (done, total) => !cancelled && total > 80 && setProgress(`Comparing… ${Math.round((done / total) * 100)}%`),
+        onProgress: (done, total) => !cancelled && total > 80 && setProgress(t("Comparing… {percent}%", { percent: Math.round((done / total) * 100) })),
       })
         .then((data) => {
           if (cancelled || !data) return;
           setResult({ key, data });
           setActive(0);
         })
-        .catch((e) => !cancelled && setDiffError({ key, message: e instanceof Error ? e.message : String(e) }))
+        .catch((e) => {
+          if (cancelled) return;
+          const tooLarge = Math.max(docA.pages.flat().length, docB.pages.flat().length) > MAX_LINES;
+          const message = tooLarge
+            ? t("These documents are too large to compare here (over {count} lines). Compare a page range instead.", { count: MAX_LINES })
+            : e instanceof Error ? e.message : String(e);
+          setDiffError({ key, message });
+        })
         .finally(() => !cancelled && setProgress(null));
     }, 0);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      window.clearTimeout(timer);
     };
-  }, [docA, docB, options, runKey]);
+  }, [docA, docB, options, runKey, t]);
 
   const current = result && result.key === runKey ? result.data : null;
   const currentError = diffError && diffError.key === runKey ? diffError.message : null;
@@ -170,12 +181,12 @@ export default function DiffPdf() {
 
   async function addFile(slot: number, file: File) {
     setFileError(null);
-    setLoading({ slot, text: "Reading PDF…" });
+    setLoading({ slot, text: t("Reading PDF…") });
     try {
-      const doc = await extractText(file, (done, total) => setLoading({ slot, text: `Reading page ${done} of ${total}…` }));
+      const doc = await extractText(file, (done, total) => setLoading({ slot, text: t("Reading page {done} of {total}…", { done, total }) }));
       setDocs((d) => d.map((x, i) => (i === slot ? doc : x)));
     } catch (e) {
-      setFileError(e instanceof UserFacingError ? e.message : "This PDF couldn't be read.");
+      setFileError(e instanceof UserFacingError ? e.message : msg("This PDF couldn't be read."));
     } finally {
       setLoading(null);
     }
@@ -203,7 +214,6 @@ export default function DiffPdf() {
       {/* Files */}
       <div className="grid shrink-0 gap-3 sm:grid-cols-2">
         {docs.map((doc, slot) => {
-          const label = slot === 0 ? "A · Original" : "B · Revised";
           if (doc) {
             return (
               <div key={slot} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5">
@@ -214,15 +224,15 @@ export default function DiffPdf() {
                     {doc.name}
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    {doc.pageCount} pages · {doc.words.toLocaleString()} words
-                    {mode === "text" && doc.emptyPages > 0 && doc.words > 0 && ` · ${doc.emptyPages} pages without text skipped`}
+                    {t("{pages} pages · {words} words", { pages: doc.pageCount, words: doc.words })}
+                    {mode === "text" && doc.emptyPages > 0 && doc.words > 0 && ` · ${t("{count} pages without text skipped", { count: doc.emptyPages })}`}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDocs((d) => d.map((x, i) => (i === slot ? null : x)))}
                   className="rounded p-1 text-slate-400 hover:text-slate-900"
-                  aria-label={`Remove ${doc.name}`}
+                  aria-label={t("Remove {name}", { name: doc.name })}
                 >
                   <X size={15} />
                 </button>
@@ -241,16 +251,16 @@ export default function DiffPdf() {
               key={slot}
               accept="application/pdf,.pdf"
               onFiles={(f) => f[0] && addFile(slot, f[0])}
-              title={`Select PDF ${label}`}
-              subtitle="Drag and drop, or click to browse"
-              formatsLabel="PDF · compared locally in your browser"
+              title={slot === 0 ? msg("Select PDF A · Original") : msg("Select PDF B · Revised")}
+              subtitle={msg("Drag and drop, or click to browse")}
+              formatsLabel={msg("PDF · compared locally in your browser")}
               compact
               disabled={loading !== null}
             />
           );
         })}
       </div>
-      {fileError && <Notice tone="error">{fileError}</Notice>}
+      {fileError && <Notice tone="error">{t(fileError)}</Notice>}
 
       {/* Mode */}
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -259,14 +269,14 @@ export default function DiffPdf() {
           value={mode}
           onChange={setMode}
           options={[
-            { value: "text", label: "Text", icon: <Type size={13} aria-hidden="true" /> },
-            { value: "visual", label: "Visual", icon: <ImageIcon size={13} aria-hidden="true" /> },
+            { value: "text", label: msg("Text"), icon: <Type size={13} aria-hidden="true" /> },
+            { value: "visual", label: msg("Visual"), icon: <ImageIcon size={13} aria-hidden="true" /> },
           ]}
         />
         <p className="text-xs text-slate-500">
           {mode === "text"
-            ? "Compares the words in both files. Needs a text layer."
-            : "Compares the rendered pages pixel by pixel: layout, images, fonts and scans."}
+            ? t("Compares the words in both files. Needs a text layer.")
+            : t("Compares the rendered pages pixel by pixel: layout, images, fonts and scans.")}
         </p>
       </div>
 
@@ -275,10 +285,9 @@ export default function DiffPdf() {
           <VisualDiff fileA={docA.file} fileB={docB.file} nameA={docA.name} nameB={docB.name} />
         ) : (
           <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white p-8 text-center lg:min-h-0">
-            <p className="text-sm font-medium text-slate-700">Add the original (A) and revised (B) PDFs above.</p>
+            <p className="text-sm font-medium text-slate-700">{t("Add the original (A) and revised (B) PDFs above.")}</p>
             <p className="max-w-md text-xs leading-relaxed text-slate-500">
-              Each page of A is compared with the same page number of B and every changed area is marked in red. Works on scanned PDFs. Nothing is
-              uploaded: the comparison runs in your browser.
+              {t("Each page of A is compared with the same page number of B and every changed area is marked in red. Works on scanned PDFs. Nothing is uploaded: the comparison runs in your browser.")}
             </p>
           </div>
         ))}
@@ -287,15 +296,15 @@ export default function DiffPdf() {
       {mode === "text" && docA && docB && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <Checkbox id="diff-case" checked={options.ignoreCase} onChange={(v) => setOptions((o) => ({ ...o, ignoreCase: v }))} label="Ignore case" />
-            <Checkbox id="diff-space" checked={options.ignoreWhitespace} onChange={(v) => setOptions((o) => ({ ...o, ignoreWhitespace: v }))} label="Ignore spacing and line breaks" />
-            <Checkbox id="diff-punct" checked={options.ignorePunctuation} onChange={(v) => setOptions((o) => ({ ...o, ignorePunctuation: v }))} label="Ignore punctuation" />
+            <Checkbox id="diff-case" checked={options.ignoreCase} onChange={(v) => setOptions((o) => ({ ...o, ignoreCase: v }))} label={msg("Ignore case")} />
+            <Checkbox id="diff-space" checked={options.ignoreWhitespace} onChange={(v) => setOptions((o) => ({ ...o, ignoreWhitespace: v }))} label={msg("Ignore spacing and line breaks")} />
+            <Checkbox id="diff-punct" checked={options.ignorePunctuation} onChange={(v) => setOptions((o) => ({ ...o, ignorePunctuation: v }))} label={msg("Ignore punctuation")} />
           </div>
-          <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1" role="radiogroup" aria-label="View">
+          <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1" role="radiogroup" aria-label={t("View")}>
             {(
               [
-                ["changes", "Changes only"],
-                ["side", "Side by side"],
+                ["changes", msg("Changes only")],
+                ["side", msg("Side by side")],
               ] as const
             ).map(([v, label]) => (
               <button
@@ -306,7 +315,7 @@ export default function DiffPdf() {
                 onClick={() => setView(v)}
                 className={`rounded px-2.5 py-1 text-xs font-medium ${view === v ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -315,21 +324,21 @@ export default function DiffPdf() {
 
       {mode === "text" && current && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm" aria-label="Comparison summary">
+          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm" aria-label={t("Comparison summary")}>
             <div className="flex items-baseline gap-1.5">
-              <dt className="text-slate-500">Similarity</dt>
+              <dt className="text-slate-500">{t("Similarity")}</dt>
               <dd className="font-semibold text-slate-900">{current.stats.similarity}%</dd>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <dt className="text-slate-500">Changed sections</dt>
+              <dt className="text-slate-500">{t("Changed sections")}</dt>
               <dd className="font-semibold text-slate-900">{current.stats.changedSections}</dd>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <dt className="text-slate-500">Words added</dt>
+              <dt className="text-slate-500">{t("Words added")}</dt>
               <dd className="font-semibold text-emerald-700">+{current.stats.added.toLocaleString()}</dd>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <dt className="text-slate-500">Words removed</dt>
+              <dt className="text-slate-500">{t("Words removed")}</dt>
               <dd className="font-semibold text-red-700">−{current.stats.removed.toLocaleString()}</dd>
             </div>
           </dl>
@@ -337,27 +346,27 @@ export default function DiffPdf() {
             {changes.length > 0 && (
               <>
                 <span className="mr-1 text-xs tabular-nums text-slate-500" aria-live="polite">
-                  Change {active + 1} of {changes.length}
+                  {t("Change {n} of {total}", { n: active + 1, total: changes.length })}
                 </span>
-                <button type="button" onClick={() => goTo(active - 1)} className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50" aria-label="Previous change">
+                <button type="button" onClick={() => goTo(active - 1)} className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50" aria-label={t("Previous change")}>
                   <ChevronUp size={15} />
                 </button>
-                <button type="button" onClick={() => goTo(active + 1)} className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50" aria-label="Next change">
+                <button type="button" onClick={() => goTo(active + 1)} className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50" aria-label={t("Next change")}>
                   <ChevronDown size={15} />
                 </button>
               </>
             )}
             <AiAssist
-              label="Explain"
-              title="Explain the changes"
+              label={msg("Explain")}
+              title={msg("Explain the changes")}
               className="ml-1 !px-2.5 !py-1 !text-xs"
-              actions={[explainDiffAction({ report, changes: changes.length })]}
+              actions={[explainDiffAction({ report, changes: changes.length }, t)]}
             />
             <button type="button" onClick={copyReport} className="ml-1 flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-              <Copy size={13} /> {copied ? "Copied" : "Copy report"}
+              <Copy size={13} /> {copied ? t("Copied") : t("Copy report")}
             </button>
             <button type="button" onClick={downloadReport} className="flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
-              <Download size={13} /> Download report
+              <Download size={13} /> {t("Download report")}
             </button>
           </div>
         </div>
@@ -365,44 +374,56 @@ export default function DiffPdf() {
 
       {/* Results panel: scrolls on its own so the page doesn't grow */}
       {mode === "text" && (
-      <div ref={panelRef} className="relative min-h-[320px] flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-white lg:min-h-0" aria-label="Differences">
+      <div ref={panelRef} className="relative min-h-[320px] flex-1 overflow-y-auto rounded-lg border border-slate-200 bg-white lg:min-h-0" aria-label={t("Differences")}>
         {!docA || !docB ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
-            <p className="text-sm font-medium text-slate-700">Add the original (A) and revised (B) PDFs above.</p>
+            <p className="text-sm font-medium text-slate-700">{t("Add the original (A) and revised (B) PDFs above.")}</p>
             <p className="max-w-md text-xs leading-relaxed text-slate-500">
-              Every added and removed word is marked, with page numbers in both files. Nothing is uploaded: the comparison runs in your browser.
+              {t("Every added and removed word is marked, with page numbers in both files. Nothing is uploaded: the comparison runs in your browser.")}
             </p>
           </div>
         ) : scanned.length > 0 ? (
           <div className="p-6">
             <Notice tone="warning">
-              {scanned.map((d) => d.name).join(" and ")} {scanned.length > 1 ? "have" : "has"} no text layer (likely scanned), so there is no text to compare. Run it through{" "}
-              <Link href="/ocr-pdf" className="font-semibold underline">
-                OCR PDF
-              </Link>{" "}
-              first, use{" "}
-              <Link href="/compare-pdf" className="font-semibold underline">
-                AI Compare PDFs
-              </Link>{" "}
-              with Claude or Gemini, which can read scanned pages, or{" "}
-              <button type="button" onClick={() => setMode("visual")} className="font-semibold underline">
-                switch to Visual mode
-              </button>{" "}
-              to compare the pages as images.
+              {rich(
+                t(
+                  scanned.length > 1
+                    ? msg("{names} have no text layer (likely scanned), so there is no text to compare. Run it through <ocr>OCR PDF</ocr> first, use <ai>AI Compare PDFs</ai> with Claude or Gemini, which can read scanned pages, or <visual>switch to Visual mode</visual> to compare the pages as images.")
+                    : msg("{names} has no text layer (likely scanned), so there is no text to compare. Run it through <ocr>OCR PDF</ocr> first, use <ai>AI Compare PDFs</ai> with Claude or Gemini, which can read scanned pages, or <visual>switch to Visual mode</visual> to compare the pages as images."),
+                  { names: scanned.length > 1 ? t("{a} and {b}", { a: scanned[0].name, b: scanned[1].name }) : scanned[0].name }
+                ),
+                {
+                  ocr: (c) => (
+                    <Link href="/ocr-pdf" className="font-semibold underline">
+                      {c}
+                    </Link>
+                  ),
+                  ai: (c) => (
+                    <Link href="/compare-pdf" className="font-semibold underline">
+                      {c}
+                    </Link>
+                  ),
+                  visual: (c) => (
+                    <button type="button" onClick={() => setMode("visual")} className="font-semibold underline">
+                      {c}
+                    </button>
+                  ),
+                }
+              )}
             </Notice>
           </div>
         ) : currentError ? (
           <div className="p-6">
-            <Notice tone="error">{currentError}</Notice>
+            <Notice tone="error">{t(currentError)}</Notice>
           </div>
         ) : !current ? (
           <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-500">
-            <Loader2 size={15} className="animate-spin" /> {progress ?? "Comparing…"}
+            <Loader2 size={15} className="animate-spin" /> {progress ?? t("Comparing…")}
           </div>
         ) : changes.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-1 p-8 text-center">
-            <p className="text-sm font-semibold text-slate-900">No differences found</p>
-            <p className="text-xs text-slate-500">The text of both PDFs is the same with the current options.</p>
+            <p className="text-sm font-semibold text-slate-900">{t("No differences found")}</p>
+            <p className="text-xs text-slate-500">{t("The text of both PDFs is the same with the current options.")}</p>
           </div>
         ) : view === "changes" ? (
           <ol className="divide-y divide-slate-100">
@@ -418,7 +439,7 @@ export default function DiffPdf() {
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-semibold text-slate-900">#{i + 1}</span>
-                  <span className={`rounded px-1.5 py-0.5 font-medium ${KIND_STYLE[c.kind]}`}>{KIND_LABEL[c.kind]}</span>
+                  <span className={`rounded px-1.5 py-0.5 font-medium ${KIND_STYLE[c.kind]}`}>{t(KIND_LABEL[c.kind])}</span>
                   <span className="text-slate-500">
                     A {pageRef(c.aPages)} → B {pageRef(c.bPages)}
                   </span>
@@ -462,11 +483,11 @@ export default function DiffPdf() {
                     <p className="text-[11px] text-slate-400">
                       #{i + 1} · A {pageRef(c.aPages)}
                     </p>
-                    <p>{c.a.length ? <Segs segs={c.a} show="a" /> : <span className="text-xs italic text-slate-400">(not in A)</span>}</p>
+                    <p>{c.a.length ? <Segs segs={c.a} show="a" /> : <span className="text-xs italic text-slate-400">{t("(not in A)")}</span>}</p>
                   </div>
                   <div className="space-y-1 border-l border-slate-100 px-4 py-3">
                     <p className="text-[11px] text-slate-400">B {pageRef(c.bPages)}</p>
-                    <p>{c.b.length ? <Segs segs={c.b} show="b" /> : <span className="text-xs italic text-slate-400">(removed in B)</span>}</p>
+                    <p>{c.b.length ? <Segs segs={c.b} show="b" /> : <span className="text-xs italic text-slate-400">{t("(removed in B)")}</span>}</p>
                   </div>
                 </div>
               </div>
@@ -478,10 +499,13 @@ export default function DiffPdf() {
 
       <p className="flex shrink-0 items-center gap-1.5 text-[11px] text-slate-500">
         <Sparkles size={12} />
-        Need a meaning-level comparison instead of word-by-word?{" "}
-        <Link href="/compare-pdf" className="font-medium text-blue-700 hover:underline">
-          Try AI Compare PDFs
-        </Link>
+        {rich(t("Need a meaning-level comparison instead of word-by-word? <a>Try AI Compare PDFs</a>"), {
+          a: (c) => (
+            <Link href="/compare-pdf" className="font-medium text-blue-700 hover:underline">
+              {c}
+            </Link>
+          ),
+        })}
       </p>
     </div>
   );

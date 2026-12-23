@@ -42,8 +42,9 @@ function Photo({ x, y, w, h, i }: { x: number; y: number; w: number; h: number; 
 
 const MM = 72 / 25.4;
 
-export function AlbumThumb({ t }: { t: AlbumTemplate }) {
-  const { settings: st, style } = t;
+export function AlbumThumb({ t: tpl }: { t: AlbumTemplate }) {
+  const t = useT();
+  const { settings: st, style } = tpl;
   const layout = albumPageLayout({
     pageSize: st.pageSize,
     orientation: st.orientation,
@@ -60,7 +61,7 @@ export function AlbumThumb({ t }: { t: AlbumTemplate }) {
   const fy = (y: number, h: number) => H - y - h;
   return (
     <div className="absolute inset-0 flex items-center justify-center p-2">
-      <svg viewBox={`0 0 ${W} ${H}`} className="max-h-full max-w-full shadow-sm" role="img" aria-label={`${t.name} page layout`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="max-h-full max-w-full shadow-sm" role="img" aria-label={t("{name} page layout", { name: tpl.name })}>
         <rect width={W} height={H} fill={st.background} stroke="#cbd5e1" strokeWidth={2} />
         {layout.cells.map((c, i) => {
           const [pw, ph] = PHOTO_SHAPES[i % PHOTO_SHAPES.length];
@@ -101,7 +102,8 @@ export function AlbumThumb({ t }: { t: AlbumTemplate }) {
   );
 }
 
-export function ContactThumb({ t }: { t: ContactTemplate }) {
+export function ContactThumb({ t: tpl }: { t: ContactTemplate }) {
+  const t = useT();
   const st = t.settings;
   const labels = st.labelMode !== "none";
   const title = t.titleHint ? "Title" : "";

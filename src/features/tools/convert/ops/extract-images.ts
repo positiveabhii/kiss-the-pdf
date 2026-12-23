@@ -14,6 +14,7 @@ import {
 
 import { encodePngRaw, type PngChannels } from "./png-encode";
 import { zlibInflate } from "./zlib";
+import { msg } from "@/i18n/msg";
 
 /**
  * Find the images embedded in a PDF (image XObjects, including those nested
@@ -484,7 +485,7 @@ export async function extractImages(
         height: img.height,
         ext: "jpg",
         data,
-        note: img.hasSoftMask ? "JPEG (original) · transparency mask not included" : "JPEG (original)",
+        note: img.hasSoftMask ? msg("JPEG (original) · transparency mask not included") : msg("JPEG (original)"),
       };
       images.push(out);
       seen.set(fp, out);

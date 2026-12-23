@@ -1,3 +1,5 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 /**
  * Word → PDF, the DOM-free part: recognise the file, read what is inside a
  * .docx (page sizes, tables, pictures, and the features a browser can't lay
@@ -148,7 +150,7 @@ export async function inspectDocx(bytes: Uint8Array): Promise<DocxInfo> {
   try {
     zip = (await JSZip.loadAsync(bytes)) as unknown as ZipLike;
   } catch {
-    throw new NotADocxError("This file is damaged or isn't a Word document: it can't be opened as a .docx.");
+    throw new NotADocxError(msg("This file is damaged or isn't a Word document: it can't be opened as a .docx."));
   }
   const rels = await text(zip, "_rels/.rels");
   const target = /Type="[^"]*\/officeDocument"[^>]*Target="\/?([^"]+)"/.exec(rels)?.[1] ?? /Target="\/?([^"]+)"[^>]*Type="[^"]*\/officeDocument"/.exec(rels)?.[1];
@@ -158,7 +160,7 @@ export async function inspectDocx(bytes: Uint8Array): Promise<DocxInfo> {
   const documentXml = await text(zip, mainPath);
   if (!isWord || !documentXml) {
     const what = /spreadsheetml/.test(types) ? "an Excel workbook" : /presentationml/.test(types) ? "a PowerPoint presentation" : "a Word document";
-    throw new NotADocxError(what === "a Word document" ? "This file isn't a Word document (.docx)." : `This file is ${what}, not a Word document (.docx).`);
+    throw new NotADocxError(what === "a Word document" ? msg("This file isn't a Word document (.docx).") : `This file is ${what}, not a Word document (.docx).`);
   }
   const dir = mainPath.includes("/") ? mainPath.slice(0, mainPath.lastIndexOf("/") + 1) : "";
   const stylesXml = await text(zip, `${dir}styles.xml`);
@@ -209,33 +211,36 @@ export interface Caveat {
   text: string;
 }
 
-const n = (k: number, one: string, many = `${one}s`) => `${k.toLocaleString()} ${k === 1 ? one : many}`;
+const english = makeTranslate(undefined, "en-US");
 
 /** What the person should know about this document's conversion, most important first. */
-export function caveats(info: DocxInfo, missingFonts: string[] = []): Caveat[] {
+export function caveats(info: DocxInfo, missingFonts: string[] = [], t: Translate = english): Caveat[] {
   const out: Caveat[] = [];
   if (missingFonts.length) {
+    const fonts = missingFonts.slice(0, 4).join(", ");
     out.push({
       tone: "warning",
-      text: `${missingFonts.slice(0, 4).join(", ")}${missingFonts.length > 4 ? " and others" : ""} ${missingFonts.length === 1 ? "isn't" : "aren't"} installed on this device and ${
-        missingFonts.length === 1 ? "isn't" : "aren't"
-      } embedded in the file, so a similar font is used. Line and page breaks can shift; installing the font and converting again fixes it.`,
+      text:
+        missingFonts.length === 1
+          ? t("{font} isn't installed on this device and isn't embedded in the file, so a similar font is used. Line and page breaks can shift; installing the font and converting again fixes it.", { font: fonts })
+          : missingFonts.length > 4
+            ? t("{fonts} and others aren't installed on this device and aren't embedded in the file, so a similar font is used. Line and page breaks can shift; installing the font and converting again fixes it.", { fonts })
+            : t("{fonts} aren't installed on this device and aren't embedded in the file, so a similar font is used. Line and page breaks can shift; installing the font and converting again fixes it.", { fonts }),
     });
   }
-  if (info.charts) out.push({ tone: "warning", text: `${n(info.charts, "chart")} can't be drawn and ${info.charts === 1 ? "is" : "are"} left out. Paste charts as pictures in Word to keep them.` });
-  if (info.smartArt) out.push({ tone: "warning", text: `${n(info.smartArt, "SmartArt diagram")} can't be drawn and ${info.smartArt === 1 ? "is" : "are"} left out or shown as plain text.` });
+  const add = (tone: Caveat["tone"], text: string) => out.push({ tone, text });
+  if (info.charts) add("warning", info.charts === 1 ? t("1 chart can't be drawn and is left out. Paste charts as pictures in Word to keep them.") : t("{count} charts can't be drawn and are left out. Paste charts as pictures in Word to keep them.", { count: info.charts }));
+  if (info.smartArt) add("warning", info.smartArt === 1 ? t("1 SmartArt diagram can't be drawn and is left out or shown as plain text.") : t("{count} SmartArt diagrams can't be drawn and are left out or shown as plain text.", { count: info.smartArt }));
   if (info.textBoxes || info.floating) {
-    out.push({
-      tone: "warning",
-      text: `${n(info.textBoxes + info.floating, "text box or floating object", "text boxes and floating objects")} ${info.textBoxes + info.floating === 1 ? "is" : "are"} placed approximately; check their position in the preview.`,
-    });
+    const count = info.textBoxes + info.floating;
+    add("warning", count === 1 ? t("1 text box or floating object is placed approximately; check its position in the preview.") : t("{count} text boxes and floating objects are placed approximately; check their position in the preview.", { count }));
   }
-  if (info.pageFields) out.push({ tone: "warning", text: "Page-number fields show the number Word last saved (or nothing), not the page they are printed on." });
-  if (info.trackedChanges) out.push({ tone: "info", text: `The document has ${n(info.trackedChanges, "tracked change")}; the PDF shows the text with all of them accepted.` });
-  if (info.comments) out.push({ tone: "info", text: `${n(info.comments, "comment")} ${info.comments === 1 ? "isn't" : "aren't"} included in the PDF.` });
-  if (info.equations) out.push({ tone: "info", text: `${n(info.equations, "equation")} ${info.equations === 1 ? "is" : "are"} drawn with your browser's maths support; check ${info.equations === 1 ? "it" : "them"} in the preview.` });
-  if (info.multiColumn) out.push({ tone: "info", text: "Multi-column sections are laid out by the browser, so columns can break at different lines than in Word." });
-  if (info.macros) out.push({ tone: "info", text: "Macros in this file are never run; only the document's content is converted." });
+  if (info.pageFields) add("warning", t("Page-number fields show the number Word last saved (or nothing), not the page they are printed on."));
+  if (info.trackedChanges) add("info", info.trackedChanges === 1 ? t("The document has 1 tracked change; the PDF shows the text with it accepted.") : t("The document has {count} tracked changes; the PDF shows the text with all of them accepted.", { count: info.trackedChanges }));
+  if (info.comments) add("info", info.comments === 1 ? t("1 comment isn't included in the PDF.") : t("{count} comments aren't included in the PDF.", { count: info.comments }));
+  if (info.equations) add("info", info.equations === 1 ? t("1 equation is drawn with your browser's maths support; check it in the preview.") : t("{count} equations are drawn with your browser's maths support; check them in the preview.", { count: info.equations }));
+  if (info.multiColumn) add("info", t("Multi-column sections are laid out by the browser, so columns can break at different lines than in Word."));
+  if (info.macros) add("info", t("Macros in this file are never run; only the document's content is converted."));
   return out;
 }
 

@@ -10,6 +10,8 @@ import { Thumbnail } from "./viewer/Thumbnails";
 import { OpenAnotherButton, ViewerShell } from "./viewer/ViewerShell";
 import { PageInput } from "./viewer/Toolbar";
 import { isTypingTarget, useFullscreen, usePageSizes, useSwipe } from "./viewer/hooks";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PRELOAD = [1, 2, -1];
 
@@ -33,6 +35,7 @@ function useElapsed(running: boolean, startedAt: number | null) {
 }
 
 function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; fileName: string; openAnother: () => void }) {
+  const t = useT();
   const n = doc.numPages;
   const [page, setPage] = useState(1);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -94,7 +97,7 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
     else if (k === "End") go(n);
     else if (k === "b" || k === "B" || k === ".") setBlack((b) => !b);
     else if (k === "g" || k === "G") setGrid(true);
-    else if (k === "t" || k === "T") setShowTimer((t) => !t);
+    else if (k === "t" || k === "T") setShowTimer((v) => !v);
     else if (k === "f" || k === "F") void (fs.active ? fs.exit() : start());
     else if (k === "Escape" && black) setBlack(false);
     else return;
@@ -126,7 +129,7 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
         {black && (
           <button
             type="button"
-            aria-label="Screen is blacked out. Press B or click to continue."
+            aria-label={t("Screen is blacked out. Press B or click to continue.")}
             onClick={() => setBlack(false)}
             className="absolute inset-0 bg-black"
           />
@@ -154,8 +157,8 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
         {grid && sizes && (
           <div className="absolute inset-0 z-10 bg-neutral-900/95 flex flex-col">
             <div className="flex items-center justify-between px-4 py-2 text-white">
-              <span className="text-sm font-semibold">All slides</span>
-              <button type="button" aria-label="Close overview" onClick={() => setGrid(false)} className="p-1.5 rounded hover:bg-white/10">
+              <span className="text-sm font-semibold">{t("All slides")}</span>
+              <button type="button" aria-label={t("Close overview")} onClick={() => setGrid(false)} className="p-1.5 rounded hover:bg-white/10">
                 <X size={16} />
               </button>
             </div>
@@ -192,7 +195,7 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
             onClick={() => void start()}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white"
           >
-            <Play size={14} /> {startedAt ? "Resume presentation" : "Start presentation"}
+            <Play size={14} /> {startedAt ? t("Resume presentation") : t("Start presentation")}
           </button>
           <PageInput page={page} pageCount={n} onGo={go} />
           <button
@@ -203,12 +206,12 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
             }}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50"
           >
-            <Grid3x3 size={14} /> Overview
+            <Grid3x3 size={14} /> {t("Overview")}
           </button>
-          <Checkbox id="pres-timer" checked={showTimer} onChange={setShowTimer} label="Timer" />
+          <Checkbox id="pres-timer" checked={showTimer} onChange={setShowTimer} label={msg("Timer")} />
           {startedAt !== null && (
             <button type="button" className="text-xs text-slate-500 underline" onClick={() => setStartedAt(Date.now())}>
-              Reset timer
+              {t("Reset timer")}
             </button>
           )}
           <span className="flex-1" />
@@ -220,8 +223,7 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
       )}
       {!full && (
         <p className="text-[11px] text-slate-500">
-          Keys: → / Space / click next · ← previous · Home / End first / last · B black screen · G all slides · T timer ·
-          F full screen · Esc leave.
+          {t("Keys: → / Space / click next · ← previous · Home / End first / last · B black screen · G all slides · T timer · F full screen · Esc leave.")}
         </p>
       )}
     </div>
@@ -229,10 +231,11 @@ function Presenter({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; file
 }
 
 export default function PdfPresentation() {
+  const t = useT();
   return (
     <ViewerShell
-      title="Select a PDF to present"
-      intro={<Notice>Present any PDF as slides, full screen, right from your browser. Nothing is uploaded.</Notice>}
+      title={msg("Select a PDF to present")}
+      intro={<Notice>{t("Present any PDF as slides, full screen, right from your browser. Nothing is uploaded.")}</Notice>}
     >
       {({ doc, file, openAnother }) => <Presenter doc={doc} fileName={file.name} openAnother={openAnother} />}
     </ViewerShell>

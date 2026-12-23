@@ -5,6 +5,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import { releaseCanvas } from "../../core/pdfjs";
 import { renderPage, type PageSize } from "./render";
+import { useT } from "@/i18n/client";
 
 /**
  * A lazy thumbnail: renders when scrolled near view, frees its canvas when
@@ -27,6 +28,7 @@ export function Thumbnail({
   active: boolean;
   onClick: () => void;
 }) {
+  const t = useT();
   const boxRef = useRef<HTMLButtonElement>(null);
   const holderRef = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -83,7 +85,7 @@ export function Thumbnail({
       ref={boxRef}
       type="button"
       onClick={onClick}
-      aria-label={`Page ${pageNumber}`}
+      aria-label={t("Page {page}", { page: pageNumber })}
       aria-current={active ? "page" : undefined}
       className="group flex flex-col items-center gap-1 w-full py-1.5 focus:outline-none"
     >
@@ -116,9 +118,10 @@ export function ThumbnailList({
   width?: number;
   className?: string;
 }) {
+  const t = useT();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   return (
-    <div ref={setRoot} className={`relative overflow-y-auto px-3 py-2 ${className}`} aria-label="Pages">
+    <div ref={setRoot} className={`relative overflow-y-auto px-3 py-2 ${className}`} aria-label={t("Pages")}>
       {root &&
         sizes.map((s, i) => (
           <Thumbnail

@@ -14,9 +14,13 @@ import { openPdfJs, releaseCanvas, renderPageToCanvas } from "../core/pdfjs";
 import { Checkbox, Field, Notice, PrimaryButton, Select, TextInput } from "../core/ui";
 import { buildCsvPdf, MAX_PDF_ROWS, PAGE_SIZES_PT, type CsvPdfOptions, type CsvPdfResult, type PageSizeKey } from "./ops/csv-pdf";
 import { DEFAULT_REPORT_TEMPLATE, REPORT_TEMPLATES, type ReportTemplate } from "./templates/csv-report-templates";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import type { Translate } from "@/i18n/format";
 
 const PREVIEW_ROWS = 80;
-const plural = (n: number, one: string, many = `${one}s`) => `${num(n, 0)} ${n === 1 ? one : many}`;
+const rowCountText = (t: Translate, n: number) => (n === 1 ? t("1 row") : t("{count} rows", { count: n }));
+const columnCountText = (t: Translate, n: number) => (n === 1 ? t("1 column") : t("{count} columns", { count: n }));
 
 /** A small drawing of a report style: title, header row and striped rows in its colours. */
 function StyleThumb({ template }: { template: ReportTemplate }) {
@@ -53,6 +57,7 @@ function StyleThumb({ template }: { template: ReportTemplate }) {
 }
 
 function PagePreview({ bytes }: { bytes: Uint8Array | null }) {
+  const t = useT();
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!bytes) return;
@@ -73,9 +78,9 @@ function PagePreview({ bytes }: { bytes: Uint8Array | null }) {
       cancelled = true;
     };
   }, [bytes]);
-  if (!src) return <div className="flex h-full items-center justify-center text-xs text-ink-muted">Drawing the preview…</div>;
+  if (!src) return <div className="flex h-full items-center justify-center text-xs text-ink-muted">{t("Drawing the preview…")}</div>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="Preview of the first page of the PDF report" className="mx-auto h-auto max-h-full w-auto max-w-full border border-ink/20 bg-white shadow-sm" />;
+  return <img src={src} alt={t("Preview of the first page of the PDF report")} className="mx-auto h-auto max-h-full w-auto max-w-full border border-ink/20 bg-white shadow-sm" />;
 }
 
 export default function CsvToPdf() {
@@ -84,8 +89,8 @@ export default function CsvToPdf() {
     return (
       <CsvOpen
         src={src}
-        title="Drop a CSV file to turn it into a PDF"
-        hint="Pick the columns, page size and a report style; the PDF is built in your browser and the CSV is never uploaded."
+        title={msg("Drop a CSV file to turn it into a PDF")}
+        hint={msg("Pick the columns, page size and a report style; the PDF is built in your browser and the CSV is never uploaded.")}
       />
     );
   }
@@ -93,10 +98,11 @@ export default function CsvToPdf() {
 }
 
 function Editor({ src }: { src: ReturnType<typeof useCsvSource> }) {
+  const t = useT();
   const data = src.data!;
   const header = src.opts.header !== false;
   const [title, setTitle] = useState(() => data.fileName.replace(/\.(csv|tsv|tab|txt|psv)$/i, ""));
-  const [subtitle, setSubtitle] = useState(() => `${plural(data.rows.length, "row")} · ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`);
+  const [subtitle, setSubtitle] = useState(() => `${num(data.rows.length, 0)} ${data.rows.length === 1 ? "row" : "rows"} · ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`);
   const [selected, setSelected] = useState<boolean[]>(() => data.headers.map(() => true));
   const [pageSize, setPageSize] = useState<PageSizeKey>("a4");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(() => (data.headers.length > 6 ? "landscape" : "portrait"));
@@ -184,25 +190,25 @@ function Editor({ src }: { src: ReturnType<typeof useCsvSource> }) {
             className="flex w-full items-center gap-2 rounded-lg border-2 border-ink bg-butter-soft px-2.5 py-2 text-left text-xs font-bold text-ink hover:bg-butter"
           >
             <LayoutTemplate size={15} aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">Style: {template.name}</span>
-            <span className="shrink-0 text-[11px] font-semibold opacity-90">{view === "styles" ? "Close" : `Browse ${REPORT_TEMPLATES.length}`}</span>
+            <span className="min-w-0 flex-1 truncate">{t("Style: {name}", { name: template.name })}</span>
+            <span className="shrink-0 text-[11px] font-semibold opacity-90">{view === "styles" ? t("Close") : t("Browse {count}", { count: REPORT_TEMPLATES.length })}</span>
           </button>
-          <Field label="Title" htmlFor="c2p-title">
-            <TextInput id="c2p-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="No title" />
+          <Field label={msg("Title")} htmlFor="c2p-title">
+            <TextInput id="c2p-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("No title")} />
           </Field>
-          <Field label="Subtitle" htmlFor="c2p-sub">
-            <TextInput id="c2p-sub" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="No subtitle" />
+          <Field label={msg("Subtitle")} htmlFor="c2p-sub">
+            <TextInput id="c2p-sub" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder={t("No subtitle")} />
           </Field>
           <fieldset>
             <legend className="mb-1 flex w-full items-center font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
               <span className="flex-1">
-                Columns · {columns.length} of {data.headers.length}
+                {t("Columns · {count} of {total}", { count: columns.length, total: data.headers.length })}
               </span>
               <button type="button" className="px-1 text-[11px] font-bold normal-case tracking-normal text-violet hover:underline" onClick={() => setSelected(data.headers.map(() => true))}>
-                All
+                {t("All")}
               </button>
               <button type="button" className="px-1 text-[11px] font-bold normal-case tracking-normal text-violet hover:underline" onClick={() => setSelected(data.headers.map(() => false))}>
-                None
+                {t("None")}
               </button>
             </legend>
             <div className="kp-scroll max-h-[160px] space-y-0.5 overflow-auto rounded-lg border-2 border-ink p-1.5">
@@ -221,83 +227,94 @@ function Editor({ src }: { src: ReturnType<typeof useCsvSource> }) {
             </div>
           </fieldset>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Page size" htmlFor="c2p-size">
+            <Field label={msg("Page size")} htmlFor="c2p-size">
               <select id="c2p-size" className={sel} value={pageSize} onChange={(e) => setPageSize(e.target.value as PageSizeKey)}>
                 {(Object.keys(PAGE_SIZES_PT) as PageSizeKey[]).map((k) => (
                   <option key={k} value={k}>
-                    {PAGE_SIZES_PT[k].label}
+                    {t(PAGE_SIZES_PT[k].label)}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Style font" htmlFor="c2p-font">
+            <Field label={msg("Style font")} htmlFor="c2p-font">
               <Select
                 id="c2p-font"
                 value={template.style.font}
-                onChange={(v) => setTemplate((t) => ({ ...t, style: { ...t.style, font: v } }))}
+                onChange={(v) => setTemplate((prev) => ({ ...prev, style: { ...prev.style, font: v } }))}
                 options={[
                   { value: "noto", label: "Noto Sans" },
-                  { value: "times", label: "Times (serif)" },
-                  { value: "courier", label: "Courier (mono)" },
+                  { value: "times", label: msg("Times (serif)") },
+                  { value: "courier", label: msg("Courier (mono)") },
                 ]}
               />
             </Field>
           </div>
           <SegmentedControl
-            label="Orientation"
+            label={msg("Orientation")}
             size="sm"
             value={orientation}
             onChange={setOrientation}
             options={[
-              { value: "portrait", label: "Portrait" },
-              { value: "landscape", label: "Landscape" },
+              { value: "portrait", label: msg("Portrait") },
+              { value: "landscape", label: msg("Landscape") },
             ]}
           />
           <div className="flex flex-col gap-1.5">
-            <Checkbox id="c2p-header" label="First row is the header" checked={header} onChange={(v) => src.updateOptions({ header: v })} />
-            <Checkbox id="c2p-repeat" label="Repeat the header row on every page" checked={repeatHeader && header} onChange={setRepeatHeader} />
-            <Checkbox id="c2p-fit" label="Fit to page width (shrinks the text if needed)" checked={fitWidth} onChange={setFitWidth} />
-            <Checkbox id="c2p-align" label="Right-align number columns" checked={alignNumbers} onChange={setAlignNumbers} />
-            <Checkbox id="c2p-pages" label="Page numbers (Page 1 of N)" checked={pageNumbers} onChange={setPageNumbers} />
+            <Checkbox id="c2p-header" label={msg("First row is the header")} checked={header} onChange={(v) => src.updateOptions({ header: v })} />
+            <Checkbox id="c2p-repeat" label={msg("Repeat the header row on every page")} checked={repeatHeader && header} onChange={setRepeatHeader} />
+            <Checkbox id="c2p-fit" label={msg("Fit to page width (shrinks the text if needed)")} checked={fitWidth} onChange={setFitWidth} />
+            <Checkbox id="c2p-align" label={msg("Right-align number columns")} checked={alignNumbers} onChange={setAlignNumbers} />
+            <Checkbox id="c2p-pages" label={msg("Page numbers (Page 1 of N)")} checked={pageNumbers} onChange={setPageNumbers} />
           </div>
           <PrimaryButton onClick={create} disabled={busy || !columns.length}>
             {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <FileText size={16} aria-hidden="true" />}
-            {busy ? "Building the PDF…" : "Create PDF"}
+            {busy ? t("Building the PDF…") : t("Create PDF")}
           </PrimaryButton>
-          {!columns.length && <p className="text-xs text-red-600">Choose at least one column.</p>}
-          {error && <Notice tone="error">The PDF could not be made: {error}</Notice>}
+          {!columns.length && <p className="text-xs text-red-600">{t("Choose at least one column.")}</p>}
+          {error && <Notice tone="error">{t("The PDF could not be made: {error}", { error: t(error) })}</Notice>}
         </div>
 
         <div className="space-y-3">
           {current && (
             <Notice>
-              <strong>PDF downloaded:</strong> {plural(current.pages, "page")}, {plural(Math.min(data.rows.length, MAX_PDF_ROWS), "row")} × {plural(columns.length, "column")}, text at{" "}
-              {current.fontSize.toFixed(1).replace(/\.0$/, "")} pt.{" "}
+              <strong>{t("PDF downloaded:")}</strong>{" "}
+              {t("{pages}, {rows} × {columns}, text at {size} pt.", {
+                pages: current.pages === 1 ? t("1 page") : t("{count} pages", { count: current.pages }),
+                rows: rowCountText(t, Math.min(data.rows.length, MAX_PDF_ROWS)),
+                columns: columnCountText(t, columns.length),
+                size: current.fontSize.toFixed(1).replace(/\.0$/, ""),
+              })}{" "}
               <button type="button" className="font-bold underline" onClick={() => downloadFile(current.bytes, swapExt(data.fileName, "pdf"), "application/pdf")}>
-                Download again
+                {t("Download again")}
               </button>
             </Notice>
           )}
           {current && current.replaced > 0 && (
             <Notice tone="warning">
-              {plural(current.replaced, "character")} the font can&apos;t draw {current.replaced === 1 ? "was" : "were"} replaced with “?” (for example {current.missing.slice(0, 6).join(" ")}).
-              Noto Sans covers Latin, Greek and Cyrillic; Chinese, Japanese, Korean, emoji and scripts that need joining such as Hindi or Arabic aren&apos;t supported here yet.
-              {template.style.font !== "noto" && " The Times and Courier styles cover Western European letters only: switch the style font to Noto Sans for more."}
+              {current.replaced === 1
+                ? t("1 character the font can't draw was replaced with “?” (for example {examples}).", { examples: current.missing.slice(0, 6).join(" ") })
+                : t("{count} characters the font can't draw were replaced with “?” (for example {examples}).", { count: current.replaced, examples: current.missing.slice(0, 6).join(" ") })}{" "}
+              {t("Noto Sans covers Latin, Greek and Cyrillic; Chinese, Japanese, Korean, emoji and scripts that need joining such as Hindi or Arabic aren't supported here yet.")}
+              {template.style.font !== "noto" && ` ${t("The Times and Courier styles cover Western European letters only: switch the style font to Noto Sans for more.")}`}
             </Notice>
           )}
           {current && current.truncatedCells > 0 && (
-            <Notice tone="warning">{plural(current.truncatedCells, "cell")} held more text than fits on one page and {current.truncatedCells === 1 ? "was" : "were"} cut, marked with “…”.</Notice>
+            <Notice tone="warning">
+              {current.truncatedCells === 1
+                ? t("1 cell held more text than fits on one page and was cut, marked with “…”.")
+                : t("{count} cells held more text than fits on one page and were cut, marked with “…”.", { count: current.truncatedCells })}
+            </Notice>
           )}
           {data.rows.length > MAX_PDF_ROWS && (
             <Notice tone="warning">
-              This file has {num(data.rows.length, 0)} rows. One PDF holds the first {num(MAX_PDF_ROWS, 0)}; split the CSV to print the rest.
+              {t("This file has {count} rows. One PDF holds the first {max}; split the CSV to print the rest.", { count: data.rows.length, max: MAX_PDF_ROWS })}
             </Notice>
           )}
           {current && current.fontSize < (template.style.fontSize ?? 9) - 0.05 && (
-            <Notice>To fit every column across the page, the text was shrunk to {current.fontSize.toFixed(1)} pt. Choose fewer columns or landscape for larger text.</Notice>
+            <Notice>{t("To fit every column across the page, the text was shrunk to {size} pt. Choose fewer columns or landscape for larger text.", { size: current.fontSize.toFixed(1) })}</Notice>
           )}
           <Panel
-            title={view === "styles" ? "Report styles" : `Preview · page 1 · ${PAGE_SIZES_PT[pageSize].label} ${orientation}`}
+            title={view === "styles" ? msg("Report styles") : t("Preview · page 1 · {size} {orientation}", { size: t(PAGE_SIZES_PT[pageSize].label), orientation: orientation === "portrait" ? t("portrait") : t("landscape") })}
             className="lg:h-[clamp(420px,calc(100dvh-230px),1000px)]"
             bodyClassName="flex min-h-0 flex-col"
             actions={
@@ -306,8 +323,8 @@ function Editor({ src }: { src: ReturnType<typeof useCsvSource> }) {
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: "preview", label: "Preview" },
-                  { value: "styles", label: "Styles" },
+                  { value: "preview", label: msg("Preview") },
+                  { value: "styles", label: msg("Styles") },
                 ]}
               />
             }
@@ -315,27 +332,26 @@ function Editor({ src }: { src: ReturnType<typeof useCsvSource> }) {
             {view === "styles" ? (
               <div className="kp-scroll min-h-0 flex-1 overflow-auto pr-1">
                 <TemplateGallery
-                  title="Report styles"
+                  title={msg("Report styles")}
                   templates={REPORT_TEMPLATES}
                   selectedId={template.id}
-                  onSelect={(t) => {
-                    setTemplate(t);
+                  onSelect={(tpl) => {
+                    setTemplate(tpl);
                     setView("preview");
                   }}
                   columns="grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
                   previewClassName="aspect-[4/3]"
-                  renderPreview={(t) => <StyleThumb template={t} />}
+                  renderPreview={(tpl) => <StyleThumb template={tpl} />}
                 />
               </div>
             ) : (
               <div className="flex min-h-[320px] flex-1 items-start justify-center overflow-auto bg-cream/60 p-2">
-                {previewError ? <Notice tone="error">{previewError}</Notice> : <PagePreview bytes={preview} />}
+                {previewError ? <Notice tone="error">{t(previewError)}</Notice> : <PagePreview bytes={preview} />}
               </div>
             )}
           </Panel>
           <p className="text-[11px] text-ink-muted">
-            The preview draws the first page with the same code that builds the PDF. The text in the PDF is real text you can select and search. Very wide tables
-            are shrunk or wrapped to fit the page, not split across pages sideways.
+            {t("The preview draws the first page with the same code that builds the PDF. The text in the PDF is real text you can select and search. Very wide tables are shrunk or wrapped to fit the page, not split across pages sideways.")}
           </p>
         </div>
       </div>

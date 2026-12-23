@@ -1,6 +1,7 @@
 import type { TemplateMeta } from "../../kit/templates/TemplateGallery";
 import { PLAIN_STYLE, type AlbumStyle } from "../ops/album-style";
 import type { AlbumPerPage, FitMode } from "../ops/layout";
+import { msg } from "@/i18n/msg";
 
 /**
  * Photo album layouts, each made for one real use. A template sets the page,
@@ -43,7 +44,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "wedding-classic",
     name: "Wedding classic",
-    group: "Celebrations",
+    group: msg("Celebrations"),
     description: "Two photos a page on ivory with a fine gold rule, italic serif captions and a title page.",
     tags: ["wedding", "anniversary", "engagement"],
     settings: page({ perPage: 2, marginMm: 18, gapMm: 10, background: "#fbf8f1", captions: true }),
@@ -53,7 +54,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "wedding-modern",
     name: "Wedding modern",
-    group: "Celebrations",
+    group: msg("Celebrations"),
     description: "One photo per page, cropped full to wide white margins, with a clean sans title page.",
     tags: ["wedding", "minimal", "full page"],
     settings: page({ perPage: 1, marginMm: 22, background: "#ffffff", fit: "fill" }),
@@ -63,7 +64,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "baby-first-year",
     name: "Baby's first year",
-    group: "Celebrations",
+    group: msg("Celebrations"),
     description: "Four photos a page on soft peach with white mats, a light shadow and month captions.",
     tags: ["baby", "milestones", "family"],
     settings: page({ perPage: 4, marginMm: 14, gapMm: 8, background: "#fdf3ec", captions: true }),
@@ -73,7 +74,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "birthday-party",
     name: "Birthday party",
-    group: "Celebrations",
+    group: msg("Celebrations"),
     description: "Six instant-print frames a page on warm yellow, captions written in the white bottom mat.",
     tags: ["birthday", "party", "instant print"],
     settings: page({ perPage: 6, marginMm: 12, gapMm: 7, background: "#fff4d6", captions: true }),
@@ -82,7 +83,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "graduation",
     name: "Graduation",
-    group: "Celebrations",
+    group: msg("Celebrations"),
     description: "Landscape pairs on deep navy with thin white mats and serif captions.",
     tags: ["graduation", "convocation", "school"],
     settings: page({ orientation: "landscape", perPage: 2, marginMm: 16, gapMm: 10, background: "#14213d", captions: true }),
@@ -92,7 +93,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "family-reunion",
     name: "Family reunion",
-    group: "Celebrations",
+    group: msg("Celebrations"),
     description: "Nine photos a page, tightly spaced, with name captions under each.",
     tags: ["family", "group", "names"],
     settings: page({ perPage: 9, marginMm: 10, gapMm: 4, background: "#ffffff", fit: "fill", captions: true }),
@@ -102,7 +103,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "travel-journal",
     name: "Travel journal",
-    group: "Travel",
+    group: msg("Travel"),
     description: "Kraft-paper pages with instant-print frames and typewriter captions in the mat.",
     tags: ["travel", "trip", "journal", "holiday"],
     settings: page({ orientation: "landscape", perPage: 2, marginMm: 16, gapMm: 12, background: "#efe6d6", captions: true }),
@@ -112,7 +113,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "road-trip-polaroids",
     name: "Road trip frames",
-    group: "Travel",
+    group: msg("Travel"),
     description: "Six instant-print frames a page on stone grey for quick trip recaps.",
     tags: ["road trip", "instant print", "holiday"],
     settings: page({ perPage: 6, marginMm: 12, gapMm: 8, background: "#e7e2d8", captions: true }),
@@ -121,7 +122,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "city-guide",
     name: "City guide",
-    group: "Travel",
+    group: msg("Travel"),
     description: "Landscape 2×2 grid, photos cropped to fill, bold uppercase place names.",
     tags: ["city", "guide", "places"],
     settings: page({ orientation: "landscape", perPage: 4, marginMm: 12, gapMm: 6, background: "#ffffff", fit: "fill", captions: true }),
@@ -130,7 +131,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "postcard-grid",
     name: "Postcard grid",
-    group: "Travel",
+    group: msg("Travel"),
     description: "Four postcard-style photos per landscape page with white borders and a grey hairline.",
     tags: ["postcard", "travel", "border"],
     settings: page({ orientation: "landscape", perPage: 4, marginMm: 14, gapMm: 9, background: "#f1f5f9", fit: "fill" }),
@@ -140,7 +141,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "portfolio-minimal",
     name: "Portfolio minimal",
-    group: "Portfolio",
+    group: msg("Portfolio"),
     description: "One landscape photo a page, generous white space, small uppercase titles.",
     tags: ["portfolio", "photography", "minimal"],
     settings: page({ orientation: "landscape", perPage: 1, marginMm: 24, background: "#ffffff", captions: true }),
@@ -150,7 +151,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "black-gallery",
     name: "Black gallery",
-    group: "Portfolio",
+    group: msg("Portfolio"),
     description: "Photos on near-black pages, the way galleries show prints, with light captions.",
     tags: ["dark", "gallery", "exhibition"],
     settings: page({ orientation: "landscape", perPage: 1, marginMm: 18, background: "#111111", captions: true }),
@@ -160,7 +161,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "architecture-portfolio",
     name: "Architecture",
-    group: "Portfolio",
+    group: msg("Portfolio"),
     description: "Landscape pairs cropped edge to edge with a narrow gap, for buildings and interiors.",
     tags: ["architecture", "interiors", "projects"],
     settings: page({ orientation: "landscape", perPage: 2, marginMm: 12, gapMm: 3, background: "#f5f5f4", fit: "fill", captions: true }),
@@ -169,7 +170,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "photo-essay",
     name: "Photo essay",
-    group: "Portfolio",
+    group: msg("Portfolio"),
     description: "One portrait photo per page with an italic serif caption, like a printed essay.",
     tags: ["essay", "story", "documentary"],
     settings: page({ perPage: 1, marginMm: 20, background: "#ffffff", captions: true }),
@@ -179,7 +180,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "lookbook-full-bleed",
     name: "Lookbook grid",
-    group: "Portfolio",
+    group: msg("Portfolio"),
     description: "Four photos per page edge to edge with no margins, for fashion and product lookbooks.",
     tags: ["lookbook", "fashion", "full bleed"],
     settings: page({ perPage: 4, marginMm: 0, gapMm: 0, background: "#ffffff", fit: "fill" }),
@@ -189,7 +190,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "real-estate-listing",
     name: "Property listing",
-    group: "Business",
+    group: msg("Business"),
     description: "Six cropped room photos a page with bold room captions and a cover for the address.",
     tags: ["real estate", "property", "rental", "listing"],
     settings: page({ perPage: 6, marginMm: 12, gapMm: 5, background: "#ffffff", fit: "fill", captions: true }),
@@ -199,7 +200,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "product-catalogue",
     name: "Product catalogue",
-    group: "Business",
+    group: msg("Business"),
     description: "Nine products a page shown whole on white with a hairline frame and the product name.",
     tags: ["catalogue", "products", "shop", "sku"],
     settings: page({ perPage: 9, marginMm: 12, gapMm: 6, background: "#ffffff", captions: true }),
@@ -208,7 +209,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "menu-dish-gallery",
     name: "Menu dish gallery",
-    group: "Business",
+    group: msg("Business"),
     description: "Four dishes a page on warm cream with serif dish names, for menus and tasting notes.",
     tags: ["restaurant", "menu", "food", "cafe"],
     settings: page({ perPage: 4, marginMm: 14, gapMm: 8, background: "#fff9f0", fit: "fill", captions: true }),
@@ -217,7 +218,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "event-recap",
     name: "Event recap",
-    group: "Business",
+    group: msg("Business"),
     description: "Six landscape shots per page, cropped to fill, with short captions for reports and decks.",
     tags: ["event", "conference", "report"],
     settings: page({ orientation: "landscape", perPage: 6, marginMm: 12, gapMm: 5, background: "#ffffff", fit: "fill", captions: true }),
@@ -227,7 +228,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "site-inspection",
     name: "Site inspection",
-    group: "Business",
+    group: msg("Business"),
     description: "Six whole photos a page with a border and monospaced captions for evidence and snag lists.",
     tags: ["inspection", "snag list", "evidence", "construction"],
     settings: page({ perPage: 6, marginMm: 12, gapMm: 6, background: "#ffffff", captions: true }),
@@ -236,7 +237,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "before-after",
     name: "Before and after",
-    group: "Business",
+    group: msg("Business"),
     description: "Two photos side by side on a landscape page with bold captions to compare work.",
     tags: ["before after", "renovation", "comparison"],
     settings: page({ orientation: "landscape", perPage: 2, marginMm: 14, gapMm: 8, background: "#ffffff", captions: true }),
@@ -246,7 +247,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "yearbook",
     name: "Yearbook",
-    group: "Memories",
+    group: msg("Memories"),
     description: "Nine portraits a page, cropped evenly, thin white mats and bold names underneath.",
     tags: ["yearbook", "school", "class", "names"],
     settings: page({ perPage: 9, marginMm: 12, gapMm: 5, background: "#eef2ff", fit: "fill", captions: true }),
@@ -256,7 +257,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "memorial-tribute",
     name: "Memorial tribute",
-    group: "Memories",
+    group: msg("Memories"),
     description: "One photo per page in a wide white mat on warm grey, with a quiet serif caption.",
     tags: ["memorial", "tribute", "remembrance"],
     settings: page({ perPage: 1, marginMm: 26, background: "#f2efea", captions: true }),
@@ -266,7 +267,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "pet-album",
     name: "Pet album",
-    group: "Memories",
+    group: msg("Memories"),
     description: "Four instant-print frames a page on mint green with names in the bottom mat.",
     tags: ["pets", "dog", "cat", "instant print"],
     settings: page({ perPage: 4, marginMm: 14, gapMm: 10, background: "#e6f4ee", captions: true }),
@@ -275,7 +276,7 @@ export const ALBUM_TEMPLATES: AlbumTemplate[] = [
   {
     id: "print-cut-sheet",
     name: "Cut-out print sheet",
-    group: "Memories",
+    group: msg("Memories"),
     description: "Four photos cropped to fill with thin gaps, ready to print and trim for frames or scrapbooks.",
     tags: ["print", "scrapbook", "trim"],
     settings: page({ perPage: 4, marginMm: 6, gapMm: 2, background: "#ffffff", fit: "fill" }),

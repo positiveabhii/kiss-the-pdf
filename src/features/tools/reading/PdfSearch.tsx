@@ -9,6 +9,9 @@ import { Checkbox, Notice } from "../core/ui";
 import { isTextItem, quadBounds, searchPage, type SearchMatch, type SearchTextItem } from "./ops/search";
 import { ReaderView, type ReaderHandle } from "./viewer/ReaderView";
 import { ViewerShell } from "./viewer/ViewerShell";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 /** Text items per page, read once per document. */
 class TextCache {
@@ -37,6 +40,7 @@ interface SearchState {
 }
 
 function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; fileName: string; openAnother: () => void }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [wholeWord, setWholeWord] = useState(false);
@@ -117,8 +121,8 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
           <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
-            aria-label="Search text"
-            placeholder="Search…"
+            aria-label={t("Search text")}
+            placeholder={t("Search…")}
             autoFocus
             value={query}
             onChange={(e) => {
@@ -136,7 +140,7 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
           {query && (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
               onClick={() => setQuery("")}
               className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700"
             >
@@ -145,29 +149,29 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
           )}
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-1 [&_label]:text-xs">
-          <Checkbox id="s-case" checked={caseSensitive} onChange={setCaseSensitive} label="Match case" />
-          <Checkbox id="s-word" checked={wholeWord} onChange={setWholeWord} label="Whole words" />
+          <Checkbox id="s-case" checked={caseSensitive} onChange={setCaseSensitive} label={msg("Match case")} />
+          <Checkbox id="s-word" checked={wholeWord} onChange={setWholeWord} label={msg("Whole words")} />
         </div>
         <div className="flex items-center justify-between text-[11px] text-slate-500 min-h-5">
           {!q ? (
-            <span>Type to search all {n} pages.</span>
+            <span>{t("Type to search all {count} pages.", { count: n })}</span>
           ) : !current ? (
             <span className="flex items-center gap-1">
-              <Loader2 size={12} className="animate-spin" /> Searching…
+              <Loader2 size={12} className="animate-spin" /> {t("Searching…")}
             </span>
           ) : (
             <span className="flex items-center gap-1">
               {!current.done && <Loader2 size={12} className="animate-spin" />}
-              {matches.length} match{matches.length === 1 ? "" : "es"}
-              {!current.done && ` (page ${current.scanned}/${n})`}
+              {matches.length === 1 ? t("1 match") : t("{count} matches", { count: matches.length })}
+              {!current.done && ` ${t("(page {page}/{total})", { page: current.scanned, total: n })}`}
             </span>
           )}
           {matches.length > 0 && (
             <span className="flex gap-1">
-              <button type="button" className="px-1.5 border border-slate-200 rounded hover:bg-slate-100" onClick={() => jump((active - 1 + matches.length) % matches.length)} aria-label="Previous match">
+              <button type="button" className="px-1.5 border border-slate-200 rounded hover:bg-slate-100" onClick={() => jump((active - 1 + matches.length) % matches.length)} aria-label={t("Previous match")}>
                 ↑
               </button>
-              <button type="button" className="px-1.5 border border-slate-200 rounded hover:bg-slate-100" onClick={() => jump((active + 1) % matches.length)} aria-label="Next match">
+              <button type="button" className="px-1.5 border border-slate-200 rounded hover:bg-slate-100" onClick={() => jump((active + 1) % matches.length)} aria-label={t("Next match")}>
                 ↓
               </button>
             </span>
@@ -182,7 +186,7 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
               onClick={() => jump(i)}
               className={`w-full text-left px-2.5 py-2 text-xs ${i === active ? "bg-amber-50" : "hover:bg-white"}`}
             >
-              <span className="block text-[10px] font-semibold text-slate-500 mb-0.5">Page {m.page}</span>
+              <span className="block text-[10px] font-semibold text-slate-500 mb-0.5">{t("Page {page}", { page: m.page })}</span>
               <span className="text-slate-600 break-words">
                 {m.before && "…"}
                 {m.before}
@@ -193,22 +197,25 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
             </button>
           </li>
         ))}
-        {matches.length > 2000 && <li className="px-2.5 py-2 text-[11px] text-slate-500">Showing the first 2000 matches.</li>}
+        {matches.length > 2000 && <li className="px-2.5 py-2 text-[11px] text-slate-500">{t("Showing the first 2000 matches.")}</li>}
         {current?.done && q && matches.length === 0 && (
           <li className="px-2.5 py-3 text-xs text-slate-500">
-            No matches.
+            {t("No matches.")}
             {current.emptyPages === n
               ? (
                 <>
-                  {" "}This PDF has no searchable text — it&apos;s probably scanned. Run it through{" "}
-                  <Link href="/ocr-pdf" className="font-semibold underline">
-                    OCR PDF
-                  </Link>{" "}
-                  first.
+                  {" "}
+                  {rich(t("This PDF has no searchable text — it's probably scanned. Run it through <a>OCR PDF</a> first."), {
+                    a: (c) => (
+                      <Link href="/ocr-pdf" className="font-semibold underline">
+                        {c}
+                      </Link>
+                    ),
+                  })}
                 </>
               )
               : current.emptyPages > 0
-                ? ` ${current.emptyPages} page${current.emptyPages === 1 ? " has" : "s have"} no text (scanned?) and couldn't be searched.`
+                ? ` ${current.emptyPages === 1 ? t("1 page has no text (scanned?) and couldn't be searched.") : t("{count} pages have no text (scanned?) and couldn't be searched.", { count: current.emptyPages })}`
                 : ""}
           </li>
         )}
@@ -223,7 +230,7 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
       openAnother={openAnother}
       overlay={overlay}
       sidebar={sidebar}
-      sidebarLabel="Search"
+      sidebarLabel={msg("Search")}
       sidebarClass="w-64 sm:w-72"
       handleRef={reader}
     />
@@ -231,10 +238,11 @@ function SearchReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; f
 }
 
 export default function PdfSearch() {
+  const t = useT();
   return (
     <ViewerShell
-      title="Select a PDF to search"
-      intro={<Notice>Finds every match on every page and highlights it. Scanned pages without a text layer can&apos;t be searched.</Notice>}
+      title={msg("Select a PDF to search")}
+      intro={<Notice>{t("Finds every match on every page and highlights it. Scanned pages without a text layer can't be searched.")}</Notice>}
     >
       {({ doc, file, openAnother }) => <SearchReader doc={doc} fileName={file.name} openAnother={openAnother} />}
     </ViewerShell>

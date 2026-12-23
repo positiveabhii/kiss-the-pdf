@@ -14,6 +14,8 @@ import { capturePointer } from "../core/pointer";
 import { TemplateGallery } from "../kit/templates/TemplateGallery";
 import { QR_TEMPLATES, type QrTemplate } from "./qr-templates";
 import { QrTemplateThumb } from "./QrTemplateThumb";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Scope = "this" | "all" | "range";
 
@@ -33,10 +35,10 @@ function dataUrlToBytes(url: string): Uint8Array {
 }
 
 const LEVELS: { value: QrLevel; label: string }[] = [
-  { value: "L", label: "Low (7%)" },
-  { value: "M", label: "Medium (15%)" },
-  { value: "Q", label: "Quartile (25%)" },
-  { value: "H", label: "High (30%)" },
+  { value: "L", label: msg("Low (7%)") },
+  { value: "M", label: msg("Medium (15%)") },
+  { value: "Q", label: msg("Quartile (25%)") },
+  { value: "H", label: msg("High (30%)") },
 ];
 
 /** Draggable square on the page preview; positions are fractions of the visible page. */
@@ -51,6 +53,7 @@ function Placer({
   onChange: (p: QrPlacement) => void;
   image: string | null;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
   const W = g.width / g.scale;
@@ -97,7 +100,7 @@ function Placer({
       >
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="QR code preview" className="w-full h-full pointer-events-none" style={{ imageRendering: "pixelated" }} draggable={false} />
+          <img src={image} alt={t("QR code preview")} className="w-full h-full pointer-events-none" style={{ imageRendering: "pixelated" }} draggable={false} />
         )}
       </div>
     </div>
@@ -105,6 +108,7 @@ function Placer({
 }
 
 export default function AddQrCode() {
+  const t = useT();
   const [content, setContent] = useState("https://");
   const [size, setSize] = useState(96);
   const [level, setLevel] = useState<QrLevel>("M");
@@ -120,15 +124,15 @@ export default function AddQrCode() {
   const [templateId, setTemplateId] = useState<string | undefined>();
 
   // A template sets the look and the spot; the link or text and the file stay yours.
-  const applyTemplate = (t: QrTemplate) => {
-    setTemplateId(t.id);
-    setSize(t.size);
-    setLevel(t.level);
-    setDark(t.dark);
-    setLight(t.light);
-    setMargin(t.margin);
-    setPos({ left: t.left, top: t.top });
-    setScope(t.scope);
+  const applyTemplate = (tpl: QrTemplate) => {
+    setTemplateId(tpl.id);
+    setSize(tpl.size);
+    setLevel(tpl.level);
+    setDark(tpl.dark);
+    setLight(tpl.light);
+    setMargin(tpl.margin);
+    setPos({ left: tpl.left, top: tpl.top });
+    setScope(tpl.scope);
   };
 
   const text = content.trim();
@@ -155,8 +159,8 @@ export default function AddQrCode() {
           setQrError({
             key,
             message: /too big|amount of data/i.test(String(e))
-              ? "That's too much text for a QR code. Shorten it or lower the error correction."
-              : "Couldn't make a QR code from this text.",
+              ? msg("That's too much text for a QR code. Shorten it or lower the error correction.")
+              : msg("Couldn't make a QR code from this text."),
           });
       }
     });
@@ -174,18 +178,18 @@ export default function AddQrCode() {
 
   return (
     <SimplePdfTool
-      actionLabel="Add QR code"
-      processingMessage="Adding QR code…"
+      actionLabel={msg("Add QR code")}
+      processingMessage={msg("Adding QR code…")}
       preview
       onReset={() => setPage(1)}
       validate={(doc) => {
-        if (!valid) return "Type the link or text for the QR code.";
+        if (!valid) return msg("Type the link or text for the QR code.");
         if (error) return error;
-        if (!current) return "Making the QR code…";
+        if (!current) return msg("Making the QR code…");
         if (scope === "range") {
           const r = parsePageList(rangeText, doc.pageCount);
           if (r.error) return r.error;
-          if (!r.pages.length) return "Type the pages to add it to.";
+          if (!r.pages.length) return msg("Type the pages to add it to.");
         }
         return null;
       }}
@@ -196,48 +200,48 @@ export default function AddQrCode() {
         return (
           <>
             <OptionsPanel>
-              <Field label="Link or text" htmlFor="qr-text" hint={current ? `${text.length} characters · ${current.modules}×${current.modules} modules` : undefined}>
+              <Field label={msg("Link or text")} htmlFor="qr-text" hint={current ? t("{count} characters · {modules}×{modules} modules", { count: text.length, modules: current.modules }) : undefined}>
                 <TextArea id="qr-text" value={content} onChange={(e) => setContent(e.target.value)} rows={2} className="min-h-[60px]" />
               </Field>
-              {error && <Notice tone="error">{error}</Notice>}
+              {error && <Notice tone="error">{t(error)}</Notice>}
               <div className="max-h-[280px] overflow-y-auto kp-scroll rounded-lg border border-slate-200 p-2.5">
                 <TemplateGallery
-                  title="Placement templates"
-                  templates={QR_TEMPLATES}
+                  title={msg("Placement templates")}
+                  templates={QR_TEMPLATES.map((tpl) => ({ ...tpl, name: t(tpl.name), description: tpl.description && t(tpl.description) }))}
                   selectedId={templateId}
                   onSelect={applyTemplate}
                   columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
                   previewClassName="aspect-[4/3]"
-                  renderPreview={(t) => <QrTemplateThumb t={t} />}
+                  renderPreview={(tpl) => <QrTemplateThumb tpl={tpl} />}
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Size" htmlFor="qr-size" hint={`${(size / 72 * 2.54).toFixed(1)} cm wide`}>
+                <Field label={msg("Size")} htmlFor="qr-size" hint={t("{width} cm wide", { width: (size / 72 * 2.54).toFixed(1) })}>
                   <NumberInput id="qr-size" value={size} onChange={(v) => setSize(Math.min(600, Math.max(24, v)))} min={24} max={600} suffix="pt" />
                 </Field>
-                <Field label="Error correction" htmlFor="qr-level" hint="Higher survives damage or a logo, but makes a denser code.">
+                <Field label={msg("Error correction")} htmlFor="qr-level" hint={msg("Higher survives damage or a logo, but makes a denser code.")}>
                   <Select id="qr-level" value={level} onChange={setLevel} options={LEVELS} />
                 </Field>
-                <Field label="Code color" htmlFor="qr-dark">
+                <Field label={msg("Code color")} htmlFor="qr-dark">
                   <ColorInput id="qr-dark" value={dark} onChange={setDark} />
                 </Field>
-                <Field label="Background" htmlFor="qr-light">
+                <Field label={msg("Background")} htmlFor="qr-light">
                   <ColorInput id="qr-light" value={light} onChange={setLight} />
                 </Field>
-                <Field label="Quiet zone" htmlFor="qr-margin" hint="Blank border, in modules. 2–4 scans best.">
+                <Field label={msg("Quiet zone")} htmlFor="qr-margin" hint={msg("Blank border, in modules. 2–4 scans best.")}>
                   <NumberInput id="qr-margin" value={margin} onChange={(v) => setMargin(Math.min(10, Math.max(0, Math.round(v))))} min={0} max={10} />
                 </Field>
               </div>
               {!contrastOk(dark, light) && (
-                <Notice tone="warning">The code needs to be clearly darker than its background, or phones may not scan it.</Notice>
+                <Notice tone="warning">{t("The code needs to be clearly darker than its background, or phones may not scan it.")}</Notice>
               )}
               <SegmentedControl
-                label="Add to"
+                label={msg("Add to")}
                 size="sm"
                 options={[
-                  { value: "this", label: `This page (${shown})` },
-                  { value: "all", label: "All pages" },
-                  { value: "range", label: "Pages…" },
+                  { value: "this", label: t("This page ({page})", { page: shown }) },
+                  { value: "all", label: msg("All pages") },
+                  { value: "range", label: msg("Pages…") },
                 ]}
                 value={scope}
                 onChange={setScope}
@@ -248,22 +252,21 @@ export default function AddQrCode() {
                   value={rangeText}
                   onChange={setRangeText}
                   error={parsePageList(rangeText, doc.pageCount).error}
-                  hint="Example: 1-3, 5, 8-"
+                  hint={msg("Example: 1-3, 5, 8-")}
                 />
               )}
             </OptionsPanel>
             {doc.pdfjs && (
               <div className="space-y-2">
-                <PageNav page={shown} pageCount={doc.pageCount} onChange={setPage} label="Drag the code into place" />
+                <PageNav page={shown} pageCount={doc.pageCount} onChange={setPage} label={t("Drag the code into place")} />
                 <PageViewer doc={doc.pdfjs} pageNumber={shown} maxWidth={520}>
                   {(g) => <Placer g={g} placement={placement} onChange={(p) => setPos({ left: p.left, top: p.top })} image={current?.dataUrl ?? null} />}
                 </PageViewer>
-                {!onThis && <p className="text-[11px] text-slate-500 text-center">This page isn&apos;t one of the pages it will be added to.</p>}
+                {!onThis && <p className="text-[11px] text-slate-500 text-center">{t("This page isn't one of the pages it will be added to.")}</p>}
               </div>
             )}
             <Notice>
-              The position is kept relative to each page, so on other pages it lands in the same spot as seen. Test the
-              code with your phone before sharing.
+              {t("The position is kept relative to each page, so on other pages it lands in the same spot as seen. Test the code with your phone before sharing.")}
             </Notice>
           </>
         );
@@ -275,8 +278,8 @@ export default function AddQrCode() {
           kind: "file",
           data: out,
           fileName: outputName(file, "qr"),
-          title: "QR code added",
-          summary: `Added to ${pages.length} page${pages.length === 1 ? "" : "s"}.`,
+          title: t("QR code added"),
+          summary: pages.length === 1 ? t("Added to 1 page.") : t("Added to {count} pages.", { count: pages.length }),
         };
       }}
     />

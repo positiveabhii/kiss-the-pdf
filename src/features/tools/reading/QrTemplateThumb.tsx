@@ -1,4 +1,5 @@
 import type { QrTemplate } from "./qr-templates";
+import { useT } from "@/i18n/client";
 
 const N = 21;
 const PAGE_W = 595.28;
@@ -39,28 +40,29 @@ function modulesPath(seed: string): string {
 
 const cache = new Map<string, string>();
 
-export function QrTemplateThumb({ t }: { t: QrTemplate }) {
-  let d = cache.get(t.id);
+export function QrTemplateThumb({ tpl }: { tpl: QrTemplate }) {
+  const t = useT();
+  let d = cache.get(tpl.id);
   if (!d) {
-    d = modulesPath(t.id);
-    cache.set(t.id, d);
+    d = modulesPath(tpl.id);
+    cache.set(tpl.id, d);
   }
-  const size = Math.min(t.size, PAGE_W, PAGE_H);
-  const x = Math.min(t.left * PAGE_W, PAGE_W - size);
-  const y = Math.min(t.top * PAGE_H, PAGE_H - size);
-  const total = N + 2 * t.margin;
+  const size = Math.min(tpl.size, PAGE_W, PAGE_H);
+  const x = Math.min(tpl.left * PAGE_W, PAGE_W - size);
+  const y = Math.min(tpl.top * PAGE_H, PAGE_H - size);
+  const total = N + 2 * tpl.margin;
   const lines = [120, 160, 190, 220, 250, 300, 330, 360, 390, 440, 470, 500, 530, 580, 610, 640];
   return (
     <div className="absolute inset-0 flex items-center justify-center p-2">
-      <svg viewBox={`0 0 ${PAGE_W} ${PAGE_H}`} className="max-h-full max-w-full shadow-sm" role="img" aria-label={`${t.name}: QR code placement`}>
+      <svg viewBox={`0 0 ${PAGE_W} ${PAGE_H}`} className="max-h-full max-w-full shadow-sm" role="img" aria-label={t("{name}: QR code placement", { name: tpl.name })}>
         <rect width={PAGE_W} height={PAGE_H} fill="#ffffff" stroke="#cbd5e1" strokeWidth={3} />
         <rect x={56} y={60} width={220} height={22} rx={4} fill="#94a3b8" />
         {lines.map((ly, i) => (
           <rect key={ly} x={56} y={ly} width={i % 4 === 3 ? 300 : 480} height={10} rx={3} fill="#e2e8f0" />
         ))}
-        <svg x={x} y={y} width={size} height={size} viewBox={`${-t.margin} ${-t.margin} ${total} ${total}`} shapeRendering="crispEdges">
-          <rect x={-t.margin} y={-t.margin} width={total} height={total} fill={t.light} stroke="#94a3b8" strokeWidth={0.15} />
-          <path d={d} fill={t.dark} />
+        <svg x={x} y={y} width={size} height={size} viewBox={`${-tpl.margin} ${-tpl.margin} ${total} ${total}`} shapeRendering="crispEdges">
+          <rect x={-tpl.margin} y={-tpl.margin} width={total} height={total} fill={tpl.light} stroke="#94a3b8" strokeWidth={0.15} />
+          <path d={d} fill={tpl.dark} />
         </svg>
       </svg>
     </div>

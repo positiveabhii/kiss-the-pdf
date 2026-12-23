@@ -5,6 +5,7 @@
  */
 
 import { AiInputError, DATA_LIMIT, dataBlock, defineAiAction } from "../ai-kit/core";
+import { msg } from "@/i18n/msg";
 
 /** Strip a ``` fence a model sometimes wraps plain text in. */
 export function stripFences(text: string): string {
@@ -13,8 +14,8 @@ export function stripFences(text: string): string {
   return m ? m[1] : t;
 }
 
-function needText(text: string, what: string): void {
-  if (!text.trim()) throw new AiInputError(`There is no ${what} to work on.`);
+function needText(text: string, message: string): void {
+  if (!text.trim()) throw new AiInputError(message);
 }
 
 /** Rewriting must cover the whole text, so refuse (instead of silently cutting) text that's too long for one request. */
@@ -33,8 +34,8 @@ const KEEP_RULES =
 export function tidyTextAction(text: string) {
   return defineAiAction({
     id: "tidy",
-    label: "Tidy text",
-    description: "Rejoins lines broken by the PDF layout and removes repeated headers, footers and page numbers. The text is sent to your AI provider; your original stays available.",
+    label: msg("Tidy text"),
+    description: msg("Rejoins lines broken by the PDF layout and removes repeated headers, footers and page numbers. The text is sent to your AI provider; your original stays available."),
     system: [
       "You clean up text extracted from a PDF so it reads as continuous prose.",
       "Rejoin sentences split across lines and hyphenated line-end words, keep paragraph breaks, keep lists and headings on their own lines,",
@@ -42,7 +43,7 @@ export function tidyTextAction(text: string) {
       KEEP_RULES,
     ].join(" "),
     prompt: () => {
-      needText(text, "extracted text");
+      needText(text, msg("There is no extracted text to work on."));
       needWhole(text);
       return `Tidy this extracted PDF text.\n\n${dataBlock("Extracted text", text)}`;
     },
@@ -54,8 +55,8 @@ export function tidyTextAction(text: string) {
 export function cleanOcrAction(text: string, languages: string[]) {
   return defineAiAction({
     id: "clean",
-    label: "Clean up text",
-    description: "Fixes obvious OCR misreads (such as 0/O, rn/m, broken words) and line breaks. The text is sent to your AI provider; the searchable PDF is not changed and the original text stays available.",
+    label: msg("Clean up text"),
+    description: msg("Fixes obvious OCR misreads (such as 0/O, rn/m, broken words) and line breaks. The text is sent to your AI provider; the searchable PDF is not changed and the original text stays available."),
     system: [
       "You correct text produced by OCR (optical character recognition) of scanned pages.",
       "Fix characters the OCR clearly misread (for example 0 for O, 1 for l, rn for m), words split by stray spaces or hyphens, and lines broken mid-sentence.",
@@ -63,7 +64,7 @@ export function cleanOcrAction(text: string, languages: string[]) {
       KEEP_RULES,
     ].join(" "),
     prompt: () => {
-      needText(text, "recognised text");
+      needText(text, msg("There is no recognised text to work on."));
       needWhole(text);
       return `Languages in the document: ${languages.join(", ") || "unknown"}.\n\nClean up this OCR text.\n\n${dataBlock("OCR text", text)}`;
     },
@@ -75,16 +76,16 @@ export function cleanOcrAction(text: string, languages: string[]) {
 export function summarizeTextAction(text: string) {
   return defineAiAction({
     id: "summarize",
-    label: "Summarize",
-    description: "A short summary of the extracted text. The text is sent to your AI provider.",
+    label: msg("Summarize"),
+    description: msg("A short summary of the extracted text. The text is sent to your AI provider."),
     input: {
-      label: "What to focus on",
-      placeholder: "e.g. deadlines and amounts, or leave empty",
+      label: msg("What to focus on"),
+      placeholder: msg("e.g. deadlines and amounts, or leave empty"),
       examples: ["Key points in 5 bullets", "Dates, deadlines and amounts", "Explain it simply"],
     },
     system: "You summarize documents faithfully. Use short bullet points, keep names, numbers and dates exact, and say so if the text is too fragmentary to summarize.",
     prompt: (focus) => {
-      needText(text, "extracted text");
+      needText(text, msg("There is no extracted text to work on."));
       return `${focus ? `Focus: ${focus}\n\n` : ""}Summarize this text from a PDF.\n\n${dataBlock("Extracted text", text)}`;
     },
     maxOutput: 2000,

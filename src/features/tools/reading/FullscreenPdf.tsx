@@ -9,8 +9,10 @@ import { SlideStage } from "./viewer/SlideStage";
 import { OpenAnotherButton, ViewerShell } from "./viewer/ViewerShell";
 import { PageInput } from "./viewer/Toolbar";
 import { isTypingTarget, useFullscreen, useSwipe } from "./viewer/hooks";
+import { useT } from "@/i18n/client";
 
 function FullscreenReader({ doc, fileName, openAnother }: { doc: PDFDocumentProxy; fileName: string; openAnother: () => void }) {
+  const t = useT();
   const [page, setPage] = useState(1);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const fs = useFullscreen(root);
@@ -64,19 +66,19 @@ function FullscreenReader({ doc, fileName, openAnother }: { doc: PDFDocumentProx
             aria-valuemin={1}
             aria-valuemax={n}
             aria-valuenow={page}
-            aria-label="Reading progress"
+            aria-label={t("Reading progress")}
           />
         </div>
         <div className={`flex items-center gap-2 px-2 py-1.5 ${full ? "bg-neutral-900" : "bg-white rounded-b-lg"}`}>
           {full ? (
             <div className="flex items-center gap-1">
-              <button type="button" aria-label="Previous page" onClick={() => step(-1)} className="p-1.5 rounded hover:bg-white/10 disabled:opacity-30" disabled={page <= 1}>
+              <button type="button" aria-label={t("Previous page")} onClick={() => step(-1)} className="p-1.5 rounded hover:bg-white/10 disabled:opacity-30" disabled={page <= 1}>
                 <ChevronLeft size={18} />
               </button>
               <span className="text-xs tabular-nums text-white/80 min-w-16 text-center">
                 {page} / {n}
               </span>
-              <button type="button" aria-label="Next page" onClick={() => step(1)} className="p-1.5 rounded hover:bg-white/10 disabled:opacity-30" disabled={page >= n}>
+              <button type="button" aria-label={t("Next page")} onClick={() => step(1)} className="p-1.5 rounded hover:bg-white/10 disabled:opacity-30" disabled={page >= n}>
                 <ChevronRight size={18} />
               </button>
             </div>
@@ -95,7 +97,7 @@ function FullscreenReader({ doc, fileName, openAnother }: { doc: PDFDocumentProx
             }`}
           >
             {full ? <Minimize size={14} /> : <Maximize size={14} />}
-            {full ? "Exit" : "Full screen"}
+            {full ? t("Exit") : t("Full screen")}
           </button>
         </div>
       </div>
@@ -104,12 +106,12 @@ function FullscreenReader({ doc, fileName, openAnother }: { doc: PDFDocumentProx
 }
 
 export default function FullscreenPdf() {
+  const t = useT();
   return (
     <ViewerShell
       intro={
         <Notice>
-          One page at a time, fitted to your screen. F for full screen, ← → or Space to turn pages, Esc to leave. On
-          touch screens, swipe.
+          {t("One page at a time, fitted to your screen. F for full screen, ← → or Space to turn pages, Esc to leave. On touch screens, swipe.")}
         </Notice>
       }
     >

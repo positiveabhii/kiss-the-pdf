@@ -9,6 +9,8 @@ import { ThumbnailList } from "./Thumbnails";
 import { OpenAnotherButton } from "./ViewerShell";
 import { PageInput, ZoomControls, nextZoom, scaleFor, toolBtn, type ZoomMode } from "./Toolbar";
 import { useElementSize, usePageSizes } from "./hooks";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * The full reader: toolbar (sidebar, page, zoom, open another), a sidebar
@@ -26,7 +28,7 @@ export function ReaderView({
   openAnother,
   overlay,
   sidebar,
-  sidebarLabel = "Pages",
+  sidebarLabel = msg("Pages"),
   handleRef,
   heightClass = "h-[78vh] min-h-[480px]",
   sidebarClass = "w-40 sm:w-44",
@@ -45,6 +47,7 @@ export function ReaderView({
   /** Extra toolbar controls that depend on the page being read (e.g. an AI button). */
   toolbarExtra?: (page: number) => React.ReactNode;
 }) {
+  const t = useT();
   const sizes = usePageSizes(doc);
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState<ZoomMode>("fit-width");
@@ -114,7 +117,7 @@ export function ReaderView({
         <button
           type="button"
           className={toolBtn}
-          aria-label={showSidebar ? `Hide ${sidebarLabel.toLowerCase()}` : `Show ${sidebarLabel.toLowerCase()}`}
+          aria-label={showSidebar ? t("Hide {panel}", { panel: t(sidebarLabel).toLowerCase() }) : t("Show {panel}", { panel: t(sidebarLabel).toLowerCase() })}
           aria-pressed={showSidebar}
           onClick={() => setShowSidebar((s) => !s)}
         >

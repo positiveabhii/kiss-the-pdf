@@ -13,6 +13,7 @@ import {
   type ImageFormat,
   type SvgSize,
 } from "./ops/sniff";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 /**
  * Browser-side image decoding: any supported image file → bytes pdf-lib can
@@ -53,7 +54,13 @@ export interface DecodeOptions {
   maxFrames?: number;
   /** Skip the pass-through of JPEG/PNG bytes (used as a retry when pdf-lib rejects a file). */
   forceCanvas?: boolean;
+  /** Leave out the "first frame only" notes (tools that always use one picture per file). */
+  skipFrameNotes?: boolean;
+  /** The page's translator for notes and errors; English by default. */
+  t?: Translate;
 }
+
+const english = makeTranslate(undefined);
 
 export interface DecodeReport {
   /** Things the user should know (frames dropped, SVG size guessed…). */
@@ -237,7 +244,7 @@ async function decodeWithBitmap(file: Blob, opts: DecodeOptions, label: string):
   try {
     bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    throw new UserFacingError(`${label} couldn't be decoded by your browser. It may be damaged.`);
+    throw new UserFacingError((opts.t ?? english)("{name} couldn't be decoded by your browser. It may be damaged.", { name: label }));
   }
   try {
     return await sourceToPrepared(bmp, bmp.width, bmp.height, opts);
@@ -247,14 +254,15 @@ async function decodeWithBitmap(file: Blob, opts: DecodeOptions, label: string):
 }
 
 async function decodeSvg(file: File, opts: DecodeOptions, notes: string[]): Promise<PreparedImage> {
+  const t = opts.t ?? english;
   const text = await file.text();
   const size = parseSvgSize(text);
   if (size.fallback) {
-    notes.push(`"${file.name}" declares no size; it was drawn at ${size.width}×${size.height} px.`);
+    notes.push(t("\"{name}\" declares no size; it was drawn at {width}×{height} px.", { name: file.name, width: String(size.width), height: String(size.height) }));
   }
   const dpi = opts.svgDpi ?? 300;
   const want = targetSize(Math.round((size.width / 96) * dpi), Math.round((size.height / 96) * dpi), opts.maxDimension);
-  if (want.scaled) notes.push(`"${file.name}" was rendered at ${want.w}×${want.h} px — the most the browser can draw at once.`);
+  if (want.scaled) notes.push(t("\"{name}\" was rendered at {width}×{height} px — the most the browser can draw at once.", { name: file.name, width: String(want.w), height: String(want.h) }));
   const url = URL.createObjectURL(new Blob([svgWithPixelSize(text, size, want.w, want.h)], { type: "image/svg+xml" }));
   try {
     const img = new Image();
@@ -263,7 +271,7 @@ async function decodeSvg(file: File, opts: DecodeOptions, notes: string[]): Prom
     try {
       await img.decode();
     } catch {
-      throw new UserFacingError(`"${file.name}" couldn't be rendered. The SVG may be invalid or rely on external files.`);
+      throw new UserFacingError(t("\"{name}\" couldn't be rendered. The SVG may be invalid or rely on external files.", { name: file.name }));
     }
     return await sourceToPrepared(img, want.w, want.h, { ...opts, maxDimension: undefined }, {
       naturalWidthPt: size.width * 0.75,
@@ -291,13 +299,13 @@ async function decodeGifFrames(
   const bytes = new Uint8Array(await file.arrayBuffer());
   const frames = readGif(bytes)?.frames ?? 1;
   if (frames <= 1 || opts.gifFrames !== "all") {
-    if (frames > 1) notes.push(`"${file.name}": first of ${frames} frames used.`);
+    if (frames > 1 && !opts.skipFrameNotes) notes.push((opts.t ?? english)("\"{name}\": first of {frames} frames used.", { name: file.name, frames }));
     await onImage(await decodeWithBitmap(file, opts, `"${file.name}"`));
     return 1;
   }
   if (!imageDecoderAvailable()) {
     notes.push(
-      `"${file.name}" has ${frames} frames, but this browser can't split GIF frames (it lacks the WebCodecs ImageDecoder) — only the first frame was used. Chrome, Edge or Safari 17+ can do all frames.`
+      (opts.t ?? english)("\"{name}\" has {frames} frames, but this browser can't split GIF frames (it lacks the WebCodecs ImageDecoder) — only the first frame was used. Chrome, Edge or Safari 17+ can do all frames.", { name: file.name, frames })
     );
     await onImage(await decodeWithBitmap(file, opts, `"${file.name}"`));
     return 1;
@@ -336,7 +344,7 @@ export async function decodeImageFile(
 ): Promise<DecodeReport> {
   const notes: string[] = [];
   const format = await sniffFile(file);
-  if (!format) throw new UserFacingError(`"${file.name}" isn't an image format this tool can read.`);
+  if (!format) throw new UserFacingError((opts.t ?? english)("\"{name}\" isn't an image format this tool can read.", { name: file.name }));
   const label = `"${file.name}"`;
 
   if ((format === "jpg" || format === "png") && !opts.forceCanvas && !opts.flattenOnto) {

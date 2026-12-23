@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * CSV → PDF report, the DOM-free part: column widths, cell wrapping, page
  * breaks and drawing with pdf-lib (loaded on demand). Text is real PDF text,
@@ -41,8 +42,8 @@ export type PageSizeKey = "a4" | "letter" | "legal" | "a3" | "a5";
 
 export const PAGE_SIZES_PT: Record<PageSizeKey, { label: string; w: number; h: number }> = {
   a4: { label: "A4", w: 595.28, h: 841.89 },
-  letter: { label: "US Letter", w: 612, h: 792 },
-  legal: { label: "US Legal", w: 612, h: 1008 },
+  letter: { label: msg("US Letter"), w: 612, h: 792 },
+  legal: { label: msg("US Legal"), w: 612, h: 1008 },
   a3: { label: "A3", w: 841.89, h: 1190.55 },
   a5: { label: "A5", w: 419.53, h: 595.28 },
 };
@@ -198,7 +199,7 @@ function fetchFont(url: string): Promise<ArrayBuffer> {
   let p = fontCache.get(url);
   if (!p) {
     p = fetch(url).then((r) => {
-      if (!r.ok) throw new Error("The font file couldn't be loaded. Check your connection and try again.");
+      if (!r.ok) throw new Error(msg("The font file couldn't be loaded. Check your connection and try again."));
       return r.arrayBuffer();
     });
     p.catch(() => fontCache.delete(url));

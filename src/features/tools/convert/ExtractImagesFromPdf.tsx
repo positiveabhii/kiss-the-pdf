@@ -13,12 +13,15 @@ import { mimeFor } from "../core/ToolResult";
 import { Checkbox, Notice } from "../core/ui";
 import { extractImages, nameExtracted, type ExtractedImage } from "./ops/extract-images";
 import { decodePendingWithPdfJs } from "./pdfjs-images";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const TINY = 16;
 
 type Named = ExtractedImage & { fileName: string };
 
 function Gallery({ images }: { images: Named[] }) {
+  const t = useT();
   const urls = useMemo(
     () =>
       images.map((im) =>
@@ -37,7 +40,7 @@ function Gallery({ images }: { images: Named[] }) {
               <img src={urls[i]!} alt={im.fileName} loading="lazy" className="max-w-full max-h-full object-contain" />
             ) : (
               <span className="flex flex-col items-center gap-1 text-[10px] text-slate-400">
-                <ImageOff size={18} /> No preview
+                <ImageOff size={18} /> {t("No preview")}
               </span>
             )}
           </div>
@@ -48,9 +51,9 @@ function Gallery({ images }: { images: Named[] }) {
             <p className="text-[10px] font-mono text-slate-500 mt-0.5">
               {im.width}×{im.height} · {formatFileSize(im.data.byteLength)}
             </p>
-            <p className="text-[10px] text-slate-500 mt-0.5 truncate" title={im.note}>
-              {im.note}
-              {im.pages.length > 1 && ` · on ${im.pages.length} pages`}
+            <p className="text-[10px] text-slate-500 mt-0.5 truncate" title={t(im.note)}>
+              {t(im.note)}
+              {im.pages.length > 1 && ` · ${t("on {count} pages", { count: im.pages.length })}`}
             </p>
           </div>
           <button
@@ -58,7 +61,7 @@ function Gallery({ images }: { images: Named[] }) {
             onClick={() => downloadBlob(im.data, im.fileName, mimeFor(im.fileName))}
             className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium text-slate-700 border-t border-slate-100 hover:bg-slate-50"
           >
-            <Download size={12} /> Download
+            <Download size={12} /> {t("Download")}
           </button>
         </div>
       ))}
@@ -67,12 +70,13 @@ function Gallery({ images }: { images: Named[] }) {
 }
 
 export default function ExtractImagesFromPdf() {
+  const t = useT();
   const [skipTiny, setSkipTiny] = useState(true);
 
   return (
     <SimplePdfTool
-      actionLabel="Extract images"
-      processingMessage="Looking for images…"
+      actionLabel={msg("Extract images")}
+      processingMessage={msg("Looking for images…")}
       onReset={() => setSkipTiny(true)}
       options={() => (
         <div className="space-y-3">
@@ -80,12 +84,10 @@ export default function ExtractImagesFromPdf() {
             id="skip-tiny"
             checked={skipTiny}
             onChange={setSkipTiny}
-            label={`Skip tiny images (smaller than ${TINY}×${TINY} px — usually bullets, lines and spacers)`}
+            label={t("Skip tiny images (smaller than {size}×{size} px — usually bullets, lines and spacers)", { size: TINY })}
           />
           <Notice>
-            This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are
-            saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to
-            JPG.
+            {t("This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.")}
           </Notice>
         </div>
       )}
@@ -97,7 +99,7 @@ export default function ExtractImagesFromPdf() {
         let unreadable = 0;
         for (const f of failed) {
           if (f.filters.includes("JPXDecode")) {
-            raw.push({ key: f.key, pages: f.pages, width: f.width, height: f.height, ext: "jp2", data: f.stream.contents, note: "JPEG 2000 (original)" });
+            raw.push({ key: f.key, pages: f.pages, width: f.width, height: f.height, ext: "jp2", data: f.stream.contents, note: msg("JPEG 2000 (original)") });
           } else unreadable++;
         }
         const all = [...result.images, ...viaPdfJs, ...raw].sort(
@@ -108,13 +110,17 @@ export default function ExtractImagesFromPdf() {
         if (named.length === 0) {
           const why =
             result.found === 0
-              ? "This PDF has no embedded images — its content is text and vector graphics. Use PDF to JPG if you want pictures of the pages."
+              ? t("This PDF has no embedded images — its content is text and vector graphics. Use PDF to JPG if you want pictures of the pages.")
               : result.skippedTiny > 0 && unreadable === 0
-                ? `Only ${result.skippedTiny} tiny image${result.skippedTiny === 1 ? "" : "s"} (under ${TINY}px) were found. Untick “Skip tiny images” to include them.`
-                : `${unreadable} image${unreadable === 1 ? "" : "s"} were found but couldn't be decoded in the browser.`;
+                ? result.skippedTiny === 1
+                  ? t("Only 1 tiny image (under {size}px) was found. Untick “Skip tiny images” to include them.", { size: TINY })
+                  : t("Only {count} tiny images (under {size}px) were found. Untick “Skip tiny images” to include them.", { count: result.skippedTiny, size: TINY })
+                : unreadable === 1
+                  ? t("1 image was found but couldn't be decoded in the browser.")
+                  : t("{count} images were found but couldn't be decoded in the browser.", { count: unreadable });
           return {
             kind: "report",
-            title: "No images extracted",
+            title: msg("No images extracted"),
             summary: why,
             content: <Notice tone="info">{why}</Notice>,
           };
@@ -123,16 +129,16 @@ export default function ExtractImagesFromPdf() {
         const zip = await createZipFromFiles(named.map((n) => ({ filename: n.fileName, data: n.data })));
         const total = named.reduce((s, n) => s + n.data.byteLength, 0);
         const extras = [
-          result.duplicates > 0 && `${result.duplicates} repeated cop${result.duplicates === 1 ? "y" : "ies"} merged`,
-          result.skippedTiny > 0 && `${result.skippedTiny} tiny skipped`,
-          unreadable > 0 && `${unreadable} couldn't be decoded`,
+          result.duplicates > 0 && (result.duplicates === 1 ? t("1 repeated copy merged") : t("{count} repeated copies merged", { count: result.duplicates })),
+          result.skippedTiny > 0 && t("{count} tiny skipped", { count: result.skippedTiny }),
+          unreadable > 0 && t("{count} couldn't be decoded", { count: unreadable }),
         ].filter(Boolean);
         return {
           kind: "report",
-          title: `${named.length} image${named.length === 1 ? "" : "s"} found`,
-          summary: `${formatFileSize(total)} in total${extras.length ? ` · ${extras.join(" · ")}` : ""}`,
+          title: named.length === 1 ? t("1 image found") : t("{count} images found", { count: named.length }),
+          summary: `${t("{size} in total", { size: formatFileSize(total) })}${extras.length ? ` · ${extras.join(" · ")}` : ""}`,
           content: <Gallery images={named} />,
-          download: { data: zip, fileName: outputName(file, "images", "zip"), label: "Download all (ZIP)" },
+          download: { data: zip, fileName: outputName(file, "images", "zip"), label: msg("Download all (ZIP)") },
         };
       }}
     />
