@@ -3,12 +3,14 @@
 import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 
 /** A/B = C/D with one unknown: the three known values are read in A, B, C, D order skipping the unknown. */
 function makeCompute(unknown: "a" | "b" | "c" | "d") {
-  return (v: CalcValues): CalcResult => {
+  return (v: CalcValues, t: Translate): CalcResult => {
     const known = (["a", "b", "c", "d"] as const).filter((k) => k !== unknown);
     const vals = Object.fromEntries(known.map((k) => [k, v.n(k)])) as Record<string, number>;
     if (known.some((k) => !Number.isFinite(vals[k]))) return { error: msg("Enter the three known values.") };
@@ -39,7 +41,7 @@ function makeCompute(unknown: "a" | "b" | "c" | "d") {
         { label: msg("Each side equals"), value: full.b ? n(full.a / full.b) : "—" },
         { label: msg("Check: A × D = B × C"), value: `${n(full.a * full.d)} = ${n(full.b * full.c)}` },
       ],
-      notes: [`Cross-multiplication: A × D = B × C, so ${formula} = ${n(x)}.`],
+      notes: [t("Cross-multiplication: A × D = B × C, so {expression}.", { expression: `${formula} = ${n(x)}` })],
     };
   };
 }

@@ -4,14 +4,16 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import { letterGrade, neededOnFinal } from "./grades";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
-function finalCompute(v: CalcValues): CalcResult {
+function finalCompute(v: CalcValues, t: Translate): CalcResult {
   const cur = v.n("current");
   const target = v.n("target");
   const w = v.n("weight");
   if (![cur, target, w].every(Number.isFinite)) return { error: msg("Enter your current grade, the grade you want and the final's weight.") };
   const need = neededOnFinal(cur, target, w);
-  const verdict = need > 100 ? "Not reachable with 100% on the final" : need <= 0 ? "Already secured, even with 0% on the final" : "Reachable";
+  const verdict = need > 100 ? msg("Not reachable with 100% on the final") : need <= 0 ? msg("Already secured, even with 0% on the final") : msg("Reachable");
   const rows = [100, 90, 80, 70, 60, 50].map((score) => {
     const overall = cur * (1 - w / 100) + score * (w / 100);
     return [`${score}%`, `${num(overall, 2)}%`, letterGrade(overall)];
@@ -24,17 +26,17 @@ function finalCompute(v: CalcValues): CalcResult {
       { label: msg("If you score 100% on the final"), value: `${num(cur * (1 - w / 100) + w, 2)}%` },
     ],
     table: { caption: msg("Overall grade for different final scores"), columns: [msg("Final score"), msg("Overall"), msg("Letter")], rows },
-    notes: [`Needed = (target − current × (1 − weight)) ÷ weight = (${num(target, 2)} − ${num(cur, 2)} × ${num(1 - w / 100, 2)}) ÷ ${num(w / 100, 2)}. Letter grades use a common US scale (A 93+, A− 90+, B+ 87+ …); your school's scale may differ.`],
+    notes: [t("Needed = (target − current × (1 − weight)) ÷ weight = {expression}. Letter grades use a common US scale (A 93+, A− 90+, B+ 87+ …); your school's scale may differ.", { expression: `(${num(target, 2)} − ${num(cur, 2)} × ${num(1 - w / 100, 2)}) ÷ ${num(w / 100, 2)}` })],
   };
 }
 
-function pointsCompute(v: CalcValues): CalcResult {
+function pointsCompute(v: CalcValues, t: Translate): CalcResult {
   const got = v.n("got");
   const total = v.n("total");
   if (!(total > 0) || !Number.isFinite(got)) return { error: msg("Enter the points you earned and the points possible.") };
   const pct = (got / total) * 100;
   return {
-    primary: { label: msg("Score"), value: `${num(pct, 2)}%`, sub: `Letter grade ${letterGrade(pct)} · ${num(got, 2)} / ${num(total, 2)}` },
+    primary: { label: msg("Score"), value: `${num(pct, 2)}%`, sub: t("Letter grade {grade} · {score}", { grade: letterGrade(pct), score: `${num(got, 2)} / ${num(total, 2)}` }) },
     items: [
       { label: msg("Points missed"), value: num(total - got, 2) },
       { label: msg("Points for 90%"), value: num(total * 0.9, 2) },

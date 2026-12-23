@@ -3,6 +3,8 @@
 import { CalculatorTool, type CalcField, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
 import { emi, tenureMax, tenureMonths } from "./emi";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
 
 // Re-exported so existing imports of `emi` from this file keep working.
 export { emi };
@@ -24,7 +26,7 @@ const FIELDS: CalcField[] = [
   },
 ];
 
-function compute(v: CalcValues) {
+function compute(v: CalcValues, t: Translate) {
   const cur = v.s("currency");
   const p = v.n("principal");
   const rate = v.n("rate");
@@ -51,11 +53,11 @@ function compute(v: CalcValues) {
       yp += pr;
       balance -= pr;
     }
-    rows.push([`Year ${start / 12 + 1}`, money(yp, cur, 0), money(yi, cur, 0), money(Math.max(0, balance), cur, 0)]);
+    rows.push([t("Year {number}", { number: String(start / 12 + 1) }), money(yp, cur, 0), money(yi, cur, 0), money(Math.max(0, balance), cur, 0)]);
   }
 
   return {
-    primary: { label: msg("Monthly EMI"), value: money(m, cur), sub: `${months} payments of ${money(m, cur)}` },
+    primary: { label: msg("Monthly EMI"), value: money(m, cur), sub: t("{count} payments of {amount}", { count: String(months), amount: money(m, cur) }) },
     items: [
       { label: msg("Total interest"), value: money(interest, cur) },
       { label: msg("Total payment"), value: money(total, cur) },
@@ -71,5 +73,6 @@ function compute(v: CalcValues) {
 }
 
 export default function EmiCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

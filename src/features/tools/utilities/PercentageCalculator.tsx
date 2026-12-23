@@ -4,35 +4,37 @@ import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/Cal
 import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import { percentChange, percentDifference, percentOf, whatPercent } from "./math";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 const need = (...xs: number[]) => xs.every(Number.isFinite);
 
-function ofCompute(v: CalcValues): CalcResult {
+function ofCompute(v: CalcValues, t: Translate): CalcResult {
   const p = v.n("p");
   const y = v.n("y");
   if (!need(p, y)) return { error: msg("Enter both numbers.") };
   const r = percentOf(p, y);
   return {
-    primary: { label: `${n(p)}% of ${n(y)}`, value: n(r) },
+    primary: { label: t("{percent}% of {number}", { percent: n(p), number: n(y) }), value: n(r) },
     items: [
-      { label: msg("Remaining"), value: n(y - r), hint: `${n(100 - p)}% of ${n(y)}` },
+      { label: msg("Remaining"), value: n(y - r), hint: t("{percent}% of {number}", { percent: n(100 - p), number: n(y) }) },
       { label: msg("As a fraction"), value: `${n(p)}/100 × ${n(y)}` },
       { label: `${n(y)} + ${n(p)}%`, value: n(y + r) },
       { label: `${n(y)} − ${n(p)}%`, value: n(y - r) },
     ],
-    notes: [`Formula: ${n(p)} ÷ 100 × ${n(y)} = ${n(r)}`],
+    notes: [t("Formula: {expression}", { expression: `${n(p)} ÷ 100 × ${n(y)} = ${n(r)}` })],
   };
 }
 
-function whatCompute(v: CalcValues): CalcResult {
+function whatCompute(v: CalcValues, t: Translate): CalcResult {
   const x = v.n("x");
   const y = v.n("y");
   if (!need(x, y)) return { error: msg("Enter both numbers.") };
   if (y === 0) return { error: msg("The total (Y) cannot be 0 — a percentage of nothing is undefined.") };
   const r = whatPercent(x, y);
   return {
-    primary: { label: `${n(x)} is what percent of ${n(y)}`, value: `${n(r)}%` },
+    primary: { label: t("{x} is what percent of {y}", { x: n(x), y: n(y) }), value: `${n(r)}%` },
     items: [
       { label: msg("Decimal"), value: n(x / y) },
       { label: msg("Difference"), value: n(y - x) },
@@ -41,30 +43,29 @@ function whatCompute(v: CalcValues): CalcResult {
       { label: msg("Part"), value: x, display: `${num(r, 2)}%` },
       { label: msg("Rest"), value: y - x, display: `${num(100 - r, 2)}%` },
     ] : undefined,
-    notes: [`Formula: ${n(x)} ÷ ${n(y)} × 100 = ${n(r)}%`],
+    notes: [t("Formula: {expression}", { expression: `${n(x)} ÷ ${n(y)} × 100 = ${n(r)}%` })],
   };
 }
 
-function changeCompute(v: CalcValues): CalcResult {
+function changeCompute(v: CalcValues, t: Translate): CalcResult {
   const a = v.n("from");
   const b = v.n("to");
   if (!need(a, b)) return { error: msg("Enter the starting and the new value.") };
   if (a === 0) return { error: msg("The starting value cannot be 0: any change from 0 is an infinite percentage. Use the absolute difference instead.") };
   const c = percentChange(a, b);
-  const word = c > 0 ? "increase" : c < 0 ? "decrease" : "no change";
   return {
-    primary: { label: msg("Percentage change"), value: `${c > 0 ? "+" : ""}${n(c)}%`, sub: c === 0 ? "No change" : `A ${n(Math.abs(c))}% ${word}` },
+    primary: { label: msg("Percentage change"), value: `${c > 0 ? "+" : ""}${n(c)}%`, sub: c === 0 ? msg("No change") : c > 0 ? t("A {percent}% increase", { percent: n(Math.abs(c)) }) : t("A {percent}% decrease", { percent: n(Math.abs(c)) }) },
     items: [
       { label: msg("Absolute change"), value: `${b - a > 0 ? "+" : ""}${n(b - a)}` },
       { label: msg("Multiplier"), value: `× ${n(b / a)}` },
       { label: msg("Percentage difference"), value: a + b === 0 ? "—" : `${n(percentDifference(a, b))}%`, hint: msg("Symmetric: |a − b| ÷ average") },
-      { label: msg("Reverse change"), value: b === 0 ? "—" : `${n(percentChange(b, a))}%`, hint: `From ${n(b)} back to ${n(a)}` },
+      { label: msg("Reverse change"), value: b === 0 ? "—" : `${n(percentChange(b, a))}%`, hint: t("From {from} back to {to}", { from: n(b), to: n(a) }) },
     ],
-    notes: [`Formula: (${n(b)} − ${n(a)}) ÷ |${n(a)}| × 100 = ${n(c)}%`, "Percentage change is not symmetric: going from 100 to 50 is −50%, but from 50 back to 100 is +100%."],
+    notes: [t("Formula: {expression}", { expression: `(${n(b)} − ${n(a)}) ÷ |${n(a)}| × 100 = ${n(c)}%` }), msg("Percentage change is not symmetric: going from 100 to 50 is −50%, but from 50 back to 100 is +100%.")],
   };
 }
 
-function diffCompute(v: CalcValues): CalcResult {
+function diffCompute(v: CalcValues, t: Translate): CalcResult {
   const a = v.n("a");
   const b = v.n("b");
   if (!need(a, b)) return { error: msg("Enter both values A and B.") };
@@ -72,18 +73,18 @@ function diffCompute(v: CalcValues): CalcResult {
   if (avg === 0) return { error: msg("Average of A and B is 0 — symmetric percentage difference is undefined when A = −B.") };
   const pct = percentDifference(a, b);
   return {
-    primary: { label: msg("Percentage difference"), value: `${n(pct)}%`, sub: `Absolute difference = ${n(Math.abs(a - b))}` },
+    primary: { label: msg("Percentage difference"), value: `${n(pct)}%`, sub: t("Absolute difference = {value}", { value: n(Math.abs(a - b)) }) },
     items: [
       { label: msg("Average of A and B"), value: n(avg) },
       { label: msg("Absolute difference"), value: n(Math.abs(a - b)) },
       { label: msg("% change (A → B)"), value: a === 0 ? "—" : `${percentChange(a, b) > 0 ? "+" : ""}${n(percentChange(a, b))}%` },
       { label: msg("% change (B → A)"), value: b === 0 ? "—" : `${percentChange(b, a) > 0 ? "+" : ""}${n(percentChange(b, a))}%` },
     ],
-    notes: ["Percentage difference is symmetric: |A − B| ÷ ((A + B) ÷ 2) × 100. Use it when comparing two values equally with no fixed baseline."],
+    notes: [msg("Percentage difference is symmetric: |A − B| ÷ ((A + B) ÷ 2) × 100. Use it when comparing two values equally with no fixed baseline.")],
   };
 }
 
-function adjustCompute(v: CalcValues): CalcResult {
+function adjustCompute(v: CalcValues, t: Translate): CalcResult {
   const y = v.n("y");
   const p = v.n("p");
   const dir = v.s("dir");
@@ -91,28 +92,30 @@ function adjustCompute(v: CalcValues): CalcResult {
   const delta = percentOf(p, y);
   const r = dir === "up" ? y + delta : y - delta;
   return {
-    primary: { label: `${n(y)} ${dir === "up" ? "increased" : "decreased"} by ${n(p)}%`, value: n(r) },
+    primary: { label: dir === "up" ? t("{number} increased by {percent}%", { number: n(y), percent: n(p) }) : t("{number} decreased by {percent}%", { number: n(y), percent: n(p) }), value: n(r) },
     items: [
-      { label: dir === "up" ? "Amount added" : "Amount taken off", value: n(delta) },
+      { label: dir === "up" ? msg("Amount added") : msg("Amount taken off"), value: n(delta) },
       { label: msg("Multiplier"), value: `× ${n(dir === "up" ? 1 + p / 100 : 1 - p / 100)}` },
     ],
     notes: [
-      `Formula: ${n(y)} × (1 ${dir === "up" ? "+" : "−"} ${n(p)} ÷ 100) = ${n(r)}`,
-      `To undo it, ${dir === "up" ? "divide by" : "divide by"} ${n(dir === "up" ? 1 + p / 100 : 1 - p / 100)} — not ${dir === "up" ? "subtract" : "add"} ${n(p)}% of the new value.`,
+      t("Formula: {expression}", { expression: `${n(y)} × (1 ${dir === "up" ? "+" : "−"} ${n(p)} ÷ 100) = ${n(r)}` }),
+      dir === "up"
+        ? t("To undo it, divide by {factor} — not subtract {percent}% of the new value.", { factor: n(1 + p / 100), percent: n(p) })
+        : t("To undo it, divide by {factor} — not add {percent}% of the new value.", { factor: n(1 - p / 100), percent: n(p) }),
     ],
   };
 }
 
-function reverseCompute(v: CalcValues): CalcResult {
+function reverseCompute(v: CalcValues, t: Translate): CalcResult {
   const x = v.n("x");
   const p = v.n("p");
   if (!need(x, p)) return { error: msg("Enter both numbers.") };
   if (p === 0) return { error: msg("The percentage cannot be 0.") };
   const whole = x / (p / 100);
   return {
-    primary: { label: `${n(x)} is ${n(p)}% of`, value: n(whole) },
+    primary: { label: t("{x} is {percent}% of", { x: n(x), percent: n(p) }), value: n(whole) },
     items: [{ label: msg("Remaining"), value: n(whole - x), hint: `${n(100 - p)}%` }],
-    notes: [`Formula: ${n(x)} ÷ (${n(p)} ÷ 100) = ${n(whole)}. Use it to find an original price from a discount or the total from a share.`],
+    notes: [t("Formula: {expression}. Use it to find an original price from a discount or the total from a share.", { expression: `${n(x)} ÷ (${n(p)} ÷ 100) = ${n(whole)}` })],
   };
 }
 
