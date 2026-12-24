@@ -228,7 +228,8 @@ if (existsSync(sitemapFile)) {
   for (const loc of locs) {
     const row = byUrl.get(loc);
     const { locale, rest } = splitLocale(loc.replace(ORIGIN, "") || "/");
-    if (!row && locale !== "en" && toolPaths.has(rest)) continue; // rendered on first request
+    // Non-English tool and template pages render on first request; the English page stands in for them.
+    if (!row && locale !== "en" && (toolPaths.has(rest) || byUrl.has(`${ORIGIN}${rest}`.replace(/\/$/, "")))) continue;
     if (!row) problems.push(`sitemap: ${loc} has no prerendered page`);
     else if (row.alternate) add(row, "page that canonicalises to English listed in sitemap");
     else if (!row.indexable) add(row, "noindex page listed in sitemap");

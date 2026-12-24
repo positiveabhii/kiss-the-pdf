@@ -72,7 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   // Other languages render on first visit and are cached (keeps the build from growing 15×).
   // The language comes from the parent [lang] params; root params aren't readable here.
-  if (params.lang !== DEFAULT_LOCALE) return [];
+  // Every language must return at least one entry: if any returns [], Next skips prerendering
+  // the whole route, English included.
+  if (params.lang !== DEFAULT_LOCALE) return [{ tool: tools[0].id }];
   return [
     ...tools.map((tool) => ({ tool: tool.id })),
     ...toolVariants.map((v) => ({ tool: v.slug })),

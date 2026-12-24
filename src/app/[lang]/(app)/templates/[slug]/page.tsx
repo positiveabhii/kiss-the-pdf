@@ -20,7 +20,9 @@ export const dynamicParams = true;
 /** English is prebuilt; other languages (English workbook, translated chrome) render on first visit. Unknown slugs 404 in the page. */
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   // The language comes from the parent [lang] params; root params aren't readable here.
-  if (params.lang !== DEFAULT_LOCALE) return [];
+  // Every language must return at least one entry: if any returns [], Next skips prerendering
+  // the whole route, English included.
+  if (params.lang !== DEFAULT_LOCALE) return getAllTemplates().slice(0, 1).map((tpl) => ({ slug: tpl.slug }));
   return getAllTemplates().map((tpl) => ({ slug: tpl.slug }));
 }
 
