@@ -3,8 +3,11 @@
 import { useMemo, useState } from "react";
 import { ColorInput, Field, Select, TextInput, SecondaryButton } from "@/features/tools/core/ui";
 import { CopyButton, Panel, downloadFile } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function WebManifestGenerator() {
+  const t = useT();
   const [name, setName] = useState("KissThePDF App");
   const [shortName, setShortName] = useState("KissThePDF");
   const [description, setDescription] = useState("Private browser-based PDF, developer, and calculator suite.");
@@ -34,24 +37,24 @@ export default function WebManifestGenerator() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="PWA manifest settings">
+      <Panel title={msg("PWA manifest settings")}>
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="App name" htmlFor="wm-name">
+            <Field label={msg("App name")} htmlFor="wm-name">
               <TextInput id="wm-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
-            <Field label="Short name (≤ 12 chars)" htmlFor="wm-short">
+            <Field label={msg("Short name (≤ 12 chars)")} htmlFor="wm-short">
               <TextInput id="wm-short" value={shortName} onChange={(e) => setShortName(e.target.value)} />
             </Field>
           </div>
-          <Field label="Description" htmlFor="wm-desc">
+          <Field label={msg("Description")} htmlFor="wm-desc">
             <TextInput id="wm-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="start_url" htmlFor="wm-start">
               <TextInput id="wm-start" value={startUrl} onChange={(e) => setStartUrl(e.target.value)} />
             </Field>
-            <Field label="Display mode" htmlFor="wm-disp">
+            <Field label={msg("Display mode")} htmlFor="wm-disp">
               <Select
                 id="wm-disp"
                 value={display}
@@ -64,7 +67,7 @@ export default function WebManifestGenerator() {
                 ]}
               />
             </Field>
-            <Field label="Orientation" htmlFor="wm-ori">
+            <Field label={msg("Orientation")} htmlFor="wm-ori">
               <Select
                 id="wm-ori"
                 value={orientation}
@@ -78,13 +81,13 @@ export default function WebManifestGenerator() {
             </Field>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Theme color" htmlFor="wm-tc">
+            <Field label={msg("Theme color")} htmlFor="wm-tc">
               <div className="flex items-center gap-2">
                 <ColorInput id="wm-tc" value={themeColor} onChange={setThemeColor} />
                 <TextInput value={themeColor} onChange={(e) => setThemeColor(e.target.value)} className="font-mono text-xs" />
               </div>
             </Field>
-            <Field label="Background color" htmlFor="wm-bg">
+            <Field label={msg("Background color")} htmlFor="wm-bg">
               <div className="flex items-center gap-2">
                 <ColorInput id="wm-bg" value={bgColor} onChange={setBgColor} />
                 <TextInput value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="font-mono text-xs" />
@@ -98,8 +101,8 @@ export default function WebManifestGenerator() {
         title="manifest.webmanifest"
         actions={
           <div className="flex gap-2">
-            <CopyButton text={json} label="Copy JSON" />
-            <SecondaryButton onClick={() => downloadFile(json, "manifest.webmanifest", "application/manifest+json")}>Download</SecondaryButton>
+            <CopyButton text={json} label={msg("Copy JSON")} />
+            <SecondaryButton onClick={() => downloadFile(json, "manifest.webmanifest", "application/manifest+json")}>{t("Download")}</SecondaryButton>
           </div>
         }
       >

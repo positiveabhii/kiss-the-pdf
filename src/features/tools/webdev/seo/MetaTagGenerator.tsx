@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import { Field, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 function escAttr(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 export default function MetaTagGenerator({ focus = "all" }: { focus?: "all" | "og" | "twitter" }) {
+  const t = useT();
   const [title, setTitle] = useState("Free Browser PDF Compressor & Converter");
   const [description, setDescription] = useState(
     "Compress, merge, split and convert PDFs fast in your browser with complete privacy and zero file uploads."
@@ -48,27 +51,27 @@ export default function MetaTagGenerator({ focus = "all" }: { focus?: "all" | "o
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="Page & social metadata">
+      <Panel title={msg("Page & social metadata")}>
         <div className="space-y-3">
-          <Field label={`Title (${title.length} chars · ideal 50–60)`} htmlFor="mt-title">
+          <Field label={t("Title ({count} chars · ideal 50–60)", { count: title.length })} htmlFor="mt-title">
             <TextInput id="mt-title" value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
-          <Field label={`Description (${description.length} chars · ideal 120–155)`} htmlFor="mt-desc">
+          <Field label={t("Description ({count} chars · ideal 120–155)", { count: description.length })} htmlFor="mt-desc">
             <TextArea id="mt-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Canonical / og:url" htmlFor="mt-url">
               <TextInput id="mt-url" value={url} onChange={(e) => setUrl(e.target.value)} />
             </Field>
-            <Field label="Social image URL" htmlFor="mt-img">
+            <Field label={msg("Social image URL")} htmlFor="mt-img">
               <TextInput id="mt-img" value={image} onChange={(e) => setImage(e.target.value)} />
             </Field>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label="Site name" htmlFor="mt-site">
+            <Field label={msg("Site name")} htmlFor="mt-site">
               <TextInput id="mt-site" value={siteName} onChange={(e) => setSiteName(e.target.value)} />
             </Field>
-            <Field label="Robots directive" htmlFor="mt-robots">
+            <Field label={msg("Robots directive")} htmlFor="mt-robots">
               <Select
                 id="mt-robots"
                 value={robots}
@@ -80,7 +83,7 @@ export default function MetaTagGenerator({ focus = "all" }: { focus?: "all" | "o
                 ]}
               />
             </Field>
-            <Field label="Twitter card" htmlFor="mt-tw">
+            <Field label={msg("Twitter card")} htmlFor="mt-tw">
               <Select
                 id="mt-tw"
                 value={twitterCard}
@@ -92,22 +95,22 @@ export default function MetaTagGenerator({ focus = "all" }: { focus?: "all" | "o
               />
             </Field>
           </div>
-          <Field label="Twitter @handle" htmlFor="mt-twh">
+          <Field label={msg("Twitter @handle")} htmlFor="mt-twh">
             <TextInput id="mt-twh" value={twitterSite} onChange={(e) => setTwitterSite(e.target.value)} />
           </Field>
         </div>
       </Panel>
 
       <div className="space-y-3">
-        <Panel title="Google & social snippet preview">
+        <Panel title={msg("Google & social snippet preview")}>
           <div className="rounded-lg border border-ink/15 bg-white p-3">
             <div className="truncate font-mono text-xs text-ink-muted">{url || "https://example.com/"}</div>
-            <div className="mt-0.5 truncate font-display text-base font-bold text-violet">{title || "Untitled Page"}</div>
+            <div className="mt-0.5 truncate font-display text-base font-bold text-violet">{title || t("Untitled Page")}</div>
             <div className="mt-1 line-clamp-2 text-xs text-ink-soft">{description}</div>
           </div>
         </Panel>
 
-        <Panel title="HTML meta tags" actions={<CopyButton text={code} label="Copy HTML" />}>
+        <Panel title={msg("HTML meta tags")} actions={<CopyButton text={code} label={msg("Copy HTML")} />}>
           <pre className="kp-scroll max-h-[300px] overflow-auto rounded-lg border-2 border-ink bg-cream p-3 font-mono text-xs text-ink">{code}</pre>
         </Panel>
       </div>

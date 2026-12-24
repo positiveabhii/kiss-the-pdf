@@ -1,4 +1,6 @@
 import Bowser from "bowser";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 /** User-agent parsing (bowser) flattened for display, tables and reports. */
 export type ParsedUa = {
@@ -17,9 +19,12 @@ export type ParsedUa = {
   reduced: boolean;
 };
 
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
+
 const BOT_RE = /bot|crawler|spider|slurp|curl\/|wget\/|python-requests|httpclient|okhttp|go-http-client|headless|lighthouse|facebookexternalhit|preview/i;
 
-export function parseUa(ua: string): ParsedUa {
+export function parseUa(ua: string, t: Translate = english): ParsedUa {
   const r = ua.trim() ? Bowser.parse(ua.trim()) : { browser: {}, os: {}, platform: {}, engine: {} } as Bowser.Parser.ParsedResult;
   const browserVersion = r.browser.version ?? "";
   const reduced =
@@ -34,8 +39,8 @@ export function parseUa(ua: string): ParsedUa {
     engineVersion: r.engine.version ?? "",
     os: r.os.name ?? "",
     // Browsers freeze these: every Mac reports 10.15(.7), every Windows 10+ PC reports NT 10.0.
-    osVersion: frozenMac ? "10.15 or later" : (r.os.version ?? ""),
-    osVersionName: frozenMac ? "" : r.os.name === "Windows" && r.os.version === "NT 10.0" ? "10 or 11" : (r.os.versionName ?? ""),
+    osVersion: frozenMac ? t("10.15 or later") : (r.os.version ?? ""),
+    osVersionName: frozenMac ? "" : r.os.name === "Windows" && r.os.version === "NT 10.0" ? t("10 or 11") : (r.os.versionName ?? ""),
     platform: r.platform.type || (tool ? "bot" : ""),
     vendor: r.platform.vendor ?? "",
     model: r.platform.model ?? "",
@@ -45,27 +50,27 @@ export function parseUa(ua: string): ParsedUa {
 }
 
 /** One-line summary like "Chrome 131 on Windows 10 (desktop)". */
-export function summarizeUa(p: ParsedUa): string {
-  if (!p.browser && !p.os) return "Unknown client";
+export function summarizeUa(p: ParsedUa, t: Translate = english): string {
+  if (!p.browser && !p.os) return t("Unknown client");
   const major = p.browserVersion.split(".")[0];
   const os = [p.os, p.osVersionName || p.osVersion].filter(Boolean).join(" ");
   const device = [p.vendor, p.model].filter(Boolean).join(" ");
-  return [`${p.browser || "Unknown browser"}${major ? ` ${major}` : ""}`, os && `on ${os}`, (device || p.platform) && `(${[device, p.platform].filter(Boolean).join(", ")})`]
+  return [`${p.browser || t("Unknown browser")}${major ? ` ${major}` : ""}`, os && t("on {os}", { os }), (device || p.platform) && `(${[device, p.platform].filter(Boolean).join(", ")})`]
     .filter(Boolean)
     .join(" ");
 }
 
-export const UA_COLUMNS = ["User agent", "Browser", "Version", "Engine", "OS", "OS version", "Platform", "Vendor", "Model", "Bot"];
+export const UA_COLUMNS = [msg("User agent"), msg("Browser"), msg("Version"), msg("Engine"), msg("OS"), msg("OS version"), msg("Platform"), msg("Vendor"), msg("Model"), msg("Bot")];
 
 /** Rows for bulk mode: one non-empty line per UA. */
-export function bulkRows(text: string): string[][] {
+export function bulkRows(text: string, t: Translate = english): string[][] {
   return text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean)
     .map((ua) => {
-      const p = parseUa(ua);
-      return [ua, p.browser || "—", p.browserVersion || "—", [p.engine, p.engineVersion].filter(Boolean).join(" ") || "—", p.os || "—", p.osVersionName ? `${p.osVersion} (${p.osVersionName})` : p.osVersion || "—", p.platform || "—", p.vendor || "—", p.model || "—", p.bot ? "yes" : "no"];
+      const p = parseUa(ua, t);
+      return [ua, p.browser || "—", p.browserVersion || "—", [p.engine, p.engineVersion].filter(Boolean).join(" ") || "—", p.os || "—", p.osVersionName ? `${p.osVersion} (${p.osVersionName})` : p.osVersion || "—", p.platform || "—", p.vendor || "—", p.model || "—", p.bot ? t("yes") : t("no")];
     });
 }
 

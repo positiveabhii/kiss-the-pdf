@@ -134,47 +134,47 @@ type Magic = { name: string; ext: string; at?: number; sig: (number | null)[] };
 const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
 
 const MAGICS: Magic[] = [
-  { name: "PNG image", ext: "png", sig: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
-  { name: "JPEG image", ext: "jpg", sig: [0xff, 0xd8, 0xff] },
-  { name: "GIF image", ext: "gif", sig: ascii("GIF8") },
-  { name: "WebP image", ext: "webp", sig: [...ascii("RIFF"), null, null, null, null, ...ascii("WEBP")] },
-  { name: "WAV audio", ext: "wav", sig: [...ascii("RIFF"), null, null, null, null, ...ascii("WAVE")] },
-  { name: "AVI video", ext: "avi", sig: [...ascii("RIFF"), null, null, null, null, ...ascii("AVI ")] },
-  { name: "BMP image", ext: "bmp", sig: ascii("BM") },
-  { name: "TIFF image (little-endian)", ext: "tif", sig: [0x49, 0x49, 0x2a, 0x00] },
-  { name: "TIFF image (big-endian)", ext: "tif", sig: [0x4d, 0x4d, 0x00, 0x2a] },
-  { name: "ICO icon", ext: "ico", sig: [0x00, 0x00, 0x01, 0x00] },
-  { name: "PDF document", ext: "pdf", sig: ascii("%PDF-") },
-  { name: "ZIP archive (also DOCX, XLSX, JAR, APK)", ext: "zip", sig: [0x50, 0x4b, 0x03, 0x04] },
-  { name: "ZIP archive (empty)", ext: "zip", sig: [0x50, 0x4b, 0x05, 0x06] },
-  { name: "GZIP archive", ext: "gz", sig: [0x1f, 0x8b] },
-  { name: "7-Zip archive", ext: "7z", sig: [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c] },
-  { name: "RAR archive", ext: "rar", sig: ascii("Rar!\x1a\x07") },
-  { name: "XZ archive", ext: "xz", sig: [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00] },
-  { name: "BZIP2 archive", ext: "bz2", sig: ascii("BZh") },
-  { name: "Zstandard archive", ext: "zst", sig: [0x28, 0xb5, 0x2f, 0xfd] },
-  { name: "ELF executable", ext: "elf", sig: [0x7f, 0x45, 0x4c, 0x46] },
-  { name: "Windows executable (PE/MZ)", ext: "exe", sig: ascii("MZ") },
-  { name: "Mach-O binary (64-bit)", ext: "macho", sig: [0xcf, 0xfa, 0xed, 0xfe] },
-  { name: "Mach-O binary (32-bit)", ext: "macho", sig: [0xce, 0xfa, 0xed, 0xfe] },
-  { name: "Mach-O universal binary / Java class", ext: "bin", sig: [0xca, 0xfe, 0xba, 0xbe] },
-  { name: "WebAssembly module", ext: "wasm", sig: [0x00, 0x61, 0x73, 0x6d] },
-  { name: "SQLite database", ext: "sqlite", sig: ascii("SQLite format 3\0") },
-  { name: "MP3 audio (ID3 tag)", ext: "mp3", sig: ascii("ID3") },
-  { name: "Ogg media", ext: "ogg", sig: ascii("OggS") },
-  { name: "FLAC audio", ext: "flac", sig: ascii("fLaC") },
-  { name: "MP4 / QuickTime / HEIC", ext: "mp4", at: 4, sig: ascii("ftyp") },
-  { name: "Matroska / WebM video", ext: "mkv", sig: [0x1a, 0x45, 0xdf, 0xa3] },
-  { name: "WOFF font", ext: "woff", sig: ascii("wOFF") },
-  { name: "WOFF2 font", ext: "woff2", sig: ascii("wOF2") },
-  { name: "OpenType font", ext: "otf", sig: ascii("OTTO") },
-  { name: "TrueType font", ext: "ttf", sig: [0x00, 0x01, 0x00, 0x00, 0x00] },
-  { name: "Microsoft Office legacy (DOC, XLS, PPT, MSI)", ext: "doc", sig: [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1] },
-  { name: "PostScript", ext: "ps", sig: ascii("%!PS") },
-  { name: "RTF document", ext: "rtf", sig: ascii("{\\rtf") },
-  { name: "Text with UTF-8 BOM", ext: "txt", sig: [0xef, 0xbb, 0xbf] },
-  { name: "Text with UTF-16 LE BOM", ext: "txt", sig: [0xff, 0xfe] },
-  { name: "Text with UTF-16 BE BOM", ext: "txt", sig: [0xfe, 0xff] },
+  { name: msg("PNG image"), ext: "png", sig: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+  { name: msg("JPEG image"), ext: "jpg", sig: [0xff, 0xd8, 0xff] },
+  { name: msg("GIF image"), ext: "gif", sig: ascii("GIF8") },
+  { name: msg("WebP image"), ext: "webp", sig: [...ascii("RIFF"), null, null, null, null, ...ascii("WEBP")] },
+  { name: msg("WAV audio"), ext: "wav", sig: [...ascii("RIFF"), null, null, null, null, ...ascii("WAVE")] },
+  { name: msg("AVI video"), ext: "avi", sig: [...ascii("RIFF"), null, null, null, null, ...ascii("AVI ")] },
+  { name: msg("BMP image"), ext: "bmp", sig: ascii("BM") },
+  { name: msg("TIFF image (little-endian)"), ext: "tif", sig: [0x49, 0x49, 0x2a, 0x00] },
+  { name: msg("TIFF image (big-endian)"), ext: "tif", sig: [0x4d, 0x4d, 0x00, 0x2a] },
+  { name: msg("ICO icon"), ext: "ico", sig: [0x00, 0x00, 0x01, 0x00] },
+  { name: msg("PDF document"), ext: "pdf", sig: ascii("%PDF-") },
+  { name: msg("ZIP archive (also DOCX, XLSX, JAR, APK)"), ext: "zip", sig: [0x50, 0x4b, 0x03, 0x04] },
+  { name: msg("ZIP archive (empty)"), ext: "zip", sig: [0x50, 0x4b, 0x05, 0x06] },
+  { name: msg("GZIP archive"), ext: "gz", sig: [0x1f, 0x8b] },
+  { name: msg("7-Zip archive"), ext: "7z", sig: [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c] },
+  { name: msg("RAR archive"), ext: "rar", sig: ascii("Rar!\x1a\x07") },
+  { name: msg("XZ archive"), ext: "xz", sig: [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00] },
+  { name: msg("BZIP2 archive"), ext: "bz2", sig: ascii("BZh") },
+  { name: msg("Zstandard archive"), ext: "zst", sig: [0x28, 0xb5, 0x2f, 0xfd] },
+  { name: msg("ELF executable"), ext: "elf", sig: [0x7f, 0x45, 0x4c, 0x46] },
+  { name: msg("Windows executable (PE/MZ)"), ext: "exe", sig: ascii("MZ") },
+  { name: msg("Mach-O binary (64-bit)"), ext: "macho", sig: [0xcf, 0xfa, 0xed, 0xfe] },
+  { name: msg("Mach-O binary (32-bit)"), ext: "macho", sig: [0xce, 0xfa, 0xed, 0xfe] },
+  { name: msg("Mach-O universal binary / Java class"), ext: "bin", sig: [0xca, 0xfe, 0xba, 0xbe] },
+  { name: msg("WebAssembly module"), ext: "wasm", sig: [0x00, 0x61, 0x73, 0x6d] },
+  { name: msg("SQLite database"), ext: "sqlite", sig: ascii("SQLite format 3\0") },
+  { name: msg("MP3 audio (ID3 tag)"), ext: "mp3", sig: ascii("ID3") },
+  { name: msg("Ogg media"), ext: "ogg", sig: ascii("OggS") },
+  { name: msg("FLAC audio"), ext: "flac", sig: ascii("fLaC") },
+  { name: msg("MP4 / QuickTime / HEIC"), ext: "mp4", at: 4, sig: ascii("ftyp") },
+  { name: msg("Matroska / WebM video"), ext: "mkv", sig: [0x1a, 0x45, 0xdf, 0xa3] },
+  { name: msg("WOFF font"), ext: "woff", sig: ascii("wOFF") },
+  { name: msg("WOFF2 font"), ext: "woff2", sig: ascii("wOF2") },
+  { name: msg("OpenType font"), ext: "otf", sig: ascii("OTTO") },
+  { name: msg("TrueType font"), ext: "ttf", sig: [0x00, 0x01, 0x00, 0x00, 0x00] },
+  { name: msg("Microsoft Office legacy (DOC, XLS, PPT, MSI)"), ext: "doc", sig: [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1] },
+  { name: msg("PostScript"), ext: "ps", sig: ascii("%!PS") },
+  { name: msg("RTF document"), ext: "rtf", sig: ascii("{\\rtf") },
+  { name: msg("Text with UTF-8 BOM"), ext: "txt", sig: [0xef, 0xbb, 0xbf] },
+  { name: msg("Text with UTF-16 LE BOM"), ext: "txt", sig: [0xff, 0xfe] },
+  { name: msg("Text with UTF-16 BE BOM"), ext: "txt", sig: [0xfe, 0xff] },
 ];
 
 /** Best guess at the file type from its first bytes, or null. */
@@ -191,10 +191,10 @@ export function detectType(bytes: Uint8Array): { name: string; ext: string } | n
     for (const b of head) if (b === 9 || b === 10 || b === 13 || (b >= 0x20 && b < 0x7f) || b >= 0x80) printable++;
     if (printable / head.length > 0.97 && !head.includes(0)) {
       const start = new TextDecoder().decode(head.subarray(0, 64)).trimStart().toLowerCase();
-      if (start.startsWith("<?xml") || start.startsWith("<svg")) return { name: "XML / SVG text", ext: "xml" };
-      if (start.startsWith("<!doctype html") || start.startsWith("<html")) return { name: "HTML text", ext: "html" };
-      if (start.startsWith("{") || start.startsWith("[")) return { name: "Text (possibly JSON)", ext: "json" };
-      return { name: "Plain text", ext: "txt" };
+      if (start.startsWith("<?xml") || start.startsWith("<svg")) return { name: msg("XML / SVG text"), ext: "xml" };
+      if (start.startsWith("<!doctype html") || start.startsWith("<html")) return { name: msg("HTML text"), ext: "html" };
+      if (start.startsWith("{") || start.startsWith("[")) return { name: msg("Text (possibly JSON)"), ext: "json" };
+      return { name: msg("Plain text"), ext: "txt" };
     }
   }
   return null;

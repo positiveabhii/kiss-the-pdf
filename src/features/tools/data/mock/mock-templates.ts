@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import type { FieldType, MockField } from "./mock-core";
 
@@ -23,7 +24,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "app-users",
     name: "App users",
-    group: "People",
+    group: msg("People"),
     description: "Sign-ups for a web app with plan, country and active flag.",
     tags: ["accounts", "signup", "auth"],
     table: "users",
@@ -42,7 +43,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "crm-customers",
     name: "CRM customers",
-    group: "People",
+    group: msg("People"),
     description: "B2B customer records with segment and lifetime value.",
     tags: ["sales", "accounts", "b2b"],
     table: "customers",
@@ -62,7 +63,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "employees",
     name: "Employee directory",
-    group: "People",
+    group: msg("People"),
     description: "HR roster with department, title, salary and manager.",
     tags: ["hr", "staff", "org chart"],
     table: "employees",
@@ -82,7 +83,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "job-applicants",
     name: "Job applicants",
-    group: "People",
+    group: msg("People"),
     description: "Recruiting pipeline with source, experience and stage.",
     tags: ["ats", "hiring", "recruitment"],
     table: "applicants",
@@ -102,7 +103,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "marketing-leads",
     name: "Marketing leads",
-    group: "People",
+    group: msg("People"),
     description: "Newsletter and demo leads with consent and score.",
     tags: ["crm", "email", "leads"],
     table: "leads",
@@ -124,7 +125,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "ecommerce-orders",
     name: "E-commerce orders",
-    group: "Commerce",
+    group: msg("Commerce"),
     description: "Orders whose total is quantity × unit price, with status mix.",
     tags: ["shop", "sales", "checkout"],
     table: "orders",
@@ -144,7 +145,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "product-catalog",
     name: "Product catalogue",
-    group: "Commerce",
+    group: msg("Commerce"),
     description: "SKUs with category, price, cost, stock and rating.",
     tags: ["catalog", "sku", "store"],
     table: "products",
@@ -163,7 +164,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "product-reviews",
     name: "Product reviews",
-    group: "Commerce",
+    group: msg("Commerce"),
     description: "Star ratings skewed to 4–5 like real stores, with text.",
     tags: ["ratings", "feedback", "nlp"],
     table: "reviews",
@@ -181,7 +182,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "restaurant-orders",
     name: "Restaurant tickets",
-    group: "Commerce",
+    group: msg("Commerce"),
     description: "POS line items with dish, table, order type and payment.",
     tags: ["pos", "food", "cafe"],
     table: "restaurant_orders",
@@ -200,7 +201,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "inventory-stock",
     name: "Warehouse inventory",
-    group: "Commerce",
+    group: msg("Commerce"),
     description: "Stock on hand per warehouse with value and reorder point.",
     tags: ["stock", "warehouse", "supply chain"],
     table: "inventory",
@@ -221,7 +222,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "bank-transactions",
     name: "Bank transactions",
-    group: "Finance",
+    group: msg("Finance"),
     description: "Card and account activity with merchant, category and direction.",
     tags: ["banking", "fintech", "ledger"],
     table: "transactions",
@@ -240,7 +241,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "invoices",
     name: "Invoices",
-    group: "Finance",
+    group: msg("Finance"),
     description: "Accounts receivable with tax and total calculated per row.",
     tags: ["billing", "ar", "accounting"],
     table: "invoices",
@@ -258,7 +259,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "payroll-run",
     name: "Payroll run",
-    group: "Finance",
+    group: msg("Finance"),
     description: "Monthly payslips: gross = basic + allowances, net = gross − deductions.",
     tags: ["salary", "hr", "payslip"],
     table: "payroll",
@@ -277,7 +278,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "expense-claims",
     name: "Expense claims",
-    group: "Finance",
+    group: msg("Finance"),
     description: "Employee expenses with category, approval and receipts.",
     tags: ["reimbursement", "spend", "travel"],
     table: "expenses",
@@ -296,7 +297,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "saas-events",
     name: "SaaS product events",
-    group: "Product & web",
+    group: msg("Product & web"),
     description: "Event stream for funnels: sign-up, activation, upgrade, churn.",
     tags: ["analytics", "tracking", "funnel"],
     table: "events",
@@ -313,7 +314,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "web-sessions",
     name: "Website sessions",
-    group: "Product & web",
+    group: msg("Product & web"),
     description: "Traffic source, device, pages per session and conversions.",
     tags: ["utm", "traffic", "ga"],
     table: "sessions",
@@ -332,7 +333,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "api-logs",
     name: "API request logs",
-    group: "Product & web",
+    group: msg("Product & web"),
     description: "HTTP logs with level, method, path, status code and latency.",
     tags: ["server", "observability", "http"],
     table: "request_logs",
@@ -351,7 +352,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "iot-sensors",
     name: "IoT sensor readings",
-    group: "Product & web",
+    group: msg("Product & web"),
     description: "Temperature, humidity and battery readings per device and site.",
     tags: ["telemetry", "devices", "time series"],
     table: "readings",
@@ -371,7 +372,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "support-tickets",
     name: "Support tickets",
-    group: "Service",
+    group: msg("Service"),
     description: "Help desk queue with priority, channel, response time and CSAT.",
     tags: ["helpdesk", "customer service", "sla"],
     table: "tickets",
@@ -391,7 +392,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "hotel-bookings",
     name: "Hotel bookings",
-    group: "Service",
+    group: msg("Service"),
     description: "Reservations with nights, nightly rate and calculated total.",
     tags: ["travel", "hospitality", "reservations"],
     table: "bookings",
@@ -411,7 +412,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "flights",
     name: "Flight schedule",
-    group: "Service",
+    group: msg("Service"),
     description: "Flights with route, departure, duration, seats and fare.",
     tags: ["airline", "travel", "aviation"],
     table: "flights",
@@ -430,7 +431,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "real-estate-listings",
     name: "Real estate listings",
-    group: "Service",
+    group: msg("Service"),
     description: "Homes for sale with type, rooms, floor area and asking price.",
     tags: ["property", "housing", "mls"],
     table: "listings",
@@ -454,7 +455,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "students",
     name: "University students",
-    group: "Education & health",
+    group: msg("Education & health"),
     description: "Enrolment records with programme, year and GPA.",
     tags: ["school", "college", "sis"],
     table: "students",
@@ -473,7 +474,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "course-grades",
     name: "Course grades",
-    group: "Education & health",
+    group: msg("Education & health"),
     description: "Gradebook: coursework, exam, attendance and final grade.",
     tags: ["gradebook", "marks", "lms"],
     table: "grades",
@@ -490,7 +491,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "patients-synthetic",
     name: "Synthetic patients",
-    group: "Education & health",
+    group: msg("Education & health"),
     description: "Clearly fake clinic visits for testing health apps. Not real people.",
     tags: ["clinic", "ehr", "hospital", "test data"],
     table: "synthetic_patients",
@@ -512,7 +513,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "india-customers",
     name: "Indian customers",
-    group: "India",
+    group: msg("India"),
     description: "Names, +91 mobiles and addresses where city, state and PIN agree.",
     tags: ["india", "pin code", "address", "kyc"],
     table: "customers",
@@ -532,7 +533,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "india-gst-invoices",
     name: "GST invoices (India)",
-    group: "India",
+    group: msg("India"),
     description: "B2B invoices with buyer GSTIN, place of supply and tax maths.",
     tags: ["gst", "gstin", "tax invoice", "india"],
     table: "gst_invoices",
@@ -551,7 +552,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "india-vendors",
     name: "Vendor master (India)",
-    group: "India",
+    group: msg("India"),
     description: "Supplier records where the PAN matches the one inside the GSTIN.",
     tags: ["vendors", "suppliers", "procurement", "pan"],
     table: "vendors",
@@ -571,7 +572,7 @@ export const MOCK_TEMPLATES: MockTemplate[] = [
   {
     id: "india-employees",
     name: "Employees (India)",
-    group: "India",
+    group: msg("India"),
     description: "HR and payroll test rows with PAN, IFSC and CTC in lakh.",
     tags: ["hrms", "payroll", "ifsc", "ctc"],
     table: "employees",

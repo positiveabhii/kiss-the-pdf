@@ -108,7 +108,7 @@ export default function HttpRequestCodeGenerator({ target = "curl" }: { target?:
         ),
       },
     ],
-    []
+    [t]
   );
 
   return (

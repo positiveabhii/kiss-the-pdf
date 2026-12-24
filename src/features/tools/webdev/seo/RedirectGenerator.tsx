@@ -5,11 +5,14 @@ import { Field, Select, TextArea } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { generateRedirectRules, type RedirectPlatform } from "./seo-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `/old-page  /new-page
 /blog/2020-post  /guides/updated-post`;
 
 export default function RedirectGenerator() {
+  const t = useT();
   const [platform, setPlatform] = useState<RedirectPlatform>("htaccess");
   const [code, setCode] = useState<"301" | "302">("301");
   const [rulesText, setRulesText] = useState(SAMPLE);
@@ -29,10 +32,10 @@ export default function RedirectGenerator() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="Redirect rules">
+      <Panel title={msg("Redirect rules")}>
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Target server / host" htmlFor="rd-plat">
+            <Field label={msg("Target server / host")} htmlFor="rd-plat">
               <Select
                 id="rd-plat"
                 value={platform}
@@ -49,26 +52,26 @@ export default function RedirectGenerator() {
             <div className="flex items-end">
               <SegmentedControl
                 size="sm"
-                label="HTTP status"
+                label={msg("HTTP status")}
                 value={code}
                 onChange={setCode}
                 options={[
-                  { value: "301", label: "301 Permanent" },
-                  { value: "302", label: "302 Temporary" },
+                  { value: "301", label: msg("301 Permanent") },
+                  { value: "302", label: msg("302 Temporary") },
                 ]}
               />
             </div>
           </div>
 
-          <Field label="Source & target paths (one pair per line: /old  /new)" htmlFor="rd-text">
+          <Field label={msg("Source & target paths (one pair per line: /old  /new)")} htmlFor="rd-text">
             <TextArea id="rd-text" rows={9} value={rulesText} onChange={(e) => setRulesText(e.target.value)} className="font-mono text-xs" />
           </Field>
         </div>
       </Panel>
 
-      <Panel title="Generated server rules" actions={<CopyButton text={output} label="Copy rules" />}>
+      <Panel title={msg("Generated server rules")} actions={<CopyButton text={output} label={msg("Copy rules")} />}>
         <pre className="kp-scroll max-h-[380px] overflow-auto rounded-lg border-2 border-ink bg-cream p-3 font-mono text-xs text-ink">
-          {output || "# Enter at least one /old  /new path pair"}
+          {output || t("# Enter at least one /old  /new path pair")}
         </pre>
       </Panel>
     </div>

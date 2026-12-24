@@ -14,7 +14,7 @@ import { GIT_SECTIONS, UNDO_RECIPES, type GitCommand } from "./git-commands";
 import { GITIGNORE_TEMPLATES } from "./gitignore-templates";
 import { msg } from "@/i18n/msg";
 
-const formatError = (msg: string) => new AiError(`${msg} Try again, or rephrase the request.`, "format");
+const formatError = (message: string) => new AiError(message, "format");
 
 // --- Cron -------------------------------------------------------------------
 
@@ -24,7 +24,7 @@ export function parseCronSuggestion(v: unknown): CronSuggestion {
   const o = asObject(v);
   const expression = asString(o.expression, "a cron expression").trim().replace(/^`+|`+$/g, "").replace(/\s+/g, " ");
   const problem = validate(expression);
-  if (problem) throw formatError(`The suggested expression "${expression}" isn't valid: ${problem}`);
+  if (problem) throw formatError(`The suggested expression "${expression}" isn't valid: ${problem} Try again, or rephrase the request.`);
   return { expression, explanation: optString(o.explanation), description: describe(expression, true) };
 }
 
@@ -77,7 +77,7 @@ export function parseGitignoreSuggestion(v: unknown): GitignoreSuggestion {
   const custom = asArray(o.custom ?? [], "a list of patterns")
     .map((x) => optString(x).replace(/\s+$/, ""))
     .filter((l) => l.trim() && !/^\s/.test(l) && l.length <= 200);
-  if (!templates.length && !custom.length) throw formatError("The suggestion didn't name any known template or pattern.");
+  if (!templates.length && !custom.length) throw formatError(msg("The suggestion didn't name any known template or pattern. Try again, or rephrase the request."));
   return { templates, unknown, custom, notes: optString(o.notes) };
 }
 
@@ -151,7 +151,7 @@ export function parseGitAnswer(v: unknown): GitAnswer {
       return { cmd, desc: optString(x.desc ?? x.description), danger: dangerFor(cmd, optString(x.danger)) };
     })
     .filter((s) => s.cmd);
-  if (!steps.length) throw formatError("The answer had no commands.");
+  if (!steps.length) throw formatError(msg("The answer had no commands. Try again, or rephrase the request."));
   return { steps: steps.map((s) => (s.danger ? s : { cmd: s.cmd, desc: s.desc })), note: optString(o.note) };
 }
 
@@ -200,7 +200,7 @@ export function parseCommitSuggestion(v: unknown): CommitSuggestion {
     .trim()
     .replace(/\.$/, "")
     .replace(/^\w+(\([^)]*\))?!?:\s*/, ""); // drop a "feat(x): " the model may repeat
-  if (!subject) throw formatError("The suggestion had an empty subject.");
+  if (!subject) throw formatError(msg("The suggestion had an empty subject. Try again, or rephrase the request."));
   const breaking = o.breaking === true || o.breaking === "true";
   return {
     type: asEnum(optString(o.type).toLowerCase(), TYPES, "chore"),
@@ -264,7 +264,7 @@ export function parseBranchSuggestion(v: unknown, options: BranchOptions): Branc
   };
   const name = buildBranch({ ...options, ...s });
   const { errors } = validateBranch(name);
-  if (!name || errors.length) throw formatError(`The suggested name isn't a valid git branch (${errors[0] ?? "empty"}).`);
+  if (!name || errors.length) throw formatError(`The suggested name isn't a valid git branch (${errors[0] ?? "empty"}). Try again, or rephrase the request.`);
   return { ...s, name };
 }
 

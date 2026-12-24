@@ -4,6 +4,7 @@
  */
 
 import { AiInputError, dataBlock, defineAiAction, type AiAction } from "../../ai-kit/core";
+import { msg } from "@/i18n/msg";
 import type { Summary } from "./stats-core";
 
 const f = (x: number) => (Number.isFinite(x) ? String(+x.toFixed(6)) : "n/a");
@@ -28,12 +29,12 @@ const INTERPRET_SYSTEM =
 export function interpretStatsAction(summary: Summary | null, values: number[]): AiAction<string> {
   return defineAiAction({
     id: "interpret",
-    label: "Interpret the results",
-    description: `Sends the computed statistics${values.length <= RAW_LIMIT ? " and your numbers" : " (not your numbers)"} and explains them in plain words.`,
-    input: { label: "What are these numbers?", placeholder: "e.g. exam scores out of 100 for one class", examples: ["Delivery times in days", "Monthly sales in thousands of rupees"] },
+    label: msg("Interpret the results"),
+    description: values.length <= RAW_LIMIT ? msg("Sends the computed statistics and your numbers and explains them in plain words.") : msg("Sends the computed statistics (not your numbers) and explains them in plain words."),
+    input: { label: msg("What are these numbers?"), placeholder: msg("e.g. exam scores out of 100 for one class"), examples: ["Delivery times in days", "Monthly sales in thousands of rupees"] },
     system: INTERPRET_SYSTEM,
     prompt: (context) => {
-      if (!summary) throw new AiInputError("Enter some numbers first");
+      if (!summary) throw new AiInputError(msg("Enter some numbers first"));
       return [
         context ? `The numbers are: ${context}` : "",
         dataBlock("Statistics", summaryText(summary)),
@@ -48,12 +49,12 @@ export function interpretStatsAction(summary: Summary | null, values: number[]):
 export function interpretSdAction(r: { n: number; mean: number; sd: number; variance: number; kind: "sample" | "population"; min: number; max: number } | null, values: number[]): AiAction<string> {
   return defineAiAction({
     id: "interpret-sd",
-    label: "Interpret the spread",
-    description: `Sends the mean, standard deviation and variance${values.length <= RAW_LIMIT ? " and your numbers" : ""} and explains what the spread means.`,
-    input: { label: "What are these numbers?", placeholder: "e.g. heights of plants in cm" },
+    label: msg("Interpret the spread"),
+    description: values.length <= RAW_LIMIT ? msg("Sends the mean, standard deviation and variance and your numbers and explains what the spread means.") : msg("Sends the mean, standard deviation and variance and explains what the spread means."),
+    input: { label: msg("What are these numbers?"), placeholder: msg("e.g. heights of plants in cm") },
     system: `${INTERPRET_SYSTEM} Explain what this standard deviation means relative to the mean (roughly how far a typical value sits from it), and whether sample or population was the right choice.`,
     prompt: (context) => {
-      if (!r || !Number.isFinite(r.sd)) throw new AiInputError("Enter at least two numbers first");
+      if (!r || !Number.isFinite(r.sd)) throw new AiInputError(msg("Enter at least two numbers first"));
       const text = `n = ${r.n} (${r.kind}), mean = ${f(r.mean)}, standard deviation = ${f(r.sd)}, variance = ${f(r.variance)}, min = ${f(r.min)}, max = ${f(r.max)}, coefficient of variation = ${r.mean ? `${f((r.sd / Math.abs(r.mean)) * 100)}%` : "n/a"}`;
       return [context ? `The numbers are: ${context}` : "", dataBlock("Results", text), values.length <= RAW_LIMIT ? dataBlock("Values", values.join(", ")) : ""].filter(Boolean).join("\n\n");
     },

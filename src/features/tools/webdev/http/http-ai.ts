@@ -13,7 +13,7 @@ import { newRow } from "./KeyValueRows";
 import type { UtmFields } from "./url-core";
 import { msg } from "@/i18n/msg";
 
-const formatError = (msg: string) => new AiError(`${msg} Try again, or describe the request in more detail.`, "format");
+const formatError = (message: string) => new AiError(message, "format");
 
 // --- cURL -------------------------------------------------------------------
 
@@ -31,11 +31,11 @@ export function cleanCommand(cmd: string): string {
 export function parseCurlSuggestion(v: unknown): CurlSuggestion {
   const o = asObject(v);
   const command = cleanCommand(asString(o.command, "a cURL command"));
-  if (!/^curl(\.exe)?\s/i.test(command)) throw formatError("The model didn't return a cURL command.");
+  if (!/^curl(\.exe)?\s/i.test(command)) throw formatError(msg("The model didn't return a cURL command. Try again, or describe the request in more detail."));
   try {
     parseCurl(command);
   } catch (e) {
-    throw formatError(`The suggested command couldn't be parsed (${e instanceof Error ? e.message : "invalid"}).`);
+    throw formatError(`The suggested command couldn't be parsed (${e instanceof Error ? e.message : "invalid"}). Try again, or describe the request in more detail.`);
   }
   return { command, notes: optString(o.notes) };
 }
@@ -105,7 +105,7 @@ export function parseRequestSuggestion(v: unknown): RequestSuggestion {
     try {
       json = JSON.stringify(JSON.parse(json), null, 2);
     } catch {
-      throw formatError("The suggested JSON body isn't valid JSON.");
+      throw formatError(msg("The suggested JSON body isn't valid JSON. Try again, or describe the request in more detail."));
     }
   }
   const s: RequestSuggestion = {
@@ -125,7 +125,7 @@ export function parseRequestSuggestion(v: unknown): RequestSuggestion {
   };
   const { problems } = buildRequest(toForm(s, emptyForm()));
   const bad = problems.find((p) => /not a valid URL|Enter the request URL/.test(p));
-  if (bad) throw formatError(bad);
+  if (bad) throw formatError(`${bad} Try again, or describe the request in more detail.`);
   return s;
 }
 
@@ -225,7 +225,7 @@ export function parseUtmSuggestion(v: unknown): UtmSuggestion {
   const o = asObject(v);
   const clean = (s: unknown) => optString(s).trim().toLowerCase().replace(/\s+/g, "_");
   const s = { source: clean(o.source), medium: clean(o.medium), campaign: clean(o.campaign), content: clean(o.content), term: optString(o.term).trim(), rationale: optString(o.rationale) };
-  if (!s.source) throw formatError("The suggestion had no utm_source.");
+  if (!s.source) throw formatError(msg("The suggestion had no utm_source. Try again, or describe the request in more detail."));
   return s;
 }
 

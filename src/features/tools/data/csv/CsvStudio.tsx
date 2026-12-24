@@ -100,7 +100,7 @@ function Studio({ src, panel }: { src: CsvSourceState; panel: string }) {
               {active ? t("Delete row {row}", { row: active.row + 1 }) : t("Delete row")}
             </MenuItem>
             <hr className="my-1 border-ink/15" />
-            <MenuItem onClick={() => run(() => ({ table: addColumn(table, "New column", activeCol >= 0 ? activeCol + 1 : table.headers.length), label: t("Add column") }))}>
+            <MenuItem onClick={() => run(() => ({ table: addColumn(table, t("New column"), activeCol >= 0 ? activeCol + 1 : table.headers.length), label: t("Add column") }))}>
               {activeCol >= 0 ? t('Add column after "{name}"', { name: activeName }) : t("Add a column at the end")}
             </MenuItem>
             {activeCol >= 0 && <RenameField key={activeCol} current={activeName} onRename={(name) => run(() => ({ ...renameColumn(table, activeCol, name, t), label: t("Rename column") }))} />}

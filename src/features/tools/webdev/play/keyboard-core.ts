@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 /** Pure helpers for the keyboard event tester. */
 
 export type KeyInfo = {
@@ -17,10 +19,13 @@ export type KeyInfo = {
   time: number;
 };
 
-export const LOCATIONS = ["Standard", "Left", "Right", "Numpad"];
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
 
-export function locationName(location: number): string {
-  return LOCATIONS[location] ?? `Unknown (${location})`;
+export const LOCATIONS = [msg("Standard"), msg("Left"), msg("Right"), msg("Numpad")];
+
+export function locationName(location: number, t: Translate = english): string {
+  return LOCATIONS[location] ? t(LOCATIONS[location]) : t("Unknown ({location})", { location });
 }
 
 /** How a key looks on screen: " " → "Space", named keys stay as-is. */

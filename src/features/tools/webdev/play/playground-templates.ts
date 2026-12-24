@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import type { Lang } from "./playground-core";
 
@@ -22,7 +23,7 @@ export const PLAY_TEMPLATES: PlayTemplate[] = [
   {
     id: "landing-hero",
     name: "Landing page hero",
-    group: "Pages",
+    group: msg("Pages"),
     description: "Headline, sub-copy, two calls to action and a product mock-up.",
     tags: ["hero", "marketing", "saas", "homepage"],
     html: `<header class="nav">
@@ -82,7 +83,7 @@ h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -0.03
   {
     id: "responsive-navbar",
     name: "Responsive navbar",
-    group: "Pages",
+    group: msg("Pages"),
     description: "Top navigation that collapses into an accessible menu button on phones.",
     tags: ["menu", "hamburger", "header", "mobile"],
     html: `<header class="site">
@@ -123,7 +124,7 @@ toggle.addEventListener("click", () => {
   {
     id: "pricing-table",
     name: "Pricing table",
-    group: "Pages",
+    group: msg("Pages"),
     description: "Three plans with a monthly/yearly switch and a highlighted plan.",
     tags: ["plans", "saas", "billing", "toggle"],
     html: `<section class="pricing">
@@ -168,7 +169,7 @@ document.querySelectorAll(".switch button").forEach((btn) =>
   {
     id: "card-grid",
     name: "Card grid",
-    group: "Components",
+    group: msg("Components"),
     description: "Responsive auto-fit grid of article cards with tags and hover lift.",
     tags: ["grid", "cards", "blog", "responsive"],
     html: `<main class="wrap">
@@ -203,7 +204,7 @@ body { background: #fafaf7; }
   {
     id: "portfolio",
     name: "Portfolio page",
-    group: "Pages",
+    group: msg("Pages"),
     description: "One-page personal portfolio with intro, selected work and contact.",
     tags: ["personal", "cv", "freelancer", "showcase"],
     html: `<header class="intro">
@@ -242,7 +243,7 @@ footer { border-top: 1px solid #eee; }`,
   {
     id: "blog-article",
     name: "Blog article",
-    group: "Pages",
+    group: msg("Pages"),
     description: "Readable long-form layout with byline, pull quote, code and figure.",
     tags: ["article", "typography", "reading", "post"],
     html: `<article class="post">
@@ -278,7 +279,7 @@ figcaption { font-size: 13px; color: #777; margin-top: 6px; }`,
   {
     id: "not-found-404",
     name: "404 page",
-    group: "Pages",
+    group: msg("Pages"),
     description: "Friendly not-found page with search and helpful links.",
     tags: ["error", "404", "not found"],
     html: `<main class="nf">
@@ -310,7 +311,7 @@ nav a { color: #b45309; }
   {
     id: "dashboard-stats",
     name: "Dashboard stat cards",
-    group: "Components",
+    group: msg("Components"),
     description: "KPI tiles with trends and a small CSS bar chart, built from data in JS.",
     tags: ["admin", "kpi", "analytics", "chart"],
     html: `<main class="dash">
@@ -349,7 +350,7 @@ console.table(weekly.map((orders, i) => ({ week: i + 1, orders })));`,
   {
     id: "login-form",
     name: "Login form",
-    group: "Forms",
+    group: msg("Forms"),
     description: "Centred sign-in card with show-password toggle and remember me.",
     tags: ["sign in", "auth", "password", "form"],
     html: `<main class="auth">
@@ -401,7 +402,7 @@ document.getElementById("login").addEventListener("submit", (e) => {
   {
     id: "signup-validation",
     name: "Sign-up with validation",
-    group: "Forms",
+    group: msg("Forms"),
     description: "Registration form with live field checks and a password strength meter.",
     tags: ["register", "validation", "password strength", "form"],
     html: `<form class="signup" id="form" novalidate>
@@ -470,7 +471,7 @@ document.getElementById("form").addEventListener("submit", (e) => {
   {
     id: "contact-form",
     name: "Contact form",
-    group: "Forms",
+    group: msg("Forms"),
     description: "Two-column contact section with details, topic select and character count.",
     tags: ["contact", "enquiry", "message", "form"],
     html: `<section class="contact">
@@ -511,7 +512,7 @@ document.getElementById("f").addEventListener("submit", (e) => {
   {
     id: "faq-accordion",
     name: "FAQ accordion",
-    group: "Components",
+    group: msg("Components"),
     description: "Accessible accordion built on details/summary with one-open-at-a-time.",
     tags: ["accordion", "faq", "details", "collapse"],
     html: `<section class="faq">
@@ -541,7 +542,7 @@ items.forEach((d) =>
   {
     id: "modal-dialog",
     name: "Modal dialog",
-    group: "Components",
+    group: msg("Components"),
     description: "Native <dialog> confirmation with backdrop, Esc to close and focus return.",
     tags: ["modal", "dialog", "popup", "confirm"],
     html: `<main class="page">
@@ -575,7 +576,7 @@ dlg.addEventListener("close", () => {
   {
     id: "tabs",
     name: "Tabs",
-    group: "Components",
+    group: msg("Components"),
     description: "ARIA tabs with arrow-key navigation, following the WAI-ARIA pattern.",
     tags: ["tabs", "tablist", "aria", "keyboard"],
     html: `<div class="tabs">
@@ -619,7 +620,7 @@ tabs.forEach((t, i) => {
   {
     id: "toast-notifications",
     name: "Toast notifications",
-    group: "Components",
+    group: msg("Components"),
     description: "Stacked success, warning and error toasts that dismiss themselves.",
     tags: ["toast", "snackbar", "alert", "notification"],
     html: `<main class="page">
@@ -666,7 +667,7 @@ setTimeout(() => box.firstElementChild?.remove(), 3000);`,
   {
     id: "timeline",
     name: "Timeline",
-    group: "Components",
+    group: msg("Components"),
     description: "Vertical timeline for company history, roadmaps or order tracking.",
     tags: ["history", "roadmap", "steps", "tracking"],
     html: `<section class="tl">
@@ -694,7 +695,7 @@ p { margin: 0; color: #555; }`,
   {
     id: "image-gallery-lightbox",
     name: "Gallery with lightbox",
-    group: "Components",
+    group: msg("Components"),
     description: "Masonry-style gallery that opens a keyboard-friendly lightbox.",
     tags: ["gallery", "lightbox", "photos", "grid"],
     html: `<main class="g">
@@ -756,7 +757,7 @@ document.addEventListener("keydown", (e) => {
   {
     id: "dark-mode-toggle",
     name: "Dark mode toggle",
-    group: "Components",
+    group: msg("Components"),
     description: "Theme switch with CSS variables that follows the system setting by default.",
     tags: ["theme", "dark mode", "css variables", "switch"],
     html: `<main class="page">
@@ -796,7 +797,7 @@ box.addEventListener("change", () => {
   {
     id: "todo-app",
     name: "To-do app",
-    group: "Apps",
+    group: msg("Apps"),
     description: "Add, complete, filter and delete tasks, with a live remaining count.",
     tags: ["todo", "tasks", "list", "crud"],
     html: `<main class="todo">
@@ -861,7 +862,7 @@ refresh();`,
   {
     id: "calculator",
     name: "Calculator",
-    group: "Apps",
+    group: msg("Apps"),
     description: "Four-function calculator with keyboard support and no eval().",
     tags: ["calculator", "math", "keypad"],
     html: `<main class="calc" aria-label="Calculator">
@@ -907,7 +908,7 @@ document.addEventListener("keydown", (e) => {
   {
     id: "countdown-timer",
     name: "Countdown timer",
-    group: "Apps",
+    group: msg("Apps"),
     description: "Live countdown to a date, for launches, sales and events.",
     tags: ["countdown", "timer", "launch", "event"],
     html: `<main class="cd">
@@ -942,7 +943,7 @@ tick();`,
   {
     id: "quiz-app",
     name: "Quiz app",
-    group: "Apps",
+    group: msg("Apps"),
     description: "Multiple-choice quiz with instant feedback, score and restart.",
     tags: ["quiz", "mcq", "education", "game"],
     html: `<main class="quiz">
@@ -1004,7 +1005,7 @@ render();`,
   {
     id: "css-loaders",
     name: "CSS loaders & animation",
-    group: "Effects",
+    group: msg("Effects"),
     description: "Six pure-CSS loading spinners that respect reduced motion.",
     tags: ["spinner", "loader", "keyframes", "animation"],
     html: `<main class="grid">
@@ -1043,7 +1044,7 @@ body { background: #0f172a; color: #cbd5e1; min-height: 100vh; display: grid; pl
   {
     id: "email-signature",
     name: "Email signature",
-    group: "Email",
+    group: msg("Email"),
     description: "Table-based signature with inline styles that survives Gmail and Outlook.",
     tags: ["signature", "email", "html email", "outlook"],
     html: `<!-- Email clients ignore <style> tags, so every style here is inline. Copy from the preview into your mail settings. -->
@@ -1070,7 +1071,7 @@ body { background: #0f172a; color: #cbd5e1; min-height: 100vh; display: grid; pl
   {
     id: "kanban-board",
     name: "Kanban board",
-    group: "Apps",
+    group: msg("Apps"),
     description: "Three-column board with native drag and drop between columns.",
     tags: ["kanban", "drag and drop", "board", "trello-like"],
     html: `<main class="board">

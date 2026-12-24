@@ -1,8 +1,12 @@
 import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 // Pure Web & SEO algorithms: RFC 3492 Punycode/IDN, keyword density n-grams,
 // robots.txt parser/tester/generator, sitemap.xml parser/validator/generator,
 // HTML SEO analyzer, heading audit, link extractor, schema markup builder,
 // redirect rules generator, hreflang generator, meta/OG/Twitter tags, manifest, bandwidth.
+
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
 
 const BASE = 36;
 const TMIN = 1;
@@ -226,7 +230,7 @@ export type RobotsIssue = { line: number; level: "error" | "warning"; message: s
 export type RobotsRule = { type: "allow" | "disallow"; path: string; line: number };
 export type RobotsGroup = { agents: string[]; rules: RobotsRule[]; crawlDelay?: string };
 
-export function parseRobotsTxt(content: string): {
+export function parseRobotsTxt(content: string, t: Translate = english): {
   groups: RobotsGroup[];
   sitemaps: string[];
   issues: RobotsIssue[];
@@ -245,7 +249,7 @@ export function parseRobotsTxt(content: string): {
 
     const colon = stripped.indexOf(":");
     if (colon === -1) {
-      issues.push({ line: lineNum, level: "error", message: `Syntax error: missing ':' in "${stripped}"` });
+      issues.push({ line: lineNum, level: "error", message: t("Syntax error: missing ':' in \"{line}\"", { line: stripped }) });
       return;
     }
     const key = stripped.slice(0, colon).trim().toLowerCase();
@@ -253,7 +257,7 @@ export function parseRobotsTxt(content: string): {
 
     if (key === "user-agent") {
       if (!val) {
-        issues.push({ line: lineNum, level: "error", message: "Empty User-agent value." });
+        issues.push({ line: lineNum, level: "error", message: t("Empty User-agent value.") });
         return;
       }
       if (!current || seenRuleInGroup) {
@@ -265,38 +269,38 @@ export function parseRobotsTxt(content: string): {
       }
     } else if (key === "disallow" || key === "allow") {
       if (!current) {
-        issues.push({ line: lineNum, level: "error", message: `${key} appears before any User-agent directive.` });
+        issues.push({ line: lineNum, level: "error", message: t("{directive} appears before any User-agent directive.", { directive: key }) });
         return;
       }
       seenRuleInGroup = true;
       if (val && !val.startsWith("/") && !val.startsWith("*")) {
-        issues.push({ line: lineNum, level: "warning", message: `Path "${val}" should start with '/'.` });
+        issues.push({ line: lineNum, level: "warning", message: t("Path \"{path}\" should start with '/'.", { path: val }) });
       }
       current.rules.push({ type: key, path: val, line: lineNum });
     } else if (key === "sitemap") {
       if (!/^https?:\/\//i.test(val)) {
-        issues.push({ line: lineNum, level: "error", message: `Sitemap "${val}" must be a full http(s):// URL.` });
+        issues.push({ line: lineNum, level: "error", message: t("Sitemap \"{url}\" must be a full http(s):// URL.", { url: val }) });
       }
       sitemaps.push(val);
     } else if (key === "crawl-delay") {
       if (!current) {
-        issues.push({ line: lineNum, level: "error", message: "Crawl-delay appears before User-agent." });
+        issues.push({ line: lineNum, level: "error", message: t("Crawl-delay appears before User-agent.") });
       } else {
         current.crawlDelay = val;
         if (!/^\d+(\.\d+)?$/.test(val)) {
-          issues.push({ line: lineNum, level: "warning", message: `Invalid Crawl-delay number "${val}".` });
+          issues.push({ line: lineNum, level: "warning", message: t("Invalid Crawl-delay number \"{value}\".", { value: val }) });
         }
       }
-      issues.push({ line: lineNum, level: "warning", message: "Note: Googlebot ignores Crawl-delay; Bing and Yandex honor it." });
+      issues.push({ line: lineNum, level: "warning", message: t("Note: Googlebot ignores Crawl-delay; Bing and Yandex honor it.") });
     } else if (key === "host") {
-      issues.push({ line: lineNum, level: "warning", message: "Host directive is deprecated / non-standard outside Yandex." });
+      issues.push({ line: lineNum, level: "warning", message: t("Host directive is deprecated / non-standard outside Yandex.") });
     } else {
-      issues.push({ line: lineNum, level: "warning", message: `Unknown directive "${key}".` });
+      issues.push({ line: lineNum, level: "warning", message: t("Unknown directive \"{directive}\".", { directive: key }) });
     }
   });
 
   if (groups.length === 0 && lines.some((l) => l.trim())) {
-    issues.push({ line: 1, level: "error", message: "No User-agent group found." });
+    issues.push({ line: 1, level: "error", message: t("No User-agent group found.") });
   }
   return { groups, sitemaps, issues };
 }
@@ -392,7 +396,7 @@ export type SitemapUrlEntry = { loc: string; lastmod?: string; changefreq?: stri
 
 const VALID_CHANGEFREQ = new Set(["always", "hourly", "daily", "weekly", "monthly", "yearly", "never"]);
 
-export function validateSitemapXml(xml: string): {
+export function validateSitemapXml(xml: string, t: Translate = english): {
   valid: boolean;
   kind: "urlset" | "sitemapindex" | "unknown";
   urls: SitemapUrlEntry[];
@@ -404,14 +408,14 @@ export function validateSitemapXml(xml: string): {
   const urls: SitemapUrlEntry[] = [];
   const trimmed = xml.trim();
   if (!trimmed) {
-    return { valid: false, kind: "unknown", urls: [], errors: ["Sitemap XML is empty."], warnings: [] };
+    return { valid: false, kind: "unknown", urls: [], errors: [t("Sitemap XML is empty.")], warnings: [] };
   }
 
   const hasUrlset = /<urlset[\s>]/i.test(trimmed) && /<\/urlset>/i.test(trimmed);
   const hasIndex = /<sitemapindex[\s>]/i.test(trimmed) && /<\/sitemapindex>/i.test(trimmed);
   const kind: "urlset" | "sitemapindex" | "unknown" = hasUrlset ? "urlset" : hasIndex ? "sitemapindex" : "unknown";
   if (kind === "unknown") {
-    errors.push("Missing matching <urlset>...</urlset> or <sitemapindex>...</sitemapindex> root element.");
+    errors.push(t("Missing matching <urlset>...</urlset> or <sitemapindex>...</sitemapindex> root element."));
   }
 
   const blockTag = kind === "sitemapindex" ? "sitemap" : "url";
@@ -426,40 +430,40 @@ export function validateSitemapXml(xml: string): {
     const priority = /<priority>([\s\S]*?)<\/priority>/i.exec(b)?.[1]?.trim();
 
     if (!loc) {
-      errors.push(`Entry #${i + 1}: missing <loc> URL.`);
+      errors.push(t("Entry #{n}: missing <loc> URL.", { n: i + 1 }));
       continue;
     }
     try {
       const parsed = new URL(loc);
       if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-        errors.push(`Entry #${i + 1}: <loc> must use http or https (${loc}).`);
+        errors.push(t("Entry #{n}: <loc> must use http or https ({url}).", { n: i + 1, url: loc }));
       }
     } catch {
-      errors.push(`Entry #${i + 1}: invalid absolute URL "${loc}".`);
+      errors.push(t("Entry #{n}: invalid absolute URL \"{url}\".", { n: i + 1, url: loc }));
     }
-    if (seen.has(loc)) warnings.push(`Duplicate URL: ${loc}`);
+    if (seen.has(loc)) warnings.push(t("Duplicate URL: {url}", { url: loc }));
     seen.add(loc);
 
     if (lastmod && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/.test(lastmod)) {
-      warnings.push(`Entry #${i + 1}: <lastmod> "${lastmod}" is not W3C/ISO-8601 format.`);
+      warnings.push(t("Entry #{n}: <lastmod> \"{value}\" is not W3C/ISO-8601 format.", { n: i + 1, value: lastmod }));
     }
     if (changefreq && !VALID_CHANGEFREQ.has(changefreq.toLowerCase())) {
-      errors.push(`Entry #${i + 1}: invalid <changefreq> "${changefreq}".`);
+      errors.push(t("Entry #{n}: invalid <changefreq> \"{value}\".", { n: i + 1, value: changefreq }));
     }
     if (priority !== undefined) {
       const p = Number(priority);
       if (!Number.isFinite(p) || p < 0 || p > 1) {
-        errors.push(`Entry #${i + 1}: <priority> "${priority}" must be between 0.0 and 1.0.`);
+        errors.push(t("Entry #{n}: <priority> \"{value}\" must be between 0.0 and 1.0.", { n: i + 1, value: priority }));
       }
     }
     urls.push({ loc, lastmod, changefreq, priority });
   }
 
   if (urls.length === 0 && kind !== "unknown") {
-    errors.push(`No <${blockTag}> entries found inside <${kind}>.`);
+    errors.push(t("No <{tag}> entries found inside <{root}>.", { tag: blockTag, root: kind }));
   }
   if (urls.length > 50000) {
-    errors.push(`Sitemap contains ${urls.length} URLs, exceeding the 50,000 URL limit per file.`);
+    errors.push(t("Sitemap contains {count} URLs, exceeding the 50,000 URL limit per file.", { count: urls.length }));
   }
   return { valid: errors.length === 0, kind, urls, errors, warnings };
 }
@@ -490,22 +494,22 @@ function parseAttr(tag: string, attr: string): string | null {
 }
 
 export type HeadingNode = { level: number; text: string };
-export function extractHeadings(html: string): { headings: HeadingNode[]; warnings: string[] } {
+export function extractHeadings(html: string, t: Translate = english): { headings: HeadingNode[]; warnings: string[] } {
   const headings: HeadingNode[] = [];
   const re = /<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) {
     const level = Number(m[1][1]);
     const text = stripHtmlTags(m[2]);
-    headings.push({ level, text: text || "(empty heading)" });
+    headings.push({ level, text: text || t("(empty heading)") });
   }
   const warnings: string[] = [];
   const h1Count = headings.filter((h) => h.level === 1).length;
-  if (h1Count === 0) warnings.push("Missing <h1> tag: every page should have one clear main heading.");
-  if (h1Count > 1) warnings.push(`Found ${h1Count} <h1> tags: prefer a single <h1> per page.`);
+  if (h1Count === 0) warnings.push(t("Missing <h1> tag: every page should have one clear main heading."));
+  if (h1Count > 1) warnings.push(t("Found {count} <h1> tags: prefer a single <h1> per page.", { count: h1Count }));
   for (let i = 1; i < headings.length; i++) {
     if (headings[i].level - headings[i - 1].level > 1) {
-      warnings.push(`Skipped heading level: <h${headings[i - 1].level}> followed directly by <h${headings[i].level}> ("${headings[i].text}").`);
+      warnings.push(t("Skipped heading level: <h{from}> followed directly by <h{to}> (\"{text}\").", { from: headings[i - 1].level, to: headings[i].level, text: headings[i].text }));
     }
   }
   return { headings, warnings };
@@ -513,7 +517,7 @@ export function extractHeadings(html: string): { headings: HeadingNode[]; warnin
 
 export type ExtractedLink = { url: string; text: string; kind: "internal" | "external" | "other"; rel: string };
 
-export function extractLinks(html: string, baseUrl?: string): ExtractedLink[] {
+export function extractLinks(html: string, baseUrl?: string, t: Translate = english): ExtractedLink[] {
   const baseHost = (() => {
     try {
       return baseUrl ? new URL(baseUrl).hostname.toLowerCase() : null;
@@ -528,7 +532,7 @@ export function extractLinks(html: string, baseUrl?: string): ExtractedLink[] {
   while ((m = anchorRe.exec(html)) !== null) {
     const href = parseAttr(m[1], "href") ?? "";
     const rel = parseAttr(m[1], "rel") ?? "";
-    const text = stripHtmlTags(m[2]) || "(no anchor text)";
+    const text = stripHtmlTags(m[2]) || t("(no anchor text)");
     if (!href) continue;
     let kind: ExtractedLink["kind"] = "other";
     if (href.startsWith("/") || href.startsWith("#")) {
@@ -556,7 +560,7 @@ export function extractLinks(html: string, baseUrl?: string): ExtractedLink[] {
 
 export type SeoAuditCheck = { label: string; status: "pass" | "warn" | "fail"; detail: string };
 
-export function analyzeOnPageSeo(html: string, targetKeyword = ""): {
+export function analyzeOnPageSeo(html: string, targetKeyword = "", t: Translate = english): {
   score: number;
   title: string;
   description: string;
@@ -579,63 +583,63 @@ export function analyzeOnPageSeo(html: string, targetKeyword = ""): {
   const robots = findMeta("robots");
   const viewport = findMeta("viewport");
   const ogTitle = findMeta("og:title");
-  const canonicalTag = (html.match(/<link\b[^>]*>/gi) ?? []).find((t) => (parseAttr(t, "rel") ?? "").toLowerCase() === "canonical");
+  const canonicalTag = (html.match(/<link\b[^>]*>/gi) ?? []).find((tag) => (parseAttr(tag, "rel") ?? "").toLowerCase() === "canonical");
   const canonical = canonicalTag ? (parseAttr(canonicalTag, "href") ?? "") : "";
   const htmlLang = parseAttr(/<html\b[^>]*>/i.exec(html)?.[0] ?? "", "lang") ?? "";
 
-  const { headings, warnings: headingWarnings } = extractHeadings(html);
+  const { headings, warnings: headingWarnings } = extractHeadings(html, t);
   const h1 = headings.filter((h) => h.level === 1);
   const imgs = html.match(/<img\b[^>]*>/gi) ?? [];
-  const imgsMissingAlt = imgs.filter((t) => parseAttr(t, "alt") === null || parseAttr(t, "alt")?.trim() === "").length;
+  const imgsMissingAlt = imgs.filter((tag) => parseAttr(tag, "alt") === null || parseAttr(tag, "alt")?.trim() === "").length;
   const wordCount = (stripHtmlTags(html).match(/[\p{L}\p{N}]+/gu) ?? []).length;
 
   const checks: SeoAuditCheck[] = [];
   checks.push({
-    label: "Title tag",
+    label: t("Title tag"),
     status: !title ? "fail" : title.length >= 30 && title.length <= 60 ? "pass" : "warn",
-    detail: !title ? "Missing <title>." : `${title.length} chars (ideal 30–60).`,
+    detail: !title ? t("Missing <title>.") : t("{count} chars (ideal 30–60).", { count: title.length }),
   });
   checks.push({
-    label: "Meta description",
+    label: t("Meta description"),
     status: !description ? "fail" : description.length >= 110 && description.length <= 160 ? "pass" : "warn",
-    detail: !description ? "Missing meta description." : `${description.length} chars (ideal 110–160).`,
+    detail: !description ? t("Missing meta description.") : t("{count} chars (ideal 110–160).", { count: description.length }),
   });
   checks.push({
-    label: "H1 heading",
+    label: t("H1 heading"),
     status: h1.length === 1 && headingWarnings.length === 0 ? "pass" : h1.length === 0 ? "fail" : "warn",
-    detail: h1.length === 1 ? `"${h1[0].text}"` : `Found ${h1.length} H1 tags.`,
+    detail: h1.length === 1 ? `"${h1[0].text}"` : t("Found {count} H1 tags.", { count: h1.length }),
   });
   checks.push({
-    label: "Canonical URL",
+    label: t("Canonical URL"),
     status: canonical ? "pass" : "warn",
-    detail: canonical || "No <link rel=\"canonical\"> found.",
+    detail: canonical || t("No <link rel=\"canonical\"> found."),
   });
   checks.push({
-    label: "Mobile viewport & html lang",
+    label: t("Mobile viewport & html lang"),
     status: viewport && htmlLang ? "pass" : "warn",
-    detail: `viewport: ${viewport ? "yes" : "no"} · lang: ${htmlLang || "missing"}`,
+    detail: t("viewport: {viewport} · lang: {lang}", { viewport: viewport ? t("yes") : t("no"), lang: htmlLang || t("missing") }),
   });
   checks.push({
-    label: "Open Graph tags",
+    label: t("Open Graph tags"),
     status: ogTitle ? "pass" : "warn",
-    detail: ogTitle ? `og:title = "${ogTitle}"` : "No og:title detected.",
+    detail: ogTitle ? `og:title = "${ogTitle}"` : t("No og:title detected."),
   });
   checks.push({
-    label: "Image alt text",
+    label: t("Image alt text"),
     status: imgs.length === 0 || imgsMissingAlt === 0 ? "pass" : "warn",
-    detail: imgs.length === 0 ? "No <img> tags." : `${imgs.length - imgsMissingAlt}/${imgs.length} images have alt text.`,
+    detail: imgs.length === 0 ? t("No <img> tags.") : t("{done}/{total} images have alt text.", { done: imgs.length - imgsMissingAlt, total: imgs.length }),
   });
   if (robots && /noindex/i.test(robots)) {
-    checks.push({ label: "Robots meta", status: "warn", detail: `noindex detected ("${robots}") — blocks search indexing.` });
+    checks.push({ label: t("Robots meta"), status: "warn", detail: t("noindex detected (\"{value}\") — blocks search indexing.", { value: robots }) });
   }
   if (targetKeyword.trim()) {
     const kw = targetKeyword.trim().toLowerCase();
     const inTitle = title.toLowerCase().includes(kw);
     const inH1 = h1.some((x) => x.text.toLowerCase().includes(kw));
     checks.push({
-      label: `Keyword "${targetKeyword.trim()}"`,
+      label: t("Keyword \"{keyword}\"", { keyword: targetKeyword.trim() }),
       status: inTitle && inH1 ? "pass" : inTitle || inH1 ? "warn" : "fail",
-      detail: `In title: ${inTitle ? "yes" : "no"} · In H1: ${inH1 ? "yes" : "no"}`,
+      detail: t("In title: {title} · In H1: {h1}", { title: inTitle ? t("yes") : t("no"), h1: inH1 ? t("yes") : t("no") }),
     });
   }
 

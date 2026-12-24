@@ -100,17 +100,17 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
   const [W, H] = SIZES[size];
   const defaultTitle =
     type === "histogram"
-      ? `Distribution of ${table.headers[usedYs[0]] ?? ""}`
+      ? t("Distribution of {column}", { column: table.headers[usedYs[0]] ?? "" })
       : type === "scatter"
         ? `${table.headers[usedYs[0]] ?? ""} vs ${table.headers[x]}`
-        : `${agg === "count" ? "Rows" : usedYs.map((c) => table.headers[c]).join(", ")} by ${table.headers[x]}`;
+        : t("{values} by {column}", { values: agg === "count" ? t("Rows") : usedYs.map((c) => table.headers[c]).join(", "), column: table.headers[x] });
   const svg = model
     ? renderSvg(model, type, {
         width: W,
         height: H,
         title: title || defaultTitle,
         xLabel: xLabel || (type === "scatter" ? table.headers[x] : type === "histogram" ? table.headers[usedYs[0]] : ""),
-        yLabel: yLabel || (type === "scatter" ? table.headers[usedYs[0]] : type === "histogram" ? "Count" : ""),
+        yLabel: yLabel || (type === "scatter" ? table.headers[usedYs[0]] : type === "histogram" ? t("Count") : ""),
         values: type === "pie" ? pieLabels : values,
         grid,
         horizontal,

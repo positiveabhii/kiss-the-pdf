@@ -7,6 +7,8 @@ import { DataTable, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { PERCENTILE_METHODS, percentile, percentileRank, sorted, type PercentileMethod } from "./stats-core";
 import { NumbersPanel, stat, useNumbers } from "./shared";
+import { useLocale, useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = "56, 61, 64, 67, 70, 71, 73, 75, 76, 78, 80, 81, 83, 85, 86, 88, 90, 92, 95, 98";
 const COMMON = [1, 5, 10, 25, 50, 75, 90, 95, 99];
@@ -19,6 +21,8 @@ const ordinal = (p: number) => {
 
 /** Value at a percentile (three methods) and the percentile rank of a value. */
 export default function PercentileCalculator() {
+  const t = useT();
+  const locale = useLocale();
   const [text, setText] = useState(SAMPLE);
   const [method, setMethod] = useState<PercentileMethod>("inclusive");
   const [p, setP] = useState("90");
@@ -36,56 +40,56 @@ export default function PercentileCalculator() {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <NumbersPanel value={text} onChange={setText} sample={SAMPLE} count={values.length} ignored={ignored}>
-        <SegmentedControl label="Method" size="sm" value={method} onChange={setMethod} options={PERCENTILE_METHODS.map(({ value, label }) => ({ value, label }))} />
-        <p className="text-[11px] text-ink-muted">{methodInfo.detail}</p>
+        <SegmentedControl label={msg("Method")} size="sm" value={method} onChange={setMethod} options={PERCENTILE_METHODS.map(({ value, label }) => ({ value, label }))} />
+        <p className="text-[11px] text-ink-muted">{t(methodInfo.detail)}</p>
       </NumbersPanel>
 
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-200px)] lg:overflow-auto lg:pr-1">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Panel title="Value at percentile">
+          <Panel title={msg("Value at percentile")}>
             <div className="space-y-3">
-              <Field label="Percentile P (0–100)" htmlFor="pc-p">
+              <Field label={msg("Percentile P (0–100)")} htmlFor="pc-p">
                 <TextInput id="pc-p" type="number" inputMode="decimal" min={0} max={100} step="any" value={p} onChange={(e) => setP(e.target.value)} className="font-mono" />
               </Field>
               <ResultHero
-                label={pValid ? `${ordinal(pNum)} percentile` : "Percentile"}
-                value={!s.length ? "—" : !pValid ? "Enter 0–100" : Number.isNaN(atP) ? "Undefined" : stat(atP)}
+                label={pValid ? t("{ordinal} percentile", { ordinal: locale === "en" ? ordinal(pNum) : num(pNum, 2) }) : msg("Percentile")}
+                value={!s.length ? "—" : !pValid ? t("Enter 0–100") : Number.isNaN(atP) ? t("Undefined") : stat(atP)}
                 sub={
                   s.length && pValid && Number.isNaN(atP)
-                    ? `The exclusive method needs P between ${num(100 / (s.length + 1), 2)} and ${num((100 * s.length) / (s.length + 1), 2)} for ${s.length} values.`
+                    ? t("The exclusive method needs P between {from} and {to} for {count} values.", { from: num(100 / (s.length + 1), 2), to: num((100 * s.length) / (s.length + 1), 2), count: s.length })
                     : s.length && pValid
-                      ? `${num(pNum, 2)}% of values are at or below this.`
+                      ? t("{percent}% of values are at or below this.", { percent: num(pNum, 2) })
                       : undefined
                 }
               />
             </div>
           </Panel>
-          <Panel title="Percentile rank of a value">
+          <Panel title={msg("Percentile rank of a value")}>
             <div className="space-y-3">
-              <Field label="Value" htmlFor="pc-x">
+              <Field label={msg("Value")} htmlFor="pc-x">
                 <TextInput id="pc-x" type="number" inputMode="decimal" step="any" value={x} onChange={(e) => setX(e.target.value)} className="font-mono" />
               </Field>
               <ResultHero
                 tone="bg-mint"
-                label="Percentile rank"
+                label={msg("Percentile rank")}
                 value={rank ? `${num(rank.rank, 2)}` : "—"}
-                sub={rank ? `${rank.below} below, ${rank.equal} equal, of ${s.length} values. ${num(rank.strictlyBelowPct, 2)}% are strictly below.` : undefined}
+                sub={rank ? t("{below} below, {equal} equal, of {total} values. {percent}% are strictly below.", { below: rank.below, equal: rank.equal, total: s.length, percent: num(rank.strictlyBelowPct, 2) }) : undefined}
               />
             </div>
           </Panel>
         </div>
-        <p className="text-[11px] text-ink-muted">Percentile rank = (values below + ½ × values equal) ÷ count × 100. It is the same for every method.</p>
+        <p className="text-[11px] text-ink-muted">{t("Percentile rank = (values below + ½ × values equal) ÷ count × 100. It is the same for every method.")}</p>
         {s.length > 0 && (
           <DataTable
-            caption={`Common percentiles · ${methodInfo.label}`}
-            columns={["Percentile", "Value"]}
+            caption={t("Common percentiles · {method}", { method: t(methodInfo.label) })}
+            columns={[msg("Percentile"), msg("Value")]}
             rows={[
-              ["Minimum", stat(s[0])],
+              [t("Minimum"), stat(s[0])],
               ...COMMON.map((c) => {
                 const v = percentile(s, c / 100, method);
-                return [`P${c}${c === 25 ? " (Q1)" : c === 50 ? " (median)" : c === 75 ? " (Q3)" : ""}`, Number.isNaN(v) ? "undefined" : stat(v)];
+                return [`P${c}${c === 25 ? " (Q1)" : c === 50 ? ` (${t("median")})` : c === 75 ? " (Q3)" : ""}`, Number.isNaN(v) ? t("undefined") : stat(v)];
               }),
-              ["Maximum", stat(s[s.length - 1])],
+              [t("Maximum"), stat(s[s.length - 1])],
             ]}
             csvName="percentiles.csv"
             maxHeight="40vh"

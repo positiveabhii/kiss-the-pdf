@@ -74,7 +74,7 @@ export interface FixResult {
 export function parseFix(v: unknown): FixResult {
   const o = asObject(v, "the fixed code");
   const fixed = asString(o.fixed, "the fixed code");
-  if (!fixed.trim()) throw new AiError("The model returned empty code. Try again, or pick a more capable model.", "format");
+  if (!fixed.trim()) throw new AiError(msg("The model returned empty code. Try again, or pick a more capable model."), "format");
   return { fixed, changes: Array.isArray(o.changes) ? asStringArray(o.changes) : [] };
 }
 

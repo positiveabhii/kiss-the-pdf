@@ -1,8 +1,12 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
 /**
  * SQL generation shared by CSV to SQL, JSON to SQL and the SQL INSERT
  * generator: column type inference from text values, per-dialect identifier
  * quoting, literal escaping, CREATE TABLE and batched multi-row INSERTs.
  */
+
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
 
 export type Dialect = "mysql" | "postgresql" | "sqlite" | "sqlserver";
 
@@ -350,18 +354,18 @@ export function flattenObject(obj: Record<string, unknown>, prefix = "", out: Re
  * JSON value → header + rows. Accepts an array of objects, a single object,
  * or an object whose only array property holds the records ({"data": [...]}).
  */
-export function jsonToRows(value: unknown, nested: "json" | "flatten"): { headers: string[]; rows: Cell[][]; jsonColumns: boolean[] } {
+export function jsonToRows(value: unknown, nested: "json" | "flatten", t: Translate = english): { headers: string[]; rows: Cell[][]; jsonColumns: boolean[] } {
   let records: unknown[];
   if (Array.isArray(value)) records = value;
   else if (value && typeof value === "object") {
     const arrays = Object.values(value).filter(Array.isArray);
     records = arrays.length === 1 && Object.keys(value).length <= 3 ? (arrays[0] as unknown[]) : [value];
-  } else throw new Error("Expected a JSON array of objects, like [{\"id\": 1, \"name\": \"Asha\"}].");
-  if (!records.length) throw new Error("The JSON array is empty, so there are no rows to insert.");
+  } else throw new Error(t("Expected a JSON array of objects, like [{\"id\": 1, \"name\": \"Asha\"}]."));
+  if (!records.length) throw new Error(t("The JSON array is empty, so there are no rows to insert."));
 
   const objs = records.map((r, i) => {
     if (r && typeof r === "object" && !Array.isArray(r)) return nested === "flatten" ? flattenObject(r as Record<string, unknown>) : (r as Record<string, unknown>);
-    if (Array.isArray(r)) throw new Error(`Item ${i + 1} is an array. Each item should be an object with named fields.`);
+    if (Array.isArray(r)) throw new Error(t("Item {n} is an array. Each item should be an object with named fields.", { n: i + 1 }));
     return { value: r };
   });
   const headers: string[] = [];

@@ -5,6 +5,7 @@
 
 import { asObject, dataBlock, defineAiAction, optString } from "@/features/tools/ai-kit/core";
 import { AiError } from "@/features/tools/ai-kit/providers";
+import { msg } from "@/i18n/msg";
 
 export interface PlaygroundCode {
   html: string;
@@ -17,7 +18,7 @@ export function parsePlayground(v: unknown): PlaygroundCode {
   const o = asObject(v, "the HTML, CSS and JavaScript");
   const out = { html: optString(o.html), css: optString(o.css), js: optString(o.js) };
   if (!out.html.trim() && !out.css.trim() && !out.js.trim()) {
-    throw new AiError("The model returned no code. Try again with a more detailed description.", "format");
+    throw new AiError(msg("The model returned no code. Try again with a more detailed description."), "format");
   }
   return out;
 }
@@ -26,12 +27,12 @@ export function parsePlayground(v: unknown): PlaygroundCode {
 export function writePlayground(getCode: () => PlaygroundCode, apply: (code: PlaygroundCode) => void) {
   return defineAiAction({
     id: "write",
-    label: "Write code",
-    description: "Describe what to build or change. Your current HTML, CSS and JS are sent so the model can edit them; the answer replaces the three editors.",
+    label: msg("Write code"),
+    description: msg("Describe what to build or change. Your current HTML, CSS and JS are sent so the model can edit them; the answer replaces the three editors."),
     input: {
-      label: "Describe what to build or change",
+      label: msg("Describe what to build or change"),
       required: true,
-      placeholder: "e.g. a pricing table with three plans and a monthly/yearly toggle",
+      placeholder: msg("e.g. a pricing table with three plans and a monthly/yearly toggle"),
       examples: ["A responsive card grid with hover effects", "A to-do list that saves to localStorage", "Make the current page dark mode", "A countdown timer to New Year"],
     },
     system: [
@@ -61,7 +62,7 @@ export function writePlayground(getCode: () => PlaygroundCode, apply: (code: Pla
       parse: parsePlayground,
     },
     apply,
-    applyLabel: "Put in the editors",
+    applyLabel: msg("Put in the editors"),
     maxOutput: 12000,
     effort: "medium",
   });
@@ -70,7 +71,7 @@ export function writePlayground(getCode: () => PlaygroundCode, apply: (code: Pla
 /** Validate `{ html }` for HTML to PDF. */
 export function parseDocumentHtml(v: unknown): string {
   const html = optString(asObject(v, "the HTML").html);
-  if (!/<[a-z]/i.test(html)) throw new AiError("The model's reply didn't contain HTML. Try again.", "format");
+  if (!/<[a-z]/i.test(html)) throw new AiError(msg("The model's reply didn't contain HTML. Try again."), "format");
   return html;
 }
 
@@ -78,12 +79,12 @@ export function parseDocumentHtml(v: unknown): string {
 export function writeDocumentHtml(getHtml: () => string, apply: (html: string) => void) {
   return defineAiAction({
     id: "write",
-    label: "Write HTML",
-    description: "Describe the document. The current HTML is sent too, so you can also ask for changes; the answer replaces the HTML box.",
+    label: msg("Write HTML"),
+    description: msg("Describe the document. The current HTML is sent too, so you can also ask for changes; the answer replaces the HTML box."),
     input: {
-      label: "Describe the document",
+      label: msg("Describe the document"),
       required: true,
-      placeholder: "e.g. a one-page certificate of completion for a React course",
+      placeholder: msg("e.g. a one-page certificate of completion for a React course"),
       examples: ["A one-page CV with two columns", "A meeting agenda for Monday 10:00", "A rent receipt with a signature line", "Make the current page fit on one A4 page"],
     },
     system: [
@@ -102,7 +103,7 @@ export function writeDocumentHtml(getHtml: () => string, apply: (html: string) =
       parse: parseDocumentHtml,
     },
     apply,
-    applyLabel: "Use this HTML",
+    applyLabel: msg("Use this HTML"),
     maxOutput: 12000,
     effort: "medium",
   });

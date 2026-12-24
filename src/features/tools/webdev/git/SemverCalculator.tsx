@@ -304,7 +304,6 @@ function ParseTab() {
 
 /** Semantic version calculator: npm range checks, comparison, bumping and parsing. */
 export default function SemverCalculator({ mode = "range" }: { mode?: string }) {
-  const t = useT();
   const [tab, setTab] = useState<Tab>((["range", "compare", "bump", "parse"].includes(mode) ? mode : "range") as Tab);
   return (
     <div className="w-full space-y-4 text-left">

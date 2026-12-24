@@ -15,6 +15,16 @@ export function I18nProvider({ locale, catalog, children }: { locale: Locale; ca
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+/** Adds strings (a tool's interface) to the ones the layout provided. */
+export function I18nExtend({ catalog, children }: { catalog: Catalog; children: React.ReactNode }) {
+  const parent = useContext(I18nContext);
+  const value = useMemo(() => {
+    const merged = { ...parent.catalog, ...catalog };
+    return { locale: parent.locale, catalog: merged, t: makeTranslate(merged, LOCALE_INFO[parent.locale].tag) };
+  }, [parent, catalog]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
 export function useLocale(): Locale {
   return useContext(I18nContext).locale;
 }

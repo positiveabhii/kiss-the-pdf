@@ -4,6 +4,8 @@
  * a spreadsheet.
  */
 
+import { msg } from "@/i18n/msg";
+
 /**
  * Pulls every number out of pasted text: separated by commas, spaces, tabs,
  * newlines or semicolons. Thousands separators like 1,234 are only read as
@@ -115,9 +117,9 @@ export function kurtosis(xs: number[]): number {
 export type PercentileMethod = "inclusive" | "exclusive" | "nearest";
 
 export const PERCENTILE_METHODS: { value: PercentileMethod; label: string; detail: string }[] = [
-  { value: "inclusive", label: "Inclusive", detail: "Excel PERCENTILE.INC / QUARTILE.INC, Google Sheets PERCENTILE, NumPy default: rank = p(n − 1) + 1, interpolated." },
-  { value: "exclusive", label: "Exclusive", detail: "Excel PERCENTILE.EXC / QUARTILE.EXC, Minitab and SPSS: rank = p(n + 1), interpolated; undefined for p below 1/(n + 1) or above n/(n + 1)." },
-  { value: "nearest", label: "Nearest rank", detail: "The smallest value with at least p% of the data at or below it: rank = ⌈p·n⌉. Always returns an actual data value." },
+  { value: "inclusive", label: msg("Inclusive"), detail: msg("Excel PERCENTILE.INC / QUARTILE.INC, Google Sheets PERCENTILE, NumPy default: rank = p(n − 1) + 1, interpolated.") },
+  { value: "exclusive", label: msg("Exclusive"), detail: msg("Excel PERCENTILE.EXC / QUARTILE.EXC, Minitab and SPSS: rank = p(n + 1), interpolated; undefined for p below 1/(n + 1) or above n/(n + 1).") },
+  { value: "nearest", label: msg("Nearest rank"), detail: msg("The smallest value with at least p% of the data at or below it: rank = ⌈p·n⌉. Always returns an actual data value.") },
 ];
 
 /**
@@ -142,9 +144,9 @@ export function percentile(sortedXs: number[], p: number, method: PercentileMeth
 export type QuartileMethod = "inclusive" | "exclusive" | "tukey";
 
 export const QUARTILE_METHODS: { value: QuartileMethod; label: string; detail: string }[] = [
-  { value: "inclusive", label: "Inclusive (Excel QUARTILE.INC)", detail: "Linear interpolation at rank p(n − 1) + 1. Same as Google Sheets QUARTILE and NumPy's default." },
-  { value: "exclusive", label: "Exclusive (Excel QUARTILE.EXC)", detail: "Linear interpolation at rank p(n + 1). Same as Minitab and SPSS." },
-  { value: "tukey", label: "Median of halves (Tukey, TI calculators)", detail: "Q1 and Q3 are the medians of the lower and upper halves, leaving out the middle value when n is odd. Common in school textbooks." },
+  { value: "inclusive", label: msg("Inclusive (Excel QUARTILE.INC)"), detail: msg("Linear interpolation at rank p(n − 1) + 1. Same as Google Sheets QUARTILE and NumPy's default.") },
+  { value: "exclusive", label: msg("Exclusive (Excel QUARTILE.EXC)"), detail: msg("Linear interpolation at rank p(n + 1). Same as Minitab and SPSS.") },
+  { value: "tukey", label: msg("Median of halves (Tukey, TI calculators)"), detail: msg("Q1 and Q3 are the medians of the lower and upper halves, leaving out the middle value when n is odd. Common in school textbooks.") },
 ];
 
 export function quartiles(xs: number[], method: QuartileMethod): { q1: number; q2: number; q3: number } {

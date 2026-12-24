@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { LayoutTemplate, Undo2, X } from "lucide-react";
 import { TemplateGallery, type TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 /**
  * Template picking for the HTML to PDF and playground tools: a button that
@@ -74,6 +77,7 @@ export function LazyFrame({
 }
 
 export function TemplatesButton({ onClick, count }: { onClick: () => void; count: number }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -81,7 +85,7 @@ export function TemplatesButton({ onClick, count }: { onClick: () => void; count
       aria-haspopup="dialog"
       className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-butter px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
     >
-      <LayoutTemplate size={13} aria-hidden="true" /> Templates <span className="font-mono text-[10.5px] text-ink-soft">{count}</span>
+      <LayoutTemplate size={13} aria-hidden="true" /> {t("Templates")} <span className="font-mono text-[10.5px] text-ink-soft">{count}</span>
     </button>
   );
 }
@@ -107,6 +111,7 @@ export function TemplatesDialog<T extends TemplateMeta>({
   renderPreview: (t: T) => React.ReactNode;
   previewClassName: string;
 }) {
+  const t = useT();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -131,10 +136,10 @@ export function TemplatesDialog<T extends TemplateMeta>({
       <div role="dialog" aria-modal="true" aria-labelledby="play-tpl-title" className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-chunky-lg">
         <div className="flex items-start gap-3 border-b-2 border-ink bg-white px-4 py-3">
           <div className="min-w-0 flex-1">
-            <h2 id="play-tpl-title" className="font-display text-base font-bold text-ink">{title}</h2>
-            <p className="text-xs text-ink-muted">{intro}</p>
+            <h2 id="play-tpl-title" className="font-display text-base font-bold text-ink">{t(title)}</h2>
+            <p className="text-xs text-ink-muted">{t(intro)}</p>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close templates" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={t("Close templates")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
             <X size={16} />
           </button>
         </div>
@@ -145,7 +150,7 @@ export function TemplatesDialog<T extends TemplateMeta>({
             onSelect={onSelect}
             renderPreview={renderPreview}
             previewClassName={previewClassName}
-            title="Templates"
+            title={msg("Templates")}
           />
         </div>
       </div>
@@ -155,15 +160,16 @@ export function TemplatesDialog<T extends TemplateMeta>({
 
 /** Shown after a template replaces the editor content. */
 export function UndoBar({ name, onUndo, onDismiss }: { name: string; onUndo: () => void; onDismiss: () => void }) {
+  const t = useT();
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-mint-soft px-3 py-1.5 text-xs text-ink">
       <span className="min-w-0 flex-1">
-        Loaded the <strong>{name}</strong> template. Edit the text to make it yours.
+        {rich(t("Loaded the <b>{name}</b> template. Edit the text to make it yours.", { name }), { b: (c) => <strong>{c}</strong> })}
       </span>
       <button type="button" onClick={onUndo} className="inline-flex items-center gap-1 rounded-md border-2 border-ink bg-white px-2 py-0.5 font-bold hover:bg-butter-soft">
-        <Undo2 size={12} aria-hidden="true" /> Undo
+        <Undo2 size={12} aria-hidden="true" /> {t("Undo")}
       </button>
-      <button type="button" onClick={onDismiss} aria-label="Dismiss" className="rounded-md p-1 hover:bg-white">
+      <button type="button" onClick={onDismiss} aria-label={t("Dismiss")} className="rounded-md p-1 hover:bg-white">
         <X size={12} />
       </button>
     </div>

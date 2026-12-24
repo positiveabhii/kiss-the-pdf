@@ -5,6 +5,7 @@ import { Field, TextArea } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { generateHreflangTags } from "./seo-core";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `x-default  https://example.com/
 en         https://example.com/en/
@@ -30,25 +31,25 @@ export default function HreflangGenerator() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="Language & region URLs">
+      <Panel title={msg("Language & region URLs")}>
         <div className="space-y-3">
           <SegmentedControl
             size="sm"
-            label="Output format"
+            label={msg("Output format")}
             value={mode}
             onChange={setMode}
             options={[
-              { value: "html", label: "HTML <head> link tags" },
-              { value: "xml", label: "XML Sitemap xhtml:link" },
+              { value: "html", label: msg("HTML <head> link tags") },
+              { value: "xml", label: msg("XML Sitemap xhtml:link") },
             ]}
           />
-          <Field label="Locale & URL pairs (one per line: lang-REGION  https://...)" htmlFor="hl-raw">
+          <Field label={msg("Locale & URL pairs (one per line: lang-REGION  https://...)")} htmlFor="hl-raw">
             <TextArea id="hl-raw" rows={10} value={raw} onChange={(e) => setRaw(e.target.value)} className="font-mono text-xs" />
           </Field>
         </div>
       </Panel>
 
-      <Panel title="Generated hreflang markup" actions={<CopyButton text={output} label="Copy tags" />}>
+      <Panel title={msg("Generated hreflang markup")} actions={<CopyButton text={output} label={msg("Copy tags")} />}>
         <pre className="kp-scroll max-h-[400px] overflow-auto rounded-lg border-2 border-ink bg-cream p-3 font-mono text-xs text-ink">{output}</pre>
       </Panel>
     </div>

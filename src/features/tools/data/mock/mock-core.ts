@@ -2,12 +2,17 @@ import type { Faker } from "@faker-js/faker";
 import { serializeCsv } from "../csv/csv-core";
 import { buildTable, generateSql, DEFAULT_SQL_OPTIONS, type ColumnOverride, type Dialect } from "../sql/sql-core";
 import { IN_PERSON_TYPES, IN_PLACE_TYPES, indianPerson, indianPlace, indianValue, type IndianRow } from "./mock-india";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 /**
  * Mock data: a schema of fields → seeded rows → JSON / CSV / SQL / TypeScript.
  * Faker is passed in (the component loads one locale lazily), so this file
  * stays pure and testable.
  */
+
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
 
 export type Kind = "number" | "string" | "boolean";
 
@@ -23,58 +28,58 @@ export type FieldType =
 export type FieldDef = { value: FieldType; label: string; group: string; kind: Kind; params?: ("min" | "max" | "decimals" | "options" | "prefix" | "start" | "pattern")[] };
 
 export const FIELD_TYPES: FieldDef[] = [
-  { value: "id", label: "Row ID (1, 2, 3…)", group: "IDs", kind: "number" },
-  { value: "uuid", label: "UUID", group: "IDs", kind: "string" },
-  { value: "sequence", label: "Sequence with prefix", group: "IDs", kind: "string", params: ["prefix", "start"] },
-  { value: "firstName", label: "First name", group: "Person", kind: "string" },
-  { value: "lastName", label: "Last name", group: "Person", kind: "string" },
-  { value: "fullName", label: "Full name", group: "Person", kind: "string" },
-  { value: "email", label: "Email", group: "Person", kind: "string" },
-  { value: "username", label: "Username", group: "Person", kind: "string" },
-  { value: "phone", label: "Phone number", group: "Person", kind: "string" },
-  { value: "gender", label: "Gender", group: "Person", kind: "string" },
-  { value: "jobTitle", label: "Job title", group: "Work", kind: "string" },
-  { value: "company", label: "Company", group: "Work", kind: "string" },
-  { value: "department", label: "Department", group: "Work", kind: "string" },
-  { value: "street", label: "Street address", group: "Location", kind: "string" },
-  { value: "city", label: "City", group: "Location", kind: "string" },
-  { value: "state", label: "State / region", group: "Location", kind: "string" },
-  { value: "country", label: "Country", group: "Location", kind: "string" },
-  { value: "countryCode", label: "Country code (ISO)", group: "Location", kind: "string" },
-  { value: "zip", label: "ZIP / postcode", group: "Location", kind: "string" },
-  { value: "latitude", label: "Latitude", group: "Location", kind: "number" },
-  { value: "longitude", label: "Longitude", group: "Location", kind: "number" },
-  { value: "datePast", label: "Date (past year)", group: "Dates", kind: "string" },
-  { value: "dateFuture", label: "Date (next year)", group: "Dates", kind: "string" },
-  { value: "birthdate", label: "Birthdate (age 18–80)", group: "Dates", kind: "string" },
-  { value: "datetime", label: "Timestamp (ISO 8601)", group: "Dates", kind: "string" },
-  { value: "time", label: "Time of day (HH:MM)", group: "Dates", kind: "string" },
-  { value: "integer", label: "Integer in range", group: "Numbers", kind: "number", params: ["min", "max"] },
-  { value: "float", label: "Decimal in range", group: "Numbers", kind: "number", params: ["min", "max", "decimals"] },
-  { value: "price", label: "Price", group: "Numbers", kind: "number", params: ["min", "max"] },
-  { value: "boolean", label: "Boolean", group: "Numbers", kind: "boolean" },
-  { value: "enum", label: "One of a list", group: "Numbers", kind: "string", params: ["options"] },
-  { value: "formula", label: "Calculated (a * b)", group: "Numbers", kind: "number", params: ["pattern", "decimals"] },
-  { value: "product", label: "Product name", group: "Commerce & web", kind: "string" },
-  { value: "color", label: "Colour name", group: "Commerce & web", kind: "string" },
-  { value: "url", label: "URL", group: "Commerce & web", kind: "string" },
-  { value: "domain", label: "Domain name", group: "Commerce & web", kind: "string" },
-  { value: "ip", label: "IPv4 address", group: "Commerce & web", kind: "string" },
-  { value: "word", label: "Word", group: "Text", kind: "string" },
-  { value: "sentence", label: "Sentence", group: "Text", kind: "string" },
-  { value: "paragraph", label: "Paragraph", group: "Text", kind: "string" },
-  { value: "pattern", label: "Pattern (# digit, ? letter, * either)", group: "Text", kind: "string", params: ["pattern"] },
-  { value: "inFirstName", label: "First name (India)", group: "India (synthetic)", kind: "string" },
-  { value: "inLastName", label: "Last name (India)", group: "India (synthetic)", kind: "string" },
-  { value: "inFullName", label: "Full name (India)", group: "India (synthetic)", kind: "string" },
-  { value: "inPhone", label: "Mobile (+91)", group: "India (synthetic)", kind: "string" },
-  { value: "inAddress", label: "Street address (India)", group: "India (synthetic)", kind: "string" },
-  { value: "inCity", label: "City (India)", group: "India (synthetic)", kind: "string" },
-  { value: "inState", label: "State (India)", group: "India (synthetic)", kind: "string" },
-  { value: "inPin", label: "PIN code", group: "India (synthetic)", kind: "string" },
-  { value: "pan", label: "PAN (format only)", group: "India (synthetic)", kind: "string" },
-  { value: "gstin", label: "GSTIN (format + checksum)", group: "India (synthetic)", kind: "string" },
-  { value: "ifsc", label: "IFSC (format only)", group: "India (synthetic)", kind: "string" },
+  { value: "id", label: msg("Row ID (1, 2, 3…)"), group: msg("IDs"), kind: "number" },
+  { value: "uuid", label: msg("UUID"), group: msg("IDs"), kind: "string" },
+  { value: "sequence", label: msg("Sequence with prefix"), group: msg("IDs"), kind: "string", params: ["prefix", "start"] },
+  { value: "firstName", label: msg("First name"), group: msg("Person"), kind: "string" },
+  { value: "lastName", label: msg("Last name"), group: msg("Person"), kind: "string" },
+  { value: "fullName", label: msg("Full name"), group: msg("Person"), kind: "string" },
+  { value: "email", label: msg("Email"), group: msg("Person"), kind: "string" },
+  { value: "username", label: msg("Username"), group: msg("Person"), kind: "string" },
+  { value: "phone", label: msg("Phone number"), group: msg("Person"), kind: "string" },
+  { value: "gender", label: msg("Gender"), group: msg("Person"), kind: "string" },
+  { value: "jobTitle", label: msg("Job title"), group: msg("Work"), kind: "string" },
+  { value: "company", label: msg("Company"), group: msg("Work"), kind: "string" },
+  { value: "department", label: msg("Department"), group: msg("Work"), kind: "string" },
+  { value: "street", label: msg("Street address"), group: msg("Location"), kind: "string" },
+  { value: "city", label: msg("City"), group: msg("Location"), kind: "string" },
+  { value: "state", label: msg("State / region"), group: msg("Location"), kind: "string" },
+  { value: "country", label: msg("Country"), group: msg("Location"), kind: "string" },
+  { value: "countryCode", label: msg("Country code (ISO)"), group: msg("Location"), kind: "string" },
+  { value: "zip", label: msg("ZIP / postcode"), group: msg("Location"), kind: "string" },
+  { value: "latitude", label: msg("Latitude"), group: msg("Location"), kind: "number" },
+  { value: "longitude", label: msg("Longitude"), group: msg("Location"), kind: "number" },
+  { value: "datePast", label: msg("Date (past year)"), group: msg("Dates"), kind: "string" },
+  { value: "dateFuture", label: msg("Date (next year)"), group: msg("Dates"), kind: "string" },
+  { value: "birthdate", label: msg("Birthdate (age 18–80)"), group: msg("Dates"), kind: "string" },
+  { value: "datetime", label: msg("Timestamp (ISO 8601)"), group: msg("Dates"), kind: "string" },
+  { value: "time", label: msg("Time of day (HH:MM)"), group: msg("Dates"), kind: "string" },
+  { value: "integer", label: msg("Integer in range"), group: msg("Numbers"), kind: "number", params: ["min", "max"] },
+  { value: "float", label: msg("Decimal in range"), group: msg("Numbers"), kind: "number", params: ["min", "max", "decimals"] },
+  { value: "price", label: msg("Price"), group: msg("Numbers"), kind: "number", params: ["min", "max"] },
+  { value: "boolean", label: msg("Boolean"), group: msg("Numbers"), kind: "boolean" },
+  { value: "enum", label: msg("One of a list"), group: msg("Numbers"), kind: "string", params: ["options"] },
+  { value: "formula", label: msg("Calculated (a * b)"), group: msg("Numbers"), kind: "number", params: ["pattern", "decimals"] },
+  { value: "product", label: msg("Product name"), group: msg("Commerce & web"), kind: "string" },
+  { value: "color", label: msg("Colour name"), group: msg("Commerce & web"), kind: "string" },
+  { value: "url", label: msg("URL"), group: msg("Commerce & web"), kind: "string" },
+  { value: "domain", label: msg("Domain name"), group: msg("Commerce & web"), kind: "string" },
+  { value: "ip", label: msg("IPv4 address"), group: msg("Commerce & web"), kind: "string" },
+  { value: "word", label: msg("Word"), group: msg("Text"), kind: "string" },
+  { value: "sentence", label: msg("Sentence"), group: msg("Text"), kind: "string" },
+  { value: "paragraph", label: msg("Paragraph"), group: msg("Text"), kind: "string" },
+  { value: "pattern", label: msg("Pattern (# digit, ? letter, * either)"), group: msg("Text"), kind: "string", params: ["pattern"] },
+  { value: "inFirstName", label: msg("First name (India)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inLastName", label: msg("Last name (India)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inFullName", label: msg("Full name (India)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inPhone", label: msg("Mobile (+91)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inAddress", label: msg("Street address (India)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inCity", label: msg("City (India)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inState", label: msg("State (India)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "inPin", label: msg("PIN code"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "pan", label: msg("PAN (format only)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "gstin", label: msg("GSTIN (format + checksum)"), group: msg("India (synthetic)"), kind: "string" },
+  { value: "ifsc", label: msg("IFSC (format only)"), group: msg("India (synthetic)"), kind: "string" },
 ];
 
 export const fieldDef = (t: FieldType): FieldDef => FIELD_TYPES.find((f) => f.value === t) ?? FIELD_TYPES[0];
@@ -321,13 +326,13 @@ export function toTypeScript(rows: Row[], fields: MockField[], typeName = "Row")
 }
 
 /** Field names must be unique and non-empty; returns a message for the first problem. */
-export function validateFields(fields: MockField[]): string | null {
-  if (!fields.length) return "Add at least one field.";
+export function validateFields(fields: MockField[], t: Translate = english): string | null {
+  if (!fields.length) return t("Add at least one field.");
   const seen = new Set<string>();
   for (const f of fields) {
     const n = f.name.trim();
-    if (!n) return "Every field needs a name.";
-    if (seen.has(n)) return `Two fields are both called "${n}". Field names must be unique.`;
+    if (!n) return t("Every field needs a name.");
+    if (seen.has(n)) return t("Two fields are both called \"{name}\". Field names must be unique.", { name: n });
     seen.add(n);
   }
   return null;

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Field, Select, TextArea, TextInput } from "@/features/tools/core/ui";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
+import { msg } from "@/i18n/msg";
 
 type SchemaKind = "Article" | "FAQPage" | "Product" | "LocalBusiness" | "Organization" | "SoftwareApplication";
 
@@ -90,9 +91,9 @@ export default function SchemaMarkupGenerator() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="Schema properties">
+      <Panel title={msg("Schema properties")}>
         <div className="space-y-3">
-          <Field label="Schema type" htmlFor="sch-type">
+          <Field label={msg("Schema type")} htmlFor="sch-type">
             <Select
               id="sch-type"
               value={kind}
@@ -109,34 +110,34 @@ export default function SchemaMarkupGenerator() {
           </Field>
 
           {kind === "FAQPage" ? (
-            <Field label="Questions & answers (one per line: Question | Answer)" htmlFor="sch-faq">
+            <Field label={msg("Questions & answers (one per line: Question | Answer)")} htmlFor="sch-faq">
               <TextArea id="sch-faq" rows={8} value={faqText} onChange={(e) => setFaqText(e.target.value)} className="font-mono text-xs" />
             </Field>
           ) : (
             <>
-              <Field label="Name / headline" htmlFor="sch-name">
+              <Field label={msg("Name / headline")} htmlFor="sch-name">
                 <TextInput id="sch-name" value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
-              <Field label="Description" htmlFor="sch-desc">
+              <Field label={msg("Description")} htmlFor="sch-desc">
                 <TextArea id="sch-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
               </Field>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Canonical URL" htmlFor="sch-url">
+                <Field label={msg("Canonical URL")} htmlFor="sch-url">
                   <TextInput id="sch-url" value={url} onChange={(e) => setUrl(e.target.value)} />
                 </Field>
-                <Field label="Author / brand" htmlFor="sch-brand">
+                <Field label={msg("Author / brand")} htmlFor="sch-brand">
                   <TextInput id="sch-brand" value={authorOrBrand} onChange={(e) => setAuthorOrBrand(e.target.value)} />
                 </Field>
               </div>
-              <Field label="Image / logo URL" htmlFor="sch-img">
+              <Field label={msg("Image / logo URL")} htmlFor="sch-img">
                 <TextInput id="sch-img" value={image} onChange={(e) => setImage(e.target.value)} />
               </Field>
               {(kind === "Product" || kind === "SoftwareApplication") && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Price" htmlFor="sch-price">
+                  <Field label={msg("Price")} htmlFor="sch-price">
                     <TextInput id="sch-price" value={price} onChange={(e) => setPrice(e.target.value)} />
                   </Field>
-                  <Field label="Currency (ISO 4217)" htmlFor="sch-curr">
+                  <Field label={msg("Currency (ISO 4217)")} htmlFor="sch-curr">
                     <TextInput id="sch-curr" value={currency} onChange={(e) => setCurrency(e.target.value)} />
                   </Field>
                 </div>
@@ -146,7 +147,7 @@ export default function SchemaMarkupGenerator() {
         </div>
       </Panel>
 
-      <Panel title="Generated JSON-LD" actions={<CopyButton text={jsonLd} label="Copy snippet" />}>
+      <Panel title={msg("Generated JSON-LD")} actions={<CopyButton text={jsonLd} label={msg("Copy snippet")} />}>
         <pre className="kp-scroll max-h-[460px] overflow-auto rounded-lg border-2 border-ink bg-cream p-3 font-mono text-xs text-ink">{jsonLd}</pre>
       </Panel>
     </div>

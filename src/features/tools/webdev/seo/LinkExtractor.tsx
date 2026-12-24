@@ -5,6 +5,8 @@ import { Field, SecondaryButton, TextArea, TextInput } from "@/features/tools/co
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CopyButton, DataTable, Panel, StatGrid } from "@/features/tools/kit/ui";
 import { extractLinks } from "./seo-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `<nav>
   <a href="/compress-pdf">Compress PDF</a>
@@ -14,19 +16,21 @@ const SAMPLE = `<nav>
 </nav>`;
 
 export default function LinkExtractor() {
+  const t = useT();
   const [input, setInput] = useState(SAMPLE);
   const [baseUrl, setBaseUrl] = useState("https://kissthepdf.space/");
   const [filter, setFilter] = useState<"all" | "internal" | "external">("all");
 
-  const links = useMemo(() => extractLinks(input, baseUrl), [input, baseUrl]);
+  const links = useMemo(() => extractLinks(input, baseUrl, t), [input, baseUrl, t]);
   const visible = links.filter((l) => filter === "all" || l.kind === filter);
+  const kindLabels = { internal: msg("internal"), external: msg("external"), other: msg("other") };
   const urlList = visible.map((l) => l.url).join("\n");
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="HTML or text containing URLs" actions={<SecondaryButton onClick={() => setInput(SAMPLE)}>Sample</SecondaryButton>}>
+      <Panel title={msg("HTML or text containing URLs")} actions={<SecondaryButton onClick={() => setInput(SAMPLE)}>{t("Sample")}</SecondaryButton>}>
         <div className="space-y-3">
-          <Field label="Base site URL (for classifying internal vs external links)" htmlFor="le-base">
+          <Field label={msg("Base site URL (for classifying internal vs external links)")} htmlFor="le-base">
             <TextInput id="le-base" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
           </Field>
           <TextArea rows={12} value={input} onChange={(e) => setInput(e.target.value)} className="kp-scroll font-mono text-xs" spellCheck={false} />
@@ -37,14 +41,14 @@ export default function LinkExtractor() {
         <StatGrid
           columns={3}
           items={[
-            { label: "Total links", value: String(links.length) },
-            { label: "Internal", value: String(links.filter((l) => l.kind === "internal").length) },
-            { label: "External", value: String(links.filter((l) => l.kind === "external").length) },
+            { label: msg("Total links"), value: String(links.length) },
+            { label: msg("Internal"), value: String(links.filter((l) => l.kind === "internal").length) },
+            { label: msg("External"), value: String(links.filter((l) => l.kind === "external").length) },
           ]}
         />
 
         <Panel
-          title="Extracted links"
+          title={msg("Extracted links")}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <SegmentedControl
@@ -52,18 +56,18 @@ export default function LinkExtractor() {
                 value={filter}
                 onChange={setFilter}
                 options={[
-                  { value: "all", label: "All" },
-                  { value: "internal", label: "Internal" },
-                  { value: "external", label: "External" },
+                  { value: "all", label: msg("All") },
+                  { value: "internal", label: msg("Internal") },
+                  { value: "external", label: msg("External") },
                 ]}
               />
-              <CopyButton text={urlList} label="Copy URLs" />
+              <CopyButton text={urlList} label={msg("Copy URLs")} />
             </div>
           }
         >
           <DataTable
-            columns={["URL", "Anchor text", "Type", "rel"]}
-            rows={visible.map((l) => [l.url, l.text, l.kind, l.rel || "—"])}
+            columns={[msg("URL"), msg("Anchor text"), msg("Type"), "rel"]}
+            rows={visible.map((l) => [l.url, l.text, t(kindLabels[l.kind]), l.rel || "—"])}
             csvName="extracted-links.csv"
           />
         </Panel>

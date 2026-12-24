@@ -11,6 +11,10 @@ import { writeDocumentHtml } from "./play-ai";
 import { DOC_TEMPLATES, type DocTemplate } from "./html-pdf-templates";
 import { LazyFrame, TemplatesButton, TemplatesDialog, UndoBar } from "./PlayTemplates";
 import { buildPrintDocument, DEFAULT_PAGE, guessTitle, pageSizeMm, sanitizeHtmlString, sanitizeWithDom, type Orientation, type PageOptions, type PageSize } from "./html-pdf-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
+import type { Translate } from "@/i18n/format";
 
 const SAMPLE = `<!doctype html>
 <html>
@@ -43,8 +47,8 @@ const SAMPLE = `<!doctype html>
 
 const SIZE_OPTIONS: { value: PageSize; label: string }[] = [
   { value: "A4", label: "A4 (210 × 297 mm)" },
-  { value: "Letter", label: "US Letter (8.5 × 11 in)" },
-  { value: "Legal", label: "US Legal (8.5 × 14 in)" },
+  { value: "Letter", label: msg("US Letter (8.5 × 11 in)") },
+  { value: "Legal", label: msg("US Legal (8.5 × 14 in)") },
   { value: "A3", label: "A3 (297 × 420 mm)" },
   { value: "A5", label: "A5 (148 × 210 mm)" },
 ];
@@ -52,33 +56,35 @@ const SIZE_OPTIONS: { value: PageSize; label: string }[] = [
 const MM_TO_PX = 96 / 25.4;
 
 /** Thumbnail of a template on its own page size, drawn by the same print document the tool builds. */
-function DocThumb({ t }: { t: DocTemplate }) {
-  const [w, h] = pageSizeMm(t.size, t.orientation);
-  const opts: PageOptions = { ...DEFAULT_PAGE, size: t.size, orientation: t.orientation, marginMm: t.marginMm };
+function DocThumb({ tpl }: { tpl: DocTemplate }) {
+  const t = useT();
+  const [w, h] = pageSizeMm(tpl.size, tpl.orientation);
+  const opts: PageOptions = { ...DEFAULT_PAGE, size: tpl.size, orientation: tpl.orientation, marginMm: tpl.marginMm };
   return (
     <LazyFrame
-      title={`${t.name} preview`}
+      title={t("{name} preview", { name: tpl.name })}
       // Same-origin only so the page can use the bundled fonts; scripts stay off (and templates have none).
       sandbox="allow-same-origin"
       pageW={w * MM_TO_PX}
       pageH={h * MM_TO_PX}
-      inset={t.marginMm * MM_TO_PX}
-      srcDoc={() => buildPrintDocument(t.html, opts, t.name)}
+      inset={tpl.marginMm * MM_TO_PX}
+      srcDoc={() => buildPrintDocument(tpl.html, opts, tpl.name)}
     />
   );
 }
 
 /** Sanitises in two passes: strings first, then the parsed DOM. */
-function sanitize(html: string): { clean: string; removed: string[] } {
-  const first = sanitizeHtmlString(html);
+function sanitize(html: string, t: Translate): { clean: string; removed: string[] } {
+  const first = sanitizeHtmlString(html, t);
   const doc = new DOMParser().parseFromString(first.html, "text/html");
   const extra = sanitizeWithDom(doc);
-  const removed = extra ? [...first.removed, `${extra} more unsafe item${extra === 1 ? "" : "s"}`] : first.removed;
+  const removed = extra ? [...first.removed, extra === 1 ? t("1 more unsafe item") : t("{count} more unsafe items", { count: extra })] : first.removed;
   return { clean: `<!doctype html>\n${doc.documentElement.outerHTML}`, removed };
 }
 
 /** Paste HTML, preview it on a page, save it as PDF with the browser's print dialog. */
 export default function HtmlToPdf() {
+  const t = useT();
   const [html, setHtml] = useState(SAMPLE);
   const deferred = useDeferredValue(html);
   const [opts, setOpts] = useState<PageOptions>(DEFAULT_PAGE);
@@ -94,11 +100,11 @@ export default function HtmlToPdf() {
   const [undo, setUndo] = useState<{ name: string; html: string; opts: PageOptions } | null>(null);
   const closePicker = useCallback(() => setPickerOpen(false), []);
 
-  const applyTemplate = (t: DocTemplate) => {
-    setUndo({ name: t.name, html, opts });
-    setHtml(t.html);
-    setOpts((o) => ({ ...o, size: t.size, orientation: t.orientation, marginMm: t.marginMm, printBackgrounds: true }));
-    setTemplateId(t.id);
+  const applyTemplate = (tpl: DocTemplate) => {
+    setUndo({ name: tpl.name, html, opts });
+    setHtml(tpl.html);
+    setOpts((o) => ({ ...o, size: tpl.size, orientation: tpl.orientation, marginMm: tpl.marginMm, printBackgrounds: true }));
+    setTemplateId(tpl.id);
     setPickerOpen(false);
   };
 
@@ -113,9 +119,9 @@ export default function HtmlToPdf() {
   const title = useMemo(() => guessTitle(deferred), [deferred]);
   const { doc, removed } = useMemo(() => {
     if (!deferred.trim()) return { doc: "", removed: [] as string[] };
-    const s = sanitize(deferred);
+    const s = sanitize(deferred, t);
     return { doc: buildPrintDocument(s.clean, opts, title), removed: s.removed };
-  }, [deferred, opts, title]);
+  }, [deferred, opts, title, t]);
 
   const [pw, ph] = pageSizeMm(opts.size, opts.orientation);
   const marginMm = Math.max(0, Math.min(50, opts.marginMm || 0));
@@ -135,7 +141,7 @@ export default function HtmlToPdf() {
       w.focus();
       w.print();
     } catch {
-      setPrintError("Your browser blocked printing from the preview. Download the cleaned .html, open it, and print it with Ctrl/Cmd + P.");
+      setPrintError(msg("Your browser blocked printing from the preview. Download the cleaned .html, open it, and print it with Ctrl/Cmd + P."));
     }
   };
 
@@ -160,15 +166,15 @@ export default function HtmlToPdf() {
           className="h-[clamp(220px,calc(100dvh-520px),460px)]"
           actions={
             <>
-              <AiAssist title="AI for HTML to PDF" className="!px-2 !py-0.5 text-xs !shadow-none" actions={[writeDocumentHtml(() => html, setHtml)]} />
+              <AiAssist title={msg("AI for HTML to PDF")} className="!px-2 !py-0.5 text-xs !shadow-none" actions={[writeDocumentHtml(() => html, setHtml)]} />
               <TemplatesButton onClick={() => setPickerOpen(true)} count={DOC_TEMPLATES.length} />
               <button type="button" onClick={() => setHtml(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <Sparkles size={13} /> Sample
+                <Sparkles size={13} /> {t("Sample")}
               </button>
               <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <FileUp size={13} /> Open
+                <FileUp size={13} /> {t("Open")}
               </button>
-              <button type="button" onClick={() => setHtml("")} disabled={!html} aria-label="Clear HTML" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+              <button type="button" onClick={() => setHtml("")} disabled={!html} aria-label={t("Clear HTML")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
                 <Eraser size={14} />
               </button>
             </>
@@ -186,27 +192,27 @@ export default function HtmlToPdf() {
               }
             }}
             spellCheck={false}
-            aria-label="HTML to convert"
-            placeholder="Paste HTML here: a full page or just a fragment like <h1>Report</h1><p>…</p>"
+            aria-label={t("HTML to convert")}
+            placeholder={t("Paste HTML here: a full page or just a fragment like <h1>Report</h1><p>…</p>")}
             className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[12.5px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </Panel>
 
         <div className="grid gap-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm sm:grid-cols-2">
-          <Field label="Page size" htmlFor="h2p-size">
+          <Field label={msg("Page size")} htmlFor="h2p-size">
             <Select id="h2p-size" value={opts.size} onChange={(v) => set("size", v)} options={SIZE_OPTIONS} />
           </Field>
           <SegmentedControl<Orientation>
-            label="Orientation"
+            label={msg("Orientation")}
             size="sm"
             value={opts.orientation}
             onChange={(v) => set("orientation", v)}
             options={[
-              { value: "portrait", label: "Portrait" },
-              { value: "landscape", label: "Landscape" },
+              { value: "portrait", label: msg("Portrait") },
+              { value: "landscape", label: msg("Landscape") },
             ]}
           />
-          <Field label="Margins (mm)" htmlFor="h2p-margin" hint="0–50 mm on every side">
+          <Field label={msg("Margins (mm)")} htmlFor="h2p-margin" hint={msg("0–50 mm on every side")}>
             <input
               id="h2p-margin"
               type="number"
@@ -218,15 +224,15 @@ export default function HtmlToPdf() {
             />
           </Field>
           <div className="space-y-2 pt-1">
-            <Checkbox id="h2p-bg" label="Print backgrounds and colours" checked={opts.printBackgrounds} onChange={(v) => set("printBackgrounds", v)} />
-            <Checkbox id="h2p-remote" label="Load remote images and CSS" checked={opts.allowRemote} onChange={(v) => set("allowRemote", v)} />
+            <Checkbox id="h2p-bg" label={msg("Print backgrounds and colours")} checked={opts.printBackgrounds} onChange={(v) => set("printBackgrounds", v)} />
+            <Checkbox id="h2p-remote" label={msg("Load remote images and CSS")} checked={opts.allowRemote} onChange={(v) => set("allowRemote", v)} />
           </div>
         </div>
       </div>
 
       <div className="flex min-w-0 flex-col gap-3">
         <Panel
-          title={`Preview · ${Math.round(scale * 100)}%`}
+          title={t("Preview · {percent}%", { percent: Math.round(scale * 100) })}
           bodyClassName="p-0"
           className="h-[clamp(260px,calc(100dvh-430px),560px)]"
           actions={
@@ -234,12 +240,12 @@ export default function HtmlToPdf() {
               <button
                 type="button"
                 onClick={() => setFit((f) => (f === "page" ? "width" : "page"))}
-                aria-label={fit === "page" ? "Fit preview to width" : "Show the whole page"}
+                aria-label={fit === "page" ? t("Fit preview to width") : t("Show the whole page")}
                 className="rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft"
               >
-                {fit === "page" ? "Fit width" : "Whole page"}
+                {fit === "page" ? t("Fit width") : t("Whole page")}
               </button>
-              <DownloadButton data={doc} fileName={`${title.replace(/[^\w.-]+/g, "-")}.html`} mime="text/html;charset=utf-8" label="Clean .html" />
+              <DownloadButton data={doc} fileName={`${title.replace(/[^\w.-]+/g, "-")}.html`} mime="text/html;charset=utf-8" label={msg("Clean .html")} />
             </>
           }
         >
@@ -248,7 +254,7 @@ export default function HtmlToPdf() {
               <div className="mx-auto overflow-hidden border-2 border-ink bg-white shadow-chunky-sm" style={{ width: contentWidthPx * scale + 4, height: fit === "page" ? Math.min(box.h, frameHeight * scale + 4) : box.h }}>
                 <iframe
                   ref={frameRef}
-                  title="Printable preview"
+                  title={t("Printable preview")}
                   sandbox="allow-same-origin allow-modals"
                   srcDoc={doc}
                   className="block origin-top-left bg-white"
@@ -256,7 +262,7 @@ export default function HtmlToPdf() {
                 />
               </div>
             ) : (
-              <p className="p-6 text-center text-sm text-ink-muted">Paste some HTML to see the page.</p>
+              <p className="p-6 text-center text-sm text-ink-muted">{t("Paste some HTML to see the page.")}</p>
             )}
           </div>
         </Panel>
@@ -267,27 +273,31 @@ export default function HtmlToPdf() {
           disabled={!doc}
           className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Printer size={16} /> Save as PDF
+          <Printer size={16} /> {t("Save as PDF")}
         </button>
         <Notice>
-          This opens your browser&apos;s print dialog. Choose <strong>Save as PDF</strong> (or Microsoft Print to PDF) as the destination. Scripts are removed and never run;
-          {opts.allowRemote ? " remote images and stylesheets will load from their servers." : " remote images and stylesheets are blocked, so embed images as data URLs or turn on remote loading."}{" "}
-          Then use <Link href="/merge-pdf" className="font-bold underline">Merge PDF</Link>, <Link href="/compress-pdf" className="font-bold underline">Compress PDF</Link>,{" "}
-          <Link href="/page-numbers" className="font-bold underline">Page Numbers</Link> or <Link href="/watermark-pdf" className="font-bold underline">Watermark</Link> on the result.
+          {rich(t("This opens your browser's print dialog. Choose <b>Save as PDF</b> (or Microsoft Print to PDF) as the destination. Scripts are removed and never run."), { b: (c) => <strong>{c}</strong> })}{" "}
+          {opts.allowRemote ? t("Remote images and stylesheets will load from their servers.") : t("Remote images and stylesheets are blocked, so embed images as data URLs or turn on remote loading.")}{" "}
+          {rich(t("Then use <merge>Merge PDF</merge>, <compress>Compress PDF</compress>, <numbers>Page Numbers</numbers> or <watermark>Watermark</watermark> on the result."), {
+            merge: (c) => <Link href="/merge-pdf" className="font-bold underline">{c}</Link>,
+            compress: (c) => <Link href="/compress-pdf" className="font-bold underline">{c}</Link>,
+            numbers: (c) => <Link href="/page-numbers" className="font-bold underline">{c}</Link>,
+            watermark: (c) => <Link href="/watermark-pdf" className="font-bold underline">{c}</Link>,
+          })}
         </Notice>
-        {removed.length > 0 && <Notice tone="warning">Removed for safety: {removed.join(", ")}.</Notice>}
-        {printError && <Notice tone="error">{printError}</Notice>}
+        {removed.length > 0 && <Notice tone="warning">{t("Removed for safety: {items}.", { items: removed.join(", ") })}</Notice>}
+        {printError && <Notice tone="error">{t(printError)}</Notice>}
       </div>
 
       <TemplatesDialog
         open={pickerOpen}
         onClose={closePicker}
-        title="Document templates"
-        intro="Print-ready pages with sample content. Picking one replaces the HTML and page setup; Undo brings your own back."
+        title={msg("Document templates")}
+        intro={msg("Print-ready pages with sample content. Picking one replaces the HTML and page setup; Undo brings your own back.")}
         templates={DOC_TEMPLATES}
         selectedId={templateId}
         onSelect={applyTemplate}
-        renderPreview={(t) => <DocThumb t={t} />}
+        renderPreview={(tpl) => <DocThumb tpl={tpl} />}
         previewClassName="aspect-[1/1.2]"
       />
 

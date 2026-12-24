@@ -1,6 +1,5 @@
 import { parseAllDocuments, stringify, YAMLError, type Document } from "yaml";
 import { makeTranslate, type Translate } from "@/i18n/format";
-import { msg } from "@/i18n/msg";
 
 const en: Translate = makeTranslate(undefined);
 

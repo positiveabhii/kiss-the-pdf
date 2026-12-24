@@ -39,10 +39,7 @@ export const FILE_SIZE_STATEMENT = `Nothing is uploaded, so there is no server l
  */
 export const CONTENT_REVIEWED = "2026-12-04";
 
-/** "4 December 2026" (en-GB, UTC so the build machine's timezone can't shift it). */
-export function formatDate(iso: string, tag: string = "en-GB"): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag === "en" ? "en-GB" : tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-}
+export { formatDate } from "./format-date";
 
 /** The tool count as the site's headlines say it: "400+" style once there are 400 or more, the exact number below that. */
 export const TOOL_COUNT_LABEL = TOOL_COUNT >= 400 ? `${Math.floor(TOOL_COUNT / 100) * 100}+` : String(TOOL_COUNT);

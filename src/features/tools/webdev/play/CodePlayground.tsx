@@ -11,6 +11,8 @@ import { writePlayground } from "./play-ai";
 import { buildDocument, isConsoleMessage, SAMPLES, type Lang, type LogLevel } from "./playground-core";
 import { PLAY_TEMPLATES, type PlayTemplate } from "./playground-templates";
 import { LazyFrame, TemplatesButton, TemplatesDialog, UndoBar } from "./PlayTemplates";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Layout = "split" | "stacked" | "preview";
 type Code = Record<Lang, string>;
@@ -42,8 +44,9 @@ function loadSaved(key: string): Code | null {
 }
 
 /** Live thumbnail: the template's own page at desktop width. Scripts are stripped (the frame couldn't run them anyway). */
-function PlayThumb({ t }: { t: PlayTemplate }) {
-  return <LazyFrame title={`${t.name} preview`} pageW={1024} pageH={720} srcDoc={() => buildDocument(t, { withBridge: false, title: t.name }).replace(/<script\b[\s\S]*?<\/script>/gi, "")} />;
+function PlayThumb({ tpl }: { tpl: PlayTemplate }) {
+  const t = useT();
+  return <LazyFrame title={t("{name} preview", { name: tpl.name })} pageW={1024} pageH={720} srcDoc={() => buildDocument(tpl, { withBridge: false, title: tpl.name }).replace(/<script\b[\s\S]*?<\/script>/gi, "")} />;
 }
 
 const newToken = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -63,6 +66,7 @@ const LEVEL_STYLE: Record<string, string> = {
  * opaque origin and can't touch this page, its storage or cookies.
  */
 export default function CodePlayground({ layout: initialLayout = "split", focus = "html" }: { layout?: string; focus?: string }) {
+  const t = useT();
   const focusLang: Lang = focus === "css" || focus === "js" ? focus : "html";
   const storeKey = focusLang;
   const [code, setCode] = useState<Code>(() => loadSaved(storeKey) ?? sampleFor(focusLang));
@@ -92,7 +96,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
 
   // Debounced auto-run and save.
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       try {
         localStorage.setItem(STORE_PREFIX + storeKey, JSON.stringify(code));
       } catch {
@@ -100,7 +104,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
       }
       if ((autoRun || !lastRun.current) && code !== lastRun.current) execute(code);
     }, lastRun.current ? 600 : 0);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [code, autoRun, execute, storeKey]);
 
   // Console messages from the preview: only from our iframe, only for the current run.
@@ -110,7 +114,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
       if (!isConsoleMessage(e.data, run.token)) return;
       const { level, args } = e.data;
       if (level === "clear") {
-        setLogs([{ id: ++logId.current, level: "info", text: "Console was cleared", count: 1 }]);
+        setLogs([{ id: ++logId.current, level: "info", text: t("Console was cleared"), count: 1 }]);
         return;
       }
       const text = args.join(" ");
@@ -123,7 +127,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [run.token]);
+  }, [run.token, t]);
 
   useEffect(() => {
     consoleEnd.current?.scrollIntoView({ block: "nearest" });
@@ -135,12 +139,12 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
     setTab(next.html.trim() ? "html" : next.css.trim() ? "css" : "js");
   }, []);
 
-  const applyTemplate = (t: PlayTemplate) => {
-    const next: Code = { html: t.html, css: t.css, js: t.js };
-    setUndo({ name: t.name, code });
+  const applyTemplate = (tpl: PlayTemplate) => {
+    const next: Code = { html: tpl.html, css: tpl.css, js: tpl.js };
+    setUndo({ name: tpl.name, code });
     setCode(next);
     setTab(next[focusLang].trim() ? focusLang : "html");
-    setTemplateId(t.id);
+    setTemplateId(tpl.id);
     setPickerOpen(false);
     execute(next);
   };
@@ -175,11 +179,11 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
   const editor = (
     <Panel
       title={
-        <span className="flex flex-wrap gap-1.5 normal-case tracking-normal" role="tablist" aria-label="Editor">
+        <span className="flex flex-wrap gap-1.5 normal-case tracking-normal" role="tablist" aria-label={t("Editor")}>
           {LANGS.map((l) => (
             <Chip key={l.value} active={tab === l.value} onClick={() => setTab(l.value)}>
               {l.label}
-              {code[l.value].trim() ? "" : " (empty)"}
+              {code[l.value].trim() ? "" : ` ${t("(empty)")}`}
             </Chip>
           ))}
         </span>
@@ -194,7 +198,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        aria-label={`${LANGS.find((l) => l.value === tab)?.label} code`}
+        aria-label={t("{language} code", { language: LANGS.find((l) => l.value === tab)?.label ?? "" })}
         aria-describedby="pg-editor-help"
         placeholder={tab === "html" ? "<h1>Hello</h1>" : tab === "css" ? "h1 { color: rebeccapurple; }" : 'console.log("hello")'}
         className="kp-scroll h-full min-h-[220px] w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
@@ -204,14 +208,14 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
 
   const preview = (
     <Panel
-      title="Preview"
+      title={msg("Preview")}
       bodyClassName="p-0 bg-white"
       className="h-full"
-      actions={<span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">sandboxed</span>}
+      actions={<span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">{t("sandboxed")}</span>}
     >
       <iframe
         ref={frameRef}
-        title="Preview of your HTML, CSS and JavaScript"
+        title={t("Preview of your HTML, CSS and JavaScript")}
         sandbox="allow-scripts allow-modals allow-forms"
         srcDoc={run.doc}
         className="h-full min-h-[200px] w-full bg-white"
@@ -223,10 +227,10 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
     <Panel
       title={
         <span className="normal-case tracking-normal">
-          <span className="uppercase tracking-[0.1em]">Console</span>{" "}
+          <span className="uppercase tracking-[0.1em]">{t("Console")}</span>{" "}
           <span className="font-mono text-[11px] text-ink-muted">
-            {logs.length} {logs.length === 1 ? "entry" : "entries"}
-            {errors ? `, ${errors} error${errors === 1 ? "" : "s"}` : ""}
+            {logs.length === 1 ? t("1 entry") : t("{count} entries", { count: logs.length })}
+            {errors ? `, ${errors === 1 ? t("1 error") : t("{count} errors", { count: errors })}` : ""}
           </span>
         </span>
       }
@@ -235,10 +239,10 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
       actions={
         <>
           <button type="button" onClick={() => setLogs([])} disabled={!logs.length} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30">
-            <Ban size={13} /> Clear
+            <Ban size={13} /> {t("Clear")}
           </button>
           <button type="button" onClick={() => setShowConsole((v) => !v)} aria-expanded={showConsole} className="rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-            {showConsole ? "Hide" : "Show"}
+            {showConsole ? t("Hide") : t("Show")}
           </button>
         </>
       }
@@ -246,7 +250,7 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
       {showConsole && (
         <div className="kp-scroll h-full overflow-auto font-mono text-[12px] leading-snug" role="log" aria-live="polite">
           {logs.length === 0 ? (
-            <p className="p-3 text-ink-muted">console.log, warn, error and uncaught errors from the preview show here.</p>
+            <p className="p-3 text-ink-muted">{t("console.log, warn, error and uncaught errors from the preview show here.")}</p>
           ) : (
             logs.map((l) => (
               <div key={l.id} className={cn("flex gap-2 border-b border-ink/10 px-3 py-1", LEVEL_STYLE[l.level] ?? "text-ink")}>
@@ -266,22 +270,22 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
     <div className="w-full space-y-3 text-left">
       <div className="flex flex-wrap items-end gap-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <SegmentedControl
-          label="Layout"
+          label={msg("Layout")}
           size="sm"
           value={layout}
           onChange={setLayout}
           options={[
-            { value: "split", label: "Side by side" },
-            { value: "stacked", label: "Stacked" },
-            { value: "preview", label: "Preview only" },
+            { value: "split", label: msg("Side by side") },
+            { value: "stacked", label: msg("Stacked") },
+            { value: "preview", label: msg("Preview only") },
           ]}
         />
         <div className="pb-1.5">
-          <Checkbox id="pg-auto" label="Auto-run" checked={autoRun} onChange={setAutoRun} />
+          <Checkbox id="pg-auto" label={msg("Auto-run")} checked={autoRun} onChange={setAutoRun} />
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <AiAssist
-            title="AI for the playground"
+            title={msg("AI for the playground")}
             className="!py-1 text-xs"
             actions={[
               writePlayground(() => code, applyAiCode),
@@ -292,14 +296,14 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
             onClick={() => execute(code)}
             className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-violet px-3 py-1 text-xs font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
           >
-            <Play size={13} /> Run
+            <Play size={13} /> {t("Run")}
           </button>
           <TemplatesButton onClick={() => setPickerOpen(true)} count={PLAY_TEMPLATES.length} />
           <button type="button" onClick={() => setCode(sampleFor(focusLang))} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-            <Sparkles size={13} /> Sample
+            <Sparkles size={13} /> {t("Sample")}
           </button>
           <button type="button" onClick={() => setCode(EMPTY)} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-            <RotateCcw size={13} /> Clear all
+            <RotateCcw size={13} /> {t("Clear all")}
           </button>
           <button
             type="button"
@@ -352,17 +356,17 @@ export default function CodePlayground({ layout: initialLayout = "split", focus 
       <TemplatesDialog
         open={pickerOpen}
         onClose={closePicker}
-        title="Starter templates"
-        intro="Working HTML, CSS and JavaScript examples. Picking one replaces all three editors; Undo brings your code back."
+        title={msg("Starter templates")}
+        intro={msg("Working HTML, CSS and JavaScript examples. Picking one replaces all three editors; Undo brings your code back.")}
         templates={PLAY_TEMPLATES}
         selectedId={templateId}
         onSelect={applyTemplate}
-        renderPreview={(t) => <PlayThumb t={t} />}
+        renderPreview={(tpl) => <PlayThumb tpl={tpl} />}
         previewClassName="aspect-[4/3]"
       />
 
       <p id="pg-editor-help" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-        Tab indents · Esc then Tab leaves the editor · Ctrl/Cmd + Enter runs · code is saved in this browser only
+        {t("Tab indents · Esc then Tab leaves the editor · Ctrl/Cmd + Enter runs · code is saved in this browser only")}
       </p>
     </div>
   );

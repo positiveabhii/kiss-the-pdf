@@ -6,6 +6,7 @@ import { Notice } from "@/features/tools/core/ui";
 import { Panel } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { histogram, parseNumbers } from "./stats-core";
+import { useT } from "@/i18n/client";
 
 /** Parses the textarea (deferred so typing stays smooth). */
 export function useNumbers(text: string) {
@@ -32,18 +33,19 @@ export function NumbersPanel({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const t = useT();
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Panel
-        title={`Data · ${num(count, 0)} number${count === 1 ? "" : "s"}`}
+        title={count === 1 ? t("Data · 1 number") : t("Data · {count} numbers", { count: num(count, 0) })}
         bodyClassName="p-0"
         className={className}
         actions={
           <>
             <button type="button" onClick={() => onChange(sample)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <Sparkles size={13} /> Sample
+              <Sparkles size={13} /> {t("Sample")}
             </button>
-            <button type="button" onClick={() => onChange("")} disabled={!value} aria-label="Clear data" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+            <button type="button" onClick={() => onChange("")} disabled={!value} aria-label={t("Clear data")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
               <Eraser size={14} />
             </button>
           </>
@@ -52,15 +54,17 @@ export function NumbersPanel({
         <textarea
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={"Paste numbers separated by commas, spaces or new lines,\ne.g. 12, 15, 9, 21, 18\nor paste a column from a spreadsheet."}
+          placeholder={t("Paste numbers separated by commas, spaces or new lines,\ne.g. 12, 15, 9, 21, 18\nor paste a column from a spreadsheet.")}
           spellCheck={false}
-          aria-label="Numbers"
+          aria-label={t("Numbers")}
           className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
         />
       </Panel>
       {ignored.length > 0 && (
         <Notice tone="warning">
-          Ignored {ignored.length} item{ignored.length === 1 ? "" : "s"} that {ignored.length === 1 ? "isn't a number" : "aren't numbers"}: {ignored.slice(0, 6).join(", ")}
+          {ignored.length === 1
+            ? t("Ignored 1 item that isn't a number: {items}", { items: ignored.slice(0, 6).join(", ") })
+            : t("Ignored {count} items that aren't numbers: {items}", { count: ignored.length, items: ignored.slice(0, 6).join(", ") })}
           {ignored.length > 6 ? "…" : ""}
         </Notice>
       )}
@@ -71,6 +75,7 @@ export function NumbersPanel({
 
 /** Horizontal box plot with whiskers to the most extreme non-outlier values. */
 export function BoxPlot({ sortedValues, q1, median, q3, lowerFence, upperFence }: { sortedValues: number[]; q1: number; median: number; q3: number; lowerFence: number; upperFence: number }) {
+  const t = useT();
   const n = sortedValues.length;
   if (!n) return null;
   const min = sortedValues[0];
@@ -85,7 +90,7 @@ export function BoxPlot({ sortedValues, q1, median, q3, lowerFence, upperFence }
   const outliers = sortedValues.filter((v) => v < lowerFence || v > upperFence);
   return (
     <figure className="space-y-1">
-      <svg viewBox={`0 0 ${W} 70`} className="h-auto w-full" role="img" aria-label={`Box plot: minimum ${num(min, 4)}, Q1 ${num(q1, 4)}, median ${num(median, 4)}, Q3 ${num(q3, 4)}, maximum ${num(max, 4)}, ${outliers.length} outliers`}>
+      <svg viewBox={`0 0 ${W} 70`} className="h-auto w-full" role="img" aria-label={t("Box plot: minimum {min}, Q1 {q1}, median {median}, Q3 {q3}, maximum {max}, {count} outliers", { min: num(min, 4), q1: num(q1, 4), median: num(median, 4), q3: num(q3, 4), max: num(max, 4), count: outliers.length })}>
         <line x1={x(lo)} x2={x(q1)} y1={32} y2={32} className="stroke-ink" strokeWidth={2} />
         <line x1={x(q3)} x2={x(hi)} y1={32} y2={32} className="stroke-ink" strokeWidth={2} />
         <line x1={x(lo)} x2={x(lo)} y1={22} y2={42} className="stroke-ink" strokeWidth={2} />
@@ -102,12 +107,13 @@ export function BoxPlot({ sortedValues, q1, median, q3, lowerFence, upperFence }
           {num(max, 4)}
         </text>
       </svg>
-      <figcaption className="text-[11px] text-ink-muted">Box = Q1 to Q3, violet line = median, whiskers = furthest values inside the 1.5 × IQR fences, red dots = outliers.</figcaption>
+      <figcaption className="text-[11px] text-ink-muted">{t("Box = Q1 to Q3, violet line = median, whiskers = furthest values inside the 1.5 × IQR fences, red dots = outliers.")}</figcaption>
     </figure>
   );
 }
 
 export function Histogram({ values, bins }: { values: number[]; bins?: number }) {
+  const t = useT();
   const h = histogram(values, bins);
   if (!h.length) return null;
   const max = Math.max(...h.map((b) => b.count));
@@ -116,12 +122,12 @@ export function Histogram({ values, bins }: { values: number[]; bins?: number })
   const bw = W / h.length;
   return (
     <figure className="space-y-1">
-      <svg viewBox={`0 0 ${W} ${H + 18}`} className="h-auto w-full" role="img" aria-label={`Histogram with ${h.length} bins`}>
+      <svg viewBox={`0 0 ${W} ${H + 18}`} className="h-auto w-full" role="img" aria-label={t("Histogram with {count} bins", { count: h.length })}>
         {h.map((b, i) => {
           const bh = max ? (b.count / max) * H : 0;
           return (
             <g key={i}>
-              <title>{`${num(b.from, 4)} to ${num(b.to, 4)}: ${b.count}`}</title>
+              <title>{t("{from} to {to}: {count}", { from: num(b.from, 4), to: num(b.to, 4), count: b.count })}</title>
               <rect x={i * bw + 1} y={H - bh} width={Math.max(1, bw - 2)} height={bh} rx={2} className="fill-sky stroke-ink" strokeWidth={1.5} />
             </g>
           );
@@ -135,7 +141,7 @@ export function Histogram({ values, bins }: { values: number[]; bins?: number })
         </text>
       </svg>
       <figcaption className="text-[11px] text-ink-muted">
-        {h.length} equal-width bins (Sturges&apos; rule). Tallest bin: {max} value{max === 1 ? "" : "s"}.
+        {t("{count} equal-width bins (Sturges' rule).", { count: h.length })} {max === 1 ? t("Tallest bin: 1 value.") : t("Tallest bin: {count} values.", { count: max })}
       </figcaption>
     </figure>
   );

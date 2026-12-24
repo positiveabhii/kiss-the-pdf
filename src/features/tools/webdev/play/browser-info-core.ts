@@ -1,7 +1,11 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
 /** Pure helpers for the browser info report. */
 
-export type InfoRow = { label: string; value: string };
+export type InfoRow = { label: string; value: string; /** Set for feature-support rows. */ ok?: boolean; pending?: boolean };
 export type InfoSection = { title: string; rows: InfoRow[] };
+
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
 
 /** "UTC+05:30" from a getTimezoneOffset() value (minutes, positive west of UTC). */
 export function utcOffsetLabel(offsetMinutes: number): string {
@@ -34,4 +38,4 @@ export function reportText(sections: InfoSection[], heading = "Browser informati
   return out.join("\n") + "\n";
 }
 
-export const yesNo = (v: boolean | undefined | null): string => (v === undefined || v === null ? "Unknown" : v ? "Yes" : "No");
+export const yesNo = (v: boolean | undefined | null, t: Translate = english): string => (v === undefined || v === null ? t("Unknown") : v ? t("Yes") : t("No"));

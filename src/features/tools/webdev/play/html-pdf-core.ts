@@ -1,3 +1,4 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
 /**
  * HTML to PDF: sanitising pasted HTML and building the printable document.
  * The string passes here are pure (tested in node); `sanitizeWithDom` runs
@@ -20,6 +21,9 @@ export type PageOptions = {
 
 export const DEFAULT_PAGE: PageOptions = { size: "A4", orientation: "portrait", marginMm: 15, printBackgrounds: true, allowRemote: false };
 
+/** Fills {placeholders} only; callers pass their `t` to get the page's language. */
+const english: Translate = makeTranslate(undefined);
+
 const DANGEROUS_ELEMENTS = ["script", "iframe", "frame", "frameset", "object", "embed", "applet", "base", "portal", "noscript"];
 
 /** True for URLs that execute code or smuggle documents: javascript:, vbscript:, data:text/html… */
@@ -39,7 +43,7 @@ export type SanitizeReport = { html: string; removed: string[] };
  * <meta http-equiv="refresh">. It is a first pass; the preview iframe also
  * runs without script permission, so nothing the user pastes can execute.
  */
-export function sanitizeHtmlString(input: string): SanitizeReport {
+export function sanitizeHtmlString(input: string, t: Translate = english): SanitizeReport {
   const removed = new Map<string, number>();
   const bump = (k: string) => removed.set(k, (removed.get(k) ?? 0) + 1);
   let html = input;
@@ -58,7 +62,7 @@ export function sanitizeHtmlString(input: string): SanitizeReport {
   }
 
   html = html.replace(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh[^>]*>/gi, () => {
-    bump("meta refresh");
+    bump(t("meta refresh"));
     return "";
   });
 
@@ -66,13 +70,13 @@ export function sanitizeHtmlString(input: string): SanitizeReport {
   html = html.replace(/<[a-z][^>]*>/gi, (tag) =>
     tag
       .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, () => {
-        bump("event handler attribute");
+        bump(t("event handler attribute"));
         return "";
       })
       .replace(/(\s(?:href|src|action|formaction|xlink:href|data|poster|background)\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/gi, (all, attr: string, raw: string) => {
         const value = raw.replace(/^["']|["']$/g, "").replace(/&#x?0*(58|3a);?/gi, ":").replace(/&colon;/gi, ":");
         if (isDangerousUrl(value)) {
-          bump("javascript: URL");
+          bump(t("javascript: URL"));
           return `${attr}"#"`;
         }
         return all;
@@ -81,7 +85,7 @@ export function sanitizeHtmlString(input: string): SanitizeReport {
 
   // CSS expression() and javascript: inside inline styles / style blocks.
   html = html.replace(/expression\s*\(|url\s*\(\s*["']?\s*javascript:/gi, () => {
-    bump("CSS script URL");
+    bump(t("CSS script URL"));
     return "blocked(";
   });
 

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Field, SecondaryButton, TextArea, TextInput } from "@/features/tools/core/ui";
 import { Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
 import { analyzeOnPageSeo } from "./seo-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE_HTML = `<!doctype html>
 <html lang="en">
@@ -23,21 +25,24 @@ const SAMPLE_HTML = `<!doctype html>
 </body>
 </html>`;
 
+const STATUS_LABELS = { pass: msg("pass"), warn: msg("warn"), fail: msg("fail") };
+
 export default function SeoAnalyzer() {
+  const t = useT();
   const [html, setHtml] = useState(SAMPLE_HTML);
   const [keyword, setKeyword] = useState("compress pdf");
 
-  const audit = useMemo(() => analyzeOnPageSeo(html, keyword), [html, keyword]);
+  const audit = useMemo(() => analyzeOnPageSeo(html, keyword, t), [html, keyword, t]);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel
-        title="Page HTML source"
-        actions={<SecondaryButton onClick={() => setHtml(SAMPLE_HTML)}>Sample HTML</SecondaryButton>}
+        title={msg("Page HTML source")}
+        actions={<SecondaryButton onClick={() => setHtml(SAMPLE_HTML)}>{t("Sample HTML")}</SecondaryButton>}
       >
         <div className="space-y-3">
-          <Field label="Target focus keyword (optional)" htmlFor="seo-kw">
-            <TextInput id="seo-kw" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="e.g. compress pdf" />
+          <Field label={msg("Target focus keyword (optional)")} htmlFor="seo-kw">
+            <TextInput id="seo-kw" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder={t("e.g. compress pdf")} />
           </Field>
           <TextArea rows={14} value={html} onChange={(e) => setHtml(e.target.value)} className="kp-scroll font-mono text-xs" spellCheck={false} />
         </div>
@@ -45,21 +50,21 @@ export default function SeoAnalyzer() {
 
       <div className="space-y-3">
         <ResultHero
-          label="On-page SEO score"
+          label={msg("On-page SEO score")}
           value={`${audit.score} / 100`}
-          sub={`${audit.wordCount} visible words · Title ${audit.title.length} chars · Description ${audit.description.length} chars`}
+          sub={t("{words} visible words · Title {title} chars · Description {description} chars", { words: audit.wordCount, title: audit.title.length, description: audit.description.length })}
         />
 
         <StatGrid
           columns={3}
           items={[
-            { label: "Passed", value: String(audit.checks.filter((c) => c.status === "pass").length) },
-            { label: "Warnings", value: String(audit.checks.filter((c) => c.status === "warn").length) },
-            { label: "Issues", value: String(audit.checks.filter((c) => c.status === "fail").length) },
+            { label: msg("Passed"), value: String(audit.checks.filter((c) => c.status === "pass").length) },
+            { label: msg("Warnings"), value: String(audit.checks.filter((c) => c.status === "warn").length) },
+            { label: msg("Issues"), value: String(audit.checks.filter((c) => c.status === "fail").length) },
           ]}
         />
 
-        <Panel title="SEO checklist">
+        <Panel title={msg("SEO checklist")}>
           <ul className="space-y-2">
             {audit.checks.map((c) => (
               <li
@@ -74,7 +79,7 @@ export default function SeoAnalyzer() {
               >
                 <div className="flex items-center justify-between font-display font-bold">
                   <span>{c.label}</span>
-                  <span className="font-mono uppercase">{c.status}</span>
+                  <span className="font-mono uppercase">{t(STATUS_LABELS[c.status])}</span>
                 </div>
                 <p className="mt-0.5 text-ink-soft">{c.detail}</p>
               </li>

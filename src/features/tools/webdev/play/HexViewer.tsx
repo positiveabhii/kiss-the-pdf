@@ -8,7 +8,10 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { bytes as fmtBytes, num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
+import { errorText } from "../ui-error";
 import { asciiChar, BYTES_PER_ROW, detectType, findAll, formatOffset, hexByte, hexDump, parseHexPattern, parseOffset, readNumbers, textPattern } from "./hex-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const ROW_H = 22;
 /** Browsers cap element heights around 16–33 million px; beyond this the scrollbar is scaled. */
@@ -34,6 +37,7 @@ function lowerBound(arr: number[], x: number): number {
 
 /** Hex viewer for any local file: virtualised rows, jump, search, byte inspector. */
 export default function HexViewer() {
+  const t = useT();
   const [file, setFile] = useState<Loaded | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +59,7 @@ export default function HexViewer() {
   const open = useCallback(async (f: File) => {
     setError(null);
     if (f.size > MAX_SIZE) {
-      setError(`${f.name} is ${fmtBytes(f.size)}. A browser tab can hold at most about 2 GB in memory, so open a smaller file or a slice of it.`);
+      setError(t("{name} is {size}. A browser tab can hold at most about 2 GB in memory, so open a smaller file or a slice of it.", { name: f.name, size: fmtBytes(f.size) }));
       return;
     }
     setLoading(true);
@@ -69,11 +73,11 @@ export default function HexViewer() {
       setScrollTop(0);
       if (scroller.current) scroller.current.scrollTop = 0;
     } catch {
-      setError("The file could not be read. It may be too large for this device's memory.");
+      setError(t("The file could not be read. It may be too large for this device's memory."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   // Measure the viewport of the virtual list.
   useEffect(() => {
@@ -117,11 +121,11 @@ export default function HexViewer() {
     if (!data) return;
     const o = parseOffset(jump);
     if (o === null) {
-      setJumpError("Type an offset like 0x1F40 or 8000.");
+      setJumpError(t("Type an offset like 0x1F40 or 8000."));
       return;
     }
     if (o >= data.length) {
-      setJumpError(`The file ends at 0x${(data.length - 1).toString(16).toUpperCase()} (${num(data.length - 1, 0)}).`);
+      setJumpError(t("The file ends at 0x{hex} ({offset}).", { hex: (data.length - 1).toString(16).toUpperCase(), offset: num(data.length - 1, 0) }));
       return;
     }
     setJumpError(null);
@@ -134,12 +138,12 @@ export default function HexViewer() {
     setSearchMsg(null);
     let pattern: (number | null)[];
     try {
-      if (!query) throw new Error(mode === "hex" ? "Type some hex bytes, e.g. 25 50 44 46." : "Type some text to find.");
+      if (!query) throw new Error(mode === "hex" ? msg("Type some hex bytes, e.g. 25 50 44 46.") : msg("Type some text to find."));
       pattern = mode === "hex" ? parseHexPattern(query) : textPattern(query, ignoreCase);
     } catch (e) {
       setHits([]);
       setHitIndex(-1);
-      setSearchMsg(e instanceof Error ? e.message : String(e));
+      setSearchMsg(errorText(t, e));
       return;
     }
     const found = findAll(data, pattern, 10000, mode === "text" && ignoreCase);
@@ -147,14 +151,14 @@ export default function HexViewer() {
     setHitLen(pattern.length);
     if (!found.length) {
       setHitIndex(-1);
-      setSearchMsg("No matches.");
+      setSearchMsg(t("No matches."));
       return;
     }
     // Start at the first match after the cursor.
     const from = selStart >= 0 ? lowerBound(found, selStart + (hits.length ? 1 : 0)) : 0;
     const i = from < found.length ? from : 0;
     goToHit(found, i, pattern.length);
-    if (found.length >= 10000) setSearchMsg("Showing the first 10,000 matches.");
+    if (found.length >= 10000) setSearchMsg(t("Showing the first 10,000 matches."));
   };
 
   const goToHit = (list: number[], i: number, len: number) => {
@@ -206,7 +210,7 @@ export default function HexViewer() {
   if (!file) {
     return (
       <div className="w-full space-y-3 text-left">
-        <FileDropZone accept="" onFiles={(f) => void open(f[0])} title={loading ? "Reading…" : "Open any file"} subtitle="Binary, image, PDF, archive, executable: see every byte" formatsLabel="Any file · Read locally, never uploaded" disabled={loading} />
+        <FileDropZone accept="" onFiles={(f) => void open(f[0])} title={loading ? msg("Reading…") : msg("Open any file")} subtitle={msg("Binary, image, PDF, archive, executable: see every byte")} formatsLabel={msg("Any file · Read locally, never uploaded")} disabled={loading} />
         {error && <Notice tone="error">{error}</Notice>}
       </div>
     );
@@ -228,12 +232,12 @@ export default function HexViewer() {
           >
             <div className="space-y-1.5">
               <label htmlFor="hex-jump" className="block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-                Go to offset
+                {t("Go to offset")}
               </label>
-              <input id="hex-jump" value={jump} onChange={(e) => setJump(e.target.value)} placeholder="0x1F40 or 8000" className="w-36 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" />
+              <input id="hex-jump" value={jump} onChange={(e) => setJump(e.target.value)} placeholder={t("0x1F40 or 8000")} className="w-36 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" />
             </div>
             <button type="submit" className="rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-              Go
+              {t("Go")}
             </button>
           </form>
           <form
@@ -244,7 +248,7 @@ export default function HexViewer() {
             }}
           >
             <SegmentedControl
-              label="Find"
+              label={msg("Find")}
               size="sm"
               value={mode}
               onChange={(v) => {
@@ -253,34 +257,34 @@ export default function HexViewer() {
                 setHitIndex(-1);
               }}
               options={[
-                { value: "text", label: "Text" },
-                { value: "hex", label: "Hex bytes" },
+                { value: "text", label: msg("Text") },
+                { value: "hex", label: msg("Hex bytes") },
               ]}
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label={mode === "hex" ? "Hex bytes to find" : "Text to find"}
-              placeholder={mode === "hex" ? "25 50 44 46 (?? = any)" : "Text (UTF-8)"}
+              aria-label={mode === "hex" ? t("Hex bytes to find") : t("Text to find")}
+              placeholder={mode === "hex" ? t("25 50 44 46 (?? = any)") : t("Text (UTF-8)")}
               className="w-44 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
             />
-            <button type="submit" aria-label="Find" className="rounded-lg border-2 border-ink bg-violet p-2 text-white shadow-chunky-sm">
+            <button type="submit" aria-label={t("Find")} className="rounded-lg border-2 border-ink bg-violet p-2 text-white shadow-chunky-sm">
               <Search size={14} />
             </button>
-            <button type="button" onClick={() => step(-1)} disabled={!hits.length} aria-label="Previous match" className="rounded-lg border-2 border-ink bg-white p-2 text-ink disabled:opacity-30">
+            <button type="button" onClick={() => step(-1)} disabled={!hits.length} aria-label={t("Previous match")} className="rounded-lg border-2 border-ink bg-white p-2 text-ink disabled:opacity-30">
               <ChevronUp size={14} />
             </button>
-            <button type="button" onClick={() => step(1)} disabled={!hits.length} aria-label="Next match" className="rounded-lg border-2 border-ink bg-white p-2 text-ink disabled:opacity-30">
+            <button type="button" onClick={() => step(1)} disabled={!hits.length} aria-label={t("Next match")} className="rounded-lg border-2 border-ink bg-white p-2 text-ink disabled:opacity-30">
               <ChevronDown size={14} />
             </button>
             {mode === "text" && (
               <div className="pb-1.5">
-                <Checkbox id="hex-case" label="Ignore case" checked={ignoreCase} onChange={setIgnoreCase} />
+                <Checkbox id="hex-case" label={msg("Ignore case")} checked={ignoreCase} onChange={setIgnoreCase} />
               </div>
             )}
           </form>
           <p className="pb-1.5 font-mono text-[11px] font-bold text-ink-muted" aria-live="polite">
-            {hits.length ? `${num(hitIndex + 1, 0)} of ${num(hits.length, 0)}` : ""}
+            {hits.length ? t("{current} of {total}", { current: num(hitIndex + 1, 0), total: num(hits.length, 0) }) : ""}
           </p>
         </div>
         {(jumpError || searchMsg) && <Notice tone={jumpError ? "error" : "info"}>{jumpError ?? searchMsg}</Notice>}
@@ -290,17 +294,17 @@ export default function HexViewer() {
           bodyClassName="p-0"
           actions={
             <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <FileUp size={13} /> Open another
+              <FileUp size={13} /> {t("Open another")}
             </button>
           }
         >
           {file.size === 0 ? (
-            <p className="p-4 text-sm text-ink-muted">This file is empty (0 bytes).</p>
+            <p className="p-4 text-sm text-ink-muted">{t("This file is empty (0 bytes).")}</p>
           ) : (
             <div className="kp-scroll overflow-x-auto">
               <div className="min-w-[640px] font-mono text-[12.5px]">
                 <div className="flex border-b-2 border-ink bg-butter-soft px-3 py-1 text-[11px] font-bold text-ink-soft" aria-hidden="true">
-                  <span style={{ width: `${offsetWidth + 2}ch` }}>Offset</span>
+                  <span style={{ width: `${offsetWidth + 2}ch` }}>{t("Offset")}</span>
                   <span className="flex">
                     {Array.from({ length: BYTES_PER_ROW }, (_, i) => (
                       <span key={i} className={cn("w-[3ch] text-center", i === 8 && "ml-[1ch]")}>
@@ -316,7 +320,7 @@ export default function HexViewer() {
                   onKeyDown={onKey}
                   onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
                   role="grid"
-                  aria-label="File bytes. Use arrow keys to move the selection, Shift to extend it."
+                  aria-label={t("File bytes. Use arrow keys to move the selection, Shift to extend it.")}
                   className="kp-scroll relative h-[clamp(240px,calc(100dvh-440px),640px)] overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
                 >
                   <div className="relative" style={{ height: virtH }}>
@@ -363,30 +367,30 @@ export default function HexViewer() {
       </div>
 
       <aside className="kp-scroll space-y-3 lg:max-h-[calc(100dvh-200px)] lg:overflow-y-auto">
-        <Panel title="File">
+        <Panel title={msg("File")}>
           <dl className="space-y-1 text-[12.5px]">
             <div className="flex justify-between gap-2">
-              <dt className="text-ink-muted">Size</dt>
+              <dt className="text-ink-muted">{t("Size")}</dt>
               <dd className="font-mono font-bold text-ink">{fmtBytes(file.size)}</dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-ink-muted">Bytes</dt>
+              <dt className="text-ink-muted">{t("Bytes")}</dt>
               <dd className="font-mono font-bold text-ink">{num(file.size, 0)}</dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="shrink-0 text-ink-muted">Detected</dt>
-              <dd className="text-right font-bold text-ink">{type ? type.name : "Unknown binary"}</dd>
+              <dt className="shrink-0 text-ink-muted">{t("Detected")}</dt>
+              <dd className="text-right font-bold text-ink">{type ? t(type.name) : t("Unknown binary")}</dd>
             </div>
           </dl>
-          {file.size > WARN_SIZE && <p className="mt-2 text-[11px] text-ink-muted">Large file: searching may take a few seconds.</p>}
+          {file.size > WARN_SIZE && <p className="mt-2 text-[11px] text-ink-muted">{t("Large file: searching may take a few seconds.")}</p>}
         </Panel>
 
-        <Panel title="Selection">
+        <Panel title={msg("Selection")}>
           {sel && numbers ? (
             <div className="space-y-2 text-[12px]">
               <p className="font-mono text-ink">
                 0x{selStart.toString(16).toUpperCase()} ({num(selStart, 0)})
-                {selLen > 1 && <span className="text-ink-muted"> · {num(selLen, 0)} bytes</span>}
+                {selLen > 1 && <span className="text-ink-muted"> · {t("{count} bytes", { count: num(selLen, 0) })}</span>}
               </p>
               <table className="w-full font-mono text-[11.5px]">
                 <tbody>
@@ -414,14 +418,14 @@ export default function HexViewer() {
                 </tbody>
               </table>
               <div className="flex flex-wrap gap-1.5">
-                <CopyButton text={selectionHex} label="Copy hex" />
-                <CopyButton text={selectionText} label="Copy text" />
-                <DownloadButton data={() => hexDump(data!, selStart, Math.min(selEnd + 1, selStart + COPY_LIMIT))} fileName={`${file.name}.hexdump.txt`} label="Dump" />
+                <CopyButton text={selectionHex} label={msg("Copy hex")} />
+                <CopyButton text={selectionText} label={msg("Copy text")} />
+                <DownloadButton data={() => hexDump(data!, selStart, Math.min(selEnd + 1, selStart + COPY_LIMIT))} fileName={`${file.name}.hexdump.txt`} label={msg("Dump")} />
               </div>
-              <p className="text-[11px] text-ink-muted">Click a byte to select it, Shift-click or Shift + arrows to select a range.</p>
+              <p className="text-[11px] text-ink-muted">{t("Click a byte to select it, Shift-click or Shift + arrows to select a range.")}</p>
             </div>
           ) : (
-            <p className="text-[12px] text-ink-muted">Click a byte to inspect it.</p>
+            <p className="text-[12px] text-ink-muted">{t("Click a byte to inspect it.")}</p>
           )}
         </Panel>
       </aside>

@@ -7,6 +7,8 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { parseCsv } from "../csv/csv-core";
 import { buildTable, DEFAULT_SQL_OPTIONS, DIALECTS, generateSql, sqlTypeName, type ColumnOverride, type Dialect } from "./sql-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Grid = { headers: string[]; types: ColumnOverride[]; rows: string[][] };
 
@@ -23,17 +25,18 @@ const SAMPLE: Grid = {
 const EMPTY: Grid = { headers: ["column_1", "column_2", "column_3"], types: ["auto", "auto", "auto"], rows: [["", "", ""], ["", "", ""], ["", "", ""]] };
 
 const TYPE_OPTIONS: { value: ColumnOverride; label: string }[] = [
-  { value: "auto", label: "Auto" },
-  { value: "text", label: "Text" },
-  { value: "number", label: "Number" },
-  { value: "boolean", label: "Boolean" },
-  { value: "date", label: "Date" },
+  { value: "auto", label: msg("Auto") },
+  { value: "text", label: msg("Text") },
+  { value: "number", label: msg("Number") },
+  { value: "boolean", label: msg("Boolean") },
+  { value: "date", label: msg("Date") },
 ];
 
 const MAX_COLS = 50;
 
 /** A small editable grid → INSERT statements. Paste a block from Excel or Sheets straight into it. */
 export default function SqlInsertGenerator() {
+  const t = useT();
   const [g, setG] = useState<Grid>(SAMPLE);
   const [dialect, setDialect] = useState<Dialect>("mysql");
   const [table, setTable] = useState("products");
@@ -43,7 +46,7 @@ export default function SqlInsertGenerator() {
   const width = g.headers.length;
   const setCell = (r: number, c: number, v: string) => setG((p) => ({ ...p, rows: p.rows.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)) }));
   const setHeader = (c: number, v: string) => setG((p) => ({ ...p, headers: p.headers.map((h, j) => (j === c ? v : h)) }));
-  const setType = (c: number, v: ColumnOverride) => setG((p) => ({ ...p, types: p.types.map((t, j) => (j === c ? v : t)) }));
+  const setType = (c: number, v: ColumnOverride) => setG((p) => ({ ...p, types: p.types.map((type, j) => (j === c ? v : type)) }));
   const addRow = () => setG((p) => ({ ...p, rows: [...p.rows, Array(p.headers.length).fill("")] }));
   const addCol = () =>
     setG((p) => (p.headers.length >= MAX_COLS ? p : { headers: [...p.headers, `column_${p.headers.length + 1}`], types: [...p.types, "auto"], rows: p.rows.map((r) => [...r, ""]) }));
@@ -94,9 +97,9 @@ export default function SqlInsertGenerator() {
 
   const { sql, types } = useMemo(() => {
     const filled = g.rows.filter((r) => r.some((v) => v.trim() !== ""));
-    const t = buildTable(table, g.headers, filled, { overrides: g.types });
-    const out = filled.length || create ? generateSql(t, { ...DEFAULT_SQL_OPTIONS, dialect, createTable: create, batchSize: single ? 1 : 1000, primaryKey: "", notNull: false }) : "";
-    return { sql: out, types: t.columns.map((c) => sqlTypeName(c, dialect)) };
+    const built = buildTable(table, g.headers, filled, { overrides: g.types });
+    const out = filled.length || create ? generateSql(built, { ...DEFAULT_SQL_OPTIONS, dialect, createTable: create, batchSize: single ? 1 : 1000, primaryKey: "", notNull: false }) : "";
+    return { sql: out, types: built.columns.map((c) => sqlTypeName(c, dialect)) };
   }, [g, table, dialect, create, single]);
 
   const cellClass = "w-full min-w-[110px] bg-transparent px-2 py-1.5 font-mono text-[12.5px] text-ink focus:bg-butter-soft focus:outline-none";
@@ -104,27 +107,27 @@ export default function SqlInsertGenerator() {
   return (
     <div className="w-full space-y-3 text-left">
       <div className="flex flex-wrap items-end gap-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-        <SegmentedControl label="Database" size="sm" value={dialect} onChange={setDialect} options={DIALECTS} />
-        <Field label="Table name" htmlFor="ins-table">
+        <SegmentedControl label={msg("Database")} size="sm" value={dialect} onChange={setDialect} options={DIALECTS} />
+        <Field label={msg("Table name")} htmlFor="ins-table">
           <TextInput id="ins-table" value={table} onChange={(e) => setTable(e.target.value)} className="w-40 font-mono" spellCheck={false} />
         </Field>
         <div className="flex flex-wrap gap-x-4 gap-y-2 pb-2">
-          <Checkbox id="ins-create" label="Include CREATE TABLE" checked={create} onChange={setCreate} />
-          <Checkbox id="ins-single" label="One INSERT per row" checked={single} onChange={setSingle} />
+          <Checkbox id="ins-create" label={msg("Include CREATE TABLE")} checked={create} onChange={setCreate} />
+          <Checkbox id="ins-single" label={msg("One INSERT per row")} checked={single} onChange={setSingle} />
         </div>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <Panel
-          title={`Data · ${g.rows.length} × ${width}`}
+          title={t("Data · {rows} × {columns}", { rows: g.rows.length, columns: width })}
           bodyClassName="p-0 flex flex-col"
           className="h-[clamp(300px,calc(100dvh-330px),620px)]"
           actions={
             <>
               <button type="button" onClick={() => setG(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <Sparkles size={13} /> Sample
+                <Sparkles size={13} /> {t("Sample")}
               </button>
-              <button type="button" onClick={() => setG(EMPTY)} aria-label="Clear grid" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+              <button type="button" onClick={() => setG(EMPTY)} aria-label={t("Clear grid")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
                 <Eraser size={14} />
               </button>
             </>
@@ -134,7 +137,7 @@ export default function SqlInsertGenerator() {
             <table className="border-collapse text-left">
               <thead className="sticky top-0 z-10 bg-butter-soft">
                 <tr>
-                  <th className="w-8 border-b-2 border-r border-ink/20 border-b-ink" aria-label="Row" />
+                  <th className="w-8 border-b-2 border-r border-ink/20 border-b-ink" aria-label={t("Row")} />
                   {g.headers.map((h, c) => (
                     <th key={c} scope="col" className="border-b-2 border-r border-ink/20 border-b-ink p-0 align-top">
                       <div className="flex items-center">
@@ -142,11 +145,11 @@ export default function SqlInsertGenerator() {
                           value={h}
                           onChange={(e) => setHeader(c, e.target.value)}
                           onPaste={(e) => onPaste(e, -1, c)}
-                          aria-label={`Column ${c + 1} name`}
+                          aria-label={t("Column {n} name", { n: c + 1 })}
                           spellCheck={false}
                           className={`${cellClass} font-bold`}
                         />
-                        <button type="button" onClick={() => removeCol(c)} disabled={width <= 1} aria-label={`Remove column ${h || c + 1}`} className="mr-1 rounded p-0.5 text-ink-muted hover:bg-coral-soft hover:text-ink disabled:opacity-30">
+                        <button type="button" onClick={() => removeCol(c)} disabled={width <= 1} aria-label={t("Remove column {name}", { name: h || c + 1 })} className="mr-1 rounded p-0.5 text-ink-muted hover:bg-coral-soft hover:text-ink disabled:opacity-30">
                           <X size={12} />
                         </button>
                       </div>
@@ -154,12 +157,12 @@ export default function SqlInsertGenerator() {
                         <select
                           value={g.types[c]}
                           onChange={(e) => setType(c, e.target.value as ColumnOverride)}
-                          aria-label={`Column ${h || c + 1} type`}
+                          aria-label={t("Column {name} type", { name: h || c + 1 })}
                           className="cursor-pointer rounded border border-ink/30 bg-white px-1 py-0.5 text-[11px] font-semibold text-ink"
                         >
-                          {TYPE_OPTIONS.map((t) => (
-                            <option key={t.value} value={t.value}>
-                              {t.label}
+                          {TYPE_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {t(o.label)}
                             </option>
                           ))}
                         </select>
@@ -168,7 +171,7 @@ export default function SqlInsertGenerator() {
                     </th>
                   ))}
                   <th className="border-b-2 border-ink px-1">
-                    <button type="button" onClick={addCol} disabled={width >= MAX_COLS} aria-label="Add column" className="rounded-md p-1 text-ink hover:bg-butter disabled:opacity-30">
+                    <button type="button" onClick={addCol} disabled={width >= MAX_COLS} aria-label={t("Add column")} className="rounded-md p-1 text-ink hover:bg-butter disabled:opacity-30">
                       <Plus size={14} />
                     </button>
                   </th>
@@ -179,13 +182,13 @@ export default function SqlInsertGenerator() {
                   <tr key={r} className="group border-b border-ink/10 odd:bg-white even:bg-cream/60">
                     <td className="border-r border-ink/20 px-1 text-center font-mono text-[10.5px] text-ink-muted">
                       <span className="group-hover:hidden">{r + 1}</span>
-                      <button type="button" onClick={() => removeRow(r)} aria-label={`Remove row ${r + 1}`} className="hidden rounded p-0.5 hover:bg-coral-soft group-hover:inline-flex">
+                      <button type="button" onClick={() => removeRow(r)} aria-label={t("Remove row {n}", { n: r + 1 })} className="hidden rounded p-0.5 hover:bg-coral-soft group-hover:inline-flex">
                         <X size={12} />
                       </button>
                     </td>
                     {row.map((v, c) => (
                       <td key={c} className="border-r border-ink/10 p-0">
-                        <input value={v} onChange={(e) => setCell(r, c, e.target.value)} onPaste={(e) => onPaste(e, r, c)} aria-label={`Row ${r + 1}, ${g.headers[c]}`} spellCheck={false} className={cellClass} />
+                        <input value={v} onChange={(e) => setCell(r, c, e.target.value)} onPaste={(e) => onPaste(e, r, c)} aria-label={t("Row {n}, {column}", { n: r + 1, column: g.headers[c] })} spellCheck={false} className={cellClass} />
                       </td>
                     ))}
                     <td />
@@ -196,9 +199,9 @@ export default function SqlInsertGenerator() {
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t-2 border-ink bg-cream px-3 py-2">
             <button type="button" onClick={addRow} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-              <Plus size={13} /> Row
+              <Plus size={13} /> {t("Row")}
             </button>
-            <p className="text-[11px] text-ink-muted">Tip: copy cells from Excel or Google Sheets and paste into any cell. Paste into a column name to use the first line as names.</p>
+            <p className="text-[11px] text-ink-muted">{t("Tip: copy cells from Excel or Google Sheets and paste into any cell. Paste into a column name to use the first line as names.")}</p>
           </div>
         </Panel>
 
@@ -213,7 +216,7 @@ export default function SqlInsertGenerator() {
             </>
           }
         >
-          <pre className="kp-scroll h-full overflow-auto whitespace-pre p-3 font-mono text-[12.5px] leading-relaxed text-ink">{sql || <span className="text-ink-muted">Type values into the grid to see INSERT statements.</span>}</pre>
+          <pre className="kp-scroll h-full overflow-auto whitespace-pre p-3 font-mono text-[12.5px] leading-relaxed text-ink">{sql || <span className="text-ink-muted">{t("Type values into the grid to see INSERT statements.")}</span>}</pre>
         </Panel>
       </div>
     </div>

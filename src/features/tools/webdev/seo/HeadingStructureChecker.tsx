@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Notice, SecondaryButton, TextArea } from "@/features/tools/core/ui";
 import { Panel, StatGrid } from "@/features/tools/kit/ui";
 import { extractHeadings } from "./seo-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `<h1>Complete Guide to Browser PDF Tools</h1>
 <h2>1. Merging & Splitting PDFs</h2>
@@ -13,12 +15,13 @@ const SAMPLE = `<h1>Complete Guide to Browser PDF Tools</h1>
 <h2>Frequently Asked Questions</h2>`;
 
 export default function HeadingStructureChecker() {
+  const t = useT();
   const [html, setHtml] = useState(SAMPLE);
-  const { headings, warnings } = useMemo(() => extractHeadings(html), [html]);
+  const { headings, warnings } = useMemo(() => extractHeadings(html, t), [html, t]);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="HTML markup" actions={<SecondaryButton onClick={() => setHtml(SAMPLE)}>Sample</SecondaryButton>}>
+      <Panel title={msg("HTML markup")} actions={<SecondaryButton onClick={() => setHtml(SAMPLE)}>{t("Sample")}</SecondaryButton>}>
         <TextArea rows={14} value={html} onChange={(e) => setHtml(e.target.value)} className="kp-scroll font-mono text-xs" spellCheck={false} />
       </Panel>
 
@@ -26,9 +29,9 @@ export default function HeadingStructureChecker() {
         <StatGrid
           columns={3}
           items={[
-            { label: "Total headings", value: String(headings.length) },
-            { label: "H1 count", value: String(headings.filter((h) => h.level === 1).length) },
-            { label: "Hierarchy warnings", value: String(warnings.length) },
+            { label: msg("Total headings"), value: String(headings.length) },
+            { label: msg("H1 count"), value: String(headings.filter((h) => h.level === 1).length) },
+            { label: msg("Hierarchy warnings"), value: String(warnings.length) },
           ]}
         />
 
@@ -39,12 +42,12 @@ export default function HeadingStructureChecker() {
             ))}
           </div>
         ) : (
-          headings.length > 0 && <Notice tone="info">Heading hierarchy follows sequential H1 → H2 → H3 nesting with no skipped levels.</Notice>
+          headings.length > 0 && <Notice tone="info">{t("Heading hierarchy follows sequential H1 → H2 → H3 nesting with no skipped levels.")}</Notice>
         )}
 
-        <Panel title="Document outline">
+        <Panel title={msg("Document outline")}>
           {headings.length === 0 ? (
-            <p className="text-sm text-ink-muted">No &lt;h1&gt;–&lt;h6&gt; tags detected yet.</p>
+            <p className="text-sm text-ink-muted">{t("No <h1>–<h6> tags detected yet.")}</p>
           ) : (
             <ul className="space-y-1.5">
               {headings.map((h, i) => (
