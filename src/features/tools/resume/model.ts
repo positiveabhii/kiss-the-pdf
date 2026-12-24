@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+
 /**
  * The resume data model: what the editor edits, what is saved in the browser,
  * exported as JSON and laid out into pages. Pure and DOM-free (unit-tested).
@@ -107,93 +109,93 @@ export type KindInfo = {
 };
 
 export const KIND_INFO: Record<SectionKind, KindInfo> = {
-  summary: { label: "Summary", title: "Summary", fields: {}, text: true, hint: "Two to four lines: who you are, your strongest skills and what you want next." },
+  summary: { label: msg("Summary"), title: msg("Summary"), fields: {}, text: true, hint: msg("Two to four lines: who you are, your strongest skills and what you want next.") },
   experience: {
-    label: "Experience",
-    title: "Experience",
-    fields: { title: "Job title", subtitle: "Company", location: "Location", dates: "Dates", bullets: "Achievements (one per line)" },
-    placeholders: { title: "Senior Software Engineer", subtitle: "Company name", location: "City, Country", bullets: "Cut checkout latency by 38% by moving pricing to a cached service\nLed a team of 4 engineers…" },
-    addLabel: "Add job",
+    label: msg("Experience"),
+    title: msg("Experience"),
+    fields: { title: msg("Job title"), subtitle: msg("Company"), location: msg("Location"), dates: msg("Dates"), bullets: msg("Achievements (one per line)") },
+    placeholders: { title: msg("Senior Software Engineer"), subtitle: msg("Company name"), location: msg("City, Country"), bullets: msg("Cut checkout latency by 38% by moving pricing to a cached service\nLed a team of 4 engineers…") },
+    addLabel: msg("Add job"),
   },
   education: {
-    label: "Education",
-    title: "Education",
-    fields: { title: "Degree or course", subtitle: "School or university", location: "Location", dates: "Dates", meta: "Score (CGPA, %, GPA)", bullets: "Highlights (optional, one per line)" },
-    placeholders: { title: "B.Tech, Computer Science", subtitle: "University name", meta: "CGPA 8.7/10", bullets: "Relevant coursework: Data Structures, DBMS, Operating Systems" },
-    addLabel: "Add education",
+    label: msg("Education"),
+    title: msg("Education"),
+    fields: { title: msg("Degree or course"), subtitle: msg("School or university"), location: msg("Location"), dates: msg("Dates"), meta: msg("Score (CGPA, %, GPA)"), bullets: msg("Highlights (optional, one per line)") },
+    placeholders: { title: msg("B.Tech, Computer Science"), subtitle: msg("University name"), meta: msg("CGPA 8.7/10"), bullets: msg("Relevant coursework: Data Structures, DBMS, Operating Systems") },
+    addLabel: msg("Add education"),
   },
   projects: {
-    label: "Projects",
-    title: "Projects",
-    fields: { title: "Project", subtitle: "Role or context", meta: "Tools and tech", link: "Link", dates: "Dates", bullets: "What you built and the result (one per line)" },
-    placeholders: { title: "Expense splitter app", subtitle: "Personal project", meta: "React, Node.js, PostgreSQL", link: "github.com/you/project" },
-    addLabel: "Add project",
+    label: msg("Projects"),
+    title: msg("Projects"),
+    fields: { title: msg("Project"), subtitle: msg("Role or context"), meta: msg("Tools and tech"), link: msg("Link"), dates: msg("Dates"), bullets: msg("What you built and the result (one per line)") },
+    placeholders: { title: msg("Expense splitter app"), subtitle: msg("Personal project"), meta: msg("React, Node.js, PostgreSQL"), link: msg("github.com/you/project") },
+    addLabel: msg("Add project"),
   },
   skills: {
-    label: "Skills",
-    title: "Skills",
-    fields: { title: "Group", subtitle: "Skills (comma separated)", level: "Level (optional)" },
-    placeholders: { title: "Languages", subtitle: "Python, SQL, TypeScript" },
-    addLabel: "Add skill group",
-    hint: "Group related skills (Languages, Tools, Cloud). A level is optional and only drawn by templates that show bars.",
+    label: msg("Skills"),
+    title: msg("Skills"),
+    fields: { title: msg("Group"), subtitle: msg("Skills (comma separated)"), level: msg("Level (optional)") },
+    placeholders: { title: msg("Languages"), subtitle: msg("Python, SQL, TypeScript") },
+    addLabel: msg("Add skill group"),
+    hint: msg("Group related skills (Languages, Tools, Cloud). A level is optional and only drawn by templates that show bars."),
   },
   certifications: {
-    label: "Certifications",
-    title: "Certifications",
-    fields: { title: "Certification", subtitle: "Issued by", date: "Date", meta: "Credential ID (optional)", link: "Link" },
-    placeholders: { title: "AWS Certified Solutions Architect – Associate", subtitle: "Amazon Web Services" },
-    addLabel: "Add certification",
+    label: msg("Certifications"),
+    title: msg("Certifications"),
+    fields: { title: msg("Certification"), subtitle: msg("Issued by"), date: msg("Date"), meta: msg("Credential ID (optional)"), link: msg("Link") },
+    placeholders: { title: msg("AWS Certified Solutions Architect – Associate"), subtitle: msg("Amazon Web Services") },
+    addLabel: msg("Add certification"),
   },
   awards: {
-    label: "Awards",
-    title: "Awards & Achievements",
-    fields: { title: "Award or achievement", subtitle: "Awarded by", date: "Date", meta: "Detail (optional)" },
-    placeholders: { title: "Employee of the Quarter", subtitle: "Company or organisation", meta: "Top 1% of 2,400 engineers" },
-    addLabel: "Add award",
+    label: msg("Awards"),
+    title: msg("Awards & Achievements"),
+    fields: { title: msg("Award or achievement"), subtitle: msg("Awarded by"), date: msg("Date"), meta: msg("Detail (optional)") },
+    placeholders: { title: msg("Employee of the Quarter"), subtitle: msg("Company or organisation"), meta: msg("Top 1% of 2,400 engineers") },
+    addLabel: msg("Add award"),
   },
   languages: {
-    label: "Languages",
-    title: "Languages",
-    fields: { title: "Language", subtitle: "Proficiency", level: "Level (optional)" },
-    placeholders: { title: "Hindi", subtitle: "Native / Fluent / Professional / B2" },
-    addLabel: "Add language",
+    label: msg("Languages"),
+    title: msg("Languages"),
+    fields: { title: msg("Language"), subtitle: msg("Proficiency"), level: msg("Level (optional)") },
+    placeholders: { title: msg("Hindi"), subtitle: msg("Native / Fluent / Professional / B2") },
+    addLabel: msg("Add language"),
   },
   volunteering: {
-    label: "Volunteering",
-    title: "Volunteering",
-    fields: { title: "Role", subtitle: "Organisation", location: "Location", dates: "Dates", bullets: "What you did (one per line)" },
-    placeholders: { title: "Volunteer mentor", subtitle: "Organisation name" },
-    addLabel: "Add volunteering",
+    label: msg("Volunteering"),
+    title: msg("Volunteering"),
+    fields: { title: msg("Role"), subtitle: msg("Organisation"), location: msg("Location"), dates: msg("Dates"), bullets: msg("What you did (one per line)") },
+    placeholders: { title: msg("Volunteer mentor"), subtitle: msg("Organisation name") },
+    addLabel: msg("Add volunteering"),
   },
   publications: {
-    label: "Publications",
-    title: "Publications",
-    fields: { title: "Title", subtitle: "Journal, conference or publisher", meta: "Authors", date: "Date", link: "Link (DOI or URL)" },
-    placeholders: { title: "Paper or article title", meta: "Rao N., Iyer K.", link: "doi.org/10.xxxx/xxxxx" },
-    addLabel: "Add publication",
+    label: msg("Publications"),
+    title: msg("Publications"),
+    fields: { title: msg("Title"), subtitle: msg("Journal, conference or publisher"), meta: msg("Authors"), date: msg("Date"), link: msg("Link (DOI or URL)") },
+    placeholders: { title: msg("Paper or article title"), meta: msg("Rao N., Iyer K."), link: msg("doi.org/10.xxxx/xxxxx") },
+    addLabel: msg("Add publication"),
   },
   list: {
-    label: "Simple list",
-    title: "Interests",
-    fields: { title: "Item" },
-    placeholders: { title: "Trail running" },
-    addLabel: "Add item",
-    hint: "Short items shown on one line, e.g. interests, coursework or tools.",
+    label: msg("Simple list"),
+    title: msg("Interests"),
+    fields: { title: msg("Item") },
+    placeholders: { title: msg("Trail running") },
+    addLabel: msg("Add item"),
+    hint: msg("Short items shown on one line, e.g. interests, coursework or tools."),
   },
   details: {
-    label: "Personal details",
-    title: "Personal Details",
-    fields: { title: "Label", subtitle: "Value" },
-    placeholders: { title: "Date of birth", subtitle: "14 March 1996" },
-    addLabel: "Add detail",
-    hint: "Common in Indian and some Gulf and European CVs. Leave this out for US, UK, Canadian and Australian applications.",
+    label: msg("Personal details"),
+    title: msg("Personal Details"),
+    fields: { title: msg("Label"), subtitle: msg("Value") },
+    placeholders: { title: msg("Date of birth"), subtitle: msg("14 March 1996") },
+    addLabel: msg("Add detail"),
+    hint: msg("Common in Indian and some Gulf and European CVs. Leave this out for US, UK, Canadian and Australian applications."),
   },
-  text: { label: "Free text", title: "Declaration", fields: {}, text: true, hint: "A paragraph such as an objective, declaration or cover note." },
+  text: { label: msg("Free text"), title: msg("Declaration"), fields: {}, text: true, hint: msg("A paragraph such as an objective, declaration or cover note.") },
   custom: {
-    label: "Custom section",
-    title: "Leadership",
-    fields: { title: "Title", subtitle: "Organisation", location: "Location", dates: "Dates", meta: "Detail", link: "Link", bullets: "Points (one per line)" },
-    addLabel: "Add entry",
+    label: msg("Custom section"),
+    title: msg("Leadership"),
+    fields: { title: msg("Title"), subtitle: msg("Organisation"), location: msg("Location"), dates: msg("Dates"), meta: msg("Detail"), link: msg("Link"), bullets: msg("Points (one per line)") },
+    addLabel: msg("Add entry"),
   },
 };
 
@@ -296,9 +298,9 @@ function normEntry(v: unknown): Entry {
 export function normalizeResume(input: unknown): Resume {
   let v = input;
   if (v && typeof v === "object" && "resume" in v && (v as { format?: unknown }).format === RESUME_FILE_FORMAT) v = (v as { resume: unknown }).resume;
-  if (!v || typeof v !== "object") throw new Error("This file isn't a resume saved by KissThePDF Resume Maker.");
+  if (!v || typeof v !== "object") throw new Error(msg("This file isn't a resume saved by KissThePDF Resume Maker."));
   const o = v as Record<string, unknown>;
-  if (!o.contact && !Array.isArray(o.sections)) throw new Error("This JSON has no contact details or sections, so it isn't a saved resume.");
+  if (!o.contact && !Array.isArray(o.sections)) throw new Error(msg("This JSON has no contact details or sections, so it isn't a saved resume."));
   const c = (o.contact && typeof o.contact === "object" ? o.contact : {}) as Record<string, unknown>;
   const photo = str(c.photo, 2_000_000);
   const contact: Contact = {
@@ -368,7 +370,7 @@ export function resumeToJson(r: Resume): string {
 // ---------------------------------------------------------------------------
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH = [msg("January"), msg("February"), msg("March"), msg("April"), msg("May"), msg("June"), msg("July"), msg("August"), msg("September"), msg("October"), msg("November"), msg("December")];
 export const MONTH_NAMES = MONTH;
 
 /** "2021-04" → "Apr 2021" (or another format); "2021" stays "2021". */

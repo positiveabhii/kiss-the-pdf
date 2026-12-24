@@ -38,6 +38,10 @@ import {
   type OpResult,
 } from "./ops";
 import type { ColumnProfile } from "./profile";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
+const EN: Translate = makeTranslate(undefined);
 
 /** Rows sent as a sample. */
 export const SAMPLE_ROWS = 30;
@@ -58,7 +62,7 @@ export function tableSample(table: Table, rows = SAMPLE_ROWS): string {
 }
 
 const requireTable = (table: Table) => {
-  if (!table.headers.length) throw new AiInputError("Open a CSV file first");
+  if (!table.headers.length) throw new AiInputError(msg("Open a CSV file first"));
 };
 
 // ---------------------------------------------------------------- viewer
@@ -66,12 +70,12 @@ const requireTable = (table: Table) => {
 export function askCsvAction(table: Table): AiAction<string> {
   return defineAiAction({
     id: "ask",
-    label: "Ask about the data",
-    description: `Sends the column names, their types and the first ${SAMPLE_ROWS} rows (not the whole file). Answers about the full file are estimates from that sample.`,
+    label: msg("Ask about the data"),
+    description: msg("Sends the column names, their types and the first 30 rows (not the whole file). Answers about the full file are estimates from that sample."),
     input: {
-      label: "Your question",
+      label: msg("Your question"),
       required: true,
-      placeholder: "e.g. What does each column mean? Which columns look like IDs?",
+      placeholder: msg("e.g. What does each column mean? Which columns look like IDs?"),
       examples: ["What is this data about?", "Which columns could be used to join with another table?", "What would you check before importing this into a database?"],
     },
     system:
@@ -86,8 +90,8 @@ export function askCsvAction(table: Table): AiAction<string> {
 export function explainColumnsAction(table: Table): AiAction<string> {
   return defineAiAction({
     id: "columns",
-    label: "Explain the columns",
-    description: `Describes what each column most likely holds, from the names, types and first ${SAMPLE_ROWS} rows.`,
+    label: msg("Explain the columns"),
+    description: msg("Describes what each column most likely holds, from the names, types and first 30 rows."),
     system: "Explain a CSV's columns: for each one give its likely meaning, unit or format, and anything odd in the sample. Use a compact Markdown list.",
     prompt: () => {
       requireTable(table);
@@ -118,63 +122,63 @@ const OPS = ["trim", "case", "replace", "dedupe", "fillMissing", "dropRowsWithMi
 const CASES = ["upper", "lower", "title", "sentence"] as const;
 const FILLS = ["value", "mean", "median", "mode", "previous", "next"] as const;
 
-function colIndex(table: Table, name: string): number {
+function colIndex(table: Table, name: string, t: Translate = EN): number {
   const exact = table.headers.indexOf(name);
   if (exact >= 0) return exact;
   const i = table.headers.findIndex((h) => h.toLowerCase() === name.trim().toLowerCase());
-  if (i < 0) throw new AiError(`The suggestion refers to a column "${name}" that isn't in the file. Try again, or name the column exactly.`, "format");
+  if (i < 0) throw new AiError(t('The suggestion refers to a column "{name}" that isn\'t in the file. Try again, or name the column exactly.', { name }), "format");
   return i;
 }
-const cols = (table: Table, names?: string[]) => (names && names.length ? names.map((n) => colIndex(table, n)) : undefined);
+const cols = (table: Table, names: string[] | undefined, t: Translate) => (names && names.length ? names.map((n) => colIndex(table, n, t)) : undefined);
 
 /** Run one step with the cleaner's own operations. */
-export function runCleanStep(table: Table, s: CleanStep): OpResult {
+export function runCleanStep(table: Table, s: CleanStep, t: Translate = EN): OpResult {
   switch (s.op) {
     case "trim":
-      return trimCells(table, cols(table, s.columns), s.collapse);
+      return trimCells(table, cols(table, s.columns, t), s.collapse, t);
     case "case":
-      return changeCase(table, cols(table, s.columns), s.mode);
+      return changeCase(table, cols(table, s.columns, t), s.mode, t);
     case "replace":
-      return findReplace(table, cols(table, s.columns), s.find, s.replace, { regex: s.regex, matchCase: s.matchCase, wholeCell: s.wholeCell });
+      return findReplace(table, cols(table, s.columns, t), s.find, s.replace, { regex: s.regex, matchCase: s.matchCase, wholeCell: s.wholeCell }, t);
     case "dedupe":
-      return removeDuplicates(table, { cols: cols(table, s.columns), ignoreCase: s.ignoreCase, trim: s.trim, keep: s.keep });
+      return removeDuplicates(table, { cols: cols(table, s.columns, t), ignoreCase: s.ignoreCase, trim: s.trim, keep: s.keep }, t);
     case "fillMissing":
-      return fillMissing(table, cols(table, s.columns), s.mode, s.value ?? "");
+      return fillMissing(table, cols(table, s.columns, t), s.mode, s.value ?? "", false, t);
     case "dropRowsWithMissing":
-      return dropRowsWithMissing(table, cols(table, s.columns));
+      return dropRowsWithMissing(table, cols(table, s.columns, t), false, t);
     case "dropEmptyRows":
-      return dropEmptyRows(table);
+      return dropEmptyRows(table, true, t);
     case "dropEmptyColumns":
-      return dropEmptyColumns(table);
+      return dropEmptyColumns(table, true, t);
     case "deleteColumns":
-      return deleteColumns(table, cols(table, s.columns) ?? []);
+      return deleteColumns(table, cols(table, s.columns, t) ?? [], t);
     case "renameColumn":
-      return renameColumn(table, colIndex(table, s.column), s.name);
+      return renameColumn(table, colIndex(table, s.column, t), s.name, t);
     case "splitColumn":
-      return splitColumn(table, colIndex(table, s.column), { separator: s.separator, regex: s.regex, names: s.names });
+      return splitColumn(table, colIndex(table, s.column, t), { separator: s.separator, regex: s.regex, names: s.names }, t);
     case "mergeColumns":
-      return mergeColumns(table, cols(table, s.columns) ?? [], { separator: s.separator, name: s.name });
+      return mergeColumns(table, cols(table, s.columns, t) ?? [], { separator: s.separator, name: s.name }, t);
   }
 }
 
 /** Run every step in order; one combined result for a single undo entry. */
-export function runCleanPlan(table: Table, steps: CleanStep[]): OpResult {
-  let t = table;
+export function runCleanPlan(table: Table, steps: CleanStep[], t: Translate = EN): OpResult {
+  let current = table;
   let changed = 0;
   const messages: string[] = [];
   for (const s of steps) {
     let r: OpResult;
     try {
-      r = runCleanStep(t, s);
+      r = runCleanStep(current, s, t);
     } catch (e) {
       if (e instanceof AiError) throw e;
-      throw new AiError(`A suggested step couldn't run: ${e instanceof Error ? e.message : String(e)}`, "format");
+      throw new AiError(t("A suggested step couldn't run: {error}", { error: e instanceof Error ? e.message : String(e) }), "format");
     }
-    t = r.table;
+    current = r.table;
     changed += r.changed;
     messages.push(r.message);
   }
-  return { table: t, changed, message: messages.join(" ") };
+  return { table: current, changed, message: messages.join(" ") };
 }
 
 const strs = (v: unknown) => (Array.isArray(v) ? v.map((x) => optString(x)).filter(Boolean) : undefined);
@@ -213,47 +217,52 @@ export function parseCleanStep(v: unknown): CleanStep {
 }
 
 /** One line per step, for the preview. */
-export function describeStep(s: CleanStep): string {
-  const on = "columns" in s && s.columns?.length ? ` in ${s.columns.join(", ")}` : "";
+export function describeStep(s: CleanStep, t: Translate = EN): string {
+  const names = "columns" in s && s.columns?.length ? s.columns.join(", ") : "";
+  const scoped = (step: string) => (names ? t("{step} in {columns}", { step, columns: names }) : step);
   switch (s.op) {
     case "trim":
-      return `Trim spaces${on}${s.collapse ? " (and collapse double spaces)" : ""}`;
+      return scoped(t("Trim spaces")) + (s.collapse ? ` ${t("(and collapse double spaces)")}` : "");
     case "case":
-      return `Change case to ${s.mode}${on}`;
+      return scoped(t("Change case to {mode}", { mode: s.mode }));
     case "replace":
-      return `Replace ${s.regex ? "pattern " : ""}"${s.find}" with "${s.replace}"${on}`;
+      return scoped(s.regex ? t('Replace pattern "{find}" with "{replace}"', { find: s.find, replace: s.replace }) : t('Replace "{find}" with "{replace}"', { find: s.find, replace: s.replace }));
     case "dedupe":
-      return `Remove duplicate rows${"columns" in s && s.columns?.length ? ` by ${s.columns.join(", ")}` : ""}`;
+      return names ? t("Remove duplicate rows by {columns}", { columns: names }) : t("Remove duplicate rows");
     case "fillMissing":
-      return `Fill blanks with ${s.mode === "value" ? `"${s.value ?? ""}"` : `the ${s.mode}`}${on}`;
+      return scoped(s.mode === "value" ? t('Fill blanks with "{value}"', { value: s.value ?? "" }) : t("Fill blanks with the {mode}", { mode: s.mode }));
     case "dropRowsWithMissing":
-      return `Delete rows with blanks${on}`;
+      return scoped(t("Delete rows with blanks"));
     case "dropEmptyRows":
-      return "Delete empty rows";
+      return t("Delete empty rows");
     case "dropEmptyColumns":
-      return "Delete empty columns";
+      return t("Delete empty columns");
     case "deleteColumns":
-      return `Delete columns ${s.columns.join(", ")}`;
+      return t("Delete columns {columns}", { columns: s.columns.join(", ") });
     case "renameColumn":
-      return `Rename "${s.column}" to "${s.name}"`;
-    case "splitColumn":
-      return `Split "${s.column}" on "${s.separator}"${s.names?.length ? ` into ${s.names.join(", ")}` : ""}`;
-    case "mergeColumns":
-      return `Merge ${s.columns.join(" + ")}${s.name ? ` into "${s.name}"` : ""}`;
+      return t('Rename "{old}" to "{name}"', { old: s.column, name: s.name });
+    case "splitColumn": {
+      const step = t('Split "{name}" on "{separator}"', { name: s.column, separator: s.separator });
+      return s.names?.length ? t("{step} into {columns}", { step, columns: s.names.join(", ") }) : step;
+    }
+    case "mergeColumns": {
+      const step = t("Merge {columns}", { columns: s.columns.join(" + ") });
+      return s.name ? t("{step} into {columns}", { step, columns: `"${s.name}"` }) : step;
+    }
   }
 }
 
 const COLS_SCHEMA = { type: "array", items: { type: "string" }, description: "Exact column names; omit for all columns" };
 
-export function cleanPlanAction(table: Table, apply: (plan: CleanPlan) => void): AiAction<CleanPlan> {
+export function cleanPlanAction(table: Table, apply: (plan: CleanPlan) => void, t: Translate = EN): AiAction<CleanPlan> {
   return defineAiAction({
     id: "clean",
-    label: "Describe a cleaning step",
-    description: `Say what you want in plain words. AI turns it into the cleaner's own steps, checked against your columns; nothing changes until you click Apply, and Undo reverses it. Sends column names and the first ${SAMPLE_ROWS} rows.`,
+    label: msg("Describe a cleaning step"),
+    description: msg("Say what you want in plain words. AI turns it into the cleaner's own steps, checked against your columns; nothing changes until you click Apply, and Undo reverses it. Sends column names and the first 30 rows."),
     input: {
-      label: "What should change?",
+      label: msg("What should change?"),
       required: true,
-      placeholder: "e.g. Make emails lowercase, remove duplicate customers by email, and fill missing cities with Unknown",
+      placeholder: msg("e.g. Make emails lowercase, remove duplicate customers by email, and fill missing cities with Unknown"),
       examples: ["Trim spaces everywhere and remove empty rows", "Split full name into first and last name", "Replace N/A with blank in every column"],
     },
     system: [
@@ -307,12 +316,12 @@ export function cleanPlanAction(table: Table, apply: (plan: CleanPlan) => void):
         const o = asObject(v);
         const steps = asArray(o.steps, "the list of steps").map(parseCleanStep);
         // Dry-run on a small slice so a wrong column name fails here, not on Apply.
-        if (steps.length) runCleanPlan({ headers: table.headers, rows: table.rows.slice(0, 50) }, steps);
+        if (steps.length) runCleanPlan({ headers: table.headers, rows: table.rows.slice(0, 50) }, steps, t);
         return { steps, summary: optString(o.summary) };
       },
     },
     apply,
-    applyLabel: (p) => (p.steps.length ? `Apply ${p.steps.length} step${p.steps.length === 1 ? "" : "s"}` : "Nothing to apply"),
+    applyLabel: (p) => (p.steps.length === 1 ? t("Apply 1 step") : p.steps.length ? t("Apply {count} steps", { count: p.steps.length }) : t("Nothing to apply")),
   });
 }
 
@@ -341,15 +350,15 @@ export function profileSummary(profiles: ColumnProfile[], rows: number, duplicat
 export function explainProfileAction(get: () => { profiles: ColumnProfile[]; rows: number; duplicates: number; done: boolean }): AiAction<string> {
   return defineAiAction({
     id: "profile",
-    label: "Explain the profile",
-    description: "Sends the computed column profile (types, blanks, ranges and the five most common values per column), not your rows. You get a plain-English read-out and a list of data-quality issues to fix.",
-    input: { label: "Anything to focus on?", placeholder: "e.g. Is this ready to import into our CRM?" },
+    label: msg("Explain the profile"),
+    description: msg("Sends the computed column profile (types, blanks, ranges and the five most common values per column), not your rows. You get a plain-English read-out and a list of data-quality issues to fix."),
+    input: { label: msg("Anything to focus on?"), placeholder: msg("e.g. Is this ready to import into our CRM?") },
     system:
       "You review a CSV column profile. Give: a two-sentence overview of the dataset; then 'Data-quality issues' as a prioritised list (blanks, type mismatches, outliers, duplicates, suspicious codes), each with the column and a concrete fix; then 'Worth a look' with interesting patterns. Base everything on the numbers given.",
     prompt: (focus) => {
       const s = get();
-      if (!s.profiles.length) throw new AiInputError("Open a CSV file first");
-      if (!s.done) throw new AiInputError("Wait for profiling to finish");
+      if (!s.profiles.length) throw new AiInputError(msg("Open a CSV file first"));
+      if (!s.done) throw new AiInputError(msg("Wait for profiling to finish"));
       return `${dataBlock("Column profile", profileSummary(s.profiles, s.rows, s.duplicates))}${focus ? `\n\nFocus: ${focus}` : ""}`;
     },
   });
@@ -364,22 +373,22 @@ const AGGS = ["sum", "avg", "count", "min", "max"] as const;
 const SORTS = ["original", "x", "value-desc", "value-asc"] as const;
 
 /** Check a suggestion against the table's columns (Y and scatter X must be numeric). */
-export function parseChartSuggestion(v: unknown, headers: string[], numeric: number[]): ChartSuggestion {
+export function parseChartSuggestion(v: unknown, headers: string[], numeric: number[], t: Translate = EN): ChartSuggestion {
   const o = asObject(v);
   const type = asEnum(o.type, CHART_TYPES, "bar");
   const find = (name: unknown) => {
     const n = optString(name).trim().toLowerCase();
     const i = headers.findIndex((h) => h.toLowerCase() === n);
-    if (i < 0) throw new AiError(`The suggestion uses a column "${optString(name)}" that isn't in the file. Try again.`, "format");
+    if (i < 0) throw new AiError(t('The suggestion uses a column "{name}" that isn\'t in the file. Try again.', { name: optString(name) }), "format");
     return i;
   };
   const ys = (Array.isArray(o.y) ? o.y : o.y ? [o.y] : []).map(find);
   const agg = asEnum(o.agg, AGGS, ys.length ? "sum" : "count");
-  for (const y of ys) if (!numeric.includes(y)) throw new AiError(`"${headers[y]}" isn't a number column, so it can't be the value axis. Try again.`, "format");
+  for (const y of ys) if (!numeric.includes(y)) throw new AiError(t('"{name}" isn\'t a number column, so it can\'t be the value axis. Try again.', { name: headers[y] }), "format");
   const x = type === "histogram" ? (ys[0] ?? 0) : find(o.x);
-  if (type === "scatter" && !numeric.includes(x)) throw new AiError("A scatter plot needs a number column on X. Try again.", "format");
-  if ((type === "scatter" || type === "histogram") && !ys.length) throw new AiError("The suggestion is missing the number column. Try again.", "format");
-  if (type !== "scatter" && type !== "histogram" && agg !== "count" && !ys.length) throw new AiError("The suggestion is missing a value column. Try again.", "format");
+  if (type === "scatter" && !numeric.includes(x)) throw new AiError(msg("A scatter plot needs a number column on X. Try again."), "format");
+  if ((type === "scatter" || type === "histogram") && !ys.length) throw new AiError(msg("The suggestion is missing the number column. Try again."), "format");
+  if (type !== "scatter" && type !== "histogram" && agg !== "count" && !ys.length) throw new AiError(msg("The suggestion is missing a value column. Try again."), "format");
   return {
     type,
     x,
@@ -392,15 +401,15 @@ export function parseChartSuggestion(v: unknown, headers: string[], numeric: num
   };
 }
 
-export function suggestChartAction(table: Table, numeric: number[], apply: (s: ChartSuggestion) => void): AiAction<ChartSuggestion> {
+export function suggestChartAction(table: Table, numeric: number[], apply: (s: ChartSuggestion) => void, t: Translate = EN): AiAction<ChartSuggestion> {
   return defineAiAction({
     id: "chart",
-    label: "Suggest a chart",
-    description: `Ask a question about the data and AI picks the chart type, columns and summary. Sends column names, types and the first ${SAMPLE_ROWS} rows; the chart itself is drawn from all rows, in your browser.`,
+    label: msg("Suggest a chart"),
+    description: msg("Ask a question about the data and AI picks the chart type, columns and summary. Sends column names, types and the first 30 rows; the chart itself is drawn from all rows, in your browser."),
     input: {
-      label: "What do you want to see?",
+      label: msg("What do you want to see?"),
       required: true,
-      placeholder: "e.g. Which region sells the most? How did revenue change over time?",
+      placeholder: msg("e.g. Which region sells the most? How did revenue change over time?"),
       examples: ["Compare totals by category", "Show the trend over time", "Is price related to rating?", "How are the values distributed?"],
     },
     system: [
@@ -429,9 +438,9 @@ export function suggestChartAction(table: Table, numeric: number[], apply: (s: C
         },
         required: ["type", "x", "y", "agg"],
       },
-      parse: (v) => parseChartSuggestion(v, table.headers, numeric),
+      parse: (v) => parseChartSuggestion(v, table.headers, numeric, t),
     },
     apply,
-    applyLabel: "Use this chart",
+    applyLabel: msg("Use this chart"),
   });
 }

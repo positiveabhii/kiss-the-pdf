@@ -10,6 +10,8 @@ import { balanceWarning, beautify, DEFAULT_BEAUTIFY, type BeautifyIndent, type B
 import { explainCode, fixCode, reviewJs, type CodeSource } from "./format-ai";
 import { useAiTextBridge } from "./useAiTextBridge";
 import { minifyCss, minifyHtml, minifyJs } from "./web-min";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLES: Record<WebLang, string> = {
   html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pricing</title><style>.card{padding:16px;border:2px solid #111}.card h2{margin:0}</style></head>
@@ -31,13 +33,14 @@ if(typeof window!=='undefined'){window.addEventListener('input',e=>search(e.targ
 };
 
 const NAMES: Record<WebLang, { label: string; ext: string; mime: string; accept: string; placeholder: string }> = {
-  html: { label: "HTML", ext: "html", mime: "text/html", accept: ".html,.htm,.xhtml,.vue,.svelte,text/html,text/plain", placeholder: "Paste HTML, e.g. <div><p>Hello</p></div>" },
-  css: { label: "CSS", ext: "css", mime: "text/css", accept: ".css,.scss,.less,text/css,text/plain", placeholder: "Paste CSS, e.g. a{color:red}" },
-  js: { label: "JavaScript", ext: "js", mime: "text/javascript", accept: ".js,.mjs,.cjs,.jsx,.ts,.tsx,.json,text/javascript,text/plain", placeholder: "Paste JavaScript, e.g. function f(a){return a*2}" },
+  html: { label: "HTML", ext: "html", mime: "text/html", accept: ".html,.htm,.xhtml,.vue,.svelte,text/html,text/plain", placeholder: msg("Paste HTML, e.g. <div><p>Hello</p></div>") },
+  css: { label: "CSS", ext: "css", mime: "text/css", accept: ".css,.scss,.less,text/css,text/plain", placeholder: msg("Paste CSS, e.g. a{color:red}") },
+  js: { label: "JavaScript", ext: "js", mime: "text/javascript", accept: ".js,.mjs,.cjs,.jsx,.ts,.tsx,.json,text/javascript,text/plain", placeholder: msg("Paste JavaScript, e.g. function f(a){return a*2}") },
 };
 
 /** Beautify or minify HTML, CSS or JavaScript. `lang` picks the language; `mode` presets Format or Minify. */
 export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?: string }) {
+  const t = useT();
   const [minify, setMinify] = useState(mode === "minify");
   const [opts, setOpts] = useState<BeautifyOptions>(DEFAULT_BEAUTIFY);
   const [keepLicense, setKeepLicense] = useState(true);
@@ -49,7 +52,7 @@ export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?
   const transform = useCallback(
     async (input: string) => {
       if (!input.trim()) return "";
-      const warning = balanceWarning(lang, input);
+      const warning = balanceWarning(lang, input, t);
       if (minify) {
         const output =
           lang === "css"
@@ -60,24 +63,24 @@ export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?
         const inB = new TextEncoder().encode(input).length;
         const outB = new TextEncoder().encode(output).length;
         const saved = inB - outB;
-        return { output, warning, note: `${bytes(outB)} (${saved > 0 ? `${bytes(saved)} or ${pct(saved / inB, 1)} smaller` : "no smaller"}).` };
+        return { output, warning, note: saved > 0 ? t("{size} ({saved} or {percent} smaller).", { size: bytes(outB), saved: bytes(saved), percent: pct(saved / inB, 1) }) : t("{size} (no smaller).", { size: bytes(outB) }) };
       }
       const output = await beautify(lang, input, opts);
       return { output, warning };
     },
-    [lang, minify, opts, keepLicense, interTag, inline]
+    [lang, minify, opts, keepLicense, interTag, inline, t]
   );
 
   const { containerRef, getText, getError, replaceInput, track, toolKey, initialInput } = useAiTextBridge();
   const tracked = useMemo(() => track(transform), [track, transform]);
-  const source: CodeSource = { lang, getText: getText, getError: getError };
+  const source: CodeSource = { lang, getText: getText, getError: getError, t };
   // HTML: explain + fix; CSS: explain; JavaScript: explain + likely bugs.
   const aiActions =
     lang === "html"
-      ? [explainCode(source, { label: "Explain markup" }), fixCode(source, replaceInput)]
+      ? [explainCode(source, { label: msg("Explain markup") }), fixCode(source, replaceInput)]
       : lang === "css"
-        ? [explainCode(source, { label: "Explain stylesheet", focus: "Explain selectors, layout and specificity issues where relevant." })]
-        : [explainCode(source, { label: "Explain code" }), reviewJs(source)];
+        ? [explainCode(source, { label: msg("Explain stylesheet"), focus: "Explain selectors, layout and specificity issues where relevant." })]
+        : [explainCode(source, { label: msg("Explain code") }), reviewJs(source)];
 
   return (
     <div ref={containerRef} className="w-full">
@@ -87,7 +90,7 @@ export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?
         transform={tracked}
         sample={SAMPLES[lang]}
         inputLabel={meta.label}
-        outputLabel={minify ? `Minified ${meta.label}` : `Formatted ${meta.label}`}
+        outputLabel={minify ? t("Minified {language}", { language: meta.label }) : t("Formatted {language}", { language: meta.label })}
         inputPlaceholder={meta.placeholder}
         outputFileName={minify ? `minified.min.${meta.ext}` : `formatted.${meta.ext}`}
         outputMime={meta.mime}
@@ -96,85 +99,85 @@ export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?
         options={
           <>
             <SegmentedControl
-              label="Mode"
+              label={msg("Mode")}
               size="sm"
               value={minify ? "min" : "fmt"}
               onChange={(v) => setMinify(v === "min")}
               options={[
-                { value: "fmt", label: "Beautify" },
-                { value: "min", label: "Minify" },
+                { value: "fmt", label: msg("Beautify") },
+                { value: "min", label: msg("Minify") },
               ]}
             />
             {!minify ? (
               <>
                 <SegmentedControl
-                  label="Indent"
+                  label={msg("Indent")}
                   size="sm"
                   value={opts.indent}
                   onChange={(v: BeautifyIndent) => set("indent", v)}
                   options={[
-                    { value: "2", label: "2 spaces" },
-                    { value: "4", label: "4 spaces" },
-                    { value: "tab", label: "Tabs" },
+                    { value: "2", label: msg("2 spaces") },
+                    { value: "4", label: msg("4 spaces") },
+                    { value: "tab", label: msg("Tabs") },
                   ]}
                 />
                 {lang !== "css" && (
-                  <Field label="Braces" htmlFor={`${lang}-brace`}>
+                  <Field label={msg("Braces")} htmlFor={`${lang}-brace`}>
                     <Select
                       id={`${lang}-brace`}
                       value={opts.braceStyle}
                       onChange={(v) => set("braceStyle", v)}
                       options={[
-                        { value: "collapse", label: "Same line" },
-                        { value: "expand", label: "Own line" },
-                        { value: "end-expand", label: "Own line for else" },
+                        { value: "collapse", label: msg("Same line") },
+                        { value: "expand", label: msg("Own line") },
+                        { value: "end-expand", label: msg("Own line for else") },
                       ]}
                     />
                   </Field>
                 )}
                 {lang === "html" && (
-                  <Field label="Attributes" htmlFor="html-attrs">
+                  <Field label={msg("Attributes")} htmlFor="html-attrs">
                     <Select
                       id="html-attrs"
                       value={opts.wrapAttributes}
                       onChange={(v) => set("wrapAttributes", v)}
                       options={[
-                        { value: "auto", label: "Wrap when long" },
-                        { value: "force", label: "One per line" },
-                        { value: "force-aligned", label: "One per line, aligned" },
-                        { value: "force-expand-multiline", label: "Expanded" },
+                        { value: "auto", label: msg("Wrap when long") },
+                        { value: "force", label: msg("One per line") },
+                        { value: "force-aligned", label: msg("One per line, aligned") },
+                        { value: "force-expand-multiline", label: msg("Expanded") },
                       ]}
                     />
                   </Field>
                 )}
-                <Field label="Wrap at" htmlFor={`${lang}-wrap`}>
+                <Field label={msg("Wrap at")} htmlFor={`${lang}-wrap`}>
                   <Select
                     id={`${lang}-wrap`}
                     value={String(opts.wrap)}
                     onChange={(v) => set("wrap", Number(v))}
                     options={[
-                      { value: "0", label: "Never" },
-                      { value: "80", label: "80 chars" },
-                      { value: "100", label: "100 chars" },
-                      { value: "120", label: "120 chars" },
+                      { value: "0", label: msg("Never") },
+                      { value: "80", label: msg("80 chars") },
+                      { value: "100", label: msg("100 chars") },
+                      { value: "120", label: msg("120 chars") },
                     ]}
                   />
                 </Field>
                 <div className="pb-1">
-                  <Checkbox id={`${lang}-blank`} label="Keep blank lines" checked={opts.maxBlankLines > 0} onChange={(v) => set("maxBlankLines", v ? 1 : 0)} />
+                  <Checkbox id={`${lang}-blank`} label={msg("Keep blank lines")} checked={opts.maxBlankLines > 0} onChange={(v) => set("maxBlankLines", v ? 1 : 0)} />
                 </div>
               </>
             ) : lang === "html" ? (
               <div className="flex flex-col gap-1.5 pb-1">
-                <Checkbox id="html-inline" label="Minify inline <style> and <script>" checked={inline} onChange={setInline} />
-                <Checkbox id="html-intertag" label="Remove spaces between tags" checked={interTag} onChange={setInterTag} />
+                <Checkbox id="html-inline" label={msg("Minify inline <style> and <script>")} checked={inline} onChange={setInline} />
+                <Checkbox id="html-intertag" label={msg("Remove spaces between tags")} checked={interTag} onChange={setInterTag} />
               </div>
             ) : (
               <div className="pb-1">
-                <Checkbox id={`${lang}-license`} label="Keep /*! licence */ comments" checked={keepLicense} onChange={setKeepLicense} />
+                <Checkbox id={`${lang}-license`} label={msg("Keep /*! licence */ comments")} checked={keepLicense} onChange={setKeepLicense} />
               </div>
             )}
-            <AiAssist className="ml-auto self-end" title={`AI for ${meta.label}`} actions={aiActions} />
+            <AiAssist className="ml-auto self-end" title={t("AI for {name}", { name: meta.label })} actions={aiActions} />
           </>
         }
       />
@@ -184,11 +187,12 @@ export function CodeBeautifier({ lang, mode = "format" }: { lang: WebLang; mode?
 
 /** States plainly what the minifier does and does not do. */
 function MinifyScope({ lang }: { lang: WebLang }) {
+  const t = useT();
   const text =
     lang === "js"
-      ? "This is a safe minifier: it removes comments, indentation and spaces next to punctuation, and keeps one statement per line so automatic semicolon insertion works exactly as before. It does not rename variables, remove dead code or join lines, so a bundler such as esbuild or Terser will still shrink production code further."
+      ? msg("This is a safe minifier: it removes comments, indentation and spaces next to punctuation, and keeps one statement per line so automatic semicolon insertion works exactly as before. It does not rename variables, remove dead code or join lines, so a bundler such as esbuild or Terser will still shrink production code further.")
       : lang === "css"
-        ? "Comments and unnecessary whitespace are removed and the last semicolon in each block is dropped. Selectors, values, strings and url() paths are not rewritten, and rules are not merged or reordered, so the result behaves exactly like the original."
-        : "Comments are removed (IE conditional comments are kept) and runs of whitespace become a single space, so text still renders the same. <pre> and <textarea> are left exactly as they are. Removing spaces between tags is optional because it can join inline words such as two links next to each other.";
-  return <p className="rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs text-ink-soft">{text}</p>;
+        ? msg("Comments and unnecessary whitespace are removed and the last semicolon in each block is dropped. Selectors, values, strings and url() paths are not rewritten, and rules are not merged or reordered, so the result behaves exactly like the original.")
+        : msg("Comments are removed (IE conditional comments are kept) and runs of whitespace become a single space, so text still renders the same. <pre> and <textarea> are left exactly as they are. Removing spaces between tags is optional because it can join inline words such as two links next to each other.");
+  return <p className="rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs text-ink-soft">{t(text)}</p>;
 }

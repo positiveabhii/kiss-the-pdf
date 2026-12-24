@@ -61,7 +61,7 @@ export default function SvgOptimizer() {
         })
       );
     });
-  }, [files, opts]);
+  }, [files, opts, t]);
 
   if (!files.length) return <SvgDrop multiple title={msg("Drop SVG files")} onFiles={(f) => { setFiles(f); setSel(0); }} />;
 

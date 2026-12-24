@@ -7,6 +7,7 @@ import { CopyButton, DataTable, ResultHero, StatGrid } from "@/features/tools/ki
 import { parseNumberList } from "./math";
 import { useT } from "@/i18n/client";
 import { errorText } from "./user-error";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = "124.50, 89.25, 340.00, 19.99, 512.40, 75.00";
 const n = (v: number) => num(v, 6);

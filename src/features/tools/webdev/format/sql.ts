@@ -3,6 +3,8 @@
  * string-aware minifier that never touches the inside of literals.
  */
 
+import { msg } from "@/i18n/msg";
+import { UiError } from "../ui-error";
 export const SQL_DIALECTS = [
   { value: "sql", label: "Standard SQL" },
   { value: "postgresql", label: "PostgreSQL" },
@@ -57,16 +59,16 @@ export async function formatSql(input: string, o: SqlFormatOptions): Promise<str
       denseOperators: o.denseOperators ?? false,
     });
   } catch (e) {
-    throw new Error(sqlErrorMessage(e, o.dialect));
+    throw sqlError(e, o.dialect);
   }
 }
 
-function sqlErrorMessage(e: unknown, dialect: string): string {
+function sqlError(e: unknown, dialect: string): UiError {
   const raw = e instanceof Error ? e.message : String(e);
   // sql-formatter: "Parse error: Unexpected "..." at line 3 column 7.\nSQL dialect used: ..."
   const first = raw.split("\n")[0].replace(/^Parse error:\s*/i, "").trim();
   const label = SQL_DIALECTS.find((d) => d.value === dialect)?.label ?? dialect;
-  return `Could not parse this as ${label}: ${first}. Check for a typo near that spot, or pick the dialect your database uses (for example, backtick identifiers need MySQL or BigQuery, square brackets need SQL Server).`;
+  return new UiError(msg("Could not parse this as {dialect}: {problem}. Check for a typo near that spot, or pick the dialect your database uses (for example, backtick identifiers need MySQL or BigQuery, square brackets need SQL Server)."), { dialect: label, problem: first });
 }
 
 /**

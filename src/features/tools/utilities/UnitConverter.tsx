@@ -6,6 +6,7 @@ import { Field, Notice, Select } from "@/features/tools/core/ui";
 import { Chip, CopyButton, DataTable, ResultHero } from "@/features/tools/kit/ui";
 import { QUANTITIES, convert, formatValue, getQuantity, getUnit, plainValue } from "./units";
 import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PRECISION = [
   { value: "4", label: msg("4 significant digits") },

@@ -5,6 +5,7 @@ import { num } from "@/features/tools/kit/format";
 import { simplifyNthRoot } from "./math-extra";
 import type { Translate } from "@/i18n/format";
 import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 8);
 

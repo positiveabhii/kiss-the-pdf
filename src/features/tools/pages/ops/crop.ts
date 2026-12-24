@@ -1,6 +1,6 @@
 import { msg } from "@/i18n/msg";
 import { TemplatedError } from "../../organization/ops/errors";
-import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
+import { loadPdf, savePdf } from "../../core/pdf-io";
 import { checkAborted, getPageInfo, visualMarginsToBox, type ProgressOptions } from "./geometry";
 import type { Margins } from "./units";
 

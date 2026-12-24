@@ -133,7 +133,7 @@ export default function WorkingDaysCalculator() {
 
       <div className="min-w-0 space-y-3">
         {"error" in result ? (
-          <Notice tone="warning">{t(result.error)}</Notice>
+          <Notice tone="warning">{t(result.error ?? "")}</Notice>
         ) : (
           <>
             <ResultHero label={msg("Working days")} value={num(result.r.workingDays, 0)} sub={t("{start} → {end}, both dates included", { start: fmt(start <= end ? start : end), end: fmt(start <= end ? end : start) })} />

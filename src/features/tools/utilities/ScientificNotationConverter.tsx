@@ -4,6 +4,7 @@ import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from
 import { toScientificNotation } from "./math-extra";
 import type { Translate } from "@/i18n/format";
 import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
   { key: "value", label: msg("Number (decimal or E-notation)"), kind: "text", default: "0.000452", placeholder: "e.g. 299792458, 6.022e23, 0.000452" },

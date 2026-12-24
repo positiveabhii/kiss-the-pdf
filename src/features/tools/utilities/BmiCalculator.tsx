@@ -31,7 +31,7 @@ function makeCompute(imperial: boolean) {
         { label: msg("Ponderal index"), value: `${num(kg / (cm / 100) ** 3, 1)} kg/m³` },
       ],
       table: {
-        caption: asian ? "Categories for Asian adults" : "WHO categories for adults",
+        caption: asian ? msg("Categories for Asian adults") : msg("WHO categories for adults"),
         columns: [msg("Category"), msg("BMI"), msg("Weight for your height")],
         rows: bands.map((b) => [
           t(b.label) + (b === band ? `  ← ${t("you")}` : ""),

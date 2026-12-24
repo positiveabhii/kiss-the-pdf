@@ -29,7 +29,7 @@ function singleCompute(v: CalcValues, t: Translate): CalcResult {
   };
 }
 
-function twoEventsCompute(v: CalcValues, t: Translate): CalcResult {
+function twoEventsCompute(v: CalcValues): CalcResult {
   const pA = v.n("pa");
   const pB = v.n("pb");
   if (!(pA >= 0 && pA <= 1) || !(pB >= 0 && pB <= 1)) {

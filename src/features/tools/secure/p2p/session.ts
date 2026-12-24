@@ -238,7 +238,7 @@ abstract class Peer<S extends { phase: string }> {
 
   private async peerCancelled(body: Uint8Array) {
     if (this.finished) return;
-    let message = msg("The other device cancelled the transfer.");
+    let message: string = msg("The other device cancelled the transfer.");
     try {
       const m = parseJson(body);
       if (typeof m.message === "string" && m.message.length < 300) message = m.message;
@@ -274,7 +274,7 @@ abstract class Peer<S extends { phase: string }> {
   }
 
   /** Stop from this side. Tells the other device when possible. */
-  async cancel(message = msg("The other device cancelled the transfer.")) {
+  async cancel(message: string = msg("The other device cancelled the transfer.")) {
     if (this.finished) return;
     this.set({ phase: "cancelled", byPeer: false, message: msg("You cancelled the transfer.") } as unknown as S);
     try {

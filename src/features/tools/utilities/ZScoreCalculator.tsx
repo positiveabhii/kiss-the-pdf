@@ -9,7 +9,7 @@ import { msg } from "@/i18n/msg";
 
 const n = (v: number, d = 6) => num(v, d);
 
-function fromRawCompute(v: CalcValues, t: Translate): CalcResult {
+function fromRawCompute(v: CalcValues): CalcResult {
   const x = v.n("x");
   const mean = v.n("mean");
   const sd = v.n("sd");

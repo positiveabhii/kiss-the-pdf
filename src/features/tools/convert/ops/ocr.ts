@@ -1,3 +1,4 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { UserFacingError } from "../../core/pdf-io";
 import { openPdfJs, releaseCanvas, renderPageToCanvas } from "../../core/pdfjs";
 import { ocrRenderScale, type OcrPageGeometry } from "./ocr-geometry";
@@ -71,6 +72,8 @@ export interface OcrOptions {
   force: boolean;
   /** What is happening right now, for the progress screen. */
   onStatus: (message: string) => void;
+  /** The page's translator for status lines; English by default. */
+  t?: Translate;
   /** `current` is the page being read, counted among the pages that need OCR. */
   onProgress: (current: number, total: number) => void;
   signal: AbortSignal;
@@ -105,6 +108,7 @@ function engineError(err: unknown): Error {
 async function startEngine(
   languages: string[],
   onStatus: (message: string) => void,
+  t: Translate,
   signal: AbortSignal
 ): Promise<Engine> {
   const { default: Tesseract } = await import("tesseract.js");
@@ -131,8 +135,8 @@ async function startEngine(
     logger: (m) => {
       if (m.status === "recognizing text") onPercent?.(Math.round(m.progress * 100));
       else if (m.status === "loading language traineddata") {
-        onStatus(`Loading language data… ${Math.round(m.progress * 100)}%`);
-      } else onStatus("Loading the OCR engine…");
+        onStatus(t("Loading language data… {percent}%", { percent: Math.round(m.progress * 100) }));
+      } else onStatus(t("Loading the OCR engine…"));
     },
     errorHandler: (err: unknown) => fail(new Error(String(err))),
   });
@@ -141,7 +145,7 @@ async function startEngine(
   signal.addEventListener("abort", kill, { once: true });
 
   try {
-    onStatus("Loading the OCR engine…");
+    onStatus(t("Loading the OCR engine…"));
     const worker = await guard(creating);
     // Full pages: let Tesseract find columns and blocks itself.
     await guard(worker.setParameters({ tessedit_pageseg_mode: Tesseract.PSM.AUTO }));
@@ -178,7 +182,8 @@ export async function ocrPdf(bytes: Uint8Array, opts: OcrOptions): Promise<OcrRe
   let engine: Engine | null = null;
   try {
     // Pass 1: which pages already carry text? Those are left alone.
-    opts.onStatus("Checking pages for existing text…");
+    const t = opts.t ?? makeTranslate(undefined);
+    opts.onStatus(t("Checking pages for existing text…"));
     const existing: string[] = [];
     for (let n = 1; n <= doc.numPages; n++) {
       if (signal.aborted) throw abortError();
@@ -199,7 +204,7 @@ export async function ocrPdf(bytes: Uint8Array, opts: OcrOptions): Promise<OcrRe
       );
     }
 
-    engine = await startEngine(opts.languages, opts.onStatus, signal);
+    engine = await startEngine(opts.languages, opts.onStatus, t, signal);
 
     // Pass 2: render and read each remaining page.
     const read = new Map<number, OcrPage>();
@@ -207,7 +212,7 @@ export async function ocrPdf(bytes: Uint8Array, opts: OcrOptions): Promise<OcrRe
     for (let i = 0; i < targets.length; i++) {
       if (signal.aborted) throw abortError();
       const n = targets[i];
-      const label = `Reading page ${n} of ${doc.numPages}…`;
+      const label = t("Reading page {n} of {total}…", { n, total: doc.numPages });
       opts.onProgress(i + 1, targets.length);
       opts.onStatus(label);
 
@@ -248,7 +253,7 @@ export async function ocrPdf(bytes: Uint8Array, opts: OcrOptions): Promise<OcrRe
     );
     let pdf: Uint8Array | null = null;
     if (layers.length) {
-      opts.onStatus("Adding the text layer to the PDF…");
+      opts.onStatus(t("Adding the text layer to the PDF…"));
       pdf = await addTextLayers(bytes, layers, signal);
     }
     const text = pages.map((p) => `----- Page ${p.page} -----\n${p.text}`).join("\n\n") + "\n";

@@ -4,6 +4,8 @@
  * editor renders (headings, lists, task lists, tables, quotes, code).
  */
 
+import { msg } from "@/i18n/msg";
+
 export type DocTemplate = {
   id: string;
   name: string;

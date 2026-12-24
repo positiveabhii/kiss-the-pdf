@@ -5,6 +5,7 @@ import { num } from "@/features/tools/kit/format";
 import { pythagoreanSolve } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 

@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+
 /**
  * Numbers and money amounts in English words, in the Indian (lakh, crore) and
  * international (million, billion) systems. Works on decimal strings and
@@ -74,7 +76,7 @@ export function integerToWords(value: bigint | number | string, options?: WordOp
     groups.push(Number(n % k));
     n /= k;
   }
-  if (groups.length > INTL_SCALES.length) throw new Error("That number is too large to write in words.");
+  if (groups.length > INTL_SCALES.length) throw new Error(msg("That number is too large to write in words."));
   for (let i = groups.length - 1; i >= 0; i--) {
     if (!groups[i]) continue;
     parts.push(underThousand(groups[i], o) + (INTL_SCALES[i] ? ` ${INTL_SCALES[i]}` : ""));
@@ -123,10 +125,10 @@ export function applyCase(text: string, c: LetterCase): string {
 /** Parses "1,23,456.789" / "-42" / "1e3"-free decimal text. Returns sign, integer digits and fraction digits. */
 export function parseDecimal(input: string): { negative: boolean; int: bigint; frac: string } {
   const s = input.replace(/[,\s_']/g, "").trim();
-  if (!s) throw new Error("Enter a number.");
+  if (!s) throw new Error(msg("Enter a number."));
   const m = /^([+-])?(\d*)(?:\.(\d*))?$/.exec(s);
-  if (!m || (!m[2] && !m[3])) throw new Error("Use digits only, with an optional decimal point (for example 125000.50).");
-  if ((m[2] ?? "").length > 36) throw new Error("That number is too large to write in words.");
+  if (!m || (!m[2] && !m[3])) throw new Error(msg("Use digits only, with an optional decimal point (for example 125000.50)."));
+  if ((m[2] ?? "").length > 36) throw new Error(msg("That number is too large to write in words."));
   return { negative: m[1] === "-", int: BigInt(m[2] || "0"), frac: m[3] ?? "" };
 }
 
@@ -230,7 +232,7 @@ export function numberToWords(input: string, options: WordOptions & { ordinal?: 
   const o = withDefaults(options);
   let text = integerToWords(int, o);
   if (options.ordinal) {
-    if (frac.replace(/0+$/, "")) throw new Error("Ordinals only work for whole numbers.");
+    if (frac.replace(/0+$/, "")) throw new Error(msg("Ordinals only work for whole numbers."));
     text = toOrdinalWords(text);
   } else if (frac) {
     text += ` point ${frac.split("").map((d) => ONES[Number(d)]).join(" ")}`;

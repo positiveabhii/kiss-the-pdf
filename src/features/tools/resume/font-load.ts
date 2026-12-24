@@ -1,6 +1,7 @@
 "use client";
 
 import { faceFamily, fontUrl, metricsFromFontkit, type FaceMetrics, type FontKey, type FontPlan } from "./fonts";
+import { msg } from "@/i18n/msg";
 
 /**
  * Loads the TTF files a resume needs, once per browser session: the same
@@ -23,7 +24,7 @@ function fetchBytes(url: string): Promise<ArrayBuffer> {
   let p = bytes.get(url);
   if (!p) {
     p = fetch(url).then((r) => {
-      if (!r.ok) throw new Error("Couldn't load a font file. Check your connection and try again.");
+      if (!r.ok) throw new Error(msg("Couldn't load a font file. Check your connection and try again."));
       return r.arrayBuffer();
     });
     p.catch(() => bytes.delete(url));

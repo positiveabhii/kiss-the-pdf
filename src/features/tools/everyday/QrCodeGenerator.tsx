@@ -164,8 +164,8 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
       const n = qr.modules.size;
       return { payload, n, get: (r: number, c: number) => !!qr.modules.get(r, c), version: qr.version, error: null as string | null };
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      return { payload: "", n: 0, get: () => false, version: 0, error: /too big|Bad data|amount of data/i.test(msg) ? msg("That is too much data for one QR code. Shorten the text or lower the error correction.") : msg };
+      const detail = e instanceof Error ? e.message : String(e);
+      return { payload: "", n: 0, get: () => false, version: 0, error: /too big|Bad data|amount of data/i.test(detail) ? msg("That is too much data for one QR code. Shorten the text or lower the error correction.") : detail };
     }
   }, [kind, form, effectiveEcc]);
 

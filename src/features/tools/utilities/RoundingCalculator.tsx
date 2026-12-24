@@ -4,6 +4,7 @@ import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from
 import { roundWithMode, type RoundMode } from "./math-extra";
 import type { Translate } from "@/i18n/format";
 import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
   { key: "value", label: msg("Number to round"), kind: "number", default: 3.14159265, step: 0.0001 },

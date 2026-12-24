@@ -6,6 +6,7 @@ import { num } from "@/features/tools/kit/format";
 import { CodeOutput, ResultHero, StatGrid } from "@/features/tools/kit/ui";
 import { factorial, factorialTrailingZeros, FACTORIAL_LIMIT, scientific } from "./math";
 import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function FactorialCalculator() {
   const t = useT();

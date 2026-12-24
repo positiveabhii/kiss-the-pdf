@@ -1,5 +1,6 @@
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import type { SectionKind } from "./model";
+import { msg } from "@/i18n/msg";
 
 /**
  * Resume templates. A template is a set of layout rules (columns, header,
@@ -64,7 +65,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "ats-classic",
     name: "Classic",
-    group: "ATS-friendly",
+    group: msg("ATS-friendly"),
     description: "Centred name, ruled section headings and a serif face. Safe for every applicant tracking system.",
     tags: ["ats", "traditional", "serif", "one column"],
     ats: true, columns: "one", header: "center", heading: "rule", headingCase: "upper", tracking: 0, headingSize: 10.5,
@@ -74,7 +75,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "ats-clean",
     name: "Clean",
-    group: "ATS-friendly",
+    group: msg("ATS-friendly"),
     description: "Left-aligned header and coloured headings with plenty of white space. A strong default for online applications.",
     tags: ["ats", "simple", "sans", "one column"],
     ats: true, columns: "one", header: "left", heading: "caps", headingCase: "upper", tracking: 0, headingSize: 10.5,
@@ -84,7 +85,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "ats-compact",
     name: "Compact",
-    group: "ATS-friendly",
+    group: msg("ATS-friendly"),
     description: "Tight spacing and one-line job headers that fit ten years of experience on one page.",
     tags: ["ats", "dense", "one page", "experienced"],
     ats: true, columns: "one", header: "left", heading: "rule-after", headingCase: "upper", tracking: 0, headingSize: 10,
@@ -94,7 +95,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "ats-standard",
     name: "Standard",
-    group: "ATS-friendly",
+    group: msg("ATS-friendly"),
     description: "Company first, then role: the familiar order recruiters scan fastest. Title-case headings with a rule above.",
     tags: ["ats", "corporate", "company first"],
     ats: true, columns: "one", header: "center", heading: "rule-above", headingCase: "title", tracking: 0, headingSize: 11.5,
@@ -104,7 +105,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "ats-sharp",
     name: "Sharp",
-    group: "ATS-friendly",
+    group: msg("ATS-friendly"),
     description: "Name in your accent colour and crisp ruled headings in Inter. Modern look, still fully parseable.",
     tags: ["ats", "modern", "inter"],
     ats: true, columns: "one", header: "left", heading: "rule", headingCase: "upper", tracking: 0, headingSize: 10,
@@ -116,7 +117,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "modern-accent",
     name: "Accent Bar",
-    group: "Modern",
+    group: msg("Modern"),
     description: "A colour stripe across the top and short accent bars beside each heading.",
     tags: ["modern", "colour", "tech"],
     ats: false, columns: "one", header: "left", heading: "bar", headingCase: "upper", tracking: 0.04, headingSize: 10.5,
@@ -126,7 +127,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "modern-band",
     name: "Header Band",
-    group: "Modern",
+    group: msg("Modern"),
     description: "Your name on a full-width colour band, with an optional round photo.",
     tags: ["modern", "banner", "photo"],
     ats: false, columns: "one", header: "banner", headerFill: "accent", heading: "caps", headingCase: "upper", tracking: 0.06, headingSize: 10.5,
@@ -136,7 +137,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "modern-timeline",
     name: "Timeline",
-    group: "Modern",
+    group: msg("Modern"),
     description: "Dates in a left rail joined by a thin timeline, so career progression reads at a glance.",
     tags: ["modern", "timeline", "dates left"],
     ats: false, columns: "one", header: "left", heading: "rule-after", headingCase: "upper", tracking: 0.05, headingSize: 10.5,
@@ -146,7 +147,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "modern-minimal",
     name: "Minimal",
-    group: "Modern",
+    group: msg("Modern"),
     description: "Section names in a quiet left column and generous margins. Calm and very readable.",
     tags: ["minimal", "label column", "whitespace"],
     ats: false, columns: "one", header: "left", heading: "label", headingCase: "upper", tracking: 0.08, headingSize: 9,
@@ -158,7 +159,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "two-sidebar",
     name: "Sidebar",
-    group: "Two-column",
+    group: msg("Two-column"),
     description: "A tinted left sidebar with photo, contact, skills and languages; experience gets the wide column.",
     tags: ["two column", "sidebar", "photo"],
     ats: false, columns: "sidebar-left", side: 0.32, sideFill: "tint", sideKinds: SIDE, header: "sidebar", heading: "underline", headingCase: "upper", tracking: 0.05, headingSize: 10.5,
@@ -168,7 +169,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "two-slate",
     name: "Slate",
-    group: "Two-column",
+    group: msg("Two-column"),
     description: "A deep slate sidebar with white text beside a clean main column.",
     tags: ["two column", "dark sidebar", "photo"],
     ats: false, columns: "sidebar-left", side: 0.33, sideFill: "dark", sideKinds: SIDE, header: "sidebar", heading: "caps", headingCase: "upper", tracking: 0.08, headingSize: 10.5,
@@ -178,7 +179,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "two-rail",
     name: "Right Rail",
-    group: "Two-column",
+    group: msg("Two-column"),
     description: "Experience on the left, skills and credentials in a ruled right rail. No coloured blocks, prints well.",
     tags: ["two column", "print", "rail"],
     ats: false, columns: "rail-right", side: 0.3, sideFill: "none", sideKinds: [...SIDE, "education"], header: "left", heading: "rule", headingCase: "upper", tracking: 0.04, headingSize: 10,
@@ -188,7 +189,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "two-split",
     name: "Split",
-    group: "Two-column",
+    group: msg("Two-column"),
     description: "A dark header band over a main column and a tinted right column.",
     tags: ["two column", "banner", "bold"],
     ats: false, columns: "sidebar-right", side: 0.31, sideFill: "tint", sideKinds: SIDE, header: "banner", headerFill: "dark", heading: "bar", headingCase: "upper", tracking: 0.05, headingSize: 10.5,
@@ -200,7 +201,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "creative-monogram",
     name: "Monogram",
-    group: "Creative",
+    group: msg("Creative"),
     description: "Your initials in a colour disc, skill tags and a light right rail. Made for designers.",
     tags: ["creative", "designer", "tags", "initials"],
     ats: false, columns: "rail-right", side: 0.3, sideFill: "none", sideKinds: SIDE, header: "monogram", heading: "underline", headingCase: "upper", tracking: 0.08, headingSize: 10,
@@ -210,7 +211,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "creative-bold",
     name: "Bold Type",
-    group: "Creative",
+    group: msg("Creative"),
     description: "A big display name, a colour edge down the left side and confident headings.",
     tags: ["creative", "display", "marketing"],
     ats: false, columns: "one", header: "left", heading: "caps", headingCase: "upper", tracking: 0.1, headingSize: 11,
@@ -220,7 +221,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "creative-studio",
     name: "Studio",
-    group: "Creative",
+    group: msg("Creative"),
     description: "A solid colour column on the right for skills and tools, with Raleway headings.",
     tags: ["creative", "colour column", "portfolio"],
     ats: false, columns: "sidebar-right", side: 0.31, sideFill: "accent", sideKinds: SIDE, header: "left", heading: "underline", headingCase: "upper", tracking: 0.08, headingSize: 10.5,
@@ -232,7 +233,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "exec-serif",
     name: "Executive",
-    group: "Executive",
+    group: msg("Executive"),
     description: "Garamond, spaced capitals and centred headings between fine rules. For senior leadership roles.",
     tags: ["executive", "serif", "senior", "leadership"],
     ats: false, columns: "one", header: "center", heading: "center-rules", headingCase: "upper", tracking: 0.08, headingSize: 11,
@@ -242,7 +243,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "exec-boardroom",
     name: "Boardroom",
-    group: "Executive",
+    group: msg("Executive"),
     description: "Navy header band, Baskerville name and section labels in a left column.",
     tags: ["executive", "navy", "director"],
     ats: false, columns: "one", header: "banner", headerFill: "dark", heading: "label", headingCase: "upper", tracking: 0.02, headingSize: 9,
@@ -254,7 +255,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "academic-cv",
     name: "Academic CV",
-    group: "Academic CV",
+    group: msg("Academic CV"),
     description: "Years in the left margin, ruled headings and a book face. Handles long publication lists.",
     tags: ["academic", "cv", "phd", "publications"],
     ats: false, columns: "one", header: "center", heading: "rule", headingCase: "upper", tracking: 0.06, headingSize: 10.5,
@@ -264,7 +265,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "academic-research",
     name: "Research",
-    group: "Academic CV",
+    group: msg("Academic CV"),
     description: "A label column for sections and compact one-line entries for research, grants and teaching.",
     tags: ["academic", "research", "label column"],
     ats: false, columns: "one", header: "left", heading: "label", headingCase: "upper", tracking: 0.06, headingSize: 8.8,
@@ -276,7 +277,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "fresher-campus",
     name: "Campus",
-    group: "Fresher",
+    group: msg("Fresher"),
     description: "Tinted heading bands that make education, projects and internships easy to find. ATS-safe.",
     tags: ["fresher", "student", "graduate", "ats"],
     ats: true, columns: "one", header: "left", heading: "band", headingCase: "upper", tracking: 0, headingSize: 10,
@@ -286,7 +287,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "fresher-launch",
     name: "First Job",
-    group: "Fresher",
+    group: msg("Fresher"),
     description: "A friendly two-column layout with skill tags on the right. Fills a page nicely with little experience.",
     tags: ["fresher", "student", "internship", "two column"],
     ats: false, columns: "sidebar-right", side: 0.32, sideFill: "tint", sideKinds: SIDE, header: "left", heading: "underline", headingCase: "upper", tracking: 0.05, headingSize: 10.5,
@@ -298,7 +299,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "india-corporate",
     name: "Corporate (India)",
-    group: "Indian format",
+    group: msg("Indian format"),
     description: "The format Indian HR teams expect: career objective, grey heading bands, personal details and a declaration.",
     tags: ["india", "naukri", "declaration", "personal details", "ats"],
     ats: true, columns: "one", header: "center", heading: "band", headingCase: "upper", tracking: 0, headingSize: 10,
@@ -308,7 +309,7 @@ export const TEMPLATES: ResumeTemplate[] = [
   {
     id: "india-placement",
     name: "Placement",
-    group: "Indian format",
+    group: msg("Indian format"),
     description: "Campus-placement style: name and contact split across the top, CGPA up front, compact entries.",
     tags: ["india", "campus placement", "fresher", "cgpa"],
     ats: false, columns: "one", header: "split", heading: "rule", headingCase: "upper", tracking: 0.03, headingSize: 10,

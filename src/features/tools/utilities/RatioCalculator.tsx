@@ -53,7 +53,7 @@ function solveCompute(v: CalcValues, t: Translate): CalcResult {
   };
 }
 
-function scaleCompute(v: CalcValues, t: Translate): CalcResult {
+function scaleCompute(v: CalcValues): CalcResult {
   const parts = parseRatio(v.s("ratio"));
   const f = v.n("factor");
   if (!Number.isFinite(f)) return { error: msg("Enter a scale factor.") };

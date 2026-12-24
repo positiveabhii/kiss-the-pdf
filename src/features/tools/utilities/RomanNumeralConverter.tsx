@@ -2,7 +2,7 @@
 
 import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
-import { fromRoman, MAX_STANDARD, MAX_VINCULUM, romanSteps, toRoman } from "./roman";
+import { fromRoman, MAX_STANDARD, romanSteps, toRoman } from "./roman";
 import type { Translate } from "@/i18n/format";
 import { msg } from "@/i18n/msg";
 
@@ -25,7 +25,7 @@ function toCompute(v: CalcValues, t: Translate): CalcResult {
   };
 }
 
-function fromCompute(v: CalcValues, t: Translate): CalcResult {
+function fromCompute(v: CalcValues): CalcResult {
   const text = v.s("r");
   if (!text.trim()) return { error: msg("Enter a Roman numeral such as MMXXVI.") };
   const n = fromRoman(text);

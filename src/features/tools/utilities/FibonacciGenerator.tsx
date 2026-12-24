@@ -4,6 +4,7 @@ import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from
 import { fibonacciSequence } from "./math-extra";
 import type { Translate } from "@/i18n/format";
 import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
   { key: "n", label: msg("Terms to generate (or Nth index)"), kind: "number", default: 20, min: 1, max: 200, step: 1, hint: msg("Generates F(0) … F(N−1) up to 200 terms using exact BigInt.") },

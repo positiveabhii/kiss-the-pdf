@@ -119,7 +119,7 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
             <Notice>{t("Decimal hours are what most payroll and invoicing tools expect: 7:45 is 7.75 hours.")}</Notice>
           </>
         ) : "error" in clockResult ? (
-          <Notice tone="warning">{t(clockResult.error)}</Notice>
+          <Notice tone="warning">{t(clockResult.error ?? "")}</Notice>
         ) : (
           <>
             <ResultHero

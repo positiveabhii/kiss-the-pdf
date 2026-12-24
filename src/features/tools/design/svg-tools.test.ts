@@ -28,8 +28,8 @@ describe("inspectSvg", () => {
     const r = inspectSvg(evil);
     const labels = r.flags.map((f) => f.label);
     expect(labels).toEqual(expect.arrayContaining(["Script elements", "Event handlers", "javascript: URL", "External references", "foreignObject"]));
-    expect(r.flags.find((f) => f.label === "Event handlers")?.detail).toContain("onload");
-    expect(r.flags.find((f) => f.label === "Event handlers")?.detail).toContain("onclick");
+    expect(r.flags.find((f) => f.label === "Event handlers")?.vars?.list).toContain("onload");
+    expect(r.flags.find((f) => f.label === "Event handlers")?.vars?.list).toContain("onclick");
     expect(r.fonts).toEqual(["Inter", "sans-serif"]);
     expect(r.colors[0].hex).toBe("#ff0000");
     expect(r.size).toEqual({ width: 10, height: 20 });

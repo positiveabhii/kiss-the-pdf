@@ -1,4 +1,5 @@
 import { normalizeResume, type Resume } from "./model";
+import { msg } from "@/i18n/msg";
 
 /**
  * Saved resumes live in this browser's localStorage only. Nothing is uploaded.
@@ -10,7 +11,7 @@ export type Store = { current: string; items: Saved[] };
 const KEY = "kp-resume-maker:v1";
 
 export function savedLabel(r: Resume): string {
-  return [r.contact.name.trim() || "Untitled resume", r.contact.title.trim().split("·")[0].trim()].filter(Boolean).join(" · ");
+  return [r.contact.name.trim() || msg("Untitled resume"), r.contact.title.trim().split("·")[0].trim()].filter(Boolean).join(" · ");
 }
 
 export function loadStore(): Store {
@@ -40,7 +41,7 @@ export function writeStore(s: Store): string | null {
     return null;
   } catch (e) {
     const full = e instanceof DOMException && (e.name === "QuotaExceededError" || e.code === 22);
-    return full ? "This browser's storage is full, so the latest changes weren't saved. Remove the photo or delete an old resume, or save a JSON copy." : "This browser blocks local storage (private mode?), so changes aren't saved. Download a JSON copy to keep your work.";
+    return full ? msg("This browser's storage is full, so the latest changes weren't saved. Remove the photo or delete an old resume, or save a JSON copy.") : msg("This browser blocks local storage (private mode?), so changes aren't saved. Download a JSON copy to keep your work.");
   }
 }
 

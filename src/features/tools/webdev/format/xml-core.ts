@@ -4,6 +4,8 @@
  * browser; the browser tool also cross-checks with DOMParser.
  */
 
+import { msg } from "@/i18n/msg";
+import { interpolate, type Translate, type TranslateVars } from "@/i18n/format";
 export type XmlToken =
   | { type: "decl"; raw: string; pos: number }
   | { type: "pi"; raw: string; pos: number }
@@ -16,12 +18,19 @@ export type XmlToken =
 
 export class XmlError extends Error {
   constructor(
-    message: string,
+    /** msg()-marked English template and its values, for showing translated. */
+    readonly source: string,
     public line: number,
-    public column: number
+    public column: number,
+    readonly vars?: TranslateVars
   ) {
-    super(`Line ${line}, column ${column}: ${message}`);
+    super(`Line ${line}, column ${column}: ${interpolate(source, vars)}`);
   }
+}
+
+/** The error's message in the page's language. */
+export function xmlErrorText(e: XmlError, t: Translate): string {
+  return t("Line {line}, column {column}: {message}", { line: String(e.line), column: String(e.column), message: t(e.source, e.vars) });
 }
 
 export function lineCol(src: string, pos: number): { line: number; column: number } {
@@ -38,9 +47,9 @@ export function lineCol(src: string, pos: number): { line: number; column: numbe
 
 const NAME = /^[A-Za-z_:À-￿][\w.\-:·À-￿]*/;
 
-function fail(src: string, pos: number, msg: string): never {
+function fail(src: string, pos: number, source: string, vars?: TranslateVars): never {
   const { line, column } = lineCol(src, pos);
-  throw new XmlError(msg, line, column);
+  throw new XmlError(source, line, column, vars);
 }
 
 /** Splits XML into tokens. Throws XmlError for unterminated constructs. */
@@ -58,16 +67,16 @@ export function tokenizeXml(src: string): XmlToken[] {
     }
     if (src.startsWith("<!--", i)) {
       const end = src.indexOf("-->", i + 4);
-      if (end === -1) fail(src, i, "Comment is never closed (missing -->).");
+      if (end === -1) fail(src, i, msg("Comment is never closed (missing -->)."));
       const body = src.slice(i + 4, end);
-      if (body.includes("--")) fail(src, i + 4 + body.indexOf("--"), 'Comments cannot contain "--".');
+      if (body.includes("--")) fail(src, i + 4 + body.indexOf("--"), msg("Comments cannot contain \"--\"."));
       out.push({ type: "comment", raw: src.slice(i, end + 3), pos: i });
       i = end + 3;
       continue;
     }
     if (src.startsWith("<![CDATA[", i)) {
       const end = src.indexOf("]]>", i);
-      if (end === -1) fail(src, i, "CDATA section is never closed (missing ]]>).");
+      if (end === -1) fail(src, i, msg("CDATA section is never closed (missing ]]>)."));
       out.push({ type: "cdata", raw: src.slice(i, end + 3), pos: i });
       i = end + 3;
       continue;
@@ -101,16 +110,16 @@ export function tokenizeXml(src: string): XmlToken[] {
     }
     if (src.startsWith("</", i)) {
       const m = NAME.exec(src.slice(i + 2));
-      if (!m) fail(src, i + 2, "Expected a tag name after </.");
+      if (!m) fail(src, i + 2, msg("Expected a tag name after </."));
       let j = i + 2 + m[0].length;
       while (j < n && /\s/.test(src[j])) j++;
-      if (src[j] !== ">") fail(src, j, `Expected ">" to close </${m[0]}.`);
+      if (src[j] !== ">") fail(src, j, msg("Expected \">\" to close </{name}."), { name: m[0] });
       out.push({ type: "close", name: m[0], raw: src.slice(i, j + 1), pos: i });
       i = j + 1;
       continue;
     }
     const m = NAME.exec(src.slice(i + 1));
-    if (!m) fail(src, i, 'A "<" must start a tag. Write &lt; for a literal less-than sign.');
+    if (!m) fail(src, i, msg("A \"<\" must start a tag. Write &lt; for a literal less-than sign."));
     // Scan to the closing ">" while respecting quoted attribute values.
     let j = i + 1 + m[0].length;
     let quote = "";
@@ -118,12 +127,12 @@ export function tokenizeXml(src: string): XmlToken[] {
       const c = src[j];
       if (quote) {
         if (c === quote) quote = "";
-        else if (c === "<") fail(src, j, 'Attribute values cannot contain "<". Use &lt;.');
+        else if (c === "<") fail(src, j, msg("Attribute values cannot contain \"<\". Use &lt;."));
       } else if (c === '"' || c === "'") quote = c;
       else if (c === ">") break;
-      else if (c === "<") fail(src, j, `Tag <${m[0]}> is not closed with ">".`);
+      else if (c === "<") fail(src, j, msg("Tag <{name}> is not closed with \">\"."), { name: m[0] });
     }
-    if (j >= n) fail(src, i, `Tag <${m[0]}> is never closed with ">".`);
+    if (j >= n) fail(src, i, msg("Tag <{name}> is never closed with \">\"."), { name: m[0] });
     const raw = src.slice(i, j + 1);
     const selfClose = src[j - 1] === "/";
     const attrs = src.slice(i + 1 + m[0].length, selfClose ? j - 1 : j);
@@ -147,10 +156,10 @@ export function parseAttributes(src: string, attrs: string, base: number): { nam
     if (!m) {
       const at = base + k + (attrs.slice(k).length - attrs.slice(k).trimStart().length);
       const bit = attrs.slice(k).trim().split(/\s/)[0];
-      fail(src, at, `Malformed attribute "${bit}". Attributes need a name, "=" and a quoted value.`);
+      fail(src, at, msg("Malformed attribute \"{attribute}\". Attributes need a name, \"=\" and a quoted value."), { attribute: bit });
     }
-    if (k > 0 && !/^\s/.test(attrs.slice(k))) fail(src, base + k, "Attributes must be separated by whitespace.");
-    if (seen.has(m[1])) fail(src, base + k, `Duplicate attribute "${m[1]}".`);
+    if (k > 0 && !/^\s/.test(attrs.slice(k))) fail(src, base + k, msg("Attributes must be separated by whitespace."));
+    if (seen.has(m[1])) fail(src, base + k, msg("Duplicate attribute \"{attribute}\"."), { attribute: m[1] });
     seen.add(m[1]);
     out.push({ name: m[1], value: m[2].slice(1, -1) });
     k = ATTR.lastIndex;
@@ -165,9 +174,9 @@ function checkEntities(src: string, text: string, base: number, hasDoctype: bool
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     const [, name, semi] = m;
-    if (!semi) fail(src, base + m.index, 'A bare "&" must be written as &amp;.');
+    if (!semi) fail(src, base + m.index, msg("A bare \"&\" must be written as &amp;."));
     if (/^#x[0-9a-fA-F]+$/.test(name) || /^#[0-9]+$/.test(name)) continue;
-    if (!PREDEFINED.has(name) && !hasDoctype) fail(src, base + m.index, `Unknown entity "&${name};". XML only predefines &amp; &lt; &gt; &quot; &apos;.`);
+    if (!PREDEFINED.has(name) && !hasDoctype) fail(src, base + m.index, msg("Unknown entity \"&{name};\". XML only predefines &amp; &lt; &gt; &quot; &apos;."), { name });
   }
 }
 
@@ -184,27 +193,27 @@ export function checkXml(src: string): XmlStats {
   tokens.forEach((t, idx) => {
     switch (t.type) {
       case "decl":
-        if (idx !== 0 || t.pos !== 0) fail(src, t.pos, "The <?xml ...?> declaration must be the very first thing in the document (no spaces or BOM before it).");
+        if (idx !== 0 || t.pos !== 0) fail(src, t.pos, msg("The <?xml ...?> declaration must be the very first thing in the document (no spaces or BOM before it)."));
         break;
       case "comment":
         stats.comments++;
         break;
       case "doctype":
-        if (root) fail(src, t.pos, "DOCTYPE must come before the root element.");
+        if (root) fail(src, t.pos, msg("DOCTYPE must come before the root element."));
         break;
       case "text":
         if (!stack.length) {
-          if (t.raw.trim()) fail(src, t.pos + (t.raw.length - t.raw.trimStart().length), root ? "Text after the root element. An XML document has exactly one root element." : "Text before the root element.");
+          if (t.raw.trim()) fail(src, t.pos + (t.raw.length - t.raw.trimStart().length), root ? msg("Text after the root element. An XML document has exactly one root element.") : msg("Text before the root element."));
         } else {
           checkEntities(src, t.raw, t.pos, hasDoctype);
         }
         break;
       case "cdata":
-        if (!stack.length) fail(src, t.pos, "CDATA must be inside an element.");
+        if (!stack.length) fail(src, t.pos, msg("CDATA must be inside an element."));
         break;
       case "open": {
         if (!stack.length) {
-          if (rootClosed) fail(src, t.pos, `Second root element <${t.name}>. An XML document has exactly one root element; wrap everything in one parent.`);
+          if (rootClosed) fail(src, t.pos, msg("Second root element <{name}>. An XML document has exactly one root element; wrap everything in one parent."), { name: t.name });
           root = t.name;
         }
         const attrs = parseAttributes(src, t.attrs, t.pos + 1 + t.name.length);
@@ -222,10 +231,10 @@ export function checkXml(src: string): XmlStats {
       }
       case "close": {
         const top = stack.pop();
-        if (!top) fail(src, t.pos, `Closing tag </${t.name}> has no matching opening tag.`);
+        if (!top) fail(src, t.pos, msg("Closing tag </{name}> has no matching opening tag."), { name: t.name });
         if (top.name !== t.name) {
           const o = lineCol(src, top.pos);
-          fail(src, t.pos, `Expected </${top.name}> (opened at line ${o.line}, column ${o.column}) but found </${t.name}>. Tag names are case-sensitive.`);
+          fail(src, t.pos, msg("Expected </{expected}> (opened at line {line}, column {column}) but found </{found}>. Tag names are case-sensitive."), { expected: top.name, line: String(o.line), column: String(o.column), found: t.name });
         }
         if (!stack.length) rootClosed = true;
         break;
@@ -234,9 +243,9 @@ export function checkXml(src: string): XmlStats {
   });
   if (stack.length) {
     const top = stack[stack.length - 1];
-    fail(src, top.pos, `<${top.name}> is never closed.`);
+    fail(src, top.pos, msg("<{name}> is never closed."), { name: top.name });
   }
-  if (!root) fail(src, src.length, "No root element found.");
+  if (!root) fail(src, src.length, msg("No root element found."));
   stats.root = root;
   return stats;
 }

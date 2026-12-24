@@ -8,6 +8,7 @@ import { BreakdownBar, Panel, ResultHero, StatGrid } from "@/features/tools/kit/
 import { weightedAverage } from "./math";
 import { useT } from "@/i18n/client";
 import { errorText } from "./user-error";
+import { msg } from "@/i18n/msg";
 
 type Row = { id: number; label: string; value: string; weight: string };
 

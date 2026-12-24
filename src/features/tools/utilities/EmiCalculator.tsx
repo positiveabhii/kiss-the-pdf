@@ -5,6 +5,7 @@ import { money, num } from "@/features/tools/kit/format";
 import { emi, tenureMax, tenureMonths } from "./emi";
 import type { Translate } from "@/i18n/format";
 import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 // Re-exported so existing imports of `emi` from this file keep working.
 export { emi };

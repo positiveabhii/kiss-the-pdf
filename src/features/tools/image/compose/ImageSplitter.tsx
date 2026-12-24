@@ -72,12 +72,12 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
     const tooMany = count > MAX_TILES;
     const tiles = tooMany ? [] : splitBy === "grid" ? gridTiles(photo.width, photo.height, rows, cols) : sizeTiles(photo.width, photo.height, tileW, tileH, keepPartial);
     const view: Rect = { x: 0, y: 0, w: photo.width, h: photo.height };
-    return { view, tiles, out: (t: Tile) => ({ w: t.w, h: t.h }), count, tooMany };
+    return { view, tiles, out: (tile: Tile) => ({ w: tile.w, h: tile.h }), count, tooMany };
   }, [photo, grid, rows, cols, shape, focus, zoom, splitBy, tileW, tileH, keepPartial]);
 
   const ordered = useMemo(() => (plan ? (order === "posting" ? postingOrder(plan.tiles) : plan.tiles) : []), [plan, order]);
-  const number = useMemo(() => new Map(ordered.map((t, i) => [`${t.row}-${t.col}`, i + 1])), [ordered]);
-  const tooSmall = !grid && plan ? plan.tiles.some((t) => t.w < 1 || t.h < 1) : false;
+  const number = useMemo(() => new Map(ordered.map((tile, i) => [`${tile.row}-${tile.col}`, i + 1])), [ordered]);
+  const tooSmall = !grid && plan ? plan.tiles.some((tile) => tile.w < 1 || tile.h < 1) : false;
 
   useEffect(() => {
     const c = ref.current;
@@ -93,11 +93,11 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
     const k = d.width / v.w;
     ctx.lineWidth = Math.max(1, d.width / 500);
     const showNums = plan.tiles.length <= 120;
-    for (const t of plan.tiles) {
-      const x = (t.x - v.x) * k;
-      const y = (t.y - v.y) * k;
-      const w = t.w * k;
-      const h = t.h * k;
+    for (const tile of plan.tiles) {
+      const x = (tile.x - v.x) * k;
+      const y = (tile.y - v.y) * k;
+      const w = tile.w * k;
+      const h = tile.h * k;
       ctx.strokeStyle = "rgba(255,255,255,0.95)";
       ctx.strokeRect(x, y, w, h);
       ctx.strokeStyle = "rgba(26,22,37,0.6)";
@@ -105,7 +105,7 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
       ctx.strokeRect(x, y, w, h);
       ctx.setLineDash([]);
       if (showNums) {
-        const n = String(number.get(`${t.row}-${t.col}`) ?? "");
+        const n = String(number.get(`${tile.row}-${tile.col}`) ?? "");
         const fs = Math.max(10, Math.min(28, Math.min(w, h) / 4));
         ctx.font = `700 ${fs}px ui-monospace, monospace`;
         const tw = ctx.measureText(n).width + fs * 0.6;
@@ -118,9 +118,9 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
     }
   }, [photo, plan, number]);
 
-  const render = async (t: Tile): Promise<Blob> => {
+  const render = async (tile: Tile): Promise<Blob> => {
     if (!photo || !plan) throw new Error(t("Open an image first."));
-    const o = plan.out(t);
+    const o = plan.out(tile);
     const canvas = makeCanvas(o.w, o.h);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error(t("This browser couldn't create a drawing canvas."));
@@ -129,11 +129,11 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
       ctx.fillRect(0, 0, o.w, o.h);
     }
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(photo.bitmap, t.x, t.y, t.w, t.h, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(photo.bitmap, tile.x, tile.y, tile.w, tile.h, 0, 0, canvas.width, canvas.height);
     return canvasToBlob(canvas, format, quality / 100);
   };
 
-  const nameFor = (t: Tile, i: number) => tileName(photo?.name ?? "image", t, EXT[format], order === "posting" ? { n: i + 1, total: ordered.length } : undefined);
+  const nameFor = (tile: Tile, i: number) => tileName(photo?.name ?? "image", tile, EXT[format], order === "posting" ? { n: i + 1, total: ordered.length } : undefined);
 
   const zip = async () => {
     if (!plan || plan.tooMany) throw new Error(t("That makes more than {max} tiles. Use fewer rows and columns or larger tiles.", { max: MAX_TILES }));
@@ -150,10 +150,10 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
     return out;
   };
 
-  const downloadOne = async (t: Tile) => {
+  const downloadOne = async (tile: Tile) => {
     try {
-      const i = ordered.indexOf(t);
-      downloadFile(await render(t), nameFor(t, i), format);
+      const i = ordered.indexOf(tile);
+      downloadFile(await render(tile), nameFor(tile, i), format);
     } catch (e) {
       setError(errorText(e, t, msg("The tile couldn't be saved.")));
     }

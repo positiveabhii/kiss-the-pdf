@@ -5,6 +5,7 @@ import { num } from "@/features/tools/kit/format";
 import { DIST_TO_METERS, SPEED_TO_MPS } from "@/features/tools/business/finance/extra-formulas";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 4);
 

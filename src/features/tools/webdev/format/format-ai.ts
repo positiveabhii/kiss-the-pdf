@@ -6,6 +6,10 @@
 
 import { AiError } from "@/features/tools/ai-kit/providers";
 import { AiInputError, asObject, asString, asStringArray, dataBlock, defineAiAction } from "@/features/tools/ai-kit/core";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
+const en: Translate = makeTranslate(undefined);
 
 export type CodeLang = "sql" | "yaml" | "xml" | "html" | "css" | "js";
 
@@ -26,11 +30,13 @@ export interface CodeSource {
   dialect?: string;
   /** The formatter's own error for the current input, if any. */
   getError?: () => string | null;
+  /** Translates what the person sees; prompts stay English. */
+  t?: Translate;
 }
 
 function codeOrThrow(src: CodeSource): string {
   const text = src.getText();
-  if (!text.trim()) throw new AiInputError(`Paste some ${LANG_NAMES[src.lang]} first`);
+  if (!text.trim()) throw new AiInputError((src.t ?? en)("Paste some {language} first", { language: LANG_NAMES[src.lang] }));
   return text;
 }
 
@@ -39,11 +45,12 @@ const langLabel = (src: CodeSource) => `${LANG_NAMES[src.lang]}${src.dialect ? `
 /** "Explain": a plain-language walkthrough of the code. Text output. */
 export function explainCode(src: CodeSource, opts: { label?: string; focus?: string } = {}) {
   const name = langLabel(src);
+  const t = src.t ?? en;
   return defineAiAction({
     id: "explain",
-    label: opts.label ?? "Explain",
-    description: `Sends the ${LANG_NAMES[src.lang]} in the input and returns a plain-language explanation.`,
-    input: { label: "Anything specific to explain?", placeholder: "e.g. why is this join needed?" },
+    label: t(opts.label ?? msg("Explain")),
+    description: t("Sends the {language} in the input and returns a plain-language explanation.", { language: LANG_NAMES[src.lang] }),
+    input: { label: msg("Anything specific to explain?"), placeholder: msg("e.g. why is this join needed?") },
     system: [
       `You explain ${name} to a developer who wants to understand it quickly.`,
       "Start with one sentence on what it does overall, then walk through the important parts in order with short bullet points.",
@@ -74,11 +81,12 @@ export function parseFix(v: unknown): FixResult {
 /** "Fix": repair syntax errors with minimal changes. JSON output, applied by replacing the input. */
 export function fixCode(src: CodeSource, apply: (fixed: string) => void) {
   const name = langLabel(src);
+  const t = src.t ?? en;
   return defineAiAction({
     id: "fix",
-    label: `Fix ${LANG_NAMES[src.lang]}`,
-    description: `Sends the ${LANG_NAMES[src.lang]} (and the formatter's error, if any) and returns a corrected version you can put back in the input.`,
-    input: { label: "What should it do? (optional)", placeholder: "e.g. it should return one row per customer" },
+    label: t("Fix {language}", { language: LANG_NAMES[src.lang] }),
+    description: t("Sends the {language} (and the formatter's error, if any) and returns a corrected version you can put back in the input.", { language: LANG_NAMES[src.lang] }),
+    input: { label: msg("What should it do? (optional)"), placeholder: msg("e.g. it should return one row per customer") },
     system: [
       `You repair invalid or broken ${name}.`,
       "Make the smallest changes that make it valid and correct; keep the author's names, values, comments and intent.",
@@ -106,7 +114,7 @@ export function fixCode(src: CodeSource, apply: (fixed: string) => void) {
       parse: parseFix,
     },
     apply: (r) => apply(r.fixed),
-    applyLabel: (r) => (r.changes.length ? `Replace input (${r.changes.length} fix${r.changes.length === 1 ? "" : "es"})` : "Replace input"),
+    applyLabel: (r) => (!r.changes.length ? t("Replace input") : r.changes.length === 1 ? t("Replace input (1 fix)") : t("Replace input ({count} fixes)", { count: r.changes.length })),
     maxOutput: 8000,
   });
 }
@@ -115,8 +123,8 @@ export function fixCode(src: CodeSource, apply: (fixed: string) => void) {
 export function reviewJs(src: CodeSource) {
   return defineAiAction({
     id: "bugs",
-    label: "Find likely bugs",
-    description: "Sends the JavaScript in the input and returns likely bugs and risky patterns, most serious first.",
+    label: msg("Find likely bugs"),
+    description: msg("Sends the JavaScript in the input and returns likely bugs and risky patterns, most serious first."),
     system: [
       "You review JavaScript for bugs: logic errors, wrong comparisons, unhandled promises, off-by-one errors, this-binding mistakes, mutation surprises, security issues such as injection or eval.",
       "List findings most serious first. For each: the line or snippet, what goes wrong, and a one-line fix.",

@@ -1,4 +1,8 @@
 import type { CSSBeautifyOptions, HTMLBeautifyOptions, JSBeautifyOptions } from "js-beautify";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
+const en: Translate = makeTranslate(undefined);
 
 /** HTML / CSS / JavaScript beautifying through js-beautify (loaded on demand). */
 
@@ -53,18 +57,18 @@ export async function beautify(lang: WebLang, input: string, o: BeautifyOptions)
  * js-beautify never throws on bad input, so give people a hint when the code
  * is obviously unbalanced (it usually still formats, just oddly).
  */
-export function balanceWarning(lang: WebLang, input: string): string | undefined {
+export function balanceWarning(lang: WebLang, input: string, t: Translate = en): string | undefined {
   if (lang === "html") return undefined;
   const stripped = stripStringsAndComments(input, lang);
   const pairs: [string, string, string][] = [
-    ["{", "}", "braces"],
-    ["(", ")", "parentheses"],
-    ["[", "]", "brackets"],
+    ["{", "}", msg("Unbalanced braces: {open} \"{\" vs {close} \"}\". The output may be indented oddly until that is fixed.")],
+    ["(", ")", msg("Unbalanced parentheses: {open} \"(\" vs {close} \")\". The output may be indented oddly until that is fixed.")],
+    ["[", "]", msg("Unbalanced brackets: {open} \"[\" vs {close} \"]\". The output may be indented oddly until that is fixed.")],
   ];
-  for (const [open, close, name] of pairs) {
+  for (const [open, close, message] of pairs) {
     const a = stripped.split(open).length - 1;
     const b = stripped.split(close).length - 1;
-    if (a !== b) return `Unbalanced ${name}: ${a} "${open}" vs ${b} "${close}". The output may be indented oddly until that is fixed.`;
+    if (a !== b) return t(message, { open: a, close: b });
   }
   return undefined;
 }

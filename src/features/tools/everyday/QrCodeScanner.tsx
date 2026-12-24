@@ -73,7 +73,6 @@ function linkButton(href: string, label: string) {
 
 function Result({ raw }: { raw: string }) {
   const t = useT();
-  const t = useT();
   const p = parseQrPayload(raw);
   return (
     <Panel title={t("Found: {kind}", { kind: t(KIND_LABEL[p.kind]) })} actions={<CopyButton text={raw} label={msg("Copy raw")} />}>

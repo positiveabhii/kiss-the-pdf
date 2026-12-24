@@ -1,5 +1,7 @@
 import { AiInputError, asArray, asEnum, asObject, asString, asStringArray, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import { dateRange, hasEntryContent, KIND_INFO, newEntry, newSection, plain, visibleSections, type Resume, type Section } from "./model";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 /**
  * AI actions for the resume maker. Each builds its prompt from the current
@@ -7,6 +9,8 @@ import { dateRange, hasEntryContent, KIND_INFO, newEntry, newSection, plain, vis
  * `get` reads the latest resume at apply time; `set` stores a new version
  * (the editor keeps the previous one for Undo).
  */
+
+const ENGLISH = makeTranslate(undefined);
 
 export type Get = () => Resume;
 export type Set = (next: Resume, label: string) => void;
@@ -82,13 +86,13 @@ export function withSkills(r: Resume, skills: string[]): Resume {
 export function summaryAction(get: Get, set: Set) {
   return defineAiAction<{ summary: string }>({
     id: "summary",
-    label: "Write summary",
-    description: "Sends your resume text (not your contact details) and returns a 2–4 line professional summary.",
-    input: { label: "Target role or focus (optional)", placeholder: "e.g. Senior data analyst roles in fintech", examples: ["Make it shorter", "Aim it at product manager roles", "Emphasise leadership"] },
+    label: msg("Write summary"),
+    description: msg("Sends your resume text (not your contact details) and returns a 2–4 line professional summary."),
+    input: { label: msg("Target role or focus (optional)"), placeholder: msg("e.g. Senior data analyst roles in fintech"), examples: ["Make it shorter", "Aim it at product manager roles", "Emphasise leadership"] },
     system: `You write resume summaries: 2 to 4 sentences, 40 to 75 words, starting with the role and years of experience, then the strongest skills and one or two concrete results from the resume. ${RULES}`,
     prompt: (input) => {
       const r = get();
-      if (!hasContent(r)) throw new AiInputError("Add some experience, education or skills first, so the summary has something to describe.");
+      if (!hasContent(r)) throw new AiInputError(msg("Add some experience, education or skills first, so the summary has something to describe."));
       const current = r.sections.find((s) => s.kind === "summary")?.text.trim();
       return [current ? `Improve this summary (keep its facts):\n${dataBlock("current summary", current)}` : "Write a summary for this resume.", input.trim() ? `Instruction: ${input.trim()}` : "", dataBlock("resume", resumeDigest({ ...r, sections: r.sections.filter((s) => s.kind !== "summary") }))].filter(Boolean).join("\n\n");
     },
@@ -96,8 +100,8 @@ export function summaryAction(get: Get, set: Set) {
       schema: { type: "object", properties: { summary: { type: "string" } }, required: ["summary"] },
       parse: (v) => ({ summary: asString(asObject(v).summary, "the summary").replace(/\s+/g, " ").trim().slice(0, 900) }),
     },
-    apply: (res) => set(withSummary(get(), res.summary), "AI summary"),
-    applyLabel: "Use this summary",
+    apply: (res) => set(withSummary(get(), res.summary), msg("AI summary")),
+    applyLabel: msg("Use this summary"),
   });
 }
 
@@ -131,17 +135,17 @@ export function parseBulletChanges(v: unknown, r: Resume): BulletChange[] {
   return out;
 }
 
-export function bulletsAction(get: Get, set: Set) {
+export function bulletsAction(get: Get, set: Set, t: Translate = ENGLISH) {
   return defineAiAction<BulletChange[]>({
     id: "bullets",
-    label: "Improve bullets",
-    description: "Rewrites your experience and project bullets to lead with a strong verb and show impact (situation, action, result). Apply each role separately.",
-    input: { label: "Focus (optional)", placeholder: "e.g. shorter, more leadership, fewer buzzwords", examples: ["Add impact and numbers", "Make every bullet one line", "Emphasise leadership"] },
+    label: msg("Improve bullets"),
+    description: msg("Rewrites your experience and project bullets to lead with a strong verb and show impact (situation, action, result). Apply each role separately."),
+    input: { label: msg("Focus (optional)"), placeholder: msg("e.g. shorter, more leadership, fewer buzzwords"), examples: ["Add impact and numbers", "Make every bullet one line", "Emphasise leadership"] },
     system: `You rewrite resume bullet points. Each bullet: starts with a strong past-tense verb (present tense for a current role), shows the action and the result, ideally with a number, and fits in one or two lines (under 28 words). Keep the same number of bullets or fewer; merge duplicates. ${RULES}`,
     prompt: (input) => {
       const r = get();
       const targets = bulletTargets(r);
-      if (!targets.length) throw new AiInputError("Add at least one job or project with bullet points first.");
+      if (!targets.length) throw new AiInputError(msg("Add at least one job or project with bullet points first."));
       const body = targets
         .map((e) => [`[${e.id}] ${[e.title, e.subtitle, dateRange(e, "mon-yyyy")].filter((x) => x.trim()).join(" | ")}`, ...e.bullets.filter((b) => b.trim()).map((b) => `  - ${plain(b).trim()}`)].join("\n"))
         .join("\n\n");
@@ -151,8 +155,8 @@ export function bulletsAction(get: Get, set: Set) {
       schema: { type: "object", properties: { entries: { type: "array", items: { type: "object", properties: { id: { type: "string" }, bullets: { type: "array", items: { type: "string" } } }, required: ["id", "bullets"] } } }, required: ["entries"] },
       parse: (v) => parseBulletChanges(v, get()),
     },
-    apply: (changes) => set(changes.reduce((r, c) => withBullets(r, c.id, c.after), get()), "AI bullets"),
-    applyLabel: (changes) => (changes.length === 1 ? "Apply to 1 role" : `Apply to all ${changes.length} roles`),
+    apply: (changes) => set(changes.reduce((r, c) => withBullets(r, c.id, c.after), get()), msg("AI bullets")),
+    applyLabel: (changes) => t(changes.length === 1 ? msg("Apply to {count} role") : msg("Apply to all {count} roles"), { count: changes.length }),
     maxOutput: 6000,
   });
 }
@@ -206,14 +210,14 @@ export function applyTailorChange(r: Resume, c: TailorChange): Resume {
 export function tailorAction(get: Get, set: Set) {
   return defineAiAction<Tailoring>({
     id: "tailor",
-    label: "Tailor to a job",
-    description: "Paste a job description. You get a matching summary, suggested bullet edits and skills to add, each with a reason. Apply the ones you agree with.",
-    input: { label: "Job description", placeholder: "Paste the full job description here", required: true },
+    label: msg("Tailor to a job"),
+    description: msg("Paste a job description. You get a matching summary, suggested bullet edits and skills to add, each with a reason. Apply the ones you agree with."),
+    input: { label: msg("Job description"), placeholder: msg("Paste the full job description here"), required: true },
     system: `You tailor a resume to a job description. Suggest at most 8 bullet edits that make existing, true experience more relevant (reuse the job's wording where it honestly fits), a rewritten summary aimed at this job, and skills from the job description that the resume shows evidence of but doesn't list. Each bullet change: the entry id, the 1-based bullet number to replace (or 0 to add a new bullet), the new text and a short reason. ${RULES}`,
     prompt: (input) => {
       const r = get();
-      if (!input.trim()) throw new AiInputError("Paste the job description first.");
-      if (!hasContent(r)) throw new AiInputError("Fill in your resume first, then tailor it.");
+      if (!input.trim()) throw new AiInputError(msg("Paste the job description first."));
+      if (!hasContent(r)) throw new AiInputError(msg("Fill in your resume first, then tailor it."));
       return [dataBlock("job description", input.trim(), 20_000), dataBlock("resume", resumeDigest(r, { ids: true }))].join("\n\n");
     },
     output: {
@@ -234,9 +238,9 @@ export function tailorAction(get: Get, set: Set) {
       if (t.summary) r = withSummary(r, t.summary);
       for (const c of t.changes) r = applyTailorChange(r, c);
       if (t.skills.length) r = withSkills(r, t.skills);
-      set(r, "Tailored to job");
+      set(r, msg("Tailored to job"));
     },
-    applyLabel: "Apply all suggestions",
+    applyLabel: msg("Apply all suggestions"),
     maxOutput: 5000,
   });
 }
@@ -247,17 +251,17 @@ export function tailorAction(get: Get, set: Set) {
 
 export type Keywords = { matched: string[]; missing: { keyword: string; importance: "high" | "medium" | "low"; suggestion: string }[] };
 
-export function keywordsAction(get: Get, set: Set) {
+export function keywordsAction(get: Get, set: Set, t: Translate = ENGLISH) {
   return defineAiAction<Keywords>({
     id: "keywords",
-    label: "Missing keywords",
-    description: "Compares your resume with a job description and lists the skills and terms it asks for that your resume doesn't mention.",
-    input: { label: "Job description", placeholder: "Paste the job description", required: true },
+    label: msg("Missing keywords"),
+    description: msg("Compares your resume with a job description and lists the skills and terms it asks for that your resume doesn't mention."),
+    input: { label: msg("Job description"), placeholder: msg("Paste the job description"), required: true },
     system: "You compare a resume with a job description the way an applicant tracking system and a recruiter would. List up to 20 important hard skills, tools, certifications and domain terms from the job description. Put each in matched (the resume mentions it or a clear synonym) or missing, rate missing ones by how central they are to the job, and say in a few words where it could honestly go (only if the resume suggests the person has it; otherwise say it's a gap to learn or address).",
     prompt: (input) => {
-      if (!input.trim()) throw new AiInputError("Paste the job description first.");
+      if (!input.trim()) throw new AiInputError(msg("Paste the job description first."));
       const r = get();
-      if (!hasContent(r)) throw new AiInputError("Fill in your resume first.");
+      if (!hasContent(r)) throw new AiInputError(msg("Fill in your resume first."));
       return [dataBlock("job description", input.trim(), 20_000), dataBlock("resume", resumeDigest(r))].join("\n\n");
     },
     output: {
@@ -280,8 +284,8 @@ export function keywordsAction(get: Get, set: Set) {
         return { matched: asStringArray(o.matched ?? [], "matched keywords").map((s) => s.trim()).filter(Boolean).slice(0, 30), missing: missing.slice(0, 25) };
       },
     },
-    apply: (k) => set(withSkills(get(), k.missing.map((m) => m.keyword)), "Added keywords"),
-    applyLabel: (k) => `Add all ${k.missing.length} to skills`,
+    apply: (k) => set(withSkills(get(), k.missing.map((m) => m.keyword)), msg("Added keywords")),
+    applyLabel: (k) => t("Add all {count} to skills", { count: k.missing.length }),
   });
 }
 
@@ -292,13 +296,13 @@ export function keywordsAction(get: Get, set: Set) {
 export function coverLetterAction(get: Get) {
   return defineAiAction({
     id: "cover-letter",
-    label: "Cover letter",
-    description: "Drafts a cover letter from your resume and, if you paste one, the job description. Copy it into your application or email.",
-    input: { label: "Job description, or company and role", placeholder: "Paste the job description, or e.g. Data analyst at a retail company", examples: ["Keep it under 200 words", "Formal tone for a bank"] },
+    label: msg("Cover letter"),
+    description: msg("Drafts a cover letter from your resume and, if you paste one, the job description. Copy it into your application or email."),
+    input: { label: msg("Job description, or company and role"), placeholder: msg("Paste the job description, or e.g. Data analyst at a retail company"), examples: ["Keep it under 200 words", "Formal tone for a bank"] },
     system: `You write cover letters: 3 or 4 short paragraphs, 180 to 280 words. Open with the role and one specific reason for interest, show two or three relevant achievements from the resume, close with a simple call to action. Plain greeting ("Dear Hiring Manager," when no name is given) and sign-off with the person's name. ${RULES}`,
     prompt: (input) => {
       const r = get();
-      if (!hasContent(r)) throw new AiInputError("Fill in your resume first, so the letter has achievements to draw on.");
+      if (!hasContent(r)) throw new AiInputError(msg("Fill in your resume first, so the letter has achievements to draw on."));
       return [input.trim() ? dataBlock("job or instruction", input.trim(), 20_000) : "No job description given: write a general letter for the headline role.", dataBlock("resume", resumeDigest(r))].join("\n\n");
     },
     maxOutput: 2000,
@@ -342,22 +346,22 @@ export function mergeTranslation(r: Resume, v: unknown): Resume {
       }),
     };
   });
-  if (!changed) throw new Error("The reply didn't contain any of the resume's sections.");
+  if (!changed) throw new Error(msg("The reply didn't contain any of the resume's sections."));
   return { ...r, contact: { ...r.contact, title: pick(o.headline, r.contact.title) }, sections };
 }
 
 export function translateAction(get: Get, set: Set) {
   return defineAiAction<Resume>({
     id: "translate",
-    label: "Translate",
-    description: "Translates headings, summary, job titles and bullets; your name, contact details, links and dates stay as they are. Undo restores the original.",
-    input: { label: "Translate into", placeholder: "e.g. German", required: true, examples: ["German", "French", "Spanish", "Portuguese", "Hindi"] },
+    label: msg("Translate"),
+    description: msg("Translates headings, summary, job titles and bullets; your name, contact details, links and dates stay as they are. Undo restores the original."),
+    input: { label: msg("Translate into"), placeholder: msg("e.g. German"), required: true, examples: ["German", "French", "Spanish", "Portuguese", "Hindi"] },
     system: "You translate resumes professionally and naturally (not word for word), using the conventions of a resume in the target language. Keep company names, product names, tools, numbers and abbreviations as they are. Return exactly the same JSON structure with the same ids, translating only the text values. Do not add or drop items or bullets.",
     prompt: (input) => {
       const lang = input.trim();
-      if (!lang) throw new AiInputError("Type the language to translate into.");
+      if (!lang) throw new AiInputError(msg("Type the language to translate into."));
       const r = get();
-      if (!hasContent(r)) throw new AiInputError("Fill in your resume first.");
+      if (!hasContent(r)) throw new AiInputError(msg("Fill in your resume first."));
       return [`Translate into ${lang}.`, dataBlock("resume json", JSON.stringify(translatable(r)))].join("\n\n");
     },
     output: {
@@ -383,8 +387,8 @@ export function translateAction(get: Get, set: Set) {
       },
       parse: (v) => mergeTranslation(get(), v),
     },
-    apply: (r) => set(r, "Translated"),
-    applyLabel: "Replace with translation",
+    apply: (r) => set(r, msg("Translated")),
+    applyLabel: msg("Replace with translation"),
     maxOutput: 9000,
   });
 }

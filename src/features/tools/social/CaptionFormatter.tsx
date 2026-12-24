@@ -137,7 +137,7 @@ export default function CaptionFormatter({ platform, spacer }: { platform?: stri
                 {showSpacers ? <ShowSpacers text={preview.shown} /> : preview.shown}
                 {preview.hidden && (
                   <>
-                    <span className="mx-1 rounded bg-butter px-1 font-mono text-[10px] font-bold text-ink" title={t("About {count} characters show before “more”", { count: limit.visible })}>
+                    <span className="mx-1 rounded bg-butter px-1 font-mono text-[10px] font-bold text-ink" title={t("About {count} characters show before “more”", { count: limit.visible! })}>
                       {t("…more")}
                     </span>
                     <span className="text-ink-muted">{showSpacers ? <ShowSpacers text={preview.hidden} /> : preview.hidden}</span>

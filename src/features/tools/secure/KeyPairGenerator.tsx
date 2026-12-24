@@ -37,7 +37,6 @@ function sshFileBase(alg: KeyAlgorithm): string {
 }
 
 function KeyBox({ title, text, fileName, secret }: { title: string; text: string; fileName: string; secret?: boolean }) {
-  const t = useT();
   return (
     <Panel
       title={title}
