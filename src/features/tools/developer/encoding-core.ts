@@ -1,6 +1,7 @@
-/**
 import { msg } from "@/i18n/msg";
 import { UiError } from "./ui-error";
+
+/**
  * Pure encoding logic for the Developer "encoders" tools: Base64 (RFC 4648),
  * data URLs, file-type sniffing, percent-encoding, HTML entities and the
  * shared text ⇄ hex / binary / decimal / octal engine. No DOM access, so

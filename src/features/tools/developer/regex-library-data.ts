@@ -1,5 +1,6 @@
-/**
 import { msg } from "@/i18n/msg";
+
+/**
  * Curated regex patterns for the Regex Library. Every pattern is unit-tested
  * against its `valid` (must match) and `invalid` (must not match) examples in
  * regex-library-data.test.ts. Validation patterns are anchored with ^…$;

@@ -1,5 +1,6 @@
-/**
 import { msg } from "@/i18n/msg";
+
+/**
  * Unicode "fonts": each style maps ASCII letters/digits to look-alike Unicode characters.
  * Characters without an equivalent are left unchanged. Pure and synchronous.
  */

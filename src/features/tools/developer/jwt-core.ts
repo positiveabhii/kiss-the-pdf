@@ -1,7 +1,8 @@
-/**
 import { msg } from "@/i18n/msg";
 import { interpolate } from "@/i18n/format";
 import { UiError } from "./ui-error";
+
+/**
  * JSON Web Tokens (RFC 7519 / JWS RFC 7515 / JWA RFC 7518) with Web Crypto:
  * decode, verify and sign HS*, RS*, PS*, ES* and EdDSA (Ed25519).
  * Pure and environment-agnostic (browser or Node 20+).

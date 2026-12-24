@@ -121,7 +121,7 @@ async function svgToPng(svg: string, width: number): Promise<Blob> {
     const ctx = canvas.getContext("2d")!;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't create the PNG."))), "image/png"));
+    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(msg("Couldn't create the PNG.")))), "image/png"));
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -238,7 +238,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {kind === "url" && <div className="sm:col-span-2">{input("qr-url", msg("Website address"), form.url, (v) => set("url", v), { placeholder: "https://example.com", type: "url", hint: "https:// is added if you leave it out." })}</div>}
+            {kind === "url" && <div className="sm:col-span-2">{input("qr-url", msg("Website address"), form.url, (v) => set("url", v), { placeholder: "https://example.com", type: "url", hint: msg("https:// is added if you leave it out.") })}</div>}
             {kind === "text" && (
               <div className="sm:col-span-2">
                 <Field label={msg("Text")} htmlFor="qr-text" hint={t("{count} characters", { count: form.text.length })}>

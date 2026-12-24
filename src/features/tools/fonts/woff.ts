@@ -1,6 +1,7 @@
-/**
 import { msg } from "@/i18n/msg";
 import { UiError } from "../developer/ui-error";
+
+/**
  * WOFF 1.0 (W3C Recommendation, 2012) encoder and decoder for TrueType/OpenType (sfnt) fonts.
  * Tables are zlib-compressed with the browser's CompressionStream("deflate"); a table is stored
  * uncompressed when compression would not make it smaller, as the spec requires.

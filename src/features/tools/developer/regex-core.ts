@@ -1,6 +1,7 @@
-/**
 import { msg } from "@/i18n/msg";
 import { UiError } from "./ui-error";
+
+/**
  * Pure helpers for the regex tools (tester, escape, match extractor, splitter).
  * Everything here uses the browser's own JavaScript (ECMAScript) regex engine.
  * Matching that could hang (catastrophic backtracking) is run in a worker by

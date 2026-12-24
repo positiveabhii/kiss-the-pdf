@@ -10,6 +10,7 @@ import { compileRegex, RegexSyntaxError, toCsv, type DelimiterMode, type RegexJo
 import { useRegexJob } from "./regex-runner";
 import { PatternInput } from "./regex-ui";
 import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { errorText } from "./ui-error";
 
 const SAMPLE = "apples, bananas;cherries |  dates,,elderberries ; figs";

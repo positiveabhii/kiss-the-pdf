@@ -1,6 +1,7 @@
-/**
 import { msg } from "@/i18n/msg";
 import { UiError } from "./ui-error";
+
+/**
  * International Morse code (ITU-R M.1677-1) with common extensions, timing
  * (PARIS standard, Farnsworth spacing) and a WAV writer. Pure; tested in
  * morse-core.test.ts.

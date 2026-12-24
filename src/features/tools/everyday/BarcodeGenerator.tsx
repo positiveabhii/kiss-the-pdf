@@ -24,7 +24,7 @@ function renderSvg(value: string, format: BarcodeFormat, o: Opts): string {
 function renderPng(value: string, format: BarcodeFormat, o: Opts, scale = 3): Promise<Blob> {
   const canvas = document.createElement("canvas");
   JsBarcode(canvas, value, { format, ...o, width: o.width * scale, height: o.height * scale, fontSize: o.fontSize * scale, margin: o.margin * scale, textMargin: 4 * scale, font: "Arial, Helvetica, sans-serif" });
-  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't create the PNG."))), "image/png"));
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(msg("Couldn't create the PNG.")))), "image/png"));
 }
 
 /** Rasterises an SVG string at `width` px (labels print at 600 dpi). */
@@ -39,7 +39,7 @@ async function svgToPng(svg: string, width: number, height: number): Promise<Blo
     canvas.height = height;
     const ctx = canvas.getContext("2d")!;
     ctx.drawImage(img, 0, 0, width, height);
-    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't create the PNG."))), "image/png"));
+    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(msg("Couldn't create the PNG.")))), "image/png"));
   } finally {
     URL.revokeObjectURL(url);
   }

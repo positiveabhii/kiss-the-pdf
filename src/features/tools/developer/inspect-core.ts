@@ -1,5 +1,6 @@
-/**
 import { msg } from "@/i18n/msg";
+
+/**
  * Unicode character inspection: grapheme clusters, code points, general
  * category, script, encodings and names where they can be derived without a
  * full Unicode name database (ASCII, Latin-1, Greek, Cyrillic, spaces and

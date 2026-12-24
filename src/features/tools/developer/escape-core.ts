@@ -1,6 +1,7 @@
-/**
 import { msg } from "@/i18n/msg";
 import { UiError } from "./ui-error";
+
+/**
  * Unicode escape sequences: text → escapes in one language's syntax, and
  * escapes (any mix of styles) → text. Pure, unit-tested in escape-core.test.ts.
  */
