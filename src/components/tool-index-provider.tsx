@@ -1,15 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ToolIndex, ToolSearchData } from "@/config/tool-index";
+import { unpackToolIndex, type PackedToolIndex } from "@/config/tool-index-pack";
 import { useLocale } from "@/i18n/client";
 
 const EMPTY: ToolIndex = { tools: [], variantPaths: [], prompts: [] };
 const ToolIndexContext = createContext<ToolIndex>(EMPTY);
 
-/** Makes the lightweight tool list (see config/tool-index.ts) available to client components. */
-export function ToolIndexProvider({ value, children }: { value: ToolIndex; children: React.ReactNode }) {
-  return <ToolIndexContext.Provider value={value}>{children}</ToolIndexContext.Provider>;
+/** Makes the lightweight tool list (see config/tool-index.ts) available to client components. It arrives packed (config/tool-index-pack.ts). */
+export function ToolIndexProvider({ value, children }: { value: PackedToolIndex; children: React.ReactNode }) {
+  const index = useMemo(() => unpackToolIndex(value), [value]);
+  return <ToolIndexContext.Provider value={index}>{children}</ToolIndexContext.Provider>;
 }
 
 /** Every tool's id, name, category, href and icon. Descriptions and keywords: useToolSearchData(). */

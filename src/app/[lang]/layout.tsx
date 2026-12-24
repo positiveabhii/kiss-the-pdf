@@ -7,6 +7,7 @@ import { baseOpenGraph } from "@/lib/og";
 import { PwaClient } from "@/components/pwa/pwa-client";
 import { THEME_COLOR, themeInitScript } from "@/lib/theme";
 import { buildToolIndex } from "@/config/tool-index";
+import { packToolIndex } from "@/config/tool-index-pack";
 import { ToolIndexProvider } from "@/components/tool-index-provider";
 import { jsonLd } from "@/lib/json-ld";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/schema";
@@ -120,7 +121,7 @@ export default async function RootLayout({
       </head>
       <body className={`${body.className} ${body.variable} ${display.variable} antialiased`} style={fontStyle}>
         <I18nProvider locale={locale} catalog={catalog}>
-          <ToolIndexProvider value={await buildToolIndex(locale)}>
+          <ToolIndexProvider value={packToolIndex(await buildToolIndex(locale))}>
             {children}
             <PwaClient />
           </ToolIndexProvider>
