@@ -9,6 +9,7 @@ import { AiError } from "../ai-kit/providers";
 import { asArray, asEnum, asObject, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import { CATEGORY_LABELS, FONTS, FONT_BY_SLUG, type FontFamily } from "./catalog";
 import type { PremiumMatch } from "./types";
+import { msg } from "@/i18n/msg";
 
 /** One line per family: "slug | Family | Category | Style | scripts". */
 export function libraryList(fonts: FontFamily[] = FONTS): string {
@@ -55,12 +56,12 @@ function parsePicks(v: unknown, key: string, max: number): FontPick[] {
 export function recommendFontsAction(apply: (picks: FontPick[]) => void) {
   return defineAiAction({
     id: "recommend",
-    label: "Recommend fonts",
-    description: "Describe the project; AI picks fonts from this library and the list shows just those.",
+    label: msg("Recommend fonts"),
+    description: msg("Describe the project; AI picks fonts from this library and the list shows just those."),
     input: {
-      label: "Describe your project",
+      label: msg("Describe your project"),
       required: true,
-      placeholder: "e.g. a calm wellness app for older readers, needs Hindi too",
+      placeholder: msg("e.g. a calm wellness app for older readers, needs Hindi too"),
       examples: ["Bold sports club poster", "Readable font for a long Hindi article", "Elegant wedding invitation", "Modern SaaS dashboard"],
     },
     system: `You are a typography adviser. Recommend 4 to 8 fonts for the user's brief, best first, with one short reason each (style, readability, script coverage). ${LIBRARY_RULES}`,
@@ -73,12 +74,12 @@ export function recommendFontsAction(apply: (picks: FontPick[]) => void) {
       },
       parse: (v) => {
         const picks = parsePicks(v, "fonts", 8);
-        if (!picks.length) throw new AiError("The model didn't name any font from this library. Try describing the project differently.", "format");
+        if (!picks.length) throw new AiError(msg("The model didn't name any font from this library. Try describing the project differently."), "format");
         return picks;
       },
     },
     apply,
-    applyLabel: (r) => `Show these ${r.length} fonts`,
+    applyLabel: msg("Show these fonts"),
   });
 }
 
@@ -90,12 +91,12 @@ export function alternativesAction(apply: (r: { query: string; picks: AltPick[] 
   let lastQuery = "";
   return defineAiAction({
     id: "alternatives",
-    label: "Find alternatives",
-    description: "Name or describe a font (even one not in the list on the left); AI picks the closest free fonts from this library.",
+    label: msg("Find alternatives"),
+    description: msg("Name or describe a font (even one not in the list on the left); AI picks the closest free fonts from this library."),
     input: {
-      label: "Font name or description",
+      label: msg("Font name or description"),
       required: true,
-      placeholder: "e.g. Circular, or a rounded geometric sans with a single-storey a",
+      placeholder: msg("e.g. Circular, or a rounded geometric sans with a single-storey a"),
       examples: ["Proxima Nova", "The font in the Spotify logo", "A high-contrast fashion serif like Didot"],
     },
     system: `You are a typography expert. For the font the user names or describes, pick 2 to 5 free fonts that look closest, best first. For each say how close it is ("very-close", "close" or "similar-feel") and the visible similarities and differences in one sentence. Be honest: if nothing is close, use "similar-feel". ${LIBRARY_RULES}`,
@@ -126,12 +127,12 @@ export function alternativesAction(apply: (r: { query: string; picks: AltPick[] 
             | undefined;
           return { ...p, match: asEnum(src?.match, ["very-close", "close", "similar-feel"] as const, "similar-feel") };
         });
-        if (!picks.length) throw new AiError("The model didn't name any font from this library. Try a different description.", "format");
+        if (!picks.length) throw new AiError(msg("The model didn't name any font from this library. Try a different description."), "format");
         return { query: lastQuery, picks };
       },
     },
     apply,
-    applyLabel: "Show these alternatives",
+    applyLabel: msg("Show these alternatives"),
   });
 }
 
@@ -159,12 +160,12 @@ export function parsePairs(v: unknown): PairPick[] {
 export function pairingAction(apply: (pairs: PairPick[]) => void, current?: { heading: string; body: string }) {
   return defineAiAction({
     id: "pairs",
-    label: "Suggest pairings",
-    description: "Describe the project; AI suggests heading and body pairs from this library. Apply previews the first one.",
+    label: msg("Suggest pairings"),
+    description: msg("Describe the project; AI suggests heading and body pairs from this library. Apply previews the first one."),
     input: {
-      label: "Describe your project",
+      label: msg("Describe your project"),
       required: true,
-      placeholder: "e.g. a farm-to-table restaurant menu, warm and a little rustic",
+      placeholder: msg("e.g. a farm-to-table restaurant menu, warm and a little rustic"),
       examples: ["Fintech landing page", "Children's book in Hindi and English", "Law firm website", "Indie music festival poster"],
     },
     system: `You are a typography adviser. Suggest 3 to 5 heading + body font pairs for the brief, best first, with one sentence on why each works. Body fonts must be comfortable for paragraphs (sans, serif or mono, never display or handwriting). If the brief needs an Indian script, both fonts must cover it. ${LIBRARY_RULES}`,
@@ -189,11 +190,11 @@ export function pairingAction(apply: (pairs: PairPick[]) => void, current?: { he
       },
       parse: (v) => {
         const pairs = parsePairs(v);
-        if (!pairs.length) throw new AiError("The model didn't suggest a usable pair from this library. Try describing the project differently.", "format");
+        if (!pairs.length) throw new AiError(msg("The model didn't suggest a usable pair from this library. Try describing the project differently."), "format");
         return pairs;
       },
     },
     apply,
-    applyLabel: "Preview the first pair",
+    applyLabel: msg("Preview the first pair"),
   });
 }

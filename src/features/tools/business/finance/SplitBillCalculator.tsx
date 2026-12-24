@@ -113,7 +113,7 @@ export default function SplitBillCalculator() {
 
       <div className="min-w-0 space-y-3">
         {"error" in result ? (
-          <Notice tone="warning">{t(result.error)}</Notice>
+          <Notice tone="warning">{t(result.error ?? "")}</Notice>
         ) : (
           <>
             <ResultHero

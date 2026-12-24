@@ -133,20 +133,20 @@ export default function SpacingScaleGenerator() {
         <>
           <Panel title={t("{count} tokens", { count: result.tokens!.length })} bodyClassName="p-0">
             <ul className="kp-scroll max-h-[42dvh] divide-y divide-ink/10 overflow-auto">
-              {result.tokens!.map((t) => (
-                <li key={t.name} className="flex items-center gap-3 px-3 py-1.5">
-                  <span className="w-12 shrink-0 font-mono text-xs font-bold text-ink">{t.name}</span>
+              {result.tokens!.map((token) => (
+                <li key={token.name} className="flex items-center gap-3 px-3 py-1.5">
+                  <span className="w-12 shrink-0 font-mono text-xs font-bold text-ink">{token.name}</span>
                   <span className="w-28 shrink-0 font-mono text-[11px] text-ink-muted">
-                    {fmt(t.px, 2)}px · {fmt(t.rem)}rem
+                    {fmt(token.px, 2)}px · {fmt(token.rem)}rem
                   </span>
                   <span className="min-w-0 flex-1">
                     <span
                       className="block h-4 rounded-sm border-2 border-ink bg-violet"
-                      style={{ width: `${Math.max(0, (t.px / max) * 100)}%`, minWidth: t.px > 0 ? 4 : 0, borderWidth: t.px > 0 ? 2 : 0 }}
+                      style={{ width: `${Math.max(0, (token.px / max) * 100)}%`, minWidth: token.px > 0 ? 4 : 0, borderWidth: token.px > 0 ? 2 : 0 }}
                       aria-hidden="true"
                     />
                   </span>
-                  {offGrid(t.px) && <span className="shrink-0 rounded bg-butter-soft px-1.5 font-mono text-[10px] font-bold text-ink" title={t("Not a multiple of 4 px")}>{t("off-grid")}</span>}
+                  {offGrid(token.px) && <span className="shrink-0 rounded bg-butter-soft px-1.5 font-mono text-[10px] font-bold text-ink" title={t("Not a multiple of 4 px")}>{t("off-grid")}</span>}
                 </li>
               ))}
             </ul>

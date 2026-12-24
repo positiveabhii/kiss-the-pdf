@@ -17,6 +17,8 @@ import { PageTargets, resolveTargets, type Targets } from "./PageTargets";
 import { SignaturePad } from "./SignaturePad";
 import { InkPicker, SignaturePreview, TypedSignatureInput, UploadSignatureInput } from "./SignatureSources";
 import type { SignatureImage } from "./signature-image";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Position + width in visual points; height follows the image's aspect. */
 interface Spot {
@@ -65,6 +67,7 @@ function Placer({
   spot: Spot | null;
   setSpot: (s: Spot) => void;
 }) {
+  const t = useT();
   const aspect = img.width / img.height;
   return (
     <div className="space-y-2">
@@ -77,11 +80,11 @@ function Placer({
           return (
             <BoxOverlay
               geom={geom}
-              ariaLabel={`Signature position, page ${page} of ${pageCount}`}
+              ariaLabel={t("Signature position, page {page} of {total}", { page, total: pageCount })}
               boxes={[
                 {
                   id: "sig",
-                  name: "Signature",
+                  name: t("Signature"),
                   rect,
                   aspect,
                   tone: "image",
@@ -104,8 +107,7 @@ function Placer({
         }}
       </PageViewer>
       <p className="text-[11px] text-ink-muted text-center">
-        Click or drag on the page to place it · drag a corner to resize (proportions are kept) · keyboard: focus the page, then
-        arrow keys move it, Alt + arrow keys resize it and Enter centres it (Shift for bigger steps)
+        {t("Click or drag on the page to place it · drag a corner to resize (proportions are kept) · keyboard: focus the page, then arrow keys move it, Alt + arrow keys resize it and Enter centres it (Shift for bigger steps)")}
       </p>
     </div>
   );
@@ -115,6 +117,7 @@ export type SignatureSource = "draw" | "upload";
 
 /** Shared by Draw Signature and Upload Signature: make a signature image, place it, stamp it. */
 export function SignatureTool({ source }: { source: SignatureSource }) {
+  const t = useT();
   const [mode, setMode] = useState<"draw" | "type">("draw");
   const [color, setColor] = useState("#111827");
   const [thickness, setThickness] = useState(3);
@@ -134,25 +137,25 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
   return (
     <SimplePdfTool
       preview
-      actionLabel="Sign PDF"
-      processingMessage="Adding your signature…"
+      actionLabel={msg("Sign PDF")}
+      processingMessage={msg("Adding your signature…")}
       onReset={() => {
         setPage(1);
         setSpot(null);
       }}
       validate={(doc) => {
-        if (!img) return source === "upload" ? "Upload your signature image." : "Draw or type your signature first.";
+        if (!img) return source === "upload" ? msg("Upload your signature image.") : msg("Draw or type your signature first.");
         return resolveTargets(targets, page, doc.pageCount).error;
       }}
       options={(doc) => (
         <>
-          <OptionsPanel title="1 · Your signature">
+          <OptionsPanel title={msg("1 · Your signature")}>
             {source === "draw" ? (
               <>
                 <SegmentedControl
                   options={[
-                    { value: "draw", label: "Draw" },
-                    { value: "type", label: "Type" },
+                    { value: "draw", label: msg("Draw") },
+                    { value: "type", label: msg("Type") },
                   ]}
                   value={mode}
                   onChange={(m) => {
@@ -166,12 +169,12 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
                   <TypedSignatureInput color={color} onColor={setColor} onImage={setImg} />
                 )}
                 <div className="flex flex-wrap items-end gap-6">
-                  <Field label="Ink">
+                  <Field label={msg("Ink")}>
                     <InkPicker value={color} onChange={setColor} />
                   </Field>
                   {mode === "draw" && (
                     <div className="w-48">
-                      <Field label="Thickness">
+                      <Field label={msg("Thickness")}>
                         <RangeInput value={thickness} onChange={setThickness} min={1} max={8} step={0.5} />
                       </Field>
                     </div>
@@ -187,7 +190,7 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
           </OptionsPanel>
 
           {img && (
-            <OptionsPanel title="2 · Place it">
+            <OptionsPanel title={msg("2 · Place it")}>
               {doc.pdfjs ? (
                 <Placer
                   pdf={doc.pdfjs}
@@ -206,21 +209,20 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
               <PageTargets value={targets} onChange={setTargets} pageCount={doc.pageCount} current={page} />
               {targets.scope !== "this" && (
                 <p className="text-[11px] text-ink-muted">
-                  The same position (measured from the top-left corner) is used on every chosen page.
+                  {t("The same position (measured from the top-left corner) is used on every chosen page.")}
                 </p>
               )}
             </OptionsPanel>
           )}
           <p className="text-[11px] text-ink-muted px-1">
-            This adds a visible image of your signature to the page — not a cryptographic digital
-            signature.
+            {t("This adds a visible image of your signature to the page — not a cryptographic digital signature.")}
           </p>
         </>
       )}
       run={async ({ file, bytes, pageCount }) => {
-        if (!img) throw new Error("No signature yet.");
+        if (!img) throw new Error(t("No signature yet."));
         const { indices, error } = resolveTargets(targets, page, pageCount);
-        if (error) throw new Error(error);
+        if (error) throw new Error(t(error));
         const aspect = img.width / img.height;
         const { data, pages } = await stampImage(bytes, img.png, (pdf) => {
           const f = pageFrame(pdf.getPage(page - 1));
@@ -231,8 +233,8 @@ export function SignatureTool({ source }: { source: SignatureSource }) {
           kind: "file",
           data,
           fileName: outputName(file, "signed"),
-          title: "Signature added",
-          summary: `Signed on ${pages} page${pages === 1 ? "" : "s"}.`,
+          title: msg("Signature added"),
+          summary: pages === 1 ? t("Signed on 1 page.") : t("Signed on {count} pages.", { count: pages }),
         };
       }}
     />

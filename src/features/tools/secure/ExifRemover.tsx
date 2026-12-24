@@ -8,6 +8,8 @@ import { Checkbox, Notice, SecondaryButton } from "@/features/tools/core/ui";
 import { DownloadButton, Panel } from "@/features/tools/kit/ui";
 import { bytes as fmtBytes, num } from "@/features/tools/kit/format";
 import { cleanName, stripImageMetadata, type StripMode, type StripOptions, type StripResult } from "./image-metadata";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff,.gif";
 const MIME = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
@@ -50,6 +52,7 @@ function uniqueNames(names: string[]): string[] {
 }
 
 export default function ExifRemover({ mode: initialMode = "all" }: { mode?: StripMode }) {
+  const t = useT();
   const [items, setItems] = useState<Item[]>([]);
   const [mode, setMode] = useState<StripMode>(initialMode);
   const [keepColorProfile, setKeepColorProfile] = useState(true);
@@ -96,23 +99,23 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
   const options = (
     <div className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
       <SegmentedControl
-        label="Remove"
+        label={msg("Remove")}
         size="sm"
         value={mode}
         onChange={setMode}
         options={[
-          { value: "all", label: "All metadata" },
-          { value: "location", label: "Location only" },
+          { value: "all", label: msg("All metadata") },
+          { value: "location", label: msg("Location only") },
         ]}
       />
       <div className="flex flex-wrap gap-x-4 gap-y-2 pb-1">
         {mode === "all" && (
           <>
-            <Checkbox id="er-icc" label="Keep colour profile" checked={keepColorProfile} onChange={setKeepColorProfile} />
-            <Checkbox id="er-orient" label="Keep rotation" checked={keepOrientation} onChange={setKeepOrientation} />
+            <Checkbox id="er-icc" label={msg("Keep colour profile")} checked={keepColorProfile} onChange={setKeepColorProfile} />
+            <Checkbox id="er-orient" label={msg("Keep rotation")} checked={keepOrientation} onChange={setKeepOrientation} />
           </>
         )}
-        {mode === "location" && <p className="max-w-md text-xs text-ink-soft">Deletes GPS coordinates plus XMP and IPTC blocks (they can hold place names). Camera, settings and dates stay.</p>}
+        {mode === "location" && <p className="max-w-md text-xs text-ink-soft">{t("Deletes GPS coordinates plus XMP and IPTC blocks (they can hold place names). Camera, settings and dates stay.")}</p>}
       </div>
     </div>
   );
@@ -125,13 +128,13 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
           accept={ACCEPT}
           multiple
           onFiles={add}
-          onRejected={(f) => setRejected(`${f.map((x) => x.name).join(", ")} ${f.length === 1 ? "isn't an image" : "aren't images"}.`)}
-          title="Choose photos"
-          formatsLabel="JPEG · PNG · WebP · lossless · on this device"
+          onRejected={(f) => setRejected(f.length === 1 ? t("{names} isn't an image.", { names: f[0].name }) : t("{names} aren't images.", { names: f.map((x) => x.name).join(", ") }))}
+          title={msg("Choose photos")}
+          formatsLabel={msg("JPEG · PNG · WebP · lossless · on this device")}
         />
         {rejected && <Notice tone="error">{rejected}</Notice>}
         <Notice>
-          Metadata is cut out of the file directly, so the picture itself is not re-compressed and keeps its exact quality. Nothing is uploaded.
+          {t("Metadata is cut out of the file directly, so the picture itself is not re-compressed and keeps its exact quality. Nothing is uploaded.")}
         </Notice>
       </div>
     );
@@ -141,7 +144,7 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
     <div className="w-full space-y-3 text-left">
       {options}
       <Panel
-        title={`${items.length} ${items.length === 1 ? "photo" : "photos"}`}
+        title={items.length === 1 ? msg("1 photo") : t("{count} photos", { count: items.length })}
         bodyClassName="p-0"
         actions={
           <>
@@ -151,9 +154,9 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
                 setOutcomes({});
               }}
             >
-              Clear
+              {t("Clear")}
             </SecondaryButton>
-            {done.length > 1 && <DownloadButton data={downloadZip} fileName={mode === "location" ? "photos-no-location.zip" : "photos-clean.zip"} mime="application/zip" label="Download all (ZIP)" />}
+            {done.length > 1 && <DownloadButton data={downloadZip} fileName={mode === "location" ? "photos-no-location.zip" : "photos-clean.zip"} mime="application/zip" label={msg("Download all (ZIP)")} />}
           </>
         }
       >
@@ -172,11 +175,11 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
                     </span>
                   )}
                   {o?.status === "done" && (
-                    <DownloadButton data={o.result.data} fileName={o.fileName} mime={MIME[o.result.format]} label="Download" />
+                    <DownloadButton data={o.result.data} fileName={o.fileName} mime={MIME[o.result.format]} label={msg("Download")} />
                   )}
                   <button
                     type="button"
-                    aria-label={`Remove ${it.file.name} from the list`}
+                    aria-label={t("Remove {name} from the list", { name: it.file.name })}
                     onClick={() => setItems((prev) => prev.filter((x) => x.id !== it.id))}
                     className="rounded-md p-1.5 text-ink hover:bg-coral-soft"
                   >
@@ -185,55 +188,61 @@ export default function ExifRemover({ mode: initialMode = "all" }: { mode?: Stri
                 </div>
                 {(!o || o.status === "working") && (
                   <p className="flex items-center gap-2 text-xs text-ink-soft">
-                    <Loader2 size={13} className="animate-spin" /> Cleaning…
+                    <Loader2 size={13} className="animate-spin" /> {t("Cleaning…")}
                   </p>
                 )}
-                {o?.status === "error" && <Notice tone="error">{o.message}</Notice>}
+                {o?.status === "error" && <Notice tone="error">{t(o.message)}</Notice>}
                 {o?.status === "done" && <OutcomeDetails o={o} mode={mode} keepOrientation={keepOrientation} />}
               </li>
             );
           })}
         </ul>
       </Panel>
-      <FileDropZone accept={ACCEPT} multiple compact onFiles={add} title="Add more photos" />
+      <FileDropZone accept={ACCEPT} multiple compact onFiles={add} title={msg("Add more photos")} />
       {rejected && <Notice tone="error">{rejected}</Notice>}
     </div>
   );
 }
 
 function OutcomeDetails({ o, mode, keepOrientation }: { o: Extract<Outcome, { status: "done" }>; mode: StripMode; keepOrientation: boolean }) {
+  const t = useT();
   const { result } = o;
   const removed = result.removed;
   return (
     <div className="space-y-1.5">
       {removed.length ? (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Removed">
+        <ul className="flex flex-wrap gap-1.5" aria-label={t("Removed")}>
           {removed.map((r) => (
             <li key={r.label} className="rounded-full border-2 border-ink bg-mint-soft px-2 py-0.5 text-[11px] font-semibold text-ink">
-              {r.label}
+              {t(r.label)}
               {r.bytes > 0 ? <span className="text-ink-muted"> · {fmtBytes(r.bytes)}</span> : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-ink-soft">{mode === "location" ? "No location data found. The file is unchanged." : "No metadata found. The file was already clean."}</p>
+        <p className="text-xs text-ink-soft">{mode === "location" ? t("No location data found. The file is unchanged.") : t("No metadata found. The file was already clean.")}</p>
       )}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
         {o.gpsAfter ? (
           <span className="inline-flex items-center gap-1 font-bold text-coral">
-            <TriangleAlert size={13} aria-hidden="true" /> GPS still readable. Please report this file type.
+            <TriangleAlert size={13} aria-hidden="true" /> {t("GPS still readable. Please report this file type.")}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 font-semibold text-ink">
             {o.gpsBefore ? <MapPinOff size={13} aria-hidden="true" /> : <CheckCircle2 size={13} aria-hidden="true" />}
-            {o.gpsBefore ? "Location removed (checked)" : "No location in the output (checked)"}
+            {o.gpsBefore ? t("Location removed (checked)") : t("No location in the output (checked)")}
           </span>
         )}
-        {mode === "all" && <span>{o.tagsAfter ? `${num(o.tagsAfter, 0)} tag${o.tagsAfter === 1 ? "" : "s"} left${result.orientationKept ? " (rotation only)" : ""}` : "0 tags left"}</span>}
+        {mode === "all" && (
+          <span>
+            {o.tagsAfter ? (o.tagsAfter === 1 ? t("1 tag left") : t("{count} tags left", { count: num(o.tagsAfter, 0) })) : t("0 tags left")}
+            {o.tagsAfter && result.orientationKept ? ` ${t("(rotation only)")}` : ""}
+          </span>
+        )}
       </p>
       {mode === "all" && !keepOrientation && result.orientation && result.orientation !== 1 && (
         <p className="text-[11px] text-ink-muted">
-          This photo relied on an EXIF rotation flag. Without it, some apps will show it sideways or upside down. Tick Keep rotation to keep just that flag.
+          {t("This photo relied on an EXIF rotation flag. Without it, some apps will show it sideways or upside down. Tick Keep rotation to keep just that flag.")}
         </p>
       )}
     </div>

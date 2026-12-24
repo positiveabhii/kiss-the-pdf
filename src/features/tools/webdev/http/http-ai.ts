@@ -11,6 +11,7 @@ import { parseCurl } from "./curl-parse";
 import { buildRequest, type AuthMode, type BodyMode, type RequestForm } from "./request-form";
 import { newRow } from "./KeyValueRows";
 import type { UtmFields } from "./url-core";
+import { msg } from "@/i18n/msg";
 
 const formatError = (msg: string) => new AiError(`${msg} Try again, or describe the request in more detail.`, "format");
 
@@ -42,12 +43,12 @@ export function parseCurlSuggestion(v: unknown): CurlSuggestion {
 export const writeCurlAction = (apply: (command: string) => void) =>
   defineAiAction<CurlSuggestion>({
     id: "write-curl",
-    label: "Write cURL",
-    description: "Describe the request; you get a cURL command that is converted to code right here. Your current command isn't sent.",
+    label: msg("Write cURL"),
+    description: msg("Describe the request; you get a cURL command that is converted to code right here. Your current command isn't sent."),
     input: {
-      label: "Describe the request",
+      label: msg("Describe the request"),
       required: true,
-      placeholder: "POST a JSON order with two items to https://api.example.com/v1/orders using a bearer token",
+      placeholder: msg("POST a JSON order with two items to https://api.example.com/v1/orders using a bearer token"),
       examples: ["GET https://api.github.com/repos/vercel/next.js with JSON accept header", "Upload invoice.pdf as multipart field 'file' to https://example.com/upload"],
     },
     system: [
@@ -66,7 +67,7 @@ export const writeCurlAction = (apply: (command: string) => void) =>
       parse: parseCurlSuggestion,
     },
     apply: (r) => apply(r.command),
-    applyLabel: "Use this command",
+    applyLabel: msg("Use this command"),
   });
 
 // --- Request code generator -------------------------------------------------
@@ -172,12 +173,12 @@ export function toForm(s: RequestSuggestion, prev: RequestForm): RequestForm {
 export const buildRequestAction = (apply: (s: RequestSuggestion) => void) =>
   defineAiAction<RequestSuggestion>({
     id: "build-request",
-    label: "Build request",
-    description: "Describe the call; the method, URL, query, headers, auth and body are filled in for you. Your current form (and any token in it) isn't sent.",
+    label: msg("Build request"),
+    description: msg("Describe the call; the method, URL, query, headers, auth and body are filled in for you. Your current form (and any token in it) isn't sent."),
     input: {
-      label: "Describe the request",
+      label: msg("Describe the request"),
       required: true,
-      placeholder: "Create a Stripe customer with email and name, form-encoded, bearer auth",
+      placeholder: msg("Create a Stripe customer with email and name, form-encoded, bearer auth"),
       examples: ["List open GitHub issues for vercel/next.js, 50 per page", "Send a Slack webhook message with JSON text"],
     },
     system: [
@@ -210,7 +211,7 @@ export const buildRequestAction = (apply: (s: RequestSuggestion) => void) =>
       parse: parseRequestSuggestion,
     },
     apply,
-    applyLabel: "Fill the form",
+    applyLabel: msg("Fill the form"),
   });
 
 // --- UTM --------------------------------------------------------------------
@@ -231,12 +232,12 @@ export function parseUtmSuggestion(v: unknown): UtmSuggestion {
 export const utmNamesAction = (current: { url: string; fields: UtmFields }, apply: (s: UtmSuggestion) => void) =>
   defineAiAction<UtmSuggestion>({
     id: "utm-names",
-    label: "Suggest names",
-    description: "Describe the campaign; you get consistent lowercase source, medium and campaign values. The page URL and current fields are sent for context.",
+    label: msg("Suggest names"),
+    description: msg("Describe the campaign; you get consistent lowercase source, medium and campaign values. The page URL and current fields are sent for context."),
     input: {
-      label: "Describe the campaign",
+      label: msg("Describe the campaign"),
       required: true,
-      placeholder: "Diwali sale email to existing customers, two buttons: hero banner and footer link",
+      placeholder: msg("Diwali sale email to existing customers, two buttons: hero banner and footer link"),
       examples: ["Instagram paid story ads for the spring collection", "QR code on a printed flyer for our Pune store opening"],
     },
     system: [
@@ -266,5 +267,5 @@ export const utmNamesAction = (current: { url: string; fields: UtmFields }, appl
       parse: parseUtmSuggestion,
     },
     apply,
-    applyLabel: "Fill the fields",
+    applyLabel: msg("Fill the fields"),
   });

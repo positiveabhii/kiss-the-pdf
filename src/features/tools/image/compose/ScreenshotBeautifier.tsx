@@ -10,7 +10,7 @@ import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery"
 import { ColorField, SmallButton, SplitTool } from "../../design/design-ui";
 import { ErrorText, ExportButton } from "../../design/icon-ui";
 import { canvasFits, canvasToBlob, makeCanvas } from "../shared/image-io";
-import { PHOTO_ACCEPT, previewStyle, tooBigMessage, usePasteImages, usePhotos } from "./compose-ui";
+import { PHOTO_ACCEPT, previewStyle, tooBigError, usePasteImages, usePhotos } from "./compose-ui";
 import { baseName, fitWithin } from "./geometry";
 import { cssBackground, drawShot } from "./screenshot-draw";
 import {
@@ -26,25 +26,28 @@ import {
   type ShotStyle,
   type ShotTemplate,
 } from "./screenshot-templates";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 const FRAMES: { value: Frame; label: string }[] = [
-  { value: "none", label: "No frame" },
-  { value: "browser-light", label: "Browser, light" },
-  { value: "browser-dark", label: "Browser, dark" },
-  { value: "window-light", label: "Window, light" },
-  { value: "window-dark", label: "Window, dark" },
-  { value: "outline", label: "Outline" },
+  { value: "none", label: msg("No frame") },
+  { value: "browser-light", label: msg("Browser, light") },
+  { value: "browser-dark", label: msg("Browser, dark") },
+  { value: "window-light", label: msg("Window, light") },
+  { value: "window-dark", label: msg("Window, dark") },
+  { value: "outline", label: msg("Outline") },
 ];
 const PATTERNS: { value: Pattern; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "dots", label: "Dots" },
-  { value: "grid", label: "Grid" },
-  { value: "diagonal", label: "Stripes" },
+  { value: "none", label: msg("None") },
+  { value: "dots", label: msg("Dots") },
+  { value: "grid", label: msg("Grid") },
+  { value: "diagonal", label: msg("Stripes") },
 ];
 
 /** A light sample screenshot drawn in the template thumbnails. */
-function Thumb({ t }: { t: ShotTemplate }) {
-  const s = t.style;
+function Thumb({ template }: { template: ShotTemplate }) {
+  const s = template.style;
   const dark = s.frame.endsWith("dark");
   const bar = hasBar(s.frame);
   return (
@@ -79,6 +82,7 @@ const colorsOf = (bg: Background): string[] => (bg.kind === "solid" ? [bg.color]
 
 /** Puts a screenshot on a background with padding, rounded corners, a shadow and an optional window frame. */
 export default function ScreenshotBeautifier({ template }: { template?: string }) {
+  const t = useT();
   const first = (template && SHOT_TEMPLATE_BY_ID.get(template)) || SHOT_TEMPLATES[0];
   const { photos, errors, add, clear } = usePhotos(1);
   const photo = photos[0];
@@ -121,11 +125,11 @@ export default function ScreenshotBeautifier({ template }: { template?: string }
   }, [photo, layout, style, title, fits]);
 
   const render = async (type: "image/png" | "image/jpeg") => {
-    if (!photo || !layout) throw new Error("Open or paste a screenshot first.");
-    if (!fits) throw new Error(tooBigMessage(layout.width, layout.height));
+    if (!photo || !layout) throw new Error(t("Open or paste a screenshot first."));
+    if (!fits) throw new Error(errorText(tooBigError(layout.width, layout.height), t));
     const canvas = makeCanvas(layout.width, layout.height);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser couldn't create a drawing canvas.");
+    if (!ctx) throw new Error(t("This browser couldn't create a drawing canvas."));
     drawShot(ctx, photo.bitmap, layout, style, title, 1);
     if (type === "image/jpeg" && transparent) {
       // JPG has no alpha: paint white behind what was drawn.
@@ -139,19 +143,19 @@ export default function ScreenshotBeautifier({ template }: { template?: string }
 
   const copy = async () => {
     try {
-      if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("This browser can't copy images to the clipboard. Download the PNG instead.");
+      if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error(t("This browser can't copy images to the clipboard. Download the PNG instead."));
       const blob = await render("image/png");
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      setCopied("Copied. Paste it into a post, chat or document.");
+      setCopied(t("Copied. Paste it into a post, chat or document."));
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The image couldn't be copied.");
+      setError(errorText(e, t, msg("The image couldn't be copied.")));
     }
   };
 
-  const applyTemplate = (t: ShotTemplate) => {
-    setTplId(t.id);
-    setStyle(t.style);
+  const applyTemplate = (next: ShotTemplate) => {
+    setTplId(next.id);
+    setStyle(next.style);
   };
 
   const colors = colorsOf(style.bg);
@@ -182,73 +186,73 @@ export default function ScreenshotBeautifier({ template }: { template?: string }
           <FileDropZone
             compact={!!photo}
             accept={PHOTO_ACCEPT}
-            title={photo ? `Replace ${photo.name}` : "Choose a screenshot"}
-            subtitle="Drop a screenshot, click to browse, or paste one with Ctrl+V (Cmd+V on a Mac)."
+            title={photo ? t("Replace {name}", { name: photo.name }) : msg("Choose a screenshot")}
+            subtitle={msg("Drop a screenshot, click to browse, or paste one with Ctrl+V (Cmd+V on a Mac).")}
             onFiles={(f) => void open(f)}
-            onRejected={(f) => f.length && setError(`${f[0].name}: not an image this tool can open.`)}
+            onRejected={(f) => f.length && setError(t("{name}: not an image this tool can open.", { name: f[0].name }))}
           />
           {errors.map((m) => (
             <ErrorText key={m}>{m}</ErrorText>
           ))}
-          <Field label="Output size" htmlFor="sb-size">
+          <Field label={msg("Output size")} htmlFor="sb-size">
             <Select id="sb-size" value={sizeId} onChange={setSizeId} options={SHOT_SIZES.map((s) => ({ value: s.id, label: s.label }))} />
           </Field>
           {sizeId !== "auto" && (
             <SegmentedControl
-              label="Pixel density"
+              label={msg("Pixel density")}
               size="sm"
               value={scale}
               onChange={setScale}
               options={[
                 { value: 1, label: "1×" },
-                { value: 2, label: "2× (sharper)" },
+                { value: 2, label: msg("2× (sharper)") },
               ]}
             />
           )}
           <SegmentedControl
-            label="Panel"
+            label={msg("Panel")}
             size="sm"
             value={tab}
             onChange={setTab}
             options={[
-              { value: "styles", label: `Styles · ${SHOT_TEMPLATES.length}` },
-              { value: "edit", label: "Customise" },
+              { value: "styles", label: t("Styles · {count}", { count: SHOT_TEMPLATES.length }) },
+              { value: "edit", label: msg("Customise") },
             ]}
           />
           {tab === "styles" ? (
-            <TemplateGallery title="Background and frame styles" templates={SHOT_TEMPLATES} selectedId={tplId} onSelect={applyTemplate} compact previewClassName="aspect-[4/3]" renderPreview={(t) => <Thumb t={t} />} />
+            <TemplateGallery title={msg("Background and frame styles")} templates={SHOT_TEMPLATES} selectedId={tplId} onSelect={applyTemplate} compact previewClassName="aspect-[4/3]" renderPreview={(item) => <Thumb template={item} />} />
           ) : (
             <div className="space-y-3">
-              <Field label="Frame" htmlFor="sb-frame">
+              <Field label={msg("Frame")} htmlFor="sb-frame">
                 <Select id="sb-frame" value={style.frame} onChange={(v) => set("frame", v)} options={FRAMES} />
               </Field>
               {hasBar(style.frame) && (
-                <Field label={style.frame.startsWith("browser") ? "Address bar text" : "Window title"} htmlFor="sb-title">
-                  <TextInput id="sb-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Leave empty for none" />
+                <Field label={style.frame.startsWith("browser") ? msg("Address bar text") : msg("Window title")} htmlFor="sb-title">
+                  <TextInput id="sb-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={t("Leave empty for none")} />
                 </Field>
               )}
-              <Field label="Background" htmlFor="sb-kind">
+              <Field label={msg("Background")} htmlFor="sb-kind">
                 <Select
                   id="sb-kind"
                   value={style.bg.kind}
                   onChange={setKind}
                   options={[
-                    { value: "linear", label: "Linear gradient" },
-                    { value: "radial", label: "Radial glow" },
-                    { value: "solid", label: "Solid colour" },
-                    { value: "transparent", label: "Transparent (PNG)" },
+                    { value: "linear", label: msg("Linear gradient") },
+                    { value: "radial", label: msg("Radial glow") },
+                    { value: "solid", label: msg("Solid colour") },
+                    { value: "transparent", label: msg("Transparent (PNG)") },
                   ]}
                 />
               </Field>
               {colors.length > 0 && (
                 <div className="grid grid-cols-2 gap-3">
                   {colors.map((c, i) => (
-                    <ColorField key={i} id={`sb-c${i}`} label={colors.length === 1 ? "Colour" : i === 0 ? "Start colour" : i === colors.length - 1 ? "End colour" : "Middle colour"} value={c} onChange={(v) => setColor(i, v)} />
+                    <ColorField key={i} id={`sb-c${i}`} label={colors.length === 1 ? t("Colour") : i === 0 ? t("Start colour") : i === colors.length - 1 ? t("End colour") : t("Middle colour")} value={c} onChange={(v) => setColor(i, v)} />
                   ))}
                 </div>
               )}
               {style.bg.kind === "linear" && (
-                <Field label="Gradient angle" htmlFor="sb-angle">
+                <Field label={msg("Gradient angle")} htmlFor="sb-angle">
                   <RangeInput
                     id="sb-angle"
                     min={0}
@@ -260,17 +264,17 @@ export default function ScreenshotBeautifier({ template }: { template?: string }
                 </Field>
               )}
               {!transparent && (
-                <Field label="Pattern" htmlFor="sb-pattern">
+                <Field label={msg("Pattern")} htmlFor="sb-pattern">
                   <Select id="sb-pattern" value={style.pattern} onChange={(v) => set("pattern", v)} options={PATTERNS} />
                 </Field>
               )}
-              <Field label="Padding" htmlFor="sb-pad">
+              <Field label={msg("Padding")} htmlFor="sb-pad">
                 <RangeInput id="sb-pad" min={0} max={25} step={0.5} value={style.padding} onChange={(v) => set("padding", v)} format={(v) => `${v}%`} />
               </Field>
-              <Field label="Corner radius" htmlFor="sb-radius">
+              <Field label={msg("Corner radius")} htmlFor="sb-radius">
                 <RangeInput id="sb-radius" min={0} max={6} step={0.1} value={style.radius} onChange={(v) => set("radius", v)} format={(v) => `${v}%`} />
               </Field>
-              <Field label="Shadow" htmlFor="sb-shadow">
+              <Field label={msg("Shadow")} htmlFor="sb-shadow">
                 <RangeInput id="sb-shadow" min={0} max={1} step={0.05} value={style.shadow} onChange={(v) => set("shadow", v)} format={(v) => `${Math.round(v * 100)}%`} />
               </Field>
             </div>
@@ -278,21 +282,21 @@ export default function ScreenshotBeautifier({ template }: { template?: string }
         </>
       }
     >
-      <Panel title={layout ? `Preview · ${layout.width}×${layout.height}` : "Preview"} bodyClassName={`p-2 ${transparent ? "kp-checker" : "bg-cream"}`}>
+      <Panel title={layout ? t("Preview · {size}", { size: `${layout.width}×${layout.height}` }) : msg("Preview")} bodyClassName={`p-2 ${transparent ? "kp-checker" : "bg-cream"}`}>
         {photo && layout && fits ? (
           <div className="flex justify-center">
             <div style={previewStyle(layout.width, layout.height)}>
-              <canvas ref={ref} role="img" aria-label="Framed screenshot preview" className="block h-full w-full" />
+              <canvas ref={ref} role="img" aria-label={t("Framed screenshot preview")} className="block h-full w-full" />
             </div>
           </div>
         ) : layout && !fits ? (
-          <p className="p-6 text-center text-sm text-ink-muted">{tooBigMessage(layout.width, layout.height)}</p>
+          <p className="p-6 text-center text-sm text-ink-muted">{errorText(tooBigError(layout.width, layout.height), t)}</p>
         ) : (
-          <p className="p-8 text-center text-sm text-ink-muted">Paste a screenshot (Ctrl+V or Cmd+V) or open one to style it.</p>
+          <p className="p-8 text-center text-sm text-ink-muted">{t("Paste a screenshot (Ctrl+V or Cmd+V) or open one to style it.")}</p>
         )}
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label={`Download ${format === "image/png" ? "PNG" : "JPG"}`} fileName={`${fileBase}.${format === "image/png" ? "png" : "jpg"}`} onError={setError} disabled={!photo || !fits} make={() => render(format)} />
+        <ExportButton primary label={t("Download {format}", { format: format === "image/png" ? "PNG" : "JPG" })} fileName={`${fileBase}.${format === "image/png" ? "png" : "jpg"}`} onError={setError} disabled={!photo || !fits} make={() => render(format)} />
         <SegmentedControl
           size="sm"
           value={format}
@@ -303,13 +307,13 @@ export default function ScreenshotBeautifier({ template }: { template?: string }
           ]}
         />
         <SmallButton onClick={() => void copy()} disabled={!photo || !fits}>
-          <Clipboard size={12} aria-hidden="true" /> Copy image
+          <Clipboard size={12} aria-hidden="true" /> {t("Copy image")}
         </SmallButton>
         <span className="min-w-0 flex-1 text-[11px] text-ink-muted" aria-live="polite">
           {copied}
         </span>
       </div>
-      {transparent && format === "image/jpeg" && <Notice>JPG has no transparency, so the background is saved white. Choose PNG to keep it transparent.</Notice>}
+      {transparent && format === "image/jpeg" && <Notice>{t("JPG has no transparency, so the background is saved white. Choose PNG to keep it transparent.")}</Notice>}
       <ErrorText>{error}</ErrorText>
     </SplitTool>
   );

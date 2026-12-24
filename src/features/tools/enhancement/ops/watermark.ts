@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument, degrees, drawImage, type PDFImage, type PDFName, type PDFOperator } from "pdf-lib";
 
 import { hexToRgb01, UserFacingError } from "../../core/pdf-io";
@@ -208,10 +209,10 @@ export async function addWatermark(
     try {
       image = mark.mime === "image/png" ? await doc.embedPng(mark.bytes) : await doc.embedJpg(mark.bytes);
     } catch {
-      throw new UserFacingError("That image couldn't be read. Use a PNG or JPG file.");
+      throw new UserFacingError(msg("That image couldn't be read. Use a PNG or JPG file."));
     }
   } else {
-    if (!mark.text.trim()) throw new UserFacingError("Type the watermark text first.");
+    if (!mark.text.trim()) throw new UserFacingError(msg("Type the watermark text first."));
     font = await embedStandardFont(doc, mark.font);
     const enc = encodableText(font, mark.text.trim());
     text = enc.text;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
 
@@ -55,6 +56,7 @@ export function SortablePageGrid({
   /** "danger" marks selected tiles in red (e.g. pages about to be removed). */
   tone?: "default" | "danger";
 }) {
+  const t = useT();
   const selectable = !!selected && !!onSelectionChange;
   const [dragIds, setDragIds] = useState<string[] | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -72,7 +74,7 @@ export function SortablePageGrid({
   }, [tiles]);
 
   const moveOne = (id: string, delta: -1 | 1) => {
-    const i = tiles.findIndex((t) => t.id === id);
+    const i = tiles.findIndex((tile) => tile.id === id);
     const target = i + delta;
     if (i < 0 || target < 0 || target >= tiles.length) return;
     focusAfterMove.current = id;
@@ -82,9 +84,9 @@ export function SortablePageGrid({
   const toggle = (id: string, shift: boolean) => {
     if (!selectable) return;
     const next = new Set(selected);
-    if (shift && anchor.current && tiles.some((t) => t.id === anchor.current)) {
-      const a = tiles.findIndex((t) => t.id === anchor.current);
-      const b = tiles.findIndex((t) => t.id === id);
+    if (shift && anchor.current && tiles.some((tile) => tile.id === anchor.current)) {
+      const a = tiles.findIndex((tile) => tile.id === anchor.current);
+      const b = tiles.findIndex((tile) => tile.id === id);
       const [lo, hi] = a < b ? [a, b] : [b, a];
       for (let i = lo; i <= hi; i++) next.add(tiles[i].id);
     } else {
@@ -106,7 +108,7 @@ export function SortablePageGrid({
     <div className="w-full min-w-0">
       {tiles.length > 50 && (
         <p className="text-xs font-mono text-ink-muted mb-3 bg-cream px-2.5 py-1 rounded border-2 border-ink inline-block">
-          {tiles.length} pages. Thumbnails load as you scroll.
+          {t("{count} pages. Thumbnails load as you scroll.", { count: tiles.length })}
         </p>
       )}
       <div
@@ -147,7 +149,7 @@ export function SortablePageGrid({
               onDragStart={(e) => {
                 const ids =
                   isSelected && selected!.size > 1
-                    ? tiles.filter((t) => selected!.has(t.id)).map((t) => t.id)
+                    ? tiles.filter((x) => selected!.has(x.id)).map((x) => x.id)
                     : [tile.id];
                 setDragIds(ids);
                 e.dataTransfer.effectAllowed = "move";
@@ -203,6 +205,7 @@ function Tile({
   onDragEnd: () => void;
   onDragOverTile: (e: React.DragEvent<HTMLDivElement>) => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const wantsThumb = !!tile.onVisible && !tile.thumb && !tile.blank;
   const askForThumb = useEffectEvent(() => tile.onVisible?.());
@@ -231,7 +234,10 @@ function Tile({
       ? "border-red-500 ring-2 ring-red-500/20"
       : "border-ink ring-2 ring-violet/15";
   const accent = tone === "danger" ? "bg-red-600" : "bg-ink";
-  const name = `${tile.label}, position ${position} of ${total}${selected ? ", selected" : ""}`;
+  const nameVars = { label: tile.label, position, total };
+  const name = selected
+    ? t("{label}, position {position} of {total}, selected", nameVars)
+    : t("{label}, position {position} of {total}", nameVars);
 
   let sheet: React.ReactNode;
   if (tile.blank) {
@@ -241,7 +247,7 @@ function Tile({
         className="kp-light bg-white border border-dashed border-ink/20 shadow-chunky-sm flex items-center justify-center"
         style={{ width: fit.width, height: fit.height }}
       >
-        <span className="text-[10px] font-medium text-ink-muted">Blank</span>
+        <span className="text-[10px] font-medium text-ink-muted">{t("Blank")}</span>
       </div>
     );
   } else if (tile.thumb) {
@@ -296,7 +302,7 @@ function Tile({
         aria-pressed={selectable ? selected : undefined}
         aria-label={name}
         aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
-        title={selectable ? "Click to select or deselect · drag to move · Alt+← / Alt+→ to move" : "Drag to move · Alt+← / Alt+→ to move"}
+        title={selectable ? t("Click to select or deselect · drag to move · Alt+← / Alt+→ to move") : t("Drag to move · Alt+← / Alt+→ to move")}
         className={`relative w-full aspect-[3/4] bg-cream rounded-md border overflow-hidden transition-all cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 ${
           selected ? ring : "border-ink/20 hover:border-ink/20"
         }`}
@@ -317,7 +323,7 @@ function Tile({
           type="button"
           onClick={onMoveLeft}
           disabled={position === 1}
-          aria-label={`Move ${tile.label} left`}
+          aria-label={t("Move {label} left", { label: tile.label })}
           className={`${nudgeClass} ${position === 1 ? "invisible" : ""}`}
         >
           <ChevronLeft size={14} aria-hidden="true" />
@@ -335,7 +341,7 @@ function Tile({
           type="button"
           onClick={onMoveRight}
           disabled={position === total}
-          aria-label={`Move ${tile.label} right`}
+          aria-label={t("Move {label} right", { label: tile.label })}
           className={`${nudgeClass} ${position === total ? "invisible" : ""}`}
         >
           <ChevronRight size={14} aria-hidden="true" />

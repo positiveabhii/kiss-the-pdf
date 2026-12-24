@@ -6,6 +6,9 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { matrixAdd, matrixEliminate, matrixMultiply, matrixTranspose, parseMatrix, type Matrix } from "./math-extra";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { UserError, errorText } from "./user-error";
 
 type MatrixOp = "mul" | "add" | "sub" | "det" | "transpose" | "inverse";
 
@@ -37,6 +40,7 @@ function MatrixGrid({ m }: { m: Matrix }) {
 }
 
 export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?: MatrixOp }) {
+  const t = useT();
   const [op, setOp] = useState<MatrixOp>(initialMode);
   const [aText, setAText] = useState(SAMPLE_A);
   const [bText, setBText] = useState(SAMPLE_B);
@@ -48,19 +52,19 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
       const a = parseMatrix(aText);
       if (op === "transpose") {
         const res = matrixTranspose(a);
-        return { label: `Transpose Aᵀ (${res.length} × ${res[0].length})`, matrix: res, scalar: null as string | null };
+        return { label: t("Transpose Aᵀ ({size})", { size: `${res.length} × ${res[0].length}` }), matrix: res, scalar: null as string | null };
       }
       if (op === "det") {
-        if (a.length !== a[0].length) throw new Error("Determinant requires a square matrix (e.g. 2×2, 3×3, 4×4).");
+        if (a.length !== a[0].length) throw new Error(msg("Determinant requires a square matrix (e.g. 2×2, 3×3, 4×4)."));
         const { determinant } = matrixEliminate(a);
-        return { label: `Determinant det(A) (${a.length} × ${a.length})`, matrix: null as Matrix | null, scalar: num(determinant, 6) };
+        return { label: t("Determinant det(A) ({size})", { size: `${a.length} × ${a.length}` }), matrix: null as Matrix | null, scalar: num(determinant, 6) };
       }
       if (op === "inverse") {
-        if (a.length !== a[0].length) throw new Error("Matrix inverse requires a square matrix.");
+        if (a.length !== a[0].length) throw new Error(msg("Matrix inverse requires a square matrix."));
         const { determinant, inverse } = matrixEliminate(a);
-        if (!inverse) throw new Error(`Matrix A is singular (determinant = ${num(determinant, 6)}), so it has no inverse.`);
+        if (!inverse) throw new UserError(msg("Matrix A is singular (determinant = {determinant}), so it has no inverse."), { determinant: num(determinant, 6) });
         return {
-          label: `Inverse A⁻¹ (det(A) = ${num(determinant, 6)})`,
+          label: t("Inverse A⁻¹ (det(A) = {determinant})", { determinant: num(determinant, 6) }),
           matrix: inverse,
           scalar: null as string | null,
         };
@@ -73,11 +77,11 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
         return { label: msg("Difference A − B"), matrix: matrixAdd(a, b, -1), scalar: null as string | null };
       }
       const res = matrixMultiply(a, b);
-      return { label: `Product A × B (${res.length} × ${res[0].length})`, matrix: res, scalar: null as string | null };
+      return { label: t("Product A × B ({size})", { size: `${res.length} × ${res[0].length}` }), matrix: res, scalar: null as string | null };
     } catch (e) {
-      return { error: (e as Error).message };
+      return { error: errorText(e, t) };
     }
-  }, [op, aText, bText]);
+  }, [op, aText, bText, t]);
 
   return (
     <div className="space-y-4">
@@ -99,7 +103,7 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={msg("Matrix inputs")} actions={<SecondaryButton onClick={() => { setAText(SAMPLE_A); setBText(SAMPLE_B); }}>Sample</SecondaryButton>}>
+        <Panel title={msg("Matrix inputs")} actions={<SecondaryButton onClick={() => { setAText(SAMPLE_A); setBText(SAMPLE_B); }}>{t("Sample")}</SecondaryButton>}>
           <div className="space-y-3">
             <Field label={msg("Matrix A")} htmlFor="mat-a" hint={msg("One row per line, values separated by spaces or commas (up to 10×10).")}>
               <TextArea id="mat-a" rows={5} value={aText} onChange={(e) => setAText(e.target.value)} className="font-mono" spellCheck={false} />
@@ -122,7 +126,7 @@ export default function MatrixCalculator({ mode: initialMode = "mul" }: { mode?:
             <ResultHero label={outcome.label} value={outcome.scalar} />
           ) : (
             <div className="space-y-3">
-              <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">{outcome.label}</p>
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">{t(outcome.label)}</p>
               {outcome.matrix && <MatrixGrid m={outcome.matrix} />}
             </div>
           )}

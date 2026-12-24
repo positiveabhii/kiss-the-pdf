@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { ChevronDown, LayoutTemplate } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 /**
  * A collapsible box for a tool's TemplateGallery, so the gallery is one click
@@ -25,6 +26,7 @@ export function TemplateDrawer({
   maxHeight?: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
@@ -41,11 +43,11 @@ export function TemplateDrawer({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] font-bold text-ink">
-            {label} <span className="font-mono text-[11px] text-ink-muted">· {count}</span>
+            {t(label)} <span className="font-mono text-[11px] text-ink-muted">· {count}</span>
           </span>
-          {current && !open && <span className="block truncate text-[11.5px] text-ink-soft">Using: {current}</span>}
+          {current && !open && <span className="block truncate text-[11.5px] text-ink-soft">{t("Using: {name}", { name: current })}</span>}
         </span>
-        <span className="shrink-0 text-[11.5px] font-bold text-violet">{open ? "Hide" : "Browse"}</span>
+        <span className="shrink-0 text-[11.5px] font-bold text-violet">{open ? t("Hide") : t("Browse")}</span>
         <ChevronDown size={15} className={cn("shrink-0 text-ink transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open && (

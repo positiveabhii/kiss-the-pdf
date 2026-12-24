@@ -9,19 +9,20 @@
  */
 
 import { clamp } from "./geometry";
+import { msg } from "@/i18n/msg";
 
 export type PhotoSpec = { id: string; label: string; widthMm: number; heightMm: number };
 
 export const MM_PER_INCH = 25.4;
 
 export const PHOTO_SPECS: PhotoSpec[] = [
-  { id: "india", label: "India passport, 35 × 45 mm", widthMm: 35, heightMm: 45 },
-  { id: "us", label: "US passport and visa, 2 × 2 in (51 × 51 mm)", widthMm: 2 * MM_PER_INCH, heightMm: 2 * MM_PER_INCH },
-  { id: "uk", label: "UK passport, 35 × 45 mm", widthMm: 35, heightMm: 45 },
-  { id: "schengen", label: "EU and Schengen visa, 35 × 45 mm", widthMm: 35, heightMm: 45 },
-  { id: "canada", label: "Canada passport, 50 × 70 mm", widthMm: 50, heightMm: 70 },
-  { id: "australia", label: "Australia passport, 35 × 45 mm", widthMm: 35, heightMm: 45 },
-  { id: "china", label: "China visa, 33 × 48 mm", widthMm: 33, heightMm: 48 },
+  { id: "india", label: msg("India passport, 35 × 45 mm"), widthMm: 35, heightMm: 45 },
+  { id: "us", label: msg("US passport and visa, 2 × 2 in (51 × 51 mm)"), widthMm: 2 * MM_PER_INCH, heightMm: 2 * MM_PER_INCH },
+  { id: "uk", label: msg("UK passport, 35 × 45 mm"), widthMm: 35, heightMm: 45 },
+  { id: "schengen", label: msg("EU and Schengen visa, 35 × 45 mm"), widthMm: 35, heightMm: 45 },
+  { id: "canada", label: msg("Canada passport, 50 × 70 mm"), widthMm: 50, heightMm: 70 },
+  { id: "australia", label: msg("Australia passport, 35 × 45 mm"), widthMm: 35, heightMm: 45 },
+  { id: "china", label: msg("China visa, 33 × 48 mm"), widthMm: 33, heightMm: 48 },
 ];
 
 export const SPEC_BY_ID = new Map(PHOTO_SPECS.map((s) => [s.id, s]));
@@ -32,8 +33,8 @@ export const pxToMm = (px: number, dpi: number) => (px / dpi) * MM_PER_INCH;
 export type SheetSpec = { id: string; label: string; widthMm: number; heightMm: number };
 
 export const SHEETS: SheetSpec[] = [
-  { id: "4x6", label: "4 × 6 in photo paper", widthMm: 4 * MM_PER_INCH, heightMm: 6 * MM_PER_INCH },
-  { id: "a4", label: "A4 paper (210 × 297 mm)", widthMm: 210, heightMm: 297 },
+  { id: "4x6", label: msg("4 × 6 in photo paper"), widthMm: 4 * MM_PER_INCH, heightMm: 6 * MM_PER_INCH },
+  { id: "a4", label: msg("A4 paper (210 × 297 mm)"), widthMm: 210, heightMm: 297 },
 ];
 
 export type SheetLayout = {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useId, useMemo, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
@@ -18,7 +20,7 @@ export function PageSelectGrid({
   pageCount,
   selected,
   onChange,
-  label = "Pages",
+  label = msg("Pages"),
 }: {
   pdfjs: PDFDocumentProxy | null;
   pageCount: number;
@@ -26,13 +28,14 @@ export function PageSelectGrid({
   onChange: (next: Set<number>) => void;
   label?: string;
 }) {
+  const t = useT();
   const inputId = useId();
   const [text, setText] = useState(() => formatPageList(selected));
   const [error, setError] = useState<string | null>(null);
   const { thumbs, request } = usePageThumbnails(pdfjs);
   const urls = useMemo(() => {
     const m = new Map<number, string>();
-    thumbs.forEach((t, p) => m.set(p, t.url));
+    thumbs.forEach((thumb, p) => m.set(p, thumb.url));
     return m;
   }, [thumbs]);
 
@@ -50,7 +53,7 @@ export function PageSelectGrid({
     <div className="space-y-3">
       <div className="space-y-1.5">
         <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          {label}
+          {t(label)}
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <input
@@ -60,25 +63,28 @@ export function PageSelectGrid({
             onChange={(e) => {
               const value = e.target.value;
               setText(value);
-              const { pages, error } = tryParsePages(value, pageCount);
+              const { pages, error } = tryParsePages(value, pageCount, t);
               setError(error);
               if (!error) onChange(new Set(pages));
             }}
-            placeholder={`e.g. 1-3, 5, 8- (1–${pageCount})`}
+            placeholder={t("e.g. 1-3, 5, 8- (1–{count})", { count: pageCount })}
             aria-invalid={!!error}
             aria-describedby={`${inputId}-hint`}
             className={`flex-1 min-w-[180px] px-3 py-2 text-sm font-mono text-ink bg-white border rounded-md shadow-chunky-sm placeholder:text-ink-muted placeholder:font-sans focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
               error ? "border-red-300" : "border-ink/20"
             }`}
           />
-          <SecondaryButton onClick={all}>Select all</SecondaryButton>
-          <SecondaryButton onClick={invert}>Invert</SecondaryButton>
+          <SecondaryButton onClick={all}>{t("Select all")}</SecondaryButton>
+          <SecondaryButton onClick={invert}>{t("Invert")}</SecondaryButton>
           <SecondaryButton onClick={() => set(new Set())} disabled={selected.size === 0}>
-            Clear
+            {t("Clear")}
           </SecondaryButton>
         </div>
         <p id={`${inputId}-hint`} className={`text-[11px] ${error ? "text-red-600" : "text-ink-muted"}`} aria-live="polite">
-          {error ?? `${selected.size} of ${pageCount} page${pageCount === 1 ? "" : "s"} selected. Click thumbnails or type a range.`}
+          {error ??
+            (pageCount === 1
+              ? t("{selected} of 1 page selected. Click thumbnails or type a range.", { selected: selected.size })
+              : t("{selected} of {count} pages selected. Click thumbnails or type a range.", { selected: selected.size, count: pageCount }))}
         </p>
       </div>
       <PdfPageGrid

@@ -4,10 +4,11 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { num } from "@/features/tools/kit/format";
 import { pythagoreanSolve } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
 
 const n = (v: number) => num(v, 6);
 
-function solveHypCompute(v: CalcValues): CalcResult {
+function solveHypCompute(v: CalcValues, t: Translate): CalcResult {
   const a = v.n("a");
   const b = v.n("b");
   if (!(a > 0 && b > 0)) return { error: msg("Legs a and b must both be positive.") };
@@ -17,13 +18,13 @@ function solveHypCompute(v: CalcValues): CalcResult {
     items: [
       { label: msg("Area (½ a b)"), value: n(r.area) },
       { label: msg("Perimeter (a + b + c)"), value: n(r.perimeter) },
-      { label: msg("Acute angles"), value: `${num(r.angleA, 3)}° and ${num(r.angleB, 3)}°` },
+      { label: msg("Acute angles"), value: t("{a} and {b}", { a: `${num(r.angleA, 3)}°`, b: `${num(r.angleB, 3)}°` }) },
     ],
     notes: [`√(${n(a)}² + ${n(b)}²) = √(${n(a * a + b * b)}) = ${n(r.c)}`],
   };
 }
 
-function solveLegCompute(v: CalcValues): CalcResult {
+function solveLegCompute(v: CalcValues, t: Translate): CalcResult {
   const a = v.n("a");
   const c = v.n("c");
   if (!(a > 0 && c > 0)) return { error: msg("Known leg and hypotenuse must both be positive.") };
@@ -34,7 +35,7 @@ function solveLegCompute(v: CalcValues): CalcResult {
     items: [
       { label: msg("Area (½ a b)"), value: n(r.area) },
       { label: msg("Perimeter (a + b + c)"), value: n(r.perimeter) },
-      { label: msg("Acute angles"), value: `${num(r.angleA, 3)}° and ${num(r.angleB, 3)}°` },
+      { label: msg("Acute angles"), value: t("{a} and {b}", { a: `${num(r.angleA, 3)}°`, b: `${num(r.angleB, 3)}°` }) },
     ],
   };
 }

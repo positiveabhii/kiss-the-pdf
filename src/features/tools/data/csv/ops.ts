@@ -1,4 +1,8 @@
 import { compareCells, isMissing, toNumber, uniqueHeaders, type Table } from "./csv-core";
+import { makeTranslate, type Translate, type TranslateVars } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
+const EN: Translate = makeTranslate(undefined);
 
 /**
  * Table transformations used by the CSV cleaner and studio. Each returns a new
@@ -9,7 +13,8 @@ export type OpResult = { table: Table; message: string; changed: number };
 
 const allCols = (t: Table) => t.headers.map((_, i) => i);
 const pick = (t: Table, cols?: number[]) => (cols && cols.length ? cols : allCols(t));
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+/** Picks the singular or plural sentence for `n`. */
+const counted = (t: Translate, n: number, one: string, many: string, vars: TranslateVars = {}) => t(n === 1 ? one : many, { ...vars, count: n.toLocaleString("en-US") });
 
 /** Applies `fn` to the chosen columns of every row; counts changed cells. */
 export function mapCells(table: Table, cols: number[] | undefined, fn: (v: string) => string): { table: Table; changed: number } {
@@ -31,9 +36,9 @@ export function mapCells(table: Table, cols: number[] | undefined, fn: (v: strin
   return { table: { headers: table.headers, rows }, changed };
 }
 
-export function trimCells(table: Table, cols?: number[], collapse = false): OpResult {
-  const { table: t, changed } = mapCells(table, cols, (v) => (collapse ? v.replace(/\s+/g, " ").trim() : v.trim()));
-  return { table: t, changed, message: changed ? `Trimmed ${plural(changed, "cell")}.` : "No cells had extra spaces." };
+export function trimCells(table: Table, cols?: number[], collapse = false, t: Translate = EN): OpResult {
+  const { table: next, changed } = mapCells(table, cols, (v) => (collapse ? v.replace(/\s+/g, " ").trim() : v.trim()));
+  return { table: next, changed, message: changed ? counted(t, changed, msg("Trimmed {count} cell."), msg("Trimmed {count} cells.")) : t("No cells had extra spaces.") };
 }
 
 export type CaseMode = "upper" | "lower" | "title" | "sentence";
@@ -51,33 +56,33 @@ export function toCase(v: string, mode: CaseMode): string {
   }
 }
 
-export function changeCase(table: Table, cols: number[] | undefined, mode: CaseMode): OpResult {
-  const { table: t, changed } = mapCells(table, cols, (v) => toCase(v, mode));
-  return { table: t, changed, message: changed ? `Changed case in ${plural(changed, "cell")}.` : "Nothing to change." };
+export function changeCase(table: Table, cols: number[] | undefined, mode: CaseMode, t: Translate = EN): OpResult {
+  const { table: next, changed } = mapCells(table, cols, (v) => toCase(v, mode));
+  return { table: next, changed, message: changed ? counted(t, changed, msg("Changed case in {count} cell."), msg("Changed case in {count} cells.")) : t("Nothing to change.") };
 }
 
 export type FindOptions = { regex?: boolean; matchCase?: boolean; wholeCell?: boolean };
 
-export function buildMatcher(find: string, o: FindOptions): RegExp {
+export function buildMatcher(find: string, o: FindOptions, t: Translate = EN): RegExp {
   let src = o.regex ? find : find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (o.wholeCell) src = `^(?:${src})$`;
   try {
     return new RegExp(src, o.matchCase ? "g" : "gi");
   } catch {
-    throw new Error(`"${find}" is not a valid regular expression.`);
+    throw new Error(t('"{pattern}" is not a valid regular expression.', { pattern: find }));
   }
 }
 
-export function findReplace(table: Table, cols: number[] | undefined, find: string, replace: string, o: FindOptions = {}): OpResult {
-  if (!find && !o.wholeCell) return { table, changed: 0, message: "Type something to find." };
-  const re = buildMatcher(find, o);
+export function findReplace(table: Table, cols: number[] | undefined, find: string, replace: string, o: FindOptions = {}, t: Translate = EN): OpResult {
+  if (!find && !o.wholeCell) return { table, changed: 0, message: t("Type something to find.") };
+  const re = buildMatcher(find, o, t);
   // In plain-text mode "$" in the replacement is literal.
   const rep = o.regex ? replace : replace.replace(/\$/g, "$$$$");
-  const { table: t, changed } = mapCells(table, cols, (v) => {
+  const { table: next, changed } = mapCells(table, cols, (v) => {
     re.lastIndex = 0;
     return v.replace(re, rep);
   });
-  return { table: t, changed, message: changed ? `Replaced in ${plural(changed, "cell")}.` : "No matches found." };
+  return { table: next, changed, message: changed ? counted(t, changed, msg("Replaced in {count} cell."), msg("Replaced in {count} cells.")) : t("No matches found.") };
 }
 
 export type DedupeOptions = { cols?: number[]; ignoreCase?: boolean; trim?: boolean; keep?: "first" | "last" };
@@ -111,45 +116,45 @@ export function duplicateRows(table: Table, o: DedupeOptions = {}): { duplicates
   return { duplicates: dup, groups: groups.size };
 }
 
-export function removeDuplicates(table: Table, o: DedupeOptions = {}): OpResult {
+export function removeDuplicates(table: Table, o: DedupeOptions = {}, t: Translate = EN): OpResult {
   const { duplicates } = duplicateRows(table, o);
   const rows = table.rows.filter((_, i) => !duplicates.has(i));
   const n = duplicates.size;
-  return { table: { headers: table.headers, rows }, changed: n, message: n ? `Removed ${plural(n, "duplicate row")}.` : "No duplicate rows found." };
+  return { table: { headers: table.headers, rows }, changed: n, message: n ? counted(t, n, msg("Removed {count} duplicate row."), msg("Removed {count} duplicate rows.")) : t("No duplicate rows found.") };
 }
 
-export function dropEmptyRows(table: Table, strict = true): OpResult {
+export function dropEmptyRows(table: Table, strict = true, t: Translate = EN): OpResult {
   const rows = table.rows.filter((r) => !r.every((v) => isMissing(v, strict)));
   const n = table.rows.length - rows.length;
-  return { table: { headers: table.headers, rows }, changed: n, message: n ? `Removed ${plural(n, "empty row")}.` : "No empty rows." };
+  return { table: { headers: table.headers, rows }, changed: n, message: n ? counted(t, n, msg("Removed {count} empty row."), msg("Removed {count} empty rows.")) : t("No empty rows.") };
 }
 
-export function deleteColumns(table: Table, cols: number[]): OpResult {
+export function deleteColumns(table: Table, cols: number[], t: Translate = EN): OpResult {
   const drop = new Set(cols);
   const keep = allCols(table).filter((c) => !drop.has(c));
   const n = table.headers.length - keep.length;
   return {
     table: { headers: keep.map((c) => table.headers[c]), rows: table.rows.map((r) => keep.map((c) => r[c] ?? "")) },
     changed: n,
-    message: n ? `Deleted ${plural(n, "column")}.` : "No columns deleted.",
+    message: n ? counted(t, n, msg("Deleted {count} column."), msg("Deleted {count} columns.")) : t("No columns deleted."),
   };
 }
 
-export function dropEmptyColumns(table: Table, strict = true): OpResult {
+export function dropEmptyColumns(table: Table, strict = true, t: Translate = EN): OpResult {
   const empty = allCols(table).filter((c) => table.rows.every((r) => isMissing(r[c], strict)));
-  if (!empty.length) return { table, changed: 0, message: "No empty columns." };
-  const res = deleteColumns(table, empty);
-  return { ...res, message: `Removed ${plural(empty.length, "empty column")}: ${empty.map((c) => table.headers[c]).join(", ")}.` };
+  if (!empty.length) return { table, changed: 0, message: t("No empty columns.") };
+  const res = deleteColumns(table, empty, t);
+  return { ...res, message: counted(t, empty.length, msg("Removed {count} empty column: {names}."), msg("Removed {count} empty columns: {names}."), { names: empty.map((c) => table.headers[c]).join(", ") }) };
 }
 
-export function renameColumn(table: Table, col: number, name: string): OpResult {
+export function renameColumn(table: Table, col: number, name: string, t: Translate = EN): OpResult {
   const clean = name.trim();
-  if (!clean) throw new Error("A column name can't be empty.");
-  if (table.headers.some((h, i) => i !== col && h.toLowerCase() === clean.toLowerCase())) throw new Error(`There is already a column called "${clean}".`);
+  if (!clean) throw new Error(t("A column name can't be empty."));
+  if (table.headers.some((h, i) => i !== col && h.toLowerCase() === clean.toLowerCase())) throw new Error(t('There is already a column called "{name}".', { name: clean }));
   const headers = table.headers.slice();
   const old = headers[col];
   headers[col] = clean;
-  return { table: { headers, rows: table.rows }, changed: 1, message: `Renamed "${old}" to "${clean}".` };
+  return { table: { headers, rows: table.rows }, changed: 1, message: t('Renamed "{old}" to "{name}".', { old, name: clean }) };
 }
 
 export type SplitOptions = {
@@ -163,7 +168,7 @@ export type SplitOptions = {
 };
 
 /** Splits "a, b, c" with a remainder-preserving limit: limit 2 → ["a", "b, c"]. */
-export function splitValue(v: string, o: SplitOptions): string[] {
+export function splitValue(v: string, o: SplitOptions, t: Translate = EN): string[] {
   if (!o.separator) return [v];
   let parts: string[];
   if (o.regex) {
@@ -171,7 +176,7 @@ export function splitValue(v: string, o: SplitOptions): string[] {
     try {
       re = new RegExp(o.separator, "g");
     } catch {
-      throw new Error(`"${o.separator}" is not a valid regular expression.`);
+      throw new Error(t('"{pattern}" is not a valid regular expression.', { pattern: o.separator }));
     }
     parts = [];
     let last = 0;
@@ -189,9 +194,9 @@ export function splitValue(v: string, o: SplitOptions): string[] {
   return o.trim !== false ? parts.map((p) => p.trim()) : parts;
 }
 
-export function splitColumn(table: Table, col: number, o: SplitOptions): OpResult {
-  if (!o.separator) throw new Error("Enter the separator to split on, e.g. a comma or a space.");
-  const split = table.rows.map((r) => splitValue(r[col] ?? "", o));
+export function splitColumn(table: Table, col: number, o: SplitOptions, t: Translate = EN): OpResult {
+  if (!o.separator) throw new Error(t("Enter the separator to split on, e.g. a comma or a space."));
+  const split = table.rows.map((r) => splitValue(r[col] ?? "", o, t));
   const width = Math.max(1, ...split.map((p) => p.length));
   const base = table.headers[col];
   const newNames = Array.from({ length: width }, (_, i) => o.names?.[i]?.trim() || `${base} ${i + 1}`);
@@ -203,13 +208,13 @@ export function splitColumn(table: Table, col: number, o: SplitOptions): OpResul
     const pad = Array.from({ length: width }, (_, k) => parts[k] ?? "");
     return [...r.slice(0, o.keepOriginal ? col + 1 : col), ...pad, ...r.slice(col + 1)];
   });
-  return { table: { headers, rows }, changed: table.rows.length, message: `Split "${base}" into ${plural(width, "column")}.` };
+  return { table: { headers, rows }, changed: table.rows.length, message: counted(t, width, msg('Split "{name}" into {count} column.'), msg('Split "{name}" into {count} columns.'), { name: base }) };
 }
 
 export type MergeOptions = { separator: string; name?: string; keepOriginals?: boolean; skipEmpty?: boolean };
 
-export function mergeColumns(table: Table, cols: number[], o: MergeOptions): OpResult {
-  if (cols.length < 2) throw new Error("Pick at least two columns to merge.");
+export function mergeColumns(table: Table, cols: number[], o: MergeOptions, t: Translate = EN): OpResult {
+  if (cols.length < 2) throw new Error(t("Pick at least two columns to merge."));
   const sorted = [...cols];
   const name = o.name?.trim() || sorted.map((c) => table.headers[c]).join(" ");
   const first = Math.min(...sorted);
@@ -228,7 +233,7 @@ export function mergeColumns(table: Table, cols: number[], o: MergeOptions): OpR
   if (insertAt >= table.headers.length) layout.push("m");
   const headers = uniqueHeaders(layout.map((x) => (x === "m" ? name : table.headers[x])));
   const rows = table.rows.map((r) => layout.map((x) => (x === "m" ? merged(r) : r[x] ?? "")));
-  return { table: { headers, rows }, changed: table.rows.length, message: `Merged ${plural(sorted.length, "column")} into "${headers[layout.indexOf("m")]}".` };
+  return { table: { headers, rows }, changed: table.rows.length, message: counted(t, sorted.length, msg('Merged {count} column into "{name}".'), msg('Merged {count} columns into "{name}".'), { name: headers[layout.indexOf("m")] }) };
 }
 
 // ---------------------------------------------------------------- missing values
@@ -255,7 +260,7 @@ export function rowsWithMissing(table: Table, cols?: number[], strict = false): 
 
 export type FillMode = "value" | "mean" | "median" | "mode" | "previous" | "next";
 
-export function fillMissing(table: Table, cols: number[] | undefined, mode: FillMode, value = "", strict = false): OpResult {
+export function fillMissing(table: Table, cols: number[] | undefined, mode: FillMode, value = "", strict = false, t: Translate = EN): OpResult {
   const cs = pick(table, cols);
   let changed = 0;
   const rows = table.rows.map((r) => r);
@@ -306,13 +311,13 @@ export function fillMissing(table: Table, cols: number[] | undefined, mode: Fill
       for (let i = 0; i < rows.length; i++) if (isMissing(rows[i][c], strict)) set(i, c, fill);
     }
   }
-  return { table: { headers: table.headers, rows }, changed, message: changed ? `Filled ${plural(changed, "missing cell")}.` : "No missing cells to fill." };
+  return { table: { headers: table.headers, rows }, changed, message: changed ? counted(t, changed, msg("Filled {count} missing cell."), msg("Filled {count} missing cells.")) : t("No missing cells to fill.") };
 }
 
-export function dropRowsWithMissing(table: Table, cols?: number[], strict = false): OpResult {
+export function dropRowsWithMissing(table: Table, cols?: number[], strict = false, t: Translate = EN): OpResult {
   const bad = new Set(rowsWithMissing(table, cols, strict));
   const rows = table.rows.filter((_, i) => !bad.has(i));
-  return { table: { headers: table.headers, rows }, changed: bad.size, message: bad.size ? `Removed ${plural(bad.size, "row")} with missing values.` : "No rows with missing values." };
+  return { table: { headers: table.headers, rows }, changed: bad.size, message: bad.size ? counted(t, bad.size, msg("Removed {count} row with missing values."), msg("Removed {count} rows with missing values.")) : t("No rows with missing values.") };
 }
 
 function round(x: number): number {
@@ -326,11 +331,11 @@ export function reorderRows(table: Table, order: number[]): Table {
   return { headers: table.headers, rows: order.map((i) => table.rows[i]) };
 }
 
-export function sortRows(table: Table, col: number, dir: "asc" | "desc"): OpResult {
+export function sortRows(table: Table, col: number, dir: "asc" | "desc", t: Translate = EN): OpResult {
   const idx = table.rows.map((_, i) => i);
   const s = dir === "asc" ? 1 : -1;
   idx.sort((a, b) => compareCells(table.rows[a][col] ?? "", table.rows[b][col] ?? "") * s || a - b);
-  return { table: reorderRows(table, idx), changed: table.rows.length, message: `Sorted by "${table.headers[col]}" ${dir === "asc" ? "A→Z" : "Z→A"}.` };
+  return { table: reorderRows(table, idx), changed: table.rows.length, message: t('Sorted by "{name}" {order}.', { name: table.headers[col], order: dir === "asc" ? "A→Z" : "Z→A" }) };
 }
 
 export function setCell(table: Table, row: number, col: number, value: string): Table {

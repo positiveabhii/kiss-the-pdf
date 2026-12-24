@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useState } from "react";
 
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -16,6 +18,7 @@ const NONE = new Set<number>();
 
 /** Select pages, choose how many copies and where they go. */
 export default function DuplicatePages() {
+  const t = useT();
   const selection = usePerFileState<Set<number>>();
   const [copies, setCopies] = useState(1);
   const [placement, setPlacement] = useState<DuplicatePlacement>("after");
@@ -23,16 +26,16 @@ export default function DuplicatePages() {
   return (
     <SimplePdfTool
       preview
-      actionLabel="Duplicate pages"
-      processingMessage="Duplicating pages…"
+      actionLabel={msg("Duplicate pages")}
+      processingMessage={msg("Duplicating pages…")}
       onReset={() => {
         selection.reset();
         setCopies(1);
         setPlacement("after");
       }}
       validate={(doc) => {
-        if (selection.get(doc.file, NONE).size === 0) return "Select the pages to duplicate.";
-        if (!(copies >= 1 && copies <= 10 && Number.isInteger(copies))) return "Choose 1 to 10 copies.";
+        if (selection.get(doc.file, NONE).size === 0) return msg("Select the pages to duplicate.");
+        if (!(copies >= 1 && copies <= 10 && Number.isInteger(copies))) return msg("Choose 1 to 10 copies.");
         return null;
       }}
       options={(doc) => {
@@ -40,28 +43,28 @@ export default function DuplicatePages() {
         const total = doc.pageCount + selected.size * (copies >= 1 && copies <= 10 ? Math.floor(copies) : 0);
         return (
           <>
-            <OptionsPanel title="Copies">
+            <OptionsPanel title={msg("Copies")}>
               <div className="flex flex-wrap gap-6">
-                <Field label="Copies of each page" htmlFor="dup-copies" hint="1 to 10">
+                <Field label={msg("Copies of each page")} htmlFor="dup-copies" hint={msg("1 to 10")}>
                   <NumberInput id="dup-copies" value={copies} min={1} max={10} step={1} onChange={(v) => setCopies(Math.round(v))} />
                 </Field>
                 <SegmentedControl<DuplicatePlacement>
-                  label="Place copies"
+                  label={msg("Place copies")}
                   value={placement}
                   onChange={setPlacement}
                   options={[
-                    { value: "after", label: "Right after each original" },
-                    { value: "end", label: "At the end" },
+                    { value: "after", label: msg("Right after each original") },
+                    { value: "end", label: msg("At the end") },
                   ]}
                 />
               </div>
               {selected.size > 0 && (
-                <p className="text-[11px] text-slate-500">The result will have {total} pages.</p>
+                <p className="text-[11px] text-slate-500">{t("The result will have {total} pages.", { total })}</p>
               )}
             </OptionsPanel>
             <PageSelectGrid
               key={doc.file.name + doc.file.lastModified}
-              label="Pages to duplicate"
+              label={msg("Pages to duplicate")}
               pdfjs={doc.pdfjs}
               pageCount={doc.pageCount}
               selected={selected}
@@ -77,8 +80,23 @@ export default function DuplicatePages() {
           kind: "file",
           data,
           fileName: outputName(file, "duplicated"),
-          title: "Pages duplicated",
-          summary: `${copies} cop${copies === 1 ? "y" : "ies"} of page${pages.length === 1 ? "" : "s"} ${formatPageList(pages)} added ${placement === "after" ? "after each original" : "at the end"}. ${pageCount} pages in total.`,
+          title: msg("Pages duplicated"),
+          summary: (() => {
+            const vars = {
+              copies,
+              pages: formatPageList(pages),
+              where: placement === "after" ? t("after each original") : t("at the end"),
+              total: pageCount,
+            };
+            if (copies === 1) {
+              return pages.length === 1
+                ? t("1 copy of page {pages} added {where}. {total} pages in total.", vars)
+                : t("1 copy of pages {pages} added {where}. {total} pages in total.", vars);
+            }
+            return pages.length === 1
+              ? t("{copies} copies of page {pages} added {where}. {total} pages in total.", vars)
+              : t("{copies} copies of pages {pages} added {where}. {total} pages in total.", vars);
+          })(),
         };
       }}
     />

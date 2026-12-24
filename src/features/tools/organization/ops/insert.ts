@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "./errors";
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 import { assemblePdf, blankPageSize, wholeDocPlan, type BlankSize, type OpOptions, type PagePlanItem } from "./assemble";
 import { parsePages } from "./ranges";
@@ -9,7 +11,7 @@ export function insertionIndex(position: InsertPosition, page: number, pageCount
   if (position === "start") return 0;
   if (position === "end") return pageCount;
   if (!Number.isInteger(page) || page < 1 || page > pageCount) {
-    throw new UserFacingError(`Choose a page between 1 and ${pageCount}.`);
+    throw new TemplatedError(msg("Choose a page between 1 and {count}."), { count: pageCount });
   }
   return position === "before" ? page - 1 : page;
 }
@@ -27,7 +29,7 @@ export async function insertBlankPages(bytes: Uint8Array, o: BlankOptions, opts:
   const total = src.getPageCount();
   const at = insertionIndex(o.position, o.page, total);
   const n = Math.floor(o.count);
-  if (!(n >= 1 && n <= 100)) throw new UserFacingError("Insert between 1 and 100 blank pages.");
+  if (!(n >= 1 && n <= 100)) throw new UserFacingError(msg("Insert between 1 and 100 blank pages."));
   // The "adjacent" page: the one the blanks are placed next to.
   const adjacentIndex =
     o.position === "before" || o.position === "start" ? at : Math.max(0, at - 1);

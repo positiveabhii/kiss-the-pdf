@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "./errors";
 import { degrees, PDFDocument, type PDFPage } from "pdf-lib";
 
 import { loadPdf, PAGE_SIZES, savePdf, UserFacingError } from "../../core/pdf-io";
@@ -49,7 +51,7 @@ export async function assemblePdf(
   { onProgress, signal, keepBookmarks = true }: OpOptions = {}
 ): Promise<PDFDocument> {
   if (plan.length === 0) {
-    throw new UserFacingError("The result would have no pages. Keep at least one page.");
+    throw new UserFacingError(msg("The result would have no pages. Keep at least one page."));
   }
   const out = await PDFDocument.create();
 
@@ -63,7 +65,7 @@ export async function assemblePdf(
     const src = sources[item.source];
     if (!src) throw new Error(`No source document #${item.source}.`);
     if (item.index < 0 || item.index >= src.getPageCount()) {
-      throw new UserFacingError(`Page ${item.index + 1} doesn't exist in this PDF.`);
+      throw new TemplatedError(msg("Page {page} doesn't exist in this PDF."), { page: item.index + 1 });
     }
     const list = wanted.get(item.source) ?? [];
     slotOf[i] = list.length;

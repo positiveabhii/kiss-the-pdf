@@ -7,6 +7,7 @@
 
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import type { Meme, MemeLayout } from "./tpl-visual-meme";
+import { msg } from "@/i18n/msg";
 
 export type MemeText = Pick<Meme, "top" | "bottom" | "caption" | "labels" | "name" | "handle">;
 export type MemeStyle = Omit<Meme, keyof MemeText | "layout">;
@@ -41,7 +42,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "classic-white",
     name: "Classic outline",
-    group: "Classic",
+    group: msg("Classic"),
     description: "White capitals with a black outline at the top and bottom of your picture.",
     tags: ["top text", "bottom text", "impact", "caps"],
     layout: "classic",
@@ -51,7 +52,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "classic-yellow",
     name: "Yellow shout",
-    group: "Classic",
+    group: msg("Classic"),
     description: "Bright yellow outlined text that stands out on busy photos.",
     tags: ["yellow", "loud", "outline"],
     layout: "classic",
@@ -61,7 +62,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "classic-modern",
     name: "Modern clean",
-    group: "Classic",
+    group: msg("Classic"),
     description: "Sentence case in a bold sans with a soft outline, for a less shouty look.",
     tags: ["modern", "sans", "lowercase"],
     layout: "classic",
@@ -71,7 +72,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "classic-bottom",
     name: "Punchline only",
-    group: "Classic",
+    group: msg("Classic"),
     description: "Just one line at the bottom, letting the picture set up the joke.",
     tags: ["one line", "bottom", "minimal"],
     layout: "classic",
@@ -83,7 +84,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "caption-top",
     name: "Caption above",
-    group: "Caption",
+    group: msg("Caption"),
     description: "A clean white bar above the picture, the most shared caption style today.",
     tags: ["caption", "white bar", "above", "modern"],
     layout: "caption",
@@ -93,7 +94,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "caption-dark",
     name: "Dark caption",
-    group: "Caption",
+    group: msg("Caption"),
     description: "Black bar with white text, good for night photos and screenshots.",
     tags: ["caption", "black bar", "dark"],
     layout: "caption",
@@ -103,7 +104,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "caption-below",
     name: "Caption below, centred",
-    group: "Caption",
+    group: msg("Caption"),
     description: "Centred serif caption under the picture, like a gallery label.",
     tags: ["caption", "below", "serif", "centred"],
     layout: "caption",
@@ -113,7 +114,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "notebook",
     name: "Notebook confession",
-    group: "No picture needed",
+    group: msg("No picture needed"),
     description: "Handwritten-style confession on lined paper; no photo required.",
     tags: ["text only", "notebook", "handwritten", "confession"],
     layout: "caption",
@@ -125,7 +126,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "compare-side",
     name: "Plan versus result",
-    group: "Compare",
+    group: msg("Compare"),
     description: "Two pictures side by side with a label under each.",
     tags: ["two panel", "comparison", "versus", "expectation"],
     layout: "compare",
@@ -135,7 +136,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "before-after",
     name: "Before and after",
-    group: "Compare",
+    group: msg("Compare"),
     description: "Bold before and after panels for transformations and fixes.",
     tags: ["before", "after", "two panel", "transformation"],
     layout: "compare",
@@ -145,7 +146,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "stack-choice",
     name: "No thanks, yes please",
-    group: "Compare",
+    group: msg("Compare"),
     description: "Two rows, each a picture beside a line of text: reject the first, pick the second.",
     tags: ["two rows", "choice", "prefer", "reaction"],
     layout: "stack",
@@ -155,7 +156,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "stack-dark",
     name: "Rows on black",
-    group: "Compare",
+    group: msg("Compare"),
     description: "Two-row choice layout with white text on black.",
     tags: ["two rows", "dark", "choice"],
     layout: "stack",
@@ -167,7 +168,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "grid-week",
     name: "Four-panel week",
-    group: "Four panels",
+    group: msg("Four panels"),
     description: "Four pictures with a caption on each, for a story in four beats.",
     tags: ["four panel", "grid", "story", "week"],
     layout: "grid4",
@@ -177,7 +178,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "grid-levels",
     name: "Levels of expertise",
-    group: "Four panels",
+    group: msg("Four panels"),
     description: "Four escalating panels, from beginner to wizard.",
     tags: ["four panel", "levels", "escalating", "galaxy"],
     layout: "grid4",
@@ -189,7 +190,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "post-light",
     name: "Post screenshot, light",
-    group: "Post card",
+    group: msg("Post card"),
     description: "Your text and picture in an original social post card, light theme.",
     tags: ["post", "card", "screenshot", "tweet style"],
     layout: "post",
@@ -199,7 +200,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "post-dark",
     name: "Post screenshot, dark",
-    group: "Post card",
+    group: msg("Post card"),
     description: "The same post card in a dark theme.",
     tags: ["post", "card", "dark mode"],
     layout: "post",
@@ -211,7 +212,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "poster-black",
     name: "Motivation poster",
-    group: "Poster",
+    group: msg("Poster"),
     description: "Black frame, thin border and a spaced serif title with a dry subtitle.",
     tags: ["poster", "motivation", "frame", "serif"],
     layout: "poster",
@@ -221,7 +222,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "poster-cream",
     name: "Gallery print",
-    group: "Poster",
+    group: msg("Poster"),
     description: "Cream mount with a museum-style title, quiet and deadpan.",
     tags: ["poster", "gallery", "museum", "cream"],
     layout: "poster",
@@ -231,7 +232,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "polaroid",
     name: "Instant photo",
-    group: "Poster",
+    group: msg("Poster"),
     description: "White instant-photo frame with a handwritten caption.",
     tags: ["polaroid", "instant photo", "handwritten", "memory"],
     layout: "polaroid",
@@ -243,7 +244,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "subtitle-yellow",
     name: "Film subtitle",
-    group: "Video frame",
+    group: msg("Video frame"),
     description: "Yellow subtitle text at the bottom, like a paused film scene.",
     tags: ["subtitle", "movie", "film", "scene"],
     layout: "subtitle",
@@ -253,7 +254,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "subtitle-white",
     name: "Quiet subtitle",
-    group: "Video frame",
+    group: msg("Video frame"),
     description: "Understated white subtitle for dramatic reaction shots.",
     tags: ["subtitle", "white", "dramatic"],
     layout: "subtitle",
@@ -263,7 +264,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "live-banner",
     name: "Live update banner",
-    group: "Video frame",
+    group: msg("Video frame"),
     description: "A tag and headline bar over your picture, like a breaking update.",
     tags: ["news", "live", "banner", "lower third"],
     layout: "live",
@@ -273,7 +274,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "sticker-pop",
     name: "Sticker caption",
-    group: "Video frame",
+    group: msg("Video frame"),
     description: "A tilted sticker with a thick outline in the lower corner.",
     tags: ["sticker", "label", "tilted", "fun"],
     layout: "sticker",
@@ -285,7 +286,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "rant-sunburst",
     name: "Sunburst rant",
-    group: "No picture needed",
+    group: msg("No picture needed"),
     description: "Big outlined text on an original sunburst, for text-only jokes.",
     tags: ["text only", "sunburst", "background", "no image"],
     layout: "classic",
@@ -295,7 +296,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "night-thought",
     name: "Late night thought",
-    group: "No picture needed",
+    group: msg("No picture needed"),
     description: "A shower-thought style line on an original night sky.",
     tags: ["text only", "night", "thought", "stars"],
     layout: "classic",
@@ -305,7 +306,7 @@ export const MEME_TEMPLATES: MemeTemplate[] = [
   {
     id: "fact-grid",
     name: "Fake fact card",
-    group: "No picture needed",
+    group: msg("No picture needed"),
     description: "Grid paper and a sticker label for silly made-up facts.",
     tags: ["text only", "fact", "grid", "sticker"],
     layout: "sticker",

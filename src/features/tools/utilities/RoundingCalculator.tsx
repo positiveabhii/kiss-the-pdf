@@ -2,6 +2,8 @@
 
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { roundWithMode, type RoundMode } from "./math-extra";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
 
 const FIELDS: CalcField[] = [
   { key: "value", label: msg("Number to round"), kind: "number", default: 3.14159265, step: 0.0001 },
@@ -22,7 +24,7 @@ const FIELDS: CalcField[] = [
   },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const val = v.n("value");
   const decimals = Math.floor(v.n("decimals"));
   const mode = v.s("mode") as RoundMode;
@@ -33,7 +35,7 @@ function compute(v: CalcValues): CalcResult {
   const fmt = (x: number) => (decimals >= 0 ? x.toFixed(decimals) : x.toLocaleString("en-US"));
 
   return {
-    primary: { label: msg("Rounded value"), value: fmt(rounded), sub: `Original: ${val} · Rule: ${mode}` },
+    primary: { label: msg("Rounded value"), value: fmt(rounded), sub: t("Original: {value} · Rule: {rule}", { value: String(val), rule: mode }) },
     items: [
       { label: msg("Standard (half up)"), value: fmt(roundWithMode(val, decimals, "half-up")) },
       { label: msg("Banker's (half to even)"), value: fmt(roundWithMode(val, decimals, "half-even")) },
@@ -46,5 +48,6 @@ function compute(v: CalcValues): CalcResult {
 }
 
 export default function RoundingCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

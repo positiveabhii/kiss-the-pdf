@@ -4,6 +4,7 @@
  */
 
 import type { SafeInsets } from "./platforms";
+import { msg } from "@/i18n/msg";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
@@ -91,8 +92,8 @@ export function parseSize(s: string): { width: number; height: number } | null {
 
 /** Validates a custom output size; returns an error message or "". */
 export function sizeError(w: number, h: number): string {
-  if (!Number.isFinite(w) || !Number.isFinite(h) || w < 16 || h < 16) return "Width and height must be at least 16 px.";
-  if (w > 8192 || h > 8192) return "Keep each side at 8,192 px or less; no platform needs more.";
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w < 16 || h < 16) return msg("Width and height must be at least 16 px.");
+  if (w > 8192 || h > 8192) return msg("Keep each side at 8,192 px or less; no platform needs more.");
   return "";
 }
 

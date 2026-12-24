@@ -23,28 +23,35 @@ import {
   type FieldSpec,
   type FieldState,
 } from "./cron-core";
+import { rich } from "@/i18n/rich";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
 import { CRON_TEMPLATES, scheduleShape } from "./cron-templates";
 import { TemplateDrawer } from "./TemplateDrawer";
 import { cronAction, type CronSuggestion } from "./git-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SYNTAX: [string, string][] = [
-  ["*", "any value"],
-  ["5,10,15", "a list of values"],
-  ["9-17", "a range, inclusive"],
-  ["*/15", "every 15th value from the start of the range"],
-  ["5/15", "every 15th value starting at 5"],
-  ["MON-FRI, JAN", "names for weekdays and months"],
-  ["0 or 7", "Sunday in the day-of-week field"],
-  ["L", "last day of the month (day-of-month); 5L = last Friday"],
-  ["1#2", "second Monday of the month (not supported by every cron)"],
-  ["@daily, @hourly…", "shortcuts for common schedules; @reboot runs at startup"],
-  ["Ranges", "second/minute 0–59, hour 0–23, day 1–31, month 1–12, weekday 0–7"],
+  ["*", msg("any value")],
+  ["5,10,15", msg("a list of values")],
+  ["9-17", msg("a range, inclusive")],
+  ["*/15", msg("every 15th value from the start of the range")],
+  ["5/15", msg("every 15th value starting at 5")],
+  ["MON-FRI, JAN", msg("names for weekdays and months")],
+  ["0 or 7", msg("Sunday in the day-of-week field")],
+  ["L", msg("last day of the month (day-of-month); 5L = last Friday")],
+  ["1#2", msg("second Monday of the month (not supported by every cron)")],
+  ["@daily, @hourly…", msg("shortcuts for common schedules; @reboot runs at startup")],
+  [msg("Ranges"), msg("second/minute 0–59, hour 0–23, day 1–31, month 1–12, weekday 0–7")],
 ];
 
 const smallInput =
   "w-20 rounded-lg border-2 border-ink bg-white px-2 py-1 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+
+const RESET_EVERY: Record<FieldKey, string> = { second: msg("Reset to every second"), minute: msg("Reset to every minute"), hour: msg("Reset to every hour"), dom: msg("Reset to every day"), month: msg("Reset to every month"), dow: msg("Reset to every day of the week") };
+const EVERY_OPTION: Record<FieldKey, string> = { second: msg("Every second"), minute: msg("Every minute"), hour: msg("Every hour"), dom: msg("Every day"), month: msg("Every month"), dow: msg("Every day of the week") };
+const EVERY_N_OPTION: Record<FieldKey, string> = { second: msg("Every N seconds"), minute: msg("Every N minutes"), hour: msg("Every N hours"), dom: msg("Every N days"), month: msg("Every N months"), dow: msg("Every N days of the week") };
 
 function label(spec: FieldSpec, v: number) {
   if (spec.names) return spec.names[v - spec.min][0] + spec.names[v - spec.min].slice(1).toLowerCase();
@@ -52,6 +59,7 @@ function label(spec: FieldSpec, v: number) {
 }
 
 function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; onChange: (t: string) => void }) {
+  const t = useT();
   const state = parseField(spec, text);
   const id = `cron-${spec.key}`;
   const values = Array.from({ length: spec.max - spec.min + 1 }, (_, i) => i + spec.min);
@@ -61,10 +69,10 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
     return (
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink">
         <span>
-          Custom value <code className="rounded bg-cream px-1 font-mono font-bold">{text}</code>: {describeField(spec, text)}
+          {rich(t("Custom value <c>{value}</c>: {meaning}", { value: text, meaning: describeField(spec, text, t) }), { c: (c) => <code className="rounded bg-cream px-1 font-mono font-bold">{c}</code> })}
         </span>
         <button type="button" onClick={() => onChange("*")} className="rounded-md px-2 py-0.5 text-xs font-bold text-violet hover:bg-butter-soft">
-          Reset to every {spec.unit}
+          {t(RESET_EVERY[spec.key])}
         </button>
       </div>
     );
@@ -80,10 +88,10 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
         set(next);
       }}
       options={[
-        { value: "every", label: `Every ${spec.unit}` },
-        { value: "step", label: `Every N ${spec.unit}s` },
-        { value: "specific", label: "Specific values" },
-        { value: "range", label: "Range" },
+        { value: "every", label: EVERY_OPTION[spec.key] },
+        { value: "step", label: EVERY_N_OPTION[spec.key] },
+        { value: "specific", label: msg("Specific values") },
+        { value: "range", label: msg("Range") },
       ]}
     />
   );
@@ -95,7 +103,7 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
         {state.mode === "step" && (
           <>
             <label htmlFor={`${id}-step`} className="text-xs font-bold text-ink-soft">
-              every
+              {t("every")}
             </label>
             <input
               id={`${id}-step`}
@@ -107,7 +115,7 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
               className={smallInput}
             />
             <label htmlFor={`${id}-start`} className="text-xs font-bold text-ink-soft">
-              starting at
+              {t("starting at")}
             </label>
             <select id={`${id}-start`} value={state.start} onChange={(e) => set({ ...state, start: Number(e.target.value) })} className={cn(smallInput, "w-24")}>
               {values.map((v) => (
@@ -121,7 +129,7 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
         {state.mode === "range" && (
           <>
             <label htmlFor={`${id}-from`} className="text-xs font-bold text-ink-soft">
-              from
+              {t("from")}
             </label>
             <select id={`${id}-from`} value={state.from} onChange={(e) => set({ ...state, from: Number(e.target.value), to: Math.max(state.to, Number(e.target.value)) })} className={cn(smallInput, "w-24")}>
               {values.map((v) => (
@@ -131,7 +139,7 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
               ))}
             </select>
             <label htmlFor={`${id}-to`} className="text-xs font-bold text-ink-soft">
-              to
+              {t("to")}
             </label>
             <select id={`${id}-to`} value={state.to} onChange={(e) => set({ ...state, to: Number(e.target.value), from: Math.min(state.from, Number(e.target.value)) })} className={cn(smallInput, "w-24")}>
               {values.map((v) => (
@@ -144,7 +152,7 @@ function FieldEditor({ spec, text, onChange }: { spec: FieldSpec; text: string; 
         )}
       </div>
       {state.mode === "specific" && (
-        <div className={cn("grid gap-1", values.length > 31 ? "grid-cols-10" : values.length > 12 ? "grid-cols-8 sm:grid-cols-12" : values.length === 12 ? "grid-cols-6 sm:grid-cols-12" : "grid-cols-7")} role="group" aria-label={`${spec.label} values`}>
+        <div className={cn("grid gap-1", values.length > 31 ? "grid-cols-10" : values.length > 12 ? "grid-cols-8 sm:grid-cols-12" : values.length === 12 ? "grid-cols-6 sm:grid-cols-12" : "grid-cols-7")} role="group" aria-label={t("{field} values", { field: t(spec.label) })}>
           {values.map((v) => {
             const on = state.values.includes(v);
             return (
@@ -186,19 +194,21 @@ function Strip({ n, on, label, offset = 0 }: { n: number; on: number[] | null; l
 
 /** Thumbnail: the expression plus which hours, weekdays and months it touches. */
 function CronThumb({ expr }: { expr: string }) {
+  const t = useT();
   const s = scheduleShape(expr);
   return (
     <div className="flex h-full flex-col justify-center gap-1 bg-white px-2">
       <code className="truncate text-center font-mono text-[12px] font-bold text-ink">{expr}</code>
-      <Strip n={24} on={s.hours} label="hr" />
-      <Strip n={7} on={s.days} label="day" />
-      <Strip n={12} on={s.months} label="mon" offset={1} />
+      <Strip n={24} on={s.hours} label={t("hr")} />
+      <Strip n={7} on={s.days} label={t("day")} />
+      <Strip n={12} on={s.months} label={t("mon")} offset={1} />
     </div>
   );
 }
 
 /** Cron expression builder, explainer and next-run calculator. */
 export default function CronGenerator({ mode = "build" }: { mode?: string }) {
+  const t = useT();
   const explain = mode === "explain";
   const [expr, setExpr] = useState(explain ? "30 4 1,15 * 5" : "0 9 * * 1-5");
   const [tz, setTz] = useState(() => {
@@ -216,7 +226,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
     return list.includes(tz) ? list : [tz, ...list];
   }, [tz]);
 
-  const error = useMemo(() => validate(expr), [expr]);
+  const error = useMemo(() => validate(expr, t), [expr, t]);
   const split = useMemo(() => {
     try {
       return splitExpression(expr);
@@ -249,8 +259,8 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
     if (!on && withSeconds) setExpr(split.parts.slice(1).join(" "));
   };
 
-  const description = error ? null : describe(expr, use24);
-  const current = CRON_TEMPLATES.find((t) => t.expr === expr.trim());
+  const description = error ? null : describe(expr, use24, t);
+  const current = CRON_TEMPLATES.find((tpl) => tpl.expr === expr.trim());
   const aiActions = [
     {
       ...cronAction({ current: expr.trim(), timeZone: tz }, setExpr),
@@ -266,7 +276,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
 
   const exprPanel = (
     <div className="shrink-0 space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-      <Field label="Cron expression" htmlFor="cron-expr" hint="minute hour day-of-month month day-of-week (optionally seconds first)">
+      <Field label={msg("Cron expression")} htmlFor="cron-expr" hint={msg("minute hour day-of-month month day-of-week (optionally seconds first)")}>
         <div className="flex gap-2">
           <input
             id="cron-expr"
@@ -277,16 +287,16 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
             className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-lg font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           />
           <CopyButton text={expr.trim()} />
-          <AiAssist actions={aiActions} title="Cron from plain English" />
+          <AiAssist actions={aiActions} title={msg("Cron from plain English")} />
         </div>
       </Field>
-      <TemplateDrawer label="Schedule templates" count={CRON_TEMPLATES.length} current={current?.name} maxHeight="max-h-[min(300px,40dvh)]">
+      <TemplateDrawer label={msg("Schedule templates")} count={CRON_TEMPLATES.length} current={current?.name} maxHeight="max-h-[min(300px,40dvh)]">
         <TemplateGallery
           templates={CRON_TEMPLATES}
           selectedId={current?.id}
-          onSelect={(t) => setExpr(t.expr)}
-          renderPreview={(t) => <CronThumb expr={t.expr} />}
-          title="Schedules"
+          onSelect={(tpl) => setExpr(tpl.expr)}
+          renderPreview={(tpl) => <CronThumb expr={tpl.expr} />}
+          title={msg("Schedules")}
           columns="grid-cols-2 sm:grid-cols-3"
           previewClassName="h-[74px]"
         />
@@ -303,35 +313,35 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
 
   const builder = (
     <Panel
-      title="Builder"
+      title={msg("Builder")}
       actions={
-        <Checkbox id="cron-seconds" label="Seconds field" checked={withSeconds} onChange={toggleSeconds} />
+        <Checkbox id="cron-seconds" label={msg("Seconds field")} checked={withSeconds} onChange={toggleSeconds} />
       }
       className="lg:min-h-[200px] lg:flex-1"
       bodyClassName="kp-scroll overflow-auto"
     >
       {!split ? (
-        <p className="text-sm text-ink-muted">Fix the expression above to edit it here, or pick a preset.</p>
+        <p className="text-sm text-ink-muted">{t("Fix the expression above to edit it here, or pick a preset.")}</p>
       ) : (
         <div className="space-y-3">
-          {isAlias && <Notice>Editing a field replaces the {expr.trim()} shortcut with the equivalent five fields.</Notice>}
+          {isAlias && <Notice>{t("Editing a field replaces the {shortcut} shortcut with the equivalent five fields.", { shortcut: expr.trim() })}</Notice>}
           {split.keys.map((k, i) => (
             <div key={k} className="border-b border-ink/10 pb-3 last:border-0 last:pb-0">
               <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{FIELDS[k].label}</span>
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t(FIELDS[k].label)}</span>
                 <code className="font-mono text-xs font-bold text-ink">{split.parts[i]}</code>
               </div>
-              <FieldEditor spec={FIELDS[k]} text={split.parts[i]} onChange={(t) => setPart(k, t)} />
+              <FieldEditor spec={FIELDS[k]} text={split.parts[i]} onChange={(value) => setPart(k, value)} />
             </div>
           ))}
           <details className="rounded-lg border-2 border-ink/20 p-2 text-[12.5px] text-ink">
-            <summary className="cursor-pointer font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Syntax reference</summary>
+            <summary className="cursor-pointer font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Syntax reference")}</summary>
             <table className="mt-2 w-full border-collapse text-left">
               <tbody>
                 {SYNTAX.map(([sym, meaning]) => (
                   <tr key={sym} className="border-b border-ink/10 last:border-0">
-                    <td className="w-28 py-1 pr-2 font-mono font-bold">{sym}</td>
-                    <td className="py-1 text-ink-soft">{meaning}</td>
+                    <td className="w-28 py-1 pr-2 font-mono font-bold">{t(sym)}</td>
+                    <td className="py-1 text-ink-soft">{t(meaning)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -343,16 +353,16 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
   );
 
   const breakdown = split && !error && (
-    <Panel title="Field by field" bodyClassName="p-0">
+    <Panel title={msg("Field by field")} bodyClassName="p-0">
       <table className="w-full border-collapse text-left text-[13px]">
         <tbody>
           {split.keys.map((k, i) => (
             <tr key={k} className="border-b border-ink/10 last:border-0">
               <th scope="row" className="w-32 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-                {FIELDS[k].label}
+                {t(FIELDS[k].label)}
               </th>
               <td className="px-2 py-1.5 font-mono font-bold text-ink">{split.parts[i]}</td>
-              <td className="px-3 py-1.5 text-ink-soft">{describeField(FIELDS[k], split.parts[i])}</td>
+              <td className="px-3 py-1.5 text-ink-soft">{describeField(FIELDS[k], split.parts[i], t)}</td>
             </tr>
           ))}
         </tbody>
@@ -362,37 +372,37 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
 
   const runsPanel = (
     <Panel
-      title="Next 10 runs"
+      title={msg("Next 10 runs")}
       className="lg:h-full"
       bodyClassName="flex min-h-0 flex-col p-0"
       actions={
         <button type="button" onClick={() => setNow(new Date())} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-          <RefreshCw size={13} /> From now
+          <RefreshCw size={13} /> {t("From now")}
         </button>
       }
     >
       <div className="flex flex-wrap items-end gap-3 border-b-2 border-ink/10 p-3">
         <div className="min-w-0 flex-1">
-          <Field label="Time zone" htmlFor="cron-tz">
+          <Field label={msg("Time zone")} htmlFor="cron-tz">
             <Select id="cron-tz" value={tz} onChange={setTz} options={zones.map((z) => ({ value: z, label: z.replace(/_/g, " ") }))} />
           </Field>
         </div>
-        <Checkbox id="cron-24" label="24-hour" checked={use24} onChange={setUse24} />
+        <Checkbox id="cron-24" label={msg("24-hour")} checked={use24} onChange={setUse24} />
       </div>
       <ol className="kp-scroll max-h-[50vh] min-h-0 flex-1 overflow-auto lg:max-h-none">
         {runs.map((d, i) => (
           <li key={i} className="flex items-center gap-3 border-b border-ink/10 px-3 py-1.5 text-[13px] last:border-0 odd:bg-white even:bg-cream/60">
             <span className="w-5 text-right font-mono text-[11px] font-bold text-ink-muted">{i + 1}</span>
             <span className="min-w-0 flex-1 font-mono text-ink">{formatInZone(d, tz, withSeconds)}</span>
-            <span className="shrink-0 text-[11.5px] font-semibold text-ink-muted">{relative(d, now)}</span>
+            <span className="shrink-0 text-[11.5px] font-semibold text-ink-muted">{relative(d, now, t)}</span>
           </li>
         ))}
         {!runs.length && (
-          <li className="px-3 py-3 text-sm text-ink-muted">{error ? "Fix the expression to see upcoming runs." : expr.trim().toLowerCase() === "@reboot" ? "@reboot has no clock schedule." : "This schedule never matches a real date (for example 30 February)."}</li>
+          <li className="px-3 py-3 text-sm text-ink-muted">{error ? t("Fix the expression to see upcoming runs.") : expr.trim().toLowerCase() === "@reboot" ? t("@reboot has no clock schedule.") : t("This schedule never matches a real date (for example 30 February).")}</li>
         )}
       </ol>
       <p className="border-t-2 border-ink/10 px-3 py-2 text-[11px] text-ink-muted">
-        Servers run cron in their own zone (often UTC). When day-of-month and day-of-week are both set, standard cron runs on either match.
+        {t("Servers run cron in their own zone (often UTC). When day-of-month and day-of-week are both set, standard cron runs on either match.")}
       </p>
     </Panel>
   );
@@ -405,7 +415,7 @@ export default function CronGenerator({ mode = "build" }: { mode?: string }) {
             {exprPanel}
             {breakdown}
             <button type="button" onClick={() => setShowBuilder((s) => !s)} className="text-xs font-bold text-violet underline-offset-2 hover:underline">
-              {showBuilder ? "Hide the builder" : "Edit with the builder"}
+              {showBuilder ? t("Hide the builder") : t("Edit with the builder")}
             </button>
             {showBuilder && builder}
           </div>

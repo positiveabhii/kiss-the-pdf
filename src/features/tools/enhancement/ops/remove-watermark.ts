@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import {
   PDFArray,
   PDFDict,
@@ -223,7 +224,7 @@ async function scanAndMaybeRemove(
 ): Promise<WatermarkScan & { bytes?: Uint8Array }> {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false }).catch(() => {
     throw new UserFacingError(
-      "This file couldn't be opened. If it is password-protected, unlock it first with the Remove PDF Password tool."
+      msg("This file couldn't be opened. If it is password-protected, unlock it first with the Remove PDF Password tool.")
     );
   });
   const insp = new Inspector(doc);
@@ -267,13 +268,13 @@ async function scanAndMaybeRemove(
       content = pageContent(page);
       ops = parseContent(content);
     } catch {
-      issues.push({ page: pageNo, message: "This page's content couldn't be read, so it was left as is." });
+      issues.push({ page: pageNo, message: msg("This page's content couldn't be read, so it was left as is.") });
       onProgress?.(pageNo, pages.length);
       continue;
     }
     const { spans, unbalanced } = findSpans(ops, page, insp);
     if (unbalanced) {
-      issues.push({ page: pageNo, message: "A watermark section isn't properly closed, so it was left in place." });
+      issues.push({ page: pageNo, message: msg("A watermark section isn't properly closed, so it was left in place.") });
     }
     const cuts: { start: number; end: number; replacement?: string }[] = [];
     for (const s of spans) {

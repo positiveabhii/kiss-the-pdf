@@ -6,6 +6,8 @@
  * details: the result must always be reviewed by a person.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type RedactType =
   | "custom"
   | "privateKey"
@@ -23,36 +25,36 @@ export type RedactType =
   | "token";
 
 export const TYPE_INFO: Record<RedactType, { label: string; tag: string }> = {
-  custom: { label: "Custom", tag: "REDACTED" },
-  privateKey: { label: "Private key", tag: "PRIVATE_KEY" },
+  custom: { label: msg("Custom"), tag: "REDACTED" },
+  privateKey: { label: msg("Private key"), tag: "PRIVATE_KEY" },
   jwt: { label: "JWT", tag: "JWT" },
-  apiKey: { label: "API key / secret", tag: "SECRET" },
-  email: { label: "Email", tag: "EMAIL" },
+  apiKey: { label: msg("API key / secret"), tag: "SECRET" },
+  email: { label: msg("Email"), tag: "EMAIL" },
   iban: { label: "IBAN", tag: "IBAN" },
-  card: { label: "Card number", tag: "CARD" },
+  card: { label: msg("Card number"), tag: "CARD" },
   aadhaar: { label: "Aadhaar", tag: "AADHAAR" },
   ssn: { label: "US SSN", tag: "SSN" },
   pan: { label: "PAN (India)", tag: "PAN" },
-  phone: { label: "Phone", tag: "PHONE" },
+  phone: { label: msg("Phone"), tag: "PHONE" },
   ipv6: { label: "IPv6", tag: "IP" },
   ipv4: { label: "IPv4", tag: "IP" },
-  token: { label: "Long random token", tag: "TOKEN" },
+  token: { label: msg("Long random token"), tag: "TOKEN" },
 };
 
 /** Categories the user can switch on and off, in display order. */
 export const CATEGORIES = ["email", "phone", "card", "iban", "ip", "aadhaar", "pan", "ssn", "secrets", "token"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const CATEGORY_LABEL: Record<Category, string> = {
-  email: "Emails",
-  phone: "Phone numbers",
-  card: "Card numbers",
-  iban: "IBANs",
-  ip: "IP addresses",
+  email: msg("Emails"),
+  phone: msg("Phone numbers"),
+  card: msg("Card numbers"),
+  iban: msg("IBANs"),
+  ip: msg("IP addresses"),
   aadhaar: "Aadhaar",
   pan: "PAN",
   ssn: "US SSN",
-  secrets: "API keys & secrets",
-  token: "Long random tokens",
+  secrets: msg("API keys & secrets"),
+  token: msg("Long random tokens"),
 };
 const CATEGORY_OF: Record<RedactType, Category | null> = {
   custom: null,
@@ -233,9 +235,9 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Reject patterns that are invalid or likely to hang (nested quantifiers). */
 export function compileCustomRegex(src: string): RegExp {
-  if (src.length > 300) throw new Error("Custom pattern is too long (300 characters max).");
+  if (src.length > 300) throw new Error(msg("Custom pattern is too long (300 characters max)."));
   if (/\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*[+*{]/.test(src)) {
-    throw new Error("Custom pattern has a repeated group with a repeat inside it, e.g. (a+)+, which can freeze the page. Simplify it.");
+    throw new Error(msg("Custom pattern has a repeated group with a repeat inside it, e.g. (a+)+, which can freeze the page. Simplify it."));
   }
   try {
     return new RegExp(src, "giu");

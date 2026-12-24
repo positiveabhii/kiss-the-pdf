@@ -111,13 +111,14 @@ export function inspectSvg(markup: string): SvgReport {
     flags.push({
       level: "warning",
       label: msg("External references"),
-      detail: `Loads ${external.size} outside resource${external.size > 1 ? "s" : ""} (${[...external].slice(0, 3).join(", ")}${external.size > 3 ? "…" : ""}). These can track views and won't load inside <img>.`,
+      detail: external.size > 1 ? msg("Loads {count} outside resources ({list}). These can track views and won't load inside <img>.") : msg("Loads {count} outside resource ({list}). These can track views and won't load inside <img>."),
+      vars: { count: external.size, list: [...external].slice(0, 3).join(", ") + (external.size > 3 ? "…" : "") },
     });
   if (/<!ENTITY/i.test(clean)) flags.push({ level: "warning", label: msg("XML entities"), detail: msg("Declares XML entities, which some parsers expand dangerously (entity expansion attacks).") });
   if (/<(?:set|animate)\b[^>]*attributeName\s*=\s*["'](?:xlink:)?href["']/i.test(clean))
     flags.push({ level: "warning", label: msg("Animated links"), detail: msg("An animation changes a link target, a trick used to sneak in javascript: URLs.") });
   const embeddedImages = (clean.match(/href\s*=\s*["']\s*data:image\//gi) ?? []).length;
-  if (embeddedImages) flags.push({ level: "info", label: msg("Embedded raster images"), detail: `${embeddedImages} bitmap image${embeddedImages > 1 ? "s" : ""} embedded as data URIs. These don't scale like vectors and add weight.` });
+  if (embeddedImages) flags.push({ level: "info", label: msg("Embedded raster images"), detail: embeddedImages > 1 ? msg("{count} bitmap images embedded as data URIs. These don't scale like vectors and add weight.") : msg("{count} bitmap image embedded as data URIs. These don't scale like vectors and add weight."), vars: { count: embeddedImages } });
   if (/<text\b/i.test(clean) && fonts.size) flags.push({ level: "info", label: msg("Text uses fonts"), detail: msg("Text renders with the viewer's installed fonts, so it may look different elsewhere. Convert text to paths for exact output.") });
 
   const width = attr(rootTag, "width");

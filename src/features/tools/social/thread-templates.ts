@@ -5,6 +5,7 @@
  */
 
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
+import { msg } from "@/i18n/msg";
 
 export type ThreadTemplate = TemplateMeta & { body: string };
 
@@ -14,7 +15,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "how-to-steps",
     name: "Step-by-step how-to",
-    group: "Educational",
+    group: msg("Educational"),
     description: "Teaches one skill in numbered posts, ending with a recap.",
     tags: ["tutorial", "guide", "steps"],
     body: t(
@@ -29,7 +30,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "lessons-learned",
     name: "Lessons learned",
-    group: "Story",
+    group: msg("Story"),
     description: "Numbered lessons from years of doing something.",
     tags: ["lessons", "experience", "career"],
     body: t(
@@ -44,7 +45,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "case-study",
     name: "Case study",
-    group: "Business",
+    group: msg("Business"),
     description: "Problem, approach, result, with numbers.",
     tags: ["case study", "results", "growth"],
     body: t(
@@ -59,7 +60,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "myth-busting",
     name: "Myth-busting",
-    group: "Educational",
+    group: msg("Educational"),
     description: "Takes apart common beliefs one post at a time.",
     tags: ["myths", "facts", "misconceptions"],
     body: t(
@@ -74,7 +75,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "tool-roundup",
     name: "Resource roundup",
-    group: "Educational",
+    group: msg("Educational"),
     description: "A curated list of tools, books or resources with one line each.",
     tags: ["tools", "resources", "list"],
     body: t(
@@ -89,7 +90,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "story-arc",
     name: "Personal story",
-    group: "Story",
+    group: msg("Story"),
     description: "Setup, conflict, turning point and takeaway.",
     tags: ["story", "personal", "journey"],
     body: t(
@@ -104,7 +105,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "contrarian-take",
     name: "Contrarian take",
-    group: "Opinion",
+    group: msg("Opinion"),
     description: "Argues against popular advice, with reasons and nuance.",
     tags: ["opinion", "hot take", "debate"],
     body: t(
@@ -119,7 +120,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "beginner-guide",
     name: "Beginner's guide",
-    group: "Educational",
+    group: msg("Educational"),
     description: "Explains a topic from zero with plain words.",
     tags: ["beginner", "explainer", "101"],
     body: t(
@@ -134,7 +135,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "mistakes-to-avoid",
     name: "Mistakes to avoid",
-    group: "Educational",
+    group: msg("Educational"),
     description: "Common mistakes, each with the fix.",
     tags: ["mistakes", "avoid", "fix"],
     body: t(
@@ -149,7 +150,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "framework",
     name: "Framework",
-    group: "Business",
+    group: msg("Business"),
     description: "Introduces a named method in clear parts.",
     tags: ["framework", "method", "system"],
     body: t(
@@ -164,7 +165,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "checklist",
     name: "Checklist",
-    group: "Educational",
+    group: msg("Educational"),
     description: "A practical checklist people bookmark before a task.",
     tags: ["checklist", "before you", "prep"],
     body: t(
@@ -178,7 +179,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "timeline",
     name: "Timeline",
-    group: "Story",
+    group: msg("Story"),
     description: "Tells the history of something in dated posts.",
     tags: ["history", "timeline", "evolution"],
     body: t(
@@ -193,7 +194,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "book-summary",
     name: "Book or course notes",
-    group: "Educational",
+    group: msg("Educational"),
     description: "Key ideas from something you read, watched or took.",
     tags: ["book", "summary", "notes"],
     body: t(
@@ -208,7 +209,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "launch-thread",
     name: "Launch thread",
-    group: "Business",
+    group: msg("Business"),
     description: "Announces a product with the why, the what and the link.",
     tags: ["launch", "product", "release"],
     body: t(
@@ -222,7 +223,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "build-in-public",
     name: "Build-in-public update",
-    group: "Business",
+    group: msg("Business"),
     description: "Monthly numbers, wins, misses and next goals.",
     tags: ["indie hacker", "update", "metrics"],
     body: t(
@@ -236,7 +237,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "comparison",
     name: "A vs B comparison",
-    group: "Opinion",
+    group: msg("Opinion"),
     description: "Compares two options on the points that matter.",
     tags: ["versus", "compare", "review"],
     body: t(
@@ -251,7 +252,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "weekly-recap",
     name: "Weekly recap",
-    group: "Recap",
+    group: msg("Recap"),
     description: "The week's news or links in your niche.",
     tags: ["recap", "news", "weekly"],
     body: t(
@@ -265,7 +266,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "event-live",
     name: "Live event notes",
-    group: "Recap",
+    group: msg("Recap"),
     description: "Live notes from a talk or conference.",
     tags: ["conference", "live", "notes"],
     body: t(
@@ -279,7 +280,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "ama-recap",
     name: "Questions answered",
-    group: "Recap",
+    group: msg("Recap"),
     description: "Answers the questions your audience asks most.",
     tags: ["faq", "ama", "questions"],
     body: t(
@@ -293,7 +294,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "data-breakdown",
     name: "Data breakdown",
-    group: "Opinion",
+    group: msg("Opinion"),
     description: "Walks through a chart or numbers and what they mean.",
     tags: ["data", "chart", "statistics"],
     body: t(
@@ -308,7 +309,7 @@ export const THREAD_TEMPLATES: ThreadTemplate[] = [
   {
     id: "milestone-thanks",
     name: "Milestone thank-you",
-    group: "Story",
+    group: msg("Story"),
     description: "Celebrates a milestone and shares what got you there.",
     tags: ["milestone", "thanks", "celebration"],
     body: t(

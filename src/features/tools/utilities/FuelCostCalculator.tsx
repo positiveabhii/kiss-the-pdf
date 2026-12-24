@@ -3,6 +3,9 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { money, num } from "@/features/tools/kit/format";
 import { fuelLitres, KM_PER_MILE, LITRES_PER, type Efficiency } from "./practical";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
   { key: "currency", label: msg("Currency"), kind: "currency" },
@@ -37,7 +40,7 @@ const FIELDS: CalcField[] = [
   { key: "people", label: msg("Split between"), kind: "number", default: 1, min: 1, step: 1, suffix: "people" },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const cur = v.s("currency");
   const miles = v.s("dunit") === "mi";
   const oneWay = v.n("distance");
@@ -52,22 +55,22 @@ function compute(v: CalcValues): CalcResult {
   const litres = fuelLitres(km, eff, v.s("eunit") as Efficiency);
   const perLitre = price / LITRES_PER[v.s("punit") as keyof typeof LITRES_PER];
   const cost = litres * perLitre;
-  const unit = miles ? "mile" : "km";
-  const fuelShown = v.s("punit") === "l" ? `${num(litres, 2)} L` : `${num(litres / LITRES_PER[v.s("punit") as keyof typeof LITRES_PER], 2)} gal (${num(litres, 1)} L)`;
+    const fuelShown = v.s("punit") === "l" ? `${num(litres, 2)} L` : `${num(litres / LITRES_PER[v.s("punit") as keyof typeof LITRES_PER], 2)} gal (${num(litres, 1)} L)`;
   return {
-    primary: { label: v.b("round") ? "Round-trip fuel cost" : "Fuel cost", value: money(cost, cur), sub: `${num(distance, 1)} ${miles ? "miles" : "km"} · ${fuelShown}` },
+    primary: { label: v.b("round") ? msg("Round-trip fuel cost") : msg("Fuel cost"), value: money(cost, cur), sub: `${miles ? t("{count} miles", { count: num(distance, 1) }) : `${num(distance, 1)} km`} · ${fuelShown}` },
     items: [
       { label: msg("Fuel needed"), value: fuelShown },
-      { label: `Cost per ${unit}`, value: money(cost / distance, cur) },
-      ...(people > 1 ? [{ label: `Each of ${people} people pays`, value: money(cost / people, cur) }] : []),
-      { label: `Cost per 100 ${miles ? "miles" : "km"}`, value: money((cost / distance) * 100, cur) },
+      { label: miles ? msg("Cost per mile") : msg("Cost per km"), value: money(cost / distance, cur) },
+      ...(people > 1 ? [{ label: t("Each of {count} people pays", { count: String(people) }), value: money(cost / people, cur) }] : []),
+      { label: miles ? msg("Cost per 100 miles") : msg("Cost per 100 km"), value: money((cost / distance) * 100, cur) },
       { label: msg("Efficiency in km/L"), value: num(km / litres, 2) },
       { label: msg("Efficiency in L/100 km"), value: num((litres / km) * 100, 2) },
     ],
-    notes: ["Fuel used = distance ÷ efficiency (or distance × L/100 km ÷ 100); cost = fuel × price. Real consumption rises with traffic, air conditioning, load and speed, so add 10–15% for a cautious budget. US and UK gallons differ (3.785 L vs 4.546 L)."],
+    notes: [msg("Fuel used = distance ÷ efficiency (or distance × L/100 km ÷ 100); cost = fuel × price. Real consumption rises with traffic, air conditioning, load and speed, so add 10–15% for a cautious budget. US and UK gallons differ (3.785 L vs 4.546 L).")],
   };
 }
 
 export default function FuelCostCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} columns={2} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} columns={2} />;
 }

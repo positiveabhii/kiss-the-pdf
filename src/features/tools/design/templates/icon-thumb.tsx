@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useMemo, useState } from "react";
 import { IconCanvas } from "../icon-ui";
 import type { IconSource, IconStyle } from "../icon-render";
@@ -31,6 +32,7 @@ export function useDesignFont(key: string, enabled = true): number {
 
 /** Gallery thumbnail: the real icon drawn at 96 px, lazily. */
 export function IconTemplateThumb({ t }: { t: IconTemplate }) {
+  const tr = useT();
   const [ref, seen] = useNearViewport<HTMLDivElement>();
   const tick = useDesignFont(t.font, seen);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tick re-creates the source after the font loads
@@ -38,7 +40,7 @@ export function IconTemplateThumb({ t }: { t: IconTemplate }) {
   const style = useMemo(() => iconTemplateStyle(t), [t]);
   return (
     <div ref={ref} className="kp-checker flex h-full w-full items-center justify-center">
-      {seen && <IconCanvas size={128} display={64} src={src} iconStyle={style} label={`${t.name} icon`} className="drop-shadow-sm" />}
+      {seen && <IconCanvas size={128} display={64} src={src} iconStyle={style} label={tr("{name} icon", { name: t.name })} className="drop-shadow-sm" />}
     </div>
   );
 }

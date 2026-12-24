@@ -8,6 +8,8 @@ import { parseCurl } from "./curl-parse";
 import { generate, TARGETS, type Target } from "./request-codegen";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { writeCurlAction } from "./http-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `curl 'https://api.example.com/v1/orders?expand=items' \\
   -X POST \\
@@ -21,6 +23,7 @@ const OUTPUTS = TARGETS.filter((t) => t.value !== "curl").concat(TARGETS.filter(
 
 /** Converts a cURL command into fetch, Axios, Python, Go, PHP, Node or HTTPie code. */
 export default function CurlConverter({ target = "fetch" }: { target?: string }) {
+  const t = useT();
   const [lang, setLang] = useState<Target>((TARGETS.some((t) => t.value === target) ? target : "fetch") as Target);
   const [follow, setFollow] = useState(false);
   // An AI-written command replaces the input: remount the editor with it.
@@ -42,26 +45,26 @@ export default function CurlConverter({ target = "fetch" }: { target?: string })
 
   const transform = useCallback(
     (input: string) => {
-      const { request, warnings } = parseCurl(input);
+      const { request, warnings } = parseCurl(input, t);
       if (follow) request.followRedirects = true;
       const body =
         request.body.type === "json"
-          ? "JSON body"
+          ? t("JSON body")
           : request.body.type === "text"
-            ? "text body"
+            ? t("text body")
             : request.body.type === "multipart"
-              ? `multipart form (${request.body.parts.length} fields)`
-              : "no body";
+              ? t("multipart form ({count} fields)", { count: request.body.parts.length })
+              : t("no body");
       return {
         output: generate(request, lang),
-        note: `${request.method} ${request.url} · ${request.headers.length} header${request.headers.length === 1 ? "" : "s"} · ${body}${request.auth.type === "basic" ? " · Basic auth" : ""}`,
+        note: `${request.method} ${request.url} · ${request.headers.length === 1 ? t("1 header") : t("{count} headers", { count: request.headers.length })} · ${body}${request.auth.type === "basic" ? ` · ${t("Basic auth")}` : ""}`,
         warning: warnings.length ? warnings.join(" ") : undefined,
       };
     },
-    [lang, follow]
+    [lang, follow, t]
   );
 
-  const file = TARGETS.find((t) => t.value === lang)?.file ?? "request.txt";
+  const file = TARGETS.find((x) => x.value === lang)?.file ?? "request.txt";
 
   return (
     <TextTransformTool
@@ -69,16 +72,16 @@ export default function CurlConverter({ target = "fetch" }: { target?: string })
       initialInput={seed.text}
       transform={transform}
       sample={SAMPLE}
-      inputLabel="cURL command"
-      outputLabel={`${TARGETS.find((t) => t.value === lang)?.label ?? ""} code`}
-      inputPlaceholder="Paste a cURL command, e.g. from your browser's DevTools: right-click a request → Copy → Copy as cURL"
+      inputLabel={msg("cURL command")}
+      outputLabel={t("{language} code", { language: TARGETS.find((x) => x.value === lang)?.label ?? "" })}
+      inputPlaceholder={msg("Paste a cURL command, e.g. from your browser's DevTools: right-click a request → Copy → Copy as cURL")}
       outputFileName={file}
       stats={false}
       options={
         <>
-          <SegmentedControl label="Convert to" size="sm" value={lang} onChange={setLang} options={OUTPUTS.map((t) => ({ value: t.value, label: t.label }))} />
-          <Checkbox id="curl-follow" label="Follow redirects (as if -L)" checked={follow} onChange={setFollow} />
-          <AiAssist actions={aiActions} title="Write a cURL command" className="ml-auto" />
+          <SegmentedControl label={msg("Convert to")} size="sm" value={lang} onChange={setLang} options={OUTPUTS.map((x) => ({ value: x.value, label: x.label }))} />
+          <Checkbox id="curl-follow" label={msg("Follow redirects (as if -L)")} checked={follow} onChange={setFollow} />
+          <AiAssist actions={aiActions} title={msg("Write a cURL command")} className="ml-auto" />
         </>
       }
     />

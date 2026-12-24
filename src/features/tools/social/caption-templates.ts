@@ -5,6 +5,7 @@
  */
 
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
+import { msg } from "@/i18n/msg";
 
 export type CaptionTemplate = TemplateMeta & { body: string };
 
@@ -12,7 +13,7 @@ export const CAPTION_TEMPLATES: CaptionTemplate[] = [
   {
     id: "hook-story-cta",
     name: "Hook, story, call to action",
-    group: "Storytelling",
+    group: msg("Storytelling"),
     description: "The all-rounder: a line that stops the scroll, a short story, one clear ask.",
     tags: ["hook", "story", "cta"],
     body: `[A surprising one-line hook about what happened]
@@ -28,7 +29,7 @@ export const CAPTION_TEMPLATES: CaptionTemplate[] = [
   {
     id: "listicle-tips",
     name: "Numbered tips",
-    group: "Educational",
+    group: msg("Educational"),
     description: "A promise up top, then quick numbered tips that are easy to save.",
     tags: ["list", "tips", "save"],
     body: `[Number] [topic] tips I wish I knew sooner
@@ -46,7 +47,7 @@ Save this for later and send it to someone who needs it.
   {
     id: "before-after",
     name: "Before and after",
-    group: "Storytelling",
+    group: msg("Storytelling"),
     description: "Shows a transformation with the steps in between.",
     tags: ["transformation", "results", "makeover"],
     body: `Before: [how things looked or felt]
@@ -64,7 +65,7 @@ Want the full breakdown? [Your ask]`,
   {
     id: "product-launch",
     name: "Product launch",
-    group: "Promotion",
+    group: msg("Promotion"),
     description: "Announces something new with the problem it solves and where to get it.",
     tags: ["launch", "new product", "release"],
     body: `It's here: [product name].
@@ -81,7 +82,7 @@ Available from [date] at [where to buy]. Link in bio.`,
   {
     id: "sale-offer",
     name: "Sale or offer",
-    group: "Promotion",
+    group: msg("Promotion"),
     description: "Urgency without shouting: the offer, the terms and the deadline.",
     tags: ["discount", "sale", "offer"],
     body: `[Percentage]% off [what's included], this [weekend / week] only.
@@ -96,7 +97,7 @@ Shop through the link in bio. [Terms, e.g. not valid with other offers.]`,
   {
     id: "giveaway-rules",
     name: "Giveaway rules",
-    group: "Community",
+    group: msg("Community"),
     description: "Clear entry steps, dates and eligibility so nobody has to ask.",
     tags: ["contest", "giveaway", "win"],
     body: `GIVEAWAY: win [prize].
@@ -113,7 +114,7 @@ Open to [who can enter]. Not sponsored or endorsed by [platform name].`,
   {
     id: "event-recap",
     name: "Event recap",
-    group: "Community",
+    group: msg("Community"),
     description: "Thank-you post after an event, with highlights and what's next.",
     tags: ["recap", "event", "thank you"],
     body: `That's a wrap on [event name].
@@ -132,7 +133,7 @@ Next one: [date or "sign up for updates, link in bio"].`,
   {
     id: "event-invite",
     name: "Event invite",
-    group: "Community",
+    group: msg("Community"),
     description: "Date, place and the reason to come, in that order.",
     tags: ["invite", "workshop", "meetup"],
     body: `You're invited: [event name]
@@ -148,7 +149,7 @@ Seats are limited. RSVP through the link in bio.`,
   {
     id: "behind-the-scenes",
     name: "Behind the scenes",
-    group: "Storytelling",
+    group: msg("Storytelling"),
     description: "Shows the work nobody sees; builds trust for small brands.",
     tags: ["bts", "process", "making of"],
     body: `What [number] hours of work on [project] actually looks like.
@@ -164,7 +165,7 @@ Which part surprised you?`,
   {
     id: "myth-vs-fact",
     name: "Myth vs fact",
-    group: "Educational",
+    group: msg("Educational"),
     description: "Corrects a common belief in your niche.",
     tags: ["myth", "fact", "education"],
     body: `Myth: [the thing everyone believes]
@@ -182,7 +183,7 @@ Heard this myth before? Tell me where.`,
   {
     id: "how-to-steps",
     name: "How-to in steps",
-    group: "Educational",
+    group: msg("Educational"),
     description: "A mini tutorial that fits in one caption.",
     tags: ["tutorial", "how to", "guide"],
     body: `How to [do the thing] in [time or number] steps:
@@ -199,7 +200,7 @@ Try it today and show me the result.`,
   {
     id: "testimonial",
     name: "Customer testimonial",
-    group: "Promotion",
+    group: msg("Promotion"),
     description: "Lets a customer's words do the selling.",
     tags: ["review", "social proof", "customer"],
     body: `"[A short quote from your customer]"
@@ -214,7 +215,7 @@ Want the same? [Your offer or next step]. Link in bio.`,
   {
     id: "announcement",
     name: "Big announcement",
-    group: "Professional",
+    group: msg("Professional"),
     description: "News, why it matters and what changes for your audience.",
     tags: ["news", "update", "announce"],
     body: `Some news: [the announcement in one line].
@@ -230,7 +231,7 @@ What this means for you:
   {
     id: "hiring",
     name: "We're hiring",
-    group: "Professional",
+    group: msg("Professional"),
     description: "Role, what the person will do and how to apply.",
     tags: ["job", "careers", "recruiting"],
     body: `We're hiring a [role] in [location / remote].
@@ -247,7 +248,7 @@ You might be a fit if you [one or two traits].
   {
     id: "lesson-learned",
     name: "Lesson learned",
-    group: "Professional",
+    group: msg("Professional"),
     description: "A reflective LinkedIn-style post with a takeaway.",
     tags: ["linkedin", "reflection", "career"],
     body: `[Number] years ago I [mistake or decision].
@@ -265,7 +266,7 @@ Agree or disagree?`,
   {
     id: "milestone-thanks",
     name: "Milestone thank-you",
-    group: "Community",
+    group: msg("Community"),
     description: "Celebrates a follower count, anniversary or order number.",
     tags: ["milestone", "anniversary", "thanks"],
     body: `[Milestone, e.g. 10,000 of you / 3 years / order number 1,000].
@@ -281,7 +282,7 @@ What should I make next?`,
   {
     id: "question-poll",
     name: "Question for comments",
-    group: "Engagement",
+    group: msg("Engagement"),
     description: "A low-effort question that invites replies.",
     tags: ["engagement", "poll", "comments"],
     body: `Settle this for me:
@@ -295,7 +296,7 @@ Reply with A or B. I'll share the results [day].`,
   {
     id: "this-or-that",
     name: "Hot take",
-    group: "Engagement",
+    group: msg("Engagement"),
     description: "A clear opinion with reasons, to start a conversation.",
     tags: ["opinion", "debate", "unpopular opinion"],
     body: `Unpopular opinion: [your take].
@@ -310,7 +311,7 @@ I might be wrong. Change my mind in the comments.`,
   {
     id: "carousel-teaser",
     name: "Carousel teaser",
-    group: "Engagement",
+    group: msg("Engagement"),
     description: "Gets people to swipe and save a multi-slide post.",
     tags: ["carousel", "swipe", "slides"],
     body: `[Number] [things] that [benefit]. Swipe to see them all.
@@ -324,7 +325,7 @@ Save this so you can find it later.
   {
     id: "recipe",
     name: "Recipe card",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Ingredients and method in a caption people can cook from.",
     tags: ["food", "recipe", "cooking"],
     body: `[Dish name] in [time]. Serves [number].
@@ -345,7 +346,7 @@ Tip: [your secret]. Save this for dinner tonight.`,
   {
     id: "travel-diary",
     name: "Travel diary",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Place, practical details and one feeling.",
     tags: ["travel", "trip", "itinerary"],
     body: `[Place], [month].
@@ -362,7 +363,7 @@ Have you been? Tell me your favourite spot.`,
   {
     id: "fitness-progress",
     name: "Fitness progress",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "An honest progress update with the routine behind it.",
     tags: ["gym", "workout", "progress"],
     body: `Week [number] of [program or goal].
@@ -380,7 +381,7 @@ Not perfect, just consistent. Who's training with me this week?`,
   {
     id: "collab-shoutout",
     name: "Collaboration shout-out",
-    group: "Community",
+    group: msg("Community"),
     description: "Credits a partner and explains the collaboration.",
     tags: ["collab", "partner", "shoutout"],
     body: `Teamed up with [@partner] on [project].

@@ -5,20 +5,24 @@ import { Checkbox, Field, Notice, NumberInput, Select } from "@/features/tools/c
 import { CopyButton, Panel, StatGrid } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { bitLength, fitWidth, fromTwosComplement, group, parseInBase, toBase, twosComplement } from "./base-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./ui-error";
 
 const NAMED: { base: number; name: string; prefix: string; groupSize: number }[] = [
-  { base: 2, name: "Binary", prefix: "0b", groupSize: 4 },
-  { base: 8, name: "Octal", prefix: "0o", groupSize: 3 },
-  { base: 10, name: "Decimal", prefix: "", groupSize: 3 },
-  { base: 16, name: "Hexadecimal", prefix: "0x", groupSize: 2 },
-  { base: 32, name: "Base 32", prefix: "", groupSize: 0 },
-  { base: 36, name: "Base 36", prefix: "", groupSize: 0 },
+  { base: 2, name: msg("Binary"), prefix: "0b", groupSize: 4 },
+  { base: 8, name: msg("Octal"), prefix: "0o", groupSize: 3 },
+  { base: 10, name: msg("Decimal"), prefix: "", groupSize: 3 },
+  { base: 16, name: msg("Hexadecimal"), prefix: "0x", groupSize: 2 },
+  { base: 32, name: msg("Base 32"), prefix: "", groupSize: 0 },
+  { base: 36, name: msg("Base 36"), prefix: "", groupSize: 0 },
 ];
 
 type Edit = { row: string; text: string };
 
 /** Integer converter between bases 2–36 with BigInt precision and two's complement. */
 export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: number; to?: number }) {
+  const t = useT();
   const [edit, setEdit] = useState<Edit>({ row: `b${from}`, text: from === 16 ? "FF" : from === 2 ? "11111111" : "255" });
   const [custom, setCustom] = useState(7);
   const [upper, setUpper] = useState(true);
@@ -38,10 +42,10 @@ export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: numb
     try {
       return { value: parseInBase(edit.text, rowBase(edit.row)).value, error: null };
     } catch (e) {
-      return { value: null, error: e instanceof Error ? e.message : String(e) };
+      return { value: null, error: errorText(e, t) };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rowBase depends only on customBase
-  }, [edit, customBase]);
+  }, [edit, customBase, t]);
 
   const show = (base: number, groupSize: number) => {
     if (parsed.value === null) return "";
@@ -57,9 +61,9 @@ export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: numb
       const pattern = twosComplement(v, w);
       return { w, pattern, signed: fromTwosComplement(pattern, w), unsigned: pattern };
     } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e) };
+      return { error: errorText(e, t) };
     }
-  }, [v, width]);
+  }, [v, width, t]);
 
   const rowInput = (key: string, label: string, base: number, groupSize: number, prefix: string) => {
     const active = edit.row === key;
@@ -68,9 +72,9 @@ export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: numb
     return (
       <li key={key} className={cn("flex items-center gap-2 px-3 py-2", active && "bg-butter-soft/70")}>
         <label htmlFor={id} className="w-[104px] shrink-0">
-          <span className="block font-display text-[13px] font-extrabold text-ink">{label}</span>
+          <span className="block font-display text-[13px] font-extrabold text-ink">{t(label)}</span>
           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-            base {base}
+            {t("base {base}", { base: String(base) })}
             {prefix ? ` · ${prefix}` : ""}
           </span>
         </label>
@@ -84,7 +88,7 @@ export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: numb
           inputMode={base === 10 ? "numeric" : "text"}
           className="min-w-0 flex-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 font-mono text-[13px] text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
         />
-        <CopyButton text={show(base, 0)} size="icon" label={`Copy ${label}`} />
+        <CopyButton text={show(base, 0)} size="icon" label={t("Copy {label}", { label: t(label) })} />
       </li>
     );
   };
@@ -92,60 +96,60 @@ export default function NumberBaseConverter({ from = 10, to = 0 }: { from?: numb
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
       <div className="min-w-0 space-y-3">
-        <Panel title="Type in any base" bodyClassName="p-0">
+        <Panel title={msg("Type in any base")} bodyClassName="p-0">
           <ul className="divide-y-2 divide-ink/10">
             {rows.map((r) => rowInput(`b${r.base}`, r.name, r.base, r.groupSize, r.prefix))}
             <li className="flex flex-wrap items-center gap-2 bg-cream/50 px-3 py-1.5">
               <label htmlFor="nb-custom-base" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-soft">
-                Custom base (2–36)
+                {t("Custom base (2–36)")}
               </label>
               <NumberInput id="nb-custom-base" value={custom} min={2} max={36} onChange={setCustom} />
             </li>
-            {rowInput("custom", `Base ${customBase}`, customBase, 0, "")}
+            {rowInput("custom", t("Base {base}", { base: String(customBase) }), customBase, 0, "")}
           </ul>
         </Panel>
         {parsed.error && <Notice tone="error">{parsed.error}</Notice>}
         <div className="flex flex-wrap gap-4 rounded-xl border-2 border-ink bg-white px-3 py-2.5 shadow-chunky-sm">
-          <Checkbox id="nb-upper" label="Uppercase letters" checked={upper} onChange={setUpper} />
-          <Checkbox id="nb-group" label="Group digits" checked={grouped} onChange={setGrouped} />
+          <Checkbox id="nb-upper" label={msg("Uppercase letters")} checked={upper} onChange={setUpper} />
+          <Checkbox id="nb-group" label={msg("Group digits")} checked={grouped} onChange={setGrouped} />
         </div>
       </div>
 
       <div className="min-w-0 space-y-3">
-        <Panel title="Two's complement">
+        <Panel title={msg("Two's complement")}>
           <div className="space-y-3">
-            <Field label="Bit width" htmlFor="nb-width">
+            <Field label={msg("Bit width")} htmlFor="nb-width">
               <Select
                 id="nb-width"
                 value={width}
                 onChange={setWidth}
                 options={[
-                  { value: "auto", label: "Smallest that fits" },
-                  ...["8", "16", "32", "64", "128"].map((w) => ({ value: w, label: `${w}-bit` })),
+                  { value: "auto", label: msg("Smallest that fits") },
+                  ...["8", "16", "32", "64", "128"].map((w) => ({ value: w, label: t("{width}-bit", { width: w }) })),
                 ]}
               />
             </Field>
             {!tc ? (
-              <p className="text-sm text-ink-muted">Enter a number to see its bit pattern.</p>
+              <p className="text-sm text-ink-muted">{t("Enter a number to see its bit pattern.")}</p>
             ) : "error" in tc ? (
               <Notice tone="warning">{tc.error}</Notice>
             ) : (
               <>
                 <div className="rounded-lg border-2 border-ink bg-cream/60 p-2">
-                  <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{tc.w}-bit pattern</p>
+                  <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("{width}-bit pattern", { width: String(tc.w) })}</p>
                   <p className="mt-1 break-all font-mono text-[12.5px] text-ink">{group(toBase(tc.pattern, 2).padStart(tc.w, "0"), 4)}</p>
                 </div>
                 <StatGrid
                   columns={2}
                   items={[
-                    { label: "Hex pattern", value: `0x${toBase(tc.pattern, 16, upper).padStart(tc.w / 4, "0")}` },
-                    { label: "As signed", value: tc.signed.toString() },
-                    { label: "As unsigned", value: tc.unsigned.toString() },
-                    { label: "Bits needed", value: v === null ? "" : `${bitLength(v)}${v !== null && v < BigInt(0) ? " + sign" : ""}`, copy: false },
+                    { label: msg("Hex pattern"), value: `0x${toBase(tc.pattern, 16, upper).padStart(tc.w / 4, "0")}` },
+                    { label: msg("As signed"), value: tc.signed.toString() },
+                    { label: msg("As unsigned"), value: tc.unsigned.toString() },
+                    { label: msg("Bits needed"), value: v === null ? "" : v < BigInt(0) ? t("{count} + sign", { count: String(bitLength(v)) }) : `${bitLength(v)}`, copy: false },
                   ]}
                 />
                 <p className="text-[11px] text-ink-muted">
-                  Negative numbers are stored as 2^{tc.w} + value. A pattern whose top bit is 1 reads as negative when signed.
+                  {t("Negative numbers are stored as 2^{width} + value. A pattern whose top bit is 1 reads as negative when signed.", { width: String(tc.w) })}
                 </p>
               </>
             )}

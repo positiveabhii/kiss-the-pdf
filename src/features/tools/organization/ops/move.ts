@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "./errors";
 import { UserFacingError } from "../../core/pdf-io";
 import { buildPdf, type OpOptions } from "./assemble";
 
@@ -27,20 +29,20 @@ export function transferPages(
 ): { from: PageRef[]; to: PageRef[] } {
   const chosen = new Set(ids);
   const picked = from.filter((p) => chosen.has(p.id));
-  if (picked.length === 0) throw new UserFacingError("Select at least one page first.");
+  if (picked.length === 0) throw new UserFacingError(msg("Select at least one page first."));
   let at: number;
   if (position === "start") at = 0;
   else if (position === "end") at = to.length;
   else {
     if (!Number.isInteger(afterPage) || afterPage < 1 || afterPage > to.length) {
-      throw new UserFacingError(`Choose a page between 1 and ${to.length} in the target PDF.`);
+      throw new TemplatedError(msg("Choose a page between 1 and {count} in the target PDF."), { count: to.length });
     }
     at = afterPage;
   }
   const remaining = mode === "move" ? from.filter((p) => !chosen.has(p.id)) : from;
   if (remaining.length === 0) {
     throw new UserFacingError(
-      "Moving every page would leave that PDF empty. Keep at least one page, or use Copy instead."
+      msg("Moving every page would leave that PDF empty. Keep at least one page, or use Copy instead.")
     );
   }
   const inserted = picked.map((p) => (mode === "copy" ? { ...p, id: makeId() } : p));

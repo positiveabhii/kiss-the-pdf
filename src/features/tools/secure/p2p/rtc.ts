@@ -20,6 +20,7 @@
 import { signalingPassword } from "./crypto";
 import type { ShareSecret } from "./link";
 import { DEFAULT_MAX_FRAME, type Wire } from "./session";
+import { msg } from "@/i18n/msg";
 
 export const ICE_SERVERS: RTCIceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 
@@ -103,7 +104,7 @@ export function whenOpen(dc: RTCDataChannel): Promise<void> {
   return new Promise((resolve, reject) => {
     if (dc.readyState === "open") return resolve();
     dc.addEventListener("open", () => resolve(), { once: true });
-    dc.addEventListener("close", () => reject(new Error("The connection closed before it opened.")), { once: true });
+    dc.addEventListener("close", () => reject(new Error(msg("The connection closed before it opened."))), { once: true });
   });
 }
 
@@ -213,7 +214,7 @@ async function gathered(pc: RTCPeerConnection, ms = 6000): Promise<string> {
     });
   }
   const sdp = pc.localDescription?.sdp;
-  if (!sdp) throw new Error("The browser didn't produce a connection offer.");
+  if (!sdp) throw new Error(msg("The browser didn't produce a connection offer."));
   return sdp;
 }
 

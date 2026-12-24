@@ -21,6 +21,8 @@ import {
   type FontLoader,
 } from "./form-fields";
 import { pageFrame, uprightPlacement, visualRectToUser, type VisualRect } from "./geometry";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 /**
  * Create real AcroForm fields from rectangles drawn on the page.
@@ -65,30 +67,30 @@ export function validFieldName(name: string): boolean {
 }
 
 /** Problems that make saving impossible, as messages for the user. */
-export function designProblems(fields: DesignField[], existingNames: string[]): string[] {
+export function designProblems(fields: DesignField[], existingNames: string[], t: Translate = makeTranslate(undefined)): string[] {
   const problems: string[] = [];
   const taken = new Set(existingNames);
   const seen = new Map<string, string>();
   for (const f of fields) {
     const name = f.type === "radio" ? f.groupName : f.name;
     if (!name || !validFieldName(name)) {
-      problems.push(`"${name || "(empty)"}" isn't a valid field name (no dots, no leading/trailing spaces).`);
+      problems.push(t("\"{name}\" isn't a valid field name (no dots, no leading/trailing spaces).", { name: name || t("(empty)") }));
       continue;
     }
-    if (taken.has(name)) problems.push(`A field named "${name}" already exists in this PDF.`);
+    if (taken.has(name)) problems.push(t("A field named \"{name}\" already exists in this PDF.", { name }));
     const prev = seen.get(name);
-    if (prev && (prev !== "radio" || f.type !== "radio")) problems.push(`Two fields are named "${name}".`);
+    if (prev && (prev !== "radio" || f.type !== "radio")) problems.push(t("Two fields are named \"{name}\".", { name }));
     seen.set(name, f.type);
     if (f.type === "dropdown" && f.options.filter((o) => o.trim()).length === 0) {
-      problems.push(`Dropdown "${name}" needs at least one option.`);
+      problems.push(t("Dropdown \"{name}\" needs at least one option.", { name }));
     }
-    if (f.type === "radio" && !f.optionValue.trim()) problems.push(`A radio button in "${name}" has no value.`);
+    if (f.type === "radio" && !f.optionValue.trim()) problems.push(t("A radio button in \"{name}\" has no value.", { name }));
   }
   // Radio values must be unique within a group.
   const groups = new Map<string, string[]>();
   for (const f of fields.filter((x) => x.type === "radio")) {
     const vals = groups.get(f.groupName) ?? [];
-    if (vals.includes(f.optionValue)) problems.push(`Radio group "${f.groupName}" has the value "${f.optionValue}" twice.`);
+    if (vals.includes(f.optionValue)) problems.push(t("Radio group \"{group}\" has the value \"{value}\" twice.", { group: f.groupName, value: f.optionValue }));
     vals.push(f.optionValue);
     groups.set(f.groupName, vals);
   }
@@ -187,12 +189,12 @@ export async function addFormFields(
   fields: DesignField[],
   loadFont?: FontLoader
 ): Promise<AddFieldsResult> {
-  if (fields.length === 0) throw new UserFacingError("Place at least one field on the page first.");
+  if (fields.length === 0) throw new UserFacingError(msg("Place at least one field on the page first."));
   const doc = await loadPdf(bytes);
   const xfa = detectXfa(doc);
   if (xfa.xfaOnly) {
     throw new UserFacingError(
-      "This PDF is an XFA form. Adding AcroForm fields to it would break it; open it in Adobe Acrobat to edit the form."
+      msg("This PDF is an XFA form. Adding AcroForm fields to it would break it; open it in Adobe Acrobat to edit the form.")
     );
   }
   const form = doc.getForm();
@@ -311,7 +313,7 @@ export async function addFormFields(
   } catch (e) {
     if (e instanceof Error && /cannot encode|WinAnsi/i.test(e.message)) {
       throw new UserFacingError(
-        "A default value or option uses characters the built-in PDF font can't draw (e.g. non-Latin scripts). Use Latin characters for defaults and options."
+        msg("A default value or option uses characters the built-in PDF font can't draw (e.g. non-Latin scripts). Use Latin characters for defaults and options.")
       );
     }
     throw e;

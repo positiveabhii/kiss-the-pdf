@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const COMMON_HZ = [60, 75, 90, 120, 144, 165, 240, 360];
 
@@ -19,6 +21,7 @@ function snapHz(hz: number): number {
 }
 
 export default function RefreshRateTest() {
+  const t = useT();
   const [fps, setFps] = useState(0);
   const [frameMs, setFrameMs] = useState(0);
   const [minHz, setMinHz] = useState(Infinity);
@@ -56,8 +59,8 @@ export default function RefreshRateTest() {
     <div className="space-y-4">
       <ResultHero
         label={msg("Measured display refresh rate")}
-        value={fps > 0 ? `${fps.toFixed(1)} Hz` : "Sampling…"}
-        sub={fps > 0 ? `Nominal panel rate ≈ ${snapHz(fps)} Hz · Frame time ${frameMs.toFixed(2)} ms` : "Measuring requestAnimationFrame cadence…"}
+        value={fps > 0 ? `${fps.toFixed(1)} Hz` : t("Sampling…")}
+        sub={fps > 0 ? t("Nominal panel rate ≈ {rate} Hz · Frame time {time} ms", { rate: String(snapHz(fps)), time: frameMs.toFixed(2) }) : t("Measuring requestAnimationFrame cadence…")}
       />
 
       <StatGrid
@@ -76,7 +79,7 @@ export default function RefreshRateTest() {
             {fps > 0 ? `${Math.round(fps)} FPS` : "…"}
           </div>
           <p className="mt-3 text-center text-xs text-ink-soft">
-            Note: Safari and battery-saver modes may throttle browser animations to 60 Hz even on 120 Hz ProMotion screens.
+            {t("Note: Safari and battery-saver modes may throttle browser animations to 60 Hz even on 120 Hz ProMotion screens.")}
           </p>
         </div>
       </Panel>

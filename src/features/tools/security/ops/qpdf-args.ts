@@ -1,4 +1,5 @@
 import { effectivePermissions, permissionsFromP, type Permissions } from "./permissions";
+import { msg } from "@/i18n/msg";
 
 /**
  * Pure builders for qpdf command lines and a parser for its
@@ -60,7 +61,7 @@ export function buildShowEncryptionArgs(password: string): string[] {
 /** A reason this password can't be used with the chosen key length, or null. */
 export function passwordProblem(pw: string, bits: KeyBits): string | null {
   if (bits === 128 && /[^\u0000-ÿ]/.test(pw)) {
-    return "AES-128 passwords can only use Latin characters (most readers can't open the file otherwise). Use AES-256 for other scripts.";
+    return msg("AES-128 passwords can only use Latin characters (most readers can't open the file otherwise). Use AES-256 for other scripts.");
   }
   return null;
 }
@@ -107,9 +108,9 @@ export function describeMethod(method: string | null): string {
     case "AESv2":
       return "AES-128";
     case "RC4":
-      return "RC4 (legacy, weak)";
+      return msg("RC4 (legacy, weak)");
     case null:
-      return "Unknown";
+      return msg("Unknown");
     default:
       return method;
   }

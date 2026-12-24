@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";
 import { PrimaryButton } from "@/features/tools/core/ui";
 import { Panel } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const COLORS = [
   { id: "red", label: msg("Pure Red"), hex: "#ff0000" },
@@ -17,6 +19,7 @@ const COLORS = [
 ];
 
 export default function DeadPixelTest() {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -74,17 +77,17 @@ export default function DeadPixelTest() {
                 }`}
               >
                 <span className="h-5 w-5 shrink-0 rounded border border-ink" style={{ backgroundColor: c.hex }} />
-                <span>{c.label}</span>
+                <span>{t(c.label)}</span>
               </button>
             ))}
           </div>
 
           <PrimaryButton onClick={() => void launchFullscreen()} className="w-full justify-center">
-            <Maximize2 size={16} /> Start Fullscreen Pixel Check ({current.label})
+            <Maximize2 size={16} /> {t("Start Fullscreen Pixel Check ({colour})", { colour: t(current.label) })}
           </PrimaryButton>
 
           <p className="text-xs text-ink-muted">
-            Click anywhere or press Space / Arrow keys in fullscreen to cycle through colors. Stuck subpixels show up against Black; dead pixels show up as dark dots on White, Red, Green, or Blue.
+            {t("Click anywhere or press Space / Arrow keys in fullscreen to cycle through colors. Stuck subpixels show up against Black; dead pixels show up as dark dots on White, Red, Green, or Blue.")}
           </p>
         </div>
       </Panel>
@@ -101,7 +104,7 @@ export default function DeadPixelTest() {
       >
         {fullscreen && (
           <div className="cursor-default rounded-lg border border-black/20 bg-white/80 px-4 py-2 font-mono text-xs font-bold text-black backdrop-blur">
-            {current.label} — Click or Space for next · Esc to exit
+            {t("{colour} — Click or Space for next · Esc to exit", { colour: t(current.label) })}
           </div>
         )}
       </div>

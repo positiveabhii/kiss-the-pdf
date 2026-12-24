@@ -22,6 +22,7 @@ import {
 import type { PageGeometry } from "../../core/PageViewer";
 import type { VisualRect } from "../ops/geometry";
 import { capturePointer } from "../../core/pointer";
+import { useT } from "@/i18n/client";
 
 /**
  * Interactive rectangles over a PageViewer page: drag to move, corner
@@ -83,6 +84,7 @@ export function BoxOverlay({
   /** The tool's own announcer; without it the overlay brings its own live region. */
   announce?: Announce;
 }) {
+  const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const pageW = geom.width / geom.scale;
@@ -232,7 +234,7 @@ export function BoxOverlay({
         e.preventDefault();
         const r = moveRect(box.rect, intent.dx, intent.dy, page);
         onChange(box.id, r);
-        say(msgMoved(r.x, r.y), { settle: true });
+        say(msgMoved(r.x, r.y, t), { settle: true });
         return;
       }
       case "resize": {
@@ -241,7 +243,7 @@ export function BoxOverlay({
         e.preventDefault();
         const r = resizeFromCorner(box.rect, "se", keyResizePoint(box.rect, intent.dw, intent.dh, box.aspect), page, box.aspect);
         onChange(box.id, r);
-        say(msgResized(r.width, r.height), { settle: true });
+        say(msgResized(r.width, r.height, t), { settle: true });
         return;
       }
     }
@@ -266,9 +268,11 @@ export function BoxOverlay({
         onKeyDown={onKeyDown}
       >
         <p id={hintId} className="sr-only">
-          {boxes.length} {boxes.length === 1 ? "item" : "items"} on this page.
-          {onCreate ? " Enter places one in the middle of the page." : ""} Tab moves through them. Arrow keys move the selected one, Alt
-          plus arrow keys resize it{onDelete ? ", Delete removes it" : ""}, Escape deselects.
+          {boxes.length === 1 ? t("1 item on this page.") : t("{count} items on this page.", { count: boxes.length })}
+          {onCreate ? ` ${t("Enter places one in the middle of the page.")}` : ""}{" "}
+          {onDelete
+            ? t("Tab moves through them. Arrow keys move the selected one, Alt plus arrow keys resize it, Delete removes it, Escape deselects.")
+            : t("Tab moves through them. Arrow keys move the selected one, Alt plus arrow keys resize it, Escape deselects.")}
         </p>
         {boxes.map((b) => {
           const sel = b.id === selectedId;
@@ -280,7 +284,7 @@ export function BoxOverlay({
               role="button"
               tabIndex={-1}
               aria-pressed={sel}
-              aria-label={positionedName(b.name ?? b.label ?? "Box", order.indexOf(b.id), order.length)}
+              aria-label={positionedName(b.name ?? b.label ?? t("Box"), order.indexOf(b.id), order.length, t)}
               onFocus={() => {
                 if (!sel) onSelect(b.id);
               }}
@@ -345,20 +349,21 @@ export function PageNav({
   count: number;
   onChange: (p: number) => void;
 }) {
+  const t = useT();
   if (count <= 1) return null;
   return (
     <div className="flex items-center justify-center gap-2 text-xs text-ink-soft">
       <button
         type="button"
         disabled={page <= 1}
-        aria-label="Previous page"
+        aria-label={t("Previous page")}
         onClick={() => onChange(page - 1)}
         className="px-2 py-1 border-2 border-ink rounded bg-white hover:bg-cream disabled:opacity-40"
       >
-        ‹ Prev
+        ‹ {t("Prev")}
       </button>
       <label className="inline-flex items-center gap-1">
-        Page
+        {t("Page")}
         <input
           type="number"
           min={1}
@@ -370,16 +375,16 @@ export function PageNav({
           }}
           className="w-14 px-1.5 py-0.5 border-2 border-ink rounded text-center font-mono"
         />
-        of {count}
+        {t("of {count}", { count })}
       </label>
       <button
         type="button"
         disabled={page >= count}
-        aria-label="Next page"
+        aria-label={t("Next page")}
         onClick={() => onChange(page + 1)}
         className="px-2 py-1 border-2 border-ink rounded bg-white hover:bg-cream disabled:opacity-40"
       >
-        Next ›
+        {t("Next")} ›
       </button>
     </div>
   );

@@ -307,7 +307,6 @@ export function drawOg(ctx: CanvasRenderingContext2D, o: Og, logo: HTMLImageElem
 /** 1200×630 Open Graph / Twitter card designer with PNG/JPG export and meta tags. */
 export default function OgImageGenerator() {
   const t = useT();
-  const tr = t;
   const [o, setO] = useState<Og>({ ...OG_TEMPLATES[0].style, ...OG_TEMPLATES[0].sample });
   const [templateId, setTemplateId] = useState<string | undefined>(OG_TEMPLATES[0].id);
   /** Once the person edits the text, templates only change the design. */
@@ -460,10 +459,10 @@ export default function OgImageGenerator() {
           <div className="space-y-2 border-t-2 border-ink/10 pt-3">
             <GroupLabel>{t("Colours")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
-              {THEMES.map((t) => (
-                <SmallButton key={t.name} onClick={() => setO((p) => ({ ...p, bg: t.bg, bg2: t.bg2, fg: t.fg, accent: t.accent, gradient: t.gradient }))}>
-                  <span className="h-3 w-3 rounded-sm border border-ink" style={{ background: t.gradient ? `linear-gradient(135deg, ${t.bg}, ${t.bg2})` : t.bg }} aria-hidden="true" />
-                  {tr(t.name)}
+              {THEMES.map((theme) => (
+                <SmallButton key={theme.name} onClick={() => setO((p) => ({ ...p, bg: theme.bg, bg2: theme.bg2, fg: theme.fg, accent: theme.accent, gradient: theme.gradient }))}>
+                  <span className="h-3 w-3 rounded-sm border border-ink" style={{ background: theme.gradient ? `linear-gradient(135deg, ${theme.bg}, ${theme.bg2})` : theme.bg }} aria-hidden="true" />
+                  {t(theme.name)}
                 </SmallButton>
               ))}
             </div>

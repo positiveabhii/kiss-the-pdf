@@ -6,6 +6,7 @@
  * generated on the spot. Everything plays through Web Audio with gentle
  * fades; nothing is fetched from another site.
  */
+import { msg } from "@/i18n/msg";
 import { brownNoise, loopPoints, makeSeamless, pinkNoise, whiteNoise } from "./noise";
 
 export interface FocusSoundInfo {
@@ -16,15 +17,15 @@ export interface FocusSoundInfo {
 }
 
 export const FOCUS_SOUNDS: FocusSoundInfo[] = [
-  { id: "lofi-rainy-window", label: "Lo-fi rainy window", kind: "track", src: "/audio/library/music/lofi-rainy-window.mp3" },
-  { id: "ambient-drift", label: "Ambient drift", kind: "track", src: "/audio/library/music/ambient-drift.mp3" },
-  { id: "lofi-sunday-morning", label: "Lo-fi Sunday morning", kind: "track", src: "/audio/library/music/lofi-sunday-morning.mp3" },
-  { id: "inspiring-piano", label: "Soft piano", kind: "track", src: "/audio/library/music/inspiring-piano.mp3" },
-  { id: "tech-minimal-pulse", label: "Minimal pulse", kind: "track", src: "/audio/library/music/tech-minimal-pulse.mp3" },
-  { id: "rain", label: "Rain", kind: "noise" },
-  { id: "brown", label: "Brown noise", kind: "noise" },
-  { id: "pink", label: "Pink noise", kind: "noise" },
-  { id: "white", label: "White noise", kind: "noise" },
+  { id: "lofi-rainy-window", label: msg("Lo-fi rainy window"), kind: "track", src: "/audio/library/music/lofi-rainy-window.mp3" },
+  { id: "ambient-drift", label: msg("Ambient drift"), kind: "track", src: "/audio/library/music/ambient-drift.mp3" },
+  { id: "lofi-sunday-morning", label: msg("Lo-fi Sunday morning"), kind: "track", src: "/audio/library/music/lofi-sunday-morning.mp3" },
+  { id: "inspiring-piano", label: msg("Soft piano"), kind: "track", src: "/audio/library/music/inspiring-piano.mp3" },
+  { id: "tech-minimal-pulse", label: msg("Minimal pulse"), kind: "track", src: "/audio/library/music/tech-minimal-pulse.mp3" },
+  { id: "rain", label: msg("Rain"), kind: "noise" },
+  { id: "brown", label: msg("Brown noise"), kind: "noise" },
+  { id: "pink", label: msg("Pink noise"), kind: "noise" },
+  { id: "white", label: msg("White noise"), kind: "noise" },
 ];
 
 const FADE = 1;

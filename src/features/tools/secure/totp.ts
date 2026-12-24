@@ -4,6 +4,8 @@
  * Pure apart from crypto.subtle, which exists in browsers and Node ≥ 19.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type OtpAlgorithm = "SHA-1" | "SHA-256" | "SHA-512";
 
 export interface OtpConfig {
@@ -21,7 +23,7 @@ const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 /** Base32 → bytes. Tolerates spaces, hyphens, lowercase and "=" padding. */
 export function base32Decode(input: string): Uint8Array {
   const clean = input.toUpperCase().replace(/[\s-]+/g, "").replace(/=+$/, "");
-  if (!clean) throw new Error("The secret is empty.");
+  if (!clean) throw new Error(msg("The secret is empty."));
   const bad = clean.match(/[^A-Z2-7]/);
   if (bad) {
     const hint = /[018]/.test(bad[0]) ? " Base32 uses only A–Z and 2–7, so 0, 1 and 8 never appear (did you mean O, I or B?)." : " Base32 uses only the letters A–Z and the digits 2–7.";
@@ -90,22 +92,22 @@ export function parseOtpauth(uri: string): OtpConfig {
   try {
     url = new URL(uri.trim());
   } catch {
-    throw new Error("That isn't a valid otpauth:// link.");
+    throw new Error(msg("That isn't a valid otpauth:// link."));
   }
-  if (url.protocol !== "otpauth:") throw new Error("The link must start with otpauth://.");
+  if (url.protocol !== "otpauth:") throw new Error(msg("The link must start with otpauth://."));
   const type = url.host.toLowerCase();
-  if (type === "hotp") throw new Error("This is a counter-based (HOTP) link. This tool makes time-based (TOTP) codes.");
+  if (type === "hotp") throw new Error(msg("This is a counter-based (HOTP) link. This tool makes time-based (TOTP) codes."));
   if (type !== "totp") throw new Error(`Unknown OTP type "${type}". Expected otpauth://totp/…`);
   const p = url.searchParams;
   const secretText = p.get("secret");
-  if (!secretText) throw new Error("The link has no secret= parameter.");
+  if (!secretText) throw new Error(msg("The link has no secret= parameter."));
   const algParam = (p.get("algorithm") ?? "SHA1").toUpperCase().replace("-", "");
   const algorithm = ALGS[algParam];
   if (!algorithm) throw new Error(`Unsupported algorithm "${p.get("algorithm")}". Use SHA1, SHA256 or SHA512.`);
   const digits = p.has("digits") ? Number(p.get("digits")) : 6;
-  if (![6, 7, 8].includes(digits)) throw new Error("digits must be 6, 7 or 8.");
+  if (![6, 7, 8].includes(digits)) throw new Error(msg("digits must be 6, 7 or 8."));
   const period = p.has("period") ? Number(p.get("period")) : 30;
-  if (!Number.isInteger(period) || period < 1 || period > 3600) throw new Error("period must be a whole number of seconds (usually 30).");
+  if (!Number.isInteger(period) || period < 1 || period > 3600) throw new Error(msg("period must be a whole number of seconds (usually 30)."));
 
   const label = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
   const colon = label.indexOf(":");

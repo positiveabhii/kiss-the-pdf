@@ -15,6 +15,8 @@ import { containRect, coverCrop, exportName, fitQuality, fitWithin, sizeError } 
 import { altTextAction } from "./images-ai";
 import { GuideOverlay, imageForAi, sizeFromUrl } from "./image-ui";
 import { DATA_CHECKED, IMAGE_SIZES, PLATFORM_NAMES, SIZE_BY_ID, SIZE_PLATFORMS, ratioLabel, type ImageSize } from "./platforms";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 type Fit = "cover" | "contain";
 type Backdrop = "blur" | "color";
@@ -47,9 +49,9 @@ function render(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: number,
   if (s.backdrop === "blur") {
     // A tiny copy scaled back up blurs in every browser (ctx.filter isn't everywhere).
     const small = fitWithin(w, h, 32);
-    const { canvas: tiny, ctx: t } = makeCanvas(small.width, small.height);
+    const { canvas: tiny, ctx: small2d } = makeCanvas(small.width, small.height);
     const c = coverCrop(iw, ih, small.width, small.height);
-    t.drawImage(img, c.x, c.y, c.w, c.h, 0, 0, small.width, small.height);
+    small2d.drawImage(img, c.x, c.y, c.w, c.h, 0, 0, small.width, small.height);
     ctx.drawImage(tiny, -w * 0.05, -h * 0.05, w * 1.1, h * 1.1);
     ctx.fillStyle = "rgba(0,0,0,0.12)";
     ctx.fillRect(0, 0, w, h);
@@ -65,6 +67,7 @@ type Target = { id: string; label: string; width: number; height: number; preset
 
 /** Resize and crop one photo to any number of social media sizes, then export PNG/JPG/WebP or a ZIP. */
 export default function ImageResizer({ preset }: { preset?: string }) {
+  const t = useT();
   const initial = useMemo(() => sizeFromUrl() ?? (preset && SIZE_BY_ID.has(preset) ? preset : "instagram-portrait"), [preset]);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [name, setName] = useState("");
@@ -91,12 +94,12 @@ export default function ImageResizer({ preset }: { preset?: string }) {
   const customError = sizeError(customW, customH);
   const targets: Target[] = selected
     .map((id): Target | null => {
-      if (id === CUSTOM) return customError ? null : { id: "custom", label: "Custom", width: Math.round(customW), height: Math.round(customH) };
+      if (id === CUSTOM) return customError ? null : { id: "custom", label: msg("Custom"), width: Math.round(customW), height: Math.round(customH) };
       const p = SIZE_BY_ID.get(id);
       return p ? { id: p.id, label: p.label, width: p.width, height: p.height, preset: p } : null;
     })
-    .filter((t): t is Target => t !== null);
-  const current = targets.find((t) => t.id === active) ?? targets[0];
+    .filter((x): x is Target => x !== null);
+  const current = targets.find((x) => x.id === active) ?? targets[0];
 
   // Draw the preview (scaled down) whenever anything changes.
   useEffect(() => {
@@ -137,28 +140,28 @@ export default function ImageResizer({ preset }: { preset?: string }) {
       setResult("");
       setS((p) => ({ ...p, focusX: 0.5, focusY: 0.5, zoom: 1 }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "This file couldn't be opened.");
+      setError(e instanceof Error ? e.message : msg("This file couldn't be opened."));
     }
   };
 
   /** Encodes one target, honouring the size cap. */
-  const encode = async (t: Target): Promise<{ blob: Blob; note: string }> => {
-    if (!img) throw new Error("Add a photo first.");
-    const { canvas, ctx } = makeCanvas(t.width, t.height);
+  const encode = async (target: Target): Promise<{ blob: Blob; note: string }> => {
+    if (!img) throw new Error(msg("Add a photo first."));
+    const { canvas, ctx } = makeCanvas(target.width, target.height);
     if (format === "image/jpeg") {
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, t.width, t.height);
+      ctx.fillRect(0, 0, target.width, target.height);
     }
-    render(ctx, img, t.width, t.height, s);
+    render(ctx, img, target.width, target.height, s);
     const maxBytes = Math.round(capMb * 1024 * 1024);
     if (cap && format !== "image/png" && maxBytes > 0) {
       const r = await fitQuality(async (q) => (await canvasToBlob(canvas, format, q)).size, maxBytes, { max: quality / 100 });
       const blob = await canvasToBlob(canvas, format, r.quality);
-      return { blob, note: r.fits ? `quality ${Math.round(r.quality * 100)}` : `still over ${bytes(maxBytes)} at the lowest quality` };
+      return { blob, note: r.fits ? t("quality {n}", { n: Math.round(r.quality * 100) }) : t("still over {size} at the lowest quality", { size: bytes(maxBytes) }) };
     }
     const blob = await canvasToBlob(canvas, format, quality / 100);
-    const over = cap && maxBytes > 0 && blob.size > maxBytes ? ` (over ${bytes(maxBytes)}; PNG has no quality setting, try JPG)` : "";
-    return { blob, note: format === "image/png" ? `lossless${over}` : `quality ${quality}` };
+    const over = cap && maxBytes > 0 && blob.size > maxBytes ? ` ${t("(over {size}; PNG has no quality setting, try JPG)", { size: bytes(maxBytes) })}` : "";
+    return { blob, note: format === "image/png" ? `${t("lossless")}${over}` : t("quality {n}", { n: quality }) };
   };
 
   const ext = RASTER_EXT[format];
@@ -167,27 +170,27 @@ export default function ImageResizer({ preset }: { preset?: string }) {
     setBusy(true);
     try {
       if (list.length === 1) {
-        const t = list[0];
-        const { blob, note } = await encode(t);
-        const file = exportName(name, t.id, t.width, t.height, ext);
+        const only = list[0];
+        const { blob, note } = await encode(only);
+        const file = exportName(name, only.id, only.width, only.height, ext);
         downloadFile(blob, file, format);
         setResult(`${file} · ${bytes(blob.size)} · ${note}`);
       } else {
         const { default: JSZip } = await import("jszip");
         const zip = new JSZip();
         let total = 0;
-        for (const t of list) {
-          const { blob } = await encode(t);
+        for (const item of list) {
+          const { blob } = await encode(item);
           total += blob.size;
-          zip.file(exportName(name, t.id, t.width, t.height, ext), blob);
+          zip.file(exportName(name, item.id, item.width, item.height, ext), blob);
         }
         const out = await zip.generateAsync({ type: "blob" });
         downloadFile(out, `${exportName(name, "social", 0, 0, "zip").replace("-0x0", "")}`, "application/zip");
-        setResult(`${list.length} images · ${bytes(total)} before zipping`);
+        setResult(t("{count} images · {size} before zipping", { count: list.length, size: bytes(total) }));
       }
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The image couldn't be exported.");
+      setError(e instanceof Error ? e.message : msg("The image couldn't be exported."));
     } finally {
       setBusy(false);
     }
@@ -228,7 +231,7 @@ export default function ImageResizer({ preset }: { preset?: string }) {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <AiAssist
-              title="AI alt text"
+              title={msg("AI alt text")}
               actions={[
                 {
                   ...altTextAction({ hasImage: Boolean(img), image: () => (img ? imageForAi(img) : Promise.resolve([])), platform: aiPlatform }),
@@ -238,7 +241,7 @@ export default function ImageResizer({ preset }: { preset?: string }) {
                         <p className="min-w-0 flex-1 leading-relaxed">{r.alt}</p>
                         <CopyButton text={r.alt} />
                       </div>
-                      <p className="font-mono text-[10px] text-ink-muted">{r.alt.length} characters</p>
+                      <p className="font-mono text-[10px] text-ink-muted">{t("{count} characters", { count: r.alt.length })}</p>
                       {r.long && (
                         <div className="flex items-start gap-2 border-t border-ink/10 pt-2">
                           <p className="min-w-0 flex-1 leading-relaxed text-ink-soft">{r.long}</p>
@@ -250,89 +253,89 @@ export default function ImageResizer({ preset }: { preset?: string }) {
                 },
               ]}
             />
-            <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">Optional: alt text for your photo, written by your own AI provider.</span>
+            <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">{t("Optional: alt text for your photo, written by your own AI provider.")}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
-              <FileDropZone compact accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" title={name ? `Replace ${name}` : "Choose a photo"} onFiles={open} onRejected={() => setError("Use a PNG, JPG, WebP, GIF, AVIF or BMP image.")} />
+              <FileDropZone compact accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" title={name ? t("Replace {name}", { name }) : msg("Choose a photo")} onFiles={open} onRejected={() => setError(msg("Use a PNG, JPG, WebP, GIF, AVIF or BMP image."))} />
             </div>
             {img && (
-              <button type="button" aria-label="Remove photo" onClick={() => (setImg(null), setName(""), setResult(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
+              <button type="button" aria-label={t("Remove photo")} onClick={() => (setImg(null), setName(""), setResult(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
                 <X size={16} />
               </button>
             )}
           </div>
 
           <div className="space-y-2">
-            <GroupLabel>Sizes ({selected.length} selected)</GroupLabel>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Platform">
+            <GroupLabel>{t("Sizes ({count} selected)", { count: selected.length })}</GroupLabel>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Platform")}>
               {SIZE_PLATFORMS.map((p) => (
                 <Chip key={p} active={platform === p} onClick={() => setPlatform(p)}>
-                  {PLATFORM_NAMES[p]}
+                  {t(PLATFORM_NAMES[p])}
                 </Chip>
               ))}
             </div>
-            <ul className="space-y-1" aria-label={`${PLATFORM_NAMES[platform as keyof typeof PLATFORM_NAMES]} sizes`}>
+            <ul className="space-y-1" aria-label={t("{platform} sizes", { platform: t(PLATFORM_NAMES[platform as keyof typeof PLATFORM_NAMES]) })}>
               {platformSizes.map((p) => (
                 <li key={p.id}>
-                  <Checkbox id={`size-${p.id}`} label={`${p.label} · ${p.width}×${p.height}`} checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
+                  <Checkbox id={`size-${p.id}`} label={`${t(p.label)} · ${p.width}×${p.height}`} checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
                 </li>
               ))}
               <li>
-                <Checkbox id="size-custom" label="Custom size" checked={selected.includes(CUSTOM)} onChange={() => toggle(CUSTOM)} />
+                <Checkbox id="size-custom" label={msg("Custom size")} checked={selected.includes(CUSTOM)} onChange={() => toggle(CUSTOM)} />
               </li>
             </ul>
             {selected.includes(CUSTOM) && (
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Width (px)" htmlFor="rs-cw">
+                <Field label={msg("Width (px)")} htmlFor="rs-cw">
                   <NumberInput id="rs-cw" value={customW} min={16} max={8192} onChange={setCustomW} />
                 </Field>
-                <Field label="Height (px)" htmlFor="rs-ch">
+                <Field label={msg("Height (px)")} htmlFor="rs-ch">
                   <NumberInput id="rs-ch" value={customH} min={16} max={8192} onChange={setCustomH} />
                 </Field>
-                {customError && <p className="col-span-2 text-[11px] font-semibold text-coral">{customError}</p>}
+                {customError && <p className="col-span-2 text-[11px] font-semibold text-coral">{t(customError)}</p>}
               </div>
             )}
           </div>
 
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
             <SegmentedControl
-              label="Fit"
+              label={msg("Fit")}
               size="sm"
               value={s.fit}
               onChange={(v) => set("fit", v)}
               options={[
-                { value: "cover", label: "Fill and crop" },
-                { value: "contain", label: "Fit whole photo" },
+                { value: "cover", label: msg("Fill and crop") },
+                { value: "contain", label: msg("Fit whole photo") },
               ]}
             />
             {s.fit === "cover" ? (
               <>
-                <Field label="Zoom" htmlFor="rs-zoom">
+                <Field label={msg("Zoom")} htmlFor="rs-zoom">
                   <RangeInput id="rs-zoom" min={1} max={4} step={0.05} value={s.zoom} onChange={(v) => set("zoom", v)} format={(v) => `${v.toFixed(2)}×`} />
                 </Field>
                 <div className="flex flex-wrap items-center gap-2">
                   <SmallButton onClick={() => setS((p) => ({ ...p, focusX: 0.5, focusY: 0.5, zoom: 1 }))}>
-                    <RotateCcw size={12} aria-hidden="true" /> Centre
+                    <RotateCcw size={12} aria-hidden="true" /> {t("Centre")}
                   </SmallButton>
-                  <span className="text-[11px] text-ink-muted">Drag the preview (or use arrow keys) to choose what stays in the frame.</span>
+                  <span className="text-[11px] text-ink-muted">{t("Drag the preview (or use arrow keys) to choose what stays in the frame.")}</span>
                 </div>
               </>
             ) : (
               <>
                 <SegmentedControl
-                  label="Background"
+                  label={msg("Background")}
                   size="sm"
                   value={s.backdrop}
                   onChange={(v) => set("backdrop", v)}
                   options={[
-                    { value: "blur", label: "Blurred photo" },
-                    { value: "color", label: "Solid colour" },
+                    { value: "blur", label: msg("Blurred photo") },
+                    { value: "color", label: msg("Solid colour") },
                   ]}
                 />
-                {s.backdrop === "color" && <ColorField id="rs-bg" label="Background colour" value={s.bg} onChange={(v) => set("bg", v)} />}
-                <Field label="Padding" htmlFor="rs-pad">
+                {s.backdrop === "color" && <ColorField id="rs-bg" label={msg("Background colour")} value={s.bg} onChange={(v) => set("bg", v)} />}
+                <Field label={msg("Padding")} htmlFor="rs-pad">
                   <RangeInput id="rs-pad" min={0} max={0.3} step={0.01} value={s.padding} onChange={(v) => set("padding", v)} format={(v) => `${Math.round(v * 100)}%`} />
                 </Field>
               </>
@@ -341,7 +344,7 @@ export default function ImageResizer({ preset }: { preset?: string }) {
 
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Format" htmlFor="rs-format">
+              <Field label={msg("Format")} htmlFor="rs-format">
                 <Select<RasterType>
                   id="rs-format"
                   value={format}
@@ -354,39 +357,39 @@ export default function ImageResizer({ preset }: { preset?: string }) {
                 />
               </Field>
               {format !== "image/png" && (
-                <Field label="Quality" htmlFor="rs-q">
+                <Field label={msg("Quality")} htmlFor="rs-q">
                   <RangeInput id="rs-q" min={40} max={100} value={quality} onChange={setQuality} format={(v) => `${v}`} />
                 </Field>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Checkbox id="rs-cap" label="Keep each file under" checked={cap} onChange={setCap} />
+              <Checkbox id="rs-cap" label={msg("Keep each file under")} checked={cap} onChange={setCap} />
               <NumberInput id="rs-cap-mb" value={capMb} min={0.05} max={50} step={0.1} onChange={setCapMb} suffix="MB" disabled={!cap} />
             </div>
             <p className="text-[11px] leading-snug text-ink-muted">
-              Every export is re-encoded from a canvas, so EXIF data such as GPS location, camera model and dates is removed.
+              {t("Every export is re-encoded from a canvas, so EXIF data such as GPS location, camera model and dates is removed.")}
             </p>
           </div>
         </>
       }
     >
       <Panel
-        title={current ? `Preview · ${current.label} · ${current.width}×${current.height} · ${ratioLabel(current.width, current.height)}` : "Preview"}
+        title={current ? `${t("Preview · {name}", { name: t(current.label) })} · ${current.width}×${current.height} · ${ratioLabel(current.width, current.height)}` : msg("Preview")}
         bodyClassName="space-y-2 bg-cream p-2"
         actions={
           current?.preset?.round || current?.preset?.safe ? (
             <>
-              {current?.preset?.safe && <Checkbox id="rs-safe" label="Safe area" checked={showSafe} onChange={setShowSafe} />}
-              {current?.preset?.round && <Checkbox id="rs-round" label="Circle" checked={showRound} onChange={setShowRound} />}
+              {current?.preset?.safe && <Checkbox id="rs-safe" label={msg("Safe area")} checked={showSafe} onChange={setShowSafe} />}
+              {current?.preset?.round && <Checkbox id="rs-round" label={msg("Circle")} checked={showRound} onChange={setShowRound} />}
             </>
           ) : undefined
         }
       >
         {targets.length > 1 && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Previewed size">
-            {targets.map((t) => (
-              <Chip key={t.id} active={current?.id === t.id} onClick={() => setActive(t.id)}>
-                {t.label}
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Previewed size")}>
+            {targets.map((item) => (
+              <Chip key={item.id} active={current?.id === item.id} onClick={() => setActive(item.id)}>
+                {t(item.label)}
               </Chip>
             ))}
           </div>
@@ -398,7 +401,7 @@ export default function ImageResizer({ preset }: { preset?: string }) {
               style={{ aspectRatio: `${current.width} / ${current.height}`, width: `min(100%, calc(52dvh * ${(current.width / current.height).toFixed(4)}))`, cursor: s.fit === "cover" ? "grab" : "default" }}
               tabIndex={0}
               role="img"
-              aria-label={`Preview of ${name} at ${current.width} by ${current.height} pixels. ${s.fit === "cover" ? "Drag or use the arrow keys to move the crop." : ""}`}
+              aria-label={`${t("Preview of {name} at {width} by {height} pixels.", { name, width: current.width, height: current.height })} ${s.fit === "cover" ? t("Drag or use the arrow keys to move the crop.") : ""}`}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={() => (drag.current = null)}
@@ -411,12 +414,12 @@ export default function ImageResizer({ preset }: { preset?: string }) {
           </div>
         ) : (
           <div className="flex min-h-[240px] items-center justify-center rounded-md border-2 border-dashed border-ink/30 p-6 text-center text-sm text-ink-muted">
-            {current ? "Choose a photo to see it at this size." : "Pick at least one valid size."}
+            {current ? t("Choose a photo to see it at this size.") : t("Pick at least one valid size.")}
           </div>
         )}
         {current?.preset && (
           <p className="text-[11px] leading-snug text-ink-soft">
-            {current.preset.use} {current.preset.safeNote ?? ""} {current.preset.note ?? ""}
+            {t(current.preset.use)} {current.preset.safeNote ? t(current.preset.safeNote) : ""} {current.preset.note ? t(current.preset.note) : ""}
           </p>
         )}
       </Panel>
@@ -428,7 +431,7 @@ export default function ImageResizer({ preset }: { preset?: string }) {
           className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-violet px-4 py-2 text-sm font-bold text-white shadow-chunky-sm hover:bg-violet-deep disabled:cursor-not-allowed disabled:opacity-45"
         >
           {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
-          Download {ext.toUpperCase()}
+          {t("Download {format}", { format: ext.toUpperCase() })}
         </button>
         {targets.length > 1 && (
           <button
@@ -437,11 +440,11 @@ export default function ImageResizer({ preset }: { preset?: string }) {
             onClick={() => download(targets)}
             className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-4 py-2 text-sm font-bold text-ink shadow-chunky-sm hover:bg-butter-soft disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Download size={14} aria-hidden="true" /> All {targets.length} sizes (ZIP)
+            <Download size={14} aria-hidden="true" /> {t("All {count} sizes (ZIP)", { count: targets.length })}
           </button>
         )}
         <span className="text-[11px] text-ink-muted" aria-live="polite">
-          {result || `Sizes as recommended at the time of writing (checked ${DATA_CHECKED}).`}
+          {result || t("Sizes as recommended at the time of writing (checked {date}).", { date: t(DATA_CHECKED) })}
         </span>
       </div>
       <ErrorText>{error}</ErrorText>

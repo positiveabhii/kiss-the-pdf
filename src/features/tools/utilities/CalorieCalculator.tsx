@@ -5,11 +5,13 @@ import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import { ACTIVITY, bmrKatch, bmrMifflin, type Sex } from "./health";
 import { IMPERIAL_BODY, METRIC_BODY, SEX_FIELD, bodyError, readBody } from "./body";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const kcal = (v: number) => `${num(Math.round(v), 0)} kcal`;
 
 function makeCompute(imperial: boolean) {
-  return (v: CalcValues): CalcResult => {
+  return (v: CalcValues, t: Translate): CalcResult => {
     const { kg, cm } = readBody(v, imperial);
     const err = bodyError(kg, cm);
     if (err) return { error: err };
@@ -23,31 +25,31 @@ function makeCompute(imperial: boolean) {
     const tdee = bmr * factor;
     const floor = sex === "male" ? 1500 : 1200;
     const unit = imperial ? "lb" : "kg";
-    const rate = (kgPerWeek: number) => (imperial ? `${num(kgPerWeek * 2.20462, 1)} ${unit}/week` : `${num(kgPerWeek, 2)} ${unit}/week`);
+    const rate = (kgPerWeek: number) => t("{amount}/week", { amount: imperial ? `${num(kgPerWeek * 2.20462, 1)} ${unit}` : `${num(kgPerWeek, 2)} ${unit}` });
     const goals: [string, number, string][] = [
-      ["Lose fast", -1000, rate(1)],
-      ["Lose", -500, rate(0.5)],
-      ["Lose slowly", -250, rate(0.25)],
-      ["Maintain", 0, "—"],
-      ["Gain slowly", 250, rate(0.25)],
-      ["Gain", 500, rate(0.5)],
+      [msg("Lose fast"), -1000, rate(1)],
+      [msg("Lose"), -500, rate(0.5)],
+      [msg("Lose slowly"), -250, rate(0.25)],
+      [msg("Maintain"), 0, "—"],
+      [msg("Gain slowly"), 250, rate(0.25)],
+      [msg("Gain"), 500, rate(0.5)],
     ];
     return {
-      primary: { label: msg("Calories to maintain your weight"), value: kcal(tdee), sub: `BMR ${kcal(bmr)} × activity ${factor}` },
+      primary: { label: msg("Calories to maintain your weight"), value: kcal(tdee), sub: t("BMR {value} × activity {factor}", { value: kcal(bmr), factor: String(factor) }) },
       items: [
-        { label: msg("BMR (at complete rest)"), value: kcal(bmr), hint: useKatch ? "Katch–McArdle (uses body fat)" : "Mifflin–St Jeor" },
+        { label: msg("BMR (at complete rest)"), value: kcal(bmr), hint: useKatch ? msg("Katch–McArdle (uses body fat)") : "Mifflin–St Jeor" },
         { label: msg("To lose about 0.5 kg / 1 lb a week"), value: kcal(Math.max(tdee - 500, floor)) },
         { label: msg("To gain about 0.5 kg / 1 lb a week"), value: kcal(tdee + 500) },
-        { label: msg("Protein guide (1.2–1.6 g/kg)"), value: `${num(kg * 1.2, 0)}–${num(kg * 1.6, 0)} g/day` },
+        { label: msg("Protein guide (1.2–1.6 g/kg)"), value: t("{range} g/day", { range: `${num(kg * 1.2, 0)}–${num(kg * 1.6, 0)}` }) },
       ],
       table: {
         caption: msg("Daily calories by goal"),
         columns: [msg("Goal"), msg("Calories/day"), msg("Approx. rate")],
-        rows: goals.map(([label, delta, r]) => [label, kcal(tdee + delta) + (tdee + delta < floor ? "  (below the usual minimum)" : ""), r]),
+        rows: goals.map(([label, delta, r]) => [t(label), kcal(tdee + delta) + (tdee + delta < floor ? `  ${t("(below the usual minimum)")}` : ""), r]),
       },
       notes: [
-        "Mifflin–St Jeor: BMR = 10 × weight (kg) + 6.25 × height (cm) − 5 × age + 5 for men, or − 161 for women. Daily needs (TDEE) = BMR × activity factor.",
-        `A deficit of about 500 kcal a day loses roughly 0.5 kg a week, but real results vary. Eating under about ${floor} kcal a day is not advised without medical supervision. This is an estimate, not medical or dietary advice.`,
+        msg("Mifflin–St Jeor: BMR = 10 × weight (kg) + 6.25 × height (cm) − 5 × age + 5 for men, or − 161 for women. Daily needs (TDEE) = BMR × activity factor."),
+        t("A deficit of about 500 kcal a day loses roughly 0.5 kg a week, but real results vary. Eating under about {floor} kcal a day is not advised without medical supervision. This is an estimate, not medical or dietary advice.", { floor: String(floor) }),
       ],
     };
   };

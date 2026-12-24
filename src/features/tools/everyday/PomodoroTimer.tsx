@@ -42,7 +42,7 @@ export default function PomodoroTimer() {
     if (st.phase === "focus" && !manual) {
       completed += 1;
       setDone(completed);
-      setLog((l) => [{ task: st.task.trim() || "Focus session", at: new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) }, ...l]);
+      setLog((l) => [{ task: st.task.trim() || t("Focus session"), at: new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) }, ...l]);
     }
     const next = nextPhase(st.phase, st.phase === "focus" ? Math.max(completed, manual ? st.done + 1 : completed) : completed, st.settings);
     const ms = phaseMinutes(next, st.settings) * 60_000;
@@ -50,7 +50,7 @@ export default function PomodoroTimer() {
     setLeft(ms);
     if (!manual) {
       if (st.sound) playAlarm(0.5, 2);
-      if (st.notifyOn) notify(next === "focus" ? "Break's over" : "Time for a break", next === "focus" ? "Start your next focus session." : `${PHASE_UI[next].label}: ${phaseMinutes(next, st.settings)} minutes.`);
+      if (st.notifyOn) notify(next === "focus" ? t("Break's over") : t("Time for a break"), next === "focus" ? t("Start your next focus session.") : t("{phase}: {minutes} minutes.", { phase: t(PHASE_UI[next].label), minutes: phaseMinutes(next, st.settings) }));
     }
     setEndAt(!manual && st.autoStart ? Date.now() + ms : null);
   };
@@ -70,7 +70,7 @@ export default function PomodoroTimer() {
     return () => clearInterval(id);
   }, [endAt]);
 
-  useDocumentTitle(running ? `${countdownLabel(left)} · ${PHASE_UI[phase].label}` : null);
+  useDocumentTitle(running ? `${countdownLabel(left)} · ${t(PHASE_UI[phase].label)}` : null);
 
   const updateSetting = (k: keyof PomodoroSettings, v: number) => {
     const next = { ...settings, [k]: Math.max(1, Math.min(k === "longEvery" ? 12 : 180, Math.round(v))) };
@@ -103,7 +103,7 @@ export default function PomodoroTimer() {
               }}
               className={cn("rounded-full border-2 border-ink px-3 py-1 text-xs font-bold", phase === p ? "bg-ink text-white" : "bg-white text-ink")}
             >
-              {PHASE_UI[p].label}
+              {t(PHASE_UI[p].label)}
             </button>
           ))}
         </div>
@@ -138,11 +138,11 @@ export default function PomodoroTimer() {
             <RotateCcw size={16} />
           </ActionButton>
         </div>
-        <div className="relative flex items-center gap-2" aria-label={`${cycle} of ${settings.longEvery} sessions before a long break`}>
+        <div className="relative flex items-center gap-2" aria-label={t("{done} of {total} sessions before a long break", { done: cycle, total: settings.longEvery })}>
           {Array.from({ length: settings.longEvery }, (_, i) => (
             <span key={i} className={cn("h-3.5 w-3.5 rounded-full border-2 border-ink", i < cycle ? "bg-ink" : "bg-white")} />
           ))}
-          <span className="ml-1 text-xs font-bold text-ink">{done} done today</span>
+          <span className="ml-1 text-xs font-bold text-ink">{t("{count} done today", { count: done })}</span>
         </div>
         <div className="relative w-full max-w-md">
           <TextInput aria-label={t("What are you working on?")} value={task} onChange={(e) => setTask(e.target.value)} placeholder={t("What are you working on?")} className="text-center" />
@@ -163,7 +163,7 @@ export default function PomodoroTimer() {
               <NumberInput id="pm-long" value={settings.long} min={1} max={120} onChange={(v) => updateSetting("long", v)} />
             </Field>
             <Field label={msg("Long break every")} htmlFor="pm-every">
-              <NumberInput id="pm-every" value={settings.longEvery} min={1} max={12} suffix="sessions" onChange={(v) => updateSetting("longEvery", v)} />
+              <NumberInput id="pm-every" value={settings.longEvery} min={1} max={12} suffix={t("sessions")} onChange={(v) => updateSetting("longEvery", v)} />
             </Field>
           </div>
           <div className="flex flex-col gap-2">

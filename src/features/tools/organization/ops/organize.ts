@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { UserFacingError } from "../../core/pdf-io";
 import { normalizeAngle, type PagePlanItem } from "./assemble";
 
@@ -34,7 +35,7 @@ export function rotateItems(items: OrgItem[], ids: Set<string>, delta: number): 
 
 export function deleteItems(items: OrgItem[], ids: Set<string>): OrgItem[] {
   const next = items.filter((it) => !ids.has(it.id));
-  if (next.length === 0) throw new UserFacingError("You can't delete every page — a PDF needs at least one page.");
+  if (next.length === 0) throw new UserFacingError(msg("You can't delete every page — a PDF needs at least one page."));
   return next;
 }
 

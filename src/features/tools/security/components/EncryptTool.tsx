@@ -14,6 +14,8 @@ import { encryptPdf } from "../ops/qpdf-ops";
 import { PasswordInput, StrengthMeter } from "./PasswordInput";
 import { PermissionsEditor, type PermissionFocus } from "./PermissionsEditor";
 import { VerificationReport } from "./VerificationReport";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * One engine for every "write encryption" tool:
@@ -40,11 +42,12 @@ function initialPermissions(focus?: PermissionFocus): Permissions {
 }
 
 const BIT_OPTIONS: { value: "256" | "128"; label: string }[] = [
-  { value: "256", label: "AES-256 (recommended)" },
-  { value: "128", label: "AES-128 (older readers)" },
+  { value: "256", label: msg("AES-256 (recommended)") },
+  { value: "128", label: msg("AES-128 (older readers)") },
 ];
 
 export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus?: PermissionFocus }) {
+  const t = useT();
   const [userPw, setUserPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -69,30 +72,30 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
 
   const validate = (): string | null => {
     if (requireOpen) {
-      if (!userPw) return "Enter a password to open the PDF.";
-      if (userPw !== confirmPw) return "The two passwords don't match.";
+      if (!userPw) return msg("Enter a password to open the PDF.");
+      if (userPw !== confirmPw) return msg("The two passwords don't match.");
       const p = passwordProblem(userPw, bits);
       if (p) return p;
     }
     if (customOwner) {
-      if (!ownerPw) return "Enter an owner password, or let us generate one.";
-      if (ownerPw === effectiveUser) return "Use a different owner password from the open password.";
+      if (!ownerPw) return msg("Enter an owner password, or let us generate one.");
+      if (ownerPw === effectiveUser) return msg("Use a different owner password from the open password.");
       const p = passwordProblem(ownerPw, bits);
       if (p) return p;
     }
     if (variant === "permissions" && !requireOpen && isAllAllowed(effectivePerms)) {
-      return "Everything is still allowed — restrict at least one permission.";
+      return msg("Everything is still allowed — restrict at least one permission.");
     }
     return null;
   };
 
   const actionLabel =
-    variant === "protect" ? "Protect PDF" : variant === "encrypt" ? "Encrypt PDF" : "Apply permissions";
+    variant === "protect" ? msg("Protect PDF") : variant === "encrypt" ? msg("Encrypt PDF") : msg("Apply permissions");
 
   return (
     <SimplePdfTool
       actionLabel={actionLabel}
-      processingMessage={variant === "permissions" ? "Applying permissions…" : "Encrypting…"}
+      processingMessage={variant === "permissions" ? msg("Applying permissions…") : msg("Encrypting…")}
       onReset={reset}
       // Only "protect": its result screen shows nothing that has to be read.
       // The other variants show a generated owner password once, per file,
@@ -101,58 +104,57 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
       validate={validate}
       intro={
         <Notice>
-          Encryption runs on this device with qpdf (WebAssembly). Your file and passwords never leave
-          your browser.
+          {t("Encryption runs on this device with qpdf (WebAssembly). Your file and passwords never leave your browser.")}
         </Notice>
       }
       options={() => (
         <>
           {variant === "permissions" && (
-            <OptionsPanel title="What readers may do">
+            <OptionsPanel title={msg("What readers may do")}>
               <PermissionsEditor value={permissions} onChange={setPermissions} focus={focus} />
             </OptionsPanel>
           )}
 
-          <OptionsPanel title={variant === "permissions" ? "Passwords" : "Password to open"}>
+          <OptionsPanel title={variant === "permissions" ? msg("Passwords") : msg("Password to open")}>
             {variant === "permissions" && (
               <Checkbox
                 id="require-open"
                 checked={requireOpen}
                 onChange={setRequireOpen}
-                label="Also require a password to open the PDF"
+                label={msg("Also require a password to open the PDF")}
               />
             )}
             {requireOpen && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Open password" htmlFor="user-pw">
+                <Field label={msg("Open password")} htmlFor="user-pw">
                   <PasswordInput
                     id="user-pw"
                     value={userPw}
                     onChange={setUserPw}
                     visible={showPw}
                     onVisibleChange={setShowPw}
-                    placeholder="Choose a password"
+                    placeholder={msg("Choose a password")}
                   />
                   <StrengthMeter password={userPw} />
                 </Field>
-                <Field label="Confirm password" htmlFor="user-pw2">
+                <Field label={msg("Confirm password")} htmlFor="user-pw2">
                   <PasswordInput
                     id="user-pw2"
                     value={confirmPw}
                     onChange={setConfirmPw}
                     visible={showPw}
                     onVisibleChange={setShowPw}
-                    placeholder="Type it again"
+                    placeholder={msg("Type it again")}
                   />
                   {confirmPw && confirmPw !== userPw && (
-                    <p className="text-[11px] text-red-600">Doesn&apos;t match yet.</p>
+                    <p className="text-[11px] text-red-600">{t("Doesn't match yet.")}</p>
                   )}
                 </Field>
               </div>
             )}
             {variant === "permissions" && !requireOpen && (
               <p className="text-[11px] text-ink-muted">
-                Anyone can open the PDF; the restrictions apply in compliant readers.
+                {t("Anyone can open the PDF; the restrictions apply in compliant readers.")}
               </p>
             )}
 
@@ -161,32 +163,32 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
                 id="custom-owner"
                 checked={customOwner}
                 onChange={setCustomOwner}
-                label="Set my own owner password"
+                label={msg("Set my own owner password")}
               />
               {customOwner ? (
                 <PasswordInput
                   id="owner-pw"
                   value={ownerPw}
                   onChange={setOwnerPw}
-                  placeholder="Owner password (lifts restrictions)"
+                  placeholder={msg("Owner password (lifts restrictions)")}
                 />
               ) : (
                 <p className="text-[11px] text-ink-muted">
                   {variant === "permissions"
-                    ? "A strong random owner password will be generated on this device and shown once so you can save it."
-                    : "A strong random owner password will be generated on this device, so the open password alone can't be used to change the file's security."}
+                    ? t("A strong random owner password will be generated on this device and shown once so you can save it.")
+                    : t("A strong random owner password will be generated on this device, so the open password alone can't be used to change the file's security.")}
                 </p>
               )}
             </div>
             {requireOpen && (
               <Notice tone="warning">
-                There is no way to recover a forgotten password — not even for us. Keep it somewhere safe.
+                {t("There is no way to recover a forgotten password — not even for us. Keep it somewhere safe.")}
               </Notice>
             )}
           </OptionsPanel>
 
           {variant === "encrypt" && (
-            <OptionsPanel title="Encryption">
+            <OptionsPanel title={msg("Encryption")}>
               <SegmentedControl
                 options={BIT_OPTIONS}
                 value={String(bits) as "256" | "128"}
@@ -196,11 +198,11 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
                 id="enc-meta"
                 checked={encryptMetadata}
                 onChange={setEncryptMetadata}
-                label="Encrypt document metadata (title, author…)"
+                label={msg("Encrypt document metadata (title, author…)")}
               />
               {!encryptMetadata && (
                 <p className="text-[11px] text-ink-muted">
-                  The XMP metadata stays readable without the password, e.g. for search indexing.
+                  {t("The XMP metadata stays readable without the password, e.g. for search indexing.")}
                 </p>
               )}
               <div className="border-t border-ink/20 pt-3 space-y-3">
@@ -208,7 +210,7 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
                   id="enc-restrict"
                   checked={restrict}
                   onChange={setRestrict}
-                  label="Also restrict what readers can do"
+                  label={msg("Also restrict what readers can do")}
                 />
                 {restrict && <PermissionsEditor value={permissions} onChange={setPermissions} />}
               </div>
@@ -217,8 +219,7 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
 
           {(variant === "permissions" || restrict) && (
             <p className="text-[11px] text-ink-muted px-1">
-              Permissions are enforced by compliant PDF readers, not by cryptography; some software
-              ignores them.
+              {t("Permissions are enforced by compliant PDF readers, not by cryptography; some software ignores them.")}
             </p>
           )}
         </>
@@ -239,10 +240,10 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
           kind: "report",
           title:
             variant === "protect"
-              ? "PDF protected"
+              ? msg("PDF protected")
               : variant === "encrypt"
-                ? "PDF encrypted"
-                : "Permissions applied",
+                ? msg("PDF encrypted")
+                : msg("Permissions applied"),
           summary: `${fileName} · ${verification.method === "AESv2" ? "AES-128" : "AES-256"}`,
           content: (
             <VerificationReport
@@ -252,7 +253,7 @@ export function EncryptTool({ variant, focus }: { variant: EncryptVariant; focus
               showPermissions={variant !== "protect"}
             />
           ),
-          download: { data, fileName, label: "Download PDF" },
+          download: { data, fileName, label: msg("Download PDF") },
         };
       }}
     />

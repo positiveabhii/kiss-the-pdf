@@ -4,16 +4,19 @@
  * ocr-core.test.ts.
  */
 
+import { msg } from "@/i18n/msg";
+import { interpolate } from "@/i18n/format";
+
 /** Languages with Tesseract data (the same list OCR PDF offers). The first chosen is the main one. */
 export const OCR_LANGS = [
-  { code: "eng", label: "English" },
-  { code: "hin", label: "Hindi" },
-  { code: "spa", label: "Spanish" },
-  { code: "fra", label: "French" },
-  { code: "deu", label: "German" },
-  { code: "por", label: "Portuguese" },
-  { code: "ind", label: "Indonesian" },
-  { code: "ita", label: "Italian" },
+  { code: "eng", label: msg("English") },
+  { code: "hin", label: msg("Hindi") },
+  { code: "spa", label: msg("Spanish") },
+  { code: "fra", label: msg("French") },
+  { code: "deu", label: msg("German") },
+  { code: "por", label: msg("Portuguese") },
+  { code: "ind", label: msg("Indonesian") },
+  { code: "ita", label: msg("Italian") },
 ] as const;
 
 /** Below this mean confidence (0–100) the text is worth a careful check. */
@@ -118,10 +121,17 @@ export function joinResults(items: OcrItem[]): string {
 
 /** A short reading of Tesseract's mean confidence. */
 export function confidenceLabel(confidence: number): { label: string; low: boolean } {
+  const { source, vars, low } = confidenceMessage(confidence);
+  return { label: interpolate(source, vars), low };
+}
+
+/** The same reading, still to be translated. */
+export function confidenceMessage(confidence: number): { source: string; vars: { percent: string }; low: boolean } {
   const c = Math.round(confidence);
-  if (c >= 85) return { label: `${c}% confidence: clear text`, low: false };
-  if (c >= LOW_CONFIDENCE) return { label: `${c}% confidence: mostly clear, check names and numbers`, low: false };
-  return { label: `${c}% confidence: hard to read, expect mistakes`, low: true };
+  const vars = { percent: String(c) };
+  if (c >= 85) return { source: msg("{percent}% confidence: clear text"), vars, low: false };
+  if (c >= LOW_CONFIDENCE) return { source: msg("{percent}% confidence: mostly clear, check names and numbers"), vars, low: false };
+  return { source: msg("{percent}% confidence: hard to read, expect mistakes"), vars, low: true };
 }
 
 /** The .txt file name for a set of images. */

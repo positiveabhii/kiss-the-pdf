@@ -4,13 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff } from "lucide-react";
 import { Notice, PrimaryButton, SecondaryButton } from "@/features/tools/core/ui";
 import { Panel, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function MicTest() {
+  const t = useT();
   const [active, setActive] = useState(false);
   const [levelPct, setLevelPct] = useState(0);
   const [peakPct, setPeakPct] = useState(0);
   const [sampleRate, setSampleRate] = useState<number | null>(null);
-  const [deviceLabel, setDeviceLabel] = useState("Default Microphone");
+  const [deviceLabel, setDeviceLabel] = useState<string>(msg("Default Microphone"));
   const [error, setError] = useState<string | null>(null);
 
   const streamRef = useRef<MediaStream | null>(null);
@@ -19,7 +22,7 @@ export default function MicTest() {
 
   const stopMic = () => {
     cancelAnimationFrame(rafRef.current);
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     void audioCtxRef.current?.close();
     audioCtxRef.current = null;
@@ -33,12 +36,12 @@ export default function MicTest() {
     setError(null);
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Microphone API is unavailable in this browser context.");
+        throw new Error(msg("Microphone API is unavailable in this browser context."));
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       const track = stream.getAudioTracks()[0];
-      if (track) setDeviceLabel(track.label || "Active Microphone");
+      if (track) setDeviceLabel(track.label || msg("Active Microphone"));
 
       const ctx = new AudioContext();
       audioCtxRef.current = ctx;
@@ -67,7 +70,7 @@ export default function MicTest() {
       setPeakPct(0);
       rafRef.current = requestAnimationFrame(tick);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Microphone permission denied or unavailable.");
+      setError(e instanceof Error ? e.message : msg("Microphone permission denied or unavailable."));
       stopMic();
     }
   };
@@ -79,11 +82,11 @@ export default function MicTest() {
         actions={
           active ? (
             <SecondaryButton onClick={stopMic}>
-              <MicOff size={14} /> Stop Mic
+              <MicOff size={14} /> {t("Stop Mic")}
             </SecondaryButton>
           ) : (
             <PrimaryButton onClick={() => void startMic()}>
-              <Mic size={14} /> Start Microphone Test
+              <Mic size={14} /> {t("Start Microphone Test")}
             </PrimaryButton>
           )
         }
@@ -98,13 +101,13 @@ export default function MicTest() {
           <StatGrid
             columns={3}
             items={[
-              { label: msg("Input device"), value: deviceLabel },
+              { label: msg("Input device"), value: t(deviceLabel) },
               { label: msg("Live / Peak level"), value: `${levelPct}% / ${peakPct}%` },
               { label: msg("Sample rate"), value: sampleRate ? `${(sampleRate / 1000).toFixed(1)} kHz` : "—" },
             ]}
           />
-          {error && <Notice tone="warning">{error}</Notice>}
-          <Notice tone="info">Audio is processed locally in memory for the volume meter and never recorded or transmitted.</Notice>
+          {error && <Notice tone="warning">{t(error)}</Notice>}
+          <Notice tone="info">{t("Audio is processed locally in memory for the volume meter and never recorded or transmitted.")}</Notice>
         </div>
       </Panel>
     </div>

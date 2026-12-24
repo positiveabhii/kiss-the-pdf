@@ -13,11 +13,13 @@ import { MAX_CANVAS_PIXELS, MAX_CANVAS_SIDE, canEncodeWebp, canvasToBlob, makeCa
 import { PHOTO_ACCEPT, PhotoList, previewStyle, usePhotos, usePasteImages } from "./compose-ui";
 import { combineLayout, fitScale, scaleLayout, type Align, type CombineLayout, type CombineMode, type MatchSize } from "./combine-layout";
 import { fitWithin } from "./geometry";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Format = "image/jpeg" | "image/png" | "image/webp";
 const EXT: Record<Format, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const LIMITS = [
-  { value: "0", label: "Full size" },
+  { value: "0", label: msg("Full size") },
   { value: "8000", label: "8000 px" },
   { value: "4096", label: "4096 px" },
   { value: "2048", label: "2048 px" },
@@ -37,6 +39,7 @@ function draw(ctx: CanvasRenderingContext2D, layout: CombineLayout, bitmaps: Ima
 
 /** Joins several images side by side, top to bottom or in a grid, and exports one JPG, PNG or WebP. */
 export default function CombineImages({ mode: initialMode }: { mode?: string }) {
+  const t = useT();
   const { photos, errors, loading, add, remove, move, reverse, clear } = usePhotos(100);
   const [mode, setMode] = useState<CombineMode>(initialMode === "column" || initialMode === "grid" ? initialMode : "row");
   const [columns, setColumns] = useState(2);
@@ -81,23 +84,23 @@ export default function CombineImages({ mode: initialMode }: { mode?: string }) 
   }, [layout, bitmaps, bg, alpha, photos.length]);
 
   const exportImage = async () => {
-    if (photos.length < 2) throw new Error("Add at least two images to combine.");
+    if (photos.length < 2) throw new Error(t("Add at least two images to combine."));
     const canvas = makeCanvas(layout.width, layout.height);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser couldn't create a drawing canvas.");
+    if (!ctx) throw new Error(t("This browser couldn't create a drawing canvas."));
     draw(ctx, layout, bitmaps, alpha ? null : bg);
     const blob = await canvasToBlob(canvas, format, quality / 100);
     setResult(`${layout.width} × ${layout.height} px · ${bytes(blob.size)}`);
     return blob;
   };
 
-  const matchLabel = mode === "row" ? "Same height" : mode === "column" ? "Same width" : "Cell size";
+  const matchLabel = mode === "row" ? msg("Same height") : mode === "column" ? msg("Same width") : msg("Cell size");
   const alignOptions: { value: Align; label: string }[] =
     mode === "row"
-      ? [{ value: "start", label: "Top" }, { value: "center", label: "Middle" }, { value: "end", label: "Bottom" }]
+      ? [{ value: "start", label: msg("Top") }, { value: "center", label: msg("Middle") }, { value: "end", label: msg("Bottom") }]
       : mode === "column"
-        ? [{ value: "start", label: "Left" }, { value: "center", label: "Centre" }, { value: "end", label: "Right" }]
-        : [{ value: "start", label: "Top left" }, { value: "center", label: "Centre" }, { value: "end", label: "Bottom right" }];
+        ? [{ value: "start", label: msg("Left") }, { value: "center", label: msg("Centre") }, { value: "end", label: msg("Right") }]
+        : [{ value: "start", label: msg("Top left") }, { value: "center", label: msg("Centre") }, { value: "end", label: msg("Bottom right") }];
   const fileName = `combined-${photos.length}-images-${layout.width}x${layout.height}.${EXT[format]}`;
 
   return (
@@ -109,42 +112,42 @@ export default function CombineImages({ mode: initialMode }: { mode?: string }) 
             compact={photos.length > 0}
             multiple
             accept={PHOTO_ACCEPT}
-            title={photos.length ? "Add more images" : "Choose images to combine"}
-            subtitle="Drop two or more images, click to browse, or paste with Ctrl+V."
+            title={photos.length ? msg("Add more images") : msg("Choose images to combine")}
+            subtitle={msg("Drop two or more images, click to browse, or paste with Ctrl+V.")}
             onFiles={(f) => void add(f)}
-            onRejected={(f) => f.length && setError(`${f.map((x) => x.name).join(", ")}: not an image this tool can open.`)}
+            onRejected={(f) => f.length && setError(t("{name}: not an image this tool can open.", { name: f.map((x) => x.name).join(", ") }))}
           />
-          {loading && <p className="text-xs text-ink-muted">Opening images…</p>}
+          {loading && <p className="text-xs text-ink-muted">{t("Opening images…")}</p>}
           {errors.map((m) => (
             <ErrorText key={m}>{m}</ErrorText>
           ))}
           {photos.length > 0 && (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-auto font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Order · {photos.length}</span>
+                <span className="mr-auto font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Order · {count}", { count: photos.length })}</span>
                 <SmallButton onClick={reverse}>
-                  <ArrowDownUp size={12} aria-hidden="true" /> Reverse
+                  <ArrowDownUp size={12} aria-hidden="true" /> {t("Reverse")}
                 </SmallButton>
-                <SmallButton onClick={clear}>Clear all</SmallButton>
+                <SmallButton onClick={clear}>{t("Clear all")}</SmallButton>
               </div>
               <div className="kp-scroll max-h-[260px] overflow-auto pr-1">
-                <PhotoList photos={photos} onMove={move} onRemove={remove} layout="list" label="Images in order" />
+                <PhotoList photos={photos} onMove={move} onRemove={remove} layout="list" label={msg("Images in order")} />
               </div>
             </div>
           )}
           <SegmentedControl
-            label="Direction"
+            label={msg("Direction")}
             size="sm"
             value={mode}
             onChange={setMode}
             options={[
-              { value: "row", label: "Side by side" },
-              { value: "column", label: "Top to bottom" },
-              { value: "grid", label: "Grid" },
+              { value: "row", label: msg("Side by side") },
+              { value: "column", label: msg("Top to bottom") },
+              { value: "grid", label: msg("Grid") },
             ]}
           />
           {mode === "grid" && (
-            <Field label="Columns" htmlFor="ci-cols">
+            <Field label={msg("Columns")} htmlFor="ci-cols">
               <NumberInput id="ci-cols" value={columns} min={1} max={20} onChange={(v) => setColumns(Math.max(1, Math.min(20, Math.round(v))))} />
             </Field>
           )}
@@ -154,27 +157,27 @@ export default function CombineImages({ mode: initialMode }: { mode?: string }) 
             value={match}
             onChange={setMatch}
             options={[
-              { value: "none", label: "Keep sizes" },
-              { value: "smallest", label: "Match smallest" },
-              { value: "largest", label: "Match largest" },
+              { value: "none", label: msg("Keep sizes") },
+              { value: "smallest", label: msg("Match smallest") },
+              { value: "largest", label: msg("Match largest") },
             ]}
           />
-          <SegmentedControl label="Align" size="sm" value={align} onChange={setAlign} options={alignOptions} />
+          <SegmentedControl label={msg("Align")} size="sm" value={align} onChange={setAlign} options={alignOptions} />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Gap (px)" htmlFor="ci-gap">
+            <Field label={msg("Gap (px)")} htmlFor="ci-gap">
               <NumberInput id="ci-gap" value={gap} min={0} max={500} onChange={(v) => setGap(Math.max(0, Math.min(500, v)))} />
             </Field>
-            <Field label="Outer padding (px)" htmlFor="ci-pad">
+            <Field label={msg("Outer padding (px)")} htmlFor="ci-pad">
               <NumberInput id="ci-pad" value={padding} min={0} max={500} onChange={(v) => setPadding(Math.max(0, Math.min(500, v)))} />
             </Field>
           </div>
-          {!alpha && <ColorField id="ci-bg" label="Background colour" value={bg} onChange={setBg} />}
-          <Checkbox id="ci-alpha" label="Transparent background (PNG or WebP)" checked={transparent} onChange={setTransparent} />
-          <Field label="Limit longest side" htmlFor="ci-limit">
+          {!alpha && <ColorField id="ci-bg" label={t("Background colour")} value={bg} onChange={setBg} />}
+          <Checkbox id="ci-alpha" label={msg("Transparent background (PNG or WebP)")} checked={transparent} onChange={setTransparent} />
+          <Field label={msg("Limit longest side")} htmlFor="ci-limit">
             <Select id="ci-limit" value={limit} onChange={setLimit} options={LIMITS} />
           </Field>
           <SegmentedControl
-            label="Format"
+            label={msg("Format")}
             size="sm"
             value={format}
             onChange={setFormat}
@@ -185,33 +188,33 @@ export default function CombineImages({ mode: initialMode }: { mode?: string }) 
             ]}
           />
           {format !== "image/png" && (
-            <Field label="Quality" htmlFor="ci-q">
+            <Field label={msg("Quality")} htmlFor="ci-q">
               <RangeInput id="ci-q" min={40} max={100} value={quality} onChange={setQuality} format={(v) => `${v}%`} />
             </Field>
           )}
         </>
       }
     >
-      <Panel title={photos.length ? `Preview · ${layout.width}×${layout.height}` : "Preview"} bodyClassName={`p-2 ${alpha ? "kp-checker" : "bg-cream"}`}>
+      <Panel title={photos.length ? t("Preview · {size}", { size: `${layout.width}×${layout.height}` }) : msg("Preview")} bodyClassName={`p-2 ${alpha ? "kp-checker" : "bg-cream"}`}>
         {photos.length ? (
           <div className="flex justify-center">
             <div style={previewStyle(layout.width, layout.height)}>
-              <canvas ref={ref} role="img" aria-label={`${photos.length} images combined`} className="block h-full w-full border-2 border-ink" />
+              <canvas ref={ref} role="img" aria-label={t("{count} images combined", { count: photos.length })} className="block h-full w-full border-2 border-ink" />
             </div>
           </div>
         ) : (
-          <p className="p-8 text-center text-sm text-ink-muted">Add images to see them joined here.</p>
+          <p className="p-8 text-center text-sm text-ink-muted">{t("Add images to see them joined here.")}</p>
         )}
       </Panel>
       {autoShrunk && (
         <Notice tone="warning">
-          At full size this would be {full.width} × {full.height} px, more than a browser can draw, so it is scaled to {layout.width} × {layout.height} px.
+          {t("At full size this would be {fullWidth} × {fullHeight} px, more than a browser can draw, so it is scaled to {width} × {height} px.", { fullWidth: String(full.width), fullHeight: String(full.height), width: String(layout.width), height: String(layout.height) })}
         </Notice>
       )}
-      {transparent && format === "image/jpeg" && <Notice>JPG has no transparency, so the background colour is used. Choose PNG or WebP for a transparent background.</Notice>}
+      {transparent && format === "image/jpeg" && <Notice>{t("JPG has no transparency, so the background colour is used. Choose PNG or WebP for a transparent background.")}</Notice>}
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label={`Download ${EXT[format].toUpperCase()}`} fileName={fileName} onError={setError} disabled={photos.length < 2} make={exportImage} />
-        <span className="min-w-0 flex-1 text-[11px] text-ink-muted">{result || (photos.length === 1 ? "Add one more image to combine." : "Drag the list or use the arrows to change the order.")}</span>
+        <ExportButton primary label={t("Download {format}", { format: EXT[format].toUpperCase() })} fileName={fileName} onError={setError} disabled={photos.length < 2} make={exportImage} />
+        <span className="min-w-0 flex-1 text-[11px] text-ink-muted">{result || (photos.length === 1 ? t("Add one more image to combine.") : t("Drag the list or use the arrows to change the order."))}</span>
       </div>
       <ErrorText>{error}</ErrorText>
     </SplitTool>

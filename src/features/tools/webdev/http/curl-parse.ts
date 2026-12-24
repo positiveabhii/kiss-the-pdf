@@ -1,6 +1,9 @@
 import { appendQuery, emptyRequest, encodeComponent, findHeader, type HttpRequest, type MultipartPart } from "./request-model";
 import { UiError } from "../ui-error";
 import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const en: Translate = makeTranslate(undefined);
 
 /**
  * Splits a shell command into words the way bash would for a pasted cURL
@@ -240,7 +243,7 @@ export type ParsedCurl = { request: HttpRequest; warnings: string[] };
 type DataPiece = { kind: "d" | "data-raw" | "data-binary" | "data-urlencode" | "json"; value: string };
 
 /** Parses a cURL command line into a normalised request plus warnings for anything not carried over. */
-export function parseCurl(command: string): ParsedCurl {
+export function parseCurl(command: string, t: Translate = en): ParsedCurl {
   const words = tokenize(command.trim());
   if (!words.length) throw new Error(msg("Paste a cURL command, for example: curl https://api.example.com/users"));
   let start = 0;
@@ -259,10 +262,10 @@ export function parseCurl(command: string): ParsedCurl {
   const queryAdds: string[] = [];
   let user: string | undefined;
   const warned = new Set<string>();
-  const warn = (msg: string) => {
-    if (!warned.has(msg)) {
-      warned.add(msg);
-      warnings.push(msg);
+  const warn = (text: string) => {
+    if (!warned.has(text)) {
+      warned.add(text);
+      warnings.push(text);
     }
   };
 
@@ -275,8 +278,8 @@ export function parseCurl(command: string): ParsedCurl {
         const idx = value.indexOf(":");
         if (idx < 0) {
           if (value.endsWith(";")) req.headers.push({ name: value.slice(0, -1).trim(), value: "" });
-          else if (value.startsWith("@")) warn(`${flag} ${value} reads headers from a file, which isn't available here. Paste the headers instead.`);
-          else warn(`Ignored header "${value}": a header needs the form "Name: value".`);
+          else if (value.startsWith("@")) warn(t("{flag} {value} reads headers from a file, which isn't available here. Paste the headers instead.", { flag, value }));
+          else warn(t("Ignored header \"{value}\": a header needs the form \"Name: value\".", { value }));
           break;
         }
         const name = value.slice(0, idx).trim();
@@ -302,7 +305,7 @@ export function parseCurl(command: string): ParsedCurl {
       case "form-string": {
         const eq = value.indexOf("=");
         if (eq < 0) {
-          warn(`Ignored form field "${value}": it needs the form name=value.`);
+          warn(t("Ignored form field \"{value}\": it needs the form name=value.", { value }));
           break;
         }
         const name = value.slice(0, eq);
@@ -319,7 +322,7 @@ export function parseCurl(command: string): ParsedCurl {
           }
           if (literal) {
             parts.push({ name, value: path, file: true, contentType });
-            warn(`-F ${name}=<${path} sends the file's contents as a text field; the code attaches it as a file. Adjust if the server expects plain text.`);
+            warn(t("-F {name}=<{path} sends the file's contents as a text field; the code attaches it as a file. Adjust if the server expects plain text.", { name, path }));
           } else parts.push({ name, value: path, file: true, contentType });
         } else {
           let contentType: string | undefined;
@@ -339,7 +342,7 @@ export function parseCurl(command: string): ParsedCurl {
           const existing = req.headers.find((h) => h.name.toLowerCase() === "cookie");
           if (existing) existing.value = `${existing.value}; ${value}`;
           else req.headers.push({ name: "Cookie", value });
-        } else warn(`${flag} ${value} reads cookies from a file, which can't be converted. Add a Cookie header instead.`);
+        } else warn(t("{flag} {value} reads cookies from a file, which can't be converted. Add a Cookie header instead.", { flag, value }));
         break;
       case "A":
         req.headers.push({ name: "User-Agent", value });
@@ -369,7 +372,7 @@ export function parseCurl(command: string): ParsedCurl {
         queryAdds.push(value.startsWith("+") ? value.slice(1) : value);
         break;
       case "x":
-        warn(`Proxy ${value} is not carried over: configure a proxy in your HTTP client or environment (for example HTTPS_PROXY).`);
+        warn(t("Proxy {value} is not carried over: configure a proxy in your HTTP client or environment (for example HTTPS_PROXY).", { value }));
         break;
       case "oauth2-bearer":
         req.headers.push({ name: "Authorization", value: `Bearer ${value}` });
@@ -378,7 +381,7 @@ export function parseCurl(command: string): ParsedCurl {
         req.headers.push({ name: "Range", value: `bytes=${value}` });
         break;
       case "T":
-        warn(`${flag} ${value} uploads a file with PUT. The converted code sends no body; read the file and send it yourself.`);
+        warn(t("{flag} {value} uploads a file with PUT. The converted code sends no body; read the file and send it yourself.", { flag, value }));
         if (!explicitMethod) explicitMethod = "PUT";
         break;
       case "o":
@@ -390,22 +393,22 @@ export function parseCurl(command: string): ParsedCurl {
         break;
       case "m":
       case "connect-timeout":
-        warn(`Timeout ${flag} ${value} is not included in the generated code. Add your client's timeout option if you need one.`);
+        warn(t("Timeout {flag} {value} is not included in the generated code. Add your client's timeout option if you need one.", { flag, value }));
         break;
       case "E":
       case "cacert":
       case "key":
-        warn(`Client certificate option ${flag} is not converted. Configure TLS certificates in your HTTP client.`);
+        warn(t("Client certificate option {flag} is not converted. Configure TLS certificates in your HTTP client.", { flag }));
         break;
       case "digest":
       case "ntlm":
       case "anyauth":
-        warn(`${flag} authentication is not converted; the code uses Basic auth with the same user and password.`);
+        warn(t("{flag} authentication is not converted; the code uses Basic auth with the same user and password.", { flag }));
         break;
       case "basic":
         break;
       default:
-        warn(`Ignored ${flag}${value ? ` ${value}` : ""}: it has no equivalent in the generated code.`);
+        warn(t("Ignored {option}: it has no equivalent in the generated code.", { option: value ? `${flag} ${value}` : flag }));
     }
   };
 
@@ -434,7 +437,7 @@ export function parseCurl(command: string): ParsedCurl {
       if (QUIET.has(name)) continue;
       const opt = LONG[name];
       if (!opt) {
-        warn(`Ignored unknown option --${name}.`);
+        warn(t("Ignored unknown option --{name}.", { name }));
         continue;
       }
       if (opt.arg) {
@@ -451,7 +454,7 @@ export function parseCurl(command: string): ParsedCurl {
         if (QUIET.has(ch)) continue;
         const opt = SHORT[ch];
         if (!opt) {
-          warn(`Ignored unknown option -${ch}.`);
+          warn(t("Ignored unknown option -{ch}.", { ch }));
           continue;
         }
         if (opt.arg) {
@@ -469,12 +472,12 @@ export function parseCurl(command: string): ParsedCurl {
   }
 
   if (!urls.length) throw new Error(msg("No URL found. Add the address to request, for example curl https://api.example.com/users"));
-  if (urls.length > 1) warn(`The command requests ${urls.length} URLs; only the first (${urls[0]}) is converted.`);
+  if (urls.length > 1) warn(t("The command requests {count} URLs; only the first ({first}) is converted.", { count: urls.length, first: urls[0] }));
 
   let url = urls[0];
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
     url = `http://${url}`;
-    warn(`The URL has no scheme, so http:// was assumed (curl does the same).`);
+    warn(t("The URL has no scheme, so http:// was assumed (curl does the same)."));
   }
   for (const q of queryAdds) url = appendQuery(url, q);
 
@@ -482,7 +485,7 @@ export function parseCurl(command: string): ParsedCurl {
     const c = user.indexOf(":");
     if (c < 0) {
       req.auth = { type: "basic", user, password: "" };
-      warn(`-u ${user} has no password; curl would prompt for it. The code uses an empty password.`);
+      warn(t("-u {user} has no password; curl would prompt for it. The code uses an empty password.", { user }));
     } else req.auth = { type: "basic", user: user.slice(0, c), password: user.slice(c + 1) };
   }
 
@@ -493,7 +496,7 @@ export function parseCurl(command: string): ParsedCurl {
     if (p.kind === "json") isJson = true;
     if ((p.kind === "d" || p.kind === "data-binary" || p.kind === "json") && p.value.startsWith("@")) {
       req.bodyFromFile = p.value.slice(1);
-      warn(`The body is read from the file ${p.value.slice(1)}. The code leaves a placeholder; load the file's contents there.`);
+      warn(t("The body is read from the file {value}. The code leaves a placeholder; load the file's contents there.", { value: p.value.slice(1) }));
       pieces.push(`<contents of ${p.value.slice(1)}>`);
       continue;
     }
@@ -504,7 +507,7 @@ export function parseCurl(command: string): ParsedCurl {
       if (eq === 0) pieces.push(encodeComponent(v.slice(1), true));
       else if (eq > 0 && (at < 0 || eq < at)) pieces.push(`${v.slice(0, eq)}=${encodeComponent(v.slice(eq + 1), true)}`);
       else if (at >= 0) {
-        warn(`--data-urlencode ${v} reads a file, which isn't available here; a placeholder is used.`);
+        warn(t("--data-urlencode {v} reads a file, which isn't available here; a placeholder is used.", { v }));
         pieces.push(at === 0 ? "<file contents>" : `${v.slice(0, at)}=<file contents>`);
       } else pieces.push(encodeComponent(v, true));
       continue;
@@ -513,7 +516,7 @@ export function parseCurl(command: string): ParsedCurl {
     pieces.push(p.value);
   }
 
-  if (parts.length && pieces.length) warn("The command mixes -F and -d. curl refuses that; only the -F form fields are converted.");
+  if (parts.length && pieces.length) warn(t("The command mixes -F and -d. curl refuses that; only the -F form fields are converted."));
 
   if (get && pieces.length) {
     url = appendQuery(url, pieces.join("&"));
@@ -535,7 +538,7 @@ export function parseCurl(command: string): ParsedCurl {
         parsed = JSON.parse(text);
         ok = true;
       } catch {
-        warn("The Content-Type is JSON but the body is not valid JSON, so it is sent as plain text.");
+        warn(t("The Content-Type is JSON but the body is not valid JSON, so it is sent as plain text."));
       }
     }
     req.body = ok ? { type: "json", text, value: parsed } : { type: "text", text };

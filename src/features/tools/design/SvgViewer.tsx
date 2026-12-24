@@ -11,6 +11,7 @@ import { inspectSvg, type SvgReport } from "./svg-inspect";
 import { SvgDrop, svgImgSrc, SvgSource, type SvgFile } from "./svg-input";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type Tab = "preview" | "report";
 type Bg = "checker" | "white" | "dark";
@@ -32,7 +33,7 @@ function Report({ r, xml }: { r: SvgReport; xml: string | null }) {
     <div className="kp-scroll space-y-3 overflow-auto lg:max-h-[calc(100dvh-260px)]">
       {xml && (
         <Notice tone="error">
-          <strong>{t("Not well-formed XML.")}</strong> Browsers may refuse to display it. {xml}
+          <strong>{t("Not well-formed XML.")}</strong> {t("Browsers may refuse to display it.")} {t(xml)}
         </Notice>
       )}
       <StatGrid
@@ -41,7 +42,7 @@ function Report({ r, xml }: { r: SvgReport; xml: string | null }) {
           { label: msg("File size"), value: bytes(r.bytes), copy: false },
           { label: msg("Rendered size"), value: r.size ? `${num(r.size.width)} × ${num(r.size.height)} px` : t("Not set") },
           { label: msg("Aspect ratio"), value: r.aspect || "—" },
-          { label: "viewBox", value: r.viewBox ?? "None" },
+          { label: "viewBox", value: r.viewBox ?? t("None") },
           { label: "width / height", value: `${r.width ?? "auto"} / ${r.height ?? "auto"}` },
           { label: msg("Elements"), value: num(r.totalElements), hint: t("{count} with an id", { count: r.ids }), copy: false },
         ]}
@@ -67,11 +68,7 @@ function Report({ r, xml }: { r: SvgReport; xml: string | null }) {
         )}
         {danger > 0 && (
           <p className="mt-2 text-xs text-ink-soft">
-            The preview here is drawn as an image, so nothing ran. To strip scripts and handlers, use the{" "}
-            <Link href="/svg-optimizer" className="font-bold underline">
-              {t("SVG Optimizer")}
-            </Link>
-            .
+            {rich(t("The preview here is drawn as an image, so nothing ran. To strip scripts and handlers, use the <a>SVG Optimizer</a>."), { a: (c) => <Link href="/svg-optimizer" className="font-bold underline">{c}</Link> })}
           </p>
         )}
       </Panel>
@@ -139,7 +136,7 @@ export default function SvgViewer({ view = "preview" }: { view?: string }) {
           </Chip>
         </div>
         {result && "error" in result ? (
-          <Notice tone="error">{t(result.error)}</Notice>
+          <Notice tone="error">{t(result.error ?? "")}</Notice>
         ) : tab === "preview" ? (
           <Panel
             title={size ? `${num(size.width)} × ${num(size.height)} px` : msg("Preview")}

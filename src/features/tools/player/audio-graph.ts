@@ -7,6 +7,8 @@
  *        → compressor (voice clarity / night mode) → [8D panner | dry]
  *        → gain (volume boost up to 300%) → limiter → speakers
  */
+import { msg } from "@/i18n/msg";
+
 
 export interface AudioFx {
   /** 0–3 (1 = 100%). Above 1 the limiter keeps peaks from clipping. */
@@ -51,12 +53,12 @@ export const EQ_BANDS = [
 ];
 
 export const EQ_PRESETS: { id: string; label: string; eq: AudioFx["eq"] }[] = [
-  { id: "flat", label: "Flat", eq: [0, 0, 0, 0, 0] },
-  { id: "movie", label: "Movie", eq: [4, 1, 0, 2, 3] },
-  { id: "music", label: "Music", eq: [3, 1, -1, 1, 3] },
-  { id: "speech", label: "Speech", eq: [-4, -1, 2, 4, 1] },
-  { id: "bass", label: "Bass", eq: [7, 4, 0, 0, 0] },
-  { id: "treble", label: "Treble", eq: [0, 0, 0, 3, 6] },
+  { id: "flat", label: msg("Flat"), eq: [0, 0, 0, 0, 0] },
+  { id: "movie", label: msg("Movie"), eq: [4, 1, 0, 2, 3] },
+  { id: "music", label: msg("Music"), eq: [3, 1, -1, 1, 3] },
+  { id: "speech", label: msg("Speech"), eq: [-4, -1, 2, 4, 1] },
+  { id: "bass", label: msg("Bass"), eq: [7, 4, 0, 0, 0] },
+  { id: "treble", label: msg("Treble"), eq: [0, 0, 0, 3, 6] },
 ];
 
 /** Whether any setting needs the Web Audio chain (otherwise the element plays untouched). */

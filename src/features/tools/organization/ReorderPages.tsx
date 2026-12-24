@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { ArrowDownUp, RotateCcw } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
@@ -28,12 +30,13 @@ export function ReorderEditor({
   items: Item[];
   onChange: (next: Item[]) => void;
 }) {
+  const t = useT();
   const { thumbs, request } = usePageThumbnails(pdfjs);
   const tiles: SortableTile[] = items.map((it) => {
     return {
       id: it.id,
-      label: `Page ${it.index + 1}`,
-      caption: `page ${it.index + 1}`,
+      label: t("Page {n}", { n: it.index + 1 }),
+      caption: t("page {n}", { n: it.index + 1 }),
       thumb: thumbs.get(it.index + 1),
       onVisible: () => request(it.index + 1),
     };
@@ -44,19 +47,19 @@ export function ReorderEditor({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-slate-600">
-          Drag pages into the order you want, or use the arrows (Alt+←/→ on a focused page).
+          {t("Drag pages into the order you want, or use the arrows (Alt+←/→ on a focused page).")}
         </p>
         <div className="flex gap-2">
           <SecondaryButton onClick={() => onChange(items.slice().reverse())}>
-            <ArrowDownUp size={13} aria-hidden="true" /> Reverse
+            <ArrowDownUp size={13} aria-hidden="true" /> {t("Reverse")}
           </SecondaryButton>
           <SecondaryButton onClick={() => onChange(identity(items.length))} disabled={!changed}>
-            <RotateCcw size={13} aria-hidden="true" /> Reset
+            <RotateCcw size={13} aria-hidden="true" /> {t("Reset")}
           </SecondaryButton>
         </div>
       </div>
       <SortablePageGrid
-        ariaLabel="Pages in their new order"
+        ariaLabel={t("Pages in their new order")}
         tiles={tiles}
         onMove={(ids, at) => onChange(moveItems(items, ids, at))}
       />
@@ -66,18 +69,19 @@ export function ReorderEditor({
 
 /** Drag-and-drop page reordering. Each page keeps its own rotation. */
 export default function ReorderPages() {
+  const t = useT();
   const order = usePerFileState<Item[]>();
 
   return (
     <SimplePdfTool
       preview
-      actionLabel="Save new order"
-      processingMessage="Reordering pages…"
+      actionLabel={msg("Save new order")}
+      processingMessage={msg("Reordering pages…")}
       onReset={order.reset}
       validate={(doc) => {
-        if (doc.pageCount < 2) return "This PDF has only one page.";
+        if (doc.pageCount < 2) return msg("This PDF has only one page.");
         const items = order.get(doc.file, identity(doc.pageCount));
-        return items.every((it, i) => it.index === i) ? "Move at least one page first." : null;
+        return items.every((it, i) => it.index === i) ? msg("Move at least one page first.") : null;
       }}
       options={(doc) => (
         <ReorderEditor
@@ -95,8 +99,8 @@ export default function ReorderPages() {
           kind: "file",
           data,
           fileName: outputName(file, "reordered"),
-          title: "Pages reordered",
-          summary: `${pageCount} pages; ${moved} changed position.`,
+          title: msg("Pages reordered"),
+          summary: t("{count} pages; {moved} changed position.", { count: pageCount, moved }),
         };
       }}
     />

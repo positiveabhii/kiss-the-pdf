@@ -4,6 +4,8 @@ import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from
 import { diffUtcDays } from "@/features/tools/business/finance/extra-formulas";
 import { countWorkingDays, parseYMD } from "./date-core";
 import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 
 const nextNewYear = `${new Date().getUTCFullYear() + 1}-01-01`;
 
@@ -12,7 +14,7 @@ const FIELDS: CalcField[] = [
   { key: "from", label: msg("Count from (reference date)"), kind: "date", default: "today" },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const from = v.s("from");
   const target = v.s("target");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(target)) {
@@ -36,13 +38,13 @@ function compute(v: CalcValues): CalcResult {
 
   return {
     primary: {
-      label: diff > 0 ? `Days until ${target}` : diff < 0 ? `Days since ${target}` : msg("Same calendar day"),
-      value: `${absDays.toLocaleString("en-US")} days`,
-      sub: `${targetWeekday} · ${weeks} weeks, ${remDays} days`,
+      label: diff > 0 ? t("Days until {date}", { date: target }) : diff < 0 ? t("Days since {date}", { date: target }) : msg("Same calendar day"),
+      value: t("{count} days", { count: absDays.toLocaleString("en-US") }),
+      sub: `${targetWeekday} · ${t("{weeks} weeks, {days} days", { weeks: String(weeks), days: String(remDays) })}`,
     },
     items: [
-      { label: msg("Total weeks"), value: `${weeks} wk ${remDays} d` },
-      { label: msg("Weekdays (Mon–Fri)"), value: workDays !== null ? String(workDays) : "Range > 25,000 days" },
+      { label: msg("Total weeks"), value: t("{weeks} wk {days} d", { weeks: String(weeks), days: String(remDays) }) },
+      { label: msg("Weekdays (Mon–Fri)"), value: workDays !== null ? String(workDays) : t("Range > 25,000 days") },
       { label: msg("Hours"), value: (absDays * 24).toLocaleString("en-US") },
       { label: msg("Minutes"), value: (absDays * 1440).toLocaleString("en-US") },
       { label: msg("Seconds"), value: (absDays * 86400).toLocaleString("en-US") },
@@ -51,5 +53,6 @@ function compute(v: CalcValues): CalcResult {
 }
 
 export default function DaysUntilCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const t = useT();
+  return <CalculatorTool fields={FIELDS} compute={(v) => compute(v, t)} />;
 }

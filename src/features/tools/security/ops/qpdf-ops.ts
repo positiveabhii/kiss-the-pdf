@@ -11,6 +11,7 @@ import {
   type EncryptOptions,
   type ShowEncryptionReport,
 } from "./qpdf-args";
+import { msg } from "@/i18n/msg";
 
 /**
  * Encryption / decryption through qpdf (bytes in → bytes out).
@@ -71,7 +72,7 @@ export async function verifyEncryption(
   const report = parseShowEncryption(owner.result.stdout);
   const permissions = report?.permissions ?? info.permissions;
   if (!info.encrypted || !permissions) {
-    throw new Error("The output file doesn't contain the expected encryption dictionary.");
+    throw new Error(msg("The output file doesn't contain the expected encryption dictionary."));
   }
   return {
     permissions,
@@ -96,7 +97,7 @@ export async function encryptPdf(
   opts: EncryptOptions,
   run: QpdfRunner = runQpdf
 ): Promise<EncryptResult> {
-  if (!opts.ownerPassword) throw new Error("An owner password is required.");
+  if (!opts.ownerPassword) throw new Error(msg("An owner password is required."));
   const r = await run(bytes, buildEncryptArgs(opts));
   if (!r.output) throw qpdfFailure(r, "Encryption");
   const data = r.output;
@@ -146,8 +147,8 @@ export async function unlockPdf(
     if (isInvalidPasswordError(check.result) || !check.result.stderr.trim()) {
       throw new UserFacingError(
         password
-          ? "That password is incorrect. Check for typos, Caps Lock and keyboard layout, then try again."
-          : "This PDF needs a password to open. Enter it above."
+          ? msg("That password is incorrect. Check for typos, Caps Lock and keyboard layout, then try again.")
+          : msg("This PDF needs a password to open. Enter it above.")
       );
     }
     throw qpdfFailure(check.result, "Opening the file");
@@ -155,6 +156,6 @@ export async function unlockPdf(
   const r = await run(bytes, buildDecryptArgs(password));
   if (!r.output) throw qpdfFailure(r, "Decryption");
   const after = await readEncryptionInfo(r.output);
-  if (after.encrypted) throw new Error("The output is still encrypted; nothing was removed.");
+  if (after.encrypted) throw new Error(msg("The output is still encrypted; nothing was removed."));
   return r.output;
 }

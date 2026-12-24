@@ -1,5 +1,6 @@
 /** UUID (RFC 9562) v4 / v7 generation and decoding, and Nano ID generation with collision maths. */
 import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 
@@ -155,37 +156,53 @@ export function idsForCollision(bits: number, p = 0.01): number {
   return Math.sqrt(2 * Math.log(1 / (1 - p))) * Math.pow(2, bits / 2);
 }
 
+const UNITS: { seconds: number; one: string; many: string }[] = [
+  { seconds: 31557600, one: msg("{count} year"), many: msg("{count} years") },
+  { seconds: 86400, one: msg("{count} day"), many: msg("{count} days") },
+  { seconds: 3600, one: msg("{count} hour"), many: msg("{count} hours") },
+  { seconds: 60, one: msg("{count} minute"), many: msg("{count} minutes") },
+  { seconds: 1, one: msg("{count} second"), many: msg("{count} seconds") },
+];
+
+const english: Translate = makeTranslate(undefined);
+
 /** Human span for `seconds`, e.g. "41 million years" or "3 days". */
-export function humanSpan(seconds: number): string {
-  if (!Number.isFinite(seconds)) return "longer than the age of the universe";
-  const units: [number, string][] = [
-    [31557600, "year"],
-    [86400, "day"],
-    [3600, "hour"],
-    [60, "minute"],
-    [1, "second"],
-  ];
-  if (seconds < 1) return "less than a second";
-  for (const [s, name] of units) {
-    if (seconds >= s) {
-      const v = seconds / s;
-      if (name === "year" && v >= 1e3) return `${bigWords(v)} years`;
+export function humanSpan(seconds: number, t: Translate = english, tag = "en-US"): string {
+  if (!Number.isFinite(seconds)) return t("longer than the age of the universe");
+  if (seconds < 1) return t("less than a second");
+  for (const u of UNITS) {
+    if (seconds >= u.seconds) {
+      const v = seconds / u.seconds;
+      if (u.seconds === 31557600 && v >= 1e3) return t("{count} years", { count: bigWords(v, t) });
       const r = Math.round(v);
-      return `${r.toLocaleString("en-US")} ${name}${r === 1 ? "" : "s"}`;
+      return t(r === 1 ? u.one : u.many, { count: r.toLocaleString(tag) });
     }
   }
   return "";
 }
 
+const MAGNITUDES = [
+  "",
+  msg("{count} thousand"),
+  msg("{count} million"),
+  msg("{count} billion"),
+  msg("{count} trillion"),
+  msg("{count} quadrillion"),
+  msg("{count} quintillion"),
+  msg("{count} sextillion"),
+  msg("{count} septillion"),
+  msg("{count} octillion"),
+  msg("{count} nonillion"),
+  msg("{count} decillion"),
+];
+
 /** 41_400_000 → "41 million"; works up to decillions, then scientific notation. */
-export function bigWords(n: number): string {
-  const names = ["", "thousand", "million", "billion", "trillion", "quadrillion", "quintillion", "sextillion", "septillion", "octillion", "nonillion", "decillion"];
+export function bigWords(n: number, t: Translate = english): string {
   let i = 0;
-  while (n >= 1000 && i < names.length - 1) {
+  while (n >= 1000 && i < MAGNITUDES.length - 1) {
     n /= 1000;
     i++;
   }
-  if (n >= 1000) return `${n.toExponential(1)} ${names[i]}`;
-  const r = n >= 100 ? Math.round(n) : Math.round(n * 10) / 10;
-  return `${r}${names[i] ? " " + names[i] : ""}`;
+  const count = n >= 1000 ? n.toExponential(1) : String(n >= 100 ? Math.round(n) : Math.round(n * 10) / 10);
+  return MAGNITUDES[i] ? t(MAGNITUDES[i], { count }) : count;
 }

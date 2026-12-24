@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "./errors";
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
 import { assemblePdf, type OpOptions, type PagePlanItem } from "./assemble";
 
@@ -9,7 +11,7 @@ import { assemblePdf, type OpOptions, type PagePlanItem } from "./assemble";
 function checkPages(pages: number[], pageCount: number) {
   for (const p of pages) {
     if (!Number.isInteger(p) || p < 1 || p > pageCount) {
-      throw new UserFacingError(`Page ${p} doesn't exist — this PDF has ${pageCount} pages.`);
+      throw new TemplatedError(msg("Page {page} doesn't exist — this PDF has {count} pages."), { page: p, count: pageCount });
     }
   }
 }
@@ -27,7 +29,7 @@ export function extractPages(bytes: Uint8Array, pages: number[], opts: OpOptions
   return build(
     bytes,
     (count) => {
-      if (pages.length === 0) throw new UserFacingError("Select at least one page to extract.");
+      if (pages.length === 0) throw new UserFacingError(msg("Select at least one page to extract."));
       checkPages(pages, count);
       return Array.from(new Set(pages)).sort((a, b) => a - b).map((p) => page(p - 1));
     },
@@ -40,12 +42,12 @@ export function deletePages(bytes: Uint8Array, pages: number[], opts: OpOptions 
   return build(
     bytes,
     (count) => {
-      if (pages.length === 0) throw new UserFacingError("Select at least one page to delete.");
+      if (pages.length === 0) throw new UserFacingError(msg("Select at least one page to delete."));
       checkPages(pages, count);
       const drop = new Set(pages);
       const keep = Array.from({ length: count }, (_, i) => i).filter((i) => !drop.has(i + 1));
       if (keep.length === 0) {
-        throw new UserFacingError("You can't delete every page — a PDF needs at least one page.");
+        throw new UserFacingError(msg("You can't delete every page — a PDF needs at least one page."));
       }
       return keep.map((i) => page(i));
     },
@@ -78,10 +80,10 @@ export function duplicatePages(
   return build(
     bytes,
     (count) => {
-      if (pages.length === 0) throw new UserFacingError("Select at least one page to duplicate.");
+      if (pages.length === 0) throw new UserFacingError(msg("Select at least one page to duplicate."));
       checkPages(pages, count);
       const n = Math.floor(copies);
-      if (!(n >= 1 && n <= 10)) throw new UserFacingError("Choose between 1 and 10 copies.");
+      if (!(n >= 1 && n <= 10)) throw new UserFacingError(msg("Choose between 1 and 10 copies."));
       const chosen = Array.from(new Set(pages)).sort((a, b) => a - b);
       const set = new Set(chosen);
       const plan: PagePlanItem[] = [];

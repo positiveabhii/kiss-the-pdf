@@ -4,6 +4,7 @@ import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/Cal
 import { num } from "@/features/tools/kit/format";
 import { DIST_TO_METERS, SPEED_TO_MPS } from "@/features/tools/business/finance/extra-formulas";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
 
 const n = (v: number) => num(v, 4);
 
@@ -77,7 +78,7 @@ function speedCompute(v: CalcValues): CalcResult {
   };
 }
 
-function distanceCompute(v: CalcValues): CalcResult {
+function distanceCompute(v: CalcValues, t: Translate): CalcResult {
   const spd = v.n("speed");
   const sUnit = v.s("sUnit");
   const totalSec = (v.n("hours") || 0) * 3600 + (v.n("minutes") || 0) * 60 + (v.n("seconds") || 0);
@@ -86,7 +87,7 @@ function distanceCompute(v: CalcValues): CalcResult {
 
   const meters = spd * SPEED_TO_MPS[sUnit] * totalSec;
   return {
-    primary: { label: msg("Distance covered"), value: `${n(meters / 1000)} km`, sub: `${n(meters / 1609.344)} miles · ${n(meters)} m` },
+    primary: { label: msg("Distance covered"), value: `${n(meters / 1000)} km`, sub: `${t("{count} miles", { count: n(meters / 1609.344) })} · ${n(meters)} m` },
     items: [
       { label: msg("Kilometres"), value: `${n(meters / 1000)} km` },
       { label: msg("Miles"), value: `${n(meters / 1609.344)} mi` },
@@ -96,7 +97,7 @@ function distanceCompute(v: CalcValues): CalcResult {
   };
 }
 
-function timeCompute(v: CalcValues): CalcResult {
+function timeCompute(v: CalcValues, t: Translate): CalcResult {
   const dist = v.n("dist");
   const dUnit = v.s("dUnit");
   const spd = v.n("speed");
@@ -106,7 +107,7 @@ function timeCompute(v: CalcValues): CalcResult {
   const mps = spd * SPEED_TO_MPS[sUnit];
   const totalSec = meters / mps;
   return {
-    primary: { label: msg("Travel time"), value: fmtDuration(totalSec), sub: `${n(totalSec / 3600)} hours (${n(totalSec / 60)} minutes)` },
+    primary: { label: msg("Travel time"), value: fmtDuration(totalSec), sub: t("{hours} hours ({minutes} minutes)", { hours: n(totalSec / 3600), minutes: n(totalSec / 60) }) },
     items: [
       { label: msg("Hours (decimal)"), value: `${n(totalSec / 3600)} hr` },
       { label: msg("Minutes (decimal)"), value: `${n(totalSec / 60)} min` },

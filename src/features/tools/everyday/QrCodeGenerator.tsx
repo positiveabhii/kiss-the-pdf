@@ -27,6 +27,7 @@ import { EYE_BALLS, EYE_FRAMES, filledFrame, FRAME_STYLES, MODULE_SHAPES, styled
 import { QR_DESIGNS, type QrDesign } from "./qr-templates";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type Kind = "url" | "text" | "wifi" | "vcard" | "email" | "sms" | "phone" | "whatsapp" | "location" | "upi" | "event";
 
@@ -81,7 +82,7 @@ function payloadFor(kind: Kind, f: Form): string {
     case "url":
       return normaliseUrl(f.url);
     case "text":
-      if (!f.text) throw new Error("Type the text to encode.");
+      if (!f.text) throw new Error(msg("Type the text to encode."));
       return f.text;
     case "wifi":
       return wifiPayload(f.wifi);
@@ -96,7 +97,7 @@ function payloadFor(kind: Kind, f: Form): string {
     case "whatsapp":
       return whatsappPayload(f.whatsapp.number, f.whatsapp.message);
     case "location":
-      if (!f.location.lat || !f.location.lng) throw new Error("Enter a latitude and longitude, or use your current location.");
+      if (!f.location.lat || !f.location.lng) throw new Error(msg("Enter a latitude and longitude, or use your current location."));
       return geoPayload(Number(f.location.lat), Number(f.location.lng), f.location.label.trim() || undefined);
     case "upi":
       return upiPayload(f.upi);
@@ -210,17 +211,17 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
 
   const useMyLocation = () => {
     setGeoError(null);
-    if (!navigator.geolocation) return setGeoError("Your browser can't share its location. Type the coordinates instead.");
+    if (!navigator.geolocation) return setGeoError(msg("Your browser can't share its location. Type the coordinates instead."));
     navigator.geolocation.getCurrentPosition(
       (p) => patch("location", { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }),
-      () => setGeoError("Location permission was denied or unavailable. Type the coordinates instead."),
+      () => setGeoError(msg("Location permission was denied or unavailable. Type the coordinates instead.")),
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
   const input = (id: string, label: string, value: string, onChange: (v: string) => void, opts: { placeholder?: string; type?: string; hint?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] } = {}) => (
     <Field label={label} htmlFor={id} hint={opts.hint}>
-      <TextInput id={id} type={opts.type ?? "text"} value={value} placeholder={opts.placeholder} inputMode={opts.inputMode} onChange={(e) => onChange(e.target.value)} />
+      <TextInput id={id} type={opts.type ?? "text"} value={value} placeholder={opts.placeholder && t(opts.placeholder)} inputMode={opts.inputMode} onChange={(e) => onChange(e.target.value)} />
     </Field>
   );
 
@@ -231,24 +232,24 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
           <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label={t("QR code type")}>
             {KINDS.map((k) => (
               <Chip key={k.id} active={kind === k.id} onClick={() => setKind(k.id)}>
-                {k.label}
+                {t(k.label)}
               </Chip>
             ))}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {kind === "url" && <div className="sm:col-span-2">{input("qr-url", "Website address", form.url, (v) => set("url", v), { placeholder: "https://example.com", type: "url", hint: "https:// is added if you leave it out." })}</div>}
+            {kind === "url" && <div className="sm:col-span-2">{input("qr-url", msg("Website address"), form.url, (v) => set("url", v), { placeholder: "https://example.com", type: "url", hint: "https:// is added if you leave it out." })}</div>}
             {kind === "text" && (
               <div className="sm:col-span-2">
-                <Field label={msg("Text")} htmlFor="qr-text" hint={`${form.text.length} characters`}>
+                <Field label={msg("Text")} htmlFor="qr-text" hint={t("{count} characters", { count: form.text.length })}>
                   <TextArea id="qr-text" rows={5} value={form.text} onChange={(e) => set("text", e.target.value)} placeholder={t("Any text: a note, a code, a serial number…")} />
                 </Field>
               </div>
             )}
             {kind === "wifi" && (
               <>
-                {input("qr-ssid", "Network name (SSID)", form.wifi.ssid, (v) => patch("wifi", { ssid: v }), { placeholder: "Home WiFi" })}
-                {form.wifi.security !== "nopass" && input("qr-pass", "Password", form.wifi.password, (v) => patch("wifi", { password: v }))}
+                {input("qr-ssid", msg("Network name (SSID)"), form.wifi.ssid, (v) => patch("wifi", { ssid: v }), { placeholder: msg("Home WiFi") })}
+                {form.wifi.security !== "nopass" && input("qr-pass", msg("Password"), form.wifi.password, (v) => patch("wifi", { password: v }))}
                 <Field label={msg("Security")} htmlFor="qr-sec">
                   <Select
                     id="qr-sec"
@@ -268,25 +269,25 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             )}
             {kind === "vcard" && (
               <>
-                {input("qr-fn", "First name", form.vcard.firstName, (v) => patch("vcard", { firstName: v }))}
-                {input("qr-ln", "Last name", form.vcard.lastName, (v) => patch("vcard", { lastName: v }))}
-                {input("qr-mob", "Mobile", form.vcard.mobile, (v) => patch("vcard", { mobile: v }), { type: "tel", placeholder: "+91 98123 45678" })}
-                {input("qr-tel", "Work phone", form.vcard.phone, (v) => patch("vcard", { phone: v }), { type: "tel" })}
-                {input("qr-em", "Email", form.vcard.email, (v) => patch("vcard", { email: v }), { type: "email" })}
-                {input("qr-web", "Website", form.vcard.website, (v) => patch("vcard", { website: v }), { type: "url" })}
-                {input("qr-org", "Company", form.vcard.org, (v) => patch("vcard", { org: v }))}
-                {input("qr-title", "Job title", form.vcard.title, (v) => patch("vcard", { title: v }))}
-                <div className="sm:col-span-2">{input("qr-street", "Street address", form.vcard.street, (v) => patch("vcard", { street: v }))}</div>
-                {input("qr-city", "City", form.vcard.city, (v) => patch("vcard", { city: v }))}
-                {input("qr-region", "State / region", form.vcard.region, (v) => patch("vcard", { region: v }))}
-                {input("qr-pc", "Postcode / PIN", form.vcard.postcode, (v) => patch("vcard", { postcode: v }))}
-                {input("qr-country", "Country", form.vcard.country, (v) => patch("vcard", { country: v }))}
+                {input("qr-fn", msg("First name"), form.vcard.firstName, (v) => patch("vcard", { firstName: v }))}
+                {input("qr-ln", msg("Last name"), form.vcard.lastName, (v) => patch("vcard", { lastName: v }))}
+                {input("qr-mob", msg("Mobile"), form.vcard.mobile, (v) => patch("vcard", { mobile: v }), { type: "tel", placeholder: "+91 98123 45678" })}
+                {input("qr-tel", msg("Work phone"), form.vcard.phone, (v) => patch("vcard", { phone: v }), { type: "tel" })}
+                {input("qr-em", msg("Email"), form.vcard.email, (v) => patch("vcard", { email: v }), { type: "email" })}
+                {input("qr-web", msg("Website"), form.vcard.website, (v) => patch("vcard", { website: v }), { type: "url" })}
+                {input("qr-org", msg("Company"), form.vcard.org, (v) => patch("vcard", { org: v }))}
+                {input("qr-title", msg("Job title"), form.vcard.title, (v) => patch("vcard", { title: v }))}
+                <div className="sm:col-span-2">{input("qr-street", msg("Street address"), form.vcard.street, (v) => patch("vcard", { street: v }))}</div>
+                {input("qr-city", msg("City"), form.vcard.city, (v) => patch("vcard", { city: v }))}
+                {input("qr-region", msg("State / region"), form.vcard.region, (v) => patch("vcard", { region: v }))}
+                {input("qr-pc", msg("Postcode / PIN"), form.vcard.postcode, (v) => patch("vcard", { postcode: v }))}
+                {input("qr-country", msg("Country"), form.vcard.country, (v) => patch("vcard", { country: v }))}
               </>
             )}
             {kind === "email" && (
               <>
-                {input("qr-to", "Send to", form.email.to, (v) => patch("email", { to: v }), { type: "email", placeholder: "hello@example.com" })}
-                {input("qr-sub", "Subject", form.email.subject, (v) => patch("email", { subject: v }))}
+                {input("qr-to", msg("Send to"), form.email.to, (v) => patch("email", { to: v }), { type: "email", placeholder: "hello@example.com" })}
+                {input("qr-sub", msg("Subject"), form.email.subject, (v) => patch("email", { subject: v }))}
                 <div className="sm:col-span-2">
                   <Field label={msg("Message")} htmlFor="qr-body">
                     <TextArea id="qr-body" rows={3} value={form.email.body} onChange={(e) => patch("email", { body: e.target.value })} />
@@ -296,7 +297,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             )}
             {kind === "sms" && (
               <>
-                {input("qr-smsn", "Phone number", form.sms.number, (v) => patch("sms", { number: v }), { type: "tel", placeholder: "+919812345678" })}
+                {input("qr-smsn", msg("Phone number"), form.sms.number, (v) => patch("sms", { number: v }), { type: "tel", placeholder: "+919812345678" })}
                 <div className="sm:col-span-2">
                   <Field label={msg("Message")} htmlFor="qr-smsm">
                     <TextArea id="qr-smsm" rows={3} value={form.sms.message} onChange={(e) => patch("sms", { message: e.target.value })} />
@@ -304,10 +305,10 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 </div>
               </>
             )}
-            {kind === "phone" && input("qr-phone", "Phone number", form.phone, (v) => set("phone", v), { type: "tel", placeholder: "+1 555 010 0199", hint: msg("Include the country code so it works from abroad.") })}
+            {kind === "phone" && input("qr-phone", msg("Phone number"), form.phone, (v) => set("phone", v), { type: "tel", placeholder: "+1 555 010 0199", hint: msg("Include the country code so it works from abroad.") })}
             {kind === "whatsapp" && (
               <>
-                {input("qr-wa", "WhatsApp number", form.whatsapp.number, (v) => patch("whatsapp", { number: v }), { type: "tel", placeholder: "919812345678", hint: msg("Country code first, no + or spaces needed.") })}
+                {input("qr-wa", msg("WhatsApp number"), form.whatsapp.number, (v) => patch("whatsapp", { number: v }), { type: "tel", placeholder: "919812345678", hint: msg("Country code first, no + or spaces needed.") })}
                 <div className="sm:col-span-2">
                   <Field label={msg("Pre-filled message (optional)")} htmlFor="qr-wam">
                     <TextArea id="qr-wam" rows={2} value={form.whatsapp.message} onChange={(e) => patch("whatsapp", { message: e.target.value })} />
@@ -317,9 +318,9 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             )}
             {kind === "location" && (
               <>
-                {input("qr-lat", "Latitude", form.location.lat, (v) => patch("location", { lat: v }), { inputMode: "decimal", placeholder: "28.6139" })}
-                {input("qr-lng", "Longitude", form.location.lng, (v) => patch("location", { lng: v }), { inputMode: "decimal", placeholder: "77.2090" })}
-                {input("qr-place", "Place name (optional)", form.location.label, (v) => patch("location", { label: v }))}
+                {input("qr-lat", msg("Latitude"), form.location.lat, (v) => patch("location", { lat: v }), { inputMode: "decimal", placeholder: "28.6139" })}
+                {input("qr-lng", msg("Longitude"), form.location.lng, (v) => patch("location", { lng: v }), { inputMode: "decimal", placeholder: "77.2090" })}
+                {input("qr-place", msg("Place name (optional)"), form.location.label, (v) => patch("location", { label: v }))}
                 <div className="flex items-end">
                   <button type="button" onClick={useMyLocation} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
                     <Crosshair size={14} />{" "}{t("Use my location")}
@@ -327,17 +328,17 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
                 </div>
                 {geoError && (
                   <div className="sm:col-span-2">
-                    <Notice tone="warning">{geoError}</Notice>
+                    <Notice tone="warning">{t(geoError)}</Notice>
                   </div>
                 )}
               </>
             )}
             {kind === "upi" && (
               <>
-                {input("qr-vpa", "UPI ID (VPA)", form.upi.vpa, (v) => patch("upi", { vpa: v }), { placeholder: "yourname@okhdfcbank" })}
-                {input("qr-pn", "Payee name", form.upi.name, (v) => patch("upi", { name: v }), { placeholder: "As on your bank account" })}
-                {input("qr-am", "Amount in ₹ (optional)", form.upi.amount, (v) => patch("upi", { amount: v }), { inputMode: "decimal", placeholder: "Leave empty to let the payer enter it" })}
-                {input("qr-tn", "Note (optional)", form.upi.note, (v) => patch("upi", { note: v }), { placeholder: "Invoice 1042" })}
+                {input("qr-vpa", msg("UPI ID (VPA)"), form.upi.vpa, (v) => patch("upi", { vpa: v }), { placeholder: "yourname@okhdfcbank" })}
+                {input("qr-pn", msg("Payee name"), form.upi.name, (v) => patch("upi", { name: v }), { placeholder: msg("As on your bank account") })}
+                {input("qr-am", msg("Amount in ₹ (optional)"), form.upi.amount, (v) => patch("upi", { amount: v }), { inputMode: "decimal", placeholder: msg("Leave empty to let the payer enter it") })}
+                {input("qr-tn", msg("Note (optional)"), form.upi.note, (v) => patch("upi", { note: v }), { placeholder: msg("Invoice 1042") })}
                 <div className="sm:col-span-2">
                   <Notice>
                     {t("Works with Google Pay, PhonePe, Paytm, BHIM and every UPI app. Money goes straight to the UPI ID you type; this page never sees it. Scan your code and pay ₹1 to yourself before printing it.")}
@@ -347,14 +348,14 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             )}
             {kind === "event" && (
               <>
-                <div className="sm:col-span-2">{input("qr-ev", "Event title", form.event.title, (v) => patch("event", { title: v }))}</div>
+                <div className="sm:col-span-2">{input("qr-ev", msg("Event title"), form.event.title, (v) => patch("event", { title: v }))}</div>
                 <Field label={form.event.allDay ? msg("Start date") : msg("Starts")} htmlFor="qr-evs">
                   <TextInput id="qr-evs" type={form.event.allDay ? "date" : "datetime-local"} value={form.event.allDay ? form.event.start.slice(0, 10) : form.event.start} onChange={(e) => patch("event", { start: e.target.value })} className="font-mono" />
                 </Field>
                 <Field label={form.event.allDay ? msg("End date") : msg("Ends")} htmlFor="qr-eve">
                   <TextInput id="qr-eve" type={form.event.allDay ? "date" : "datetime-local"} value={form.event.allDay ? form.event.end.slice(0, 10) : form.event.end} onChange={(e) => patch("event", { end: e.target.value })} className="font-mono" />
                 </Field>
-                {input("qr-evl", "Location", form.event.location, (v) => patch("event", { location: v }))}
+                {input("qr-evl", msg("Location"), form.event.location, (v) => patch("event", { location: v }))}
                 <div className="flex items-end pb-2">
                   <Checkbox id="qr-allday" label={msg("All-day event")} checked={form.event.allDay} onChange={(v) => patch("event", { allDay: v })} />
                 </div>
@@ -478,7 +479,7 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
 
       <div className="min-w-0 space-y-3">
         <Panel
-          title={shown.version ? `Preview · version ${shown.version} · ${shown.modules}×${shown.modules}` : msg("Preview")}
+          title={shown.version ? t("Preview · version {version} · {modules}×{modules}", { version: String(shown.version), modules: String(shown.modules) }) : msg("Preview")}
           actions={shown.payload ? <CopyButton text={shown.payload} label={msg("Copy data")} /> : undefined}
         >
           <div className={cn("mx-auto flex min-h-[240px] w-full max-w-[340px] items-center justify-center rounded-lg", transparent && "kp-checker")}>
@@ -493,8 +494,8 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
             <DownloadButton primary data={() => shown.svg} fileName={`${fileBase}.svg`} mime="image/svg+xml" label="SVG" className={cn("bg-white !text-ink", !shown.svg && "pointer-events-none opacity-40")} />
           </div>
         </Panel>
-        {result.error && <Notice tone="warning">{result.error}</Notice>}
-        {!result.error && ratio < 3 && <Notice tone="warning">The two colours are too similar ({ratio.toFixed(1)}:1). Many scanners need strong contrast; aim for at least 4:1.</Notice>}
+        {result.error && <Notice tone="warning">{t(result.error)}</Notice>}
+        {!result.error && ratio < 3 && <Notice tone="warning">{t("The two colours are too similar ({ratio}:1). Many scanners need strong contrast; aim for at least 4:1.", { ratio: ratio.toFixed(1) })}</Notice>}
         {!result.error && weakEyes(look) && <Notice tone="warning">{t("Circle eye frames with square centres are harder for some scanners. Pick a round or rounded eye centre for print.")}</Notice>}
         {!result.error && look.caption.trim() && contrastRatio(filledFrame(look.frame) ? look.frameText : look.frameColor, filledFrame(look.frame) ? look.frameColor : look.light) < 4.5 && (
           <Notice tone="warning">{t("The caption is hard to read on its background. Choose colours with more contrast.")}</Notice>
@@ -507,11 +508,13 @@ export default function QrCodeGenerator({ type = "url" }: { type?: string }) {
           </details>
         )}
         <p className="text-xs text-ink-soft">
-          Codes are static: they never expire and don&apos;t pass through any redirect service. Need the code inside a document?{" "}
-          <Link href="/add-qr-code" className="font-bold text-violet underline">
-            {t("Add a QR code to a PDF")}
-          </Link>
-          .
+          {rich(t("Codes are static: they never expire and don\'t pass through any redirect service. Need the code inside a document? <a>Add a QR code to a PDF</a>."), {
+            a: (c) => (
+              <Link href="/add-qr-code" className="font-bold text-violet underline">
+                {c}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </div>

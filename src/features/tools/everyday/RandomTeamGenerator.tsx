@@ -27,26 +27,26 @@ export default function RandomTeamGenerator() {
   const people = parseList(text);
   const caps = parseList(captains);
   const teamNames = parseList(names);
-  const label = (i: number) => teamNames[i] || `Team ${i + 1}`;
+  const label = (i: number) => teamNames[i] || t("Team {number}", { number: i + 1 });
 
   const make = () => {
     try {
       const unique = [...new Set(people)];
       setTeams(makeTeams(unique, by, n, undefined, caps.filter((c) => c)));
-      setError(unique.length < people.length ? `Removed ${people.length - unique.length} duplicate name(s).` : null);
+      setError(unique.length < people.length ? t("Removed {count} duplicate name(s).", { count: people.length - unique.length }) : null);
     } catch (e) {
       setTeams(null);
       setError(e instanceof Error ? e.message : String(e));
     }
   };
 
-  const asText = () => (teams ?? []).map((t, i) => `${label(i)} (${t.length}): ${t.join(", ")}`).join("\n");
-  const asCsv = () => ["Team,Name", ...(teams ?? []).flatMap((t, i) => t.map((p) => `"${label(i).replace(/"/g, '""')}","${p.replace(/"/g, '""')}"`))].join("\n");
+  const asText = () => (teams ?? []).map((team, i) => `${label(i)} (${team.length}): ${team.join(", ")}`).join("\n");
+  const asCsv = () => ["Team,Name", ...(teams ?? []).flatMap((team, i) => team.map((p) => `"${label(i).replace(/"/g, '""')}","${p.replace(/"/g, '""')}"`))].join("\n");
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <div className="kp-scroll min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm lg:max-h-[calc(100dvh-170px)] lg:overflow-auto">
-        <Field label={`People · ${people.length}`} htmlFor="tg-people" hint={msg("One per line, or comma-separated.")}>
+        <Field label={t("People · {count}", { count: people.length })} htmlFor="tg-people" hint={msg("One per line, or comma-separated.")}>
           <TextArea id="tg-people" rows={8} value={text} onChange={(e) => setText(e.target.value)} className="kp-scroll font-mono text-[13px]" />
         </Field>
         <SegmentedControl
@@ -74,10 +74,10 @@ export default function RandomTeamGenerator() {
       </div>
 
       <div className="min-w-0 space-y-3">
-        {error && <Notice tone={teams ? "info" : "warning"}>{error}</Notice>}
+        {error && <Notice tone={teams ? "info" : "warning"}>{t(error)}</Notice>}
         {teams ? (
           <Panel
-            title={`${teams.length} teams`}
+            title={t("{count} teams", { count: teams.length })}
             actions={
               <>
                 <DownloadButton data={asCsv} fileName="teams.csv" mime="text/csv;charset=utf-8" label="CSV" />
@@ -86,13 +86,13 @@ export default function RandomTeamGenerator() {
             }
           >
             <div className="kp-scroll grid max-h-[calc(100dvh-250px)] gap-3 overflow-auto sm:grid-cols-2 xl:grid-cols-3" aria-live="polite">
-              {teams.map((t, i) => (
+              {teams.map((team, i) => (
                 <div key={i} className={`rounded-lg border-2 border-ink p-3 ${TONES[i % TONES.length]}`}>
                   <p className="mb-1.5 flex items-baseline justify-between font-display text-sm font-extrabold text-ink">
-                    {label(i)} <span className="font-mono text-[11px] text-ink-muted">{t.length}</span>
+                    {label(i)} <span className="font-mono text-[11px] text-ink-muted">{team.length}</span>
                   </p>
                   <ul className="space-y-0.5 text-sm text-ink">
-                    {t.map((p, j) => (
+                    {team.map((p, j) => (
                       <li key={`${p}-${j}`} className={j === 0 && caps.includes(p) ? "font-bold" : ""}>
                         {p}
                         {j === 0 && caps.includes(p) ? t(" (captain)") : ""}

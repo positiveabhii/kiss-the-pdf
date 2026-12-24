@@ -13,6 +13,8 @@
  * in the browser and keeps nothing.
  */
 import { STRENGTH_RANKS } from "./strength-dict";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 export type PatternKind = "dictionary" | "sequence" | "repeat" | "keyboard" | "date" | "year" | "bruteforce";
 
@@ -24,6 +26,8 @@ export type Match = {
   guesses: number;
   /** Plain-language description, e.g. "common password (#3)". */
   label: string;
+  /** A dictionary word disguised with look-alike symbols. */
+  leet?: boolean;
 };
 
 export type StrengthResult = {
@@ -83,7 +87,7 @@ function unl33t(token: string): { text: string; subs: number }[] {
   return out.filter((o) => o.subs > 0);
 }
 
-function dictionaryMatches(pw: string): Match[] {
+function dictionaryMatches(pw: string, t: Translate): Match[] {
   const out: Match[] = [];
   const n = pw.length;
   const lower = pw.toLowerCase();
@@ -92,15 +96,15 @@ function dictionaryMatches(pw: string): Match[] {
       const token = pw.slice(i, j + 1);
       const word = lower.slice(i, j + 1);
       const rank = STRENGTH_RANKS.get(word);
-      if (rank) out.push({ kind: "dictionary", i, j, token, guesses: rank * caseVariations(token), label: `common word or password (#${rank} on the list)` });
+      if (rank) out.push({ kind: "dictionary", i, j, token, guesses: rank * caseVariations(token), label: t("common word or password (#{rank} on the list)", { rank }) });
       const rev = [...word].reverse().join("");
       const rrank = STRENGTH_RANKS.get(rev);
-      if (rrank && rev !== word) out.push({ kind: "dictionary", i, j, token, guesses: rrank * 2 * caseVariations(token), label: `common word reversed (#${rrank} on the list)` });
+      if (rrank && rev !== word) out.push({ kind: "dictionary", i, j, token, guesses: rrank * 2 * caseVariations(token), label: t("common word reversed (#{rank} on the list)", { rank: rrank }) });
       if (/[^a-z]/.test(word)) {
         for (const r of unl33t(word)) {
           const lr = STRENGTH_RANKS.get(r.text);
           if (lr) {
-            out.push({ kind: "dictionary", i, j, token, guesses: lr * caseVariations(token) * 2 ** Math.min(r.subs, 4), label: `common word with look-alike substitutions (#${lr} on the list)` });
+            out.push({ kind: "dictionary", i, j, token, guesses: lr * caseVariations(token) * 2 ** Math.min(r.subs, 4), label: t("common word with look-alike substitutions (#{rank} on the list)", { rank: lr }), leet: true });
             break;
           }
         }
@@ -112,7 +116,7 @@ function dictionaryMatches(pw: string): Match[] {
 
 /* ---------------- sequences and repeats ---------------- */
 
-function sequenceMatches(pw: string): Match[] {
+function sequenceMatches(pw: string, t: Translate): Match[] {
   const out: Match[] = [];
   const chars = [...pw];
   const cls = (c: string) => (/[a-z]/i.test(c) ? "a" : /\d/.test(c) ? "0" : "");
@@ -135,14 +139,14 @@ function sequenceMatches(pw: string): Match[] {
       const token = chars.slice(i, j + 1).join("");
       const first = token[0].toLowerCase();
       const base = /[019az]/.test(first) ? 4 : /\d/.test(first) ? 10 : 26;
-      out.push({ kind: "sequence", i, j, token, guesses: base * token.length * (d < 0 ? 2 : 1), label: d > 0 ? "ascending sequence" : "descending sequence" });
+      out.push({ kind: "sequence", i, j, token, guesses: base * token.length * (d < 0 ? 2 : 1), label: d > 0 ? t("ascending sequence") : t("descending sequence") });
     }
     i = j;
   }
   return out;
 }
 
-function repeatMatches(pw: string): Match[] {
+function repeatMatches(pw: string, t: Translate): Match[] {
   const out: Match[] = [];
   const re = /(.+?)\1+/gu;
   let m: RegExpExecArray | null;
@@ -151,7 +155,7 @@ function repeatMatches(pw: string): Match[] {
     const unit = m[1];
     if ([...token].length >= 3) {
       const reps = token.length / unit.length;
-      out.push({ kind: "repeat", i: m.index, j: m.index + token.length - 1, token, guesses: Math.max(10, bruteforce(unit)) * reps, label: `${[...unit].length}-character chunk repeated ${reps}×` });
+      out.push({ kind: "repeat", i: m.index, j: m.index + token.length - 1, token, guesses: Math.max(10, bruteforce(unit)) * reps, label: t("{length}-character chunk repeated {times}×", { length: [...unit].length, times: reps }) });
     }
     re.lastIndex = m.index + Math.max(1, token.length);
   }
@@ -181,7 +185,7 @@ function adjacent(a: string, b: string): { dx: number; dy: number } | null {
   return null;
 }
 
-function keyboardMatches(pw: string): Match[] {
+function keyboardMatches(pw: string, t: Translate): Match[] {
   const out: Match[] = [];
   const chars = [...pw];
   let i = 0;
@@ -201,7 +205,7 @@ function keyboardMatches(pw: string): Match[] {
       const token = chars.slice(i, j + 1).join("");
       const shifted = [...token].filter((c) => SHIFTED.includes(c)).length;
       const guesses = 47 * (j - i + 1) * 6 ** (turns + 1) * (shifted ? 2 : 1);
-      out.push({ kind: "keyboard", i, j, token, guesses, label: turns ? `keyboard pattern with ${turns} turn${turns > 1 ? "s" : ""}` : "straight keyboard row" });
+      out.push({ kind: "keyboard", i, j, token, guesses, label: !turns ? t("straight keyboard row") : turns === 1 ? t("keyboard pattern with 1 turn") : t("keyboard pattern with {count} turns", { count: turns }) });
       i = j;
     } else i++;
   }
@@ -225,10 +229,10 @@ function readDate(parts: [string, string, string][]): number | null {
   return null;
 }
 
-function dateMatches(pw: string): Match[] {
+function dateMatches(pw: string, t: Translate): Match[] {
   const out: Match[] = [];
   const add = (i: number, token: string, year: number, sep: boolean) =>
-    out.push({ kind: "date", i, j: i + token.length - 1, token, guesses: 365 * yearSpace(year) * (sep ? 4 : 1), label: "a date" });
+    out.push({ kind: "date", i, j: i + token.length - 1, token, guesses: 365 * yearSpace(year) * (sep ? 4 : 1), label: t("a date") });
 
   // With separators: 12/05/1990, 1990-05-12, 5.12.90
   const sep = /(\d{1,4})([\s/._-])(\d{1,2})\2(\d{1,4})/g;
@@ -258,7 +262,7 @@ function dateMatches(pw: string): Match[] {
   }
   const yr = /(19\d\d|20\d\d)/g;
   while ((m = yr.exec(pw))) {
-    out.push({ kind: "year", i: m.index, j: m.index + 3, token: m[0], guesses: yearSpace(+m[0]), label: "a recent year" });
+    out.push({ kind: "year", i: m.index, j: m.index + 3, token: m[0], guesses: yearSpace(+m[0]), label: t("a recent year") });
     yr.lastIndex = m.index + 1;
   }
   return out;
@@ -299,18 +303,18 @@ function toUnitIndices(pw: string, m: Match): Match {
 /** Longer input is analysed up to this many characters (already far beyond any attack). */
 export const MAX_ANALYSED = 200;
 
-export function estimate(input: string): StrengthResult {
+export function estimate(input: string, t: Translate = makeTranslate(undefined)): StrengthResult {
   const pw = input.slice(0, MAX_ANALYSED);
   const n = pw.length;
   if (!n) {
     return { guesses: 1, log10: 0, score: 0, sequence: [], poolBits: 0, bits: 0, crack: crackTimes(1), warnings: [], suggestions: [] };
   }
   const matches = [
-    ...dictionaryMatches(pw),
-    ...sequenceMatches(pw).map((m) => toUnitIndices(pw, m)),
-    ...repeatMatches(pw),
-    ...keyboardMatches(pw).map((m) => toUnitIndices(pw, m)),
-    ...dateMatches(pw),
+    ...dictionaryMatches(pw, t),
+    ...sequenceMatches(pw, t).map((m) => toUnitIndices(pw, m)),
+    ...repeatMatches(pw, t),
+    ...keyboardMatches(pw, t).map((m) => toUnitIndices(pw, m)),
+    ...dateMatches(pw, t),
   ];
   // Like zxcvbn, unmatched characters cost 10 guesses each: a deliberately
   // conservative figure, since attackers rarely brute-force the full pool.
@@ -348,14 +352,14 @@ export function estimate(input: string): StrengthResult {
       const last = seq[0];
       if (last && last.kind === "bruteforce" && last.i === k) {
         seq[0] = { ...last, i: b.prev, token: token + last.token, guesses: Math.pow(pool, (token + last.token).length) };
-      } else seq.unshift({ kind: "bruteforce", i: b.prev, j: k - 1, token, guesses: Math.pow(pool, token.length), label: "random characters" });
+      } else seq.unshift({ kind: "bruteforce", i: b.prev, j: k - 1, token, guesses: Math.pow(pool, token.length), label: t("random characters") });
     }
     k = b.prev;
   }
   const log10 = Math.max(0, best[n].cost + Math.log10(factorial(seq.length)));
   const guesses = Math.pow(10, log10);
   const score = (log10 < 3 ? 0 : log10 < 6 ? 1 : log10 < 8 ? 2 : log10 < 10 ? 3 : 4) as StrengthResult["score"];
-  const { warnings, suggestions } = feedback(pw, seq, score);
+  const { warnings, suggestions } = feedback(pw, seq, score, t);
   return {
     guesses,
     log10,
@@ -371,52 +375,49 @@ export function estimate(input: string): StrengthResult {
 
 export function crackTimes(guesses: number) {
   return [
-    { scenario: "Online, rate-limited", rate: "100 guesses / hour", seconds: guesses / (100 / 3600) },
-    { scenario: "Online, no rate limit", rate: "10 guesses / second", seconds: guesses / 10 },
-    { scenario: "Offline, slow hash (bcrypt, Argon2)", rate: "10,000 guesses / second", seconds: guesses / 1e4 },
-    { scenario: "Offline, fast hash (MD5, SHA-1) on GPUs", rate: "10 billion guesses / second", seconds: guesses / 1e10 },
+    { scenario: msg("Online, rate-limited"), rate: msg("100 guesses / hour"), seconds: guesses / (100 / 3600) },
+    { scenario: msg("Online, no rate limit"), rate: msg("10 guesses / second"), seconds: guesses / 10 },
+    { scenario: msg("Offline, slow hash (bcrypt, Argon2)"), rate: msg("10,000 guesses / second"), seconds: guesses / 1e4 },
+    { scenario: msg("Offline, fast hash (MD5, SHA-1) on GPUs"), rate: msg("10 billion guesses / second"), seconds: guesses / 1e10 },
   ];
 }
 
 /** "3 hours", "12 years", "centuries". Expects the expected time to guess (half the space on average is ignored on purpose: worst-case for the attacker is shown). */
-export function humanTime(seconds: number): string {
-  if (seconds < 1) return "less than a second";
-  const units: [number, string][] = [
-    [60, "second"],
-    [60, "minute"],
-    [24, "hour"],
-    [30.44, "day"],
-    [12, "month"],
-    [100, "year"],
+export function humanTime(seconds: number, t: Translate = makeTranslate(undefined)): string {
+  if (seconds < 1) return t("less than a second");
+  const units: [number, (count: number) => string][] = [
+    [60, (count) => (count === 1 ? t("1 second") : t("{count} seconds", { count }))],
+    [60, (count) => (count === 1 ? t("1 minute") : t("{count} minutes", { count }))],
+    [24, (count) => (count === 1 ? t("1 hour") : t("{count} hours", { count }))],
+    [30.44, (count) => (count === 1 ? t("1 day") : t("{count} days", { count }))],
+    [12, (count) => (count === 1 ? t("1 month") : t("{count} months", { count }))],
+    [100, (count) => (count === 1 ? t("1 year") : t("{count} years", { count }))],
   ];
   let v = seconds;
-  for (const [size, name] of units) {
-    if (v < size) {
-      const r = Math.round(v);
-      return `${r} ${name}${r === 1 ? "" : "s"}`;
-    }
+  for (const [size, say] of units) {
+    if (v < size) return say(Math.round(v));
     v /= size;
   }
-  return v < 1e6 ? "centuries" : "longer than the age of the universe";
+  return v < 1e6 ? t("centuries") : t("longer than the age of the universe");
 }
 
-function feedback(pw: string, seq: Match[], score: number) {
+function feedback(pw: string, seq: Match[], score: number, t: Translate) {
   const warnings: string[] = [];
   const suggestions: string[] = [];
   const kinds = new Set(seq.map((m) => m.kind));
   const dict = seq.filter((m) => m.kind === "dictionary");
-  if (dict.some((m) => m.guesses < 200 && m.token.length === pw.length)) warnings.push("This is one of the most common passwords. It would be guessed almost instantly.");
+  if (dict.some((m) => m.guesses < 200 && m.token.length === pw.length)) warnings.push(t("This is one of the most common passwords. It would be guessed almost instantly."));
   // Never echo the password itself: the UI may be hiding it.
-  else if (dict.length) warnings.push(dict.length > 1 ? `Contains ${dict.length} common words or passwords (see Patterns found).` : "Contains a common word or password (see Patterns found).");
-  if (dict.some((m) => m.label.includes("substitutions"))) warnings.push("Swapping letters for look-alike symbols (a→@, o→0) doesn't help much; cracking tools try these first.");
-  if (kinds.has("sequence")) warnings.push("Sequences like abc or 123 are easy to guess.");
-  if (kinds.has("repeat")) warnings.push("Repeated characters or chunks add very little strength.");
-  if (kinds.has("keyboard")) warnings.push("Keyboard patterns (qwerty, asdf, 1qaz) are in every cracking list.");
-  if (kinds.has("date") || kinds.has("year")) warnings.push("Dates and years are easy to guess, especially birthdays and anniversaries.");
-  if (/^[A-Z][^A-Z]*$/.test(pw) && /[a-z]/.test(pw)) suggestions.push("A capital first letter is the first thing attackers try; capitalise somewhere unpredictable or not at all.");
-  if (/\d{1,4}[!?.]?$/.test(pw) && score < 4) suggestions.push("Numbers or a symbol stuck on the end are predictable.");
-  if (pw.length < 12) suggestions.push("Use at least 12 characters, ideally 16 or more.");
-  if (score < 3) suggestions.push("Try a passphrase of 5–6 random words, or let a password manager generate one.");
-  if (score >= 3 && !warnings.length) suggestions.push("Looks good. Use it for one account only, and store it in a password manager.");
+  else if (dict.length) warnings.push(dict.length > 1 ? t("Contains {count} common words or passwords (see Patterns found).", { count: dict.length }) : t("Contains a common word or password (see Patterns found)."));
+  if (dict.some((m) => m.leet)) warnings.push(t("Swapping letters for look-alike symbols (a→@, o→0) doesn't help much; cracking tools try these first."));
+  if (kinds.has("sequence")) warnings.push(t("Sequences like abc or 123 are easy to guess."));
+  if (kinds.has("repeat")) warnings.push(t("Repeated characters or chunks add very little strength."));
+  if (kinds.has("keyboard")) warnings.push(t("Keyboard patterns (qwerty, asdf, 1qaz) are in every cracking list."));
+  if (kinds.has("date") || kinds.has("year")) warnings.push(t("Dates and years are easy to guess, especially birthdays and anniversaries."));
+  if (/^[A-Z][^A-Z]*$/.test(pw) && /[a-z]/.test(pw)) suggestions.push(t("A capital first letter is the first thing attackers try; capitalise somewhere unpredictable or not at all."));
+  if (/\d{1,4}[!?.]?$/.test(pw) && score < 4) suggestions.push(t("Numbers or a symbol stuck on the end are predictable."));
+  if (pw.length < 12) suggestions.push(t("Use at least 12 characters, ideally 16 or more."));
+  if (score < 3) suggestions.push(t("Try a passphrase of 5–6 random words, or let a password manager generate one."));
+  if (score >= 3 && !warnings.length) suggestions.push(t("Looks good. Use it for one account only, and store it in a password manager."));
   return { warnings, suggestions };
 }

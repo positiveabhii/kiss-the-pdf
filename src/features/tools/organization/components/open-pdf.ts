@@ -1,9 +1,11 @@
+import { msg } from "@/i18n/msg";
+import { TemplatedError } from "../ops/errors";
 import { PDFDocument } from "pdf-lib";
 
 import { formatFileSize } from "@/features/pdf/utils/format-file-size";
 import { UPLOAD_LIMITS } from "@/features/pdf/utils/upload-limits";
 
-import { isPdfFile, readFileBytes, UserFacingError } from "../../core/pdf-io";
+import { isPdfFile, readFileBytes } from "../../core/pdf-io";
 
 export interface OpenedPdf {
   /** Stable id for lists and React keys. */
@@ -24,23 +26,26 @@ export function nextId(prefix = "id"): string {
  * messages as SimplePdfTool: size limit, not-a-PDF, password-protected.
  */
 export async function openPdfFile(file: File): Promise<OpenedPdf> {
-  if (!isPdfFile(file)) throw new UserFacingError(`"${file.name}" isn't a PDF.`);
+  if (!isPdfFile(file)) throw new TemplatedError(msg('"{name}" isn\'t a PDF.'), { name: file.name });
   if (file.size > UPLOAD_LIMITS.maxPdfSizeBytes) {
-    throw new UserFacingError(
-      `"${file.name}" is ${formatFileSize(file.size)}. The limit is ${formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} so your browser doesn't run out of memory.`
-    );
+    throw new TemplatedError(msg('"{name}" is {size}. The limit is {limit} so your browser doesn\'t run out of memory.'), {
+      name: file.name,
+      size: formatFileSize(file.size),
+      limit: formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes),
+    });
   }
   const bytes = await readFileBytes(file);
   try {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
     return { id: nextId("f"), file, bytes, pageCount: doc.getPageCount() };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "";
-    if (/encrypt/i.test(msg)) {
-      throw new UserFacingError(
-        `"${file.name}" is password-protected. Unlock it first with the Remove PDF Password tool, then try again.`
+    const reason = err instanceof Error ? err.message : "";
+    if (/encrypt/i.test(reason)) {
+      throw new TemplatedError(
+        msg('"{name}" is password-protected. Unlock it first with the Remove PDF Password tool, then try again.'),
+        { name: file.name }
       );
     }
-    throw new UserFacingError(`"${file.name}" couldn't be read as a PDF. It may be damaged or not a real PDF.`);
+    throw new TemplatedError(msg('"{name}" couldn\'t be read as a PDF. It may be damaged or not a real PDF.'), { name: file.name });
   }
 }

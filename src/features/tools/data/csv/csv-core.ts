@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { msg } from "@/i18n/msg";
 
 /**
  * The CSV engine shared by every Data tool: decoding (BOM, UTF-8/UTF-16,
@@ -25,10 +26,10 @@ export type ParsedCsv = Table & {
 };
 
 export const DELIMITERS: { value: string; label: string; name: string }[] = [
-  { value: ",", label: "Comma ,", name: "comma" },
-  { value: ";", label: "Semicolon ;", name: "semicolon" },
-  { value: "\t", label: "Tab", name: "tab" },
-  { value: "|", label: "Pipe |", name: "pipe" },
+  { value: ",", label: msg("Comma ,"), name: msg("comma") },
+  { value: ";", label: msg("Semicolon ;"), name: msg("semicolon") },
+  { value: "\t", label: msg("Tab"), name: msg("tab") },
+  { value: "|", label: msg("Pipe |"), name: msg("pipe") },
 ];
 
 export function delimiterName(d: string): string {
@@ -193,9 +194,9 @@ export function tableFromRows(data: string[][], header = true): Table & { ragged
 }
 
 export function quoteMessage(code: string): string {
-  if (code === "MissingQuotes") return "A quoted field is never closed, so the rest of the file may be read as one cell.";
-  if (code === "InvalidQuotes") return "A quote appears inside an unquoted field or right after a closing quote.";
-  return "Malformed quotes.";
+  if (code === "MissingQuotes") return msg("A quoted field is never closed, so the rest of the file may be read as one cell.");
+  if (code === "InvalidQuotes") return msg("A quote appears inside an unquoted field or right after a closing quote.");
+  return msg("Malformed quotes.");
 }
 
 // ---------------------------------------------------------------- writing

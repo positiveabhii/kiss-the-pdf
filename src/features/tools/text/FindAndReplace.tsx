@@ -51,12 +51,12 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
             const res = result.results.find((x) => x.id === r.id);
             return (
               <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4.5rem_auto]">
-                <input aria-label={`Find (rule ${i + 1})`} placeholder={o.regex ? t("Find (regex)") : t("Find")} value={r.find} onChange={(e) => update(r.id, { find: e.target.value })} className={inputCls} />
-                <input aria-label={`Replace with (rule ${i + 1})`} placeholder={t("Replace with")} value={r.replace} onChange={(e) => update(r.id, { replace: e.target.value })} className={inputCls} />
+                <input aria-label={t("Find (rule {number})", { number: i + 1 })} placeholder={o.regex ? t("Find (regex)") : t("Find")} value={r.find} onChange={(e) => update(r.id, { find: e.target.value })} className={inputCls} />
+                <input aria-label={t("Replace with (rule {number})", { number: i + 1 })} placeholder={t("Replace with")} value={r.replace} onChange={(e) => update(r.id, { replace: e.target.value })} className={inputCls} />
                 <span className="hidden text-right font-mono text-[11px] font-bold text-ink-muted sm:block" aria-live="polite">
-                  {r.find ? (res?.error ? t("error") : `${res?.count ?? 0} hit${res?.count === 1 ? "" : "s"}`) : ""}
+                  {r.find ? (res?.error ? t("error") : res?.count === 1 ? t("1 hit") : t("{count} hits", { count: res?.count ?? 0 })) : ""}
                 </span>
-                <button type="button" onClick={() => setRules((rs) => (rs.length > 1 ? rs.filter((x) => x.id !== r.id) : [{ id: r.id, find: "", replace: "" }]))} aria-label={`Remove rule ${i + 1}`} className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
+                <button type="button" onClick={() => setRules((rs) => (rs.length > 1 ? rs.filter((x) => x.id !== r.id) : [{ id: r.id, find: "", replace: "" }]))} aria-label={t("Remove rule {number}", { number: i + 1 })} className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
                   <Trash2 size={14} aria-hidden="true" />
                 </button>
               </div>
@@ -77,7 +77,7 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
                   const empty = rs.find((r) => !r.find);
                   return empty ? rs.map((r) => (r.id === empty.id ? { ...r, find: s.find, replace: s.replace } : r)) : [...rs, { id: nextId++, find: s.find, replace: s.replace }];
                 });
-              }),
+              }, t),
             ]}
           />
           <Checkbox id="fr-regex" label={msg("Regex")} checked={o.regex} onChange={(v) => setOpt("regex", v)} />
@@ -100,7 +100,7 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
         ))}
         {preview.length > 0 && (
           <details className="rounded-lg border-2 border-ink bg-white px-3 py-2 text-sm">
-            <summary className="cursor-pointer font-bold text-ink">Matches of rule 1 ({preview.length}{preview.length === 100 ? "+" : ""})</summary>
+            <summary className="cursor-pointer font-bold text-ink">{t("Matches of rule 1 ({count})", { count: `${preview.length}${preview.length === 100 ? "+" : ""}` })}</summary>
             <ul className="kp-scroll mt-2 max-h-40 space-y-1 overflow-auto font-mono text-[12px]">
               {preview.map((m) => (
                 <li key={m.index} className="break-words [overflow-wrap:anywhere] text-ink-soft">
@@ -114,7 +114,7 @@ export default function FindAndReplace({ regex = false }: { regex?: boolean }) {
           </details>
         )}
         <StatusLine>
-          {result.total.toLocaleString()} replacement{result.total === 1 ? "" : "s"}
+          {result.total === 1 ? t("1 replacement") : t("{count} replacements", { count: result.total.toLocaleString() })}
           {o.regex ? t(" · regex: $1, $<name> and \\n work in replacements") : ""}
         </StatusLine>
       </div>

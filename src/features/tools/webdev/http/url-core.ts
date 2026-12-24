@@ -7,6 +7,9 @@
 
 import { UiError } from "../ui-error";
 import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const en: Translate = makeTranslate(undefined);
 export const DEFAULT_PORTS: Record<string, string> = { "http:": "80", "https:": "443", "ws:": "80", "wss:": "443", "ftp:": "21" };
 
 /** Decodes a query component: "+" as space, invalid %-escapes left as typed. */
@@ -73,7 +76,7 @@ export function parseUrl(input: string): ParsedUrl {
   let text = s;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^[^:/]+:\d+(\/|$)/.test(s)) {
     text = `https://${s.replace(/^\/\//, "")}`;
-    note = "The URL has no scheme, so https:// was assumed.";
+    note = msg("The URL has no scheme, so https:// was assumed.");
   }
   let u: URL;
   try {
@@ -137,36 +140,36 @@ type Matcher = string | RegExp;
 export type TrackerGroup = { id: string; label: string; short: string; hint: string; params: Matcher[]; hosts?: RegExp };
 
 export const TRACKER_GROUPS: TrackerGroup[] = [
-  { id: "utm", label: "UTM campaign tags", short: "UTM tags", hint: "utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_id…", params: [/^utm_/i] },
+  { id: "utm", label: msg("UTM campaign tags"), short: msg("UTM tags"), hint: msg("utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_id…"), params: [/^utm_/i] },
   {
     id: "ads",
-    label: "Ad click IDs", short: "Ad click IDs",
-    hint: "gclid, fbclid, msclkid, ttclid, twclid, yclid, dclid, gbraid, wbraid, li_fat_id, epik…",
+    label: msg("Ad click IDs"), short: msg("Ad click IDs"),
+    hint: msg("gclid, fbclid, msclkid, ttclid, twclid, yclid, dclid, gbraid, wbraid, li_fat_id, epik…"),
     params: ["gclid", "gclsrc", "dclid", "gbraid", "wbraid", "gad_source", "gad_campaignid", "fbclid", "msclkid", "yclid", "ttclid", "twclid", "li_fat_id", "epik", "sccid", "scclid", "irclickid", "rdt_cid", "wickedid", "srsltid", "obclid", "vmcid"],
   },
   {
     id: "email",
-    label: "Email and marketing automation", short: "Email marketing IDs",
-    hint: "Mailchimp mc_eid/mc_cid, HubSpot _hsenc/_hsmi/__hstc, Marketo mkt_tok, Vero, Klaviyo _kx…",
+    label: msg("Email and marketing automation"), short: msg("Email marketing IDs"),
+    hint: msg("Mailchimp mc_eid/mc_cid, HubSpot _hsenc/_hsmi/__hstc, Marketo mkt_tok, Vero, Klaviyo _kx…"),
     params: ["mc_eid", "mc_cid", "_hsenc", "_hsmi", "__hssc", "__hstc", "__hsfp", "hsctatracking", "mkt_tok", "vero_id", "vero_conv", "oly_anon_id", "oly_enc_id", "_kx", "ck_subscriber_id", "ml_subscriber", "ml_subscriber_hash", "sc_cid", "rb_clickid", "s_cid", "et_rid", "et_cid"],
   },
   {
     id: "analytics",
-    label: "Analytics cross-domain IDs", short: "Analytics IDs",
-    hint: "_ga, _gl (Google Analytics linker), s_kwcid and ef_id (Adobe), _openstat, cmpid…",
+    label: msg("Analytics cross-domain IDs"), short: msg("Analytics IDs"),
+    hint: msg("_ga, _gl (Google Analytics linker), s_kwcid and ef_id (Adobe), _openstat, cmpid…"),
     params: ["_ga", "_gl", "_gac", "s_kwcid", "ef_id", "_openstat", "cmpid", "icid", "trk_contact", "trk_msg", "trk_module", "trk_sid"],
   },
   {
     id: "social",
-    label: "Social share IDs", short: "Social share IDs",
-    hint: "igshid/igsh (Instagram), ref_src and ref_url (X/Twitter), trk/trkCampaign (LinkedIn), si on YouTube and Spotify links, share_id…",
+    label: msg("Social share IDs"), short: msg("Social share IDs"),
+    hint: msg("igshid/igsh (Instagram), ref_src and ref_url (X/Twitter), trk/trkCampaign (LinkedIn), si on YouTube and Spotify links, share_id…"),
     params: ["igshid", "igsh", "ref_src", "ref_url", "trk", "trkcampaign", "lipi", "share_id", "mibextid", "rdid", "xmt", "slof"],
   },
-  { id: "share-si", label: "si on YouTube and Spotify", short: "si (YouTube, Spotify)", hint: "Removed only on YouTube and Spotify links; elsewhere si can be a real parameter.", params: ["si", "pp", "feature"], hosts: /(^|\.)(youtube\.com|youtu\.be|spotify\.com|spotify\.link)$/i },
+  { id: "share-si", label: msg("si on YouTube and Spotify"), short: msg("si (YouTube, Spotify)"), hint: msg("Removed only on YouTube and Spotify links; elsewhere si can be a real parameter."), params: ["si", "pp", "feature"], hosts: /(^|\.)(youtube\.com|youtu\.be|spotify\.com|spotify\.link)$/i },
   {
     id: "amazon",
-    label: "Amazon referral tags", short: "Amazon tags",
-    hint: "pd_rd_*, pf_rd_*, ref_, _encoding, crid, sprefix, qid, sr, content-id… on amazon.* only. The affiliate tag= is kept unless you add it below.",
+    label: msg("Amazon referral tags"), short: msg("Amazon tags"),
+    hint: msg("pd_rd_*, pf_rd_*, ref_, _encoding, crid, sprefix, qid, sr, content-id… on amazon.* only. The affiliate tag= is kept unless you add it below."),
     params: [/^pd_rd_/i, /^pf_rd_/i, "ref_", "_encoding", "crid", "sprefix", "qid", "sr", "content-id", "dib", "dib_tag", "psc_ref", "linkcode", "linkid", "ascsubtag"],
     hosts: /(^|\.)amazon\.[a-z.]+$/i,
   },
@@ -307,16 +310,16 @@ export function normaliseUtmValue(v: string, o: UtmOptions): string {
 }
 
 /** Adds utm_* parameters to a URL, replacing any existing ones and keeping other params and the #fragment. */
-export function buildUtmUrl(baseUrl: string, fields: UtmFields, o: UtmOptions): { url: string; error?: string } {
+export function buildUtmUrl(baseUrl: string, fields: UtmFields, o: UtmOptions, t: Translate = en): { url: string; error?: string } {
   const raw = baseUrl.trim();
-  if (!raw) return { url: "", error: "Enter the page URL people should land on." };
+  if (!raw) return { url: "", error: t("Enter the page URL people should land on.") };
   let u: URL;
   try {
     u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
   } catch {
-    return { url: "", error: `"${raw}" is not a valid URL.` };
+    return { url: "", error: t("\"{url}\" is not a valid URL.", { url: raw }) };
   }
-  if (u.protocol !== "http:" && u.protocol !== "https:") return { url: "", error: "UTM tags only work on http:// or https:// links." };
+  if (u.protocol !== "http:" && u.protocol !== "https:") return { url: "", error: t("UTM tags only work on http:// or https:// links.") };
   const href = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
   const { base, query, hash } = splitUrl(href);
   const keys = new Set(UTM_KEYS.filter((k) => fields[k].trim()).map((k) => `utm_${k}`));
@@ -324,6 +327,6 @@ export function buildUtmUrl(baseUrl: string, fields: UtmFields, o: UtmOptions): 
   const enc = (s: string) => (o.spaces === "plus" ? encodeURIComponent(s).replace(/%20/g, "+") : encodeURIComponent(s));
   const added = UTM_KEYS.filter((k) => fields[k].trim()).map((k) => `utm_${k}=${enc(normaliseUtmValue(fields[k], o))}`);
   const q = [...kept, ...added].join("&");
-  const error = !fields.source.trim() ? "utm_source is required by Google Analytics: say where the traffic comes from (google, newsletter, facebook…)." : undefined;
+  const error = !fields.source.trim() ? t("utm_source is required by Google Analytics: say where the traffic comes from (google, newsletter, facebook…).") : undefined;
   return { url: base + (q ? `?${q}` : "") + hash, error };
 }

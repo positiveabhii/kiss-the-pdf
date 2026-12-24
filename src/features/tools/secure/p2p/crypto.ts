@@ -22,6 +22,7 @@
  * Pure Web Crypto, no DOM: runs in Node 20+ for the tests.
  */
 import { concatBytes, constantTimeEqual, utf8 } from "../bytes";
+import { msg } from "@/i18n/msg";
 
 export const PROTOCOL_LABEL = "KissThePDF P2P v1";
 export const PUBLIC_KEY_BYTES = 65; // uncompressed P-256 point
@@ -68,7 +69,7 @@ export type Session = {
  */
 export async function deriveSession(own: Ephemeral, senderPublic: Uint8Array, receiverPublic: Uint8Array, linkKey: Uint8Array): Promise<Session> {
   const peerPublic = constantTimeEqual(own.publicKey, senderPublic) ? receiverPublic : senderPublic;
-  if (peerPublic.length !== PUBLIC_KEY_BYTES) throw new Error("The other device sent a malformed key.");
+  if (peerPublic.length !== PUBLIC_KEY_BYTES) throw new Error(msg("The other device sent a malformed key."));
   const peerKey = await subtle().importKey("raw", buf(peerPublic), { name: "ECDH", namedCurve: "P-256" }, false, []);
   const shared = new Uint8Array(await subtle().deriveBits({ name: "ECDH", public: peerKey }, own.privateKey, 256));
   const ikm = await subtle().importKey("raw", buf(shared), "HKDF", false, ["deriveBits", "deriveKey"]);
@@ -96,7 +97,7 @@ export function codeFromBytes(b: Uint8Array): string {
 export const formatCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 
 export function frameIv(direction: number, counter: number): Uint8Array {
-  if (!Number.isSafeInteger(counter) || counter < 0) throw new Error("Frame counter out of range.");
+  if (!Number.isSafeInteger(counter) || counter < 0) throw new Error(msg("Frame counter out of range."));
   const iv = new Uint8Array(12);
   iv[0] = direction;
   const view = new DataView(iv.buffer);

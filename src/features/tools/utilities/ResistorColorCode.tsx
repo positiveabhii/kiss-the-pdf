@@ -6,6 +6,11 @@ import { Field, Notice, Select } from "@/features/tools/core/ui";
 import { ResultHero, StatGrid } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { BAND_ROLES, colour, COLOURS, decode, encode, eSeries, formatOhms, optionsFor, parseOhms, type BandRole } from "./resistor";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
+import { errorText } from "./user-error";
 
 type Count = 4 | 5 | 6;
 
@@ -15,10 +20,11 @@ const DEFAULT_BANDS: Record<Count, string[]> = {
   6: ["yellow", "violet", "black", "brown", "brown", "red"],
 };
 
-const ROLE_LABEL: Record<BandRole, string> = { digit: "Digit", multiplier: "Multiplier", tolerance: "Tolerance", tempco: "Temp. coefficient" };
+const ROLE_LABEL: Record<BandRole, string> = { digit: msg("Digit"), multiplier: msg("Multiplier"), tolerance: msg("Tolerance"), tempco: msg("Temp. coefficient") };
 
-function optionLabel(role: BandRole, id: string): string {
-  const c = colour(id);
+function optionLabel(role: BandRole, id: string, t: Translate): string {
+  const found = colour(id);
+  const c = { ...found, name: t(found.name) };
   if (role === "digit") return `${c.name} (${c.digit})`;
   if (role === "multiplier") return `${c.name} (×${formatOhms(c.multiplier as number).replace(" Ω", "").replace("Ω", "")})`;
   if (role === "tolerance") return `${c.name} (±${c.tolerance}%)`;
@@ -26,11 +32,12 @@ function optionLabel(role: BandRole, id: string): string {
 }
 
 function Resistor({ bands }: { bands: string[] }) {
+  const t = useT();
   // Tolerance band sits apart from the value bands, as on a real part.
   const n = bands.length;
   const xs = bands.map((_, i) => (i < n - (n === 6 ? 2 : 1) ? 70 + i * 26 : 70 + i * 26 + 28));
   return (
-    <svg viewBox="0 0 340 90" className="h-auto w-full max-w-[420px]" role="img" aria-label={`Resistor with bands: ${bands.map((b) => colour(b).name).join(", ")}`}>
+    <svg viewBox="0 0 340 90" className="h-auto w-full max-w-[420px]" role="img" aria-label={t("Resistor with bands: {colours}", { colours: bands.map((b) => t(colour(b).name)).join(", ") })}>
       <line x1="0" y1="45" x2="340" y2="45" stroke="#9a9a9a" strokeWidth="5" />
       <rect x="40" y="14" width="260" height="62" rx="26" fill="#e9d3a6" stroke="#1a1a1a" strokeWidth="2.5" />
       {bands.map((b, i) => {
@@ -42,6 +49,7 @@ function Resistor({ bands }: { bands: string[] }) {
 }
 
 export default function ResistorColorCode() {
+  const t = useT();
   const [mode, setMode] = useState<"decode" | "encode">("decode");
   const [count, setCount] = useState<Count>(4);
   const [bands, setBands] = useState<string[]>(DEFAULT_BANDS[4]);
@@ -55,18 +63,18 @@ export default function ResistorColorCode() {
     try {
       return { r: decode(bands) };
     } catch (e) {
-      return { error: (e as Error).message };
+      return { error: errorText(e, t) };
     }
-  }, [bands]);
+  }, [bands, t]);
 
   const encoded = useMemo(() => {
     try {
       const ohms = parseOhms(value);
       return { ohms, bands: encode(ohms, count, tol, tempco) };
     } catch (e) {
-      return { error: (e as Error).message };
+      return { error: errorText(e, t) };
     }
-  }, [value, count, tol, tempco]);
+  }, [value, count, tol, tempco, t]);
 
   const shownBands = mode === "decode" ? bands : "bands" in encoded ? (encoded.bands as string[]) : null;
   const info = mode === "decode" ? ("r" in decoded ? decoded.r : null) : "bands" in encoded && encoded.bands ? decode(encoded.bands) : null;
@@ -109,14 +117,14 @@ export default function ResistorColorCode() {
             {roles.map((role, i) => {
               const opts = optionsFor(role, i === 0);
               return (
-                <Field key={`${count}-${i}`} label={`Band ${i + 1}: ${ROLE_LABEL[role]}`} htmlFor={`rb-${i}`}>
+                <Field key={`${count}-${i}`} label={t("Band {number}: {role}", { number: String(i + 1), role: t(ROLE_LABEL[role]) })} htmlFor={`rb-${i}`}>
                   <div className="flex items-center gap-2">
                     <span className="h-7 w-7 shrink-0 rounded-md border-2 border-ink" style={{ background: colour(bands[i]).id === "none" ? "repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)" : colour(bands[i]).hex }} aria-hidden="true" />
                     <Select
                       id={`rb-${i}`}
                       value={bands[i]}
                       onChange={(v) => setBands((b) => b.map((x, j) => (j === i ? v : x)))}
-                      options={opts.map((c) => ({ value: c.id, label: optionLabel(role, c.id) }))}
+                      options={opts.map((c) => ({ value: c.id, label: optionLabel(role, c.id, t) }))}
                     />
                   </div>
                 </Field>
@@ -129,11 +137,11 @@ export default function ResistorColorCode() {
               <input id="rv" value={value} onChange={(e) => setValue(e.target.value)} className="w-full rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" />
             </Field>
             <Field label={msg("Tolerance")} htmlFor="rt">
-              <Select id="rt" value={tol} onChange={setTol} options={optionsFor("tolerance", false).map((c) => ({ value: c.id, label: optionLabel("tolerance", c.id) }))} />
+              <Select id="rt" value={tol} onChange={setTol} options={optionsFor("tolerance", false).map((c) => ({ value: c.id, label: optionLabel("tolerance", c.id, t) }))} />
             </Field>
             {count === 6 && (
               <Field label={msg("Temperature coefficient")} htmlFor="rtc">
-                <Select id="rtc" value={tempco} onChange={setTempco} options={optionsFor("tempco", false).map((c) => ({ value: c.id, label: optionLabel("tempco", c.id) }))} />
+                <Select id="rtc" value={tempco} onChange={setTempco} options={optionsFor("tempco", false).map((c) => ({ value: c.id, label: optionLabel("tempco", c.id, t) }))} />
               </Field>
             )}
           </div>
@@ -141,13 +149,13 @@ export default function ResistorColorCode() {
 
         <div className="overflow-x-auto rounded-lg border-2 border-ink bg-cream">
           <table className="w-full text-left text-[11.5px]">
-            <caption className="sr-only">Colour code chart</caption>
+            <caption className="sr-only">{t("Colour code chart")}</caption>
             <thead>
               <tr className="border-b-2 border-ink font-display text-[10px] uppercase tracking-wide">
-                <th scope="col" className="px-2 py-1">Colour</th>
-                <th scope="col" className="px-2 py-1">Digit</th>
-                <th scope="col" className="px-2 py-1">Multiplier</th>
-                <th scope="col" className="px-2 py-1">Tolerance</th>
+                <th scope="col" className="px-2 py-1">{t("Colour")}</th>
+                <th scope="col" className="px-2 py-1">{t("Digit")}</th>
+                <th scope="col" className="px-2 py-1">{t("Multiplier")}</th>
+                <th scope="col" className="px-2 py-1">{t("Tolerance")}</th>
               </tr>
             </thead>
             <tbody className="font-mono">
@@ -155,7 +163,7 @@ export default function ResistorColorCode() {
                 <tr key={c.id} className="border-b border-ink/10">
                   <td className="px-2 py-0.5">
                     <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm border border-ink align-middle" style={{ background: c.hex }} aria-hidden="true" />
-                    {c.name}
+                    {t(c.name)}
                   </td>
                   <td className="px-2 py-0.5">{c.digit ?? ""}</td>
                   <td className="px-2 py-0.5">×{c.multiplier !== undefined ? formatOhms(c.multiplier).replace(" Ω", "").replace("Ω", "") : ""}</td>
@@ -178,21 +186,23 @@ export default function ResistorColorCode() {
         {info && (
           <>
             {mode === "encode" && shownBands && (
-              <ResultHero label={msg("Colour bands")} value={<span className="text-[0.7em]">{shownBands.map((b) => colour(b).name).join(" · ")}</span>} sub={`${formatOhms(info.ohms)} ±${info.tolerance}%`} />
+              <ResultHero label={msg("Colour bands")} value={<span className="text-[0.7em]">{shownBands.map((b) => t(colour(b).name)).join(" · ")}</span>} sub={`${formatOhms(info.ohms)} ±${info.tolerance}%`} />
             )}
             {mode === "decode" && <ResultHero label={msg("Resistance")} value={`${formatOhms(info.ohms)} ±${info.tolerance}%`} sub={`${info.ohms.toLocaleString("en-US")} Ω`} />}
             <StatGrid
               items={[
                 { label: msg("Minimum"), value: formatOhms(info.ohms * (1 - info.tolerance / 100)) },
                 { label: msg("Maximum"), value: formatOhms(info.ohms * (1 + info.tolerance / 100)) },
-                { label: msg("Standard series"), value: eSeries(info.ohms) ?? "Not E12/E24", hint: eSeries(info.ohms) ? "A common stock value" : "May be E48/E96 or non-standard" },
+                { label: msg("Standard series"), value: eSeries(info.ohms) ?? t("Not E12/E24"), hint: eSeries(info.ohms) ? msg("A common stock value") : msg("May be E48/E96 or non-standard") },
                 ...(info.tempco !== undefined ? [{ label: msg("Temp. coefficient"), value: `${info.tempco} ppm/K` }] : []),
               ]}
             />
           </>
         )}
         <Notice>
-          Read from the end with the bands closest together; the tolerance band (often gold or silver) is usually set apart. 4-band: two digits, multiplier, tolerance. 5- and 6-band: three digits, multiplier, tolerance (and temperature coefficient). <span className={cn("font-semibold")}>Example:</span> yellow-violet-red-gold = 47 × 100 = 4.7 kΩ ±5%.
+          {rich(t("Read from the end with the bands closest together; the tolerance band (often gold or silver) is usually set apart. 4-band: two digits, multiplier, tolerance. 5- and 6-band: three digits, multiplier, tolerance (and temperature coefficient). <b>Example:</b> yellow-violet-red-gold = 47 × 100 = 4.7 kΩ ±5%."), {
+            b: (c) => <span className={cn("font-semibold")}>{c}</span>,
+          })}
         </Notice>
       </div>
     </div>

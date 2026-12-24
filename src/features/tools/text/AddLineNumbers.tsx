@@ -83,8 +83,8 @@ export default function AddLineNumbers({ mode = "add" }: { mode?: string }) {
         <InputPanel value={input.text} onChange={input.set} sample={action === "add" ? SAMPLE : addLineNumbers(SAMPLE, DEFAULT_LINE_NUMBERS)} canUndo={input.canUndo} onUndo={input.undo} mono id="ln-input" />
         <OutputPanel title={action === "add" ? msg("Numbered") : msg("Without numbers")} value={result.output} fileName={action === "add" ? "numbered.txt" : "text.txt"} onUseAsInput={() => input.replace(result.output)} mono />
       </div>
-      {action === "remove" && deferred && <Notice>{result.removed ? `Removed numbers from ${result.removed.toLocaleString()} lines.` : t("No line numbers found at the start of the lines.")}</Notice>}
-      <StatusLine>{input.text ? input.text.split("\n").length.toLocaleString() : 0} lines</StatusLine>
+      {action === "remove" && deferred && <Notice>{result.removed ? t("Removed numbers from {count} lines.", { count: result.removed.toLocaleString() }) : t("No line numbers found at the start of the lines.")}</Notice>}
+      <StatusLine>{t("{count} lines", { count: input.text ? input.text.split("\n").length.toLocaleString() : 0 })}</StatusLine>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { AiImage } from "../ai-kit/providers";
 import { makeCanvas } from "../design/canvas";
 import { fitWithin, safeRect } from "./image-core";
 import { IMAGE_SIZES, PLATFORM_NAMES, SIZE_BY_ID, SIZE_PLATFORMS, type ImageSize } from "./platforms";
+import { useT } from "@/i18n/client";
 
 /** Browser helpers and small UI pieces shared by the Social image tools. */
 
@@ -29,6 +30,7 @@ export function sizeFromUrl(): string | null {
 
 /** A <select> of every preset, grouped by platform, with a "custom" option. */
 export function PresetSelect({ id, value, onChange, allowCustom = true, filter }: { id: string; value: string; onChange: (id: string) => void; allowCustom?: boolean; filter?: (s: ImageSize) => boolean }) {
+  const t = useT();
   return (
     <select
       id={id}
@@ -40,18 +42,18 @@ export function PresetSelect({ id, value, onChange, allowCustom = true, filter }
         const items = IMAGE_SIZES.filter((s) => s.platform === p && (!filter || filter(s)));
         if (!items.length) return null;
         return (
-          <optgroup key={p} label={PLATFORM_NAMES[p]}>
+          <optgroup key={p} label={t(PLATFORM_NAMES[p])}>
             {items.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label} · {s.width}×{s.height}
+                {t(s.label)} · {s.width}×{s.height}
               </option>
             ))}
           </optgroup>
         );
       })}
       {allowCustom && (
-        <optgroup label="Other">
-          <option value="custom">Custom size</option>
+        <optgroup label={t("Other")}>
+          <option value="custom">{t("Custom size")}</option>
         </optgroup>
       )}
     </select>

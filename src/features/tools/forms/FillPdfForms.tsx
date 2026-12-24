@@ -23,11 +23,14 @@ import {
 } from "./ops/form-fields";
 import { AiAssist } from "../ai-kit/AiAssist";
 import { fillFormAction, type FillSuggestion } from "./forms-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** The AI suggestion as a review list before it is applied. */
 function SuggestionList({ s }: { s: FillSuggestion }) {
+  const t = useT();
   const entries = Object.entries(s.values);
-  const show = (v: FieldValue) => (typeof v === "boolean" ? (v ? "Checked" : "Unchecked") : Array.isArray(v) ? v.join(", ") : v);
+  const show = (v: FieldValue) => (typeof v === "boolean" ? (v ? t("Checked") : t("Unchecked")) : Array.isArray(v) ? v.join(", ") : v);
   return (
     <div className="space-y-2 text-xs">
       {entries.length ? (
@@ -40,11 +43,11 @@ function SuggestionList({ s }: { s: FillSuggestion }) {
           ))}
         </dl>
       ) : (
-        <p className="text-ink-soft">Your details didn&apos;t cover any of this form&apos;s fields.</p>
+        <p className="text-ink-soft">{t("Your details didn't cover any of this form's fields.")}</p>
       )}
       {s.dropped.length > 0 && (
         <p className="text-ink-muted">
-          Left empty (not in your details, or not a valid choice): {s.dropped.join(", ")}.
+          {t("Left empty (not in your details, or not a valid choice): {fields}.", { fields: s.dropped.join(", ") })}
         </p>
       )}
     </div>
@@ -65,12 +68,12 @@ async function inspect(bytes: Uint8Array): Promise<Found> {
 }
 
 const ADD_FIELD_TOOLS = [
-  ["/add-text-field", "Add Text Field"],
-  ["/add-checkbox", "Add Checkbox"],
-  ["/add-radio-button", "Add Radio Button"],
-  ["/add-dropdown", "Add Dropdown"],
-  ["/add-date-field", "Add Date Field"],
-  ["/add-signature-field", "Add Signature Field"],
+  ["/add-text-field", msg("Add Text Field")],
+  ["/add-checkbox", msg("Add Checkbox")],
+  ["/add-radio-button", msg("Add Radio Button")],
+  ["/add-dropdown", msg("Add Dropdown")],
+  ["/add-date-field", msg("Add Date Field")],
+  ["/add-signature-field", msg("Add Signature Field")],
 ] as const;
 
 const inputId = (i: number) => `ff-${i}`;
@@ -91,6 +94,7 @@ function FieldInput({
   value: FieldValue;
   onChange: (v: FieldValue) => void;
 }) {
+  const t = useT();
   const id = inputId(index);
   const disabled = f.readOnly;
   switch (f.kind) {
@@ -115,7 +119,7 @@ function FieldInput({
     case "checkbox":
       return (
         <div className={disabled ? "opacity-50 pointer-events-none" : undefined}>
-          <Checkbox id={id} checked={value === true} onChange={onChange} label="Checked" />
+          <Checkbox id={id} checked={value === true} onChange={onChange} label={msg("Checked")} />
         </div>
       );
     case "radio":
@@ -200,8 +204,8 @@ function FieldInput({
       return (
         <p className="text-xs text-slate-500">
           {f.signed
-            ? "Already signed."
-            : "Signature field — sign it in a PDF reader that supports digital signatures, or use Draw Signature to add a visible signature."}
+            ? t("Already signed.")
+            : t("Signature field — sign it in a PDF reader that supports digital signatures, or use Draw Signature to add a visible signature.")}
         </p>
       );
     default:
@@ -210,13 +214,13 @@ function FieldInput({
 }
 
 const KIND_LABEL: Record<FieldInfo["kind"], string> = {
-  text: "Text",
-  checkbox: "Checkbox",
-  radio: "Choice",
-  dropdown: "Dropdown",
-  optionlist: "List",
-  signature: "Signature",
-  button: "Button",
+  text: msg("Text"),
+  checkbox: msg("Checkbox"),
+  radio: msg("Choice"),
+  dropdown: msg("Dropdown"),
+  optionlist: msg("List"),
+  signature: msg("Signature"),
+  button: msg("Button"),
 };
 
 function Preview({
@@ -232,6 +236,7 @@ function Preview({
   setPage: (p: number) => void;
   pageCount: number;
 }) {
+  const t = useT();
   return (
     <div className="space-y-2">
       <PageNav page={page} count={pageCount} onChange={setPage} />
@@ -245,7 +250,7 @@ function Preview({
                   key={`${i}-${k}`}
                   type="button"
                   title={f.name}
-                  aria-label={`Go to field ${f.name}`}
+                  aria-label={t("Go to field {name}", { name: f.name })}
                   onClick={() => {
                     const el = document.getElementById(inputId(i));
                     el?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -268,6 +273,7 @@ function Preview({
 }
 
 export default function FillPdfForms() {
+  const t = useT();
   const insp = useInspection<Found>();
   const [state, setState] = useState<{ bytes: Uint8Array; values: Record<string, FieldValue> } | null>(null);
   const [flatten, setFlatten] = useState(false);
@@ -296,8 +302,8 @@ export default function FillPdfForms() {
   return (
     <SimplePdfTool
       preview
-      actionLabel="Save filled PDF"
-      processingMessage="Filling the form…"
+      actionLabel={msg("Save filled PDF")}
+      processingMessage={msg("Filling the form…")}
       onReset={() => {
         insp.reset();
         setState(null);
@@ -305,11 +311,11 @@ export default function FillPdfForms() {
       }}
       validate={(doc) => {
         const r = insp.get(doc.bytes);
-        if (!r || state?.bytes !== doc.bytes) return r?.error ? "This PDF couldn't be read." : "Reading form fields…";
+        if (!r || state?.bytes !== doc.bytes) return r?.error ? msg("This PDF couldn't be read.") : msg("Reading form fields…");
         const found = r.value!;
-        if (found.xfa.xfaOnly) return "XFA forms can't be filled here.";
-        if (found.fields.length === 0) return "This PDF has no form fields.";
-        if (Object.keys(changes(found, state.values)).length === 0 && !flatten) return "Fill in at least one field.";
+        if (found.xfa.xfaOnly) return msg("XFA forms can't be filled here.");
+        if (found.fields.length === 0) return msg("This PDF has no form fields.");
+        if (Object.keys(changes(found, state.values)).length === 0 && !flatten) return msg("Fill in at least one field.");
         return null;
       }}
       options={(doc) => {
@@ -334,23 +340,22 @@ export default function FillPdfForms() {
             <Inspect bytes={doc.bytes} run={inspect} onResult={onResult} />
             {!r && (
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Loader2 size={14} className="animate-spin" /> Reading form fields…
+                <Loader2 size={14} className="animate-spin" /> {t("Reading form fields…")}
               </div>
             )}
-            {r?.error && <Notice tone="error">{r.error}</Notice>}
+            {r?.error && <Notice tone="error">{t(r.error)}</Notice>}
             {found?.xfa.xfaOnly && (
               <Notice tone="warning">
-                This is an XFA form — an Adobe-only format whose fields aren&apos;t standard PDF form
-                fields. It can&apos;t be filled here; open it in Adobe Acrobat or Reader.
+                {t("This is an XFA form — an Adobe-only format whose fields aren't standard PDF form fields. It can't be filled here; open it in Adobe Acrobat or Reader.")}
               </Notice>
             )}
             {found && !found.xfa.xfaOnly && found.fields.length === 0 && (
               <Notice>
-                This PDF has no fillable form fields. You can add some with{" "}
+                {t("This PDF has no fillable form fields. You can add some with")}{" "}
                 {ADD_FIELD_TOOLS.map(([href, label], i) => (
                   <span key={href}>
                     <Link href={href} className="font-semibold underline underline-offset-2">
-                      {label}
+                      {t(label)}
                     </Link>
                     {i < ADD_FIELD_TOOLS.length - 1 ? ", " : "."}
                   </span>
@@ -359,8 +364,7 @@ export default function FillPdfForms() {
             )}
             {found && found.xfa.hasXfa && !found.xfa.xfaOnly && (
               <Notice>
-                This form also carries an XFA version. It will be removed on save so every reader shows
-                the values you enter here.
+                {t("This form also carries an XFA version. It will be removed on save so every reader shows the values you enter here.")}
               </Notice>
             )}
             {found && values && found.fields.length > 0 && (
@@ -368,16 +372,16 @@ export default function FillPdfForms() {
                 {doc.pdfjs && (
                   <Preview pdf={doc.pdfjs} fields={found.fields} page={page} setPage={setPage} pageCount={doc.pageCount} />
                 )}
-                <OptionsPanel title={`${found.fields.length} field${found.fields.length === 1 ? "" : "s"}`}>
+                <OptionsPanel title={found.fields.length === 1 ? t("1 field") : t("{count} fields", { count: found.fields.length })}>
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream px-3 py-2">
-                    <p className="text-[11px] text-ink-muted">Optional: suggest values from details you type. You review them before saving.</p>
+                    <p className="text-[11px] text-ink-muted">{t("Optional: suggest values from details you type. You review them before saving.")}</p>
                     <AiAssist
-                      title="AI form filling"
+                      title={msg("AI form filling")}
                       actions={[
                         {
                           ...fillFormAction(found.fields, (suggested) =>
                             setState((s) => (s ? { ...s, values: { ...s.values, ...suggested } } : s))
-                          ),
+                          , t),
                           render: (r: FillSuggestion) => <SuggestionList s={r} />,
                         },
                       ]}
@@ -393,7 +397,7 @@ export default function FillPdfForms() {
                           onClick={() => setPage(p + 1)}
                           className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-700"
                         >
-                          {p >= 0 ? `Page ${p + 1}` : "Not on a page"}
+                          {p >= 0 ? t("Page {n}", { n: p + 1 }) : t("Not on a page")}
                         </button>
                         {idxs.map((i) => {
                           const f = found.fields[i];
@@ -402,9 +406,9 @@ export default function FillPdfForms() {
                               <label htmlFor={inputId(i)} className="flex items-baseline gap-2 text-xs">
                                 <span className="font-semibold text-slate-800 break-all">{f.name}</span>
                                 <span className="text-slate-400">
-                                  {KIND_LABEL[f.kind]}
-                                  {f.required ? " · required" : ""}
-                                  {f.readOnly ? " · read-only" : ""}
+                                  {t(KIND_LABEL[f.kind])}
+                                  {f.required ? ` · ${t("required")}` : ""}
+                                  {f.readOnly ? ` · ${t("read-only")}` : ""}
                                 </span>
                               </label>
                               <div onFocus={() => f.pages.length && setPage(f.pages[0] + 1)}>
@@ -421,11 +425,11 @@ export default function FillPdfForms() {
                     id="ff-flatten"
                     checked={flatten}
                     onChange={setFlatten}
-                    label="Flatten after filling (values become part of the page and can't be edited)"
+                    label={msg("Flatten after filling (values become part of the page and can't be edited)")}
                   />
                   {missingRequired.length > 0 && (
                     <p className="text-[11px] text-amber-700">
-                      Required but empty: {missingRequired.map((f) => f.name).join(", ")}.
+                      {t("Required but empty: {fields}.", { fields: missingRequired.map((f) => f.name).join(", ") })}
                     </p>
                   )}
                 </OptionsPanel>
@@ -436,21 +440,19 @@ export default function FillPdfForms() {
       }}
       run={async ({ file, bytes }) => {
         const found = insp.get(bytes)?.value;
-        if (!found || state?.bytes !== bytes) throw new Error("Form not loaded yet.");
+        if (!found || state?.bytes !== bytes) throw new Error(t("Form not loaded yet."));
         const result = await fillForm(bytes, changes(found, state.values), { flatten });
-        const parts = [`${result.changed} field${result.changed === 1 ? "" : "s"} filled`];
-        if (result.flattened) parts.push(`${result.flattened.fields} flattened into the page`);
+        const parts = [result.changed === 1 ? t("1 field filled") : t("{count} fields filled", { count: result.changed })];
+        if (result.flattened) parts.push(t("{count} flattened into the page", { count: result.flattened.fields }));
         if (result.viewerRendered) {
           const chars = result.missingChars?.length ? ` (${formatMissingChars(result.missingChars)})` : "";
-          parts.push(
-            `some values use characters${chars} the PDF font can't draw, so readers will render them (most do)`
-          );
+          parts.push(t("some values use characters{chars} the PDF font can't draw, so readers will render them (most do)", { chars }));
         }
         return {
           kind: "file",
           data: result.data,
           fileName: outputName(file, result.flattened ? "filled-flat" : "filled"),
-          title: "Form filled",
+          title: msg("Form filled"),
           summary: parts.join(" · ") + ".",
         };
       }}

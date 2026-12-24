@@ -8,6 +8,7 @@
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import type { PostDesign, PostLayout } from "./tpl-visual-post";
 import type { Pattern } from "./tpl-visual-patterns";
+import { msg } from "@/i18n/msg";
 
 export type PostSample = Pick<PostDesign, "headline" | "subtext" | "handle" | "eyebrow" | "cta" | "badge">;
 export type PostStyle = Omit<PostDesign, keyof PostSample | "layout" | "focusX" | "focusY" | "scale">;
@@ -43,7 +44,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "product-launch",
     name: "Product launch",
-    group: "Promote",
+    group: msg("Promote"),
     description: "Announce a new product with a bold label block and a pre-order button.",
     tags: ["new", "launch", "pre-order", "shop"],
     layout: "split",
@@ -53,7 +54,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "flash-sale",
     name: "Flash sale",
-    group: "Promote",
+    group: msg("Promote"),
     description: "A starburst offer badge and countdown line for a short sale.",
     tags: ["sale", "discount", "offer", "percent off"],
     layout: "badge",
@@ -63,7 +64,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "weekend-sale",
     name: "Weekend sale band",
-    group: "Promote",
+    group: msg("Promote"),
     description: "Bright gradient with confetti and the offer on a bottom band.",
     tags: ["sale", "weekend", "store", "festive"],
     layout: "band",
@@ -73,7 +74,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "discount-code",
     name: "Discount code card",
-    group: "Promote",
+    group: msg("Promote"),
     description: "Member offer on a floating card, with the code as the button.",
     tags: ["coupon", "promo code", "voucher", "members"],
     layout: "card",
@@ -83,7 +84,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "new-arrival",
     name: "New arrival, editorial",
-    group: "Promote",
+    group: msg("Promote"),
     description: "Quiet framed layout with a serif title for a new collection.",
     tags: ["fashion", "collection", "boutique", "elegant"],
     layout: "frame",
@@ -93,7 +94,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "giveaway",
     name: "Giveaway",
-    group: "Promote",
+    group: msg("Promote"),
     description: "Contest post with a WIN badge and simple entry steps.",
     tags: ["contest", "win", "prize", "competition"],
     layout: "badge",
@@ -105,7 +106,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "hiring",
     name: "We're hiring",
-    group: "Business",
+    group: msg("Business"),
     description: "Role, location and deadline beside a big hiring label.",
     tags: ["job", "recruiting", "careers", "vacancy"],
     layout: "split",
@@ -115,7 +116,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "hiring-perks",
     name: "Join the team",
-    group: "Business",
+    group: msg("Business"),
     description: "Hiring post that lists three reasons to apply.",
     tags: ["job", "benefits", "perks", "careers"],
     layout: "list",
@@ -125,7 +126,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "announcement",
     name: "Big announcement",
-    group: "Business",
+    group: msg("Business"),
     description: "Centred news with a sunburst behind it.",
     tags: ["news", "update", "opening", "launch"],
     layout: "centered",
@@ -135,7 +136,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "testimonial",
     name: "Customer review",
-    group: "Business",
+    group: msg("Business"),
     description: "Five stars, a short review and the customer's name on a card.",
     tags: ["review", "testimonial", "feedback", "social proof"],
     layout: "review",
@@ -145,7 +146,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "milestone",
     name: "Milestone thank you",
-    group: "Business",
+    group: msg("Business"),
     description: "One big number to celebrate subscribers, customers or orders.",
     tags: ["followers", "thank you", "celebration", "number"],
     layout: "stat",
@@ -155,7 +156,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "service-promo",
     name: "Service offer",
-    group: "Business",
+    group: msg("Business"),
     description: "Clean left-aligned pitch for a freelancer or agency service.",
     tags: ["freelance", "agency", "consulting", "services"],
     layout: "left",
@@ -167,7 +168,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "event-meetup",
     name: "Community meetup",
-    group: "Events",
+    group: msg("Events"),
     description: "Date tile, event name, place and time with an RSVP button.",
     tags: ["event", "meetup", "rsvp", "community"],
     layout: "event",
@@ -177,7 +178,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "webinar",
     name: "Live webinar",
-    group: "Events",
+    group: msg("Events"),
     description: "Dark event card for an online talk or workshop.",
     tags: ["webinar", "workshop", "online event", "live"],
     layout: "event",
@@ -187,7 +188,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "invitation",
     name: "Celebration invite",
-    group: "Events",
+    group: msg("Events"),
     description: "Elegant framed invitation for a party, opening or anniversary.",
     tags: ["invitation", "party", "anniversary", "wedding"],
     layout: "frame",
@@ -197,7 +198,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "open-house",
     name: "Open house",
-    group: "Events",
+    group: msg("Events"),
     description: "Property viewing with the date tile and address.",
     tags: ["real estate", "property", "viewing", "home"],
     layout: "event",
@@ -209,7 +210,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "quick-tip",
     name: "Quick tip",
-    group: "Education",
+    group: msg("Education"),
     description: "A numbered tip on a card, made for a series.",
     tags: ["tip", "advice", "series", "how to"],
     layout: "card",
@@ -219,7 +220,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "carousel-cover",
     name: "Carousel cover",
-    group: "Education",
+    group: msg("Education"),
     description: "First slide of a swipe post: big promise and a swipe cue.",
     tags: ["carousel", "swipe", "slides", "thread"],
     layout: "left",
@@ -229,7 +230,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "checklist",
     name: "Checklist",
-    group: "Education",
+    group: msg("Education"),
     description: "Headline and up to six numbered points.",
     tags: ["list", "steps", "checklist", "guide"],
     layout: "list",
@@ -239,7 +240,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "lesson-card",
     name: "Lesson explainer",
-    group: "Education",
+    group: msg("Education"),
     description: "Classroom-style card for a concept, lesson or definition.",
     tags: ["school", "teacher", "lesson", "study"],
     layout: "card",
@@ -249,7 +250,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "did-you-know",
     name: "Did you know",
-    group: "Education",
+    group: msg("Education"),
     description: "A striking fact led by one big figure.",
     tags: ["fact", "statistic", "trivia", "data"],
     layout: "stat",
@@ -261,7 +262,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "podcast-episode",
     name: "Podcast episode",
-    group: "Creators",
+    group: msg("Creators"),
     description: "New episode artwork with guest name and a listen button.",
     tags: ["podcast", "episode", "audio", "guest"],
     layout: "centered",
@@ -271,7 +272,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "newsletter",
     name: "Newsletter issue",
-    group: "Creators",
+    group: msg("Creators"),
     description: "Editorial frame for a new issue or blog post.",
     tags: ["newsletter", "blog", "article", "issue"],
     layout: "frame",
@@ -283,7 +284,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "yt-challenge",
     name: "Challenge video",
-    group: "Video covers",
+    group: msg("Video covers"),
     description: "Huge outlined words with a day-count sticker, for challenge videos.",
     tags: ["youtube", "thumbnail", "challenge", "vlog"],
     layout: "thumbnail",
@@ -293,7 +294,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "yt-tutorial",
     name: "Tutorial video",
-    group: "Video covers",
+    group: msg("Video covers"),
     description: "Clear tutorial cover with a level label and time sticker.",
     tags: ["youtube", "thumbnail", "tutorial", "how to"],
     layout: "thumbnail",
@@ -303,7 +304,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "yt-review",
     name: "Review video",
-    group: "Video covers",
+    group: msg("Video covers"),
     description: "Verdict-style cover with a score sticker.",
     tags: ["youtube", "thumbnail", "review", "unboxing"],
     layout: "thumbnail",
@@ -313,7 +314,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "yt-vlog",
     name: "Vlog cover",
-    group: "Video covers",
+    group: msg("Video covers"),
     description: "Bold left layout made for a photo or frame grab behind it.",
     tags: ["youtube", "thumbnail", "vlog", "photo"],
     layout: "left",
@@ -325,7 +326,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "recipe",
     name: "Recipe card",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Dish name with time, servings and key facts as points.",
     tags: ["food", "recipe", "cooking", "kitchen"],
     layout: "list",
@@ -335,7 +336,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "travel",
     name: "Travel diary",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Sunset gradient and a bottom band; add your own trip photo.",
     tags: ["travel", "trip", "holiday", "photo"],
     layout: "band",
@@ -345,7 +346,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "fitness",
     name: "Fitness challenge",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Big goal number on dark with a neon accent.",
     tags: ["fitness", "workout", "running", "gym"],
     layout: "stat",
@@ -355,7 +356,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "finance-tip",
     name: "Money tip",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "A budgeting rule led by its numbers.",
     tags: ["finance", "money", "budget", "savings"],
     layout: "stat",
@@ -365,7 +366,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "wellness",
     name: "Gentle reminder",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Soft pastel reminder with rounded blobs.",
     tags: ["wellness", "mental health", "self care", "reminder"],
     layout: "centered",
@@ -377,7 +378,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "quote-paper",
     name: "Quote on paper",
-    group: "Quotes",
+    group: msg("Quotes"),
     description: "Calm serif quote with a large quote mark.",
     tags: ["quote", "inspiration", "serif", "minimal"],
     layout: "quote",
@@ -387,7 +388,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "quote-night",
     name: "Quote at night",
-    group: "Quotes",
+    group: msg("Quotes"),
     description: "Italic quote on a deep blue sky with soft stars.",
     tags: ["quote", "dark", "night", "calm"],
     layout: "quote",
@@ -397,7 +398,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "quote-bold",
     name: "Bold statement",
-    group: "Quotes",
+    group: msg("Quotes"),
     description: "Loud all-caps statement on a bright block with offset frame.",
     tags: ["statement", "bold", "motivation", "typography"],
     layout: "centered",

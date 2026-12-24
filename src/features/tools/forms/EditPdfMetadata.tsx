@@ -12,6 +12,8 @@ import { readEditableMetadata, writeMetadata, type EditableMetadata } from "./op
 import { openPdfJs } from "../core/pdfjs";
 import { AiAssist } from "../ai-kit/AiAssist";
 import { metadataAction, type MetadataSuggestion } from "./forms-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 interface Loaded {
   meta: EditableMetadata;
@@ -63,15 +65,16 @@ function fromLocalInput(s: string): Date | null {
 type Form = Omit<EditableMetadata, "creationDate" | "modDate"> & { created: string; modified: string };
 
 const TEXT_FIELDS: { key: keyof Omit<Form, "created" | "modified">; label: string; hint?: string }[] = [
-  { key: "title", label: "Title", hint: "Shown in the window title / tab of many readers." },
-  { key: "author", label: "Author" },
-  { key: "subject", label: "Subject" },
-  { key: "keywords", label: "Keywords", hint: "Comma- or space-separated." },
-  { key: "creator", label: "Creator", hint: "The app the document was made in." },
-  { key: "producer", label: "Producer", hint: "The app that wrote the PDF." },
+  { key: "title", label: msg("Title"), hint: msg("Shown in the window title / tab of many readers.") },
+  { key: "author", label: msg("Author") },
+  { key: "subject", label: msg("Subject") },
+  { key: "keywords", label: msg("Keywords"), hint: msg("Comma- or space-separated.") },
+  { key: "creator", label: msg("Creator"), hint: msg("The app the document was made in.") },
+  { key: "producer", label: msg("Producer"), hint: msg("The app that wrote the PDF.") },
 ];
 
 export default function EditPdfMetadata() {
+  const t = useT();
   const insp = useInspection<Loaded>();
   const [form, setForm] = useState<{ bytes: Uint8Array; values: Form } | null>(null);
   const [touchModified, setTouchModified] = useState(true);
@@ -104,13 +107,13 @@ export default function EditPdfMetadata() {
 
   return (
     <SimplePdfTool
-      actionLabel="Save metadata"
-      processingMessage="Saving…"
+      actionLabel={msg("Save metadata")}
+      processingMessage={msg("Saving…")}
       onReset={() => {
         insp.reset();
         setForm(null);
       }}
-      validate={(doc) => (form?.bytes === doc.bytes ? null : "Reading metadata…")}
+      validate={(doc) => (form?.bytes === doc.bytes ? null : msg("Reading metadata…"))}
       options={(doc) => {
         const r = insp.get(doc.bytes);
         const v = form?.bytes === doc.bytes ? form.values : null;
@@ -119,16 +122,16 @@ export default function EditPdfMetadata() {
             <Inspect bytes={doc.bytes} run={inspect} onResult={onResult} />
             {!r && (
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Loader2 size={14} className="animate-spin" /> Reading metadata…
+                <Loader2 size={14} className="animate-spin" /> {t("Reading metadata…")}
               </div>
             )}
-            {r?.error && <Notice tone="error">{r.error}</Notice>}
+            {r?.error && <Notice tone="error">{t(r.error)}</Notice>}
             {v && (
-              <OptionsPanel title="Document properties">
+              <OptionsPanel title={msg("Document properties")}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] text-ink-muted">Optional: let AI suggest the title, subject and keywords from the first pages.</p>
+                  <p className="text-[11px] text-ink-muted">{t("Optional: let AI suggest the title, subject and keywords from the first pages.")}</p>
                   <AiAssist
-                    title="AI for document properties"
+                    title={msg("AI for document properties")}
                     actions={[
                       {
                         ...metadataAction(r?.value?.excerpt ?? "", (m) =>
@@ -138,7 +141,7 @@ export default function EditPdfMetadata() {
                           <dl className="space-y-2 text-xs">
                             {(["title", "subject", "keywords"] as const).map((k) => (
                               <div key={k}>
-                                <dt className="font-semibold capitalize text-ink">{k}</dt>
+                                <dt className="font-semibold capitalize text-ink">{k === "title" ? t("Title") : k === "subject" ? t("Subject") : t("Keywords")}</dt>
                                 <dd className="break-words text-ink-soft">{m[k] || "—"}</dd>
                               </div>
                             ))}
@@ -158,7 +161,7 @@ export default function EditPdfMetadata() {
                       />
                     </Field>
                   ))}
-                  <Field label="Created" htmlFor="md-created">
+                  <Field label={msg("Created")} htmlFor="md-created">
                     <TextInput
                       id="md-created"
                       type="datetime-local"
@@ -167,7 +170,7 @@ export default function EditPdfMetadata() {
                       onChange={(e) => set({ created: e.target.value })}
                     />
                   </Field>
-                  <Field label="Modified" htmlFor="md-modified">
+                  <Field label={msg("Modified")} htmlFor="md-modified">
                     <TextInput
                       id="md-modified"
                       type="datetime-local"
@@ -180,14 +183,14 @@ export default function EditPdfMetadata() {
                       id="md-now"
                       checked={touchModified}
                       onChange={setTouchModified}
-                      label="Set to the time I save"
+                      label={msg("Set to the time I save")}
                     />
                   </Field>
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Leave a field empty to remove it.{" "}
+                  {t("Leave a field empty to remove it.")}{" "}
                   {r?.value?.hasXmp
-                    ? "This PDF also has an XMP metadata packet; it will be rewritten to match, so readers that prefer XMP don't keep showing the old values."
+                    ? t("This PDF also has an XMP metadata packet; it will be rewritten to match, so readers that prefer XMP don't keep showing the old values.")
                     : ""}
                 </p>
               </OptionsPanel>
@@ -196,7 +199,7 @@ export default function EditPdfMetadata() {
         );
       }}
       run={async ({ file, bytes }) => {
-        if (!form || form.bytes !== bytes) throw new Error("Metadata not loaded yet.");
+        if (!form || form.bytes !== bytes) throw new Error(t("Metadata not loaded yet."));
         const v = form.values;
         const { data, xmp } = await writeMetadata(bytes, {
           title: v.title,
@@ -212,11 +215,11 @@ export default function EditPdfMetadata() {
           kind: "file",
           data,
           fileName: outputName(file, "metadata"),
-          title: "Metadata saved",
+          title: msg("Metadata saved"),
           summary:
             xmp === "replaced"
-              ? "Document properties updated, and the XMP packet rewritten to match."
-              : "Document properties updated.",
+              ? msg("Document properties updated, and the XMP packet rewritten to match.")
+              : msg("Document properties updated."),
         };
       }}
     />

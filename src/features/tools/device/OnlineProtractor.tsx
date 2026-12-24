@@ -3,12 +3,15 @@
 import { useRef, useState } from "react";
 import { SecondaryButton } from "@/features/tools/core/ui";
 import { Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const CX = 240;
 const CY = 220;
 const R = 185;
 
 export default function OnlineProtractor() {
+  const t = useT();
   const svgRef = useRef<SVGSVGElement>(null);
   const [angle1, setAngle1] = useState(0);
   const [angle2, setAngle2] = useState(45);
@@ -48,8 +51,8 @@ export default function OnlineProtractor() {
         title={msg("Interactive 180° protractor (drag either handle)")}
         actions={
           <div className="flex gap-2">
-            <SecondaryButton onClick={() => setSnap((s) => !s)}>{snap ? "Snap: 1°" : "Snap: 0.1°"}</SecondaryButton>
-            <SecondaryButton onClick={() => { setAngle1(0); setAngle2(45); }}>Reset 45°</SecondaryButton>
+            <SecondaryButton onClick={() => setSnap((s) => !s)}>{snap ? t("Snap: 1°") : t("Snap: 0.1°")}</SecondaryButton>
+            <SecondaryButton onClick={() => { setAngle1(0); setAngle2(45); }}>{t("Reset 45°")}</SecondaryButton>
           </div>
         }
       >
@@ -116,7 +119,7 @@ export default function OnlineProtractor() {
         <ResultHero
           label={msg("Measured angle")}
           value={`${acuteOrObtuse.toFixed(snap ? 0 : 1)}°`}
-          sub={`${((acuteOrObtuse * Math.PI) / 180).toFixed(4)} radians`}
+          sub={t("{value} radians", { value: ((acuteOrObtuse * Math.PI) / 180).toFixed(4) })}
         />
         <StatGrid
           columns={2}
@@ -124,7 +127,7 @@ export default function OnlineProtractor() {
             { label: msg("Arm A (green)"), value: `${angle1}°` },
             { label: msg("Arm B (violet)"), value: `${angle2}°` },
             { label: msg("Supplementary (180° − θ)"), value: `${Math.max(0, 180 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` },
-            { label: msg("Complementary (90° − θ)"), value: acuteOrObtuse <= 90 ? `${(90 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` : "N/A (> 90°)" },
+            { label: msg("Complementary (90° − θ)"), value: acuteOrObtuse <= 90 ? `${(90 - acuteOrObtuse).toFixed(snap ? 0 : 1)}°` : t("N/A (> 90°)") },
           ]}
         />
       </div>

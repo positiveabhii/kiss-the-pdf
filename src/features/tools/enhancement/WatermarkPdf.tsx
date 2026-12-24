@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 
@@ -37,15 +39,16 @@ interface PickedImage {
 }
 
 const IMAGE_POSITIONS: { value: ImagePosition; label: string }[] = [
-  { value: "center", label: "Center" },
-  { value: "top-left", label: "Top left" },
-  { value: "top-right", label: "Top right" },
-  { value: "bottom-left", label: "Bottom left" },
-  { value: "bottom-right", label: "Bottom right" },
-  { value: "tiled", label: "Tiled" },
+  { value: "center", label: msg("Center") },
+  { value: "top-left", label: msg("Top left") },
+  { value: "top-right", label: msg("Top right") },
+  { value: "bottom-left", label: msg("Bottom left") },
+  { value: "bottom-right", label: msg("Bottom right") },
+  { value: "tiled", label: msg("Tiled") },
 ];
 
 export default function WatermarkPdf() {
+  const t = useT();
   const [kind, setKind] = useState<Kind>("text");
   const [text, setText] = useState("CONFIDENTIAL");
   const [font, setFont] = useState<FontChoice>("Helvetica-Bold");
@@ -69,17 +72,17 @@ export default function WatermarkPdf() {
 
   // A template sets the look of a text watermark; the file, page range and
   // any picked image are left alone.
-  const applyTemplate = (t: WatermarkTemplate) => {
-    setTemplateId(t.id);
+  const applyTemplate = (tpl: WatermarkTemplate) => {
+    setTemplateId(tpl.id);
     setKind("text");
-    setText(t.text);
-    setFont(t.font);
+    setText(tpl.text);
+    setFont(tpl.font);
     setAutoSize(true);
-    setColor(t.color);
-    setOpacity(t.opacity);
-    setAngle(t.angle);
-    setLayout(t.layout);
-    setLayer(t.layer);
+    setColor(tpl.color);
+    setOpacity(tpl.opacity);
+    setAngle(tpl.angle);
+    setLayout(tpl.layout);
+    setLayer(tpl.layer);
   };
 
   useEffect(() => () => {
@@ -95,7 +98,7 @@ export default function WatermarkPdf() {
     img.onload = () => setImage({ file, bytes, mime, url, width: img.naturalWidth, height: img.naturalHeight });
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      setImageError(`"${file.name}" couldn't be read as an image.`);
+      setImageError(t('"{name}" couldn\'t be read as an image.', { name: file.name }));
     };
     img.src = url;
   };
@@ -104,8 +107,8 @@ export default function WatermarkPdf() {
 
   return (
     <SimplePdfTool
-      actionLabel="Add watermark"
-      processingMessage="Adding watermark…"
+      actionLabel={msg("Add watermark")}
+      processingMessage={msg("Adding watermark…")}
       preview
       onReset={() => setPreviewPage(1)}
       batch={{
@@ -114,68 +117,71 @@ export default function WatermarkPdf() {
         // reason instead of being watermarked on the wrong pages.
         validateFile: (doc) =>
           parsePageList(rangeText, doc.pageCount).error
-            ? `The page range “${rangeText.trim()}” doesn't fit this file, which has ${doc.pageCount} page${doc.pageCount === 1 ? "" : "s"}.`
+            ? t("The page range “{range}” doesn't fit this file, which has {pages}.", {
+                range: rangeText.trim(),
+                pages: doc.pageCount === 1 ? t("1 page") : t("{count} pages", { count: doc.pageCount }),
+              })
             : null,
       }}
       validate={(doc) => {
-        const r = parsePageList(rangeText, doc.pageCount);
+        const r = parsePageList(rangeText, doc.pageCount, t);
         if (r.error) return r.error;
-        if (kind === "text" && !text.trim()) return "Type the watermark text.";
-        if (kind === "image" && !image) return "Choose a PNG or JPG image.";
+        if (kind === "text" && !text.trim()) return msg("Type the watermark text.");
+        if (kind === "image" && !image) return msg("Choose a PNG or JPG image.");
         return null;
       }}
       options={(doc) => {
         const page = Math.min(previewPage, doc.pageCount);
-        const range = parsePageList(rangeText, doc.pageCount);
+        const range = parsePageList(rangeText, doc.pageCount, t);
         const onThisPage = !range.pages.length || range.pages.includes(page);
         return (
           <>
             <TemplatePicker
-              title="Watermark templates"
+              title={msg("Watermark templates")}
               templates={WATERMARK_TEMPLATES}
               selectedId={templateId}
               onSelect={applyTemplate}
-              renderPreview={(t) => <WatermarkPreview t={t} />}
+              renderPreview={(tpl) => <WatermarkPreview t={tpl} />}
             />
             <OptionsPanel>
               <SegmentedControl
-                label="Watermark"
+                label={msg("Watermark")}
                 size="sm"
                 options={[
-                  { value: "text", label: "Text" },
-                  { value: "image", label: "Image" },
+                  { value: "text", label: msg("Text") },
+                  { value: "image", label: msg("Image") },
                 ]}
                 value={kind}
                 onChange={setKind}
               />
               {kind === "text" ? (
                 <>
-                  <Field label="Text" htmlFor="wm-text">
+                  <Field label={msg("Text")} htmlFor="wm-text">
                     <TextInput id="wm-text" value={text} onChange={(e) => setText(e.target.value)} />
                   </Field>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Font" htmlFor="wm-font">
+                    <Field label={msg("Font")} htmlFor="wm-font">
                       <Select id="wm-font" value={font} onChange={setFont} options={FONT_CHOICES} />
                     </Field>
-                    <Field label="Size" htmlFor="wm-size">
+                    <Field label={msg("Size")} htmlFor="wm-size">
                       <div className="space-y-2">
-                        <Checkbox id="wm-size-auto" checked={autoSize} onChange={setAutoSize} label="Fit to each page" />
+                        <Checkbox id="wm-size-auto" checked={autoSize} onChange={setAutoSize} label={msg("Fit to each page")} />
                         <NumberInput id="wm-size" value={size} onChange={(v) => setSize(Math.min(400, Math.max(6, v)))} min={6} max={400} suffix="pt" disabled={autoSize} />
                       </div>
                     </Field>
-                    <Field label="Color" htmlFor="wm-color">
+                    <Field label={msg("Color")} htmlFor="wm-color">
                       <ColorInput id="wm-color" value={color} onChange={setColor} />
                     </Field>
-                    <Field label="Rotation" htmlFor="wm-angle">
+                    <Field label={msg("Rotation")} htmlFor="wm-angle">
                       <RangeInput id="wm-angle" value={angle} onChange={setAngle} min={-90} max={90} step={5} format={(v) => `${v}°`} />
                     </Field>
                   </div>
                   <SegmentedControl
-                    label="Placement"
+                    label={msg("Placement")}
                     size="sm"
                     options={[
-                      { value: "center", label: "Center" },
-                      { value: "tiled", label: "Tiled" },
+                      { value: "center", label: msg("Center") },
+                      { value: "tiled", label: msg("Tiled") },
                     ]}
                     value={layout}
                     onChange={setLayout}
@@ -195,7 +201,7 @@ export default function WatermarkPdf() {
                       </div>
                       <button
                         type="button"
-                        aria-label="Remove image"
+                        aria-label={t("Remove image")}
                         onClick={() => setImage(null)}
                         className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded"
                       >
@@ -206,38 +212,37 @@ export default function WatermarkPdf() {
                     <FileDropZone
                       compact
                       accept="image/png,image/jpeg,.png,.jpg,.jpeg"
-                      title="Choose a PNG or JPG"
-                      formatsLabel="PNG keeps transparency"
+                      title={msg("Choose a PNG or JPG")}
+                      formatsLabel={msg("PNG keeps transparency")}
                       onFiles={([f]) => void pickImage(f)}
-                      onRejected={([f]) => setImageError(`"${f.name}" isn't a PNG or JPG.`)}
+                      onRejected={([f]) => setImageError(t('"{name}" isn\'t a PNG or JPG.', { name: f.name }))}
                     />
                   )}
                   {imageError && <Notice tone="error">{imageError}</Notice>}
-                  <Field label="Width" htmlFor="wm-scale">
+                  <Field label={msg("Width")} htmlFor="wm-scale">
                     <RangeInput id="wm-scale" value={scale} onChange={setScale} min={0.05} max={1} step={0.05} format={(v) => `${Math.round(v * 100)}%`} />
                   </Field>
-                  <Field label="Position" htmlFor="wm-pos">
+                  <Field label={msg("Position")} htmlFor="wm-pos">
                     <Select id="wm-pos" value={position} onChange={setPosition} options={IMAGE_POSITIONS} />
                   </Field>
                 </>
               )}
-              <Field label="Opacity" htmlFor="wm-opacity">
+              <Field label={msg("Opacity")} htmlFor="wm-opacity">
                 <RangeInput id="wm-opacity" value={opacity} onChange={setOpacity} min={0.05} max={1} step={0.05} format={(v) => `${Math.round(v * 100)}%`} />
               </Field>
               <SegmentedControl
-                label="Layer"
+                label={msg("Layer")}
                 size="sm"
                 options={[
-                  { value: "over", label: "Over content" },
-                  { value: "under", label: "Behind content" },
+                  { value: "over", label: msg("Over content") },
+                  { value: "under", label: msg("Behind content") },
                 ]}
                 value={layer}
                 onChange={setLayer}
               />
               {layer === "under" && (
                 <p className="text-[11px] text-slate-500 -mt-2">
-                  Behind the page&apos;s own content. On scanned pages or pages with a solid background it will be
-                  hidden — use “Over content” with low opacity for those.
+                  {t("Behind the page's own content. On scanned pages or pages with a solid background it will be hidden — use “Over content” with low opacity for those.")}
                 </p>
               )}
               <PageRangeField id="wm-range" value={rangeText} onChange={setRangeText} error={range.error} />
@@ -305,12 +310,11 @@ export default function WatermarkPdf() {
                     );
                   }}
                 </PageViewer>
-                {!onThisPage && <p className="text-[11px] text-slate-500 text-center">This page isn&apos;t in the page range.</p>}
+                {!onThisPage && <p className="text-[11px] text-slate-500 text-center">{t("This page isn't in the page range.")}</p>}
               </div>
             )}
             <Notice>
-              The watermark is tagged as a watermark inside the PDF (the way Acrobat does it), so it can be removed
-              again later with Remove Watermark.
+              {t("The watermark is tagged as a watermark inside the PDF (the way Acrobat does it), so it can be removed again later with Remove Watermark.")}
             </Notice>
           </>
         );
@@ -334,10 +338,16 @@ export default function WatermarkPdf() {
           kind: "file",
           data: r.bytes,
           fileName: outputName(file, "watermarked"),
-          title: "Watermark added",
-          summary: `Watermarked ${r.pages} page${r.pages === 1 ? "" : "s"}${layer === "under" ? ", behind the content" : ""}.${
-            r.replacedChars ? " Some characters the standard font can't draw were replaced with “?”." : ""
-          }`,
+          title: msg("Watermark added"),
+          summary:
+            (layer === "under"
+              ? r.pages === 1
+                ? t("Watermarked 1 page, behind the content.")
+                : t("Watermarked {count} pages, behind the content.", { count: r.pages })
+              : r.pages === 1
+                ? t("Watermarked 1 page.")
+                : t("Watermarked {count} pages.", { count: r.pages })) +
+            (r.replacedChars ? ` ${t("Some characters the standard font can't draw were replaced with “?”.")}` : ""),
         };
       }}
     />

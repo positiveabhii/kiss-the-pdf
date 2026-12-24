@@ -15,6 +15,7 @@ import { DOC_TEMPLATES, DOC_TEMPLATE_BY_ID, hasOwnWriting, placeholderCount, typ
 import { DocThumb, TemplateDrawer, TemplateGallery } from "./template-ui";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type View = "split" | "preview" | "html";
 
@@ -27,12 +28,12 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
   const [fullPage, setFullPage] = useState(false);
   const [templateId, setTemplateId] = useState<string>();
   const [pending, setPending] = useState<DocTemplate | null>(null);
-  const applyTemplate = (t: DocTemplate, mode: "replace" | "append" = "replace") => {
-    doc.replace(mode === "append" ? `${doc.text.replace(/\s+$/, "")}\n\n${t.body}` : t.body);
-    setTemplateId(t.id);
+  const applyTemplate = (tpl: DocTemplate, mode: "replace" | "append" = "replace") => {
+    doc.replace(mode === "append" ? `${doc.text.replace(/\s+$/, "")}\n\n${tpl.body}` : tpl.body);
+    setTemplateId(tpl.id);
     setPending(null);
   };
-  const pickTemplate = (t: DocTemplate) => (hasOwnWriting(doc.text, MD_SAMPLE) ? setPending(t) : applyTemplate(t));
+  const pickTemplate = (tpl: DocTemplate) => (hasOwnWriting(doc.text, MD_SAMPLE) ? setPending(tpl) : applyTemplate(tpl));
   const placeholders = placeholderCount(doc.text);
   const deferred = useDeferredValue(doc.text);
   const rendered = useMemo(() => markdownToHtml(deferred, { breaks }), [deferred, breaks]);
@@ -53,13 +54,13 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
 
   return (
     <div className="w-full space-y-3 text-left">
-      <TemplateDrawer label={msg("Document templates")} current={templateId ? DOC_TEMPLATE_BY_ID[templateId] : undefined} hint={`${DOC_TEMPLATES.length} ready-made documents: README, resume, PRD, meeting notes…`}>
+      <TemplateDrawer label={msg("Document templates")} current={templateId ? DOC_TEMPLATE_BY_ID[templateId] : undefined} hint={t("{count} ready-made documents: README, resume, PRD, meeting notes…", { count: DOC_TEMPLATES.length })}>
         <TemplateGallery
           title={msg("Start from a template")}
           templates={DOC_TEMPLATES}
           selectedId={templateId}
           onSelect={pickTemplate}
-          renderPreview={(t) => <DocThumb template={t} />}
+          renderPreview={(tpl) => <DocThumb template={tpl} />}
           previewClassName="aspect-[4/5]"
           columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
         />
@@ -67,7 +68,7 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
       {pending && (
         <div role="alertdialog" aria-labelledby="md-tpl-q" className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-butter-soft px-3 py-2 text-sm text-ink">
           <p id="md-tpl-q" className="mr-auto min-w-0">
-            Use <strong>{pending.name}</strong>? Your current text can be replaced (Undo brings it back) or kept with the template added below.
+            {rich(t("Use <b>{name}</b>? Your current text can be replaced (Undo brings it back) or kept with the template added below.", { name: pending.name }), { b: (c) => <strong>{c}</strong> })}
           </p>
           <button type="button" onClick={() => applyTemplate(pending)} className="rounded-lg border-2 border-ink bg-violet px-3 py-1 text-xs font-bold text-white">
             {t("Replace")}
@@ -145,7 +146,8 @@ export default function MarkdownEditor({ view: initialView = "split" }: { view?:
         )}
       </div>
       <StatusLine>
-        {stats.words.toLocaleString()} words · {stats.lines.toLocaleString()} lines · {rendered.headings.length} headings · {rendered.links.filter((l) => l.kind !== "definition").length} links{placeholders > 0 && ` · ${placeholders} [placeholders] to fill`} · raw HTML is shown as text for safety
+        {t("{words} words · {lines} lines · {headings} headings · {links} links", { words: stats.words.toLocaleString(), lines: stats.lines.toLocaleString(), headings: rendered.headings.length, links: rendered.links.filter((l) => l.kind !== "definition").length })}
+        {placeholders > 0 && ` · ${t("{count} [placeholders] to fill", { count: placeholders })}`} · {t("raw HTML is shown as text for safety")}
       </StatusLine>
     </div>
   );

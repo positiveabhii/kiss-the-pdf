@@ -16,6 +16,8 @@ import { msg } from "@/i18n/msg";
 
 const MAX: Record<LoremOptions["unit"], number> = { paragraphs: 50, sentences: 100, words: 2000, list: 50 };
 
+const HOW_MANY: Record<LoremOptions["unit"], string> = { paragraphs: msg("How many paragraphs"), sentences: msg("How many sentences"), words: msg("How many words"), list: msg("How many items") };
+
 /** Lorem Ipsum placeholder text: paragraphs, sentences, words or list items, plain or HTML. */
 export default function LoremIpsumGenerator() {
   const t = useT();
@@ -46,7 +48,7 @@ export default function LoremIpsumGenerator() {
             { value: "list", label: msg("List items") },
           ]}
         />
-        <Field label={`How many ${o.unit === "list" ? "items" : o.unit}`} htmlFor="li-count">
+        <Field label={HOW_MANY[o.unit]} htmlFor="li-count">
           <RangeInput id="li-count" min={1} max={MAX[o.unit]} value={Math.min(o.count, MAX[o.unit])} onChange={(v) => set("count", v)} />
         </Field>
         <div className="flex flex-col gap-2">
@@ -58,10 +60,10 @@ export default function LoremIpsumGenerator() {
         </ActionButton>
         <div className="flex items-center justify-between gap-2 rounded-lg border-2 border-dashed border-ink/30 px-3 py-2">
           <span className="text-xs text-ink-soft">{t("Want real-sounding copy for a topic?")}</span>
-          <AiAssist title={msg("Placeholder copy with AI")} label={msg("Write with AI")} actions={[placeholderAction(o, setText)]} />
+          <AiAssist title={msg("Placeholder copy with AI")} label={msg("Write with AI")} actions={[placeholderAction(o, setText, t)]} />
         </div>
         <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-          {num(stats.words, 0)} words · {num(stats.characters, 0)} characters · {num(stats.paragraphs, 0)} paragraphs
+          {t("{words} words · {characters} characters · {paragraphs} paragraphs", { words: num(stats.words, 0), characters: num(stats.characters, 0), paragraphs: num(stats.paragraphs, 0) })}
         </p>
       </div>
       <CodeOutput code={text} title={msg("Placeholder text")} fileName={o.html ? "lorem-ipsum.html" : "lorem-ipsum.txt"} mime={o.html ? "text/html;charset=utf-8" : undefined} wrap className="[&_pre]:max-h-[calc(100dvh-240px)] [&_pre]:font-sans [&_pre]:text-[14px]" />

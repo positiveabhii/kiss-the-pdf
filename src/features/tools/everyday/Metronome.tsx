@@ -112,9 +112,9 @@ export default function Metronome() {
 
   const tap = useCallback(() => {
     const now = performance.now();
-    taps.current = [...taps.current.filter((t) => now - t < 8000), now];
-    const t = tapTempo(taps.current);
-    if (t) setBpm(Math.max(20, Math.min(300, t)));
+    taps.current = [...taps.current.filter((at) => now - at < 8000), now];
+    const tempo = tapTempo(taps.current);
+    if (tempo) setBpm(Math.max(20, Math.min(300, tempo)));
   }, []);
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export default function Metronome() {
               key={i}
               type="button"
               onClick={() => cycleAccent(i)}
-              aria-label={`Beat ${i + 1}: ${a === 2 ? "accent" : a === 1 ? "normal" : "muted"}`}
+              aria-label={t("Beat {number}: {accent}", { number: i + 1, accent: a === 2 ? t("accent") : a === 1 ? t("normal") : t("muted") })}
               className={cn(
                 "flex h-12 w-12 items-end justify-center rounded-lg border-2 border-ink pb-1 font-mono text-xs font-bold transition-transform",
                 a === 0 ? "bg-white text-ink-muted" : a === 2 ? "bg-violet text-white" : "bg-lilac-soft text-ink",
@@ -214,7 +214,9 @@ export default function Metronome() {
           <RangeInput id="mt-vol" min={0} max={100} value={volume} onChange={setVolume} format={(v) => `${v}%`} />
         </Field>
         <p className="text-[11px] leading-relaxed text-ink-muted">
-          Tempo is in beats of the bottom number ({beats} × {noteValue === 8 ? t("eighth") : t("quarter")} notes per bar). Clicks are scheduled on the audio clock ahead of time, so the beat stays steady even if the page is busy.
+          {noteValue === 8
+            ? t("Tempo is in beats of the bottom number ({beats} × eighth notes per bar). Clicks are scheduled on the audio clock ahead of time, so the beat stays steady even if the page is busy.", { beats })
+            : t("Tempo is in beats of the bottom number ({beats} × quarter notes per bar). Clicks are scheduled on the audio clock ahead of time, so the beat stays steady even if the page is busy.", { beats })}
         </p>
       </div>
     </div>

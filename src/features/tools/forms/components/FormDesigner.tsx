@@ -33,6 +33,9 @@ import { detectXfa, hasAcroFields, listFields } from "../ops/form-fields";
 import type { VisualRect } from "../ops/geometry";
 import { BoxOverlay, PageNav } from "./BoxOverlay";
 import { Inspect, useInspection } from "./inspect";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import type { Translate } from "@/i18n/format";
 
 /**
  * The shared form designer behind the six "Add … field" tools: click or drag
@@ -41,12 +44,12 @@ import { Inspect, useInspection } from "./inspect";
  */
 
 const TYPES: { value: DesignFieldType; label: string; icon: React.ReactNode }[] = [
-  { value: "text", label: "Text", icon: <TextCursor size={13} /> },
-  { value: "checkbox", label: "Checkbox", icon: <CheckSquare size={13} /> },
-  { value: "radio", label: "Radio", icon: <CircleDot size={13} /> },
-  { value: "dropdown", label: "Dropdown", icon: <ChevronDown size={13} /> },
-  { value: "date", label: "Date", icon: <Calendar size={13} /> },
-  { value: "signature", label: "Signature", icon: <Signature size={13} /> },
+  { value: "text", label: msg("Text"), icon: <TextCursor size={13} /> },
+  { value: "checkbox", label: msg("Checkbox"), icon: <CheckSquare size={13} /> },
+  { value: "radio", label: msg("Radio"), icon: <CircleDot size={13} /> },
+  { value: "dropdown", label: msg("Dropdown"), icon: <ChevronDown size={13} /> },
+  { value: "date", label: msg("Date"), icon: <Calendar size={13} /> },
+  { value: "signature", label: msg("Signature"), icon: <Signature size={13} /> },
 ];
 
 const DEFAULT_SIZE: Record<DesignFieldType, { width: number; height: number }> = {
@@ -68,24 +71,44 @@ const PREFIX: Record<DesignFieldType, string> = {
 };
 
 const INTRO: Record<DesignFieldType, string> = {
-  text: "Click on the page to add a text box, or drag to draw one.",
-  checkbox: "Click on the page to add a checkbox.",
+  text: msg("Click on the page to add a text box, or drag to draw one."),
+  checkbox: msg("Click on the page to add a checkbox."),
   radio:
-    "Click to add a radio button. With a radio button selected, the next click adds another option to the same group — only one option in a group can be chosen.",
-  dropdown: "Click to add a dropdown, then list its options.",
-  date: "Click to add a date field. Adobe Acrobat and Reader check the date format as it's typed; other readers accept any text.",
+    msg("Click to add a radio button. With a radio button selected, the next click adds another option to the same group — only one option in a group can be chosen."),
+  dropdown: msg("Click to add a dropdown, then list its options."),
+  date: msg("Click to add a date field. Adobe Acrobat and Reader check the date format as it's typed; other readers accept any text."),
   signature:
-    "Click to add a signature field. Acrobat and other signing apps show it as a box to click and sign digitally.",
+    msg("Click to add a signature field. Acrobat and other signing apps show it as a box to click and sign digitally."),
 };
 
-const NOUN: Record<DesignFieldType, [string, string]> = {
-  text: ["text field", "text fields"],
-  checkbox: ["checkbox", "checkboxes"],
-  radio: ["radio button", "radio buttons"],
-  dropdown: ["dropdown", "dropdowns"],
-  date: ["date field", "date fields"],
-  signature: ["signature field", "signature fields"],
+/** "Text field", "Checkbox", "Radio button"… */
+const TYPE_NAME: Record<DesignFieldType, string> = {
+  text: msg("Text field"),
+  checkbox: msg("Checkbox"),
+  radio: msg("Radio button"),
+  dropdown: msg("Dropdown"),
+  date: msg("Date field"),
+  signature: msg("Signature field"),
 };
+
+/** "3 text fields", for the result summary. */
+function typeCount(type: DesignFieldType, count: number, t: Translate): string {
+  const one = count === 1;
+  switch (type) {
+    case "text":
+      return one ? t("1 text field") : t("{count} text fields", { count });
+    case "checkbox":
+      return one ? t("1 checkbox") : t("{count} checkboxes", { count });
+    case "radio":
+      return one ? t("1 radio button") : t("{count} radio buttons", { count });
+    case "dropdown":
+      return one ? t("1 dropdown") : t("{count} dropdowns", { count });
+    case "date":
+      return one ? t("1 date field") : t("{count} date fields", { count });
+    case "signature":
+      return one ? t("1 signature field") : t("{count} signature fields", { count });
+  }
+}
 
 function uniqueName(prefix: string, taken: Set<string>): string {
   for (let n = 1; ; n++) {
@@ -108,25 +131,19 @@ function boxLabel(f: DesignField): string {
   return f.type === "radio" ? `${f.groupName}: ${f.optionValue}` : f.name;
 }
 
-/** "Text field", "Checkbox", "Radio button"… */
-function typeName(t: DesignFieldType): string {
-  const noun = NOUN[t][0];
-  return noun.charAt(0).toUpperCase() + noun.slice(1);
-}
-
 /** What a screen reader calls a field: "Text field: text_1". */
-function fieldName(f: DesignField): string {
-  return objectName(typeName(f.type), boxLabel(f));
+function fieldName(f: DesignField, t: Translate): string {
+  return objectName(t(TYPE_NAME[f.type]), boxLabel(f));
 }
 
 /** Shown by the "Keyboard shortcuts" button. Bindings live in core/keyboard.ts. */
 const SHORTCUTS: [string, string][] = [
-  ["Tab", "With focus on the page: go to the next field (Shift+Tab: previous). Focusing a field selects it."],
-  ["Enter", "On the page: add a field of the chosen type in the middle of the page"],
-  ["Arrow keys", "Move the selected field by 1 point (Shift: 10 points)"],
-  ["Alt + Arrow keys", "Resize the selected field by 1 point (Shift: 10 points). Option on a Mac."],
-  ["Delete / Backspace", "Remove the selected field"],
-  ["Escape", "Deselect"],
+  ["Tab", msg("With focus on the page: go to the next field (Shift+Tab: previous). Focusing a field selects it.")],
+  ["Enter", msg("On the page: add a field of the chosen type in the middle of the page")],
+  ["Arrow keys", msg("Move the selected field by 1 point (Shift: 10 points)")],
+  ["Alt + Arrow keys", msg("Resize the selected field by 1 point (Shift: 10 points). Option on a Mac.")],
+  ["Delete / Backspace", msg("Remove the selected field")],
+  ["Escape", msg("Deselect")],
 ];
 
 function Properties({
@@ -142,44 +159,45 @@ function Properties({
   updateGroup: (oldName: string, patch: Partial<DesignField>) => void;
   remove: () => void;
 }) {
+  const t = useT();
   const nameOk = validFieldName(field.type === "radio" ? field.groupName : field.name);
   const hasFont = field.type === "text" || field.type === "date" || field.type === "dropdown";
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold text-ink">
-          {TYPES.find((t) => t.value === field.type)!.label} field · page {field.pageIndex + 1}
+          {t("{type} · page {page}", { type: t(TYPE_NAME[field.type]), page: field.pageIndex + 1 })}
         </p>
         <button
           type="button"
           onClick={remove}
           className="inline-flex items-center gap-1 rounded text-xs text-red-600 hover:text-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
         >
-          <Trash2 size={13} aria-hidden="true" /> Delete
+          <Trash2 size={13} aria-hidden="true" /> {t("Delete")}
         </button>
       </div>
       {field.type === "radio" ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Group name" htmlFor="fd-group" hint="All options in a group share it.">
+          <Field label={msg("Group name")} htmlFor="fd-group" hint={msg("All options in a group share it.")}>
             <TextInput
               id="fd-group"
               value={field.groupName}
               onChange={(e) => updateGroup(field.groupName, { groupName: e.target.value })}
             />
           </Field>
-          <Field label="This option's value" htmlFor="fd-value">
+          <Field label={msg("This option's value")} htmlFor="fd-value">
             <TextInput id="fd-value" value={field.optionValue} onChange={(e) => update({ optionValue: e.target.value })} />
           </Field>
         </div>
       ) : (
-        <Field label="Field name" htmlFor="fd-name" hint="Unique in the document. No dots.">
+        <Field label={msg("Field name")} htmlFor="fd-name" hint={msg("Unique in the document. No dots.")}>
           <TextInput id="fd-name" value={field.name} onChange={(e) => update({ name: e.target.value })} />
         </Field>
       )}
-      {!nameOk && <p className="text-[11px] text-red-600">Names can&apos;t be empty or contain dots.</p>}
+      {!nameOk && <p className="text-[11px] text-red-600">{t("Names can't be empty or contain dots.")}</p>}
 
       {(field.type === "text" || field.type === "date") && (
-        <Field label="Default value" htmlFor="fd-default">
+        <Field label={msg("Default value")} htmlFor="fd-default">
           <TextInput
             id="fd-default"
             value={field.defaultValue}
@@ -189,10 +207,10 @@ function Properties({
         </Field>
       )}
       {field.type === "text" && (
-        <Checkbox id="fd-multi" checked={field.multiline} onChange={(multiline) => update({ multiline })} label="Multiple lines" />
+        <Checkbox id="fd-multi" checked={field.multiline} onChange={(multiline) => update({ multiline })} label={msg("Multiple lines")} />
       )}
       {field.type === "date" && (
-        <Field label="Date format" htmlFor="fd-dateformat">
+        <Field label={msg("Date format")} htmlFor="fd-dateformat">
           <Select
             id="fd-dateformat"
             value={field.dateFormat}
@@ -203,20 +221,20 @@ function Properties({
       )}
       {field.type === "dropdown" && (
         <>
-          <Field label="Options (one per line)" htmlFor="fd-options">
+          <Field label={msg("Options (one per line)")} htmlFor="fd-options">
             <TextArea
               id="fd-options"
               value={field.options.join("\n")}
               onChange={(e) => update({ options: e.target.value.split("\n") })}
             />
           </Field>
-          <Field label="Selected by default" htmlFor="fd-selected-option">
+          <Field label={msg("Selected by default")} htmlFor="fd-selected-option">
             <Select
               id="fd-selected-option"
               value={field.defaultValue}
               onChange={(defaultValue) => update({ defaultValue })}
               options={[
-                { value: "", label: "(none)" },
+                { value: "", label: msg("(none)") },
                 ...field.options.map((o) => o.trim()).filter(Boolean).map((o) => ({ value: o, label: o })),
               ]}
             />
@@ -224,7 +242,7 @@ function Properties({
         </>
       )}
       {field.type === "checkbox" && (
-        <Checkbox id="fd-checked" checked={field.checked} onChange={(checked) => update({ checked })} label="Checked by default" />
+        <Checkbox id="fd-checked" checked={field.checked} onChange={(checked) => update({ checked })} label={msg("Checked by default")} />
       )}
       {field.type === "radio" && (
         <>
@@ -232,17 +250,17 @@ function Properties({
             id="fd-selected"
             checked={field.checked}
             onChange={(checked) => update({ checked })}
-            label="Selected by default"
+            label={msg("Selected by default")}
           />
           <p className="text-[11px] text-ink-muted">
-            {all.filter((f) => f.type === "radio" && f.groupName === field.groupName).length} option(s) in this group.
+            {t("{count} option(s) in this group.", { count: all.filter((f) => f.type === "radio" && f.groupName === field.groupName).length })}
           </p>
         </>
       )}
       <div className="flex flex-wrap items-end gap-6">
-        <Checkbox id="fd-required" checked={field.required} onChange={(required) => update({ required })} label="Required" />
+        <Checkbox id="fd-required" checked={field.required} onChange={(required) => update({ required })} label={msg("Required")} />
         {hasFont && (
-          <Field label="Font size (0 = auto)" htmlFor="fd-fontsize">
+          <Field label={msg("Font size (0 = auto)")} htmlFor="fd-fontsize">
             <NumberInput id="fd-fontsize" value={field.fontSize} onChange={(fontSize) => update({ fontSize: Math.max(0, fontSize) })} min={0} max={72} suffix="pt" />
           </Field>
         )}
@@ -278,6 +296,7 @@ function Canvas({
   announce: Announce;
   containerRef: React.RefObject<HTMLDivElement | null>;
 }) {
+  const t = useT();
   return (
     <div ref={containerRef} className="space-y-2">
       <PageNav page={page} count={pageCount} onChange={setPage} />
@@ -285,11 +304,11 @@ function Canvas({
         {(geom) => (
           <BoxOverlay
             geom={geom}
-            ariaLabel={`Form layout, ${pageLabel(page, pageCount).toLowerCase()}`}
+            ariaLabel={t("Form layout, {page}", { page: pageLabel(page, pageCount, t).toLowerCase() })}
             announce={announce}
             boxes={fields
               .filter((f) => f.pageIndex === page - 1)
-              .map((f) => ({ id: f.id, rect: f.rect, label: boxLabel(f), name: fieldName(f), tone: "field" as const }))}
+              .map((f) => ({ id: f.id, rect: f.rect, label: boxLabel(f), name: fieldName(f, t), tone: "field" as const }))}
             selectedId={selectedId}
             onSelect={setSelectedId}
             onChange={onMove}
@@ -303,6 +322,7 @@ function Canvas({
 }
 
 export function FormDesigner({ initialType }: { initialType: DesignFieldType }) {
+  const t = useT();
   const insp = useInspection<{ names: string[]; xfaOnly: boolean }>();
   const [type, setType] = useState<DesignFieldType>(initialType);
   const [design, setDesign] = useState<{ bytes: Uint8Array; fields: DesignField[] } | null>(null);
@@ -321,8 +341,8 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
   return (
     <SimplePdfTool
       preview
-      actionLabel="Save form fields"
-      processingMessage="Creating form fields…"
+      actionLabel={msg("Save form fields")}
+      processingMessage={msg("Creating form fields…")}
       onReset={() => {
         setDesign(null);
         setSelectedId(null);
@@ -331,11 +351,11 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
       }}
       validate={(doc) => {
         const r = insp.get(doc.bytes);
-        if (!r) return "Reading the PDF…";
-        if (r.value?.xfaOnly) return "XFA forms can't be edited here.";
+        if (!r) return msg("Reading the PDF…");
+        if (r.value?.xfaOnly) return msg("XFA forms can't be edited here.");
         const fields = fieldsFor(doc.bytes);
-        if (fields.length === 0) return "Place at least one field on the page.";
-        return designProblems(fields, r.value?.names ?? [])[0] ?? null;
+        if (fields.length === 0) return msg("Place at least one field on the page.");
+        return designProblems(fields, r.value?.names ?? [], t)[0] ?? null;
       }}
       options={(doc) => {
         const r = insp.get(doc.bytes);
@@ -362,7 +382,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
           const gone = fields.find((f) => f.id === id);
           setFields((fs) => fs.filter((f) => f.id !== id));
           setSelectedId(null);
-          if (gone) announce(msgDeleted(fieldName(gone)));
+          if (gone) announce(msgDeleted(fieldName(gone, t), t));
         };
 
         const onCreate = (rect: VisualRect | null, at: { x: number; y: number }, pageW: number, pageH: number) => {
@@ -412,7 +432,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
           }
           setFields((fs) => [...fs, base]);
           setSelectedId(base.id);
-          announce(msgAdded(fieldName(base), page));
+          announce(msgAdded(fieldName(base, t), page, t));
         };
 
         return (
@@ -420,20 +440,20 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
             <Inspect bytes={doc.bytes} run={inspect} onResult={insp.set} />
             {r?.value?.xfaOnly && (
               <Notice tone="warning">
-                This PDF is an XFA form (an Adobe-only format). Adding standard form fields would break
-                it; edit it in Adobe Acrobat instead.
+                {t("This PDF is an XFA form (an Adobe-only format). Adding standard form fields would break it; edit it in Adobe Acrobat instead.")}
               </Notice>
             )}
-            {r?.error && <Notice tone="error">{r.error}</Notice>}
+            {r?.error && <Notice tone="error">{t(r.error)}</Notice>}
             <LiveRegion message={message} />
-            <OptionsPanel title="Field type">
+            <OptionsPanel title={msg("Field type")}>
               <SegmentedControl options={TYPES} value={type} onChange={setType} />
-              <p className="text-[11px] text-ink-muted">{INTRO[type]}</p>
-              <ShortcutsHelp items={SHORTCUTS} note="Positions are announced in points from the top-left corner of the page." />
+              <p className="text-[11px] text-ink-muted">{t(INTRO[type])}</p>
+              <ShortcutsHelp items={SHORTCUTS} note={msg("Positions are announced in points from the top-left corner of the page.")} />
               {existing.length > 0 && (
                 <p className="text-[11px] text-ink-muted">
-                  This PDF already has {existing.length} form field{existing.length === 1 ? "" : "s"}; they
-                  are kept.
+                  {existing.length === 1
+                    ? t("This PDF already has 1 form field; it is kept.")
+                    : t("This PDF already has {count} form fields; they are kept.", { count: existing.length })}
                 </p>
               )}
             </OptionsPanel>
@@ -446,7 +466,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                 setPage={(p) => {
                   setPage(p);
                   setSelectedId(null);
-                  announce(pageLabel(p, doc.pageCount));
+                  announce(pageLabel(p, doc.pageCount, t));
                 }}
                 fields={fields}
                 selectedId={selectedId}
@@ -460,12 +480,12 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
             ) : (
               <div role="status" className="flex items-center justify-center py-16 text-ink-muted">
                 <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Loading page</span>
+                <span className="sr-only">{t("Loading page")}</span>
               </div>
             )}
 
             {selected && (
-              <OptionsPanel title="Selected field">
+              <OptionsPanel title={msg("Selected field")}>
                 <Properties
                   field={selected}
                   all={fields}
@@ -480,7 +500,7 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
             )}
 
             {fields.length > 0 && (
-              <OptionsPanel title={`${fields.length} new field${fields.length === 1 ? "" : "s"}`}>
+              <OptionsPanel title={fields.length === 1 ? t("1 new field") : t("{count} new fields", { count: fields.length })}>
                 <ul className="divide-y divide-ink/10 text-xs">
                   {fields.map((f) => (
                     <li key={f.id} className="flex items-center gap-2 py-1.5">
@@ -496,12 +516,12 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
                         {boxLabel(f)}
                         <span className="text-ink-muted">
                           {" "}
-                          · {TYPES.find((t) => t.value === f.type)!.label} · p.{f.pageIndex + 1}
+                          · {t(TYPES.find((option) => option.value === f.type)!.label)} · {t("p.{page}", { page: f.pageIndex + 1 })}
                         </span>
                       </button>
                       <button
                         type="button"
-                        aria-label={`Delete ${boxLabel(f)}`}
+                        aria-label={t("Delete {name}", { name: boxLabel(f) })}
                         onClick={() => {
                           remove(f.id);
                           focusPage();
@@ -523,13 +543,13 @@ export function FormDesigner({ initialType }: { initialType: DesignFieldType }) 
         const { data, created, xfaRemoved } = await addFormFields(bytes, fields);
         const counts = new Map<DesignFieldType, number>();
         for (const c of created) counts.set(c.type, (counts.get(c.type) ?? 0) + 1);
-        const parts = [...counts.entries()].map(([t, n]) => `${n} ${n === 1 ? NOUN[t][0] : NOUN[t][1]}`);
+        const parts = [...counts.entries()].map(([kind, n]) => typeCount(kind, n, t));
         return {
           kind: "file",
           data,
           fileName: outputName(file, "form"),
-          title: "Form fields added",
-          summary: `Added ${parts.join(", ")}.${xfaRemoved ? " The old XFA form layer was removed." : ""}`,
+          title: msg("Form fields added"),
+          summary: `${t("Added {list}.", { list: parts.join(", ") })}${xfaRemoved ? ` ${t("The old XFA form layer was removed.")}` : ""}`,
         };
       }}
     />

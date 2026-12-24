@@ -13,8 +13,11 @@ import { canvasFits, canvasToBlob, makeCanvas } from "../shared/image-io";
 import { CANVAS_BY_ID, CANVAS_PRESETS, COLLAGE_TEMPLATE_BY_ID, COLLAGE_TEMPLATES, type CollageTemplate } from "./collage-templates";
 import { cellRects, relPx } from "./collage-layout";
 import { drawCollage, emptyCell, type CellState } from "./collage-draw";
-import { PHOTO_ACCEPT, PHOTO_DRAG, PhotoList, previewStyle, tooBigMessage, usePhotos, type Photo } from "./compose-ui";
+import { PHOTO_ACCEPT, PHOTO_DRAG, PhotoList, previewStyle, tooBigError, usePhotos, type Photo } from "./compose-ui";
 import { dragFocus, fitWithin, ratioLabel } from "./geometry";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 const CUSTOM = "custom";
 const PREVIEW_MAX = 1100;
@@ -26,8 +29,8 @@ function fillEmpty(cells: CellState[], photos: Photo[]): CellState[] {
   return cells.map((c) => (c.photoId || !free.length ? c : { ...emptyCell(), photoId: free.shift()!.id }));
 }
 
-function LayoutThumb({ t }: { t: CollageTemplate }) {
-  const size = CANVAS_BY_ID.get(t.canvas)!;
+function LayoutThumb({ template }: { template: CollageTemplate }) {
+  const size = CANVAS_BY_ID.get(template.canvas)!;
   const ar = size.width / size.height;
   const w = ar >= 1 ? 100 : 100 * ar;
   const h = ar >= 1 ? 100 / ar : 100;
@@ -35,13 +38,13 @@ function LayoutThumb({ t }: { t: CollageTemplate }) {
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full p-2" aria-hidden="true">
       <rect x={(100 - w) / 2} y={(100 - h) / 2} width={w} height={h} fill="#fff" stroke="#1a1625" strokeWidth={1} />
-      {t.cells.map(([x, y, cw, ch], i) => (
+      {template.cells.map(([x, y, cw, ch], i) => (
         <rect
           key={i}
-          x={(100 - w) / 2 + (x / t.cols) * w + g / 2}
-          y={(100 - h) / 2 + (y / t.rows) * h + g / 2}
-          width={(cw / t.cols) * w - g}
-          height={(ch / t.rows) * h - g}
+          x={(100 - w) / 2 + (x / template.cols) * w + g / 2}
+          y={(100 - h) / 2 + (y / template.rows) * h + g / 2}
+          width={(cw / template.cols) * w - g}
+          height={(ch / template.rows) * h - g}
           rx={1}
           fill={i === 0 ? "#c4b5fd" : "#ddd6fe"}
         />
@@ -52,6 +55,7 @@ function LayoutThumb({ t }: { t: CollageTemplate }) {
 
 /** Photo collage maker: 25 layouts, drag photos into cells, pan and zoom each one, spacing, corners, background, export. */
 export default function CollageMaker({ template }: { template?: string }) {
+  const t = useT();
   const first = (template && COLLAGE_TEMPLATE_BY_ID.get(template)) || COLLAGE_TEMPLATES[1];
   const { photos, errors, loading, add, remove, move } = usePhotos(60);
   const [tplId, setTplId] = useState(first.id);
@@ -99,11 +103,11 @@ export default function CollageMaker({ template }: { template?: string }) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }, [W, H, rects, cells, bitmaps, bg, radiusPx, sizeOk]);
 
-  const applyTemplate = (t: CollageTemplate) => {
-    setTplId(t.id);
-    setCanvasId(t.canvas);
+  const applyTemplate = (next: CollageTemplate) => {
+    setTplId(next.id);
+    setCanvasId(next.canvas);
     setSelected(0);
-    setCells((prev) => fillEmpty(t.cells.map((_, i) => prev[i] ?? emptyCell()), photos));
+    setCells((prev) => fillEmpty(next.cells.map((_, i) => prev[i] ?? emptyCell()), photos));
   };
 
   const addFiles = async (files: File[]) => {
@@ -167,11 +171,11 @@ export default function CollageMaker({ template }: { template?: string }) {
   };
 
   const exportAs = async (type: "image/png" | "image/jpeg") => {
-    if (!sizeOk) throw new Error(tooBigMessage(W, H));
-    if (!filled) throw new Error("Add at least one photo first.");
+    if (!sizeOk) throw new Error(errorText(tooBigError(W, H), t));
+    if (!filled) throw new Error(t("Add at least one photo first."));
     const canvas = makeCanvas(W, H);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser couldn't create a drawing canvas.");
+    if (!ctx) throw new Error(t("This browser couldn't create a drawing canvas."));
     drawCollage(ctx, W, H, rects, cells, bitmaps, { background: bg, radius: radiusPx, placeholders: false });
     return canvasToBlob(canvas, type, quality / 100);
   };
@@ -187,12 +191,12 @@ export default function CollageMaker({ template }: { template?: string }) {
             compact={photos.length > 0}
             multiple
             accept={PHOTO_ACCEPT}
-            title={photos.length ? "Add more photos" : "Choose photos"}
-            subtitle="Drop photos here or click to browse. They fill the cells in order."
+            title={photos.length ? msg("Add more photos") : msg("Choose photos")}
+            subtitle={msg("Drop photos here or click to browse. They fill the cells in order.")}
             onFiles={addFiles}
-            onRejected={(f) => f.length && setError(`${f.map((x) => x.name).join(", ")}: not an image this tool can open.`)}
+            onRejected={(f) => f.length && setError(t("{name}: not an image this tool can open.", { name: f.map((x) => x.name).join(", ") }))}
           />
-          {loading && <p className="text-xs text-ink-muted">Opening photos…</p>}
+          {loading && <p className="text-xs text-ink-muted">{t("Opening photos…")}</p>}
           {errors.map((m) => (
             <ErrorText key={m}>{m}</ErrorText>
           ))}
@@ -200,71 +204,71 @@ export default function CollageMaker({ template }: { template?: string }) {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-auto font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-                  Photos · {photos.length} (drag onto a cell)
+                  {t("Photos · {count} (drag onto a cell)", { count: photos.length })}
                 </span>
-                <SmallButton onClick={() => setCells((prev) => fillEmpty(prev, photos))}>Fill empty cells</SmallButton>
+                <SmallButton onClick={() => setCells((prev) => fillEmpty(prev, photos))}>{t("Fill empty cells")}</SmallButton>
                 <SmallButton onClick={shuffle}>
-                  <Shuffle size={12} aria-hidden="true" /> Shuffle
+                  <Shuffle size={12} aria-hidden="true" /> {t("Shuffle")}
                 </SmallButton>
               </div>
-              <PhotoList photos={photos} onMove={move} onRemove={removePhoto} highlight={used} label="Photos" />
+              <PhotoList photos={photos} onMove={move} onRemove={removePhoto} highlight={used} label={msg("Photos")} />
             </div>
           )}
           <SegmentedControl
-            label="Panel"
+            label={msg("Panel")}
             size="sm"
             value={tab}
             onChange={setTab}
             options={[
-              { value: "layouts", label: `Layouts · ${COLLAGE_TEMPLATES.length}` },
-              { value: "style", label: "Size and style" },
+              { value: "layouts", label: t("Layouts · {count}", { count: COLLAGE_TEMPLATES.length }) },
+              { value: "style", label: msg("Size and style") },
             ]}
           />
           {tab === "layouts" ? (
-            <TemplateGallery title="Collage layouts" templates={COLLAGE_TEMPLATES} selectedId={tplId} onSelect={applyTemplate} compact previewClassName="aspect-square" renderPreview={(t) => <LayoutThumb t={t} />} />
+            <TemplateGallery title={msg("Collage layouts")} templates={COLLAGE_TEMPLATES} selectedId={tplId} onSelect={applyTemplate} compact previewClassName="aspect-square" renderPreview={(item) => <LayoutThumb template={item} />} />
           ) : (
             <div className="space-y-3">
-              <Field label="Canvas size" htmlFor="cm-size">
+              <Field label={msg("Canvas size")} htmlFor="cm-size">
                 <Select
                   id="cm-size"
                   value={canvasId}
                   onChange={setCanvasId}
-                  options={[...CANVAS_PRESETS.map((p) => ({ value: p.id, label: p.label })), { value: CUSTOM, label: "Custom size" }]}
+                  options={[...CANVAS_PRESETS.map((p) => ({ value: p.id, label: p.label })), { value: CUSTOM, label: msg("Custom size") }]}
                 />
               </Field>
               {canvasId === CUSTOM && (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Width (px)" htmlFor="cm-w">
+                  <Field label={msg("Width (px)")} htmlFor="cm-w">
                     <NumberInput id="cm-w" value={customW} min={100} max={12000} onChange={setCustomW} />
                   </Field>
-                  <Field label="Height (px)" htmlFor="cm-h">
+                  <Field label={msg("Height (px)")} htmlFor="cm-h">
                     <NumberInput id="cm-h" value={customH} min={100} max={12000} onChange={setCustomH} />
                   </Field>
                 </div>
               )}
-              <Field label="Spacing between photos" htmlFor="cm-gap">
+              <Field label={msg("Spacing between photos")} htmlFor="cm-gap">
                 <RangeInput id="cm-gap" min={0} max={6} step={0.1} value={spacing} onChange={setSpacing} format={() => `${gapPx}px`} />
               </Field>
-              <Field label="Outer border" htmlFor="cm-border">
+              <Field label={msg("Outer border")} htmlFor="cm-border">
                 <RangeInput id="cm-border" min={0} max={8} step={0.1} value={border} onChange={setBorder} format={() => `${borderPx}px`} />
               </Field>
-              <Field label="Corner radius" htmlFor="cm-radius">
+              <Field label={msg("Corner radius")} htmlFor="cm-radius">
                 <RangeInput id="cm-radius" min={0} max={8} step={0.1} value={radius} onChange={setRadius} format={() => `${radiusPx}px`} />
               </Field>
-              <ColorField id="cm-bg" label="Background colour" value={bg} onChange={setBg} />
+              <ColorField id="cm-bg" label={t("Background colour")} value={bg} onChange={setBg} />
               <div className="flex flex-wrap gap-1.5">
                 {["#ffffff", "#000000", "#fffaf0", "#f1f5f9", "#1a1625", "#ffd45c", "#9bebc2", "#c4b5fd"].map((c) => (
                   <button
                     key={c}
                     type="button"
-                    aria-label={`Background ${c}`}
+                    aria-label={t("Background {color}", { color: c })}
                     onClick={() => setBg(c)}
                     className="h-7 w-7 rounded-md border-2 border-ink"
                     style={{ background: c }}
                   />
                 ))}
               </div>
-              <Field label="JPG quality" htmlFor="cm-q">
+              <Field label={msg("JPG quality")} htmlFor="cm-q">
                 <RangeInput id="cm-q" min={50} max={100} value={quality} onChange={setQuality} format={(v) => `${v}%`} />
               </Field>
             </div>
@@ -272,17 +276,17 @@ export default function CollageMaker({ template }: { template?: string }) {
         </>
       }
     >
-      <Panel title={`Preview · ${W}×${H} · ${ratioLabel(W, H)} · ${filled}/${tpl.cells.length} filled`} bodyClassName="bg-cream p-2">
+      <Panel title={t("Preview · {size} · {ratio} · {filled}/{total} filled", { size: `${W}×${H}`, ratio: ratioLabel(W, H), filled, total: tpl.cells.length })} bodyClassName="bg-cream p-2">
         {sizeOk ? (
           <div className="flex justify-center">
             <div className="relative" style={previewStyle(W, H, 52)}>
-              <canvas ref={ref} role="img" aria-label={`Collage preview, ${tpl.name} layout`} className="block h-full w-full rounded-md border-2 border-ink" />
+              <canvas ref={ref} role="img" aria-label={t("Collage preview, {name} layout", { name: tpl.name })} className="block h-full w-full rounded-md border-2 border-ink" />
               <div ref={overlay} className="absolute inset-0" onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
                 {rects.map((r, i) => (
                   <button
                     key={i}
                     type="button"
-                    aria-label={`Cell ${i + 1}${cells[i]?.photoId ? ", drag to move the photo" : ", empty"}`}
+                    aria-label={cells[i]?.photoId ? t("Cell {number}, drag to move the photo", { number: i + 1 }) : t("Cell {number}, empty", { number: i + 1 })}
                     aria-pressed={i === sel}
                     onPointerDown={onPointerDown(i)}
                     onDragOver={(e) => e.preventDefault()}
@@ -295,36 +299,36 @@ export default function CollageMaker({ template }: { template?: string }) {
             </div>
           </div>
         ) : (
-          <p className="p-6 text-center text-sm text-ink-muted">{tooBigMessage(W, H).replace(/Use a smaller size.*/, "Use a canvas between 100 and 12,000 px a side.")}</p>
+          <p className="p-6 text-center text-sm text-ink-muted">{t("{width} × {height} px is larger than this browser can draw (about 16,000 px a side or 160 million pixels). Use a canvas between 100 and 12,000 px a side.", { width: String(W), height: String(H) })}</p>
         )}
       </Panel>
       {selCell && (
-        <Panel title={`Cell ${sel + 1}`} bodyClassName="grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <Field label="Photo in this cell" htmlFor="cm-cell-photo">
+        <Panel title={t("Cell {number}", { number: sel + 1 })} bodyClassName="grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <Field label={msg("Photo in this cell")} htmlFor="cm-cell-photo">
             <Select
               id="cm-cell-photo"
               value={selCell.photoId ?? ""}
               onChange={(v) => setCell(sel, { ...emptyCell(), photoId: v || null })}
-              options={[{ value: "", label: "Empty" }, ...photos.map((p, i) => ({ value: p.id, label: `${i + 1}. ${p.name}` }))]}
+              options={[{ value: "", label: msg("Empty") }, ...photos.map((p, i) => ({ value: p.id, label: `${i + 1}. ${p.name}` }))]}
             />
           </Field>
-          <Field label="Zoom" htmlFor="cm-zoom">
+          <Field label={msg("Zoom")} htmlFor="cm-zoom">
             <RangeInput id="cm-zoom" min={1} max={4} step={0.05} value={selCell.zoom} onChange={(v) => setCell(sel, { zoom: v })} format={(v) => `${v.toFixed(2)}×`} />
           </Field>
           <div className="flex gap-1.5">
             <SmallButton onClick={() => setCell(sel, { zoom: 1, fx: 0.5, fy: 0.5 })} disabled={!selCell.photoId}>
-              Centre
+              {t("Centre")}
             </SmallButton>
-            <SmallButton onClick={() => setCell(sel, emptyCell())} disabled={!selCell.photoId} ariaLabel="Empty this cell">
-              <Trash2 size={12} aria-hidden="true" /> Empty
+            <SmallButton onClick={() => setCell(sel, emptyCell())} disabled={!selCell.photoId} ariaLabel={t("Empty this cell")}>
+              <Trash2 size={12} aria-hidden="true" /> {t("Empty")}
             </SmallButton>
           </div>
         </Panel>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download JPG" fileName={`${fileBase}.jpg`} onError={setError} disabled={!sizeOk || !filled} make={() => exportAs("image/jpeg")} />
+        <ExportButton primary label={t("Download JPG")} fileName={`${fileBase}.jpg`} onError={setError} disabled={!sizeOk || !filled} make={() => exportAs("image/jpeg")} />
         <ExportButton label="PNG" fileName={`${fileBase}.png`} onError={setError} disabled={!sizeOk || !filled} make={() => exportAs("image/png")} />
-        <span className="min-w-0 flex-1 text-[11px] text-ink-muted">Click a cell to select it, drag inside it to move the photo. Empty cells export as background.</span>
+        <span className="min-w-0 flex-1 text-[11px] text-ink-muted">{t("Click a cell to select it, drag inside it to move the photo. Empty cells export as background.")}</span>
       </div>
       <ErrorText>{error}</ErrorText>
     </SplitTool>

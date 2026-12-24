@@ -10,6 +10,9 @@ import { bytes as fmtBytes } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { HEAD_BYTES, TAIL_BYTES, checkName, detect, extensionOf, findZipDirectory, firstZipEntry, hexDump, readZipNames, type Check, type Detection } from "./filetype";
 import { HashWorker } from "./hash-client";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import type { Translate } from "@/i18n/format";
 
 type Result = {
   key: string;
@@ -25,7 +28,7 @@ type Result = {
 
 let seq = 0;
 
-async function analyse(file: File): Promise<Pick<Result, "det" | "checks" | "head" | "zipCount">> {
+async function analyse(file: File, t: Translate): Promise<Pick<Result, "det" | "checks" | "head" | "zipCount">> {
   const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer());
   const tail = new Uint8Array(await file.slice(Math.max(0, file.size - 66 * 1024)).arrayBuffer());
   let zipEntries: string[] | undefined;
@@ -39,7 +42,7 @@ async function analyse(file: File): Promise<Pick<Result, "det" | "checks" | "hea
     if (first?.name === "mimetype") zipFirstContent = first.content;
   }
   const det = detect(head, { tail: tail.subarray(Math.max(0, tail.length - TAIL_BYTES)), zipEntries, zipFirstContent });
-  return { det, checks: checkName(file.name, det), head: head.subarray(0, 256), zipCount: zipEntries?.length };
+  return { det, checks: checkName(file.name, det, t), head: head.subarray(0, 256), zipCount: zipEntries?.length };
 }
 
 const TONE: Record<Check["level"], { bg: string; Icon: typeof Info }> = {
@@ -52,14 +55,15 @@ const TONE: Record<Check["level"], { bg: string; Icon: typeof Info }> = {
 function verdict(checks: Check[] | undefined) {
   const worst = checks?.some((c) => c.level === "danger") ? "danger" : checks?.some((c) => c.level === "warning") ? "warning" : checks?.some((c) => c.level === "ok") ? "ok" : "info";
   return {
-    danger: { text: "Suspicious", cls: "bg-coral" },
-    warning: { text: "Mismatch", cls: "bg-butter" },
-    ok: { text: "Matches", cls: "bg-mint" },
-    info: { text: "Unconfirmed", cls: "bg-sky" },
+    danger: { text: msg("Suspicious"), cls: "bg-coral" },
+    warning: { text: msg("Mismatch"), cls: "bg-butter" },
+    ok: { text: msg("Matches"), cls: "bg-mint" },
+    info: { text: msg("Unconfirmed"), cls: "bg-sky" },
   }[worst];
 }
 
 export default function FileTypeChecker() {
+  const t = useT();
   const [results, setResults] = useState<Result[]>([]);
   const [dumpLen, setDumpLen] = useState<128 | 256>(128);
   const worker = useRef<HashWorker | null>(null);
@@ -76,9 +80,9 @@ export default function FileTypeChecker() {
     for (const a of added) alive.current.add(a.key);
     for (const { key, file } of added) {
       // Identify immediately; hash one file at a time behind it.
-      analyse(file)
+      analyse(file, t)
         .then((a) => patch(key, a))
-        .catch((e: unknown) => patch(key, { error: e instanceof Error ? e.message : "This file couldn't be read." }));
+        .catch((e: unknown) => patch(key, { error: e instanceof Error ? e.message : msg("This file couldn't be read.") }));
       chain.current = chain.current.then(async () => {
         if (!alive.current.has(key)) return;
         patch(key, { hashing: true });
@@ -102,7 +106,7 @@ export default function FileTypeChecker() {
   if (!results.length) {
     return (
       <div className="w-full space-y-3 text-left">
-        <FileDropZone multiple accept="" onFiles={addFiles} title="Choose files to check" subtitle="Any file. Only its own bytes are read" formatsLabel="Any file · Checked on your device" />
+        <FileDropZone multiple accept="" onFiles={addFiles} title={msg("Choose files to check")} subtitle={msg("Any file. Only its own bytes are read")} formatsLabel={msg("Any file · Checked on your device")} />
       </div>
     );
   }
@@ -110,12 +114,12 @@ export default function FileTypeChecker() {
   return (
     <div className="w-full space-y-3 text-left">
       <Panel
-        title={`Files · ${results.length}`}
+        title={t("Files · {count}", { count: results.length })}
         bodyClassName="p-0"
         actions={
           <>
             <SegmentedControl size="sm" options={[{ value: 128, label: "128 B" }, { value: 256, label: "256 B" }]} value={dumpLen} onChange={setDumpLen} />
-            <button type="button" onClick={clear} aria-label="Remove all files" title="Remove all" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+            <button type="button" onClick={clear} aria-label={t("Remove all files")} title={t("Remove all")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
               <Trash2 size={15} />
             </button>
           </>
@@ -130,10 +134,10 @@ export default function FileTypeChecker() {
                 <div className="min-w-0 space-y-2">
                   <div className="flex items-start gap-2">
                     <span className="min-w-0 flex-1 break-all font-display text-[15px] font-bold text-ink">{r.file.name}</span>
-                    {r.det && <span className={cn("shrink-0 rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold text-ink", v.cls)}>{v.text}</span>}
+                    {r.det && <span className={cn("shrink-0 rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold text-ink", v.cls)}>{t(v.text)}</span>}
                     <button
                       type="button"
-                      aria-label={`Remove ${r.file.name}`}
+                      aria-label={t("Remove {name}", { name: r.file.name })}
                       onClick={() => {
                         alive.current.delete(r.key);
                         setResults((list) => list.filter((x) => x.key !== r.key));
@@ -143,36 +147,36 @@ export default function FileTypeChecker() {
                       <XCircle size={14} />
                     </button>
                   </div>
-                  {r.error && <Notice tone="error">{r.error}</Notice>}
+                  {r.error && <Notice tone="error">{t(r.error)}</Notice>}
                   {!r.det && !r.error && (
                     <p className="flex items-center gap-2 text-xs text-ink-muted">
-                      <Loader2 size={13} className="animate-spin" /> Reading the header…
+                      <Loader2 size={13} className="animate-spin" /> {t("Reading the header…")}
                     </p>
                   )}
                   {r.det && (
                     <>
                       <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
-                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">Detected</dt>
+                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("Detected")}</dt>
                         <dd className="font-semibold text-ink">
                           {r.det.label}
                           {r.det.detail ? <span className="font-normal text-ink-soft"> · {r.det.detail}</span> : null}
-                          {r.zipCount !== undefined ? <span className="font-normal text-ink-soft"> · {r.zipCount} entries</span> : null}
+                          {r.zipCount !== undefined ? <span className="font-normal text-ink-soft"> · {r.zipCount === 1 ? t("1 entry") : t("{count} entries", { count: r.zipCount })}</span> : null}
                         </dd>
-                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">MIME type</dt>
+                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("MIME type")}</dt>
                         <dd className="break-all font-mono text-ink">{r.det.mime}</dd>
-                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">Extension</dt>
+                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("Extension")}</dt>
                         <dd className="font-mono text-ink">
-                          {ext ? `.${ext}` : "none"}
-                          {r.det.exts.filter(Boolean).length > 0 && <span className="text-ink-muted"> (expected {r.det.exts.filter(Boolean).slice(0, 4).map((e) => `.${e}`).join(", ")})</span>}
+                          {ext ? `.${ext}` : t("none")}
+                          {r.det.exts.filter(Boolean).length > 0 && <span className="text-ink-muted"> {t("(expected {list})", { list: r.det.exts.filter(Boolean).slice(0, 4).map((e) => `.${e}`).join(", ") })}</span>}
                         </dd>
-                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">Size</dt>
+                        <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("Size")}</dt>
                         <dd className="font-mono text-ink">
-                          {fmtBytes(r.file.size)} <span className="text-ink-muted">({r.file.size.toLocaleString()} bytes)</span>
+                          {fmtBytes(r.file.size)} <span className="text-ink-muted">{t("({count} bytes)", { count: r.file.size })}</span>
                         </dd>
                         {r.file.type && (
                           <>
-                            <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">Browser says</dt>
-                            <dd className="break-all font-mono text-ink-soft">{r.file.type} (from the name)</dd>
+                            <dt className="font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("Browser says")}</dt>
+                            <dd className="break-all font-mono text-ink-soft">{r.file.type} {t("(from the name)")}</dd>
                           </>
                         )}
                       </dl>
@@ -196,10 +200,10 @@ export default function FileTypeChecker() {
                         {r.hashes?.[a] ? (
                           <>
                             <span className="min-w-0 flex-1 select-all break-all font-mono text-[11.5px] text-ink">{r.hashes[a]}</span>
-                            <CopyButton text={r.hashes[a]!} size="icon" label={`Copy ${a}`} />
+                            <CopyButton text={r.hashes[a]!} size="icon" label={t("Copy {label}", { label: a })} />
                           </>
                         ) : (
-                          <span className="text-[11.5px] text-ink-muted">{r.hashing ? "Hashing…" : "Waiting…"}</span>
+                          <span className="text-[11.5px] text-ink-muted">{r.hashing ? t("Hashing…") : t("Waiting…")}</span>
                         )}
                       </div>
                     ))}
@@ -207,9 +211,9 @@ export default function FileTypeChecker() {
                 </div>
                 {r.head && (
                   <div className="min-w-0">
-                    <p className="mb-1 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">First {Math.min(dumpLen, r.head.length)} bytes</p>
+                    <p className="mb-1 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t("First {count} bytes", { count: Math.min(dumpLen, r.head.length) })}</p>
                     <pre className="kp-scroll overflow-x-auto rounded-lg border-2 border-ink bg-cream/60 p-2 font-mono text-[11px] leading-[1.45] text-ink">
-                      {hexDump(r.head, dumpLen) || "(empty)"}
+                      {hexDump(r.head, dumpLen) || t("(empty)")}
                     </pre>
                   </div>
                 )}
@@ -218,9 +222,9 @@ export default function FileTypeChecker() {
           })}
         </ul>
       </Panel>
-      <FileDropZone compact multiple accept="" onFiles={addFiles} title="Drop or choose more files" />
+      <FileDropZone compact multiple accept="" onFiles={addFiles} title={msg("Drop or choose more files")} />
       <p className="text-[11px] text-ink-muted">
-        A matching signature doesn&apos;t make a file safe, and this isn&apos;t a virus scan: it tells you what the file really is so you can decide whether to open it.
+        {t("A matching signature doesn't make a file safe, and this isn't a virus scan: it tells you what the file really is so you can decide whether to open it.")}
       </p>
     </div>
   );

@@ -4,18 +4,20 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { num } from "@/features/tools/kit/format";
 import { solveLinear2x2, solveLinear3x3 } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 
-function solve2x2Compute(v: CalcValues): CalcResult {
+function solve2x2Compute(v: CalcValues, t: Translate): CalcResult {
   const [a1, b1, c1, a2, b2, c2] = [v.n("a1"), v.n("b1"), v.n("c1"), v.n("a2"), v.n("b2"), v.n("c2")];
   if (![a1, b1, c1, a2, b2, c2].every(Number.isFinite)) return { error: msg("Enter all six coefficients.") };
   const res = solveLinear2x2(a1, b1, c1, a2, b2, c2);
   if (res.status !== "unique") {
     return {
-      primary: { label: msg("System status"), value: res.status === "infinite" ? "Infinitely many solutions" : "No solution (parallel lines)" },
+      primary: { label: msg("System status"), value: res.status === "infinite" ? t("Infinitely many solutions") : t("No solution (parallel lines)") },
       items: [{ label: msg("Determinant (D)"), value: "0" }],
-      notes: ["When the coefficient determinant a₁b₂ − a₂b₁ = 0, the two equations represent parallel or coincident lines."],
+      notes: [msg("When the coefficient determinant a₁b₂ − a₂b₁ = 0, the two equations represent parallel or coincident lines.")],
     };
   }
   return {
@@ -25,11 +27,11 @@ function solve2x2Compute(v: CalcValues): CalcResult {
       { label: "y", value: n(res.y) },
       { label: msg("Determinant (D)"), value: n(res.d) },
     ],
-    notes: ["Solved using Cramer's rule / Gaussian elimination."],
+    notes: [msg("Solved using Cramer's rule / Gaussian elimination.")],
   };
 }
 
-function solve3x3Compute(v: CalcValues): CalcResult {
+function solve3x3Compute(v: CalcValues, t: Translate): CalcResult {
   const keys = ["a1", "b1", "c1", "d1", "a2", "b2", "c2", "d2", "a3", "b3", "c3", "d3"];
   const vals = keys.map((k) => v.n(k));
   if (!vals.every(Number.isFinite)) return { error: msg("Enter all twelve coefficients.") };
@@ -41,9 +43,9 @@ function solve3x3Compute(v: CalcValues): CalcResult {
   const res = solveLinear3x3(rows);
   if (res.status !== "unique") {
     return {
-      primary: { label: msg("System status"), value: "No unique solution (singular system)" },
+      primary: { label: msg("System status"), value: t("No unique solution (singular system)") },
       items: [{ label: msg("Determinant"), value: "0" }],
-      notes: ["The equations are linearly dependent or inconsistent."],
+      notes: [msg("The equations are linearly dependent or inconsistent.")],
     };
   }
   return {

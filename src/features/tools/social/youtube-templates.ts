@@ -8,6 +8,7 @@
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import { formatChapters, parseChapters } from "./youtube-core";
 import { fillTokens } from "./template-core";
+import { msg } from "@/i18n/msg";
 
 export type YoutubeTemplate = TemplateMeta & { body: string };
 
@@ -15,7 +16,7 @@ export const YOUTUBE_TEMPLATES: YoutubeTemplate[] = [
   {
     id: "tutorial",
     name: "Tutorial",
-    group: "Education",
+    group: msg("Education"),
     description: "What you'll learn, chapters, resources and a next video.",
     tags: ["how to", "guide", "lesson"],
     body: `{title}: [one sentence on what the viewer will be able to do by the end].
@@ -39,7 +40,7 @@ Next, watch: [related video title and link]
   {
     id: "course-lesson",
     name: "Course lesson",
-    group: "Education",
+    group: msg("Education"),
     description: "One lesson in a series, with previous and next links.",
     tags: ["series", "course", "class"],
     body: `Lesson [number] of [series name]: {title}.
@@ -60,7 +61,7 @@ Practice file / worksheet: [link]
   {
     id: "explainer",
     name: "Explainer",
-    group: "Education",
+    group: msg("Education"),
     description: "Explains a topic, with sources listed.",
     tags: ["explained", "science", "news"],
     body: `{title}. [A one-line question the video answers.]
@@ -81,7 +82,7 @@ Corrections will be pinned in the comments.
   {
     id: "recipe",
     name: "Recipe",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Ingredients and steps right in the description.",
     tags: ["cooking", "food", "recipe"],
     body: `{title}. Ready in [time], serves [number].
@@ -103,7 +104,7 @@ Tools I use: [link] (affiliate links; I may earn a small commission at no cost t
   {
     id: "vlog",
     name: "Vlog",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "A relaxed day-in-the-life layout.",
     tags: ["vlog", "daily", "day in the life"],
     body: `{title}. [A line about the day or trip.]
@@ -123,7 +124,7 @@ Follow along: [Instagram or other link]
   {
     id: "travel",
     name: "Travel guide",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Itinerary, costs and places with links.",
     tags: ["travel", "itinerary", "trip"],
     body: `{title}: [number] days in [place] on [budget].
@@ -144,7 +145,7 @@ Best time to visit: [months]
   {
     id: "workout",
     name: "Workout",
-    group: "Lifestyle",
+    group: msg("Lifestyle"),
     description: "Exercise list, equipment and a safety note.",
     tags: ["fitness", "exercise", "home workout"],
     body: `{title}. [Duration], [level], [equipment or "no equipment"].
@@ -166,7 +167,7 @@ Free plan: [link]
   {
     id: "product-review",
     name: "Product review",
-    group: "Reviews",
+    group: msg("Reviews"),
     description: "Verdict up top, with a clear disclosure.",
     tags: ["review", "honest review", "tested"],
     body: `{title}. Short verdict: [one line].
@@ -184,7 +185,7 @@ Where to buy: [link] (affiliate link)
   {
     id: "unboxing",
     name: "Unboxing",
-    group: "Reviews",
+    group: msg("Reviews"),
     description: "What's in the box, first impressions and links.",
     tags: ["unboxing", "first look", "haul"],
     body: `{title}. Unboxing and first impressions.
@@ -206,7 +207,7 @@ Full review coming [when]. Subscribe so you don't miss it.
   {
     id: "comparison",
     name: "Comparison",
-    group: "Reviews",
+    group: msg("Reviews"),
     description: "A versus video with a winner per category.",
     tags: ["vs", "comparison", "which to buy"],
     body: `{title}. [Option A] vs [Option B], compared on [number] things that matter.
@@ -226,7 +227,7 @@ Prices checked on [date]: [links]
   {
     id: "book-review",
     name: "Book review",
-    group: "Reviews",
+    group: msg("Reviews"),
     description: "Spoiler warning, rating and who should read it.",
     tags: ["books", "booktube", "reading"],
     body: `{title}. [Book] by [author], reviewed [with / without] spoilers.
@@ -244,7 +245,7 @@ Spoilers start at [timestamp].
   {
     id: "podcast-episode",
     name: "Podcast episode",
-    group: "Audio",
+    group: msg("Audio"),
     description: "Guest, topics, timestamps and where to listen.",
     tags: ["podcast", "episode", "show"],
     body: `Episode [number]: {title}
@@ -262,7 +263,7 @@ Connect with [guest]: [link]
   {
     id: "interview",
     name: "Interview",
-    group: "Audio",
+    group: msg("Audio"),
     description: "Introduces the guest and their best answer.",
     tags: ["interview", "conversation", "guest"],
     body: `{title}. A conversation with [guest name], [role].
@@ -280,7 +281,7 @@ Recorded on [date] in [place].
   {
     id: "music-release",
     name: "Music release",
-    group: "Entertainment",
+    group: msg("Entertainment"),
     description: "Credits, lyrics link and streaming links.",
     tags: ["music video", "song", "official"],
     body: `{title} (official video)
@@ -298,7 +299,7 @@ Lyrics: [link or "in the first comment"]
   {
     id: "gaming",
     name: "Gaming",
-    group: "Entertainment",
+    group: msg("Entertainment"),
     description: "Game, mode, settings and the stream schedule.",
     tags: ["gaming", "gameplay", "let's play"],
     body: `{title}. [Game] [mode / chapter].
@@ -316,7 +317,7 @@ Join the community: [link]
   {
     id: "short-comedy",
     name: "Sketch or comedy",
-    group: "Entertainment",
+    group: msg("Entertainment"),
     description: "Cast credits and a nudge to the next sketch.",
     tags: ["comedy", "sketch", "funny"],
     body: `{title}
@@ -333,7 +334,7 @@ Watch next: [link]
   {
     id: "live-replay",
     name: "Live stream replay",
-    group: "Business",
+    group: msg("Business"),
     description: "Replay with topic timestamps and Q&A.",
     tags: ["live", "stream", "replay", "webinar"],
     body: `Replay: {title}
@@ -351,7 +352,7 @@ Next live: [date and time]
   {
     id: "product-demo",
     name: "Product demo",
-    group: "Business",
+    group: msg("Business"),
     description: "Shows a product for customers, with a trial link.",
     tags: ["demo", "saas", "walkthrough"],
     body: `{title}. See how [product] helps [audience] [result].
@@ -368,7 +369,7 @@ Questions? Email [address]
   {
     id: "brand-story",
     name: "Brand or company story",
-    group: "Business",
+    group: msg("Business"),
     description: "Who you are, what you make and where to find you.",
     tags: ["about us", "brand", "company"],
     body: `{title}
@@ -384,7 +385,7 @@ Careers: [link]
   {
     id: "sponsored",
     name: "Sponsored video",
-    group: "Business",
+    group: msg("Business"),
     description: "Puts the paid-promotion disclosure first.",
     tags: ["sponsored", "paid partnership", "ad"],
     body: `This video is sponsored by [brand]. [Offer, e.g. code or free trial]: [link]
@@ -401,7 +402,7 @@ My opinions are my own; [brand] did not review this video before publishing.
   {
     id: "event-recap",
     name: "Event recap",
-    group: "Community",
+    group: msg("Community"),
     description: "Highlights from an event, with thanks and credits.",
     tags: ["event", "conference", "highlights"],
     body: `{title}. Highlights from [event] in [place], [date].
@@ -419,7 +420,7 @@ Next edition: [date or sign-up link]
   {
     id: "nonprofit-appeal",
     name: "Non-profit appeal",
-    group: "Community",
+    group: msg("Community"),
     description: "Story, impact and how to help.",
     tags: ["charity", "donate", "ngo"],
     body: `{title}
@@ -438,7 +439,7 @@ Volunteer: [link]
   {
     id: "faq-qa",
     name: "Q&A video",
-    group: "Community",
+    group: msg("Community"),
     description: "Answers your audience's questions with timestamps.",
     tags: ["q&a", "questions", "ask me anything"],
     body: `{title}. Answering your [number] most asked questions.

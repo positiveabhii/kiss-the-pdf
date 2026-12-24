@@ -1,5 +1,6 @@
 import { asArray, asObject, AiInputError, dataBlock, defineAiAction, optNumber, optString } from "../../ai-kit/core";
 import { normalizeForMatch, taggedPages } from "../../reading/ops/page-texts";
+import { msg } from "@/i18n/msg";
 
 /**
  * Optional AI pass for Redact PDF. The built-in search and patterns stay the
@@ -58,10 +59,10 @@ export function parseRedactReply(value: unknown): RedactSuggestion[] {
 export function findSensitiveAction(opts: { pageTexts: string[] | null; pageCount?: number; already: string[]; apply: (items: RedactSuggestion[]) => void }) {
   return defineAiAction({
     id: "find-sensitive",
-    label: "Find more sensitive items",
+    label: msg("Find more sensitive items"),
     description:
-      "An optional extra pass after Find & redact. The text of the PDF's pages is sent to your AI provider; it suggests more items to remove, and only text found word for word on that page is marked. You review every box before redacting.",
-    input: { label: "Anything specific to look for", placeholder: "e.g. the tenant's name and the property address", examples: ["All personal details", "Client names and amounts", "Bank and card numbers"] },
+      msg("An optional extra pass after Find & redact. The text of the PDF's pages is sent to your AI provider; it suggests more items to remove, and only text found word for word on that page is marked. You review every box before redacting."),
+    input: { label: msg("Anything specific to look for"), placeholder: msg("e.g. the tenant's name and the property address"), examples: ["All personal details", "Client names and amounts", "Bank and card numbers"] },
     system: [
       "You help redact a PDF. Find text that should be removed to protect privacy or confidentiality.",
       `Look for ${KINDS}, plus anything the user asks for.`,
@@ -69,9 +70,9 @@ export function findSensitiveAction(opts: { pageTexts: string[] | null; pageCoun
       "Do not include generic words, headings, company boilerplate or values already listed as marked. If nothing sensitive is left, return an empty list.",
     ].join(" "),
     prompt: (input) => {
-      if (!opts.pageTexts) throw new AiInputError("Still reading the PDF's text. Try again in a moment.");
+      if (!opts.pageTexts) throw new AiInputError(msg("Still reading the PDF's text. Try again in a moment."));
       const { text, included } = taggedPages(opts.pageTexts, REDACT_AI_BUDGET);
-      if (!included.length) throw new AiInputError("This PDF has no text layer (it looks scanned), so AI can't read it. Run OCR PDF first, or draw boxes by hand.");
+      if (!included.length) throw new AiInputError(msg("This PDF has no text layer (it looks scanned), so AI can't read it. Run OCR PDF first, or draw boxes by hand."));
       const total = opts.pageCount ?? opts.pageTexts.length;
       return [
         input ? `What to look for: ${input}` : "Find every sensitive item.",
@@ -103,7 +104,7 @@ export function findSensitiveAction(opts: { pageTexts: string[] | null; pageCoun
       },
     },
     apply: (items) => opts.apply(items),
-    applyLabel: (items) => (items.length ? `Mark ${items.length} item${items.length === 1 ? "" : "s"} for review` : "Nothing to mark"),
+    applyLabel: (items) => (items.length ? `Mark ${items.length} item${items.length === 1 ? "" : "s"} for review` : msg("Nothing to mark")),
     maxOutput: 4000,
   });
 }

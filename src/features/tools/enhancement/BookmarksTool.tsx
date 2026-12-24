@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useCallback, useEffect, useState } from "react";
 import { ListOrdered, Loader2 } from "lucide-react";
 
@@ -53,6 +55,7 @@ function onePerPageItems(pageCount: number): EditorItem[] {
 }
 
 export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
+  const t = useT();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [items, setItems] = useState<EditorItem[]>([]);
   const [startedEmpty, setStartedEmpty] = useState(false);
@@ -72,18 +75,18 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
 
   return (
     <SimplePdfTool
-      actionLabel={mode === "edit" ? "Save bookmarks" : "Add bookmarks"}
-      processingMessage="Writing bookmarks…"
+      actionLabel={mode === "edit" ? msg("Save bookmarks") : msg("Add bookmarks")}
+      processingMessage={msg("Writing bookmarks…")}
       onReset={() => {
         setLoaded(null);
         setItems([]);
         setPageTexts(null);
       }}
       validate={(doc) => {
-        if (!loaded || loaded.bytes !== doc.bytes) return "Reading bookmarks…";
-        if (mode === "create" && items.length === 0) return "Add at least one bookmark.";
-        if (mode === "edit" && items.length === 0 && startedEmpty) return "Add at least one bookmark.";
-        if (items.some((i) => !i.title.trim())) return "Every bookmark needs a title.";
+        if (!loaded || loaded.bytes !== doc.bytes) return msg("Reading bookmarks…");
+        if (mode === "create" && items.length === 0) return msg("Add at least one bookmark.");
+        if (mode === "edit" && items.length === 0 && startedEmpty) return msg("Add at least one bookmark.");
+        if (items.some((i) => !i.title.trim())) return msg("Every bookmark needs a title.");
         return null;
       }}
       options={(doc) => {
@@ -94,52 +97,55 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
             <OutlineLoader bytes={doc.bytes} onDone={onLoaded} />
             {!ready ? (
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Loader2 size={14} className="animate-spin" /> Reading bookmarks…
+                <Loader2 size={14} className="animate-spin" /> {t("Reading bookmarks…")}
               </div>
             ) : (
               <>
-                {loaded.error && <Notice tone="error">{loaded.error}</Notice>}
+                {loaded.error && <Notice tone="error">{t(loaded.error)}</Notice>}
                 {mode === "create" && existing > 0 && (
                   <Notice tone="warning">
-                    This PDF already has {existing} bookmark{existing === 1 ? "" : "s"}. Saving replaces them.{" "}
+                    {existing === 1
+                      ? t("This PDF already has 1 bookmark. Saving replaces them.")
+                      : t("This PDF already has {count} bookmarks. Saving replaces them.", { count: existing })}{" "}
                     <button
                       type="button"
                       className="underline font-semibold"
                       onClick={() => setItems(fromEntries(loaded.entries!))}
                     >
-                      Load them here to keep and extend them
+                      {t("Load them here to keep and extend them")}
                     </button>
                   </Notice>
                 )}
                 {mode === "edit" && existing === 0 && (
-                  <Notice>This PDF has no bookmarks yet. Create some below and they&apos;ll be added.</Notice>
+                  <Notice>{t("This PDF has no bookmarks yet. Create some below and they'll be added.")}</Notice>
                 )}
-                <OptionsPanel title={`Bookmarks (${items.length})`}>
+                <OptionsPanel title={t("Bookmarks ({count})", { count: items.length })}>
                   <div className="flex flex-wrap gap-2">
                     <SecondaryButton
                       onClick={() => {
-                        if (items.length && !window.confirm("Replace the current list with one bookmark per page?")) return;
+                        if (items.length && !window.confirm(t("Replace the current list with one bookmark per page?"))) return;
                         setItems(onePerPageItems(doc.pageCount));
                       }}
                     >
-                      <ListOrdered size={13} /> One bookmark per page
+                      <ListOrdered size={13} /> {t("One bookmark per page")}
                     </SecondaryButton>
                     {mode === "edit" && existing > 0 && (
-                      <SecondaryButton onClick={() => setItems(fromEntries(loaded.entries!))}>Undo all changes</SecondaryButton>
+                      <SecondaryButton onClick={() => setItems(fromEntries(loaded.entries!))}>{t("Undo all changes")}</SecondaryButton>
                     )}
                     {mode === "create" && (
                       <>
                         <PageTextLoader source={doc.bytes} maxChars={OUTLINE_AI_BUDGET * 1.5} onDone={setPageTexts} />
                         <AiAssist
-                          label="Suggest with AI"
-                          title="AI bookmark suggestions"
+                          label={msg("Suggest with AI")}
+                          title={msg("AI bookmark suggestions")}
                           actions={[
                             suggestOutlineAction({
                               kind: "bookmarks",
+                              t,
                               pageTexts,
                               pageCount: doc.pageCount,
                               apply: (entries) => {
-                                if (items.length && !window.confirm("Replace the current list with the suggested bookmarks?")) return;
+                                if (items.length && !window.confirm(t("Replace the current list with the suggested bookmarks?"))) return;
                                 setItems(entries.map((e) => ({ id: newId(), title: e.title, page: e.page, level: e.level })));
                               },
                             }),
@@ -150,13 +156,13 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
                   </div>
                   <OutlineEditor items={items} onChange={setItems} pageCount={doc.pageCount} />
                   <p className="text-[11px] text-slate-500">
-                    Indent makes a bookmark a child of the one above it. Moving a bookmark moves its children with it.
+                    {t("Indent makes a bookmark a child of the one above it. Moving a bookmark moves its children with it.")}
                     {items.some((i) => i.page === null) &&
-                      " Bookmarks marked “link” point to a web page or another file and are kept as they are."}
+                      ` ${t("Bookmarks marked “link” point to a web page or another file and are kept as they are.")}`}
                   </p>
                 </OptionsPanel>
                 {mode === "edit" && items.length === 0 && existing > 0 && (
-                  <Notice tone="warning">Saving now removes all bookmarks from this PDF.</Notice>
+                  <Notice tone="warning">{t("Saving now removes all bookmarks from this PDF.")}</Notice>
                 )}
               </>
             )}
@@ -169,10 +175,13 @@ export function BookmarksTool({ mode }: { mode: "create" | "edit" }) {
           kind: "file",
           data: out,
           fileName: outputName(file, "bookmarked"),
-          title: items.length ? "Bookmarks saved" : "Bookmarks removed",
-          summary: items.length
-            ? `${items.length} bookmark${items.length === 1 ? "" : "s"}. The bookmarks panel opens automatically in most viewers.`
-            : "The PDF no longer has bookmarks.",
+          title: items.length ? msg("Bookmarks saved") : msg("Bookmarks removed"),
+          summary:
+            items.length === 0
+              ? t("The PDF no longer has bookmarks.")
+              : items.length === 1
+                ? t("1 bookmark. The bookmarks panel opens automatically in most viewers.")
+                : t("{count} bookmarks. The bookmarks panel opens automatically in most viewers.", { count: items.length }),
         };
       }}
     />

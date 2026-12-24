@@ -38,7 +38,7 @@ export default function RandomDateGenerator() {
       sort,
     }).map((d) => formatOut(d, format));
   } catch (e) {
-    error = e instanceof Error ? e.message : "Could not generate dates.";
+    error = e instanceof Error ? e.message : msg("Could not generate dates.");
   }
 
   return (
@@ -87,15 +87,15 @@ export default function RandomDateGenerator() {
             <Checkbox label={msg("Weekdays only (Mon–Fri)")} checked={weekdaysOnly} onChange={setWeekdaysOnly} />
             <Checkbox label={msg("Unique dates only")} checked={unique} onChange={setUnique} />
           </div>
-          <PrimaryButton onClick={() => setSeedTick((t) => t + 1)} className="w-full justify-center">
+          <PrimaryButton onClick={() => setSeedTick((n) => n + 1)} className="w-full justify-center">
             <Dices size={16} />{" "}{t("Generate New Random Dates")}
           </PrimaryButton>
         </div>
       </Panel>
 
-      <Panel title={`Generated dates (${results.length})`} actions={!error ? <CopyButton text={results.join("\n")} label={msg("Copy all")} /> : undefined}>
+      <Panel title={t("Generated dates ({count})", { count: results.length })} actions={!error ? <CopyButton text={results.join("\n")} label={msg("Copy all")} /> : undefined}>
         {error ? (
-          <Notice tone="warning">{error}</Notice>
+          <Notice tone="warning">{t(error)}</Notice>
         ) : (
           <ul className="kp-scroll max-h-80 divide-y divide-ink/10 overflow-auto rounded-lg border-2 border-ink bg-white font-mono text-sm">
             {results.map((r, i) => (

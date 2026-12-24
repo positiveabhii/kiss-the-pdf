@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useMemo, useState } from "react";
 
 import { SimplePdfTool } from "../core/SimplePdfTool";
@@ -26,6 +28,8 @@ const EMPTY: Slots = { left: "", center: "", right: "" };
 const ALIGNS: HAlign[] = ["left", "center", "right"];
 
 function SlotRow({ prefix, label, value, onChange }: { prefix: string; label: string; value: Slots; onChange: (v: Slots) => void }) {
+  const t = useT();
+  const names: Record<HAlign, string> = { left: t("Left"), center: t("Center"), right: t("Right") };
   return (
     <Field label={label}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -33,8 +37,8 @@ function SlotRow({ prefix, label, value, onChange }: { prefix: string; label: st
           <TextInput
             key={a}
             id={`${prefix}-${a}`}
-            aria-label={`${label} ${a}`}
-            placeholder={a[0].toUpperCase() + a.slice(1)}
+            aria-label={`${t(label)} — ${names[a]}`}
+            placeholder={names[a]}
             value={value[a]}
             onChange={(e) => onChange({ ...value, [a]: e.target.value })}
             className={a === "center" ? "text-center" : a === "right" ? "text-right" : ""}
@@ -46,6 +50,7 @@ function SlotRow({ prefix, label, value, onChange }: { prefix: string; label: st
 }
 
 export default function HeaderFooter() {
+  const t = useT();
   const [header, setHeader] = useState<Slots>({ ...EMPTY, left: "{filename}", right: "{date}" });
   const [footer, setFooter] = useState<Slots>({ ...EMPTY, center: "Page {page} of {total}" });
   const [font, setFont] = useState<FontChoice>("Helvetica");
@@ -59,26 +64,26 @@ export default function HeaderFooter() {
   const [templateId, setTemplateId] = useState<string>();
   const date = useMemo(() => new Date().toLocaleDateString(), []);
 
-  const applyTemplate = (t: HeaderFooterTemplate) => {
-    setTemplateId(t.id);
-    setHeader({ ...t.header });
-    setFooter({ ...t.footer });
-    setFont(t.font);
-    setSize(t.size);
-    setColor(t.color);
-    setMarginX(t.marginX);
-    setMarginY(t.marginY);
-    setDivider(t.divider);
-    setSkipFirst(t.skipFirst);
+  const applyTemplate = (tpl: HeaderFooterTemplate) => {
+    setTemplateId(tpl.id);
+    setHeader({ ...tpl.header });
+    setFooter({ ...tpl.footer });
+    setFont(tpl.font);
+    setSize(tpl.size);
+    setColor(tpl.color);
+    setMarginX(tpl.marginX);
+    setMarginY(tpl.marginY);
+    setDivider(tpl.divider);
+    setSkipFirst(tpl.skipFirst);
   };
 
   return (
     <SimplePdfTool
-      actionLabel="Add header & footer"
-      processingMessage="Adding header and footer…"
+      actionLabel={msg("Add header & footer")}
+      processingMessage={msg("Adding header and footer…")}
       preview
       onReset={() => setPreviewPage(1)}
-      validate={() => (hasAnyText({ header, footer }) ? null : "Type some header or footer text.")}
+      validate={() => (hasAnyText({ header, footer }) ? null : msg("Type some header or footer text."))}
       options={(doc) => {
         const page = Math.min(previewPage, doc.pageCount);
         const skipped = skipFirst && page === 1;
@@ -86,41 +91,41 @@ export default function HeaderFooter() {
         return (
           <>
             <TemplatePicker
-              title="Header & footer templates"
+              title={msg("Header & footer templates")}
               templates={HEADER_FOOTER_TEMPLATES}
               selectedId={templateId}
               onSelect={applyTemplate}
-              renderPreview={(t) => <HeaderFooterPreview t={t} />}
+              renderPreview={(tpl) => <HeaderFooterPreview t={tpl} />}
             />
             <OptionsPanel>
-              <SlotRow prefix="hf-h" label="Header" value={header} onChange={setHeader} />
-              <SlotRow prefix="hf-f" label="Footer" value={footer} onChange={setFooter} />
+              <SlotRow prefix="hf-h" label={msg("Header")} value={header} onChange={setHeader} />
+              <SlotRow prefix="hf-f" label={msg("Footer")} value={footer} onChange={setFooter} />
               <p className="text-[11px] text-slate-500 -mt-2">
-                Tokens: <code>{"{page}"}</code> <code>{"{total}"}</code> <code>{"{date}"}</code> ({date}){" "}
-                <code>{"{filename}"}</code>. Number styles: <code>{"{page:roman}"}</code> <code>{"{page:ROMAN}"}</code>{" "}
+                {t("Tokens:")} <code>{"{page}"}</code> <code>{"{total}"}</code> <code>{"{date}"}</code> ({date}){" "}
+                <code>{"{filename}"}</code>. {t("Number styles:")} <code>{"{page:roman}"}</code> <code>{"{page:ROMAN}"}</code>{" "}
                 <code>{"{page:000}"}</code>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
-                <Field label="Font" htmlFor="hf-font">
+                <Field label={msg("Font")} htmlFor="hf-font">
                   <Select id="hf-font" value={font} onChange={setFont} options={FONT_CHOICES} />
                 </Field>
-                <Field label="Size" htmlFor="hf-size">
+                <Field label={msg("Size")} htmlFor="hf-size">
                   <NumberInput id="hf-size" value={size} onChange={(v) => setSize(Math.min(48, Math.max(4, v)))} min={4} max={48} suffix="pt" />
                 </Field>
-                <Field label="Color" htmlFor="hf-color">
+                <Field label={msg("Color")} htmlFor="hf-color">
                   <ColorInput id="hf-color" value={color} onChange={setColor} />
                 </Field>
                 <div />
-                <Field label="Side margin" htmlFor="hf-mx">
+                <Field label={msg("Side margin")} htmlFor="hf-mx">
                   <NumberInput id="hf-mx" value={marginX} onChange={(v) => setMarginX(Math.min(200, Math.max(0, v)))} min={0} max={200} suffix="pt" />
                 </Field>
-                <Field label="Top / bottom margin" htmlFor="hf-my">
+                <Field label={msg("Top / bottom margin")} htmlFor="hf-my">
                   <NumberInput id="hf-my" value={marginY} onChange={(v) => setMarginY(Math.min(200, Math.max(0, v)))} min={0} max={200} suffix="pt" />
                 </Field>
               </div>
               <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <Checkbox id="hf-div" checked={divider} onChange={setDivider} label="Divider line" />
-                <Checkbox id="hf-skip" checked={skipFirst} onChange={setSkipFirst} label="Skip the first page" />
+                <Checkbox id="hf-div" checked={divider} onChange={setDivider} label={msg("Divider line")} />
+                <Checkbox id="hf-skip" checked={skipFirst} onChange={setSkipFirst} label={msg("Skip the first page")} />
               </div>
             </OptionsPanel>
 
@@ -166,12 +171,11 @@ export default function HeaderFooter() {
                     );
                   }}
                 </PageViewer>
-                {skipped && <p className="text-[11px] text-slate-500 text-center">The first page is skipped.</p>}
+                {skipped && <p className="text-[11px] text-slate-500 text-center">{t("The first page is skipped.")}</p>}
               </div>
             )}
             <Notice>
-              Placed on each page as you see it, upright, even on rotated or cropped pages. Standard fonts cover Latin
-              characters only; anything else is replaced with “?”.
+              {t("Placed on each page as you see it, upright, even on rotated or cropped pages. Standard fonts cover Latin characters only; anything else is replaced with “?”.")}
             </Notice>
           </>
         );
@@ -187,10 +191,10 @@ export default function HeaderFooter() {
           kind: "file",
           data: r.bytes,
           fileName: outputName(file, "header-footer"),
-          title: "Header & footer added",
-          summary: `Added to ${r.stamped} page${r.stamped === 1 ? "" : "s"}.${
-            r.replacedChars ? " Some characters the standard font can't draw were replaced with “?”." : ""
-          }`,
+          title: msg("Header & footer added"),
+          summary:
+            (r.stamped === 1 ? t("Added to 1 page.") : t("Added to {count} pages.", { count: r.stamped })) +
+            (r.replacedChars ? ` ${t("Some characters the standard font can't draw were replaced with “?”.")}` : ""),
         };
       }}
     />

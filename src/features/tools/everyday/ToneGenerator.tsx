@@ -53,28 +53,28 @@ export default function ToneGenerator() {
     const gain = ctx.createGain();
     const pan = ctx.createStereoPanner();
     osc.type = wave;
-    const t = ctx.currentTime;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.setTargetAtTime(volume / 100, t, 0.02);
-    pan.pan.setValueAtTime(channel === "left" ? -1 : channel === "right" ? 1 : 0, t);
-    if (channel === "alternate") for (let i = 0; i < 600; i++) pan.pan.setValueAtTime(i % 2 ? 1 : -1, t + i);
+    const at = ctx.currentTime;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.setTargetAtTime(volume / 100, at, 0.02);
+    pan.pan.setValueAtTime(channel === "left" ? -1 : channel === "right" ? 1 : 0, at);
+    if (channel === "alternate") for (let i = 0; i < 600; i++) pan.pan.setValueAtTime(i % 2 ? 1 : -1, at + i);
     if (mode === "sweep") {
       const a = Math.max(1, sweepFrom);
       const b = Math.max(1, sweepTo);
-      osc.frequency.setValueAtTime(a, t);
-      osc.frequency.exponentialRampToValueAtTime(b, t + sweepSecs);
-      gain.gain.setTargetAtTime(0, t + sweepSecs, 0.02);
-      osc.stop(t + sweepSecs + 0.2);
+      osc.frequency.setValueAtTime(a, at);
+      osc.frequency.exponentialRampToValueAtTime(b, at + sweepSecs);
+      gain.gain.setTargetAtTime(0, at + sweepSecs, 0.02);
+      osc.stop(at + sweepSecs + 0.2);
       const tick = () => {
-        const p = Math.min(1, (ctx.currentTime - t) / sweepSecs);
+        const p = Math.min(1, (ctx.currentTime - at) / sweepSecs);
         setSweepNow(a * Math.pow(b / a, p));
         if (p < 1) nodes.current.raf = requestAnimationFrame(tick);
         else stop();
       };
       nodes.current.raf = requestAnimationFrame(tick);
-    } else osc.frequency.setValueAtTime(freq, t);
+    } else osc.frequency.setValueAtTime(freq, at);
     osc.connect(gain).connect(pan).connect(ctx.destination);
-    osc.start(t);
+    osc.start(at);
     nodes.current = { ...nodes.current, osc, gain, pan };
     setPlaying(true);
   };
@@ -110,7 +110,7 @@ export default function ToneGenerator() {
           {Math.round(sweepNow ?? freq).toLocaleString()} <span className="text-2xl text-ink-muted">Hz</span>
         </p>
         <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-ink-muted">
-          Nearest note {note.name} {note.cents ? `(${note.cents > 0 ? "+" : ""}${note.cents} cents)` : ""}
+          {t("Nearest note {note}", { note: note.name })} {note.cents ? t("({cents} cents)", { cents: `${note.cents > 0 ? "+" : ""}${note.cents}` }) : ""}
         </p>
         {mode === "steady" && (
           <>

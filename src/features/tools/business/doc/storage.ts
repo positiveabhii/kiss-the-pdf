@@ -1,4 +1,5 @@
 import type { Bank, DocData, DocKind, Party, Template } from "./model";
+import { msg } from "@/i18n/msg";
 
 /**
  * Drafts and "my business details", kept in this browser's localStorage only.
@@ -76,7 +77,7 @@ export function profileFrom(d: DocData): Profile {
 
 /** Shrinks an uploaded image to at most `max` px and returns a PNG data URL (keeps transparency, fits in storage). */
 export async function imageToDataUrl(file: File, max = 600): Promise<string> {
-  if (!file.type.startsWith("image/")) throw new Error("Choose an image file (PNG, JPG, WebP or SVG).");
+  if (!file.type.startsWith("image/")) throw new Error(msg("Choose an image file (PNG, JPG, WebP or SVG)."));
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -91,7 +92,7 @@ export async function imageToDataUrl(file: File, max = 600): Promise<string> {
     canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/png");
   } catch {
-    throw new Error("Couldn't read that image. Try a PNG or JPG.");
+    throw new Error(msg("Couldn't read that image. Try a PNG or JPG."));
   } finally {
     URL.revokeObjectURL(url);
   }

@@ -19,8 +19,10 @@ import { drawMeme, MAX_SIDE, MEME_LAYOUTS, memeFonts, memeSize, slotsFor, type M
 import { ensureFonts, FONT_OPTIONS } from "./tpl-visual-fonts";
 import { PATTERN_LABELS, PATTERNS, type Pattern } from "./tpl-visual-patterns";
 import { CanvasThumb, EditorTabs, revealPreview, TabPanel, ThumbFrame } from "./tpl-visual-ui";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
-const MEME_FONT_OPTIONS = [{ value: "impact", label: "Impact (classic meme)" }, ...FONT_OPTIONS];
+const MEME_FONT_OPTIONS = [{ value: "impact", label: msg("Impact (classic meme)") }, ...FONT_OPTIONS];
 const TEXT_KEYS = ["top", "bottom", "caption", "name", "handle"] as const;
 const TWO_PART: MemeLayout[] = ["classic", "compare", "stack", "poster"];
 
@@ -35,6 +37,7 @@ type Pic = { img: HTMLImageElement; name: string } | null;
 
 /** Memes from 26 original layouts: classic text, caption bars, comparisons, panels, post cards, posters and more. */
 export default function MemeGenerator({ mode, template }: { mode?: string; template?: string }) {
+  const t = useT();
   const first = useMemo(() => startTemplate(mode, template), [mode, template]);
   const [m, setM] = useState<Meme>(() => fromTemplate(first));
   const [templateId, setTemplateId] = useState(first.id);
@@ -116,7 +119,7 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
       setPics((p) => p.map((x, j) => (j === i ? { img: loaded, name: f[0].name } : x)));
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "This picture couldn't be opened.");
+      setError(e instanceof Error ? e.message : msg("This picture couldn't be opened."));
     }
   };
   const removePic = (i: number) => setPics((p) => p.map((x, j) => (j === i ? null : x)));
@@ -132,20 +135,20 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
   );
   const outlineControls = (
     <>
-      <Field label="Text size" htmlFor="mg-size">
+      <Field label={msg("Text size")} htmlFor="mg-size">
         <RangeInput id="mg-size" min={0.4} max={1.6} step={0.05} value={m.sizeScale} onChange={(v) => set("sizeScale", v)} format={(v) => `${Math.round(v * 100)}%`} />
       </Field>
-      <Field label="Outline" htmlFor="mg-stroke">
-        <RangeInput id="mg-stroke" min={0} max={2} step={0.1} value={m.strokeScale} onChange={(v) => set("strokeScale", v)} format={(v) => (v ? `${v.toFixed(1)}×` : "Off")} />
+      <Field label={msg("Outline")} htmlFor="mg-stroke">
+        <RangeInput id="mg-stroke" min={0} max={2} step={0.1} value={m.strokeScale} onChange={(v) => set("strokeScale", v)} format={(v) => (v ? `${v.toFixed(1)}×` : t("Off"))} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <ColorField id="mg-fill" label="Text colour" value={m.fill} onChange={(v) => set("fill", v)} />
-        <ColorField id="mg-outline" label="Outline colour" value={m.stroke} onChange={(v) => set("stroke", v)} />
+        <ColorField id="mg-fill" label={msg("Text colour")} value={m.fill} onChange={(v) => set("fill", v)} />
+        <ColorField id="mg-outline" label={msg("Outline colour")} value={m.stroke} onChange={(v) => set("stroke", v)} />
       </div>
     </>
   );
   const captionSizeControl = (
-    <Field label="Text size" htmlFor="mg-csize">
+    <Field label={msg("Text size")} htmlFor="mg-csize">
       <RangeInput id="mg-csize" min={2.5} max={9} step={0.25} value={m.captionSize} onChange={(v) => set("captionSize", v)} format={(v) => `${v}%`} />
     </Field>
   );
@@ -157,7 +160,7 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
         <>
           <div className="flex flex-wrap items-center gap-2">
             <AiAssist
-              title="AI captions"
+              title={msg("AI captions")}
               actions={[
                 {
                   ...memeCaptionsAction({
@@ -176,7 +179,7 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
                             {c.bottom && <span className="block font-semibold">{c.bottom}</span>}
                           </span>
                           <button type="button" onClick={() => applyCaption(c)} className="shrink-0 rounded-md border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold hover:bg-butter-soft">
-                            Use
+                            {t("Use")}
                           </button>
                         </li>
                       ))}
@@ -185,7 +188,7 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
                 },
               ]}
             />
-            <Checkbox id="mg-send" label="Let AI see the picture" checked={sendImage} onChange={setSendImage} />
+            <Checkbox id="mg-send" label={msg("Let AI see the picture")} checked={sendImage} onChange={setSendImage} />
           </div>
           {Array.from({ length: slots }, (_, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -193,13 +196,13 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
                 <FileDropZone
                   compact
                   accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"
-                  title={pics[i] ? `Replace ${pics[i]!.name}` : slots > 1 ? `Choose picture ${i + 1}` : "Choose a picture"}
+                  title={pics[i] ? t("Replace {name}", { name: pics[i]!.name }) : slots > 1 ? t("Choose picture {n}", { n: i + 1 }) : msg("Choose a picture")}
                   onFiles={openPic(i)}
-                  onRejected={() => setError("Use a PNG, JPG, WebP, GIF, AVIF or BMP image.")}
+                  onRejected={() => setError(msg("Use a PNG, JPG, WebP, GIF, AVIF or BMP image."))}
                 />
               </div>
               {pics[i] && (
-                <button type="button" aria-label={`Remove picture ${i + 1}`} onClick={() => removePic(i)} className="rounded-md p-1.5 hover:bg-coral-soft">
+                <button type="button" aria-label={t("Remove picture {n}", { n: i + 1 })} onClick={() => removePic(i)} className="rounded-md p-1.5 hover:bg-coral-soft">
                   <X size={16} />
                 </button>
               )}
@@ -210,14 +213,14 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: "templates", label: `Layouts · ${MEME_TEMPLATES.length}` },
-              { id: "edit", label: "Text and style" },
+              { id: "templates", label: t("Layouts · {count}", { count: MEME_TEMPLATES.length }) },
+              { id: "edit", label: msg("Text and style") },
             ]}
           />
           <TabPanel idBase="mg" id="templates" active={tab === "templates"}>
-            <Checkbox id="mg-keep" label="Keep the text I've typed when switching" checked={keepText} onChange={setKeepText} />
+            <Checkbox id="mg-keep" label={msg("Keep the text I've typed when switching")} checked={keepText} onChange={setKeepText} />
             <TemplateGallery
-              title="Meme layouts"
+              title={msg("Meme layouts")}
               templates={MEME_TEMPLATES}
               selectedId={templateId}
               onSelect={applyTemplate}
@@ -243,44 +246,44 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
             />
           </TabPanel>
           <TabPanel idBase="mg" id="edit" active={tab === "edit"}>
-            <Field label="Layout" htmlFor="mg-layout">
+            <Field label={msg("Layout")} htmlFor="mg-layout">
               <Select id="mg-layout" value={m.layout} onChange={(v) => set("layout", v as MemeLayout)} options={MEME_LAYOUTS.map((l) => ({ value: l.value, label: l.label }))} />
             </Field>
 
             {(m.layout === "classic" || m.layout === "poster") && (
               <>
-                <Field label={m.layout === "poster" ? "Title" : "Top text"} htmlFor="mg-top">
+                <Field label={m.layout === "poster" ? msg("Title") : msg("Top text")} htmlFor="mg-top">
                   <TextInput id="mg-top" value={m.top} onChange={(e) => set("top", e.target.value)} />
                 </Field>
-                <Field label={m.layout === "poster" ? "Subtitle" : "Bottom text"} htmlFor="mg-bottom">
+                <Field label={m.layout === "poster" ? msg("Subtitle") : msg("Bottom text")} htmlFor="mg-bottom">
                   <TextInput id="mg-bottom" value={m.bottom} onChange={(e) => set("bottom", e.target.value)} />
                 </Field>
               </>
             )}
             {m.layout === "post" && (
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Display name" htmlFor="mg-name">
+                <Field label={msg("Display name")} htmlFor="mg-name">
                   <TextInput id="mg-name" value={m.name} onChange={(e) => set("name", e.target.value)} />
                 </Field>
-                <Field label="Handle" htmlFor="mg-handle">
+                <Field label={msg("Handle")} htmlFor="mg-handle">
                   <TextInput id="mg-handle" value={m.handle} onChange={(e) => set("handle", e.target.value)} />
                 </Field>
               </div>
             )}
             {m.layout === "live" && (
-              <Field label="Tag" htmlFor="mg-tag">
-                <TextInput id="mg-tag" value={m.labels[0]} placeholder="e.g. Live, Update, Just in" onChange={(e) => setLabel(0, e.target.value)} />
+              <Field label={msg("Tag")} htmlFor="mg-tag">
+                <TextInput id="mg-tag" value={m.labels[0]} placeholder={t("e.g. Live, Update, Just in")} onChange={(e) => setLabel(0, e.target.value)} />
               </Field>
             )}
             {!["classic", "poster", "stack"].includes(m.layout) && (
-              <Field label={m.layout === "compare" || m.layout === "grid4" ? "Title (optional)" : m.layout === "post" ? "Post text" : m.layout === "live" ? "Headline" : "Caption"} htmlFor="mg-caption">
+              <Field label={m.layout === "compare" || m.layout === "grid4" ? msg("Title (optional)") : m.layout === "post" ? msg("Post text") : m.layout === "live" ? msg("Headline") : msg("Caption")} htmlFor="mg-caption">
                 <TextArea id="mg-caption" rows={m.layout === "compare" || m.layout === "grid4" ? 1 : 3} value={m.caption} onChange={(e) => set("caption", e.target.value)} />
               </Field>
             )}
             {(m.layout === "compare" || m.layout === "stack" || m.layout === "grid4") && (
               <div className="grid grid-cols-2 gap-3">
                 {Array.from({ length: slots }, (_, i) => (
-                  <Field key={i} label={`${m.layout === "grid4" ? "Panel" : m.layout === "stack" ? "Row" : "Label"} ${i + 1}`} htmlFor={`mg-label-${i}`}>
+                  <Field key={i} label={t(m.layout === "grid4" ? msg("Panel {n}") : m.layout === "stack" ? msg("Row {n}") : msg("Label {n}"), { n: i + 1 })} htmlFor={`mg-label-${i}`}>
                     <TextInput id={`mg-label-${i}`} value={m.labels[i]} onChange={(e) => setLabel(i, e.target.value)} />
                   </Field>
                 ))}
@@ -292,8 +295,8 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
               <>
                 {captionSizeControl}
                 <div className="grid grid-cols-2 gap-3">
-                  <ColorField id="mg-fill" label="Text colour" value={m.fill} onChange={(v) => set("fill", v)} />
-                  <ColorField id="mg-outline" label="Outline colour" value={m.stroke} onChange={(v) => set("stroke", v)} />
+                  <ColorField id="mg-fill" label={msg("Text colour")} value={m.fill} onChange={(v) => set("fill", v)} />
+                  <ColorField id="mg-outline" label={msg("Outline colour")} value={m.stroke} onChange={(v) => set("stroke", v)} />
                 </div>
               </>
             )}
@@ -301,118 +304,118 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <SegmentedControl
-                    label="Position"
+                    label={msg("Position")}
                     size="sm"
                     value={m.position}
                     onChange={(v) => set("position", v)}
                     options={[
-                      { value: "above", label: "Above" },
-                      { value: "below", label: "Below" },
+                      { value: "above", label: msg("Above") },
+                      { value: "below", label: msg("Below") },
                     ]}
                   />
                   <SegmentedControl
-                    label="Align"
+                    label={msg("Align")}
                     size="sm"
                     value={m.align}
                     onChange={(v) => set("align", v)}
                     options={[
-                      { value: "left", label: "Left" },
-                      { value: "center", label: "Centre" },
+                      { value: "left", label: msg("Left") },
+                      { value: "center", label: msg("Centre") },
                     ]}
                   />
                 </div>
-                {colourPair("Bar colour", "Text colour")}
+                {colourPair(msg("Bar colour"), msg("Text colour"))}
                 {captionSizeControl}
                 <div className="flex flex-wrap gap-1.5">
                   <button type="button" onClick={() => setM((p) => ({ ...p, bar: "#ffffff", ink: "#111111" }))} className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-                    White bar
+                    {t("White bar")}
                   </button>
                   <button type="button" onClick={() => setM((p) => ({ ...p, bar: "#111111", ink: "#ffffff" }))} className="rounded-lg border-2 border-ink bg-ink px-2.5 py-1 text-xs font-bold text-white">
-                    Black bar
+                    {t("Black bar")}
                   </button>
                 </div>
               </>
             )}
-            {(m.layout === "compare" || m.layout === "stack") && colourPair("Background", "Text colour")}
+            {(m.layout === "compare" || m.layout === "stack") && colourPair(msg("Background"), msg("Text colour"))}
             {m.layout === "stack" && (
-              <Field label="Text size" htmlFor="mg-size">
+              <Field label={msg("Text size")} htmlFor="mg-size">
                 <RangeInput id="mg-size" min={0.4} max={1.6} step={0.05} value={m.sizeScale} onChange={(v) => set("sizeScale", v)} format={(v) => `${Math.round(v * 100)}%`} />
               </Field>
             )}
             {m.layout === "post" && (
               <>
-                {colourPair("Card", "Text")}
-                <ColorField id="mg-pata" label="Avatar colour" value={m.patA} onChange={(v) => set("patA", v)} />
+                {colourPair(msg("Card"), msg("Text"))}
+                <ColorField id="mg-pata" label={msg("Avatar colour")} value={m.patA} onChange={(v) => set("patA", v)} />
                 {captionSizeControl}
               </>
             )}
             {(m.layout === "poster" || m.layout === "polaroid") && (
               <>
-                {colourPair(m.layout === "poster" ? "Frame" : "Paper", "Text colour")}
-                <Field label="Text size" htmlFor="mg-size">
+                {colourPair(m.layout === "poster" ? msg("Frame") : msg("Paper"), msg("Text colour"))}
+                <Field label={msg("Text size")} htmlFor="mg-size">
                   <RangeInput id="mg-size" min={0.4} max={1.6} step={0.05} value={m.sizeScale} onChange={(v) => set("sizeScale", v)} format={(v) => `${Math.round(v * 100)}%`} />
                 </Field>
               </>
             )}
             {m.layout === "live" && (
               <>
-                {colourPair("Bar", "Headline colour")}
+                {colourPair(msg("Bar"), msg("Headline colour"))}
                 <div className="grid grid-cols-2 gap-3">
-                  <ColorField id="mg-pata" label="Tag colour" value={m.patA} onChange={(v) => set("patA", v)} />
-                  <ColorField id="mg-fill" label="Tag text" value={m.fill} onChange={(v) => set("fill", v)} />
+                  <ColorField id="mg-pata" label={msg("Tag colour")} value={m.patA} onChange={(v) => set("patA", v)} />
+                  <ColorField id="mg-fill" label={msg("Tag text")} value={m.fill} onChange={(v) => set("fill", v)} />
                 </div>
                 {captionSizeControl}
               </>
             )}
             {m.layout === "sticker" && (
               <>
-                {colourPair("Sticker", "Text colour")}
-                <ColorField id="mg-outline" label="Sticker edge" value={m.stroke} onChange={(v) => set("stroke", v)} />
+                {colourPair(msg("Sticker"), msg("Text colour"))}
+                <ColorField id="mg-outline" label={msg("Sticker edge")} value={m.stroke} onChange={(v) => set("stroke", v)} />
                 {captionSizeControl}
               </>
             )}
 
             <div className="grid grid-cols-2 items-end gap-3">
-              <Field label="Font" htmlFor="mg-font">
+              <Field label={msg("Font")} htmlFor="mg-font">
                 <Select id="mg-font" value={m.font} onChange={(v) => set("font", v)} options={MEME_FONT_OPTIONS} />
               </Field>
-              <Checkbox id="mg-upper" label="ALL CAPS" checked={m.uppercase} onChange={(v) => set("uppercase", v)} />
+              <Checkbox id="mg-upper" label={msg("ALL CAPS")} checked={m.uppercase} onChange={(v) => set("uppercase", v)} />
             </div>
 
             <div className="space-y-3 border-t-2 border-ink/10 pt-3">
-              <p className="text-[11px] text-ink-muted">Picture slots without a photo use this background.</p>
+              <p className="text-[11px] text-ink-muted">{t("Picture slots without a photo use this background.")}</p>
               {!img && slots === 1 && m.layout !== "post" && (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Blank width" htmlFor="mg-bw">
+                  <Field label={msg("Blank width")} htmlFor="mg-bw">
                     <NumberInput id="mg-bw" value={blankW} min={16} max={8192} onChange={setBlankW} />
                   </Field>
-                  <Field label="Blank height" htmlFor="mg-bh">
+                  <Field label={msg("Blank height")} htmlFor="mg-bh">
                     <NumberInput id="mg-bh" value={blankH} min={16} max={8192} onChange={setBlankH} />
                   </Field>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
-                <ColorField id="mg-bc" label="Background" value={m.blankColor} onChange={(v) => set("blankColor", v)} />
-                <Field label="Pattern" htmlFor="mg-pattern">
+                <ColorField id="mg-bc" label={msg("Background")} value={m.blankColor} onChange={(v) => set("blankColor", v)} />
+                <Field label={msg("Pattern")} htmlFor="mg-pattern">
                   <Select id="mg-pattern" value={m.pattern} onChange={(v) => set("pattern", v as Pattern)} options={PATTERNS.map((x) => ({ value: x, label: PATTERN_LABELS[x] }))} />
                 </Field>
-                {m.pattern !== "none" && <ColorField id="mg-patb" label="Pattern colour" value={m.layout === "post" || m.layout === "live" ? m.patB : m.patA} onChange={(v) => set(m.layout === "post" || m.layout === "live" ? "patB" : "patA", v)} />}
+                {m.pattern !== "none" && <ColorField id="mg-patb" label={msg("Pattern colour")} value={m.layout === "post" || m.layout === "live" ? m.patB : m.patA} onChange={(v) => set(m.layout === "post" || m.layout === "live" ? "patB" : "patA", v)} />}
               </div>
             </div>
           </TabPanel>
         </>
       }
     >
-      <Panel title={`Preview · ${dims.width}×${dims.height}`} bodyClassName="bg-cream p-2">
+      <Panel title={`${t("Preview")} · ${dims.width}×${dims.height}`} bodyClassName="bg-cream p-2">
         {blankError ? (
-          <p className="p-6 text-center text-sm text-ink-muted">{blankError}</p>
+          <p className="p-6 text-center text-sm text-ink-muted">{t(blankError)}</p>
         ) : (
           <div className="flex justify-center">
             <canvas
               id="mg-preview"
               ref={ref}
               role="img"
-              aria-label={`Meme: ${textForName}`}
+              aria-label={t("Meme: {text}", { text: textForName })}
               className="kp-checker block h-auto rounded-md border-2 border-ink"
               style={{ width: `min(100%, calc(60dvh * ${(dims.width / dims.height).toFixed(4)}))` }}
             />
@@ -420,11 +423,11 @@ export default function MemeGenerator({ mode, template }: { mode?: string; templ
         )}
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download PNG" fileName={`${fileBase}.png`} onError={setError} disabled={Boolean(blankError)} make={() => exportAs("image/png")} />
+        <ExportButton primary label={t("Download PNG")} fileName={`${fileBase}.png`} onError={setError} disabled={Boolean(blankError)} make={() => exportAs("image/png")} />
         <ExportButton label="JPG" fileName={`${fileBase}.jpg`} onError={setError} disabled={Boolean(blankError)} make={() => exportAs("image/jpeg")} />
         <span className="min-w-0 flex-1 text-[11px] text-ink-muted">
-          {current ? `Layout: ${current.name}. ` : ""}
-          {img ? `Large pictures are scaled to ${MAX_SIDE.toLocaleString()} px on the long side. ` : "No picture yet: an original pattern fills the frame. "}No watermark.
+          {current ? `${t("Layout: {name}.", { name: current.name })} ` : ""}
+          {img ? t("Large pictures are scaled to {size} px on the long side.", { size: MAX_SIDE }) : t("No picture yet: an original pattern fills the frame.")} {t("No watermark.")}
         </span>
       </div>
       <ErrorText>{error}</ErrorText>

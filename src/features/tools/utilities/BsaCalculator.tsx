@@ -3,6 +3,7 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { bodySurfaceArea } from "@/features/tools/business/finance/extra-formulas";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 4);
 
@@ -48,7 +49,7 @@ function compute(v: CalcValues): CalcResult {
       { label: msg("Boyd formula"), value: `${n(bsa.boyd)} m²` },
       { label: msg("BMI (for reference)"), value: num(kg / (cm / 100) ** 2, 2) },
     ],
-    notes: ["Mosteller = √((height in cm × weight in kg) ÷ 3600). Normal adult BSA is typically ~1.6–1.9 m²."],
+    notes: [msg("Mosteller = √((height in cm × weight in kg) ÷ 3600). Normal adult BSA is typically ~1.6–1.9 m².")],
   };
 }
 

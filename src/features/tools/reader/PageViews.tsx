@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { FlowChapter } from "./book-types";
 import { mountChapter, showColumn, type FlowGeometry } from "./flow";
 import type { PdfCanvasCache } from "./pdf-cache";
+import { useT } from "@/i18n/client";
 
 const DARK_FILTER = "invert(0.9) hue-rotate(180deg) brightness(0.95) contrast(0.95)";
 
@@ -25,6 +26,7 @@ export function PdfPageView({
   h: number;
   dark: boolean;
 }) {
+  const t = useT();
   const ref = useRef<HTMLCanvasElement>(null);
   const k = Math.min(w / size.width, h / size.height);
   const cssW = Math.max(1, Math.floor(size.width * k));
@@ -56,7 +58,7 @@ export function PdfPageView({
     <div className="flex h-full w-full items-center justify-center" style={{ width: w, height: h }}>
       <canvas
         ref={ref}
-        aria-label={`Page ${page}`}
+        aria-label={t("Page {page}", { page })}
         role="img"
         className="block bg-white transition-opacity duration-150"
         style={{ width: cssW, height: cssH, filter: dark ? DARK_FILTER : undefined }}

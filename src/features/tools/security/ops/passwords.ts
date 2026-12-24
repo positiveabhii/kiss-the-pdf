@@ -3,6 +3,8 @@
  * and happens entirely on this device.
  */
 
+import { msg } from "@/i18n/msg";
+
 // No look-alikes (0/O, 1/l/I) so a person can copy it by hand if they must.
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
@@ -35,8 +37,8 @@ export function passwordStrength(pw: string): { level: Strength; hint: string } 
   const pool = [26, 26, 10, 33].slice(0, Math.max(classes, 1)).reduce((a, b) => a + b, 0);
   let bits = pw.length * Math.log2(pool);
   if (/^(.)\1+$/.test(pw) || /^(?:0123|1234|abcd|qwer|pass|letmein)/i.test(pw)) bits = Math.min(bits, 20);
-  if (pw.length < 8 || bits < 35) return { level: "weak", hint: "Weak — use at least 12 characters." };
-  if (bits < 55) return { level: "fair", hint: "Fair — longer is better; try a short phrase." };
-  if (bits < 75) return { level: "good", hint: "Good." };
-  return { level: "strong", hint: "Strong." };
+  if (pw.length < 8 || bits < 35) return { level: "weak", hint: msg("Weak — use at least 12 characters.") };
+  if (bits < 55) return { level: "fair", hint: msg("Fair — longer is better; try a short phrase.") };
+  if (bits < 75) return { level: "good", hint: msg("Good.") };
+  return { level: "strong", hint: msg("Strong.") };
 }

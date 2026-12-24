@@ -14,6 +14,9 @@ import { decodeAnswer, encodeOffer, offerLink } from "./manual";
 import { applyManualAnswer, channelWire, createManualOffer, joinRelayRoom, maxFrameFor, RELAYS, waitConnected, type ManualPeer, type RelayRoom } from "./rtc";
 import { SenderSession, sendBusy, type FileSource, type SenderState } from "./session";
 import { CameraScanner, PrivacyNotes, QrImage, TransferProgress, useLeaveWarning, useSessionView, useWakeLock, VerificationCode } from "./ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type Method = "link" | "codes";
 type Offer = { status: "building" } | { status: "ready"; code: string; link: string } | { status: "error"; message: string };
@@ -29,6 +32,7 @@ function fileSource(file: File): FileSource {
 }
 
 export default function Sender() {
+  const t = useT();
   const [file, setFile] = useState<File | null>(null);
   const [secret, setSecret] = useState<ShareSecret | null>(null);
   const [method, setMethod] = useState<Method>("link");
@@ -101,14 +105,14 @@ export default function Sender() {
   // Leaving the page or choosing another file ends everything.
   useEffect(
     () => () => {
-      void session.current?.cancel("The sender closed the page.");
+      void session.current?.cancel(msg("The sender closed the page."));
       manual.current?.pc.close();
     },
     []
   );
 
   const reset = () => {
-    void session.current?.cancel("The sender stopped sharing.");
+    void session.current?.cancel(msg("The sender stopped sharing."));
     session.current = null;
     manual.current?.pc.close();
     manual.current = null;
@@ -143,7 +147,7 @@ export default function Sender() {
       const code = await encodeOffer(key, m.sdp);
       setOffer({ status: "ready", code, link: offerLink(location.origin, location.pathname, code) });
     } catch (e) {
-      setOffer({ status: "error", message: e instanceof Error ? e.message : "The browser couldn't create a connection offer." });
+      setOffer({ status: "error", message: e instanceof Error ? e.message : msg("The browser couldn't create a connection offer.") });
     }
   };
 
@@ -178,7 +182,7 @@ export default function Sender() {
   if (!file || !secret) {
     return (
       <div className="space-y-3">
-        <FileDropZone accept="" onFiles={(f) => f[0] && pick(f[0])} title="Choose a file to send" formatsLabel="Any file type, any size · Goes straight to the other device" />
+        <FileDropZone accept="" onFiles={(f) => f[0] && pick(f[0])} title={msg("Choose a file to send")} formatsLabel={msg("Any file type, any size · Goes straight to the other device")} />
         <PrivacyNotes mode="relay" />
       </div>
     );
@@ -190,33 +194,32 @@ export default function Sender() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-3">
-        <FileCard file={file} onClear={reset} note={file.type || "unknown type"} />
+        <FileCard file={file} onClear={reset} note={file.type || t("unknown type")} />
         <SegmentedControl
           size="sm"
           value={method}
           onChange={chooseMethod}
-          label="How to connect"
+          label={msg("How to connect")}
           options={[
-            { value: "link", label: "Link (public relays)", icon: <Link2 size={14} /> },
-            { value: "codes", label: "QR / codes (no relay)", icon: <QrCode size={14} /> },
+            { value: "link", label: msg("Link (public relays)"), icon: <Link2 size={14} /> },
+            { value: "codes", label: msg("QR / codes (no relay)"), icon: <QrCode size={14} /> },
           ]}
         />
         {method === "link" ? (
-          <Panel title="Share this link" actions={<CopyButton text={link} label="Copy link" />}>
+          <Panel title={msg("Share this link")} actions={<CopyButton text={link} label={msg("Copy link")} />}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
               <div className="shrink-0 self-center">
-                <QrImage text={link} alt="QR code of the share link" size={150} />
+                <QrImage text={link} alt={t("QR code of the share link")} size={150} />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="break-all rounded-lg border-2 border-ink bg-cream p-2 font-mono text-[11px] text-ink" data-testid="share-link">
                   {link}
                 </p>
                 <p className="text-xs text-ink-soft">
-                  Open it on the other device, or scan the QR code, while this tab stays open. Anyone with the link can ask for the file, so send it only to the
-                  receiver; you will both see a code to compare first.
+                  {t("Open it on the other device, or scan the QR code, while this tab stays open. Anyone with the link can ask for the file, so send it only to the receiver; you will both see a code to compare first.")}
                 </p>
                 <p className="font-mono text-[11px] text-ink-muted" aria-live="polite">
-                  {relays === null ? "Connecting to public relays…" : `Signaling: ${relays} of ${RELAYS.length} public relays reachable`}
+                  {relays === null ? t("Connecting to public relays…") : t("Signaling: {count} of {total} public relays reachable", { count: relays, total: RELAYS.length })}
                 </p>
               </div>
             </div>
@@ -230,63 +233,62 @@ export default function Sender() {
         {method === "codes" && offer?.status === "ready" && !manualUsed && (
           <AnswerPanel answer={answer} setAnswer={setAnswer} status={manualStatus} onConnect={connectAnswer} onRetry={() => void buildOffer()} />
         )}
-        <Panel title="Transfer">
+        <Panel title={msg("Transfer")}>
           <div className="space-y-3" aria-live="polite">
             {!s && (
               <p className="text-sm text-ink-soft">
                 {method === "link"
-                  ? "Waiting for the receiver to open the link. Keep this tab open."
-                  : "Waiting for the receiver's answer code. Keep this tab open."}
+                  ? t("Waiting for the receiver to open the link. Keep this tab open.")
+                  : t("Waiting for the receiver's answer code. Keep this tab open.")}
               </p>
             )}
-            {s?.phase === "handshake" && <p className="text-sm text-ink-soft">The receiver connected directly. Securing the connection…</p>}
+            {s?.phase === "handshake" && <p className="text-sm text-ink-soft">{t("The receiver connected directly. Securing the connection…")}</p>}
             {s?.phase === "verify" && (
               <>
-                <VerificationCode code={s.code} hint="The receiver sees a code too. Check that both are the same, then they click Accept. If they differ, click Cancel." />
-                <p className="text-xs text-ink-soft">Waiting for the receiver to accept {file.name}…</p>
+                <VerificationCode code={s.code} hint={t("The receiver sees a code too. Check that both are the same, then they click Accept. If they differ, click Cancel.")} />
+                <p className="text-xs text-ink-soft">{t("Waiting for the receiver to accept {name}…", { name: file.name })}</p>
               </>
             )}
             {(s?.phase === "sending" || s?.phase === "finishing") && (
-              <TransferProgress label={s.phase === "sending" ? "Delivered" : "Waiting for the receiver to verify"} done={s.progress.done} total={s.progress.total} speed={view!.speed} eta={view!.eta} />
+              <TransferProgress label={s.phase === "sending" ? t("Delivered") : t("Waiting for the receiver to verify")} done={s.progress.done} total={s.progress.total} speed={view!.speed} eta={view!.eta} />
             )}
             {s && ACTIVE.has(s.phase) && (
-              <SecondaryButton onClick={() => void session.current?.cancel("The sender cancelled the transfer.")}>
-                <X size={13} /> Cancel
+              <SecondaryButton onClick={() => void session.current?.cancel(msg("The sender cancelled the transfer."))}>
+                <X size={13} /> {t("Cancel")}
               </SecondaryButton>
             )}
             {s?.phase === "done" && (
               <div className="space-y-2 rounded-xl border-2 border-ink bg-mint-soft p-3" data-testid="sender-done">
-                <p className="font-display text-sm font-bold text-ink">Delivered and verified</p>
+                <p className="font-display text-sm font-bold text-ink">{t("Delivered and verified")}</p>
                 <p className="text-xs text-ink-soft">
-                  The receiver got all {bytes(file.size)} in {duration(Math.max(1, s.ms / 1000))} and confirmed the SHA-256 checksum matches.
-                  {deliveries > 1 ? ` Delivered ${deliveries} times from this tab.` : ""}
+                  {t("The receiver got all {size} in {time} and confirmed the SHA-256 checksum matches.", { size: bytes(file.size), time: duration(Math.max(1, s.ms / 1000)) })}
+                  {deliveries > 1 ? ` ${t("Delivered {count} times from this tab.", { count: deliveries })}` : ""}
                 </p>
                 <p className="break-all font-mono text-[10px] text-ink-muted">SHA-256 {s.sha256}</p>
               </div>
             )}
-            {s?.phase === "rejected" && <Notice tone="warning">{s.message}</Notice>}
-            {s?.phase === "cancelled" && <Notice tone="warning">{s.message}</Notice>}
-            {s?.phase === "failed" && <Notice tone="error">{s.message}</Notice>}
+            {s?.phase === "rejected" && <Notice tone="warning">{t(s.message)}</Notice>}
+            {s?.phase === "cancelled" && <Notice tone="warning">{t(s.message)}</Notice>}
+            {s?.phase === "failed" && <Notice tone="error">{t(s.message)}</Notice>}
             {s && !ACTIVE.has(s.phase) && (
               <p className="text-xs text-ink-soft">
-                {method === "link" ? "The link still works while this tab is open, so the same or another device can open it again." : "To send again with codes, create a new offer code (each offer code connects once)."}
+                {method === "link" ? t("The link still works while this tab is open, so the same or another device can open it again.") : t("To send again with codes, create a new offer code (each offer code connects once).")}
               </p>
             )}
             {relayIssue === "connect" && !active && (
               <Notice tone="warning">
-                A device opened the link but couldn&apos;t connect directly. Your networks may block direct connections, and no server relays the file. Try another
-                network (a phone hotspot often works) or the QR / codes method.
+                {t("A device opened the link but couldn't connect directly. Your networks may block direct connections, and no server relays the file. Try another network (a phone hotspot often works) or the QR / codes method.")}
               </Notice>
             )}
             {relayIssue === "relays" && (
-              <Notice tone="warning">Couldn&apos;t reach the public relays from this network. Use QR / codes (no relay) instead.</Notice>
+              <Notice tone="warning">{t("Couldn't reach the public relays from this network. Use QR / codes (no relay) instead.")}</Notice>
             )}
           </div>
         </Panel>
-        {mobile && <Notice tone="warning">Keep this page open and in front, with the screen on, until the transfer finishes. Phones pause background tabs.</Notice>}
+        {mobile && <Notice tone="warning">{t("Keep this page open and in front, with the screen on, until the transfer finishes. Phones pause background tabs.")}</Notice>}
         <div className="flex flex-wrap gap-2">
           <SecondaryButton onClick={reset}>
-            <RotateCcw size={13} /> Send a different file
+            <RotateCcw size={13} /> {t("Send a different file")}
           </SecondaryButton>
         </div>
         <PrivacyNotes mode={method === "link" ? "relay" : "manual"} />
@@ -296,50 +298,50 @@ export default function Sender() {
 }
 
 function OfferPanel({ offer, used, busy, onNew }: { offer: Offer | null; used: boolean; busy: boolean; onNew: () => void }) {
+  const t = useT();
   if (!offer || offer.status === "building") {
     return (
-      <Panel title="1. Offer code">
-        <p className="text-sm text-ink-soft">Preparing the offer (finding this device&apos;s network addresses)…</p>
+      <Panel title={msg("1. Offer code")}>
+        <p className="text-sm text-ink-soft">{t("Preparing the offer (finding this device's network addresses)…")}</p>
       </Panel>
     );
   }
   if (offer.status === "error") {
     return (
-      <Panel title="1. Offer code">
+      <Panel title={msg("1. Offer code")}>
         <div className="space-y-2">
-          <Notice tone="error">{offer.message}</Notice>
-          <SecondaryButton onClick={onNew}>Try again</SecondaryButton>
+          <Notice tone="error">{t(offer.message)}</Notice>
+          <SecondaryButton onClick={onNew}>{t("Try again")}</SecondaryButton>
         </div>
       </Panel>
     );
   }
   if (used) {
     return (
-      <Panel title="Connected with codes">
+      <Panel title={msg("Connected with codes")}>
         <div className="space-y-2">
-          <p className="text-sm text-ink-soft">This offer code has been used. Each offer code connects one device once.</p>
+          <p className="text-sm text-ink-soft">{t("This offer code has been used. Each offer code connects one device once.")}</p>
           <SecondaryButton onClick={onNew} disabled={busy}>
-            <QrCode size={13} /> New offer code
+            <QrCode size={13} /> {t("New offer code")}
           </SecondaryButton>
         </div>
       </Panel>
     );
   }
   return (
-    <Panel title="1. Offer code" actions={<CopyButton text={offer.code} label="Copy code" />}>
+    <Panel title={msg("1. Offer code")} actions={<CopyButton text={offer.code} label={msg("Copy code")} />}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="shrink-0 self-center">
-          <QrImage text={offer.link} alt="QR code of the offer" size={230} />
+          <QrImage text={offer.link} alt={t("QR code of the offer")} size={230} />
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           <p className="text-xs text-ink-soft">
-            On the receiving device, scan this QR code with the camera (it opens this page), or open this page, choose <strong>Receive with a code</strong> and
-            paste the code.
+            {rich(t("On the receiving device, scan this QR code with the camera (it opens this page), or open this page, choose <b>Receive with a code</b> and paste the code."), { b: (c) => <strong>{c}</strong> })}
           </p>
           <p className="max-h-24 overflow-y-auto break-all rounded-lg border-2 border-ink bg-cream p-2 font-mono text-[10px] text-ink kp-scroll" data-testid="offer-code">
             {offer.code}
           </p>
-          <CopyButton text={offer.link} label="Copy as link" />
+          <CopyButton text={offer.link} label={msg("Copy as link")} />
         </div>
       </div>
     </Panel>
@@ -359,33 +361,35 @@ function AnswerPanel({
   onConnect: (text: string) => void;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
-    <Panel title="2. Answer code">
+    <Panel title={msg("2. Answer code")}>
       <div className="space-y-2">
-        <Field label="Paste the answer code from the receiving device" htmlFor="p2p-answer">
+        <Field label={msg("Paste the answer code from the receiving device")} htmlFor="p2p-answer">
           <TextArea id="p2p-answer" rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="ktp-…" className="font-mono text-[11px]" spellCheck={false} />
         </Field>
         <div className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
           <CameraScanner
-            label="Scan answer QR"
-            onResult={(t) => {
-              setAnswer(t);
-              onConnect(t);
+            label={msg("Scan answer QR")}
+            onResult={(text) => {
+              setAnswer(text);
+              onConnect(text);
             }}
           />
           <PrimaryButton onClick={() => onConnect(answer)} disabled={!answer.trim() || status?.status === "connecting"}>
-            <PlugZap size={18} /> {status?.status === "connecting" ? "Connecting…" : "Connect"}
+            <PlugZap size={18} /> {status?.status === "connecting" ? t("Connecting…") : t("Connect")}
           </PrimaryButton>
         </div>
-        {status?.status === "error" && <Notice tone="error">{status.message}</Notice>}
+        {status?.status === "error" && <Notice tone="error">{t(status.message)}</Notice>}
         {status?.status === "failed" && (
           <Notice tone="warning">
-            Couldn&apos;t connect directly within 30 seconds. The two networks probably block direct connections, and no server relays the file. Put both devices
-            on the same Wi-Fi or try a phone hotspot, then{" "}
-            <button type="button" className="font-bold underline" onClick={onRetry}>
-              create a new offer code
-            </button>
-            .
+            {rich(t("Couldn't connect directly within 30 seconds. The two networks probably block direct connections, and no server relays the file. Put both devices on the same Wi-Fi or try a phone hotspot, then <b>create a new offer code</b>."), {
+              b: (c) => (
+                <button type="button" className="font-bold underline" onClick={onRetry}>
+                  {c}
+                </button>
+              ),
+            })}
           </Notice>
         )}
       </div>

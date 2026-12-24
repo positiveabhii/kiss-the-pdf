@@ -12,6 +12,9 @@ import { canEncodeWebp, canvasToBlob, makeCanvas } from "../shared/image-io";
 import { PHOTO_ACCEPT, previewStyle, usePasteImages, usePhotos } from "./compose-ui";
 import { baseName, fitWithin, type Rect } from "./geometry";
 import { MAX_TILES, gridPostTiles, gridTiles, postingOrder, sizeTileCount, sizeTiles, tileName, type GridShape, type Tile } from "./split-layout";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 type Format = "image/jpeg" | "image/png" | "image/webp";
 const EXT: Record<Format, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -26,6 +29,7 @@ const clampInt = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi
  * profile grid maker: crop, tile shape and posting order.
  */
 export default function ImageSplitter({ preset }: { preset?: string }) {
+  const t = useT();
   const grid = preset === "instagram";
   const { photos, errors, add, clear } = usePhotos(1);
   const photo = photos[0];
@@ -115,11 +119,11 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
   }, [photo, plan, number]);
 
   const render = async (t: Tile): Promise<Blob> => {
-    if (!photo || !plan) throw new Error("Open an image first.");
+    if (!photo || !plan) throw new Error(t("Open an image first."));
     const o = plan.out(t);
     const canvas = makeCanvas(o.w, o.h);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser couldn't create a drawing canvas.");
+    if (!ctx) throw new Error(t("This browser couldn't create a drawing canvas."));
     if (format === "image/jpeg") {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, o.w, o.h);
@@ -132,7 +136,7 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
   const nameFor = (t: Tile, i: number) => tileName(photo?.name ?? "image", t, EXT[format], order === "posting" ? { n: i + 1, total: ordered.length } : undefined);
 
   const zip = async () => {
-    if (!plan || plan.tooMany) throw new Error(`That makes more than ${MAX_TILES} tiles. Use fewer rows and columns or larger tiles.`);
+    if (!plan || plan.tooMany) throw new Error(t("That makes more than {max} tiles. Use fewer rows and columns or larger tiles.", { max: MAX_TILES }));
     const { default: JSZip } = await import("jszip");
     const z = new JSZip();
     let total = 0;
@@ -142,7 +146,7 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
       z.file(nameFor(ordered[i], i), blob);
     }
     const out = await z.generateAsync({ type: "blob" });
-    setResult(`${ordered.length} tiles · ${bytes(total)} before zipping`);
+    setResult(t("{count} tiles · {size} before zipping", { count: ordered.length, size: bytes(total) }));
     return out;
   };
 
@@ -151,7 +155,7 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
       const i = ordered.indexOf(t);
       downloadFile(await render(t), nameFor(t, i), format);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The tile couldn't be saved.");
+      setError(errorText(e, t, msg("The tile couldn't be saved.")));
     }
   };
 
@@ -188,67 +192,67 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
           <FileDropZone
             compact={!!photo}
             accept={PHOTO_ACCEPT}
-            title={photo ? `Replace ${photo.name}` : grid ? "Choose a photo for your grid" : "Choose an image to split"}
-            subtitle="Drop an image, click to browse, or paste with Ctrl+V."
+            title={photo ? t("Replace {name}", { name: photo.name }) : grid ? msg("Choose a photo for your grid") : msg("Choose an image to split")}
+            subtitle={msg("Drop an image, click to browse, or paste with Ctrl+V.")}
             onFiles={(f) => void open(f)}
-            onRejected={(f) => f.length && setError(`${f[0].name}: not an image this tool can open.`)}
+            onRejected={(f) => f.length && setError(t("{name}: not an image this tool can open.", { name: f[0].name }))}
           />
           {errors.map((m) => (
             <ErrorText key={m}>{m}</ErrorText>
           ))}
           {grid ? (
             <>
-              <Field label="Rows" htmlFor="is-rows" hint="Three columns, as on a profile grid.">
+              <Field label={msg("Rows")} htmlFor="is-rows" hint={msg("Three columns, as on a profile grid.")}>
                 <NumberInput id="is-rows" value={rows} min={1} max={10} onChange={(n) => setRows(clampInt(n, 1, 10))} />
               </Field>
               <SegmentedControl
-                label="Tile shape"
+                label={msg("Tile shape")}
                 size="sm"
                 value={shape}
                 onChange={setShape}
                 options={[
-                  { value: "1:1", label: "Square 1:1" },
-                  { value: "4:5", label: "Portrait 4:5" },
-                  { value: "3:4", label: "Portrait 3:4" },
+                  { value: "1:1", label: msg("Square 1:1") },
+                  { value: "4:5", label: msg("Portrait 4:5") },
+                  { value: "3:4", label: msg("Portrait 3:4") },
                 ]}
               />
-              <Field label="Zoom" htmlFor="is-zoom" hint="Drag the preview to choose which part of the photo is used.">
+              <Field label={msg("Zoom")} htmlFor="is-zoom" hint={msg("Drag the preview to choose which part of the photo is used.")}>
                 <RangeInput id="is-zoom" min={1} max={3} step={0.05} value={zoom} onChange={setZoom} format={(z) => `${z.toFixed(2)}×`} />
               </Field>
-              <SmallButton onClick={() => (setFocus({ x: 0.5, y: 0.5 }), setZoom(1))}>Centre the crop</SmallButton>
+              <SmallButton onClick={() => (setFocus({ x: 0.5, y: 0.5 }), setZoom(1))}>{t("Centre the crop")}</SmallButton>
             </>
           ) : (
             <>
               <SegmentedControl
-                label="Split by"
+                label={msg("Split by")}
                 size="sm"
                 value={splitBy}
                 onChange={setSplitBy}
                 options={[
-                  { value: "grid", label: "Rows × columns" },
-                  { value: "size", label: "Tile size" },
+                  { value: "grid", label: msg("Rows × columns") },
+                  { value: "size", label: msg("Tile size") },
                 ]}
               />
               {splitBy === "grid" ? (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Rows" htmlFor="is-rows">
+                  <Field label={msg("Rows")} htmlFor="is-rows">
                     <NumberInput id="is-rows" value={rows} min={1} max={20} onChange={(n) => setRows(clampInt(n, 1, 20))} />
                   </Field>
-                  <Field label="Columns" htmlFor="is-cols">
+                  <Field label={msg("Columns")} htmlFor="is-cols">
                     <NumberInput id="is-cols" value={cols} min={1} max={20} onChange={(n) => setCols(clampInt(n, 1, 20))} />
                   </Field>
                 </div>
               ) : (
                 <>
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Tile width (px)" htmlFor="is-tw">
+                    <Field label={msg("Tile width (px)")} htmlFor="is-tw">
                       <NumberInput id="is-tw" value={tileW} min={16} max={16000} onChange={(n) => setTileW(clampInt(n, 16, 16000))} />
                     </Field>
-                    <Field label="Tile height (px)" htmlFor="is-th">
+                    <Field label={msg("Tile height (px)")} htmlFor="is-th">
                       <NumberInput id="is-th" value={tileH} min={16} max={16000} onChange={(n) => setTileH(clampInt(n, 16, 16000))} />
                     </Field>
                   </div>
-                  <Checkbox id="is-partial" label="Keep smaller tiles at the right and bottom edges" checked={keepPartial} onChange={setKeepPartial} />
+                  <Checkbox id="is-partial" label={msg("Keep smaller tiles at the right and bottom edges")} checked={keepPartial} onChange={setKeepPartial} />
                 </>
               )}
               <div className="flex flex-wrap gap-1.5">
@@ -267,22 +271,22 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
             </>
           )}
           <SegmentedControl
-            label="File order"
+            label={msg("File order")}
             size="sm"
             value={order}
             onChange={setOrder}
             options={[
-              { value: "reading", label: "Reading order" },
-              { value: "posting", label: "Posting order" },
+              { value: "reading", label: msg("Reading order") },
+              { value: "posting", label: msg("Posting order") },
             ]}
           />
           <p className="text-[11px] text-ink-muted">
             {order === "posting"
-              ? "Posting order numbers the bottom-right tile 1 and the top-left tile last, because a profile grid shows the newest post first."
-              : "Reading order goes left to right, top to bottom. Files are named by row and column."}
+              ? t("Posting order numbers the bottom-right tile 1 and the top-left tile last, because a profile grid shows the newest post first.")
+              : t("Reading order goes left to right, top to bottom. Files are named by row and column.")}
           </p>
           <SegmentedControl
-            label="Format"
+            label={msg("Format")}
             size="sm"
             value={format}
             onChange={setFormat}
@@ -293,7 +297,7 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
             ]}
           />
           {format !== "image/png" && (
-            <Field label="Quality" htmlFor="is-q">
+            <Field label={msg("Quality")} htmlFor="is-q">
               <RangeInput id="is-q" min={50} max={100} value={quality} onChange={setQuality} format={(q) => `${q}%`} />
             </Field>
           )}
@@ -301,7 +305,7 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
       }
     >
       <Panel
-        title={photo && plan ? `${plan.count} tiles${tileSize ? ` · ${tileSize.w}×${tileSize.h} px each` : ""}` : "Preview"}
+        title={photo && plan ? `${t("{count} tiles", { count: plan.count })}${tileSize ? ` · ${t("{size} px each", { size: `${tileSize.w}×${tileSize.h}` })}` : ""}` : msg("Preview")}
         bodyClassName="bg-cream p-2"
       >
         {photo && v && !plan?.tooMany ? (
@@ -315,18 +319,18 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
             >
-              <canvas ref={ref} role="img" aria-label={`${photo.name} with the split lines`} className="block h-full w-full border-2 border-ink" />
+              <canvas ref={ref} role="img" aria-label={t("{name} with the split lines", { name: photo.name })} className="block h-full w-full border-2 border-ink" />
               {!grid && plan && plan.tiles.length <= 100 && (
                 <div className="absolute inset-0">
-                  {plan.tiles.map((t) => (
+                  {plan.tiles.map((tile) => (
                     <button
-                      key={`${t.row}-${t.col}`}
+                      key={`${tile.row}-${tile.col}`}
                       type="button"
-                      aria-label={`Download tile row ${t.row + 1}, column ${t.col + 1}`}
-                      title="Download this tile"
-                      onClick={() => void downloadOne(t)}
+                      aria-label={t("Download tile row {row}, column {column}", { row: tile.row + 1, column: tile.col + 1 })}
+                      title={t("Download this tile")}
+                      onClick={() => void downloadOne(tile)}
                       className="absolute hover:bg-violet/20 focus-visible:bg-violet/20 focus-visible:outline-none"
-                      style={{ left: `${(t.x / v.w) * 100}%`, top: `${(t.y / v.h) * 100}%`, width: `${(t.w / v.w) * 100}%`, height: `${(t.h / v.h) * 100}%` }}
+                      style={{ left: `${(tile.x / v.w) * 100}%`, top: `${(tile.y / v.h) * 100}%`, width: `${(tile.w / v.w) * 100}%`, height: `${(tile.h / v.h) * 100}%` }}
                     />
                   ))}
                 </div>
@@ -335,19 +339,19 @@ export default function ImageSplitter({ preset }: { preset?: string }) {
           </div>
         ) : photo && plan?.tooMany ? (
           <p className="p-6 text-center text-sm text-ink-muted">
-            That makes {plan.count.toLocaleString()} tiles; the most is {MAX_TILES}. Use fewer rows and columns or larger tiles.
+            {t("That makes {count} tiles; the most is {max}. Use fewer rows and columns or larger tiles.", { count: plan.count, max: MAX_TILES })}
           </p>
         ) : (
-          <p className="p-8 text-center text-sm text-ink-muted">{grid ? "Open a wide or tall photo to split it into a 3-column grid." : "Open an image to see where it will be cut."}</p>
+          <p className="p-8 text-center text-sm text-ink-muted">{grid ? t("Open a wide or tall photo to split it into a 3-column grid.") : t("Open an image to see where it will be cut.")}</p>
         )}
       </Panel>
       {grid && photo && tileSize && tileSize.w < 1080 && (
-        <Notice>This photo gives tiles {tileSize.w} px wide. They are not enlarged; a larger photo gives sharper tiles (1080 px wide is the usual upload size).</Notice>
+        <Notice>{t("This photo gives tiles {width} px wide. They are not enlarged; a larger photo gives sharper tiles (1080 px wide is the usual upload size).", { width: String(tileSize.w) })}</Notice>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download all as ZIP" fileName={`${base}-${grid ? "grid" : "tiles"}.zip`} onError={setError} disabled={!photo || !plan || plan.tooMany || tooSmall} make={zip} />
+        <ExportButton primary label={t("Download all as ZIP")} fileName={`${base}-${grid ? "grid" : "tiles"}.zip`} onError={setError} disabled={!photo || !plan || plan.tooMany || tooSmall} make={zip} />
         <span className="min-w-0 flex-1 text-[11px] text-ink-muted">
-          {result || (grid ? "Upload the files in number order, 1 first." : photo ? "Click a tile in the preview to download just that one." : "")}
+          {result || (grid ? t("Upload the files in number order, 1 first.") : photo ? t("Click a tile in the preview to download just that one.") : "")}
         </span>
       </div>
       <ErrorText>{error}</ErrorText>

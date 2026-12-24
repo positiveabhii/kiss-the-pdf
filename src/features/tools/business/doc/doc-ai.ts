@@ -22,6 +22,8 @@ import {
 } from "../../ai-kit/core";
 import { defaultTaxRate, EXPENSE_CATEGORIES, KINDS, newItem, round2, type DocData, type Item } from "./model";
 import { templatesFor, type DocTemplate } from "./templates";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -137,23 +139,33 @@ export function toItems(value: unknown, d: DocData, hourly = 0): DraftItems {
   return { items, unpriced, note: optString(o.note).trim() };
 }
 
-const itemsLabel = (mode: string, n: number) =>
-  `Add ${n} ${mode === "time" ? (n === 1 ? "time entry" : "time entries") : mode === "expense" ? (n === 1 ? "expense" : "expenses") : n === 1 ? "item" : "items"}`;
+const ENGLISH = makeTranslate(undefined);
+
+function itemsLabel(mode: string, n: number, t: Translate): string {
+  if (mode === "time") return t(n === 1 ? msg("Add {count} time entry") : msg("Add {count} time entries"), { count: n });
+  if (mode === "expense") return t(n === 1 ? msg("Add {count} expense") : msg("Add {count} expenses"), { count: n });
+  return t(n === 1 ? msg("Add {count} item") : msg("Add {count} items"), { count: n });
+}
 
 /** "Draft line items" from a description of the work, sale or order. */
-export function draftItemsAction(doc: DocData, addItems: (items: Item[]) => void) {
+export function draftItemsAction(doc: DocData, addItems: (items: Item[]) => void, t: Translate = ENGLISH) {
   const mode = KINDS[doc.kind].itemMode;
   return defineAiAction<DraftItems>({
     id: "items",
-    label: mode === "packing" ? "Draft item list" : "Draft line items",
-    description: `Describe the ${mode === "packing" ? "shipment" : doc.kind === "purchase-order" ? "order" : "work or sale"} in your own words. You get lines to review; they are added below the existing ones.`,
+    label: mode === "packing" ? msg("Draft item list") : msg("Draft line items"),
+    description:
+      mode === "packing"
+        ? msg("Describe the shipment in your own words. You get lines to review; they are added below the existing ones.")
+        : doc.kind === "purchase-order"
+          ? msg("Describe the order in your own words. You get lines to review; they are added below the existing ones.")
+          : msg("Describe the work or sale in your own words. You get lines to review; they are added below the existing ones."),
     input: {
-      label: "Describe what to list",
+      label: msg("Describe what to list"),
       required: true,
       placeholder:
         mode === "packing"
-          ? "e.g. 3 cartons: 24 steel water bottles 750ml, 12 bamboo lids, 6 gift boxes"
-          : "e.g. Logo design 15,000, 3 social media templates at 2,000 each, 2 revision rounds included",
+          ? msg("e.g. 3 cartons: 24 steel water bottles 750ml, 12 bamboo lids, 6 gift boxes")
+          : msg("e.g. Logo design 15,000, 3 social media templates at 2,000 each, 2 revision rounds included"),
       examples:
         mode === "packing"
           ? ["20 cotton T-shirts (10 M, 10 L), 5 tote bags"]
@@ -173,25 +185,25 @@ export function draftItemsAction(doc: DocData, addItems: (items: Item[]) => void
     prompt: (input) => `${docContext(doc)}\n\nDescription of what to list:\n${dataBlock("description", input, 8000)}`,
     output: { schema: ITEMS_SCHEMA, parse: (v) => toItems(v, doc) },
     apply: (r) => addItems(r.items),
-    applyLabel: (r) => itemsLabel(mode, r.items.length),
+    applyLabel: (r) => itemsLabel(mode, r.items.length, t),
     maxOutput: 6000,
   });
 }
 
 /** "Turn pasted notes into rows" for expense reports and timesheet invoices. */
-export function notesToRowsAction(doc: DocData, hourly: number, addItems: (items: Item[]) => void) {
+export function notesToRowsAction(doc: DocData, hourly: number, addItems: (items: Item[]) => void, t: Translate = ENGLISH) {
   const mode = KINDS[doc.kind].itemMode;
   const time = mode === "time";
   return defineAiAction<DraftItems>({
     id: "rows",
-    label: time ? "Notes to time entries" : "Notes to expenses",
+    label: time ? msg("Notes to time entries") : msg("Notes to expenses"),
     description: time
-      ? "Paste a timesheet, calendar export or rough notes. You get dated time entries with hours as decimals, added below the existing ones."
-      : "Paste trip notes, a card statement or text copied from receipts. You get dated expense rows with categories and amounts.",
+      ? msg("Paste a timesheet, calendar export or rough notes. You get dated time entries with hours as decimals, added below the existing ones.")
+      : msg("Paste trip notes, a card statement or text copied from receipts. You get dated expense rows with categories and amounts."),
     input: {
-      label: time ? "Paste your time notes" : "Paste your expense notes",
+      label: time ? msg("Paste your time notes") : msg("Paste your expense notes"),
       required: true,
-      placeholder: time ? "e.g. Mon 1 Dec: 9-12:30 API work, 2-4 client call\nTue: 6h testing" : "e.g. 3 Dec cab to airport 640\n3 Dec hotel 2 nights 7,800\n4 Dec lunch with client 1,250",
+      placeholder: time ? msg("e.g. Mon 1 Dec: 9-12:30 API work, 2-4 client call\nTue: 6h testing") : msg("e.g. 3 Dec cab to airport 640\n3 Dec hotel 2 nights 7,800\n4 Dec lunch with client 1,250"),
       examples: time ? ["1 Dec 3.5h design review; 2 Dec 2h15m bug fixes; 3 Dec 6h build"] : ["2 Dec flight DEL-BOM 5,400; 2 Dec taxi 450; 3 Dec dinner 1,100"],
     },
     system: [
@@ -205,7 +217,7 @@ export function notesToRowsAction(doc: DocData, hourly: number, addItems: (items
     prompt: (input) => `${docContext(doc)}\n\nNotes to convert:\n${dataBlock("notes", input, 20000)}`,
     output: { schema: ITEMS_SCHEMA, parse: (v) => toItems(v, doc, hourly) },
     apply: (r) => addItems(r.items),
-    applyLabel: (r) => itemsLabel(mode, r.items.length),
+    applyLabel: (r) => itemsLabel(mode, r.items.length, t),
     maxOutput: 8000,
   });
 }
@@ -246,15 +258,20 @@ export function parseWording(value: unknown): DraftWording {
 }
 
 /** "Write notes & terms" suited to the document kind. */
-export function wordingAction(doc: DocData, apply: (w: DraftWording) => void) {
-  const otherLabel = doc.kind === "packing-slip" || doc.kind === "expense-report" ? "other details" : "terms";
+export function wordingAction(doc: DocData, apply: (w: DraftWording) => void, t: Translate = ENGLISH) {
+  const slip = doc.kind === "packing-slip" || doc.kind === "expense-report";
+  const otherLabel = slip ? "other details" : "terms";
   return defineAiAction<DraftWording>({
     id: "wording",
-    label: doc.kind === "packing-slip" || doc.kind === "expense-report" ? "Write notes" : "Write notes & terms",
-    description: `Writes the notes and ${otherLabel} for this ${kindName(doc)}, using the lines above. They replace the current text, which you can still edit.`,
+    label: slip ? msg("Write notes") : msg("Write notes & terms"),
+    description: t(
+      slip
+        ? msg("Writes the notes and other details for this document, using the lines above. They replace the current text, which you can still edit.")
+        : msg("Writes the notes and terms for this document, using the lines above. They replace the current text, which you can still edit.")
+    ),
     input: {
-      label: "Anything to include",
-      placeholder: "e.g. 50% advance, delivery in 3 weeks, net 30, formal tone",
+      label: msg("Anything to include"),
+      placeholder: msg("e.g. 50% advance, delivery in 3 weeks, net 30, formal tone"),
       examples: doc.kind === "quotation" ? ["Valid 15 days, 40% advance, 2 revisions included"] : ["Net 30, 2% monthly late fee, friendly tone"],
     },
     system: [
@@ -265,13 +282,13 @@ export function wordingAction(doc: DocData, apply: (w: DraftWording) => void) {
     ].join(" "),
     prompt: (input) => {
       if (!doc.items.some((it) => it.description.trim()) && !input.trim()) {
-        throw new AiInputError("Add a line item or say what to include first.");
+        throw new AiInputError(msg("Add a line item or say what to include first."));
       }
       return `${docContext(doc)}\n\nCurrent notes: ${doc.notes || "(empty)"}\nCurrent ${otherLabel}: ${doc.terms || "(empty)"}\n\nUser's instructions:\n${dataBlock("instructions", input || "(none)", 2000)}`;
     },
     output: { schema: WORDING_SCHEMA, parse: parseWording },
     apply,
-    applyLabel: doc.kind === "credit-note" ? "Use notes and reason" : `Use notes and ${otherLabel}`,
+    applyLabel: doc.kind === "credit-note" ? msg("Use notes and reason") : slip ? msg("Use notes and other details") : msg("Use notes and terms"),
     maxOutput: 2000,
   });
 }
@@ -287,21 +304,21 @@ export function parseTemplatePick(value: unknown, doc: Pick<DocData, "kind">): T
   const o = asObject(value, "a template choice");
   const id = optString(o.templateId).trim();
   const template = templatesFor(doc.kind).find((t) => t.id === id);
-  if (!template) throw new Error("The AI suggested a template that doesn't exist for this document. Try again or pick one from the gallery.");
+  if (!template) throw new Error(msg("The AI suggested a template that doesn't exist for this document. Try again or pick one from the gallery."));
   return { template, reason: optString(o.reason).trim().slice(0, 400) };
 }
 
 /** "Pick a template for my business": matches a description of the business to one of the templates. */
-export function templateAction(doc: DocData, apply: (t: DocTemplate) => void) {
+export function templateAction(doc: DocData, apply: (tpl: DocTemplate) => void, t: Translate = ENGLISH) {
   const list = templatesFor(doc.kind);
   return defineAiAction<TemplatePick>({
     id: "template",
-    label: "Pick a template for my business",
-    description: `Describe your business and who you send this ${kindName(doc)} to; you get one of the ${list.length} templates and why.`,
+    label: msg("Pick a template for my business"),
+    description: t("Describe your business and who you send this document to; you get one of the {count} templates and why.", { count: list.length }),
     input: {
-      label: "Your business",
+      label: msg("Your business"),
       required: true,
-      placeholder: "e.g. dental clinic in Pune, patients pay at the counter",
+      placeholder: msg("e.g. dental clinic in Pune, patients pay at the counter"),
       examples: ["Freelance photographer, weddings and events", "Spice exporter shipping to Europe", "Kirana shop with a Bluetooth receipt printer"],
     },
     system: [
@@ -312,7 +329,7 @@ export function templateAction(doc: DocData, apply: (t: DocTemplate) => void) {
       [
         `Document: ${kindName(doc)}. Tax: ${doc.taxMode}. Currency: ${doc.currency}.`,
         "Templates (id: name, use):",
-        ...list.map((t) => `- ${t.id}: ${t.name}. ${t.description}`),
+        ...list.map((tpl) => `- ${tpl.id}: ${tpl.name}. ${tpl.description}`),
         "",
         "The business:",
         dataBlock("business", input, 1500),
@@ -322,7 +339,7 @@ export function templateAction(doc: DocData, apply: (t: DocTemplate) => void) {
       parse: (v) => parseTemplatePick(v, doc),
     },
     apply: (r) => apply(r.template),
-    applyLabel: (r) => `Use ${r.template.name}`,
+    applyLabel: (r) => t("Use {name}", { name: r.template.name }),
     maxOutput: 400,
   });
 }
@@ -330,12 +347,12 @@ export function templateAction(doc: DocData, apply: (t: DocTemplate) => void) {
 /** The AI actions for a document: rows from notes (time / expense) or drafted items, wording and a template pick. */
 export function docAiActions(
   doc: DocData,
-  opts: { hourly: number; addItems: (items: Item[]) => void; applyWording: (w: DraftWording) => void; applyTemplate?: (t: DocTemplate) => void }
+  opts: { hourly: number; addItems: (items: Item[]) => void; applyWording: (w: DraftWording) => void; applyTemplate?: (tpl: DocTemplate) => void; t?: Translate }
 ): AnyAiAction[] {
   const mode = KINDS[doc.kind].itemMode;
-  const rows = mode === "time" || mode === "expense" ? notesToRowsAction(doc, opts.hourly, opts.addItems) : draftItemsAction(doc, opts.addItems);
-  const out: AnyAiAction[] = [rows, wordingAction(doc, opts.applyWording)];
-  if (opts.applyTemplate) out.push(templateAction(doc, opts.applyTemplate));
+  const rows = mode === "time" || mode === "expense" ? notesToRowsAction(doc, opts.hourly, opts.addItems, opts.t) : draftItemsAction(doc, opts.addItems, opts.t);
+  const out: AnyAiAction[] = [rows, wordingAction(doc, opts.applyWording, opts.t)];
+  if (opts.applyTemplate) out.push(templateAction(doc, opts.applyTemplate, opts.t));
   return out;
 }
 

@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { toHex } from "./bytes";
 import { CHUNK, createHasher, type Algorithm } from "./checksum";
+import { msg } from "@/i18n/msg";
 
 /**
  * Hashes one file per message off the main thread. SHA digests of files up to
@@ -49,9 +50,9 @@ ctx.onmessage = async (e: MessageEvent<HashRequest>) => {
   } catch (err) {
     const message =
       err instanceof DOMException && err.name === "NotReadableError"
-        ? "The browser couldn't read this file. It may have been moved or changed since you picked it."
+        ? msg("The browser couldn't read this file. It may have been moved or changed since you picked it.")
         : err instanceof RangeError
-          ? "Not enough memory to read this file."
+          ? msg("Not enough memory to read this file.")
           : err instanceof Error
             ? err.message
             : String(err);

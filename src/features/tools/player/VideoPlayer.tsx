@@ -63,6 +63,8 @@ import { AiPanel, CaptionsPanel, DEFAULT_PICTURE, PicturePanel, PlaylistPanel, S
 import { CaptionOverlay, DarkPills, MenuLabel, PBtn, PMenu, Range, SeekBar, type Marker } from "./parts";
 import YouTubeWatch, { YouTubeLinkForm } from "./YouTubeWatch";
 import type { YouTubeRef } from "./youtube";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const VIDEO_ACCEPT = "video/*,.mp4,.m4v,.mov,.webm,.mkv,.ogv,.3gp,.avi";
 const SUB_RE = /\.(srt|vtt)$/i;
@@ -117,6 +119,7 @@ type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFu
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
 
 export default function VideoPlayer() {
+  const t = useT();
   const filterId = useId().replace(/:/g, "");
   const [yt, setYt] = useState<YouTubeRef | null>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -181,8 +184,8 @@ export default function VideoPlayer() {
   /** The <video> elements exist only once a file is open; effects that attach listeners re-run then. */
   const hasItems = items.length > 0;
   const m = (item && meta[item.id]) || EMPTY_META;
-  const activeTrack = m.tracks.find((t) => t.id === m.active) ?? null;
-  const secondTrack = m.tracks.find((t) => t.id === m.second) ?? null;
+  const activeTrack = m.tracks.find((tr) => tr.id === m.active) ?? null;
+  const secondTrack = m.tracks.find((tr) => tr.id === m.second) ?? null;
   const volume = prefs.volume;
   const full = fullscreen || fillWindow;
 
@@ -209,8 +212,8 @@ export default function VideoPlayer() {
   const flash = useCallback((text: string, action?: { label: string; run: () => void }) => setToast({ text, action }), []);
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), toast.action ? 6000 : 1800);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setToast(null), toast.action ? 6000 : 1800);
+    return () => clearTimeout(timer);
   }, [toast]);
 
   // ---------------------------------------------------------------- files
@@ -223,7 +226,7 @@ export default function VideoPlayer() {
     const cues = parseSubtitles(await f.text());
     const id = target ?? itemsRef.current[0]?.id;
     if (!cues.length) {
-      flash(`${f.name} has no captions this player can read. Use SRT or WebVTT.`);
+      flash(t("{name} has no captions this player can read. Use SRT or WebVTT.", { name: f.name }));
       return;
     }
     if (!id) return;
@@ -233,8 +236,8 @@ export default function VideoPlayer() {
       return { ...all, [id]: { ...cur, tracks: [...cur.tracks, track], active: cur.active ?? track.id } };
     });
     setCaptionsOn(true);
-    flash(`Captions loaded: ${cues.length} lines`);
-  }, [flash]);
+    flash(t("Captions loaded: {count} lines", { count: cues.length }));
+  }, [flash, t]);
 
   const addFiles = useCallback(
     (files: File[]) => {
@@ -302,13 +305,13 @@ export default function VideoPlayer() {
         try {
           el.playbackRate = want;
         } catch {
-          flash(`This browser can't play at ${speedLabel(want)}.`);
+          flash(t("This browser can't play at {speed}.", { speed: speedLabel(want) }));
           return;
         }
       }
       setSpeedState(want);
     },
-    [flash]
+    [flash, t]
   );
 
   const togglePlay = useCallback(() => {
@@ -319,10 +322,10 @@ export default function VideoPlayer() {
     else el.pause();
   }, []);
 
-  const seekTo = useCallback((t: number) => {
+  const seekTo = useCallback((to: number) => {
     const el = video.current;
     if (!el || !Number.isFinite(el.duration)) return;
-    el.currentTime = Math.min(el.duration, Math.max(0, t));
+    el.currentTime = Math.min(el.duration, Math.max(0, to));
     setTime(el.currentTime);
   }, []);
   const seekBy = useCallback((d: number) => seekTo((video.current?.currentTime ?? 0) + d), [seekTo]);
@@ -368,9 +371,9 @@ export default function VideoPlayer() {
       if (!b) return;
       const stamp = formatTime(el.currentTime).replace(/:/g, "-");
       downloadFile(b, `${baseName(item?.name ?? "video")}-${stamp}.png`, "image/png");
-      flash("Screenshot saved");
+      flash(t("Screenshot saved"));
     }, "image/png");
-  }, [item, flash]);
+  }, [item, flash, t]);
 
   const goTo = useCallback(
     (i: number) => {
@@ -442,13 +445,13 @@ export default function VideoPlayer() {
     const onMeta = () => {
       setDuration(el.duration);
       setSize({ w: el.videoWidth, h: el.videoHeight });
-      if (!el.videoWidth) setError("Only the sound can play: this browser can't decode this file's video codec (often HEVC/H.265 on Firefox or older Windows). Try another browser, or convert it with Video Converter.");
+      if (!el.videoWidth) setError(t("Only the sound can play: this browser can't decode this file's video codec (often HEVC/H.265 on Firefox or older Windows). Try another browser, or convert it with Video Converter."));
       const it = itemsRef.current.find((x) => x.url === el.src);
       if (it) {
         const at = loadResume(localStorage, resumeKey(it.name, it.file.size, el.duration), el.duration);
         if (at !== null) {
           el.currentTime = at;
-          setToast({ text: `Resumed at ${formatTime(at)}`, action: { label: "Start over", run: () => seekTo(0) } });
+          setToast({ text: t("Resumed at {time}", { time: formatTime(at) }), action: { label: t("Start over"), run: () => seekTo(0) } });
         }
       }
     };
@@ -460,8 +463,8 @@ export default function VideoPlayer() {
       const code = el.error?.code;
       setError(
         code === 4
-          ? "This browser can't play this file. The format or codec isn't supported here (common with MKV, AVI, HEVC/H.265 or AC-3 sound). Try Chrome, Edge or Safari, or convert it to MP4 with Video Converter."
-          : "The video couldn't be read. The file may be damaged."
+          ? t("This browser can't play this file. The format or codec isn't supported here (common with MKV, AVI, HEVC/H.265 or AC-3 sound). Try Chrome, Edge or Safari, or convert it to MP4 with Video Converter.")
+          : t("The video couldn't be read. The file may be damaged.")
       );
     };
     const persist = (force = false) => {
@@ -501,7 +504,7 @@ export default function VideoPlayer() {
       el.removeEventListener("seeked", onSeeked);
       el.removeEventListener("ratechange", onRate);
     };
-  }, [seekTo, hasItems]);
+  }, [seekTo, hasItems, t]);
 
   // End of a video: A–B handled per frame, autoplay next, sleep "end".
   useEffect(() => {
@@ -510,14 +513,14 @@ export default function VideoPlayer() {
     const onEnded = () => {
       if (sleep?.kind === "end") {
         setSleep(null);
-        flash("Sleep timer: stopped at the end of the video");
+        flash(t("Sleep timer: stopped at the end of the video"));
         return;
       }
       if (prefs.autoNext && index < itemsRef.current.length - 1) goTo(index + 1);
     };
     el.addEventListener("ended", onEnded);
     return () => el.removeEventListener("ended", onEnded);
-  }, [prefs.autoNext, index, goTo, sleep, flash, hasItems]);
+  }, [prefs.autoNext, index, goTo, sleep, flash, hasItems, t]);
 
   // A–B loop.
   useEffect(() => {
@@ -550,11 +553,11 @@ export default function VideoPlayer() {
       if (Date.now() >= sleep.until) {
         video.current?.pause();
         setSleep(null);
-        flash("Sleep timer: paused");
+        flash(t("Sleep timer: paused"));
       }
     }, 2000);
     return () => clearInterval(id);
-  }, [sleep, flash]);
+  }, [sleep, flash, t]);
 
   // Media Session (keyboard media keys, lock screen, headphones).
   useEffect(() => {
@@ -659,9 +662,9 @@ export default function VideoPlayer() {
       if (document.pictureInPictureElement) await document.exitPictureInPicture();
       else await el.requestPictureInPicture();
     } catch {
-      flash("Picture-in-picture isn't available for this video in this browser.");
+      flash(t("Picture-in-picture isn't available for this video in this browser."));
     }
-  }, [flash]);
+  }, [flash, t]);
 
   const enterFocus = async () => {
     setFocusMode(true);
@@ -716,19 +719,19 @@ export default function VideoPlayer() {
           return seekTo(act.where === "start" ? 0 : (video.current?.duration ?? 0));
         case "volume": {
           setVolume(volume + act.by);
-          return flash(`Volume ${Math.round(Math.min(1, Math.max(0, volume + act.by)) * 100)}%`);
+          return flash(t("Volume {percent}%", { percent: Math.round(Math.min(1, Math.max(0, volume + act.by)) * 100) }));
         }
         case "mute":
           return toggleMute();
         case "fullscreen":
           return void toggleFullscreen();
         case "theater":
-          return setTheater((t) => !t);
+          return setTheater((v) => !v);
         case "pip":
           return void togglePip();
         case "captions":
           setCaptionsOn((c) => !c);
-          return flash(captionsOn ? "Captions off" : m.tracks.length ? "Captions on" : "No captions loaded");
+          return flash(captionsOn ? t("Captions off") : m.tracks.length ? t("Captions on") : t("No captions loaded"));
         case "speed": {
           const s = stepSpeed(speed, act.dir);
           applySpeed(s);
@@ -739,7 +742,7 @@ export default function VideoPlayer() {
         case "ab": {
           const next = nextAb(ab, video.current?.currentTime ?? 0);
           setAb(next);
-          return flash(next.a === null ? "Loop cleared" : next.b === null ? `Loop start ${formatTime(next.a)}: press A again at the end` : `Looping ${formatTime(next.a)}–${formatTime(next.b)}`);
+          return flash(next.a === null ? t("Loop cleared") : next.b === null ? t("Loop start {time}: press A again at the end", { time: formatTime(next.a) }) : t("Looping {from}–{to}", { from: formatTime(next.a), to: formatTime(next.b) }));
         }
         case "screenshot":
           return screenshot();
@@ -758,7 +761,7 @@ export default function VideoPlayer() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [items.length, locked, prefs.skip, volume, speed, ab, captionsOn, m.tracks.length, index, fillWindow, poke, togglePlay, seekBy, seekTo, setVolume, toggleMute, toggleFullscreen, togglePip, applySpeed, frameStep, screenshot, goTo, flash]);
+  }, [items.length, locked, prefs.skip, volume, speed, ab, captionsOn, m.tracks.length, index, fillWindow, poke, togglePlay, seekBy, seekTo, setVolume, toggleMute, toggleFullscreen, togglePip, applySpeed, frameStep, screenshot, goTo, flash, t]);
 
   // ---------------------------------------------------------------- pointer gestures on the picture
   const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -854,8 +857,8 @@ export default function VideoPlayer() {
 
   useEffect(() => {
     if (!ripple) return;
-    const t = setTimeout(() => setRipple(null), 750);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setRipple(null), 750);
+    return () => clearTimeout(timer);
   }, [ripple]);
 
   // ---------------------------------------------------------------- lock
@@ -864,7 +867,7 @@ export default function VideoPlayer() {
     unlockTimer.current = setTimeout(() => {
       setLocked(false);
       setUnlockHold(false);
-      flash("Unlocked");
+      flash(t("Unlocked"));
     }, 1000);
   };
   const cancelUnlock = () => {
@@ -875,14 +878,14 @@ export default function VideoPlayer() {
   // ---------------------------------------------------------------- thumbnails & ambient
   const lastThumb = useRef(0);
   const pendingThumb = useRef<number | null>(null);
-  const onHoverTime = useCallback((t: number | null) => {
+  const onHoverTime = useCallback((at: number | null) => {
     const tv = thumbVideo.current;
-    if (t === null || !tv || !tv.src) return;
+    if (at === null || !tv || !tv.src) return;
     const now = performance.now();
-    pendingThumb.current = t;
+    pendingThumb.current = at;
     if (now - lastThumb.current < 120 || tv.seeking) return;
     lastThumb.current = now;
-    tv.currentTime = t;
+    tv.currentTime = at;
   }, []);
   useEffect(() => {
     const tv = thumbVideo.current;
@@ -951,11 +954,11 @@ export default function VideoPlayer() {
     if (!item) return;
     setMeta((all) => ({ ...all, [item.id]: { ...(all[item.id] ?? EMPTY_META), ...patch } }));
   };
-  const addTrack = (t: Track, makeActive: boolean) => {
+  const addTrack = (track: Track, makeActive: boolean) => {
     if (!item) return;
     setMeta((all) => {
       const cur = all[item.id] ?? EMPTY_META;
-      return { ...all, [item.id]: { ...cur, tracks: [...cur.tracks, t], active: makeActive || !cur.active ? t.id : cur.active } };
+      return { ...all, [item.id]: { ...cur, tracks: [...cur.tracks, track], active: makeActive || !cur.active ? track.id : cur.active } };
     });
     setCaptionsOn(true);
   };
@@ -978,22 +981,22 @@ export default function VideoPlayer() {
           accept={VIDEO_ACCEPT + ",.srt,.vtt"}
           multiple
           onFiles={addFiles}
-          title="Open videos to watch"
-          subtitle="Drop one or more videos (and SRT/VTT captions) or click to choose. They play from your device: nothing is uploaded."
-          formatsLabel="MP4 · WebM · MOV · MKV (if your browser can decode it) · Local playback"
+          title={msg("Open videos to watch")}
+          subtitle={msg("Drop one or more videos (and SRT/VTT captions) or click to choose. They play from your device: nothing is uploaded.")}
+          formatsLabel={msg("MP4 · WebM · MOV · MKV (if your browser can decode it) · Local playback")}
         />
-        <p className="text-center text-[12.5px] text-ink-muted">No feeds, no recommendations, no ads: just your video. Press ? in the player for keyboard shortcuts.</p>
+        <p className="text-center text-[12.5px] text-ink-muted">{t("No feeds, no recommendations, no ads: just your video. Press ? in the player for keyboard shortcuts.")}</p>
         <YouTubeLinkForm onOpen={setYt} />
       </Workbench>
     );
   }
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "playlist", label: `Playlist (${items.length})` },
-    { id: "captions", label: "Captions" },
-    { id: "sound", label: "Sound" },
-    { id: "picture", label: "Picture" },
-    { id: "ai", label: "AI" },
+    { id: "playlist", label: t("Playlist ({count})", { count: items.length }) },
+    { id: "captions", label: t("Captions") },
+    { id: "sound", label: t("Sound") },
+    { id: "picture", label: t("Picture") },
+    { id: "ai", label: t("AI") },
   ];
 
   return (
@@ -1063,7 +1066,7 @@ export default function VideoPlayer() {
               <div className="absolute inset-x-4 top-4 z-20 rounded-lg bg-red-600/90 p-3 text-[13px] leading-snug text-white">
                 {error}{" "}
                 <Link href="/video-converter" className="font-bold underline">
-                  Open Video Converter
+                  {t("Open Video Converter")}
                 </Link>
               </div>
             )}
@@ -1078,14 +1081,14 @@ export default function VideoPlayer() {
               >
                 <span className="flex flex-col items-center text-[0.85em] font-bold">
                   {ripple.side === "back" ? <ChevronsLeft size={32} aria-hidden="true" /> : <ChevronsRight size={32} aria-hidden="true" />}
-                  {Math.abs(ripple.total)} seconds
+                  {t("{count} seconds", { count: Math.abs(ripple.total) })}
                 </span>
               </div>
             )}
             {hold2x && <div className="pointer-events-none absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[13px] font-bold">2× ▶▶</div>}
             {gestureHud && (
               <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-black/75 px-4 py-2 text-center text-[13px] font-bold">
-                {gestureHud.kind === "volume" ? "Volume" : "Brightness"} {Math.round(gestureHud.value * 100)}%
+                {gestureHud.kind === "volume" ? t("Volume") : t("Brightness")} {Math.round(gestureHud.value * 100)}%
               </div>
             )}
             {toast && (
@@ -1108,13 +1111,13 @@ export default function VideoPlayer() {
               <p className="text-[11.5px] text-white/70">
                 {resolutionLabel(size.w, size.h)}
                 {size.w ? ` · ${size.w}×${size.h}` : ""}
-                {sleep && ` · Sleep timer ${sleep.kind === "end" ? "at the end" : "on"}`}
+                {sleep && ` · ${sleep.kind === "end" ? t("Sleep timer at the end") : t("Sleep timer on")}`}
               </p>
             </div>
 
             {/* Big play button when paused */}
             {paused && !error && (
-              <button type="button" aria-label="Play" onClick={togglePlay} className="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+              <button type="button" aria-label={t("Play")} onClick={togglePlay} className="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
                 <Play size={30} className="translate-x-0.5" fill="currentColor" aria-hidden="true" />
               </button>
             )}
@@ -1139,21 +1142,21 @@ export default function VideoPlayer() {
                 preview={<canvas ref={thumbCanvas} width={168} height={94} className="mx-auto block max-w-[168px] rounded-md border border-white/40 bg-black shadow-lg" />}
               />
               <div className="relative flex items-center gap-0.5">
-                <PBtn label={paused ? "Play (k)" : "Pause (k)"} onClick={togglePlay}>
+                <PBtn label={paused ? msg("Play (k)") : msg("Pause (k)")} onClick={togglePlay}>
                   {paused ? <Play size={20} fill="currentColor" aria-hidden="true" /> : <Pause size={20} fill="currentColor" aria-hidden="true" />}
                 </PBtn>
                 {items.length > 1 && (
                   <>
-                    <PBtn label="Previous video (Shift+P)" disabled={index === 0} onClick={() => goTo(index - 1)} className="hidden sm:inline-flex">
+                    <PBtn label={msg("Previous video (Shift+P)")} disabled={index === 0} onClick={() => goTo(index - 1)} className="hidden sm:inline-flex">
                       <SkipBack size={18} aria-hidden="true" />
                     </PBtn>
-                    <PBtn label="Next video (Shift+N)" disabled={index >= items.length - 1} onClick={() => goTo(index + 1)}>
+                    <PBtn label={msg("Next video (Shift+N)")} disabled={index >= items.length - 1} onClick={() => goTo(index + 1)}>
                       <SkipForward size={18} aria-hidden="true" />
                     </PBtn>
                   </>
                 )}
                 <div className="group/vol flex items-center">
-                  <PBtn label={muted ? "Unmute (m)" : "Mute (m)"} onClick={toggleMute}>
+                  <PBtn label={muted ? msg("Unmute (m)") : msg("Mute (m)")} onClick={toggleMute}>
                     <VolIcon size={19} aria-hidden="true" />
                   </PBtn>
                   <input
@@ -1162,7 +1165,7 @@ export default function VideoPlayer() {
                     max={1}
                     step={0.01}
                     value={muted ? 0 : volume}
-                    aria-label="Volume"
+                    aria-label={t("Volume")}
                     onChange={(e) => setVolume(Number(e.target.value))}
                     className="hidden w-0 opacity-0 accent-white transition-[width,opacity] duration-200 focus:w-20 focus:opacity-100 group-hover/vol:w-20 group-hover/vol:opacity-100 sm:block"
                   />
@@ -1177,52 +1180,52 @@ export default function VideoPlayer() {
                 <button
                   type="button"
                   data-menu-toggle
-                  aria-label={`Speed ${speedLabel(speed)}`}
+                  aria-label={t("Speed {speed}", { speed: speedLabel(speed) })}
                   aria-expanded={menu === "speed"}
                   onClick={() => setMenu((x) => (x === "speed" ? null : "speed"))}
                   className={cn("h-8 shrink-0 rounded-full px-2 font-mono text-[12px] font-bold hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white", speed !== 1 && "bg-white/20")}
                 >
                   {speedLabel(speed)}
                 </button>
-                <PBtn label={captionsOn ? "Captions off (c)" : "Captions on (c)"} active={captionsOn && m.tracks.length > 0} onClick={() => {
+                <PBtn label={captionsOn ? msg("Captions off (c)") : msg("Captions on (c)")} active={captionsOn && m.tracks.length > 0} onClick={() => {
                   if (!m.tracks.length) {
                     setTab("captions");
-                    flash("No captions yet: load an SRT/VTT or make them with AI");
+                    flash(t("No captions yet: load an SRT/VTT or make them with AI"));
                   }
                   setCaptionsOn((c) => !c);
                 }}>
                   <Captions size={19} aria-hidden="true" />
                 </PBtn>
-                <PBtn label="Settings" data-menu-toggle aria-expanded={menu === "settings"} active={menu === "settings"} onClick={() => setMenu((x) => (x === "settings" ? null : "settings"))}>
+                <PBtn label={msg("Settings")} data-menu-toggle aria-expanded={menu === "settings"} active={menu === "settings"} onClick={() => setMenu((x) => (x === "settings" ? null : "settings"))}>
                   <Settings size={18} aria-hidden="true" />
                 </PBtn>
-                <PBtn label="Lock the screen (hold the lock to unlock)" onClick={() => {
+                <PBtn label={msg("Lock the screen (hold the lock to unlock)")} onClick={() => {
                   setLocked(true);
                   setMenu(null);
                 }} className="hidden sm:inline-flex">
                   <Lock size={17} aria-hidden="true" />
                 </PBtn>
                 {pipOk && (
-                  <PBtn label="Picture-in-picture (i)" onClick={() => void togglePip()} className="hidden sm:inline-flex">
+                  <PBtn label={msg("Picture-in-picture (i)")} onClick={() => void togglePip()} className="hidden sm:inline-flex">
                     <PictureInPicture2 size={18} aria-hidden="true" />
                   </PBtn>
                 )}
                 {!full && (
-                  <PBtn label={theater ? "Default view (t)" : "Theater mode (t)"} active={theater} onClick={() => setTheater((t) => !t)} className="hidden lg:inline-flex">
+                  <PBtn label={theater ? msg("Default view (t)") : msg("Theater mode (t)")} active={theater} onClick={() => setTheater((v) => !v)} className="hidden lg:inline-flex">
                     <RectangleHorizontal size={18} aria-hidden="true" />
                   </PBtn>
                 )}
                 {!focusMode && (
-                  <PBtn label="Focus mode: full screen, nothing else" onClick={() => void enterFocus()} className="hidden sm:inline-flex">
+                  <PBtn label={msg("Focus mode: full screen, nothing else")} onClick={() => void enterFocus()} className="hidden sm:inline-flex">
                     <Focus size={18} aria-hidden="true" />
                   </PBtn>
                 )}
-                <PBtn label={full ? "Exit full screen (f)" : "Full screen (f)"} onClick={() => void toggleFullscreen()}>
+                <PBtn label={full ? msg("Exit full screen (f)") : msg("Full screen (f)")} onClick={() => void toggleFullscreen()}>
                   {full ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
                 </PBtn>
 
-                <PMenu open={menu === "speed"} onClose={() => setMenu(null)} label="Playback speed" maxHeight={boxSize.h - 64}>
-                  <MenuLabel>Speed</MenuLabel>
+                <PMenu open={menu === "speed"} onClose={() => setMenu(null)} label={msg("Playback speed")} maxHeight={boxSize.h - 64}>
+                  <MenuLabel>{t("Speed")}</MenuLabel>
                   <div className="grid grid-cols-5 gap-1">
                     {SPEED_PRESETS.map((s) => (
                       <button key={s} type="button" onClick={() => applySpeed(s)} aria-pressed={Math.abs(speed - s) < 0.001} className={cn("rounded-md px-1 py-1 font-mono text-[12px] font-bold", Math.abs(speed - s) < 0.001 ? "bg-white text-neutral-900" : "hover:bg-white/10")}>
@@ -1231,84 +1234,84 @@ export default function VideoPlayer() {
                     ))}
                   </div>
                   <div className="mt-3">
-                    <Range dark label="Fine" value={speed} min={0.1} max={16} step={0.05} onChange={applySpeed} format={speedLabel} />
+                    <Range dark label={msg("Fine")} value={speed} min={0.1} max={16} step={0.05} onChange={applySpeed} format={speedLabel} />
                   </div>
                   <label className="mt-3 flex items-center gap-2 text-[12.5px]">
                     <input type="checkbox" checked={prefs.preservePitch} onChange={(e) => setPrefs({ preservePitch: e.target.checked })} className="accent-white" />
-                    Keep voices at normal pitch
+                    {t("Keep voices at normal pitch")}
                   </label>
-                  {isFirefox() && speed > 4 && <p className="mt-2 text-[11.5px] text-amber-200">Firefox mutes the sound above 4×.</p>}
-                  <p className="mt-2 text-[11.5px] text-white/60">Press and hold the picture for 2× while you hold.</p>
+                  {isFirefox() && speed > 4 && <p className="mt-2 text-[11.5px] text-amber-200">{t("Firefox mutes the sound above 4×.")}</p>}
+                  <p className="mt-2 text-[11.5px] text-white/60">{t("Press and hold the picture for 2× while you hold.")}</p>
                 </PMenu>
 
-                <PMenu open={menu === "settings"} onClose={() => setMenu(null)} label="Player settings" maxHeight={boxSize.h - 64}>
-                  <MenuLabel>Double-tap and J / L skip</MenuLabel>
-                  <DarkPills label="Skip seconds" value={prefs.skip} onChange={(skip) => setPrefs({ skip })} options={[5, 10, 15, 30].map((s) => ({ value: s, label: `${s} s` }))} />
-                  <MenuLabel>Repeat</MenuLabel>
+                <PMenu open={menu === "settings"} onClose={() => setMenu(null)} label={msg("Player settings")} maxHeight={boxSize.h - 64}>
+                  <MenuLabel>{t("Double-tap and J / L skip")}</MenuLabel>
+                  <DarkPills label={msg("Skip seconds")} value={prefs.skip} onChange={(skip) => setPrefs({ skip })} options={[5, 10, 15, 30].map((s) => ({ value: s, label: `${s} s` }))} />
+                  <MenuLabel>{t("Repeat")}</MenuLabel>
                   <div className="flex flex-wrap gap-1.5">
                     <button type="button" onClick={() => setLoopOne((l) => !l)} aria-pressed={loopOne} className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold", loopOne ? "border-white bg-white text-neutral-900" : "border-white/25")}>
-                      <Repeat1 size={13} aria-hidden="true" /> Loop this video
+                      <Repeat1 size={13} aria-hidden="true" /> {t("Loop this video")}
                     </button>
                     <button type="button" onClick={() => {
                       const next = nextAb(ab, video.current?.currentTime ?? 0);
                       setAb(next);
                     }} className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold", ab.a !== null ? "border-amber-300 bg-amber-300 text-neutral-900" : "border-white/25")}>
-                      <Repeat size={13} aria-hidden="true" /> {ab.a === null ? "Set loop start (A)" : ab.b === null ? `Set loop end (from ${formatTime(ab.a)})` : `Clear ${formatTime(ab.a)}–${formatTime(ab.b)}`}
+                      <Repeat size={13} aria-hidden="true" /> {ab.a === null ? t("Set loop start (A)") : ab.b === null ? t("Set loop end (from {time})", { time: formatTime(ab.a) }) : t("Clear {from}–{to}", { from: formatTime(ab.a), to: formatTime(ab.b) })}
                     </button>
                   </div>
                   <label className="mt-2 flex items-center gap-2 text-[12.5px]">
                     <input type="checkbox" checked={prefs.autoNext} onChange={(e) => setPrefs({ autoNext: e.target.checked })} className="accent-white" />
-                    Autoplay the next video
+                    {t("Autoplay the next video")}
                   </label>
                   <MenuLabel>
                     <span className="inline-flex items-center gap-1">
-                      <Timer size={11} aria-hidden="true" /> Sleep timer
+                      <Timer size={11} aria-hidden="true" /> {t("Sleep timer")}
                     </span>
                   </MenuLabel>
                   <div className="flex flex-wrap gap-1.5">
                     {SLEEP_CHOICES.map((min) => (
                       <button key={min} type="button" onClick={() => {
                         setSleep({ kind: "at", until: Date.now() + min * 60000 });
-                        flash(`Pausing in ${min} minutes`);
+                        flash(t("Pausing in {count} minutes", { count: min }));
                       }} className="rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:bg-white/10">
-                        {min} min
+                        {t("{count} min", { count: min })}
                       </button>
                     ))}
                     <button type="button" onClick={() => setSleep({ kind: "end" })} className={cn("rounded-full border px-2.5 py-1 text-xs font-bold", sleep?.kind === "end" ? "border-white bg-white text-neutral-900" : "border-white/25 hover:bg-white/10")}>
-                      End of video
+                      {t("End of video")}
                     </button>
                     {sleep && (
                       <button type="button" onClick={() => setSleep(null)} className="rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:bg-white/10">
-                        Off
+                        {t("Off")}
                       </button>
                     )}
                   </div>
-                  <MenuLabel>Picture</MenuLabel>
+                  <MenuLabel>{t("Picture")}</MenuLabel>
                   <p className="text-[12px] text-white/80">
-                    {size.w ? `${resolutionLabel(size.w, size.h)} · ${size.w}×${size.h}, played at its real resolution.` : "Loading…"}
+                    {size.w ? t("{resolution} · {width}×{height}, played at its real resolution.", { resolution: resolutionLabel(size.w, size.h), width: String(size.w), height: String(size.h) }) : t("Loading…")}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     <button type="button" onClick={() => {
                       setMenu(null);
                       screenshot();
                     }} className="inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:bg-white/10">
-                      <Camera size={13} aria-hidden="true" /> Screenshot (s)
+                      <Camera size={13} aria-hidden="true" /> {t("Screenshot (s)")}
                     </button>
                     <button type="button" onClick={() => {
                       setMenu(null);
                       setHelp(true);
                     }} className="inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:bg-white/10">
-                      <Keyboard size={13} aria-hidden="true" /> Shortcuts (?)
+                      <Keyboard size={13} aria-hidden="true" /> {t("Shortcuts (?)")}
                     </button>
                     <button type="button" onClick={() => {
                       setMenu(null);
                       setLocked(true);
                     }} className="inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:bg-white/10 sm:hidden">
-                      <Lock size={13} aria-hidden="true" /> Lock screen
+                      <Lock size={13} aria-hidden="true" /> {t("Lock screen")}
                     </button>
                     {!focusMode && (
                       <button type="button" onClick={() => void enterFocus()} className="inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:bg-white/10 sm:hidden">
-                        <Expand size={13} aria-hidden="true" /> Focus mode
+                        <Expand size={13} aria-hidden="true" /> {t("Focus mode")}
                       </button>
                     )}
                   </div>
@@ -1321,7 +1324,7 @@ export default function VideoPlayer() {
               <div className="absolute inset-0 z-40" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
                 <button
                   type="button"
-                  aria-label="Locked. Press and hold for one second to unlock"
+                  aria-label={t("Locked. Press and hold for one second to unlock")}
                   onPointerDown={(e) => {
                     e.currentTarget.setPointerCapture(e.pointerId);
                     startUnlock();
@@ -1341,7 +1344,7 @@ export default function VideoPlayer() {
                   <span className="relative inline-flex">
                     {unlockHold ? <Unlock size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                   </span>
-                  Locked · hold to unlock
+                  {t("Locked · hold to unlock")}
                   <span className="absolute inset-x-3 bottom-1 h-0.5 overflow-hidden rounded bg-white/20">
                     <span className={cn("block h-full bg-white", unlockHold ? "w-full transition-[width] duration-1000 ease-linear" : "w-0")} />
                   </span>
@@ -1351,11 +1354,11 @@ export default function VideoPlayer() {
 
             {/* Shortcuts sheet */}
             {help && (
-              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Keyboard shortcuts" onPointerDown={(e) => e.stopPropagation()}>
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label={t("Keyboard shortcuts")} onPointerDown={(e) => e.stopPropagation()}>
                 <div className="kp-scroll max-h-full w-full max-w-md overflow-y-auto rounded-xl bg-neutral-900 p-4 text-[13px]">
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="font-bold">Keyboard shortcuts</p>
-                    <PBtn label="Close" onClick={() => setHelp(false)}>
+                    <p className="font-bold">{t("Keyboard shortcuts")}</p>
+                    <PBtn label={msg("Close")} onClick={() => setHelp(false)}>
                       <X size={16} aria-hidden="true" />
                     </PBtn>
                   </div>
@@ -1363,36 +1366,36 @@ export default function VideoPlayer() {
                     {SHORTCUTS.map(([key, what]) => (
                       <div key={key} className="contents">
                         <dt className="font-mono text-[12px] font-bold text-white">{key}</dt>
-                        <dd className="text-white/80">{what}</dd>
+                        <dd className="text-white/80">{t(what)}</dd>
                       </div>
                     ))}
                   </dl>
                   <p className="mt-3 text-[12px] text-white/65">
-                    Touch: double-tap the left or right side to skip {prefs.skip} s (keep tapping to add more), tap once to show the controls, press and hold for 2×. In full screen, swipe up or down on the right for volume and on the left for brightness.
+                    {t("Touch: double-tap the left or right side to skip {seconds} s (keep tapping to add more), tap once to show the controls, press and hold for 2×. In full screen, swipe up or down on the right for volume and on the left for brightness.", { seconds: prefs.skip })}
                   </p>
                 </div>
               </div>
             )}
           </div>
           <p className="mt-2 text-[11.5px] text-ink-muted">
-            Playing from your device. Nothing is uploaded. <span className="hidden sm:inline">Press ? for shortcuts.</span>
-            {fx.eightD && " 8D audio is on: use headphones."}
+            {t("Playing from your device. Nothing is uploaded.")} <span className="hidden sm:inline">{t("Press ? for shortcuts.")}</span>
+            {fx.eightD && ` ${t("8D audio is on: use headphones.")}`}
           </p>
-          {sleep?.kind === "at" && <p className="sr-only">Sleep timer set.</p>}
+          {sleep?.kind === "at" && <p className="sr-only">{t("Sleep timer set.")}</p>}
         </div>
 
         <aside className="min-w-0 rounded-xl border-2 border-ink bg-white shadow-chunky-sm">
-          <div role="tablist" aria-label="Player panels" className="flex flex-wrap gap-1 border-b-2 border-ink bg-cream p-2">
-            {tabs.map((t) => (
+          <div role="tablist" aria-label={t("Player panels")} className="flex flex-wrap gap-1 border-b-2 border-ink bg-cream p-2">
+            {tabs.map((entry) => (
               <button
-                key={t.id}
+                key={entry.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={cn("shrink-0 rounded-full border-2 border-ink px-3 py-1 text-xs font-bold text-ink", tab === t.id ? "bg-butter shadow-chunky-sm" : "bg-white hover:bg-butter/40")}
+                aria-selected={tab === entry.id}
+                onClick={() => setTab(entry.id)}
+                className={cn("shrink-0 rounded-full border-2 border-ink px-3 py-1 text-xs font-bold text-ink", tab === entry.id ? "bg-butter shadow-chunky-sm" : "bg-white hover:bg-butter/40")}
               >
-                {t.label}
+                {entry.label}
               </button>
             ))}
           </div>
@@ -1411,7 +1414,7 @@ export default function VideoPlayer() {
                 }}
                 setSecond={(second) => updateMeta({ second })}
                 onImport={() => subInput.current?.click()}
-                onRemoveTrack={(id) => updateMeta({ tracks: m.tracks.filter((t) => t.id !== id), active: m.active === id ? null : m.active, second: m.second === id ? null : m.second })}
+                onRemoveTrack={(id) => updateMeta({ tracks: m.tracks.filter((tr) => tr.id !== id), active: m.active === id ? null : m.active, second: m.second === id ? null : m.second })}
                 offset={m.offset}
                 setOffset={(offset) => updateMeta({ offset })}
                 style={prefs.captions}
@@ -1439,12 +1442,12 @@ export default function VideoPlayer() {
           </div>
           {speed > 4 && isFirefox() && (
             <div className="p-3 pt-0">
-              <Notice tone="warning">Firefox plays without sound above 4×.</Notice>
+              <Notice tone="warning">{t("Firefox plays without sound above 4×.")}</Notice>
             </div>
           )}
           <div className="border-t-2 border-ink/15 p-3 text-[11.5px] text-ink-muted">
             <Gauge size={12} className="mr-1 inline" aria-hidden="true" />
-            {speedLabel(speed)} · {resolutionLabel(size.w, size.h) || "—"} · skip {prefs.skip} s
+            {speedLabel(speed)} · {resolutionLabel(size.w, size.h) || "—"} · {t("skip {seconds} s", { seconds: prefs.skip })}
           </div>
         </aside>
       </div>

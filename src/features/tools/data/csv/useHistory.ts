@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { Table } from "./csv-core";
+import { msg } from "@/i18n/msg";
 
 /**
  * Undo/redo over immutable table snapshots. Operations share untouched rows,
@@ -14,7 +15,7 @@ type State = { past: { table: Table; label: string }[]; present: Table | null; l
 export function useTableHistory() {
   const [s, setS] = useState<State>({ past: [], present: null, label: "", future: [] });
 
-  const reset = useCallback((table: Table | null) => setS({ past: [], present: table, label: "Opened file", future: [] }), []);
+  const reset = useCallback((table: Table | null) => setS({ past: [], present: table, label: msg("Opened file"), future: [] }), []);
 
   const commit = useCallback(
     (table: Table, label: string) =>

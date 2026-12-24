@@ -7,47 +7,50 @@
 import { AiError } from "../ai-kit/providers";
 import { AiInputError, asArray, asObject, asString, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import type { LoremOptions } from "./text-core";
+import { msg } from "@/i18n/msg";
+import { makeTranslate } from "@/i18n/format";
+import type { Translate } from "@/i18n/format";
 
 // --- Word counter -------------------------------------------------------------
 
 export function rewriteAction(text: string, apply: (rewritten: string) => void) {
   return defineAiAction({
     id: "rewrite",
-    label: "Rewrite",
-    description: "Rewrites the whole text in the box. You see the result first; Apply replaces your text (Undo puts it back).",
+    label: msg("Rewrite"),
+    description: msg("Rewrites the whole text in the box. You see the result first; Apply replaces your text (Undo puts it back)."),
     input: {
-      label: "How to rewrite it",
-      placeholder: "e.g. shorter, under 150 words, friendly tone",
+      label: msg("How to rewrite it"),
+      placeholder: msg("e.g. shorter, under 150 words, friendly tone"),
       examples: ["Make it shorter", "Clearer and simpler", "More formal", "Friendlier tone", "Fix grammar and spelling only"],
     },
     system:
       "You are a careful editor. Rewrite the user's text as instructed. Keep the meaning, facts, names and numbers, keep the original language, and keep paragraph breaks unless asked otherwise. If no instruction is given, make it clearer and more concise. Return only the rewritten text.",
     prompt: (how) => {
-      if (!text.trim()) throw new AiInputError("Type or paste some text first.");
+      if (!text.trim()) throw new AiInputError(msg("Type or paste some text first."));
       return `Instruction: ${how || "Make it clearer and more concise."}\n\n${dataBlock("Text", text)}`;
     },
     output: {
       schema: { type: "object", properties: { text: { type: "string", description: "The rewritten text" } }, required: ["text"] },
       parse: (v) => {
         const out = asString(asObject(v).text, "the rewritten text").trim();
-        if (!out) throw new AiError("The model returned empty text. Try again.", "format");
+        if (!out) throw new AiError(msg("The model returned empty text. Try again."), "format");
         return out;
       },
     },
     apply,
-    applyLabel: "Replace my text",
+    applyLabel: msg("Replace my text"),
   });
 }
 
 export function summarizeAction(text: string) {
   return defineAiAction({
     id: "summarize",
-    label: "Summarize",
-    description: "A short summary of the text in the box. Your text isn't changed.",
-    input: { label: "Length or focus", placeholder: "e.g. 3 bullet points, or one sentence", examples: ["3 bullet points", "One sentence", "A short paragraph for a meta description"] },
+    label: msg("Summarize"),
+    description: msg("A short summary of the text in the box. Your text isn't changed."),
+    input: { label: msg("Length or focus"), placeholder: msg("e.g. 3 bullet points, or one sentence"), examples: ["3 bullet points", "One sentence", "A short paragraph for a meta description"] },
     system: "Summarize the user's text accurately in its own language. Do not add facts that aren't in it.",
     prompt: (how) => {
-      if (!text.trim()) throw new AiInputError("Type or paste some text first.");
+      if (!text.trim()) throw new AiInputError(msg("Type or paste some text first."));
       return `Summary format: ${how || "a short paragraph"}\n\n${dataBlock("Text", text)}`;
     },
   });
@@ -55,7 +58,7 @@ export function summarizeAction(text: string) {
 
 // --- Lorem ipsum: realistic placeholder copy -------------------------------------
 
-const UNIT_WORD: Record<LoremOptions["unit"], string> = { paragraphs: "paragraphs", sentences: "sentences", words: "words", list: "list items" };
+const UNIT_WORD: Record<LoremOptions["unit"], string> = { paragraphs: msg("paragraphs"), sentences: msg("sentences"), words: msg("words"), list: msg("list items") };
 
 /** How many entries the model should return for the options (words come back as one string). */
 export function placeholderSpec(o: LoremOptions): string {
@@ -92,15 +95,15 @@ export function formatPlaceholder(items: string[], o: LoremOptions): string {
   return o.html ? list.map((p) => `<p>${escapeHtml(p)}</p>`).join("\n\n") : list.join("\n\n");
 }
 
-export function placeholderAction(o: LoremOptions, apply: (text: string) => void) {
+export function placeholderAction(o: LoremOptions, apply: (text: string) => void, t: Translate = makeTranslate(undefined)) {
   return defineAiAction({
     id: "placeholder",
-    label: "Write realistic copy",
-    description: `Writes ${o.count} ${UNIT_WORD[o.unit]} of believable copy about your topic instead of Latin, using the settings on the left.`,
+    label: msg("Write realistic copy"),
+    description: t("Writes {count} {unit} of believable copy about your topic instead of Latin, using the settings on the left.", { count: String(o.count), unit: t(UNIT_WORD[o.unit]) }),
     input: {
-      label: "Topic or page",
+      label: msg("Topic or page"),
       required: true,
-      placeholder: "e.g. an about page for a small Jaipur pottery studio",
+      placeholder: msg("e.g. an about page for a small Jaipur pottery studio"),
       examples: ["SaaS pricing page", "Restaurant menu descriptions", "Real-estate listing", "Product reviews for headphones"],
     },
     system:
@@ -111,11 +114,11 @@ export function placeholderAction(o: LoremOptions, apply: (text: string) => void
       schema: { type: "object", properties: { items: { type: "array", items: { type: "string" } } }, required: ["items"] },
       parse: (v) => {
         const items = asArray(asObject(v).items, "the generated text").map((x) => optString(x)).filter((s) => s.trim());
-        if (!items.length) throw new AiError("The model returned no text. Try again.", "format");
+        if (!items.length) throw new AiError(msg("The model returned no text. Try again."), "format");
         return formatPlaceholder(items, o);
       },
     },
     apply,
-    applyLabel: "Use this text",
+    applyLabel: msg("Use this text"),
   });
 }

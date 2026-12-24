@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { msg } from "@/i18n/msg";
 import { TemplateGallery, type TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export function TemplatePicker<T extends TemplateMeta>({
   onSelect,
   renderPreview,
   previewClassName = "aspect-[4/3]",
-  title = "Templates",
+  title = msg("Templates"),
   maxHeight = "min(380px, 44dvh)",
   columns = "grid-cols-2 sm:grid-cols-3",
 }: {

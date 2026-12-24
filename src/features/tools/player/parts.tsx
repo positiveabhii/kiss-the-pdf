@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { formatTime } from "./logic";
+import { useT } from "@/i18n/client";
 
 /** A round icon button on the dark player surface. */
 export function PBtn({
@@ -21,11 +22,12 @@ export function PBtn({
   className?: string;
   disabled?: boolean;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "children">) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       onClick={onClick}
       disabled={disabled}
       className={cn(
@@ -42,6 +44,7 @@ export function PBtn({
 
 /** A small dark menu that opens above the controls; closes on outside click or Escape. */
 export function PMenu({ open, onClose, children, className, label, maxHeight }: { open: boolean; onClose: () => void; children: ReactNode; className?: string; label: string; maxHeight?: number }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -66,7 +69,7 @@ export function PMenu({ open, onClose, children, className, label, maxHeight }: 
     <div
       ref={ref}
       role="dialog"
-      aria-label={label}
+      aria-label={t(label)}
       className={cn(
         "kp-scroll absolute bottom-full right-2 z-30 mb-2 max-h-[min(70vh,420px)] w-[min(92vw,300px)] overflow-y-auto rounded-xl border border-white/15 bg-neutral-900/95 p-3 text-[13px] text-white shadow-2xl backdrop-blur",
         className
@@ -85,8 +88,9 @@ export function MenuLabel({ children }: { children: ReactNode }) {
 
 /** Pill choices on the dark surface. */
 export function DarkPills<T extends string | number>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  const t = useT();
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label={t(label)} className="flex flex-wrap gap-1.5">
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -99,7 +103,7 @@ export function DarkPills<T extends string | number>({ value, options, onChange,
             o.value === value ? "border-white bg-white text-neutral-900" : "border-white/25 text-white hover:bg-white/10"
           )}
         >
-          {o.label}
+          {t(o.label)}
         </button>
       ))}
     </div>
@@ -126,10 +130,11 @@ export function Range({
   format?: (v: number) => string;
   dark?: boolean;
 }) {
+  const t = useT();
   return (
     <label className={cn("block text-[12px] font-bold", dark ? "text-white/85" : "text-ink-soft")}>
       <span className="flex items-center justify-between gap-2">
-        <span>{label}</span>
+        <span>{t(label)}</span>
         <span className={cn("font-mono text-[11px]", dark ? "text-white" : "text-ink")}>{format ? format(value) : value}</span>
       </span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={cn("mt-1 w-full", dark ? "accent-white" : "accent-violet")} />
@@ -139,8 +144,9 @@ export function Range({
 
 /** Pill choices for the light side panels. */
 export function Pills<T extends string | number>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  const t = useT();
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label={t(label)} className="flex flex-wrap gap-1.5">
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -153,7 +159,7 @@ export function Pills<T extends string | number>({ value, options, onChange, lab
             o.value === value ? "bg-butter shadow-chunky-sm" : "bg-white hover:bg-butter/40"
           )}
         >
-          {o.label}
+          {t(o.label)}
         </button>
       ))}
     </div>
@@ -161,12 +167,13 @@ export function Pills<T extends string | number>({ value, options, onChange, lab
 }
 
 export function Toggle({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
+  const t = useT();
   return (
     <label className="flex cursor-pointer items-start gap-2 text-[13px] text-ink">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-violet" />
       <span>
-        <span className="font-bold">{label}</span>
-        {hint && <span className="block text-[11.5px] leading-snug text-ink-muted">{hint}</span>}
+        <span className="font-bold">{t(label)}</span>
+        {hint && <span className="block text-[11.5px] leading-snug text-ink-muted">{t(hint)}</span>}
       </span>
     </label>
   );
@@ -206,6 +213,7 @@ export function SeekBar({
   preview?: ReactNode;
   onHover?: (t: number | null) => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ t: number; x: number; w: number } | null>(null);
   const [drag, setDrag] = useState(false);
@@ -214,7 +222,7 @@ export function SeekBar({
     const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
     return { t: f * duration, x: clientX - r.left, w: r.width };
   };
-  const pct = (t: number) => (duration > 0 ? `${(Math.min(duration, Math.max(0, t)) / duration) * 100}%` : "0%");
+  const pct = (s: number) => (duration > 0 ? `${(Math.min(duration, Math.max(0, s)) / duration) * 100}%` : "0%");
   const chapter = hover ? [...chapters].reverse().find((c) => c.time <= hover.t + 0.01) : null;
   const tipLeft = hover ? Math.min(Math.max(hover.x, 84), hover.w - 84) : 0;
 
@@ -231,11 +239,11 @@ export function SeekBar({
         ref={ref}
         role="slider"
         tabIndex={0}
-        aria-label="Seek"
+        aria-label={t("Seek")}
         aria-valuemin={0}
         aria-valuemax={Math.round(duration)}
         aria-valuenow={Math.round(time)}
-        aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
+        aria-valuetext={t("{time} of {duration}", { time: formatTime(time), duration: formatTime(duration) })}
         className="group relative flex h-5 cursor-pointer touch-none items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         onPointerDown={(e) => {
           e.stopPropagation();

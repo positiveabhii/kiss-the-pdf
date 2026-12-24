@@ -9,6 +9,8 @@
  * only CSP change is a frame-src entry. Per YouTube's terms the player is never
  * covered, its audio is never processed and ads are never blocked.
  */
+import { makeTranslate, type Translate } from "@/i18n/format";
+
 
 export const YT_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
 
@@ -119,13 +121,13 @@ export function readYtMessage(data: unknown): YtEvent | null {
 }
 
 /** What a YouTube error code means, in words a person can act on. */
-export function ytErrorText(code: number): string {
-  if (code === 2) return "That link doesn't point to a valid video.";
-  if (code === 5) return "This video can't play in an embedded player in this browser.";
-  if (code === 100) return "This video was removed or made private.";
-  if (code === 101 || code === 150) return "The owner of this video doesn't allow it to play on other websites. Open it on YouTube instead.";
-  if (code === 153) return "YouTube refused to load the player because the page address wasn't sent. Check that your browser or an extension isn't blocking referrers.";
-  return `YouTube couldn't play this video (error ${code}).`;
+export function ytErrorText(code: number, t: Translate = makeTranslate(undefined)): string {
+  if (code === 2) return t("That link doesn't point to a valid video.");
+  if (code === 5) return t("This video can't play in an embedded player in this browser.");
+  if (code === 100) return t("This video was removed or made private.");
+  if (code === 101 || code === 150) return t("The owner of this video doesn't allow it to play on other websites. Open it on YouTube instead.");
+  if (code === 153) return t("YouTube refused to load the player because the page address wasn't sent. Check that your browser or an extension isn't blocking referrers.");
+  return t("YouTube couldn't play this video (error {code}).", { code: String(code) });
 }
 
 export const ytCommand = (func: string, args: unknown[] = []) => JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" });

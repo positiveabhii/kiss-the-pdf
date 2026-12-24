@@ -85,10 +85,10 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
   const fmt = FORMATS.find((f) => f.id === format)!;
   const [labelId, setLabelId] = useState<string | null>(null);
   const [fields, setFields] = useState<Partial<Record<LabelField, string>>>({});
-  const label = LABEL_TEMPLATES.find((t) => t.id === labelId) ?? null;
-  const pickLabel = (t: LabelTemplate) => {
-    setLabelId(t.id);
-    setFields((v) => mergeFields(t, v));
+  const label = LABEL_TEMPLATES.find((tpl) => tpl.id === labelId) ?? null;
+  const pickLabel = (tpl: LabelTemplate) => {
+    setLabelId(tpl.id);
+    setFields((v) => mergeFields(tpl, v));
   };
 
   const chooseFormat = (f: BarcodeFormat) => {
@@ -159,7 +159,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
     const map = new Map<string, string>();
     try {
       const v = validateBarcode(format, thumbValue);
-      for (const t of LABEL_TEMPLATES) map.set(t.id, v.ok ? labelFor(v.value, format, o, t, sampleFields(t)).svg : labelSvg(t, sampleFields(t), null));
+      for (const tpl of LABEL_TEMPLATES) map.set(tpl.id, v.ok ? labelFor(v.value, format, o, tpl, sampleFields(tpl)).svg : labelSvg(tpl, sampleFields(tpl), null));
     } catch {
       /* invalid value: keep the old thumbnails */
     }
@@ -189,7 +189,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
             <TextInput id="bc-value" value={value} onChange={(e) => setValue(e.target.value)} className="font-mono" spellCheck={false} />
           </Field>
         ) : (
-          <Field label={`Values · ${rows.length}`} htmlFor="bc-bulk" hint={msg("Up to 500 values, one per line. Invalid lines are listed and skipped.")}>
+          <Field label={t("Values · {count}", { count: rows.length })} htmlFor="bc-bulk" hint={msg("Up to 500 values, one per line. Invalid lines are listed and skipped.")}>
             <TextArea id="bc-bulk" rows={7} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={`${fmt.sample}\n…`} className="kp-scroll font-mono text-[13px]" />
           </Field>
         )}
@@ -233,7 +233,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
             onSelect={pickLabel}
             columns="grid-cols-2 sm:grid-cols-3"
             previewClassName="aspect-[4/3] p-1.5"
-            renderPreview={(t) => <div className="flex h-full w-full items-center justify-center [&>svg]:h-full [&>svg]:w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbs.get(t.id) ?? "" }} />}
+            renderPreview={(tpl) => <div className="flex h-full w-full items-center justify-center [&>svg]:h-full [&>svg]:w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbs.get(tpl.id) ?? "" }} />}
           />
           {label && (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -252,7 +252,7 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
                 );
               })}
               <p className="text-[11px] text-ink-muted sm:col-span-2">
-                {label.w} × {label.h} mm. PNG exports at 600 dpi ({px(label.w)} × {px(label.h)} px); SVG keeps the exact size for label printers.
+                {t("{width} × {height} mm. PNG exports at 600 dpi ({pxWidth} × {pxHeight} px); SVG keeps the exact size for label printers.", { width: String(label.w), height: String(label.h), pxWidth: String(px(label.w)), pxHeight: String(px(label.h)) })}
               </p>
             </div>
           )}
@@ -262,14 +262,14 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
       <div className="min-w-0 space-y-3">
         {mode === "single" ? (
           <>
-            <Panel title={label ? `${label.name} · ${fmt.label}` : `${fmt.label} preview`}>
+            <Panel title={label ? `${label.name} · ${fmt.label}` : t("{format} preview", { format: fmt.label })}>
               <div className="kp-scroll flex min-h-[180px] items-center justify-center overflow-auto rounded-lg bg-cream p-4">
                 {shownSvg ? (
                   <div
                     className={cn("max-w-full", label ? "w-full [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[min(440px,50dvh)] [&>svg]:w-full [&>svg]:drop-shadow-[3px_3px_0_var(--color-ink)]" : "[&>svg]:h-auto [&>svg]:max-w-full")}
                     dangerouslySetInnerHTML={{ __html: shownSvg }}
                     role="img"
-                    aria-label={`${label ? `${label.name} with ` : ""}${fmt.label} barcode for ${single.ok ? single.value : ""}`}
+                    aria-label={label ? t("{label} with {format} barcode for {value}", { label: label.name, format: fmt.label, value: single.ok ? single.value : "" }) : t("{format} barcode for {value}", { format: fmt.label, value: single.ok ? single.value : "" })}
                   />
                 ) : (
                   <p className="text-sm text-ink-muted">{t("Enter a valid value to see the barcode.")}</p>
@@ -286,18 +286,18 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
                 <DownloadButton primary data={() => shownSvg} fileName={`${fileBase}.svg`} mime="image/svg+xml" label="SVG" className={`bg-white !text-ink ${!svg ? "pointer-events-none opacity-40" : ""}`} />
               </div>
             </Panel>
-            {!single.ok && <Notice tone="warning">{single.error}</Notice>}
+            {!single.ok && <Notice tone="warning">{t(single.error)}</Notice>}
             {label && labelOut.moduleMm > 0 && labelOut.moduleMm < 0.17 && (
               <Notice tone="warning">
-                The narrowest bar on this label is {labelOut.moduleMm.toFixed(2)} mm, below the 0.17 mm most scanners need. Shorten the value, raise the bar width, or pick a larger label.
+                {t("The narrowest bar on this label is {size} mm, below the 0.17 mm most scanners need. Shorten the value, raise the bar width, or pick a larger label.", { size: labelOut.moduleMm.toFixed(2) })}
               </Notice>
             )}
-            {single.ok && single.note && <Notice>{single.note}</Notice>}
+            {single.ok && single.note && <Notice>{t(single.note)}</Notice>}
             {renderError && <Notice tone="error">{renderError}</Notice>}
           </>
         ) : (
           <Panel
-            title={`${okRows.length} valid of ${rows.length}`}
+            title={t("{valid} valid of {total}", { valid: okRows.length, total: rows.length })}
             actions={
               okRows.length ? (
                 <>
@@ -315,14 +315,14 @@ export default function BarcodeGenerator({ format: initialFormat = "CODE128" }: 
                     <div className="max-w-full [&>svg]:h-auto [&>svg]:max-w-full" dangerouslySetInnerHTML={{ __html: trySvg(r.v.value, format, { ...o, height: 50 }) }} />
                   ) : (
                     <p className="text-center text-xs text-coral">
-                      <span className="font-mono font-bold">{r.input}</span>: {r.v.error}
+                      <span className="font-mono font-bold">{r.input}</span>: {t(r.v.error)}
                     </p>
                   )}
                 </div>
               ))}
             </div>
-            {rows.length > 60 && <p className="mt-2 text-xs text-ink-muted">Showing the first 60. The ZIP includes all {okRows.length} valid barcodes.</p>}
-            {label && <p className="mt-2 text-xs text-ink-muted">ZIP downloads put every barcode on the {label.name} layout with the label text you set.</p>}
+            {rows.length > 60 && <p className="mt-2 text-xs text-ink-muted">{t("Showing the first 60. The ZIP includes all {count} valid barcodes.", { count: okRows.length })}</p>}
+            {label && <p className="mt-2 text-xs text-ink-muted">{t("ZIP downloads put every barcode on the {name} layout with the label text you set.", { name: label.name })}</p>}
           </Panel>
         )}
         <p className="text-[11px] text-ink-muted">{t("Retail barcodes (EAN/UPC) only scan in shops if the number is registered to your company with GS1. For your own stock, events or libraries, Code 128 is the usual choice.")}</p>

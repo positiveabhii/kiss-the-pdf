@@ -4,18 +4,20 @@
  * unit-tested and the preview matches the export exactly.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type Anchor = "tl" | "tc" | "tr" | "ml" | "mc" | "mr" | "bl" | "bc" | "br";
 export const ANCHORS: Anchor[] = ["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"];
 export const ANCHOR_LABEL: Record<Anchor, string> = {
-  tl: "Top left",
-  tc: "Top centre",
-  tr: "Top right",
-  ml: "Middle left",
-  mc: "Centre",
-  mr: "Middle right",
-  bl: "Bottom left",
-  bc: "Bottom centre",
-  br: "Bottom right",
+  tl: msg("Top left"),
+  tc: msg("Top centre"),
+  tr: msg("Top right"),
+  ml: msg("Middle left"),
+  mc: msg("Centre"),
+  mr: msg("Middle right"),
+  bl: msg("Bottom left"),
+  bc: msg("Bottom centre"),
+  br: msg("Bottom right"),
 };
 
 export type WatermarkKind = "text" | "logo";

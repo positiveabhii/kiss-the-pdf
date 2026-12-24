@@ -34,26 +34,29 @@ import { ColumnsMenu, ExportMenu, SearchBox, StatusLine, UndoRedo, applyEdits, c
 import { useTableHistory } from "./useHistory";
 import { AiAssist } from "../../ai-kit/AiAssist";
 import { cleanPlanAction, describeStep, runCleanPlan, type CleanPlan } from "./csv-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 export type CleanOp = "trim" | "dedupe" | "case" | "replace" | "missing" | "empty" | "split" | "merge" | "columns";
 
 const OPS: { id: CleanOp; label: string; hint: string }[] = [
-  { id: "trim", label: "Trim spaces", hint: "Leading, trailing and double spaces" },
-  { id: "dedupe", label: "Remove duplicates", hint: "Whole rows or by key columns" },
-  { id: "missing", label: "Missing values", hint: "Find, fill or drop blanks" },
-  { id: "case", label: "Change case", hint: "UPPER, lower, Title, Sentence" },
-  { id: "replace", label: "Find & replace", hint: "Text or regular expressions" },
-  { id: "split", label: "Split column", hint: "On a comma, space or pattern" },
-  { id: "merge", label: "Merge columns", hint: "Join columns with a separator" },
-  { id: "empty", label: "Empty rows & columns", hint: "Drop rows or columns with no data" },
-  { id: "columns", label: "Rename & reorder", hint: "Rename, move or delete columns" },
+  { id: "trim", label: msg("Trim spaces"), hint: msg("Leading, trailing and double spaces") },
+  { id: "dedupe", label: msg("Remove duplicates"), hint: msg("Whole rows or by key columns") },
+  { id: "missing", label: msg("Missing values"), hint: msg("Find, fill or drop blanks") },
+  { id: "case", label: msg("Change case"), hint: msg("UPPER, lower, Title, Sentence") },
+  { id: "replace", label: msg("Find & replace"), hint: msg("Text or regular expressions") },
+  { id: "split", label: msg("Split column"), hint: msg("On a comma, space or pattern") },
+  { id: "merge", label: msg("Merge columns"), hint: msg("Join columns with a separator") },
+  { id: "empty", label: msg("Empty rows & columns"), hint: msg("Drop rows or columns with no data") },
+  { id: "columns", label: msg("Rename & reorder"), hint: msg("Rename, move or delete columns") },
 ];
 
 const TITLES: Partial<Record<CleanOp, string>> = {
-  dedupe: "Drop a CSV to remove duplicate rows",
-  missing: "Drop a CSV to find missing values",
-  split: "Drop a CSV to split a column",
-  merge: "Drop a CSV to merge columns",
+  dedupe: msg("Drop a CSV to remove duplicate rows"),
+  missing: msg("Drop a CSV to find missing values"),
+  split: msg("Drop a CSV to split a column"),
+  merge: msg("Drop a CSV to merge columns"),
 };
 
 /** CSV cleaner. `op` opens one operation first (used by the focused pages). */
@@ -64,8 +67,8 @@ export default function CsvCleaner({ op = "trim" }: { op?: string }) {
     return (
       <CsvOpen
         src={src}
-        title={TITLES[initial] ?? "Drop a CSV file to clean it"}
-        hint="Your file stays on this device. Every cleaning step can be undone, and you download the result when it looks right."
+        title={TITLES[initial] ?? msg("Drop a CSV file to clean it")}
+        hint={msg("Your file stays on this device. Every cleaning step can be undone, and you download the result when it looks right.")}
       />
     );
   }
@@ -73,6 +76,7 @@ export default function CsvCleaner({ op = "trim" }: { op?: string }) {
 }
 
 function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
+  const t = useT();
   const data = src.data!;
   const hist = useTableHistory();
   const [opened, setOpened] = useState<typeof data | null>(null);
@@ -107,8 +111,8 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
   );
 
   const onEdit = useCallback(
-    (edits: CellEdit[]) => hist.table && hist.commit(applyEdits(hist.table, edits), edits.length === 1 ? `Edit ${cellAddress(edits[0].col, edits[0].row)}` : `Paste ${edits.length} cells`),
-    [hist]
+    (edits: CellEdit[]) => hist.table && hist.commit(applyEdits(hist.table, edits), edits.length === 1 ? t("Edit {cell}", { cell: cellAddress(edits[0].col, edits[0].row) }) : t("Paste {count} cells", { count: edits.length })),
+    [hist, t]
   );
 
   const order = useMemo(() => (focus?.only ? view.order.filter((i) => focus.rows.has(i)) : view.order), [view.order, focus]);
@@ -124,11 +128,11 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
     <div className="w-full space-y-2.5 text-left">
       <CsvFileBar src={src} rows={table.rows.length} cols={table.headers.length}>
         <AiAssist
-          title="AI: clean in plain words"
+          title={msg("AI: clean in plain words")}
           actions={[
             {
               ...cleanPlanAction(table, (plan) => {
-                if (plan.steps.length) apply(() => runCleanPlan(table, plan.steps), "AI cleaning");
+                if (plan.steps.length) apply(() => runCleanPlan(table, plan.steps, t), t("AI cleaning"));
               }),
               render: (plan: CleanPlan) => (
                 <div className="space-y-2 text-sm text-ink">
@@ -136,11 +140,11 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
                   {plan.steps.length ? (
                     <ol className="list-decimal space-y-1 pl-5 text-[13px]">
                       {plan.steps.map((s, i) => (
-                        <li key={i}>{describeStep(s)}</li>
+                        <li key={i}>{describeStep(s, t)}</li>
                       ))}
                     </ol>
                   ) : (
-                    <p className="text-ink-muted">No cleaner steps match this request.</p>
+                    <p className="text-ink-muted">{t("No cleaner steps match this request.")}</p>
                   )}
                 </div>
               ),
@@ -150,7 +154,7 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
         <UndoRedo hist={hist} />
       </CsvFileBar>
       <div className="grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="kp-scroll overflow-auto rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:max-h-[clamp(340px,calc(100dvh-250px),1060px)]" aria-label="Cleaning steps">
+        <aside className="kp-scroll overflow-auto rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:max-h-[clamp(340px,calc(100dvh-250px),1060px)]" aria-label={t("Cleaning steps")}>
           <ul>
             {(initial === "trim" ? OPS : [...OPS.filter((o) => o.id === initial), ...OPS.filter((o) => o.id !== initial)]).map((o) => {
               const open = op === o.id;
@@ -168,8 +172,8 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
                   >
                     <ChevronRight size={14} className={cn("shrink-0 transition-transform", open && "rotate-90")} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-display text-[13px] font-bold text-ink">{o.label}</span>
-                      <span className="block truncate text-[11px] text-ink-muted">{o.hint}</span>
+                      <span className="block font-display text-[13px] font-bold text-ink">{t(o.label)}</span>
+                      <span className="block truncate text-[11px] text-ink-muted">{t(o.hint)}</span>
                     </span>
                   </button>
                   {open && (
@@ -197,14 +201,14 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
             <ColumnsMenu table={table} view={view} />
             {focus && focus.rows.size > 0 && (
               <button type="button" aria-pressed={focus.only} onClick={() => setFocus({ ...focus, only: !focus.only })} className={cn(toolBtn, focus.only && "bg-ink text-white hover:bg-ink")}>
-                {focus.only ? "Show all rows" : `Show only ${num(focus.rows.size, 0)} ${focus.tone === "dup" ? "duplicates" : "rows with blanks"}`}
+                {focus.only ? t("Show all rows") : focus.tone === "dup" ? t("Show only {count} duplicates", { count: num(focus.rows.size, 0) }) : t("Show only {count} rows with blanks", { count: num(focus.rows.size, 0) })}
               </button>
             )}
             <div className="ml-auto">
               <ExportMenu table={table} view={view} fileName={data.fileName.replace(/(\.[^.]+)?$/, "-clean$1")} primary />
             </div>
           </div>
-          {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+          {notice && <Notice tone={notice.tone}>{t(notice.text)}</Notice>}
           <div className="overflow-hidden rounded-xl border-2 border-ink shadow-chunky-sm">
             <DataGrid
               table={table}
@@ -218,13 +222,13 @@ function Cleaner({ src, initial }: { src: CsvSourceState; initial: CleanOp }) {
               rowTone={focus?.tone === "dup" ? rowTone : undefined}
               cellTone={focus?.tone === "missing" ? cellTone : undefined}
               style={{ height: notice ? "clamp(260px, calc(100dvh - 380px), 900px)" : "clamp(280px, calc(100dvh - 320px), 960px)" }}
-              label="Data preview"
+              label={msg("Data preview")}
             />
           </div>
           <StatusLine>
-            <span>{order.length !== table.rows.length ? `${num(order.length, 0)} of ${num(table.rows.length, 0)} rows` : `${num(table.rows.length, 0)} rows`}</span>
-            <span>{table.headers.length} columns</span>
-            {log.length > 0 && <span className="normal-case">{log.length} steps · last: {log[0]}</span>}
+            <span>{order.length !== table.rows.length ? t("{shown} of {total} rows", { shown: num(order.length, 0), total: num(table.rows.length, 0) }) : t("{count} rows", { count: num(table.rows.length, 0) })}</span>
+            <span>{t("{count} columns", { count: table.headers.length })}</span>
+            {log.length > 0 && <span className="normal-case">{t("{count} steps · last: {action}", { count: log.length, action: log[0] })}</span>}
           </StatusLine>
         </div>
       </div>
@@ -246,14 +250,15 @@ const applyBtn =
   "inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-3 py-2 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Multi-select list of columns. An empty selection is shown as "All columns". */
-function ColumnPicker({ headers, value, onChange, label = "Columns", allLabel = "All columns" }: { headers: string[]; value: number[]; onChange: (v: number[]) => void; label?: string; allLabel?: string }) {
+function ColumnPicker({ headers, value, onChange, label = msg("Columns"), allLabel = msg("All columns") }: { headers: string[]; value: number[]; onChange: (v: number[]) => void; label?: string; allLabel?: string }) {
+  const t = useT();
   const set = new Set(value);
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1 flex w-full items-center justify-between font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
-        {label}
+        {t(label)}
         <button type="button" onClick={() => onChange([])} className="font-sans text-[11px] normal-case tracking-normal text-ink underline-offset-2 hover:underline">
-          {allLabel}
+          {t(allLabel)}
         </button>
       </legend>
       <div className="kp-scroll max-h-[132px] space-y-0.5 overflow-auto rounded-lg border-2 border-ink bg-white p-1.5">
@@ -273,7 +278,7 @@ function ColumnPicker({ headers, value, onChange, label = "Columns", allLabel = 
           </label>
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-ink-muted">{value.length === 0 ? "Using every column." : `${value.length} of ${headers.length} selected.`}</p>
+      <p className="mt-1 text-[11px] text-ink-muted">{value.length === 0 ? t("Using every column.") : t("{count} of {total} selected.", { count: value.length, total: headers.length })}</p>
     </fieldset>
   );
 }
@@ -298,20 +303,22 @@ function ColumnSelect({ headers, value, onChange, id, label }: { headers: string
 }
 
 function TrimOp({ table, apply }: OpProps) {
+  const t = useT();
   const [cols, setCols] = useState<number[]>([]);
   const [collapse, setCollapse] = useState(true);
   return (
     <>
       <ColumnPicker headers={table.headers} value={cols} onChange={setCols} />
-      <Checkbox id="trim-collapse" label="Collapse inner spaces (a  b → a b)" checked={collapse} onChange={setCollapse} />
-      <button type="button" className={applyBtn} onClick={() => apply(() => trimCells(table, cols, collapse), "Trim spaces")}>
-        Trim spaces
+      <Checkbox id="trim-collapse" label={msg("Collapse inner spaces (a  b → a b)")} checked={collapse} onChange={setCollapse} />
+      <button type="button" className={applyBtn} onClick={() => apply(() => trimCells(table, cols, collapse, t), t("Trim spaces"))}>
+        {t("Trim spaces")}
       </button>
     </>
   );
 }
 
 function DedupeOp({ table, apply, setFocus }: OpProps) {
+  const t = useT();
   const [cols, setCols] = useState<number[]>([]);
   const [ignoreCase, setIgnoreCase] = useState(true);
   const [trim, setTrim] = useState(true);
@@ -321,36 +328,35 @@ function DedupeOp({ table, apply, setFocus }: OpProps) {
   useEffect(() => setFocus(found.duplicates.size ? { rows: found.duplicates, only: false, tone: "dup" } : null), [found, setFocus]);
   return (
     <>
-      <ColumnPicker headers={table.headers} value={cols} onChange={setCols} label="Compare columns" allLabel="Whole row" />
-      <Checkbox id="dd-case" label="Ignore upper/lower case" checked={ignoreCase} onChange={setIgnoreCase} />
-      <Checkbox id="dd-trim" label="Ignore surrounding spaces" checked={trim} onChange={setTrim} />
+      <ColumnPicker headers={table.headers} value={cols} onChange={setCols} label={msg("Compare columns")} allLabel={msg("Whole row")} />
+      <Checkbox id="dd-case" label={msg("Ignore upper/lower case")} checked={ignoreCase} onChange={setIgnoreCase} />
+      <Checkbox id="dd-trim" label={msg("Ignore surrounding spaces")} checked={trim} onChange={setTrim} />
       <SegmentedControl
-        label="Keep"
+        label={msg("Keep")}
         size="sm"
         value={keep}
         onChange={setKeep}
         options={[
-          { value: "first", label: "First copy" },
-          { value: "last", label: "Last copy" },
+          { value: "first", label: msg("First copy") },
+          { value: "last", label: msg("Last copy") },
         ]}
       />
       <p className="rounded-lg border-2 border-ink bg-white px-2.5 py-2 text-xs text-ink" aria-live="polite">
         {found.duplicates.size ? (
-          <>
-            <b>{num(found.duplicates.size, 0)}</b> duplicate {found.duplicates.size === 1 ? "row" : "rows"} in {num(found.groups, 0)} {found.groups === 1 ? "group" : "groups"}, highlighted in the table.
-          </>
+          rich(t("Duplicate rows: <b>{count}</b> (groups: {groups}), highlighted in the table.", { count: num(found.duplicates.size, 0), groups: num(found.groups, 0) }), { b: (c) => <b>{c}</b> })
         ) : (
-          "No duplicates with these settings."
+          t("No duplicates with these settings.")
         )}
       </p>
-      <button type="button" disabled={!found.duplicates.size} className={applyBtn} onClick={() => apply(() => removeDuplicates(table, opts), "Remove duplicates")}>
-        Remove {found.duplicates.size ? num(found.duplicates.size, 0) : ""} duplicates
+      <button type="button" disabled={!found.duplicates.size} className={applyBtn} onClick={() => apply(() => removeDuplicates(table, opts, t), t("Remove duplicates"))}>
+        {found.duplicates.size ? t("Remove {count} duplicates", { count: num(found.duplicates.size, 0) }) : t("Remove duplicates")}
       </button>
     </>
   );
 }
 
 function MissingOp({ table, apply, setFocus, strict, setStrict }: OpProps) {
+  const t = useT();
   const summary = useMemo(() => missingSummary(table, strict), [table, strict]);
   const rows = useMemo(() => {
     const s = new Set<number>();
@@ -368,9 +374,9 @@ function MissingOp({ table, apply, setFocus, strict, setStrict }: OpProps) {
   return (
     <>
       <p className="rounded-lg border-2 border-ink bg-white px-2.5 py-2 text-xs text-ink" aria-live="polite">
-        <b>{num(total, 0)}</b> missing {total === 1 ? "cell" : "cells"} ({pct(total / cells, 1)}) in <b>{num(rows.size, 0)}</b> {rows.size === 1 ? "row" : "rows"}, highlighted in yellow.
+        {rich(t("Missing cells: <b>{cells}</b> ({percent}), in <r>{rows}</r> row(s), highlighted in yellow.", { cells: num(total, 0), percent: pct(total / cells, 1), rows: num(rows.size, 0) }), { b: (c) => <b>{c}</b>, r: (c) => <b>{c}</b> })}
       </p>
-      <ul className="kp-scroll max-h-[160px] space-y-1 overflow-auto" aria-label="Missing values per column">
+      <ul className="kp-scroll max-h-[160px] space-y-1 overflow-auto" aria-label={t("Missing values per column")}>
         {[...summary].sort((a, b) => b.missing - a.missing || a.col - b.col).map((m) => (
           <li key={m.col}>
             <button
@@ -392,65 +398,67 @@ function MissingOp({ table, apply, setFocus, strict, setStrict }: OpProps) {
           </li>
         ))}
       </ul>
-      <Checkbox id="miss-strict" label="Blank cells only (treat NULL, N/A, - as values)" checked={strict} onChange={setStrict} />
-      <ColumnPicker headers={table.headers} value={cols} onChange={setCols} label="Apply to" />
-      <Field label="Fill with" htmlFor="miss-mode">
+      <Checkbox id="miss-strict" label={msg("Blank cells only (treat NULL, N/A, - as values)")} checked={strict} onChange={setStrict} />
+      <ColumnPicker headers={table.headers} value={cols} onChange={setCols} label={msg("Apply to")} />
+      <Field label={msg("Fill with")} htmlFor="miss-mode">
         <select
           id="miss-mode"
           value={mode}
           onChange={(e) => setMode(e.target.value as FillMode)}
           className="w-full rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
         >
-          <option value="value">A fixed value</option>
-          <option value="mean">Column mean (numbers)</option>
-          <option value="median">Column median (numbers)</option>
-          <option value="mode">Most common value</option>
-          <option value="previous">Value above (fill down)</option>
-          <option value="next">Value below (fill up)</option>
+          <option value="value">{t("A fixed value")}</option>
+          <option value="mean">{t("Column mean (numbers)")}</option>
+          <option value="median">{t("Column median (numbers)")}</option>
+          <option value="mode">{t("Most common value")}</option>
+          <option value="previous">{t("Value above (fill down)")}</option>
+          <option value="next">{t("Value below (fill up)")}</option>
         </select>
       </Field>
-      {mode === "value" && <TextInput aria-label="Fill value" value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. 0 or Unknown" />}
-      <button type="button" disabled={!total} className={applyBtn} onClick={() => apply(() => fillMissing(table, cols, mode, value, strict), "Fill missing values")}>
-        Fill missing values
+      {mode === "value" && <TextInput aria-label={t("Fill value")} value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("e.g. 0 or Unknown")} />}
+      <button type="button" disabled={!total} className={applyBtn} onClick={() => apply(() => fillMissing(table, cols, mode, value, strict, t), t("Fill missing values"))}>
+        {t("Fill missing values")}
       </button>
       <button
         type="button"
         disabled={!total}
         className={cn(toolBtn, "w-full justify-center py-1.5")}
-        onClick={() => apply(() => dropRowsWithMissing(table, cols, strict), "Drop rows with missing values")}
+        onClick={() => apply(() => dropRowsWithMissing(table, cols, strict, t), t("Drop rows with missing values"))}
       >
-        Delete rows with a missing value{cols.length ? " in the selected columns" : ""}
+        {cols.length ? t("Delete rows with a missing value in the selected columns") : t("Delete rows with a missing value")}
       </button>
     </>
   );
 }
 
 function CaseOp({ table, apply }: OpProps) {
+  const t = useT();
   const [cols, setCols] = useState<number[]>([]);
   const [mode, setMode] = useState<CaseMode>("title");
   return (
     <>
       <ColumnPicker headers={table.headers} value={cols} onChange={setCols} />
       <SegmentedControl
-        label="Case"
+        label={msg("Case")}
         size="sm"
         value={mode}
         onChange={setMode}
         options={[
           { value: "upper", label: "UPPER" },
           { value: "lower", label: "lower" },
-          { value: "title", label: "Title" },
-          { value: "sentence", label: "Sentence" },
+          { value: "title", label: msg("Title") },
+          { value: "sentence", label: msg("Sentence") },
         ]}
       />
-      <button type="button" className={applyBtn} onClick={() => apply(() => changeCase(table, cols, mode), "Change case")}>
-        Change case
+      <button type="button" className={applyBtn} onClick={() => apply(() => changeCase(table, cols, mode, t), t("Change case"))}>
+        {t("Change case")}
       </button>
     </>
   );
 }
 
 function ReplaceOp({ table, apply }: OpProps) {
+  const t = useT();
   const [cols, setCols] = useState<number[]>([]);
   const [find, setFind] = useState("");
   const [rep, setRep] = useState("");
@@ -459,26 +467,27 @@ function ReplaceOp({ table, apply }: OpProps) {
   const [wholeCell, setWholeCell] = useState(false);
   return (
     <>
-      <Field label="Find" htmlFor="fr-find">
-        <TextInput id="fr-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder={regex ? "e.g. \\s*\\(.*\\)" : "Text to find"} className="font-mono" />
+      <Field label={msg("Find")} htmlFor="fr-find">
+        <TextInput id="fr-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder={regex ? t("e.g. {pattern}", { pattern: "\\s*\\(.*\\)" }) : t("Text to find")} className="font-mono" />
       </Field>
-      <Field label="Replace with" htmlFor="fr-rep" hint={regex ? "Use $1, $2 for captured groups." : "Leave empty to delete the matches."}>
+      <Field label={msg("Replace with")} htmlFor="fr-rep" hint={regex ? msg("Use $1, $2 for captured groups.") : msg("Leave empty to delete the matches.")}>
         <TextInput id="fr-rep" value={rep} onChange={(e) => setRep(e.target.value)} className="font-mono" />
       </Field>
       <div className="flex flex-col gap-1.5">
-        <Checkbox id="fr-case" label="Match case" checked={matchCase} onChange={setMatchCase} />
-        <Checkbox id="fr-whole" label="Whole cell only" checked={wholeCell} onChange={setWholeCell} />
-        <Checkbox id="fr-regex" label="Regular expression" checked={regex} onChange={setRegex} />
+        <Checkbox id="fr-case" label={msg("Match case")} checked={matchCase} onChange={setMatchCase} />
+        <Checkbox id="fr-whole" label={msg("Whole cell only")} checked={wholeCell} onChange={setWholeCell} />
+        <Checkbox id="fr-regex" label={msg("Regular expression")} checked={regex} onChange={setRegex} />
       </div>
-      <ColumnPicker headers={table.headers} value={cols} onChange={setCols} label="Look in" />
-      <button type="button" disabled={!find && !wholeCell} className={applyBtn} onClick={() => apply(() => findReplace(table, cols, find, rep, { regex, matchCase, wholeCell }), "Find and replace")}>
-        Replace all
+      <ColumnPicker headers={table.headers} value={cols} onChange={setCols} label={msg("Look in")} />
+      <button type="button" disabled={!find && !wholeCell} className={applyBtn} onClick={() => apply(() => findReplace(table, cols, find, rep, { regex, matchCase, wholeCell }, t), t("Find and replace"))}>
+        {t("Replace all")}
       </button>
     </>
   );
 }
 
 function SplitOp({ table, apply }: OpProps) {
+  const t = useT();
   const [col, setCol] = useState(0);
   const [sepKind, setSepKind] = useState(",");
   const [custom, setCustom] = useState("");
@@ -497,27 +506,27 @@ function SplitOp({ table, apply }: OpProps) {
   });
   return (
     <>
-      <ColumnSelect headers={table.headers} value={Math.min(col, table.headers.length - 1)} onChange={setCol} id="sp-col" label="Column to split" />
-      <Field label="Split on" htmlFor="sp-sep">
+      <ColumnSelect headers={table.headers} value={Math.min(col, table.headers.length - 1)} onChange={setCol} id="sp-col" label={msg("Column to split")} />
+      <Field label={msg("Split on")} htmlFor="sp-sep">
         <select
           id="sp-sep"
           value={sepKind}
           onChange={(e) => setSepKind(e.target.value)}
           className="w-full rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
         >
-          <option value=",">Comma ,</option>
-          <option value=" ">Space</option>
-          <option value="ws">Any spaces (one or more)</option>
-          <option value=";">Semicolon ;</option>
-          <option value="|">Pipe |</option>
-          <option value="-">Hyphen -</option>
-          <option value="/">Slash /</option>
-          <option value="@">At sign @ (emails)</option>
-          <option value="custom">Other text…</option>
+          <option value=",">{t("Comma ,")}</option>
+          <option value=" ">{t("Space")}</option>
+          <option value="ws">{t("Any spaces (one or more)")}</option>
+          <option value=";">{t("Semicolon ;")}</option>
+          <option value="|">{t("Pipe |")}</option>
+          <option value="-">{t("Hyphen -")}</option>
+          <option value="/">{t("Slash /")}</option>
+          <option value="@">{t("At sign @ (emails)")}</option>
+          <option value="custom">{t("Other text…")}</option>
         </select>
       </Field>
-      {sepKind === "custom" && <TextInput aria-label="Custom separator" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Separator" className="font-mono" />}
-      <Field label="Max parts" htmlFor="sp-limit" hint="0 = as many as needed. 2 puts everything after the first separator in part 2.">
+      {sepKind === "custom" && <TextInput aria-label={t("Custom separator")} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("Separator")} className="font-mono" />}
+      <Field label={msg("Max parts")} htmlFor="sp-limit" hint={msg("0 = as many as needed. 2 puts everything after the first separator in part 2.")}>
         <input
           id="sp-limit"
           type="number"
@@ -528,19 +537,20 @@ function SplitOp({ table, apply }: OpProps) {
           className="w-24 rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-mono text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
         />
       </Field>
-      <Field label="New column names" htmlFor="sp-names" hint="Comma-separated, optional. e.g. first, last">
+      <Field label={msg("New column names")} htmlFor="sp-names" hint={msg("Comma-separated, optional. e.g. first, last")}>
         <TextInput id="sp-names" value={names} onChange={(e) => setNames(e.target.value)} placeholder={`${table.headers[col]} 1, ${table.headers[col]} 2`} />
       </Field>
-      <Checkbox id="sp-keep" label="Keep the original column" checked={keep} onChange={setKeep} />
+      <Checkbox id="sp-keep" label={msg("Keep the original column")} checked={keep} onChange={setKeep} />
       <Preview rows={preview.map((p, i) => ({ from: table.rows[i]?.[col] ?? "", to: p }))} />
-      <button type="button" disabled={!separator} className={applyBtn} onClick={() => apply(() => splitColumn(table, col, o), "Split column")}>
-        Split column
+      <button type="button" disabled={!separator} className={applyBtn} onClick={() => apply(() => splitColumn(table, col, o, t), t("Split column"))}>
+        {t("Split column")}
       </button>
     </>
   );
 }
 
 function MergeOp({ table, apply }: OpProps) {
+  const t = useT();
   const [cols, setCols] = useState<number[]>([]);
   const [sep, setSep] = useState(" ");
   const [name, setName] = useState("");
@@ -559,7 +569,7 @@ function MergeOp({ table, apply }: OpProps) {
   return (
     <>
       <fieldset>
-        <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Columns, in order</legend>
+        <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Columns, in order")}</legend>
         <div className="kp-scroll max-h-[132px] space-y-0.5 overflow-auto rounded-lg border-2 border-ink bg-white p-1.5">
           {table.headers.map((h, i) => {
             const at = cols.indexOf(i);
@@ -572,41 +582,43 @@ function MergeOp({ table, apply }: OpProps) {
             );
           })}
         </div>
-        <p className="mt-1 text-[11px] text-ink-muted">Tick columns in the order you want them joined.</p>
+        <p className="mt-1 text-[11px] text-ink-muted">{t("Tick columns in the order you want them joined.")}</p>
       </fieldset>
-      <Field label="Separator" htmlFor="mg-sep" hint="Type \t for a tab. Leave empty to join directly.">
+      <Field label={msg("Separator")} htmlFor="mg-sep" hint={msg("Type \\t for a tab. Leave empty to join directly.")}>
         <TextInput id="mg-sep" value={sep} onChange={(e) => setSep(e.target.value)} className="font-mono" />
       </Field>
-      <Field label="New column name" htmlFor="mg-name">
-        <TextInput id="mg-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={cols.map((c) => table.headers[c]).join(" ") || "Merged"} />
+      <Field label={msg("New column name")} htmlFor="mg-name">
+        <TextInput id="mg-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={cols.map((c) => table.headers[c]).join(" ") || t("Merged")} />
       </Field>
-      <Checkbox id="mg-skip" label="Skip empty cells (no double separators)" checked={skipEmpty} onChange={setSkipEmpty} />
-      <Checkbox id="mg-keep" label="Keep the original columns" checked={keep} onChange={setKeep} />
+      <Checkbox id="mg-skip" label={msg("Skip empty cells (no double separators)")} checked={skipEmpty} onChange={setSkipEmpty} />
+      <Checkbox id="mg-keep" label={msg("Keep the original columns")} checked={keep} onChange={setKeep} />
       {cols.length >= 2 && <Preview rows={preview} />}
-      <button type="button" disabled={cols.length < 2} className={applyBtn} onClick={() => apply(() => mergeColumns(table, cols, o), "Merge columns")}>
-        Merge {cols.length >= 2 ? cols.length : ""} columns
+      <button type="button" disabled={cols.length < 2} className={applyBtn} onClick={() => apply(() => mergeColumns(table, cols, o, t), t("Merge columns"))}>
+        {cols.length >= 2 ? t("Merge {count} columns", { count: cols.length }) : t("Merge columns")}
       </button>
     </>
   );
 }
 
 function EmptyOp({ table, apply, strict, setStrict }: OpProps) {
+  const t = useT();
   const emptyRows = useMemo(() => table.rows.filter((r) => r.every((v) => isMissing(v, strict))).length, [table, strict]);
   const emptyCols = useMemo(() => table.headers.filter((_, c) => table.rows.every((r) => isMissing(r[c], strict))).length, [table, strict]);
   return (
     <>
-      <Checkbox id="em-strict" label="Blank cells only (treat NULL, N/A, - as values)" checked={strict} onChange={setStrict} />
-      <button type="button" disabled={!emptyRows} className={applyBtn} onClick={() => apply(() => dropEmptyRows(table, strict), "Drop empty rows")}>
-        Remove {num(emptyRows, 0)} empty {emptyRows === 1 ? "row" : "rows"}
+      <Checkbox id="em-strict" label={msg("Blank cells only (treat NULL, N/A, - as values)")} checked={strict} onChange={setStrict} />
+      <button type="button" disabled={!emptyRows} className={applyBtn} onClick={() => apply(() => dropEmptyRows(table, strict, t), t("Drop empty rows"))}>
+        {emptyRows === 1 ? t("Remove 1 empty row") : t("Remove {count} empty rows", { count: num(emptyRows, 0) })}
       </button>
-      <button type="button" disabled={!emptyCols} className={applyBtn} onClick={() => apply(() => dropEmptyColumns(table, strict), "Drop empty columns")}>
-        Remove {num(emptyCols, 0)} empty {emptyCols === 1 ? "column" : "columns"}
+      <button type="button" disabled={!emptyCols} className={applyBtn} onClick={() => apply(() => dropEmptyColumns(table, strict, t), t("Drop empty columns"))}>
+        {emptyCols === 1 ? t("Remove 1 empty column") : t("Remove {count} empty columns", { count: num(emptyCols, 0) })}
       </button>
     </>
   );
 }
 
 function ColumnsOp({ table, apply }: OpProps) {
+  const t = useT();
   const [col, setCol] = useState(0);
   const c = Math.min(col, table.headers.length - 1);
   const [name, setName] = useState(table.headers[c] ?? "");
@@ -617,19 +629,19 @@ function ColumnsOp({ table, apply }: OpProps) {
   }
   return (
     <>
-      <ColumnSelect headers={table.headers} value={c} onChange={setCol} id="co-col" label="Column" />
+      <ColumnSelect headers={table.headers} value={c} onChange={setCol} id="co-col" label={msg("Column")} />
       <form
         className="flex items-end gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          apply(() => renameColumn(table, c, name), "Rename column");
+          apply(() => renameColumn(table, c, name, t), t("Rename column"));
         }}
       >
-        <Field label="Rename to" htmlFor="co-name">
+        <Field label={msg("Rename to")} htmlFor="co-name">
           <TextInput id="co-name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <button type="submit" className={toolBtn} disabled={!name.trim() || name === table.headers[c]}>
-          Rename
+          {t("Rename")}
         </button>
       </form>
       <div className="flex flex-wrap gap-1.5">
@@ -638,25 +650,25 @@ function ColumnsOp({ table, apply }: OpProps) {
           className={toolBtn}
           disabled={c === 0}
           onClick={() => {
-            apply(() => ({ table: moveColumn(table, c, c - 1), changed: 1, message: `Moved "${table.headers[c]}" left.` }), "Move column");
+            apply(() => ({ table: moveColumn(table, c, c - 1), changed: 1, message: t('Moved "{name}" left.', { name: table.headers[c] }) }), t("Move column"));
             setCol(c - 1);
           }}
         >
-          Move left
+          {t("Move left")}
         </button>
         <button
           type="button"
           className={toolBtn}
           disabled={c >= table.headers.length - 1}
           onClick={() => {
-            apply(() => ({ table: moveColumn(table, c, c + 1), changed: 1, message: `Moved "${table.headers[c]}" right.` }), "Move column");
+            apply(() => ({ table: moveColumn(table, c, c + 1), changed: 1, message: t('Moved "{name}" right.', { name: table.headers[c] }) }), t("Move column"));
             setCol(c + 1);
           }}
         >
-          Move right
+          {t("Move right")}
         </button>
-        <button type="button" className={cn(toolBtn, "hover:bg-coral-soft")} disabled={table.headers.length < 2} onClick={() => apply(() => deleteColumns(table, [c]), "Delete column")}>
-          Delete column
+        <button type="button" className={cn(toolBtn, "hover:bg-coral-soft")} disabled={table.headers.length < 2} onClick={() => apply(() => deleteColumns(table, [c], t), t("Delete column"))}>
+          {t("Delete column")}
         </button>
       </div>
     </>
@@ -664,13 +676,14 @@ function ColumnsOp({ table, apply }: OpProps) {
 }
 
 function Preview({ rows }: { rows: { from: string; to: string[] }[] }) {
+  const t = useT();
   if (!rows.length) return null;
   return (
     <div className="space-y-1 rounded-lg border-2 border-dashed border-ink/40 bg-white p-2">
-      <p className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-soft">Preview</p>
+      <p className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Preview")}</p>
       {rows.map((r, i) => (
         <div key={i} className="min-w-0 text-[11.5px]">
-          <p className="truncate font-mono text-ink-muted">{r.from || "(empty)"}</p>
+          <p className="truncate font-mono text-ink-muted">{r.from || t("(empty)")}</p>
           <p className="flex flex-wrap gap-1">
             {r.to.map((p, j) => (
               <span key={j} className="max-w-full truncate rounded border border-ink/30 bg-mint-soft px-1 font-mono text-ink">

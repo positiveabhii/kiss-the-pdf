@@ -6,6 +6,7 @@
 
 import { AiInputError, asArray, asObject, dataBlock, defineAiAction, optString } from "../../ai-kit/core";
 import { AiError } from "../../ai-kit/providers";
+import { msg } from "@/i18n/msg";
 
 export function parseTextOptions(v: unknown): string[] {
   const o = asObject(v, "text options");
@@ -13,19 +14,19 @@ export function parseTextOptions(v: unknown): string[] {
     .map((x) => (typeof x === "string" ? x : optString(asObject(x, "an option").text)))
     .map((s) => s.replace(/\r/g, "").trim())
     .filter(Boolean);
-  if (!list.length) throw new AiError("The model didn't return any text. Try again with more detail.", "format");
+  if (!list.length) throw new AiError(msg("The model didn't return any text. Try again with more detail."), "format");
   return [...new Set(list)].slice(0, 6);
 }
 
 export function suggestTextAction(current: string, apply: (text: string) => void) {
   return defineAiAction<string[]>({
     id: "suggest-text",
-    label: "Suggest text",
-    description: "Describe the picture and what the text is for; you get short options to place on it. The image is not sent.",
+    label: msg("Suggest text"),
+    description: msg("Describe the picture and what the text is for; you get short options to place on it. The image is not sent."),
     input: {
-      label: "Picture and purpose",
+      label: msg("Picture and purpose"),
       required: true,
-      placeholder: "e.g. sunset over a beach; a caption for our holiday album",
+      placeholder: msg("e.g. sunset over a beach; a caption for our holiday album"),
       examples: ["Bakery counter photo; text for a weekend offer", "Mountain trail; an inspiring quote for a poster", "Team at a desk; a short welcome line for new hires"],
     },
     system: [
@@ -35,7 +36,7 @@ export function suggestTextAction(current: string, apply: (text: string) => void
       "Match the language of the request.",
     ].join(" "),
     prompt: (input) => {
-      if (!input.trim()) throw new AiInputError("Describe the picture and what the text is for.");
+      if (!input.trim()) throw new AiInputError(msg("Describe the picture and what the text is for."));
       return [`Suggest text for this picture: ${dataBlock("description", input, 2000)}`, current.trim() ? `The current text is: ${dataBlock("current text", current, 1000)}` : ""].filter(Boolean).join("\n\n");
     },
     output: {
@@ -43,7 +44,7 @@ export function suggestTextAction(current: string, apply: (text: string) => void
       parse: parseTextOptions,
     },
     apply: (list) => list[0] && apply(list[0]),
-    applyLabel: "Use the first option",
+    applyLabel: msg("Use the first option"),
     maxOutput: 600,
   });
 }

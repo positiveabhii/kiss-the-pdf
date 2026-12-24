@@ -9,21 +9,24 @@ import { num } from "@/features/tools/kit/format";
 import { compileRegex, RegexSyntaxError, toCsv, type DelimiterMode, type RegexJob, type SplitOptions } from "./regex-core";
 import { useRegexJob } from "./regex-runner";
 import { PatternInput } from "./regex-ui";
+import { useT } from "@/i18n/client";
+import { errorText } from "./ui-error";
 
 const SAMPLE = "apples, bananas;cherries |  dates,,elderberries ; figs";
 
 const DELIMITERS: { value: DelimiterMode; label: string; help: string }[] = [
-  { value: "drop", label: "Remove them", help: "Delimiters are dropped, like String.split without capture groups." },
-  { value: "separate", label: "Keep as separate items", help: "Each delimiter becomes its own item between the pieces." },
-  { value: "previous", label: "Attach to the piece before", help: "Useful for sentences: the . ! or ? stays at the end of each sentence." },
-  { value: "next", label: "Attach to the piece after", help: "Useful for headings or markers that start each section." },
-  { value: "groups", label: "Insert capture groups (String.split)", help: "Exactly what JavaScript's String.split does: the text of every capture group in the delimiter pattern is inserted between pieces; the rest of the delimiter is dropped." },
+  { value: "drop", label: msg("Remove them"), help: msg("Delimiters are dropped, like String.split without capture groups.") },
+  { value: "separate", label: msg("Keep as separate items"), help: msg("Each delimiter becomes its own item between the pieces.") },
+  { value: "previous", label: msg("Attach to the piece before"), help: msg("Useful for sentences: the . ! or ? stays at the end of each sentence.") },
+  { value: "next", label: msg("Attach to the piece after"), help: msg("Useful for headings or markers that start each section.") },
+  { value: "groups", label: msg("Insert capture groups (String.split)"), help: msg("Exactly what JavaScript's String.split does: the text of every capture group in the delimiter pattern is inserted between pieces; the rest of the delimiter is dropped.") },
 ];
 
 type OutFormat = "lines" | "json" | "csv";
 
 /** Split text on a regex or literal delimiter, with limits, kept delimiters and clean-up. */
 export default function RegexSplitter() {
+  const t = useT();
   const [pattern, setPattern] = useState("\\s*[,;|]\\s*");
   const [flags, setFlags] = useState("");
   const [literal, setLiteral] = useState(false);
@@ -70,82 +73,82 @@ export default function RegexSplitter() {
       <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <div className="flex flex-wrap items-end gap-3">
           <SegmentedControl
-            label="Split on"
+            label={msg("Split on")}
             size="sm"
             value={literal ? "text" : "regex"}
             onChange={(v) => setLiteral(v === "text")}
             options={[
-              { value: "regex", label: "Regex" },
-              { value: "text", label: "Plain text" },
+              { value: "regex", label: msg("Regex") },
+              { value: "text", label: msg("Plain text") },
             ]}
           />
           <div className="min-w-0 flex-[1_1_380px]">
             {literal ? (
-              <Field label="Delimiter text" htmlFor="rxs-pattern">
+              <Field label={msg("Delimiter text")} htmlFor="rxs-pattern">
                 <input
                   id="rxs-pattern"
                   value={pattern}
                   onChange={(e) => setPattern(e.target.value)}
                   spellCheck={false}
-                  placeholder="e.g. , or ||"
+                  placeholder={t("e.g. , or ||")}
                   className="w-full rounded-lg border-2 border-ink bg-white px-3 py-2 font-mono text-[14px] text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 />
               </Field>
             ) : (
-              <Field label="Delimiter pattern (JavaScript regex)" htmlFor="rxs-pattern">
-                <PatternInput id="rxs-pattern" pattern={pattern} flags={flags} onPattern={setPattern} onFlags={setFlags} invalid={!!syntax} placeholder="e.g. \s*,\s*" allowedFlags={["i", "m", "s", "u", "v"]} />
+              <Field label={msg("Delimiter pattern (JavaScript regex)")} htmlFor="rxs-pattern">
+                <PatternInput id="rxs-pattern" pattern={pattern} flags={flags} onPattern={setPattern} onFlags={setFlags} invalid={!!syntax} placeholder={msg("e.g. \\s*,\\s*")} allowedFlags={["i", "m", "s", "u", "v"]} />
               </Field>
             )}
           </div>
         </div>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <Field label="Delimiters" htmlFor="rxs-delims">
+          <Field label={msg("Delimiters")} htmlFor="rxs-delims">
             <Select id="rxs-delims" value={delimiters} onChange={setDelimiters} options={DELIMITERS.map(({ value, label }) => ({ value, label }))} />
           </Field>
-          <Field label="Max splits (0 = all)" htmlFor="rxs-max">
+          <Field label={msg("Max splits (0 = all)")} htmlFor="rxs-max">
             <NumberInput id="rxs-max" value={maxSplits} min={0} step={1} onChange={(v) => setMaxSplits(Math.max(0, Math.floor(v)))} />
           </Field>
           <SegmentedControl
-            label="Output"
+            label={msg("Output")}
             size="sm"
             value={format}
             onChange={setFormat}
             options={[
-              { value: "lines", label: "Lines" },
-              { value: "json", label: "JSON array" },
+              { value: "lines", label: msg("Lines") },
+              { value: "json", label: msg("JSON array") },
               { value: "csv", label: "CSV" },
             ]}
           />
           <div className="flex flex-wrap gap-x-4 gap-y-1 pb-2">
-            <Checkbox id="rxs-trim" label="Trim each piece" checked={trim} onChange={setTrim} />
-            <Checkbox id="rxs-empty" label="Remove empty pieces" checked={removeEmpty} onChange={setRemoveEmpty} />
+            <Checkbox id="rxs-trim" label={msg("Trim each piece")} checked={trim} onChange={setTrim} />
+            <Checkbox id="rxs-empty" label={msg("Remove empty pieces")} checked={removeEmpty} onChange={setRemoveEmpty} />
           </div>
         </div>
         <p className="text-[11.5px] text-ink-muted">
-          {DELIMITERS.find((d) => d.value === delimiters)?.help}
-          {maxSplits > 0 ? ` After ${maxSplits} split${maxSplits === 1 ? "" : "s"} the rest of the text stays in the last piece.` : ""}
+          {t(DELIMITERS.find((d) => d.value === delimiters)?.help ?? "")}
+          {maxSplits > 0 ? ` ${maxSplits === 1 ? t("After {count} split the rest of the text stays in the last piece.", { count: maxSplits }) : t("After {count} splits the rest of the text stays in the last piece.", { count: maxSplits })}` : ""}
         </p>
       </div>
 
       {syntax && (
         <Notice tone="error">
-          <p className="font-semibold">{syntax.message}</p>
-          <p className="mt-1 font-mono text-[11px] text-ink-soft">Engine message: {syntax.raw}</p>
+          <p className="font-semibold">{t(syntax.message)}</p>
+          <p className="mt-1 font-mono text-[11px] text-ink-soft">{t("Engine message: {message}", { message: syntax.raw })}</p>
         </Notice>
       )}
-      {run.error && job && <Notice tone="error">{run.error}</Notice>}
+      {run.error && job && <Notice tone="error">{errorText(run.error, t)}</Notice>}
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel
-          title="Text"
+          title={msg("Text")}
           bodyClassName="p-0"
           className="h-[clamp(220px,calc(100dvh-560px),560px)]"
           actions={
             <>
               <button type="button" onClick={() => setText(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <Sparkles size={13} /> Sample
+                <Sparkles size={13} /> {t("Sample")}
               </button>
-              <button type="button" onClick={() => setText("")} disabled={!text} aria-label="Clear text" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+              <button type="button" onClick={() => setText("")} disabled={!text} aria-label={t("Clear text")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
                 <Eraser size={14} />
               </button>
             </>
@@ -155,16 +158,16 @@ export default function RegexSplitter() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             spellCheck={false}
-            aria-label="Text to split"
-            placeholder="Paste the text to split."
+            aria-label={t("Text to split")}
+            placeholder={t("Paste the text to split.")}
             className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </Panel>
         <Panel
           title={
             <span className="inline-flex items-center gap-2">
-              {pieces ? `${num(pieces.length)} piece${pieces.length === 1 ? "" : "s"}` : "Pieces"}
-              {run.busy && job && <Loader2 size={13} className="animate-spin" aria-label="Running" />}
+              {pieces ? (pieces.length === 1 ? t("{count} piece", { count: num(1) }) : t("{count} pieces", { count: num(pieces.length) })) : t("Pieces")}
+              {run.busy && job && <Loader2 size={13} className="animate-spin" aria-label={t("Running")} />}
             </span>
           }
           bodyClassName="p-0"
@@ -181,7 +184,7 @@ export default function RegexSplitter() {
               {pieces.map((p, i) => (
                 <li key={i} className="flex gap-3 border-b border-ink/10 px-3 py-1 odd:bg-white even:bg-cream/60">
                   <span className="w-8 shrink-0 text-right text-ink-muted">{i + 1}</span>
-                  <span className="min-w-0 whitespace-pre-wrap break-all text-ink">{p === "" ? <span className="italic text-ink-muted">empty</span> : p}</span>
+                  <span className="min-w-0 whitespace-pre-wrap break-all text-ink">{p === "" ? <span className="italic text-ink-muted">{t("empty")}</span> : p}</span>
                 </li>
               ))}
             </ol>
@@ -189,14 +192,14 @@ export default function RegexSplitter() {
             <textarea
               readOnly
               value={output}
-              aria-label="Split result"
-              placeholder="The pieces appear here."
+              aria-label={t("Split result")}
+              placeholder={t("The pieces appear here.")}
               className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
             />
           )}
         </Panel>
       </div>
-      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">Uses your browser&apos;s JavaScript regex engine · nothing is uploaded</p>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{t("Uses your browser's JavaScript regex engine · nothing is uploaded")}</p>
     </Workbench>
   );
 }

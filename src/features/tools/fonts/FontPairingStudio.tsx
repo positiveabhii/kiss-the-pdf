@@ -13,6 +13,8 @@ import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery"
 import { Specimen, ZipButton, nearestWeight } from "./fonts-ui";
 import { AiAssist } from "../ai-kit/AiAssist";
 import { pairingAction, type PairPick } from "./fonts-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Mode = "curated" | "generator" | "ai";
 
@@ -39,10 +41,11 @@ type View = "hero" | "article" | "card";
 const CATS: FontCategory[] = ["sans", "serif", "display", "handwriting", "mono"];
 
 function FontSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  const t = useT();
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm text-ink">
       {CATS.map((c) => (
-        <optgroup key={c} label={CATEGORY_LABELS[c]}>
+        <optgroup key={c} label={t(CATEGORY_LABELS[c])}>
           {FONTS.filter((f) => f.cat === c)
             .sort((a, b) => a.family.localeCompare(b.family))
             .map((f) => (
@@ -58,6 +61,7 @@ function FontSelect({ id, value, onChange }: { id: string; value: string; onChan
 
 /** Curated and rule-generated heading/body pairs, previewed on a hero, an article and a card. */
 export default function FontPairingStudio() {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("curated");
   const [heading, setHeading] = useState(CURATED_PAIRS[0].heading);
   const [body, setBody] = useState(CURATED_PAIRS[0].body);
@@ -68,7 +72,7 @@ export default function FontPairingStudio() {
 
   const h = FONT_BY_SLUG.get(heading)!;
   const b = FONT_BY_SLUG.get(body)!;
-  const suggestions = useMemo(() => suggestBodies(h), [h]);
+  const suggestions = useMemo(() => suggestBodies(h, undefined, undefined, t), [h, t]);
   const css = `h1, h2, h3 {\n  font-family: ${fontStack(h)};\n  font-weight: ${nearestWeight(h, hWeight)};\n}\n\nbody {\n  font-family: ${fontStack(b)};\n  line-height: 1.6;\n}\n`;
 
   const pick = (hs: string, bs: string) => {
@@ -88,21 +92,21 @@ export default function FontPairingStudio() {
           value={mode}
           onChange={setMode}
           options={[
-            { value: "curated", label: `Curated (${CURATED_PAIRS.length})` },
-            { value: "generator", label: "Generator" },
-            ...(aiPairs.length ? [{ value: "ai" as const, label: `AI (${aiPairs.length})` }] : []),
+            { value: "curated", label: t("Curated ({count})", { count: CURATED_PAIRS.length }) },
+            { value: "generator", label: msg("Generator") },
+            ...(aiPairs.length ? [{ value: "ai" as const, label: t("AI ({count})", { count: aiPairs.length }) }] : []),
           ]}
         />
         <div className="grid shrink-0 grid-cols-[1fr_auto] items-end gap-2">
           <div className="space-y-2">
-            <Field label="Heading font" htmlFor="fp-h">
+            <Field label={msg("Heading font")} htmlFor="fp-h">
               <FontSelect id="fp-h" value={heading} onChange={setHeading} />
             </Field>
-            <Field label="Body font" htmlFor="fp-b">
+            <Field label={msg("Body font")} htmlFor="fp-b">
               <FontSelect id="fp-b" value={body} onChange={setBody} />
             </Field>
           </div>
-          <button type="button" onClick={() => pick(body, heading)} aria-label="Swap heading and body" title="Swap heading and body" className="mb-1 rounded-lg border-2 border-ink bg-white p-2 text-ink shadow-chunky-sm">
+          <button type="button" onClick={() => pick(body, heading)} aria-label={t("Swap heading and body")} title={t("Swap heading and body")} className="mb-1 rounded-lg border-2 border-ink bg-white p-2 text-ink shadow-chunky-sm">
             <ArrowUpDown size={15} aria-hidden="true" />
           </button>
         </div>
@@ -123,12 +127,12 @@ export default function FontPairingStudio() {
                   </li>
                 );
               })}
-              <li className="px-1 pt-1 text-[10.5px] text-ink-muted">Suggested by AI from this library. Judge them on the preview.</li>
+              <li className="px-1 pt-1 text-[10.5px] text-ink-muted">{t("Suggested by AI from this library. Judge them on the preview.")}</li>
             </ul>
           ) : mode === "curated" ? (
             <TemplateGallery
-              title="Pairing templates"
-              templates={PAIR_TEMPLATES}
+              title={msg("Pairing templates")}
+              templates={PAIR_TEMPLATES.map((x) => ({ ...x, name: t(x.name), description: t(x.use) }))}
               selectedId={PAIR_TEMPLATES.find((p) => p.heading === heading && p.body === body)?.id}
               onSelect={(p) => pick(p.heading, p.body)}
               renderPreview={(p) => <PairThumb p={p} />}
@@ -137,7 +141,7 @@ export default function FontPairingStudio() {
             />
           ) : (
             <div className="space-y-2">
-              <p className="px-1 text-[11.5px] text-ink-soft">Body fonts that suit {h.family}, ranked by contrast, x-height, weights and script coverage:</p>
+              <p className="px-1 text-[11.5px] text-ink-soft">{t("Body fonts that suit {name}, ranked by contrast, x-height, weights and script coverage:", { name: h.family })}</p>
               <ul className="space-y-1.5">
                 {suggestions.map((s) => (
                   <li key={s.body.slug}>
@@ -150,7 +154,7 @@ export default function FontPairingStudio() {
                     </button>
                   </li>
                 ))}
-                {suggestions.length === 0 && <li className="p-2 text-xs text-ink-muted">No body font in the library covers this heading&apos;s script.</li>}
+                {suggestions.length === 0 && <li className="p-2 text-xs text-ink-muted">{t("No body font in the library covers this heading's script.")}</li>}
               </ul>
             </div>
           )}
@@ -161,22 +165,22 @@ export default function FontPairingStudio() {
         <div className="flex shrink-0 flex-wrap items-end gap-3">
           <SegmentedControl
             size="sm"
-            label="Preview"
+            label={msg("Preview")}
             value={view}
             onChange={setView}
             options={[
-              { value: "hero", label: "Hero" },
-              { value: "article", label: "Article" },
-              { value: "card", label: "Card" },
+              { value: "hero", label: msg("Hero") },
+              { value: "article", label: msg("Article") },
+              { value: "card", label: msg("Card") },
             ]}
           />
           <div className="w-56">
-            <Field label="Heading size" htmlFor="fp-scale">
+            <Field label={msg("Heading size")} htmlFor="fp-scale">
               <RangeInput id="fp-scale" value={scale} onChange={setScale} min={0.7} max={1.5} step={0.05} format={(v) => `${Math.round(v * 100)}%`} />
             </Field>
           </div>
           <label className="flex flex-col gap-1.5">
-            <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Heading weight</span>
+            <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Heading weight")}</span>
             <select value={hWeight} onChange={(e) => setHWeight(Number(e.target.value))} className="rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm text-ink">
               {h.weights.map((w) => (
                 <option key={w} value={w}>
@@ -186,9 +190,9 @@ export default function FontPairingStudio() {
             </select>
           </label>
           <span className="ml-auto flex flex-wrap items-center gap-2">
-            <AiAssist title="Font pairings with AI" actions={[pairingAction(applyAi, { heading, body })]} />
-            <CopyButton text={css} label="Copy CSS" />
-            <ZipButton fonts={heading === body ? [h] : [h, b]} label="Download both" primary />
+            <AiAssist title={msg("Font pairings with AI")} actions={[pairingAction(applyAi, { heading, body })]} />
+            <CopyButton text={css} label={msg("Copy CSS")} />
+            <ZipButton fonts={heading === body ? [h] : [h, b]} label={msg("Download both")} primary />
           </span>
         </div>
         <div className="kp-scroll min-h-0 flex-1 overflow-y-auto rounded-xl border-2 border-ink bg-white shadow-chunky-sm max-lg:max-h-[70vh]">

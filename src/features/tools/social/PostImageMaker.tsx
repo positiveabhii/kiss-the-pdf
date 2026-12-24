@@ -20,16 +20,18 @@ import { PATTERN_LABELS, PATTERNS, type Pattern } from "./tpl-visual-patterns";
 import { CanvasThumb, EditorTabs, revealPreview, TabPanel, ThumbFrame } from "./tpl-visual-ui";
 import { GuideOverlay, PresetSelect, sizeFromUrl } from "./image-ui";
 import { SIZE_BY_ID, ratioLabel } from "./platforms";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 type Design = PostDesign;
 
 /** Quick colour themes: background, gradient end, text, accent and text on accent (all AA). */
 const THEMES: { name: string; bg: string; bg2: string; fg: string; accent: string; accentInk: string }[] = [
-  { name: "Violet", bg: "#5b3df5", bg2: "#2a1a8a", fg: "#ffffff", accent: "#ffd45c", accentInk: "#1a1625" },
-  { name: "Paper", bg: "#fffaf0", bg2: "#f3ead7", fg: "#1a1625", accent: "#be123c", accentInk: "#ffffff" },
-  { name: "Night", bg: "#0f172a", bg2: "#1e3a8a", fg: "#f8fafc", accent: "#38bdf8", accentInk: "#1a1625" },
-  { name: "Mint", bg: "#9bebc2", bg2: "#ffd45c", fg: "#10231a", accent: "#1a1625", accentInk: "#ffffff" },
-  { name: "Red", bg: "#b91c1c", bg2: "#7f1d1d", fg: "#ffffff", accent: "#facc15", accentInk: "#111111" },
+  { name: msg("Violet"), bg: "#5b3df5", bg2: "#2a1a8a", fg: "#ffffff", accent: "#ffd45c", accentInk: "#1a1625" },
+  { name: msg("Paper"), bg: "#fffaf0", bg2: "#f3ead7", fg: "#1a1625", accent: "#be123c", accentInk: "#ffffff" },
+  { name: msg("Night"), bg: "#0f172a", bg2: "#1e3a8a", fg: "#f8fafc", accent: "#38bdf8", accentInk: "#1a1625" },
+  { name: msg("Mint"), bg: "#9bebc2", bg2: "#ffd45c", fg: "#10231a", accent: "#1a1625", accentInk: "#ffffff" },
+  { name: msg("Red"), bg: "#b91c1c", bg2: "#7f1d1d", fg: "#ffffff", accent: "#facc15", accentInk: "#111111" },
 ];
 
 const TEXT_KEYS = ["headline", "subtext", "handle", "eyebrow", "cta", "badge"] as const;
@@ -48,6 +50,7 @@ function startTemplate(layout?: string, template?: string): PostTemplate {
 
 /** Designs a post image from 30+ templates (or from scratch) at any social size. */
 export default function PostImageMaker({ preset, layout, template }: { preset?: string; layout?: string; template?: string }) {
+  const t = useT();
   const first = useMemo(() => startTemplate(layout, template), [layout, template]);
   const initialPreset = useMemo(() => sizeFromUrl() ?? (preset && SIZE_BY_ID.has(preset) ? preset : "instagram-portrait"), [preset]);
   const [presetId, setPresetId] = useState(initialPreset);
@@ -131,7 +134,7 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
         <>
           <div className="flex flex-wrap items-center gap-2">
             <AiAssist
-              title="AI post text"
+              title={msg("AI post text")}
               actions={[
                 {
                   ...templateFillAction(
@@ -160,23 +163,23 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
                     <div className="space-y-1.5">
                       <p className="font-display text-[17px] font-extrabold leading-tight text-ink">{r.headline}</p>
                       {r.subtext && <p className="text-[13px] text-ink-soft">{r.subtext}</p>}
-                      <p className="font-mono text-[10px] text-ink-muted">Headline {r.headline.length} characters</p>
+                      <p className="font-mono text-[10px] text-ink-muted">{t("Headline {count} characters", { count: r.headline.length })}</p>
                     </div>
                   ),
                 },
               ]}
             />
-            <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">Fill the template for your business, or write a headline.</span>
+            <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">{t("Fill the template for your business, or write a headline.")}</span>
           </div>
-          <Field label="Size" htmlFor="pm-size">
+          <Field label={msg("Size")} htmlFor="pm-size">
             <PresetSelect id="pm-size" value={presetId} onChange={setPresetId} />
           </Field>
           {presetId === "custom" && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Width (px)" htmlFor="pm-cw">
+              <Field label={msg("Width (px)")} htmlFor="pm-cw">
                 <NumberInput id="pm-cw" value={customW} min={16} max={8192} onChange={setCustomW} />
               </Field>
-              <Field label="Height (px)" htmlFor="pm-ch">
+              <Field label={msg("Height (px)")} htmlFor="pm-ch">
                 <NumberInput id="pm-ch" value={customH} min={16} max={8192} onChange={setCustomH} />
               </Field>
             </div>
@@ -186,14 +189,14 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: "templates", label: `Templates · ${POST_TEMPLATES.length}` },
-              { id: "edit", label: "Text and style" },
+              { id: "templates", label: t("Templates · {count}", { count: POST_TEMPLATES.length }) },
+              { id: "edit", label: msg("Text and style") },
             ]}
           />
           <TabPanel idBase="pm" id="templates" active={tab === "templates"}>
-            <Checkbox id="pm-keep" label="Keep the text I've typed when switching" checked={keepText} onChange={setKeepText} />
+            <Checkbox id="pm-keep" label={msg("Keep the text I've typed when switching")} checked={keepText} onChange={setKeepText} />
             <TemplateGallery
-              title="Post templates"
+              title={msg("Post templates")}
               templates={POST_TEMPLATES}
               selectedId={templateId}
               onSelect={applyTemplate}
@@ -214,12 +217,12 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
             />
           </TabPanel>
           <TabPanel idBase="pm" id="edit" active={tab === "edit"}>
-            <Field label="Layout" htmlFor="pm-layout">
-              <Select id="pm-layout" value={d.layout} onChange={(v) => set("layout", v as PostLayout)} options={POST_LAYOUTS.map((l) => ({ value: l.value, label: `${l.label}: ${l.hint}` }))} />
+            <Field label={msg("Layout")} htmlFor="pm-layout">
+              <Select id="pm-layout" value={d.layout} onChange={(v) => set("layout", v as PostLayout)} options={POST_LAYOUTS.map((l) => ({ value: l.value, label: `${t(l.label)}: ${t(l.hint)}` }))} />
             </Field>
             {fields.eyebrow && (
-              <Field label="Label above the headline" htmlFor="pm-eyebrow">
-                <TextInput id="pm-eyebrow" value={d.eyebrow} placeholder="e.g. New, Tip #3, Now hiring" onChange={(e) => set("eyebrow", e.target.value)} />
+              <Field label={msg("Label above the headline")} htmlFor="pm-eyebrow">
+                <TextInput id="pm-eyebrow" value={d.eyebrow} placeholder={t("e.g. New, Tip #3, Now hiring")} onChange={(e) => set("eyebrow", e.target.value)} />
               </Field>
             )}
             {fields.badge && (
@@ -238,27 +241,27 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
               )}
             </Field>
             {fields.cta && (
-              <Field label="Button text" htmlFor="pm-cta">
-                <TextInput id="pm-cta" value={d.cta} placeholder="e.g. Shop now" onChange={(e) => set("cta", e.target.value)} />
+              <Field label={msg("Button text")} htmlFor="pm-cta">
+                <TextInput id="pm-cta" value={d.cta} placeholder={t("e.g. Shop now")} onChange={(e) => set("cta", e.target.value)} />
               </Field>
             )}
-            <Field label="Handle or website" htmlFor="pm-handle">
+            <Field label={msg("Handle or website")} htmlFor="pm-handle">
               <TextInput id="pm-handle" value={d.handle} onChange={(e) => set("handle", e.target.value)} />
             </Field>
-            <Field label="Text size" htmlFor="pm-scale">
+            <Field label={msg("Text size")} htmlFor="pm-scale">
               <RangeInput id="pm-scale" min={0.6} max={1.5} step={0.05} value={d.scale} onChange={(v) => set("scale", v)} format={(v) => `${Math.round(v * 100)}%`} />
             </Field>
 
             <div className="space-y-3 border-t-2 border-ink/10 pt-3">
               <SegmentedControl
-                label="Background"
+                label={msg("Background")}
                 size="sm"
                 value={d.bgType}
                 onChange={(v) => set("bgType", v)}
                 options={[
-                  { value: "solid", label: "Colour" },
-                  { value: "gradient", label: "Gradient" },
-                  { value: "photo", label: "Photo" },
+                  { value: "solid", label: msg("Colour") },
+                  { value: "gradient", label: msg("Gradient") },
+                  { value: "photo", label: msg("Photo") },
                 ]}
               />
               {d.bgType === "photo" && (
@@ -268,83 +271,83 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
                       <FileDropZone
                         compact
                         accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                        title={photoName ? `Replace ${photoName}` : "Choose a background photo"}
+                        title={photoName ? t("Replace {name}", { name: photoName }) : msg("Choose a background photo")}
                         onFiles={async (f) => {
                           try {
                             setPhoto(await loadImage(f[0]));
                             setPhotoName(f[0].name);
                             setError("");
                           } catch (e) {
-                            setError(e instanceof Error ? e.message : "This photo couldn't be read.");
+                            setError(e instanceof Error ? e.message : msg("This photo couldn't be read."));
                           }
                         }}
-                        onRejected={() => setError("Use a PNG, JPG, WebP, GIF or AVIF photo.")}
+                        onRejected={() => setError(msg("Use a PNG, JPG, WebP, GIF or AVIF photo."))}
                       />
                     </div>
                     {photo && (
-                      <button type="button" aria-label="Remove photo" onClick={() => (setPhoto(null), setPhotoName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
+                      <button type="button" aria-label={t("Remove photo")} onClick={() => (setPhoto(null), setPhotoName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
                         <X size={16} />
                       </button>
                     )}
                   </div>
-                  <Field label="Darken photo" htmlFor="pm-dim">
+                  <Field label={msg("Darken photo")} htmlFor="pm-dim">
                     <RangeInput id="pm-dim" min={0} max={0.85} step={0.05} value={d.dim} onChange={(v) => set("dim", v)} format={(v) => `${Math.round(v * 100)}%`} />
                   </Field>
                   <div className="space-y-3">
-                    <Field label="Photo focus (left–right)" htmlFor="pm-fx">
+                    <Field label={msg("Photo focus (left–right)")} htmlFor="pm-fx">
                       <RangeInput id="pm-fx" min={0} max={1} step={0.01} value={d.focusX} onChange={(v) => set("focusX", v)} format={(v) => `${Math.round(v * 100)}%`} />
                     </Field>
-                    <Field label="Photo focus (top–bottom)" htmlFor="pm-fy">
+                    <Field label={msg("Photo focus (top–bottom)")} htmlFor="pm-fy">
                       <RangeInput id="pm-fy" min={0} max={1} step={0.01} value={d.focusY} onChange={(v) => set("focusY", v)} format={(v) => `${Math.round(v * 100)}%`} />
                     </Field>
                   </div>
                 </>
               )}
               <div className="flex flex-wrap gap-1.5">
-                {THEMES.map((t) => (
-                  <SmallButton key={t.name} onClick={() => setD((prev) => ({ ...prev, bg: t.bg, bg2: t.bg2, fg: t.fg, accent: t.accent, accentInk: t.accentInk, decoA: t.accent, decoB: t.bg2 }))}>
-                    <span className="h-3 w-3 rounded-sm border border-ink" style={{ background: `linear-gradient(135deg, ${t.bg}, ${t.bg2})` }} aria-hidden="true" />
-                    {t.name}
+                {THEMES.map((theme) => (
+                  <SmallButton key={theme.name} onClick={() => setD((prev) => ({ ...prev, bg: theme.bg, bg2: theme.bg2, fg: theme.fg, accent: theme.accent, accentInk: theme.accentInk, decoA: theme.accent, decoB: theme.bg2 }))}>
+                    <span className="h-3 w-3 rounded-sm border border-ink" style={{ background: `linear-gradient(135deg, ${theme.bg}, ${theme.bg2})` }} aria-hidden="true" />
+                    {t(theme.name)}
                   </SmallButton>
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {d.bgType !== "photo" && <ColorField id="pm-bg" label="Background" value={d.bg} onChange={(v) => set("bg", v)} />}
-                {d.bgType === "gradient" && <ColorField id="pm-bg2" label="Gradient end" value={d.bg2} onChange={(v) => set("bg2", v)} />}
-                <ColorField id="pm-fg" label="Text" value={d.fg} onChange={(v) => set("fg", v)} />
-                <ColorField id="pm-accent" label="Accent" value={d.accent} onChange={(v) => set("accent", v)} />
-                <ColorField id="pm-accent-ink" label="Text on accent" value={d.accentInk} onChange={(v) => set("accentInk", v)} />
+                {d.bgType !== "photo" && <ColorField id="pm-bg" label={msg("Background")} value={d.bg} onChange={(v) => set("bg", v)} />}
+                {d.bgType === "gradient" && <ColorField id="pm-bg2" label={msg("Gradient end")} value={d.bg2} onChange={(v) => set("bg2", v)} />}
+                <ColorField id="pm-fg" label={msg("Text")} value={d.fg} onChange={(v) => set("fg", v)} />
+                <ColorField id="pm-accent" label={msg("Accent")} value={d.accent} onChange={(v) => set("accent", v)} />
+                <ColorField id="pm-accent-ink" label={msg("Text on accent")} value={d.accentInk} onChange={(v) => set("accentInk", v)} />
                 {(d.layout === "card" || d.layout === "review") && (
                   <>
-                    <ColorField id="pm-panel" label="Card" value={d.panel} onChange={(v) => set("panel", v)} />
-                    <ColorField id="pm-panel-ink" label="Text on card" value={d.panelInk} onChange={(v) => set("panelInk", v)} />
+                    <ColorField id="pm-panel" label={msg("Card")} value={d.panel} onChange={(v) => set("panel", v)} />
+                    <ColorField id="pm-panel-ink" label={msg("Text on card")} value={d.panelInk} onChange={(v) => set("panelInk", v)} />
                   </>
                 )}
               </div>
               {d.bgType === "gradient" && (
-                <Field label="Gradient angle" htmlFor="pm-angle">
+                <Field label={msg("Gradient angle")} htmlFor="pm-angle">
                   <RangeInput id="pm-angle" min={0} max={360} value={d.angle} onChange={(v) => set("angle", v)} format={(v) => `${v}°`} />
                 </Field>
               )}
               {d.bgType !== "photo" && (
                 <div className="grid grid-cols-2 items-end gap-3">
-                  <Field label="Pattern" htmlFor="pm-deco">
+                  <Field label={msg("Pattern")} htmlFor="pm-deco">
                     <Select id="pm-deco" value={d.deco} onChange={(v) => set("deco", v as Pattern)} options={PATTERNS.map((x) => ({ value: x, label: PATTERN_LABELS[x] }))} />
                   </Field>
-                  {d.deco !== "none" && <ColorField id="pm-deco-a" label="Pattern colour" value={d.decoA} onChange={(v) => set("decoA", v)} />}
+                  {d.deco !== "none" && <ColorField id="pm-deco-a" label={msg("Pattern colour")} value={d.decoA} onChange={(v) => set("decoA", v)} />}
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Headline font" htmlFor="pm-font">
+                <Field label={msg("Headline font")} htmlFor="pm-font">
                   <Select id="pm-font" value={d.font} onChange={(v) => set("font", v)} options={FONT_OPTIONS} />
                 </Field>
-                <Field label="Body font" htmlFor="pm-body-font">
+                <Field label={msg("Body font")} htmlFor="pm-body-font">
                   <Select id="pm-body-font" value={d.bodyFont} onChange={(v) => set("bodyFont", v)} options={FONT_OPTIONS} />
                 </Field>
               </div>
               <div className="flex flex-wrap gap-4">
-                <Checkbox id="pm-outline" label="Text outline" checked={d.outline} onChange={(v) => set("outline", v)} />
-                <Checkbox id="pm-upper" label="Headline in capitals" checked={d.uppercase} onChange={(v) => set("uppercase", v)} />
+                <Checkbox id="pm-outline" label={msg("Text outline")} checked={d.outline} onChange={(v) => set("outline", v)} />
+                <Checkbox id="pm-upper" label={msg("Headline in capitals")} checked={d.uppercase} onChange={(v) => set("uppercase", v)} />
               </div>
             </div>
           </TabPanel>
@@ -352,29 +355,29 @@ export default function PostImageMaker({ preset, layout, template }: { preset?: 
       }
     >
       <Panel
-        title={`Preview · ${W}×${H}${ok ? ` · ${ratioLabel(W, H)}` : ""}`}
+        title={`${t("Preview")} · ${W}×${H}${ok ? ` · ${ratioLabel(W, H)}` : ""}`}
         bodyClassName="bg-cream p-2"
-        actions={p?.safe ? <Checkbox id="pm-safe" label="Safe area" checked={showSafe} onChange={setShowSafe} /> : undefined}
+        actions={p?.safe ? <Checkbox id="pm-safe" label={msg("Safe area")} checked={showSafe} onChange={setShowSafe} /> : undefined}
       >
         {ok ? (
           <div className="flex justify-center">
             <div className="relative" style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc(56dvh * ${(W / H).toFixed(4)}))` }}>
-              <canvas id="pm-preview" ref={ref} role="img" aria-label={`Post image: ${d.headline}`} className="block h-full w-full rounded-md border-2 border-ink" />
+              <canvas id="pm-preview" ref={ref} role="img" aria-label={t("Post image: {text}", { text: d.headline })} className="block h-full w-full rounded-md border-2 border-ink" />
               <GuideOverlay width={W} height={H} preset={p} showSafe={showSafe} showRound={false} />
             </div>
           </div>
         ) : (
-          <p className="p-6 text-center text-sm text-ink-muted">{customError}</p>
+          <p className="p-6 text-center text-sm text-ink-muted">{t(customError)}</p>
         )}
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download PNG" fileName={`${fileBase}.png`} onError={setError} disabled={!ok} make={() => exportAs("image/png")} />
+        <ExportButton primary label={t("Download PNG")} fileName={`${fileBase}.png`} onError={setError} disabled={!ok} make={() => exportAs("image/png")} />
         <ExportButton label="JPG" fileName={`${fileBase}.jpg`} onError={setError} disabled={!ok} make={() => exportAs("image/jpeg")} />
         <span className="min-w-0 flex-1 text-[11px] text-ink-muted">
-          {current ? `Template: ${current.name}. ` : ""}Fonts are bundled with the site. The safe-area guide is not exported.
+          {current ? `${t("Template: {name}.", { name: current.name })} ` : ""}{t("Fonts are bundled with the site. The safe-area guide is not exported.")}
         </span>
       </div>
-      {d.bgType === "photo" && !photo && <p className="text-[11px] text-ink-muted">Choose a background photo; until then the colour is used.</p>}
+      {d.bgType === "photo" && !photo && <p className="text-[11px] text-ink-muted">{t("Choose a background photo; until then the colour is used.")}</p>}
       <ErrorText>{error}</ErrorText>
     </SplitTool>
   );

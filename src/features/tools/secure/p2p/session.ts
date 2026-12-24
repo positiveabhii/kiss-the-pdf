@@ -49,6 +49,7 @@ import {
   type Role,
   type Session,
 } from "./crypto";
+import { msg } from "@/i18n/msg";
 
 export const VERSION = 1;
 
@@ -145,9 +146,9 @@ export function sanitizeFileName(name: unknown): string {
 
 /** Validates the sender's announcement. Throws ProtocolError when it is unusable. */
 export function parseMeta(v: unknown): FileMeta {
-  if (!v || typeof v !== "object") throw new ProtocolError("The sender's file details were malformed.");
+  if (!v || typeof v !== "object") throw new ProtocolError(msg("The sender's file details were malformed."));
   const o = v as Record<string, unknown>;
-  if (typeof o.size !== "number" || !Number.isSafeInteger(o.size) || o.size < 0) throw new ProtocolError("The sender announced an invalid file size.");
+  if (typeof o.size !== "number" || !Number.isSafeInteger(o.size) || o.size < 0) throw new ProtocolError(msg("The sender announced an invalid file size."));
   const type = typeof o.type === "string" && o.type.length <= 200 && /^[\w.+-]+\/[\w.+-]+(\s*;.*)?$/.test(o.type) ? o.type : "";
   const lastModified = typeof o.lastModified === "number" && Number.isFinite(o.lastModified) ? o.lastModified : Date.now();
   return { name: sanitizeFileName(o.name), size: o.size, type, lastModified };
@@ -159,7 +160,7 @@ const parseJson = (b: Uint8Array): Record<string, unknown> => {
     const v = JSON.parse(fromUtf8(b));
     return v && typeof v === "object" ? v : {};
   } catch {
-    throw new ProtocolError("The other device sent a malformed message.");
+    throw new ProtocolError(msg("The other device sent a malformed message."));
   }
 };
 
@@ -218,26 +219,26 @@ abstract class Peer<S extends { phase: string }> {
   protected abstract cleanup(): Promise<void>;
 
   private async handleRaw(frame: Uint8Array) {
-    if (frame.length < 1) throw new ProtocolError("Empty message.");
+    if (frame.length < 1) throw new ProtocolError(msg("Empty message."));
     const type = frame[0];
     if (type < 0x10) {
-      if (frame[1] !== VERSION) throw new ProtocolError("The other device runs a different version of this tool. Reload both pages and try again.");
+      if (frame[1] !== VERSION) throw new ProtocolError(msg("The other device runs a different version of this tool. Reload both pages and try again."));
       return this.handle(type, frame.subarray(2));
     }
-    if (!this.session) throw new ProtocolError("Encrypted message before the key exchange.");
+    if (!this.session) throw new ProtocolError(msg("Encrypted message before the key exchange."));
     const peerDir = DIRECTION[this.role === "sender" ? "receiver" : "sender"];
     let body: Uint8Array;
     try {
       body = await open(this.session.key, peerDir, this.recvCounter++, type, frame.subarray(1));
     } catch {
-      throw new ProtocolError("A piece of data failed its integrity check, so the transfer was stopped. Nothing was saved. Try again.");
+      throw new ProtocolError(msg("A piece of data failed its integrity check, so the transfer was stopped. Nothing was saved. Try again."));
     }
     return this.handle(type, body);
   }
 
   private async peerCancelled(body: Uint8Array) {
     if (this.finished) return;
-    let message = "The other device cancelled the transfer.";
+    let message = msg("The other device cancelled the transfer.");
     try {
       const m = parseJson(body);
       if (typeof m.message === "string" && m.message.length < 300) message = m.message;
@@ -256,7 +257,7 @@ abstract class Peer<S extends { phase: string }> {
   /** Encrypts and sends in strict call order (the counter is part of every frame's IV). */
   protected sendSealed(type: number, body: Uint8Array): Promise<void> {
     const p = this.sendChain.then(async () => {
-      if (!this.session) throw new ProtocolError("No session key yet.");
+      if (!this.session) throw new ProtocolError(msg("No session key yet."));
       const sealed = await seal(this.session.key, DIRECTION[this.role], this.sendCounter++, type, body);
       this.wire.send(concatBytes(Uint8Array.of(type), sealed));
     });
@@ -273,9 +274,9 @@ abstract class Peer<S extends { phase: string }> {
   }
 
   /** Stop from this side. Tells the other device when possible. */
-  async cancel(message = "The other device cancelled the transfer.") {
+  async cancel(message = msg("The other device cancelled the transfer.")) {
     if (this.finished) return;
-    this.set({ phase: "cancelled", byPeer: false, message: "You cancelled the transfer." } as unknown as S);
+    this.set({ phase: "cancelled", byPeer: false, message: msg("You cancelled the transfer.") } as unknown as S);
     try {
       this.sendPlain(T.CANCEL, json({ message }));
     } catch {
@@ -313,14 +314,14 @@ export class SenderSession extends Peer<SenderState> {
   protected async handle(type: number, body: Uint8Array) {
     switch (type) {
       case T.COMMIT: {
-        if (this.commit || body.length !== COMMIT_BYTES) throw new ProtocolError("Unexpected key commitment.");
+        if (this.commit || body.length !== COMMIT_BYTES) throw new ProtocolError(msg("Unexpected key commitment."));
         this.commit = body.slice();
         this.sendPlain(T.HELLO, (await this.eph).publicKey);
         return;
       }
       case T.REVEAL: {
-        if (!this.commit || this.session || body.length !== PUBLIC_KEY_BYTES) throw new ProtocolError("Unexpected key.");
-        if (!(await checkCommitment(body, this.commit))) throw new ProtocolError("The other device's key didn't match its commitment. Someone may be interfering; the transfer was stopped.");
+        if (!this.commit || this.session || body.length !== PUBLIC_KEY_BYTES) throw new ProtocolError(msg("Unexpected key."));
+        if (!(await checkCommitment(body, this.commit))) throw new ProtocolError(msg("The other device's key didn't match its commitment. Someone may be interfering; the transfer was stopped."));
         const eph = await this.eph;
         this.session = await deriveSession(eph, eph.publicKey, body.slice(), this.linkKey);
         const { name, size, type: mime, lastModified } = this.file.meta;
@@ -329,21 +330,21 @@ export class SenderSession extends Peer<SenderState> {
         return;
       }
       case T.ACCEPT:
-        if (this.state.phase !== "verify") throw new ProtocolError("Unexpected accept.");
+        if (this.state.phase !== "verify") throw new ProtocolError(msg("Unexpected accept."));
         this.started = now();
         this.set({ phase: "sending", code: this.code, progress: { done: 0, total: this.file.meta.size } });
         void this.pump().catch((e) => this.fail(e));
         return;
       case T.REJECT: {
         const m = parseJson(body);
-        this.set({ phase: "rejected", message: typeof m.message === "string" && m.message.length < 500 ? m.message : "The receiver declined the file." });
+        this.set({ phase: "rejected", message: typeof m.message === "string" && m.message.length < 500 ? m.message : msg("The receiver declined the file.") });
         setTimeout(() => this.wire.close(), 250);
         return;
       }
       case T.ACK: {
         const m = parseJson(body);
         const n = Number(m.bytes);
-        if (!Number.isSafeInteger(n) || n < this.acked || n > this.sent) throw new ProtocolError("The receiver reported impossible progress.");
+        if (!Number.isSafeInteger(n) || n < this.acked || n > this.sent) throw new ProtocolError(msg("The receiver reported impossible progress."));
         this.acked = n;
         if (this.state.phase === "sending" || this.state.phase === "finishing") {
           this.set({ ...this.state, progress: { done: n, total: this.file.meta.size } });
@@ -353,14 +354,14 @@ export class SenderSession extends Peer<SenderState> {
       }
       case T.RESULT: {
         const m = parseJson(body);
-        if (this.state.phase !== "finishing") throw new ProtocolError("Unexpected result.");
+        if (this.state.phase !== "finishing") throw new ProtocolError(msg("Unexpected result."));
         if (m.ok === true) this.set({ phase: "done", code: this.code, sha256: this.sha, ms: now() - this.started });
-        else this.set({ phase: "failed", message: typeof m.message === "string" ? `The receiver couldn't save the file: ${m.message}` : "The receiver couldn't verify the file." });
+        else this.set({ phase: "failed", message: typeof m.message === "string" ? `The receiver couldn't save the file: ${m.message}` : msg("The receiver couldn't verify the file.") });
         setTimeout(() => this.wire.close(), 250);
         return;
       }
       default:
-        throw new ProtocolError("The other device sent an unexpected message.");
+        throw new ProtocolError(msg("The other device sent an unexpected message."));
     }
   }
 
@@ -370,7 +371,7 @@ export class SenderSession extends Peer<SenderState> {
     for (let offset = 0; offset < size; ) {
       const end = Math.min(size, offset + READ_BLOCK);
       const block = await this.file.read(offset, end);
-      if (block.length !== end - offset) throw new ProtocolError("The file changed or couldn't be read while sending.");
+      if (block.length !== end - offset) throw new ProtocolError(msg("The file changed or couldn't be read while sending."));
       hash.update(block);
       for (let p = 0; p < block.length; p += this.maxPayload) {
         await this.waitForRoom();
@@ -397,7 +398,7 @@ export class SenderSession extends Peer<SenderState> {
   }
 
   protected onLost() {
-    this.set({ phase: "failed", message: "The connection to the receiver was lost before the transfer finished. Nothing was delivered; try again." });
+    this.set({ phase: "failed", message: msg("The connection to the receiver was lost before the transfer finished. Nothing was delivered; try again.") });
   }
 
   protected async cleanup() {
@@ -444,7 +445,7 @@ export class ReceiverSession extends Peer<ReceiverState> {
   /** Decline (too large, wrong code, not wanted). The sender sees `message`. */
   async reject(message: string) {
     if (this.state.phase !== "offered") return;
-    this.set({ phase: "rejected", message: "You declined the file." });
+    this.set({ phase: "rejected", message: msg("You declined the file.") });
     await this.sendSealed(T.REJECT, json({ message })).catch(() => {});
     setTimeout(() => this.wire.close(), 250);
   }
@@ -452,24 +453,24 @@ export class ReceiverSession extends Peer<ReceiverState> {
   protected async handle(type: number, body: Uint8Array) {
     switch (type) {
       case T.BUSY:
-        throw new ProtocolError("The sender is busy sending this file to another device. Reload this page to try again when it has finished.");
+        throw new ProtocolError(msg("The sender is busy sending this file to another device. Reload this page to try again when it has finished."));
       case T.HELLO: {
-        if (this.session || body.length !== PUBLIC_KEY_BYTES) throw new ProtocolError("Unexpected key.");
+        if (this.session || body.length !== PUBLIC_KEY_BYTES) throw new ProtocolError(msg("Unexpected key."));
         const eph = await this.eph;
         this.sendPlain(T.REVEAL, eph.publicKey);
         this.session = await deriveSession(eph, body.slice(), eph.publicKey, this.linkKey);
         return;
       }
       case T.META: {
-        if (this.meta) throw new ProtocolError("Unexpected file details.");
+        if (this.meta) throw new ProtocolError(msg("Unexpected file details."));
         this.meta = parseMeta(parseJson(body));
         this.set({ phase: "offered", code: this.code, meta: this.meta });
         return;
       }
       case T.CHUNK: {
         if (this.wireGone) return;
-        if (this.state.phase !== "receiving" || !this.sink || !this.meta) throw new ProtocolError("Data arrived before you accepted.");
-        if (this.received + body.length > this.meta.size) throw new ProtocolError("The sender sent more data than announced.");
+        if (this.state.phase !== "receiving" || !this.sink || !this.meta) throw new ProtocolError(msg("Data arrived before you accepted."));
+        if (this.received + body.length > this.meta.size) throw new ProtocolError(msg("The sender sent more data than announced."));
         this.hash.update(body);
         await this.sink.write(body);
         this.received += body.length;
@@ -481,18 +482,18 @@ export class ReceiverSession extends Peer<ReceiverState> {
         return;
       }
       case T.DONE: {
-        if (this.state.phase !== "receiving" || !this.sink || !this.meta) throw new ProtocolError("Unexpected end of transfer.");
+        if (this.state.phase !== "receiving" || !this.sink || !this.meta) throw new ProtocolError(msg("Unexpected end of transfer."));
         const m = parseJson(body);
         const meta = this.meta;
         this.set({ phase: "verifying", code: this.code, meta });
         const sha = toHex(this.hash.digest());
         if (m.bytes !== meta.size || this.received !== meta.size) {
-          await this.sendSealed(T.RESULT, json({ ok: false, message: "the file arrived incomplete" }));
+          await this.sendSealed(T.RESULT, json({ ok: false, message: msg("the file arrived incomplete") }));
           throw new ProtocolError(`The file arrived incomplete (${this.received} of ${meta.size} bytes). Nothing was saved; try again.`);
         }
         if (m.sha256 !== sha) {
-          await this.sendSealed(T.RESULT, json({ ok: false, message: "the SHA-256 checksum didn't match" }));
-          throw new ProtocolError("The received file doesn't match the sender's SHA-256 checksum. It was discarded; try again.");
+          await this.sendSealed(T.RESULT, json({ ok: false, message: msg("the SHA-256 checksum didn't match") }));
+          throw new ProtocolError(msg("The received file doesn't match the sender's SHA-256 checksum. It was discarded; try again."));
         }
         const file = await this.sink.close();
         this.sink = null;
@@ -501,13 +502,13 @@ export class ReceiverSession extends Peer<ReceiverState> {
         return;
       }
       default:
-        throw new ProtocolError("The other device sent an unexpected message.");
+        throw new ProtocolError(msg("The other device sent an unexpected message."));
     }
   }
 
   protected onLost() {
     void this.cleanup();
-    this.set({ phase: "failed", message: "The connection to the sender was lost before the transfer finished (was the sender's tab closed?). The partial file was discarded." });
+    this.set({ phase: "failed", message: msg("The connection to the sender was lost before the transfer finished (was the sender's tab closed?). The partial file was discarded.") });
   }
 
   protected async cleanup() {

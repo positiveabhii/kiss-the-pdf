@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { fleschLabel, graphemeCount, keywordDensity, LIMITS, smsInfo, textStats, words } from "./text-core";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import type { Translate } from "@/i18n/format";
 
 const SAMPLE = `Writing for the web is different from writing for print. Readers scan before they read, so the first sentence of every paragraph has to earn the next one.
 
@@ -21,13 +22,14 @@ A word counter helps you hit a brief: a 300-word product description, a 150-char
 
 const STORE_KEY = "kp-word-counter-draft";
 
-function minutesLabel(min: number): string {
-  if (min <= 0) return "0 sec";
+function minutesLabel(min: number, t: Translate): string {
+  if (min <= 0) return t("0 sec");
   const s = Math.round(min * 60);
-  if (s < 60) return `${s} sec`;
+  if (s < 60) return t("{seconds} sec", { seconds: String(s) });
   const m = Math.floor(s / 60);
   const r = s % 60;
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min${r ? ` ${r} sec` : ""}`;
+  if (m >= 60) return t("{hours} h {minutes} min", { hours: String(Math.floor(m / 60)), minutes: String(m % 60) });
+  return `${t("{minutes} min", { minutes: String(m) })}${r ? ` ${t("{seconds} sec", { seconds: String(r) })}` : ""}`;
 }
 
 type Tab = "keywords" | "limits" | "details";
@@ -62,7 +64,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
   }, []);
   useEffect(() => {
     if (!loaded) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       try {
         if (text) localStorage.setItem(STORE_KEY, text);
         else localStorage.removeItem(STORE_KEY);
@@ -70,7 +72,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         /* storage blocked or full */
       }
     }, 400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [text, loaded]);
 
   const stats = useMemo(() => textStats(deferred, Number(wpm)), [deferred, wpm]);
@@ -95,8 +97,8 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
       ];
 
   const onSelect = (e: React.SyntheticEvent<HTMLTextAreaElement>) => {
-    const t = e.currentTarget;
-    setSelection(t.selectionEnd > t.selectionStart ? t.value.slice(t.selectionStart, t.selectionEnd) : "");
+    const el = e.currentTarget;
+    setSelection(el.selectionEnd > el.selectionStart ? el.value.slice(el.selectionStart, el.selectionEnd) : "");
   };
 
   return (
@@ -164,11 +166,11 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
           className="kp-scroll min-h-0 w-full flex-1 resize-none bg-white p-4 text-[15px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
         />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t-2 border-ink bg-cream px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-soft" aria-live="polite">
-          <span>{num(stats.words, 0)} words</span>
-          <span>{num(stats.characters, 0)} chars</span>
+          <span>{t("{count} words", { count: num(stats.words, 0) })}</span>
+          <span>{t("{count} chars", { count: num(stats.characters, 0) })}</span>
           {selStats && (
             <span className="rounded bg-butter px-1.5 text-ink">
-              Selected: {num(selStats.words, 0)} words · {num(selStats.chars, 0)} chars
+              {t("Selected: {words} words · {chars} chars", { words: num(selStats.words, 0), chars: num(selStats.chars, 0) })}
             </span>
           )}
           <span className="ml-auto normal-case tracking-normal text-ink-muted">{t("Draft saved in this browser only")}</span>
@@ -179,7 +181,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         <div className="grid grid-cols-2 gap-2">
           {primary.map((p, i) => (
             <div key={p.label} className={cn("rounded-xl border-2 border-ink px-3 py-2.5 shadow-chunky-sm", i === 0 ? "bg-butter" : "bg-white")}>
-              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-soft">{p.label}</p>
+              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-soft">{t(p.label)}</p>
               <p className="font-display text-[clamp(1.4rem,3vw,2rem)] font-extrabold leading-tight text-ink" aria-live="polite">
                 {num(p.value, 0)}
               </p>
@@ -190,11 +192,11 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         <div className="grid grid-cols-2 gap-2 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
           <div>
             <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Reading time")}</p>
-            <p className="font-display text-lg font-extrabold text-ink">{minutesLabel(stats.readingMinutes)}</p>
+            <p className="font-display text-lg font-extrabold text-ink">{minutesLabel(stats.readingMinutes, t)}</p>
           </div>
           <div>
             <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Speaking time")}</p>
-            <p className="font-display text-lg font-extrabold text-ink">{minutesLabel(stats.speakingMinutes)}</p>
+            <p className="font-display text-lg font-extrabold text-ink">{minutesLabel(stats.speakingMinutes, t)}</p>
           </div>
           <div className="col-span-2 flex items-center gap-2">
             <label htmlFor="wc-wpm" className="text-[11px] font-semibold text-ink-soft">
@@ -216,9 +218,9 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         <div className="flex flex-wrap gap-1" role="tablist" aria-label={t("Analysis")}>
           {(
             [
-              ["keywords", "Keyword density"],
-              ["limits", "Limits"],
-              ["details", "Details"],
+              ["keywords", msg("Keyword density")],
+              ["limits", msg("Limits")],
+              ["details", msg("Details")],
             ] as [Tab, string][]
           ).map(([id, label]) => (
             <button
@@ -229,7 +231,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
               onClick={() => setTab(id)}
               className={cn("rounded-lg border-2 border-ink px-3 py-1 text-xs font-bold", tab === id ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -274,7 +276,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 <label htmlFor="wc-target" className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">
                   {t("Check against")}
                 </label>
-                <Select id="wc-target" value={target} onChange={setTarget} options={LIMITS.map((l) => ({ value: l.id, label: `${l.label} (${num(l.limit, 0)})` }))} />
+                <Select id="wc-target" value={target} onChange={setTarget} options={LIMITS.map((l) => ({ value: l.id, label: `${t(l.label)} (${num(l.limit, 0)})` }))} />
               </div>
               <p className={cn("mt-2 font-display text-2xl font-extrabold", targetCount > targetDef.limit ? "text-coral" : "text-ink")}>
                 {num(targetCount, 0)} <span className="text-base text-ink-muted">/ {num(targetDef.limit, 0)}</span>
@@ -283,8 +285,8 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 <div className={cn("h-full", targetCount > targetDef.limit ? "bg-coral" : targetCount > targetDef.limit * 0.9 ? "bg-butter" : "bg-mint")} style={{ width: `${Math.min(100, (targetCount / targetDef.limit) * 100)}%` }} />
               </div>
               <p className="mt-1.5 text-xs text-ink-soft">
-                {targetCount > targetDef.limit ? `${num(targetCount - targetDef.limit, 0)} over the limit. ` : `${num(targetDef.limit - targetCount, 0)} left. `}
-                {targetDef.note}
+                {targetCount > targetDef.limit ? t("{count} over the limit.", { count: num(targetCount - targetDef.limit, 0) }) : t("{count} left.", { count: num(targetDef.limit - targetCount, 0) })}{" "}
+                {t(targetDef.note)}
               </p>
             </div>
             <ul className="space-y-1.5 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
@@ -293,7 +295,7 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
                 const over = c > l.limit;
                 return (
                   <li key={l.id} className="flex items-center gap-2 text-xs">
-                    <span className="w-36 shrink-0 truncate font-semibold text-ink">{l.label}</span>
+                    <span className="w-36 shrink-0 truncate font-semibold text-ink">{t(l.label)}</span>
                     <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full border border-ink bg-cream" aria-hidden="true">
                       <span className={cn("block h-full", over ? "bg-coral" : "bg-violet")} style={{ width: `${Math.min(100, (c / l.limit) * 100)}%` }} />
                     </span>
@@ -306,14 +308,13 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
               <li className="flex items-center gap-2 border-t border-ink/10 pt-1.5 text-xs">
                 <span className="w-36 shrink-0 font-semibold text-ink">SMS</span>
                 <span className="min-w-0 flex-1 text-ink-soft">
-                  {sms.segments || 0} message{sms.segments === 1 ? "" : "s"} · {sms.encoding} · {sms.units} / {sms.perSegment} per part
+                  {sms.segments === 1 ? t("1 message") : t("{count} messages", { count: sms.segments || 0 })} · {sms.encoding} · {t("{units} / {perSegment} per part", { units: sms.units, perSegment: sms.perSegment })}
                 </span>
               </li>
             </ul>
             {sms.encoding === "Unicode" && sms.units > 0 && (
               <Notice>
-                SMS switched to Unicode (70 characters per message) because of: {sms.nonGsm.slice(0, 8).join(" ")}
-                {sms.nonGsm.length > 8 ? " …" : ""}. Replace curly quotes or emoji to fit 160.
+                {t("SMS switched to Unicode (70 characters per message) because of: {characters}. Replace curly quotes or emoji to fit 160.", { characters: `${sms.nonGsm.slice(0, 8).join(" ")}${sms.nonGsm.length > 8 ? " …" : ""}` })}
               </Notice>
             )}
           </div>
@@ -322,17 +323,17 @@ export default function WordCounter({ mode = "words" }: { mode?: string }) {
         {tab === "details" && (
           <dl className="grid grid-cols-2 gap-2">
             {[
-              ["Unique words", num(stats.uniqueWords, 0)],
-              ["Characters (no spaces)", num(stats.charactersNoSpaces, 0)],
-              ["Lines", num(stats.lines, 0)],
-              ["Avg word length", `${num(stats.avgWordLength, 1)} chars`],
-              ["Avg sentence", `${num(stats.avgSentenceWords, 1)} words`],
-              ["Size (UTF-8)", `${num(stats.bytesUtf8, 0)} bytes`],
-              ["Longest word", stats.longestWord || "—"],
-              ["Readability", stats.flesch === null ? "Add more text" : `${num(stats.flesch, 0)} · ${fleschLabel(stats.flesch)}`],
+              [msg("Unique words"), num(stats.uniqueWords, 0)],
+              [msg("Characters (no spaces)"), num(stats.charactersNoSpaces, 0)],
+              [msg("Lines"), num(stats.lines, 0)],
+              [msg("Avg word length"), t("{count} chars", { count: num(stats.avgWordLength, 1) })],
+              [msg("Avg sentence"), t("{count} words", { count: num(stats.avgSentenceWords, 1) })],
+              [msg("Size (UTF-8)"), t("{count} bytes", { count: num(stats.bytesUtf8, 0) })],
+              [msg("Longest word"), stats.longestWord || "—"],
+              [msg("Readability"), stats.flesch === null ? t("Add more text") : `${num(stats.flesch, 0)} · ${t(fleschLabel(stats.flesch))}`],
             ].map(([k, v]) => (
               <div key={k} className="min-w-0 rounded-lg border-2 border-ink bg-white px-3 py-2">
-                <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">{k}</dt>
+                <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t(k)}</dt>
                 <dd className="mt-0.5 break-words font-display text-[15px] font-extrabold text-ink">{v}</dd>
               </div>
             ))}

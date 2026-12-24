@@ -1,4 +1,6 @@
 /**
+import { msg } from "@/i18n/msg";
+import { UiError } from "../developer/ui-error";
  * WOFF 1.0 (W3C Recommendation, 2012) encoder and decoder for TrueType/OpenType (sfnt) fonts.
  * Tables are zlib-compressed with the browser's CompressionStream("deflate"); a table is stored
  * uncompressed when compression would not make it smaller, as the spec requires.
@@ -31,12 +33,12 @@ export function sniffFont(bytes: Uint8Array): "ttf" | "otf" | "woff" | "woff2" |
 /** Reads the table directory of a TrueType/OpenType file. */
 export function parseSfnt(bytes: Uint8Array): Sfnt {
   const kind = sniffFont(bytes);
-  if (kind === "woff" || kind === "woff2") throw new Error("This file is already a web font (WOFF/WOFF2). Choose a .ttf or .otf file.");
-  if (kind === "ttc") throw new Error("Font collections (.ttc) contain several fonts and can't be converted to one WOFF. Extract a single font first.");
-  if (kind === null) throw new Error("This doesn't look like a TrueType or OpenType font (.ttf or .otf).");
+  if (kind === "woff" || kind === "woff2") throw new Error(msg("This file is already a web font (WOFF/WOFF2). Choose a .ttf or .otf file."));
+  if (kind === "ttc") throw new Error(msg("Font collections (.ttc) contain several fonts and can't be converted to one WOFF. Extract a single font first."));
+  if (kind === null) throw new Error(msg("This doesn't look like a TrueType or OpenType font (.ttf or .otf)."));
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const numTables = view.getUint16(4);
-  if (numTables === 0 || 12 + numTables * 16 > bytes.length) throw new Error("The font's table directory is damaged.");
+  if (numTables === 0 || 12 + numTables * 16 > bytes.length) throw new Error(msg("The font's table directory is damaged."));
   const tables: SfntTable[] = [];
   for (let i = 0; i < numTables; i++) {
     const p = 12 + i * 16;
@@ -44,7 +46,7 @@ export function parseSfnt(bytes: Uint8Array): Sfnt {
     const checksum = view.getUint32(p + 4);
     const offset = view.getUint32(p + 8);
     const length = view.getUint32(p + 12);
-    if (offset + length > bytes.length) throw new Error(`The font is truncated: table "${tag}" runs past the end of the file.`);
+    if (offset + length > bytes.length) throw new UiError(msg("The font is truncated: table \"{tag}\" runs past the end of the file."), { tag });
     tables.push({ tag, checksum, data: bytes.subarray(offset, offset + length) });
   }
   return { flavor: view.getUint32(0), tables };
@@ -95,9 +97,9 @@ export async function sfntToWoff(bytes: Uint8Array): Promise<Uint8Array> {
 
 /** Decodes a WOFF 1.0 file back to its sfnt tables (used to verify output). */
 export async function woffToSfnt(bytes: Uint8Array): Promise<Sfnt & { totalSfntSize: number }> {
-  if (sniffFont(bytes) !== "woff") throw new Error("Not a WOFF file.");
+  if (sniffFont(bytes) !== "woff") throw new Error(msg("Not a WOFF file."));
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (v.getUint32(8) !== bytes.length) throw new Error("WOFF length field does not match the file size.");
+  if (v.getUint32(8) !== bytes.length) throw new Error(msg("WOFF length field does not match the file size."));
   const n = v.getUint16(12);
   const tables: SfntTable[] = [];
   for (let i = 0; i < n; i++) {
@@ -108,7 +110,7 @@ export async function woffToSfnt(bytes: Uint8Array): Promise<Sfnt & { totalSfntS
     const orig = v.getUint32(p + 12);
     const raw = bytes.subarray(off, off + comp);
     const data = comp === orig ? raw : await zlibDecompress(raw);
-    if (data.length !== orig) throw new Error(`Table ${tag} decompressed to the wrong size.`);
+    if (data.length !== orig) throw new UiError(msg("Table {tag} decompressed to the wrong size."), { tag });
     tables.push({ tag, checksum: v.getUint32(p + 16), data });
   }
   return { flavor: v.getUint32(4), tables, totalSfntSize: v.getUint32(16) };

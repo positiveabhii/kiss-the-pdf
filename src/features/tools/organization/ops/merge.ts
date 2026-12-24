@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument } from "pdf-lib";
 
 import { loadPdf, savePdf, UserFacingError } from "../../core/pdf-io";
@@ -17,7 +18,7 @@ export async function mergePdfs(
   inputs: MergeInput[],
   opts: OpOptions = {}
 ): Promise<{ data: Uint8Array; pageCount: number }> {
-  if (inputs.length === 0) throw new UserFacingError("Add at least one PDF.");
+  if (inputs.length === 0) throw new UserFacingError(msg("Add at least one PDF."));
   const sources: PDFDocument[] = [];
   const plan: PagePlanItem[] = [];
   for (let s = 0; s < inputs.length; s++) {

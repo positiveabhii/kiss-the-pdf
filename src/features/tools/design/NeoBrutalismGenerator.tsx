@@ -38,20 +38,20 @@ export default function NeoBrutalismGenerator() {
             selectedId={templateId}
             onSelect={applyTemplate}
             previewClassName="aspect-[4/3]"
-            renderPreview={(t) => (
-              <div className="flex h-full w-full items-center justify-center" style={{ background: t.stage }}>
+            renderPreview={(tpl) => (
+              <div className="flex h-full w-full items-center justify-center" style={{ background: tpl.stage }}>
                 <div
                   className="w-[64%] px-2 py-1.5"
                   style={{
-                    background: t.o.bg,
-                    color: t.o.text,
-                    border: `${Math.min(3, t.o.borderWidth)}px solid ${t.o.border}`,
-                    borderRadius: Math.min(t.o.radius, 14),
-                    boxShadow: brutalShadow({ offsetX: Math.round(t.o.offsetX / 2), offsetY: Math.round(t.o.offsetY / 2), shadow: t.o.shadow }),
+                    background: tpl.o.bg,
+                    color: tpl.o.text,
+                    border: `${Math.min(3, tpl.o.borderWidth)}px solid ${tpl.o.border}`,
+                    borderRadius: Math.min(tpl.o.radius, 14),
+                    boxShadow: brutalShadow({ offsetX: Math.round(tpl.o.offsetX / 2), offsetY: Math.round(tpl.o.offsetY / 2), shadow: tpl.o.shadow }),
                   }}
                 >
                   <span className="block font-display text-[11px] font-extrabold leading-tight">{t("Aa Bold")}</span>
-                  <span className="mt-1 block h-1 w-3/4 rounded-full" style={{ background: t.o.text, opacity: 0.5 }} />
+                  <span className="mt-1 block h-1 w-3/4 rounded-full" style={{ background: tpl.o.text, opacity: 0.5 }} />
                 </div>
               </div>
             )}

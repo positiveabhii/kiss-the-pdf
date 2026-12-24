@@ -4,18 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, Download } from "lucide-react";
 import { Checkbox, Notice, PrimaryButton, SecondaryButton } from "@/features/tools/core/ui";
 import { Panel, StatGrid, downloadFile } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 export default function WebcamTest() {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [active, setActive] = useState(false);
   const [mirror, setMirror] = useState(true);
-  const [label, setLabel] = useState("Camera inactive");
+  const [label, setLabel] = useState<string>(msg("Camera inactive"));
   const [resolution, setResolution] = useState("—");
   const [error, setError] = useState<string | null>(null);
 
   const stopCamera = () => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setActive(false);
@@ -27,7 +30,7 @@ export default function WebcamTest() {
     setError(null);
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Camera API is unavailable in this browser context.");
+        throw new Error(msg("Camera API is unavailable in this browser context."));
       }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -35,7 +38,7 @@ export default function WebcamTest() {
       streamRef.current = stream;
       const track = stream.getVideoTracks()[0];
       if (track) {
-        setLabel(track.label || "Active Camera");
+        setLabel(track.label || msg("Active Camera"));
         const s = track.getSettings();
         if (s.width && s.height) setResolution(`${s.width} × ${s.height}${s.frameRate ? ` @ ${Math.round(s.frameRate)} fps` : ""}`);
       }
@@ -45,7 +48,7 @@ export default function WebcamTest() {
       }
       setActive(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Camera permission denied or no webcam found.");
+      setError(e instanceof Error ? e.message : msg("Camera permission denied or no webcam found."));
       stopCamera();
     }
   };
@@ -77,16 +80,16 @@ export default function WebcamTest() {
             <Checkbox label={msg("Mirror")} checked={mirror} onChange={setMirror} />
             {active && (
               <SecondaryButton onClick={capturePhoto}>
-                <Download size={14} /> Snapshot PNG
+                <Download size={14} /> {t("Snapshot PNG")}
               </SecondaryButton>
             )}
             {active ? (
               <SecondaryButton onClick={stopCamera}>
-                <CameraOff size={14} /> Stop Camera
+                <CameraOff size={14} /> {t("Stop Camera")}
               </SecondaryButton>
             ) : (
               <PrimaryButton onClick={() => void startCamera()}>
-                <Camera size={14} /> Start Webcam Test
+                <Camera size={14} /> {t("Start Webcam Test")}
               </PrimaryButton>
             )}
           </div>
@@ -101,14 +104,14 @@ export default function WebcamTest() {
               className={`h-full w-full object-contain ${mirror ? "-scale-x-100" : ""} ${active ? "block" : "hidden"}`}
             />
             {!active && (
-              <p className="px-4 text-center font-mono text-sm text-white/80">Click Start Webcam Test to check video framing, focus, and resolution.</p>
+              <p className="px-4 text-center font-mono text-sm text-white/80">{t("Click Start Webcam Test to check video framing, focus, and resolution.")}</p>
             )}
           </div>
-          {error && <Notice tone="warning">{error}</Notice>}
+          {error && <Notice tone="warning">{t(error)}</Notice>}
           <StatGrid
             columns={2}
             items={[
-              { label: msg("Camera device"), value: label },
+              { label: msg("Camera device"), value: t(label) },
               { label: msg("Stream resolution"), value: resolution },
             ]}
           />

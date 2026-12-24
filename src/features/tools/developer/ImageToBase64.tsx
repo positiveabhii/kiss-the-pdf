@@ -9,6 +9,9 @@ import { Chip, CopyButton, DownloadButton, Panel, Workbench } from "@/features/t
 import { bytes as fmtBytes, num } from "@/features/tools/kit/format";
 import { base64ToBytes, bytesToBase64, dataUrlBytes, isImageMime, parseDataUrl, sniffFileType } from "./encoding-core";
 import { asDirection, clip, OptionsBar, PANE_HEIGHT } from "./encoding-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./ui-error";
 
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/bmp,image/x-icon,image/vnd.microsoft.icon,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.bmp,.ico,.avif";
 const BIG = 100 * 1024;
@@ -27,22 +30,23 @@ function measure(src: string): Promise<{ width: number; height: number }> {
 
 /** Image → Base64 data URI with ready snippets; Base64 → image preview and download. */
 export default function ImageToBase64({ mode = "encode" }: { mode?: string }) {
+  const t = useT();
   const [dir, setDir] = useState(asDirection(mode));
   return (
     <Workbench className="space-y-3">
       <OptionsBar>
         <SegmentedControl
-          label="Direction"
+          label={msg("Direction")}
           size="sm"
           value={dir}
           onChange={setDir}
           options={[
-            { value: "encode", label: "Image → Base64" },
-            { value: "decode", label: "Base64 → Image" },
+            { value: "encode", label: msg("Image → Base64") },
+            { value: "decode", label: msg("Base64 → Image") },
           ]}
         />
         <p className="max-w-md pb-1 text-[11px] text-ink-muted">
-          {dir === "encode" ? "PNG, JPG, GIF, WebP, SVG, BMP, ICO and AVIF. The image never leaves your device." : "Paste a data:image URI or bare Base64. The format is detected from the first bytes."}
+          {dir === "encode" ? t("PNG, JPG, GIF, WebP, SVG, BMP, ICO and AVIF. The image never leaves your device.") : t("Paste a data:image URI or bare Base64. The format is detected from the first bytes.")}
         </p>
       </OptionsBar>
       {dir === "encode" ? <Encode /> : <Decode />}
@@ -54,6 +58,7 @@ const TABS = ["Data URI", "CSS", "HTML", "Markdown", "Base64"] as const;
 type Tab = (typeof TABS)[number];
 
 function Encode() {
+  const t = useT();
   const [img, setImg] = useState<Img | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("Data URI");
@@ -61,14 +66,14 @@ function Encode() {
 
   const load = async (f: File) => {
     if (f.size > MAX) {
-      setError(`${f.name} is ${fmtBytes(f.size)}. Images over ${fmtBytes(MAX)} make data URIs too large to be useful.`);
+      setError(t("{name} is {size}. Images over {max} make data URIs too large to be useful.", { name: f.name, size: fmtBytes(f.size), max: fmtBytes(MAX) }));
       return;
     }
     const bytes = new Uint8Array(await f.arrayBuffer());
     const sniffed = sniffFileType(bytes);
     const mime = sniffed && isImageMime(sniffed.mime) ? sniffed.mime : f.type;
     if (!isImageMime(mime)) {
-      setError(`${f.name} doesn't look like an image this tool can embed. Use the Base64 Encoder for other files.`);
+      setError(t("{name} doesn't look like an image this tool can embed. Use the Base64 Encoder for other files.", { name: f.name }));
       return;
     }
     const { width, height } = await measure(`data:${mime};base64,${bytesToBase64(bytes)}`);
@@ -92,7 +97,7 @@ function Encode() {
   if (!img) {
     return (
       <div className="space-y-3">
-        <FileDropZone accept={ACCEPT} onFiles={(fs) => void load(fs[0])} onRejected={(fs) => setError(`${fs[0]?.name ?? "That file"} isn't a supported image (PNG, JPG, GIF, WebP, SVG, BMP, ICO or AVIF).`)} title="Drop an image" subtitle="Get a Base64 data URI with CSS, HTML and Markdown snippets" formatsLabel="PNG · JPG · GIF · WebP · SVG · Converted locally" />
+        <FileDropZone accept={ACCEPT} onFiles={(fs) => void load(fs[0])} onRejected={(fs) => setError(t("{name} isn't a supported image (PNG, JPG, GIF, WebP, SVG, BMP, ICO or AVIF).", { name: fs[0]?.name ?? t("That file") }))} title={msg("Drop an image")} subtitle={msg("Get a Base64 data URI with CSS, HTML and Markdown snippets")} formatsLabel={msg("PNG · JPG · GIF · WebP · SVG · Converted locally")} />
         {error && <Notice tone="error">{error}</Notice>}
       </div>
     );
@@ -103,11 +108,11 @@ function Encode() {
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
       <Panel
-        title="Image"
+        title={msg("Image")}
         className={PANE_HEIGHT}
         bodyClassName="kp-scroll overflow-auto"
         actions={
-          <button type="button" onClick={() => setImg(null)} aria-label="Remove image" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+          <button type="button" onClick={() => setImg(null)} aria-label={t("Remove image")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
             <X size={14} />
           </button>
         }
@@ -119,16 +124,16 @@ function Encode() {
           </div>
           <p className="break-all text-sm font-bold text-ink">{img.name}</p>
           <dl className="grid grid-cols-2 gap-2">
-            <Info label="Format" value={img.mime.replace("image/", "").toUpperCase()} />
-            <Info label="Dimensions" value={img.width ? `${img.width} × ${img.height}` : "Unknown"} />
-            <Info label="File size" value={fmtBytes(img.bytes.length)} />
+            <Info label={t("Format")} value={img.mime.replace("image/", "").toUpperCase()} />
+            <Info label={t("Dimensions")} value={img.width ? `${img.width} × ${img.height}` : t("Unknown")} />
+            <Info label={t("File size")} value={fmtBytes(img.bytes.length)} />
             <Info label="Data URI" value={`${fmtBytes(uri.length)} (+${overhead}%)`} />
           </dl>
-          <Field label="Alt text" htmlFor="img64-alt">
-            <TextInput id="img64-alt" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="Describe the image" />
+          <Field label={msg("Alt text")} htmlFor="img64-alt">
+            <TextInput id="img64-alt" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder={t("Describe the image")} />
           </Field>
-          {img.bytes.length > BIG && <Notice tone="warning">At {fmtBytes(img.bytes.length)} this image is large for inlining. Data URIs suit small icons and sprites; bigger images load faster as normal files the browser can cache.</Notice>}
-          <FileDropZone compact accept={ACCEPT} onFiles={(fs) => void load(fs[0])} title="Choose another image" />
+          {img.bytes.length > BIG && <Notice tone="warning">{t("At {size} this image is large for inlining. Data URIs suit small icons and sprites; bigger images load faster as normal files the browser can cache.", { size: fmtBytes(img.bytes.length) })}</Notice>}
+          <FileDropZone compact accept={ACCEPT} onFiles={(fs) => void load(fs[0])} title={msg("Choose another image")} />
           {error && <Notice tone="error">{error}</Notice>}
         </div>
       </Panel>
@@ -137,9 +142,9 @@ function Encode() {
         bodyClassName="p-0"
         title={
           <span className="flex flex-wrap gap-1.5 normal-case tracking-normal">
-            {TABS.map((t) => (
-              <Chip key={t} active={t === tab} onClick={() => setTab(t)}>
-                {t}
+            {TABS.map((name) => (
+              <Chip key={name} active={name === tab} onClick={() => setTab(name)}>
+                {name}
               </Chip>
             ))}
           </span>
@@ -148,7 +153,7 @@ function Encode() {
       >
         <pre className="kp-scroll h-full overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-[12px] leading-relaxed text-ink">
           {shown}
-          {clipped && <span className="block pt-2 font-sans text-xs font-bold text-ink-muted">Showing the first {num(shown.length)} of {num(current.length)} characters. Copy includes everything.</span>}
+          {clipped && <span className="block pt-2 font-sans text-xs font-bold text-ink-muted">{t("Showing the first {shown} of {total} characters. Copy includes everything.", { shown: num(shown.length), total: num(current.length) })}</span>}
         </pre>
       </Panel>
     </div>
@@ -156,6 +161,7 @@ function Encode() {
 }
 
 function Decode() {
+  const t = useT();
   const [input, setInput] = useState("");
   const [dims, setDims] = useState<{ width: number; height: number } | null>(null);
 
@@ -168,13 +174,13 @@ function Decode() {
       const sniffed = sniffFileType(bytes);
       const mime = sniffed?.mime ?? d?.mime ?? "";
       if (!isImageMime(mime)) {
-        return { ok: false, error: sniffed ? `This decodes to a ${sniffed.label}, not an image. Use the Base64 Encoder to download it as a file.` : "This decodes fine, but the data isn't a recognised image format (PNG, JPG, GIF, WebP, SVG, BMP, ICO or AVIF)." };
+        return { ok: false, error: sniffed ? t("This decodes to a {type}, not an image. Use the Base64 Encoder to download it as a file.", { type: t(sniffed.label) }) : t("This decodes fine, but the data isn't a recognised image format (PNG, JPG, GIF, WebP, SVG, BMP, ICO or AVIF).") };
       }
       return { ok: true, bytes, mime, ext: sniffed?.ext ?? mime.split("/")[1].replace("svg+xml", "svg"), uri: `data:${mime};base64,${bytesToBase64(bytes)}` };
     } catch (e) {
-      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+      return { ok: false, error: errorText(e, t) };
     }
-  }, [input]);
+  }, [input, t]);
 
   const ok = result?.ok ? result : null;
   const uri = ok?.uri ?? "";
@@ -189,37 +195,37 @@ function Decode() {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 lg:grid-cols-2">
-        <Panel title="Base64 or data URI" bodyClassName="p-0" className={PANE_HEIGHT} actions={<button type="button" onClick={() => setInput("")} disabled={!input} className="rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30">Clear</button>}>
+        <Panel title={msg("Base64 or data URI")} bodyClassName="p-0" className={PANE_HEIGHT} actions={<button type="button" onClick={() => setInput("")} disabled={!input} className="rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30">{t("Clear")}</button>}>
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             spellCheck={false}
-            aria-label="Base64 or data URI"
+            aria-label={t("Base64 or data URI")}
             placeholder="data:image/png;base64,iVBORw0KGgo…"
             className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[12px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </Panel>
         <Panel
-          title="Image"
+          title={msg("Image")}
           className={PANE_HEIGHT}
-          actions={ok ? <DownloadButton data={() => new Blob([ok.bytes as BlobPart], { type: ok.mime })} fileName={`image.${ok.ext}`} label={`Download .${ok.ext}`} /> : undefined}
+          actions={ok ? <DownloadButton data={() => new Blob([ok.bytes as BlobPart], { type: ok.mime })} fileName={`image.${ok.ext}`} label={t("Download .{ext}", { ext: ok.ext })} /> : undefined}
         >
           {ok ? (
             <div className="flex h-full flex-col gap-3">
               <div className="kp-checker flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-lg border-2 border-ink">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local data URI preview */}
-                <img src={ok.uri} alt="Decoded image" className="max-h-full max-w-full object-contain" />
+                <img src={ok.uri} alt={t("Decoded image")} className="max-h-full max-w-full object-contain" />
               </div>
               <dl className="grid grid-cols-3 gap-2">
-                <Info label="Format" value={ok.ext.toUpperCase()} />
-                <Info label="Size" value={fmtBytes(ok.bytes.length)} />
-                <Info label="Pixels" value={dims && dims.width ? `${dims.width} × ${dims.height}` : "…"} />
+                <Info label={t("Format")} value={ok.ext.toUpperCase()} />
+                <Info label={t("Size")} value={fmtBytes(ok.bytes.length)} />
+                <Info label={t("Pixels")} value={dims && dims.width ? `${dims.width} × ${dims.height}` : "…"} />
               </dl>
             </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-ink-muted">
               <ImageIcon size={28} aria-hidden="true" />
-              The image appears here as soon as the data is valid.
+              {t("The image appears here as soon as the data is valid.")}
             </div>
           )}
         </Panel>

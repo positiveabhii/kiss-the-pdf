@@ -4,6 +4,8 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { MultiCalc, type CalcMode } from "@/features/tools/utilities/MultiCalc";
 import { dateToJulian, julianToDate } from "./date-extra";
 import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 
 function toJulianCompute(v: CalcValues): CalcResult {
   const raw = v.s("date");
@@ -20,16 +22,16 @@ function toJulianCompute(v: CalcValues): CalcResult {
       { label: msg("ISO Ordinal date (YYYY-DDD)"), value: r.ordinal },
       { label: msg("NASA Truncated JD (TJD)"), value: (r.jd - 2440000.5).toFixed(5) },
     ],
-    notes: ["Astronomical Julian Days start at 12:00 UTC (noon), whereas Modified Julian Date (MJD = JD − 2400000.5) starts at 00:00 UTC."],
+    notes: [msg("Astronomical Julian Days start at 12:00 UTC (noon), whereas Modified Julian Date (MJD = JD − 2400000.5) starts at 00:00 UTC.")],
   };
 }
 
-function fromJulianCompute(v: CalcValues): CalcResult {
+function fromJulianCompute(v: CalcValues, t: Translate): CalcResult {
   const jd = v.n("jd");
   const r = julianToDate(jd);
   return {
     primary: {
-      label: `Calendar date for JD ${jd}`,
+      label: t("Calendar date for JD {jd}", { jd: String(jd) }),
       value: r.isoDate,
       sub: `${r.weekday} · ${r.isoDateTime}`,
     },
@@ -41,7 +43,7 @@ function fromJulianCompute(v: CalcValues): CalcResult {
   };
 }
 
-const MODES: CalcMode[] = [
+const MODES: (Omit<CalcMode, "compute"> & { compute: (v: CalcValues, t: Translate) => CalcResult })[] = [
   {
     id: "to-jd",
     label: msg("Calendar Date → Julian"),
@@ -64,5 +66,6 @@ const MODES: CalcMode[] = [
 ];
 
 export default function JulianDateConverter({ mode }: { mode?: string }) {
-  return <MultiCalc modes={MODES} initial={mode} />;
+  const t = useT();
+  return <MultiCalc modes={MODES.map((m) => ({ ...m, compute: (v: CalcValues) => m.compute(v, t) }))} initial={mode} />;
 }

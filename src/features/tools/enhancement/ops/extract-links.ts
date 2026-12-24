@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
 /**
@@ -155,10 +156,10 @@ function csvCell(s: string | number | undefined): string {
 }
 
 export const KIND_LABEL: Record<LinkKind, string> = {
-  web: "Web / email link",
-  internal: "Internal link",
-  text: "Address in text (not clickable)",
-  other: "Other",
+  web: msg("Web / email link"),
+  internal: msg("Internal link"),
+  text: msg("Address in text (not clickable)"),
+  other: msg("Other"),
 };
 
 export function linksToCsv(links: FoundLink[]): string {

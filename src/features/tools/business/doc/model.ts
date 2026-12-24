@@ -1,3 +1,5 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 import { getTemplate, TEMPLATE_TITLES, templateDeclaration, templateFields, TEMPLATES, type DocTemplate, type ExtraKey } from "./templates";
 
 /**
@@ -113,68 +115,68 @@ export type KindConfig = {
 
 export const KINDS: Record<DocKind, KindConfig> = {
   invoice: {
-    title: "Invoice", gstTitle: "Tax Invoice", prefix: "INV-", numberLabel: "Invoice no.", dateLabel: "Invoice date", dueLabel: "Due date", dueDays: 15,
-    referenceLabel: "PO number", extra1Label: null, extra2Label: null, fromLabel: "From", toLabel: "Bill to", shipToLabel: "Ship to",
-    itemMode: "standard", taxes: true, totalLabel: "Total", paidLabel: "Amount paid", balanceLabel: "Balance due", paidByDefault: false, bank: true,
+    title: msg("Invoice"), gstTitle: "Tax Invoice", prefix: "INV-", numberLabel: msg("Invoice no."), dateLabel: msg("Invoice date"), dueLabel: msg("Due date"), dueDays: 15,
+    referenceLabel: msg("PO number"), extra1Label: null, extra2Label: null, fromLabel: msg("From"), toLabel: msg("Bill to"), shipToLabel: msg("Ship to"),
+    itemMode: "standard", taxes: true, totalLabel: msg("Total"), paidLabel: msg("Amount paid"), balanceLabel: msg("Balance due"), paidByDefault: false, bank: true,
     defaultNotes: "Thank you for your business.", defaultTerms: "Payment is due within 15 days of the invoice date.", fileStem: "invoice",
   },
   receipt: {
-    title: "Receipt", prefix: "RCPT-", numberLabel: "Receipt no.", dateLabel: "Date", dueLabel: null, dueDays: 0,
-    referenceLabel: "Invoice no.", extra1Label: "Payment method", extra2Label: "Transaction ID", fromLabel: "Received by", toLabel: "Received from", shipToLabel: null,
-    itemMode: "standard", taxes: true, totalLabel: "Total", paidLabel: "Amount received", balanceLabel: "Balance due", paidByDefault: true, bank: false,
+    title: msg("Receipt"), prefix: "RCPT-", numberLabel: msg("Receipt no."), dateLabel: msg("Date"), dueLabel: null, dueDays: 0,
+    referenceLabel: msg("Invoice no."), extra1Label: msg("Payment method"), extra2Label: msg("Transaction ID"), fromLabel: msg("Received by"), toLabel: msg("Received from"), shipToLabel: null,
+    itemMode: "standard", taxes: true, totalLabel: msg("Total"), paidLabel: msg("Amount received"), balanceLabel: msg("Balance due"), paidByDefault: true, bank: false,
     defaultNotes: "Thank you for your payment.", defaultTerms: "", fileStem: "receipt",
   },
   quotation: {
-    title: "Quotation", prefix: "QT-", numberLabel: "Quote no.", dateLabel: "Quote date", dueLabel: "Valid until", dueDays: 30,
-    referenceLabel: "Project", extra1Label: null, extra2Label: null, fromLabel: "From", toLabel: "Quote for", shipToLabel: null,
-    itemMode: "standard", taxes: true, totalLabel: "Estimated total", paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
+    title: msg("Quotation"), prefix: "QT-", numberLabel: msg("Quote no."), dateLabel: msg("Quote date"), dueLabel: msg("Valid until"), dueDays: 30,
+    referenceLabel: msg("Project"), extra1Label: null, extra2Label: null, fromLabel: msg("From"), toLabel: msg("Quote for"), shipToLabel: null,
+    itemMode: "standard", taxes: true, totalLabel: msg("Estimated total"), paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
     defaultNotes: "We look forward to working with you.", defaultTerms: "Prices are valid until the date above. 50% advance on acceptance, balance on delivery.", fileStem: "quotation",
   },
   bill: {
-    title: "Bill", prefix: "BILL-", numberLabel: "Bill no.", dateLabel: "Date", dueLabel: null, dueDays: 0,
-    referenceLabel: null, extra1Label: "Payment mode", extra2Label: null, fromLabel: "From", toLabel: "Customer", shipToLabel: null,
-    itemMode: "standard", taxes: true, totalLabel: "Total", paidLabel: "Amount paid", balanceLabel: "Balance due", paidByDefault: false, bank: false,
+    title: msg("Bill"), prefix: "BILL-", numberLabel: msg("Bill no."), dateLabel: msg("Date"), dueLabel: null, dueDays: 0,
+    referenceLabel: null, extra1Label: msg("Payment mode"), extra2Label: null, fromLabel: msg("From"), toLabel: msg("Customer"), shipToLabel: null,
+    itemMode: "standard", taxes: true, totalLabel: msg("Total"), paidLabel: msg("Amount paid"), balanceLabel: msg("Balance due"), paidByDefault: false, bank: false,
     defaultNotes: "Thank you. Visit again.", defaultTerms: "Goods once sold will not be taken back.", fileStem: "bill",
   },
   proforma: {
-    title: "Proforma Invoice", prefix: "PI-", numberLabel: "Proforma no.", dateLabel: "Date", dueLabel: "Valid until", dueDays: 15,
-    referenceLabel: "Your reference", extra1Label: "Delivery terms", extra2Label: null, fromLabel: "From", toLabel: "Bill to", shipToLabel: "Ship to",
-    itemMode: "standard", taxes: true, totalLabel: "Total", paidLabel: null, balanceLabel: "", paidByDefault: false, bank: true,
+    title: msg("Proforma Invoice"), prefix: "PI-", numberLabel: msg("Proforma no."), dateLabel: msg("Date"), dueLabel: msg("Valid until"), dueDays: 15,
+    referenceLabel: msg("Your reference"), extra1Label: msg("Delivery terms"), extra2Label: null, fromLabel: msg("From"), toLabel: msg("Bill to"), shipToLabel: msg("Ship to"),
+    itemMode: "standard", taxes: true, totalLabel: msg("Total"), paidLabel: null, balanceLabel: "", paidByDefault: false, bank: true,
     defaultNotes: "This proforma invoice is not a demand for payment and is not a tax invoice.", defaultTerms: "Advance payment confirms the order. A final invoice will follow on dispatch.", fileStem: "proforma-invoice",
   },
   "purchase-order": {
-    title: "Purchase Order", prefix: "PO-", numberLabel: "PO no.", dateLabel: "PO date", dueLabel: "Delivery by", dueDays: 7,
-    referenceLabel: "Quote reference", extra1Label: "Shipping method", extra2Label: "Payment terms", fromLabel: "Buyer", toLabel: "Vendor", shipToLabel: "Ship to",
-    itemMode: "standard", taxes: true, totalLabel: "Order total", paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
+    title: msg("Purchase Order"), prefix: "PO-", numberLabel: msg("PO no."), dateLabel: msg("PO date"), dueLabel: msg("Delivery by"), dueDays: 7,
+    referenceLabel: msg("Quote reference"), extra1Label: msg("Shipping method"), extra2Label: msg("Payment terms"), fromLabel: msg("Buyer"), toLabel: msg("Vendor"), shipToLabel: msg("Ship to"),
+    itemMode: "standard", taxes: true, totalLabel: msg("Order total"), paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
     defaultNotes: "Please quote the PO number on your invoice and delivery note.", defaultTerms: "Goods must match the specification and quantity above. Payment within 30 days of receiving a correct invoice.", fileStem: "purchase-order",
   },
   "credit-note": {
-    title: "Credit Note", prefix: "CN-", numberLabel: "Credit note no.", dateLabel: "Date", dueLabel: null, dueDays: 0,
-    referenceLabel: "Original invoice no.", extra1Label: "Reason", extra2Label: null, fromLabel: "From", toLabel: "Credit to", shipToLabel: null,
-    itemMode: "standard", taxes: true, totalLabel: "Total credit", paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
+    title: msg("Credit Note"), prefix: "CN-", numberLabel: msg("Credit note no."), dateLabel: msg("Date"), dueLabel: null, dueDays: 0,
+    referenceLabel: msg("Original invoice no."), extra1Label: msg("Reason"), extra2Label: null, fromLabel: msg("From"), toLabel: msg("Credit to"), shipToLabel: null,
+    itemMode: "standard", taxes: true, totalLabel: msg("Total credit"), paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
     defaultNotes: "This amount has been credited to your account and will be adjusted against future invoices or refunded.", defaultTerms: "", fileStem: "credit-note",
   },
   "packing-slip": {
-    title: "Packing Slip", prefix: "PS-", numberLabel: "Packing slip no.", dateLabel: "Ship date", dueLabel: null, dueDays: 0,
-    referenceLabel: "Order no.", extra1Label: "Shipping method", extra2Label: "Tracking no.", fromLabel: "Ship from", toLabel: "Ship to", shipToLabel: null,
-    itemMode: "packing", taxes: false, totalLabel: "Total items", paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
+    title: msg("Packing Slip"), prefix: "PS-", numberLabel: msg("Packing slip no."), dateLabel: msg("Ship date"), dueLabel: null, dueDays: 0,
+    referenceLabel: msg("Order no."), extra1Label: msg("Shipping method"), extra2Label: msg("Tracking no."), fromLabel: msg("Ship from"), toLabel: msg("Ship to"), shipToLabel: null,
+    itemMode: "packing", taxes: false, totalLabel: msg("Total items"), paidLabel: null, balanceLabel: "", paidByDefault: false, bank: false,
     defaultNotes: "Please check the contents on arrival and contact us within 7 days about anything missing or damaged.", defaultTerms: "", fileStem: "packing-slip",
   },
   "expense-report": {
-    title: "Expense Report", prefix: "EXP-", numberLabel: "Report no.", dateLabel: "Report date", dueLabel: null, dueDays: 0,
-    referenceLabel: "Period", extra1Label: "Department", extra2Label: "Purpose", fromLabel: "Employee", toLabel: "Submitted to", shipToLabel: null,
-    itemMode: "expense", taxes: false, totalLabel: "Total expenses", paidLabel: "Less advance", balanceLabel: "Amount to reimburse", paidByDefault: false, bank: true,
+    title: msg("Expense Report"), prefix: "EXP-", numberLabel: msg("Report no."), dateLabel: msg("Report date"), dueLabel: null, dueDays: 0,
+    referenceLabel: msg("Period"), extra1Label: msg("Department"), extra2Label: msg("Purpose"), fromLabel: msg("Employee"), toLabel: msg("Submitted to"), shipToLabel: null,
+    itemMode: "expense", taxes: false, totalLabel: msg("Total expenses"), paidLabel: msg("Less advance"), balanceLabel: msg("Amount to reimburse"), paidByDefault: false, bank: true,
     defaultNotes: "Receipts for each expense are attached.", defaultTerms: "", fileStem: "expense-report",
   },
   timesheet: {
-    title: "Invoice", gstTitle: "Tax Invoice", prefix: "INV-", numberLabel: "Invoice no.", dateLabel: "Invoice date", dueLabel: "Due date", dueDays: 15,
-    referenceLabel: "Project", extra1Label: "Period", extra2Label: null, fromLabel: "From", toLabel: "Bill to", shipToLabel: null,
-    itemMode: "time", taxes: true, totalLabel: "Total", paidLabel: "Amount paid", balanceLabel: "Balance due", paidByDefault: false, bank: true,
+    title: msg("Invoice"), gstTitle: "Tax Invoice", prefix: "INV-", numberLabel: msg("Invoice no."), dateLabel: msg("Invoice date"), dueLabel: msg("Due date"), dueDays: 15,
+    referenceLabel: msg("Project"), extra1Label: msg("Period"), extra2Label: null, fromLabel: msg("From"), toLabel: msg("Bill to"), shipToLabel: null,
+    itemMode: "time", taxes: true, totalLabel: msg("Total"), paidLabel: msg("Amount paid"), balanceLabel: msg("Balance due"), paidByDefault: false, bank: true,
     defaultNotes: "Thank you for your business.", defaultTerms: "Payment is due within 15 days of the invoice date.", fileStem: "timesheet-invoice",
   },
 };
 
-export const EXPENSE_CATEGORIES = ["Travel", "Lodging", "Meals", "Fuel / Mileage", "Transport", "Office supplies", "Software", "Phone / Internet", "Client entertainment", "Training", "Other"];
+export const EXPENSE_CATEGORIES = [msg("Travel"), msg("Lodging"), msg("Meals"), msg("Fuel / Mileage"), msg("Transport"), msg("Office supplies"), msg("Software"), msg("Phone / Internet"), msg("Client entertainment"), msg("Training"), msg("Other")];
 
 export const ACCENTS = ["#5b3df5", "#0f766e", "#1d4ed8", "#be123c", "#c2410c", "#111827", "#7c3aed", "#15803d"];
 
@@ -193,19 +195,19 @@ export const stateName = (code: string) => GST_STATES.find(([c]) => c === code)?
 const GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /** Checks a GSTIN's format and its mod-36 check digit. */
-export function validateGstin(raw: string): { ok: boolean; message?: string; state?: string } {
+export function validateGstin(raw: string, t: Translate = makeTranslate(undefined)): { ok: boolean; message?: string; state?: string } {
   const g = raw.trim().toUpperCase();
   if (!g) return { ok: true };
-  if (g.length !== 15) return { ok: false, message: `A GSTIN has 15 characters (this has ${g.length}).` };
-  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g)) return { ok: false, message: "That doesn't look like a GSTIN (2-digit state code, 10-character PAN, entity number, Z, check digit)." };
+  if (g.length !== 15) return { ok: false, message: t("A GSTIN has 15 characters (this has {count}).", { count: g.length }) };
+  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g)) return { ok: false, message: t("That doesn't look like a GSTIN (2-digit state code, 10-character PAN, entity number, Z, check digit).") };
   let sum = 0;
   for (let i = 0; i < 14; i++) {
     const p = GSTIN_CHARS.indexOf(g[i]) * (i % 2 === 0 ? 1 : 2);
     sum += Math.floor(p / 36) + (p % 36);
   }
   const check = GSTIN_CHARS[(36 - (sum % 36)) % 36];
-  if (check !== g[14]) return { ok: false, message: `The check digit doesn't match (expected ${check}). Check for a typo.` };
-  if (!stateName(g.slice(0, 2))) return { ok: false, message: "The first two digits are not a valid GST state code." };
+  if (check !== g[14]) return { ok: false, message: t("The check digit doesn't match (expected {check}). Check for a typo.", { check }) };
+  if (!stateName(g.slice(0, 2))) return { ok: false, message: t("The first two digits are not a valid GST state code.") };
   return { ok: true, state: g.slice(0, 2) };
 }
 

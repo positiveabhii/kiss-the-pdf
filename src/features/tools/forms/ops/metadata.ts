@@ -2,6 +2,7 @@ import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFStri
 
 import { loadPdf } from "../../core/pdf-io";
 import { dropUnreachableObjects, pdfValueToText, streamBytes } from "./pdf-objects";
+import { msg } from "@/i18n/msg";
 
 /**
  * Document metadata: the trailer's Info dictionary and the catalog's XMP
@@ -29,15 +30,15 @@ export interface MetadataReport {
 }
 
 const INFO_LABELS: Record<string, string> = {
-  Title: "Title",
-  Author: "Author",
-  Subject: "Subject",
-  Keywords: "Keywords",
-  Creator: "Creator (app)",
-  Producer: "Producer",
-  CreationDate: "Created",
-  ModDate: "Modified",
-  Trapped: "Trapped",
+  Title: msg("Title"),
+  Author: msg("Author"),
+  Subject: msg("Subject"),
+  Keywords: msg("Keywords"),
+  Creator: msg("Creator (app)"),
+  Producer: msg("Producer"),
+  CreationDate: msg("Created"),
+  ModDate: msg("Modified"),
+  Trapped: msg("Trapped"),
 };
 
 export function infoLabel(key: string): string {
@@ -101,16 +102,16 @@ function xmpProp(xml: string, name: string): string | null {
 }
 
 const XMP_SHOWN: [string, string][] = [
-  ["dc:title", "Title"],
-  ["dc:creator", "Author"],
-  ["dc:description", "Subject"],
-  ["pdf:Keywords", "Keywords"],
-  ["xmp:CreatorTool", "Creator (app)"],
-  ["pdf:Producer", "Producer"],
-  ["xmp:CreateDate", "Created"],
-  ["xmp:ModifyDate", "Modified"],
-  ["xmpMM:DocumentID", "Document ID"],
-  ["pdfaid:part", "PDF/A part"],
+  ["dc:title", msg("Title")],
+  ["dc:creator", msg("Author")],
+  ["dc:description", msg("Subject")],
+  ["pdf:Keywords", msg("Keywords")],
+  ["xmp:CreatorTool", msg("Creator (app)")],
+  ["pdf:Producer", msg("Producer")],
+  ["xmp:CreateDate", msg("Created")],
+  ["xmp:ModifyDate", msg("Modified")],
+  ["xmpMM:DocumentID", msg("Document ID")],
+  ["pdfaid:part", msg("PDF/A part")],
 ];
 
 export function readMetadataReport(doc: PDFDocument): MetadataReport {

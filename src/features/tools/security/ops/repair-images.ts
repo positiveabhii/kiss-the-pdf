@@ -4,6 +4,7 @@ import { PDFDocument } from "pdf-lib";
 
 import { UserFacingError } from "../../core/pdf-io";
 import { openPdfJs, releaseCanvas, renderPageToCanvas } from "../../core/pdfjs";
+import { msg } from "@/i18n/msg";
 
 /**
  * Browser-only parts of Repair PDF: counting pages with pdf.js (the most
@@ -26,7 +27,7 @@ export async function pdfJsPageCount(bytes: Uint8Array, password?: string): Prom
 /** Re-open the repaired file the way a reader would; throws if it doesn't open. */
 export async function verifyOpens(bytes: Uint8Array, password?: string): Promise<number> {
   const n = await pdfJsPageCount(bytes, password);
-  if (n === null || n === 0) throw new UserFacingError("The repaired file still doesn't open correctly, so it wasn't kept.");
+  if (n === null || n === 0) throw new UserFacingError(msg("The repaired file still doesn't open correctly, so it wasn't kept."));
   return n;
 }
 
@@ -55,9 +56,9 @@ export async function rebuildFromImages(
     src = await openPdfJs(bytes, password || undefined);
   } catch (e) {
     if (e instanceof Error && e.name === "PasswordException") {
-      throw new UserFacingError("This PDF needs its password before it can be rebuilt.");
+      throw new UserFacingError(msg("This PDF needs its password before it can be rebuilt."));
     }
-    throw new UserFacingError("Not even a page could be read from this file, so it can't be rebuilt.");
+    throw new UserFacingError(msg("Not even a page could be read from this file, so it can't be rebuilt."));
   }
   const out = await PDFDocument.create();
   const skipped: number[] = [];
@@ -82,6 +83,6 @@ export async function rebuildFromImages(
   } finally {
     void src.loadingTask.destroy();
   }
-  if (out.getPageCount() === 0) throw new UserFacingError("None of the pages could be drawn, so nothing could be recovered.");
+  if (out.getPageCount() === 0) throw new UserFacingError(msg("None of the pages could be drawn, so nothing could be recovered."));
   return { data: await out.save(), pages: out.getPageCount(), skipped };
 }

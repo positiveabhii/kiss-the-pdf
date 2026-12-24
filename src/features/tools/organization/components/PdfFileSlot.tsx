@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../ops/errors";
 import { useState } from "react";
 
 import { PdfDocumentHeader } from "@/features/pdf/components/shared/PdfDocumentHeader";
@@ -13,13 +16,14 @@ export function PdfFileSlot({
   label,
   value,
   onChange,
-  title = "Select a PDF file",
+  title = msg("Select a PDF file"),
 }: {
   label: string;
   value: OpenedPdf | null;
   onChange: (pdf: OpenedPdf | null) => void;
   title?: string;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -29,15 +33,15 @@ export function PdfFileSlot({
     try {
       onChange(await openPdfFile(file));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open this file.");
+      setError(err instanceof Error ? errorText(err, t) : t("Could not open this file."));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section className="space-y-2 min-w-0" aria-label={label}>
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{label}</h3>
+    <section className="space-y-2 min-w-0" aria-label={t(label)}>
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t(label)}</h3>
       {value ? (
         <PdfDocumentHeader
           filename={value.file.name}
@@ -52,11 +56,11 @@ export function PdfFileSlot({
       ) : (
         <FileDropZone
           accept="application/pdf,.pdf"
-          title={loading ? "Opening…" : title}
-          formatsLabel="PDF · Processed locally in your browser"
+          title={loading ? msg("Opening…") : title}
+          formatsLabel={msg("PDF · Processed locally in your browser")}
           disabled={loading}
           onFiles={([f]) => void load(f)}
-          onRejected={([f]) => setError(`"${f.name}" isn't a PDF.`)}
+          onRejected={([f]) => setError(t('"{name}" isn\'t a PDF.', { name: f.name }))}
         />
       )}
       {error && <Notice tone="error">{error}</Notice>}

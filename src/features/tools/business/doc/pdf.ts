@@ -2,6 +2,7 @@ import type { PDFFont, PDFImage, PDFPage, RGB } from "pdf-lib";
 import { amountToWords } from "../words/words";
 import { KINDS, round2, stateName, type DocData, type Totals } from "./model";
 import { EXTRA_FIELDS, getTemplate, templateFields, type FontSet, type TemplateStyle } from "./templates";
+import { msg } from "@/i18n/msg";
 
 /**
  * Lays out a business document as a real PDF with pdf-lib. The same bytes
@@ -30,7 +31,7 @@ const FONT_FILES: Record<FontSet, [string, string]> = {
 const fontCache: Record<string, Promise<ArrayBuffer>> = {};
 const fetchFont: FontLoader = (path) => {
   fontCache[path] ??= fetch(path).then((r) => {
-    if (!r.ok) throw new Error("Couldn't load the PDF font. Check your connection and try again.");
+    if (!r.ok) throw new Error(msg("Couldn't load the PDF font. Check your connection and try again."));
     return r.arrayBuffer();
   });
   return fontCache[path];

@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { LayoutTemplate, Undo2, X } from "lucide-react";
 import { TemplateGallery, type TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import { cn } from "@/lib/utils";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
+import { rich } from "@/i18n/rich";
 
 export { fillTokens, placeholdersIn, tokensIn } from "./template-core";
 
@@ -20,22 +23,23 @@ export function TemplatePicker<T extends TemplateMeta>({
   selectedId,
   onSelect,
   renderPreview,
-  title = "Templates",
+  title = msg("Templates"),
   previewClassName = "aspect-[4/3]",
   columns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
-  buttonLabel = "Templates",
+  buttonLabel = msg("Templates"),
   className,
 }: {
   templates: T[];
   selectedId?: string;
-  onSelect: (t: T) => void;
-  renderPreview: (t: T) => React.ReactNode;
+  onSelect: (template: T) => void;
+  renderPreview: (template: T) => React.ReactNode;
   title?: string;
   previewClassName?: string;
   columns?: string;
   buttonLabel?: string;
   className?: string;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -58,12 +62,12 @@ export function TemplatePicker<T extends TemplateMeta>({
         )}
       >
         <LayoutTemplate size={14} aria-hidden="true" />
-        {buttonLabel}
+        {t(buttonLabel)}
         <span className="font-mono text-[11px] text-ink-soft">{templates.length}</span>
       </button>
       <dialog
         ref={ref}
-        aria-label={title}
+        aria-label={t(title)}
         onClose={() => setOpen(false)}
         onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
         className="m-auto max-h-[min(88dvh,820px)] w-[calc(100vw-24px)] max-w-5xl overflow-hidden rounded-2xl border-2 border-ink bg-cream p-0 text-left shadow-chunky backdrop:bg-ink/40"
@@ -71,8 +75,8 @@ export function TemplatePicker<T extends TemplateMeta>({
         {open && (
           <div className="flex max-h-[min(88dvh,820px)] flex-col">
             <div className="flex items-center gap-2 border-b-2 border-ink bg-white px-4 py-2.5">
-              <p className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink">{title}</p>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close templates" className="rounded-md p-1 text-ink hover:bg-coral-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet">
+              <p className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink">{t(title)}</p>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("Close templates")} className="rounded-md p-1 text-ink hover:bg-coral-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
@@ -84,8 +88,8 @@ export function TemplatePicker<T extends TemplateMeta>({
                 columns={columns}
                 previewClassName={previewClassName}
                 renderPreview={renderPreview}
-                onSelect={(t) => {
-                  onSelect(t);
+                onSelect={(picked) => {
+                  onSelect(picked);
                   setOpen(false);
                 }}
               />
@@ -126,15 +130,16 @@ export function accentFor(group = ""): string {
 
 /** A mini profile thumbnail: avatar, stats and the bio as it would sit under a name. */
 export function ProfileCardPreview({ text, group, name = "yourname" }: { text: string; group?: string; name?: string }) {
+  const t = useT();
   return (
     <div className="absolute inset-0 flex flex-col gap-1.5 bg-white p-2.5" aria-hidden="true">
       <div className="flex shrink-0 items-center gap-2">
         <span className={cn("h-8 w-8 shrink-0 rounded-full border-2 border-white ring-2 ring-ink/80", accentFor(group))} />
         <div className="grid flex-1 grid-cols-3 gap-1 text-center">
-          {["Posts", "Followers", "Following"].map((l) => (
+          {[msg("Posts"), msg("Followers"), msg("Following")].map((l) => (
             <span key={l} className="leading-tight">
               <span className="block h-1.5 rounded-full bg-ink/70" />
-              <span className="mt-0.5 block text-[6.5px] text-ink-muted">{l}</span>
+              <span className="mt-0.5 block text-[6.5px] text-ink-muted">{t(l)}</span>
             </span>
           ))}
         </div>
@@ -163,24 +168,24 @@ export function TextCardPreview({ text, group, label, mono = false }: { text: st
 
 /** "Applied <template>" with an Undo button that restores what was there before. */
 export function AppliedNote({ name, left, onUndo, onDismiss }: { name: string; left: number; onUndo?: () => void; onDismiss: () => void }) {
+  const t = useT();
   return (
     <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-ink bg-butter-soft px-3 py-2 text-xs text-ink">
       <span className="min-w-0 flex-1">
-        Applied <strong>{name}</strong>.{" "}
-        {left > 0 ? (
-          <>
-            Replace the {left} highlighted <span className="rounded-sm bg-butter px-0.5 font-mono">[placeholder{left === 1 ? "" : "s"}]</span> with your own words.
-          </>
-        ) : (
-          "Edit anything you like."
-        )}
+        {rich(t("Applied <b>{name}</b>.", { name }), { b: (c) => <strong>{c}</strong> })}{" "}
+        {left > 0
+          ? rich(
+              left === 1 ? t("Replace the 1 highlighted <m>[placeholder]</m> with your own words.") : t("Replace the {count} highlighted <m>[placeholders]</m> with your own words.", { count: left }),
+              { m: (c) => <span className="rounded-sm bg-butter px-0.5 font-mono">{c}</span> }
+            )
+          : t("Edit anything you like.")}
       </span>
       {onUndo && (
         <button type="button" onClick={onUndo} className="inline-flex items-center gap-1 rounded-md border-2 border-ink bg-white px-2 py-0.5 font-bold hover:bg-cream">
-          <Undo2 size={12} aria-hidden="true" /> Undo
+          <Undo2 size={12} aria-hidden="true" /> {t("Undo")}
         </button>
       )}
-      <button type="button" onClick={onDismiss} aria-label="Dismiss" className="rounded-md p-0.5 hover:bg-white">
+      <button type="button" onClick={onDismiss} aria-label={t("Dismiss")} className="rounded-md p-0.5 hover:bg-white">
         <X size={14} aria-hidden="true" />
       </button>
     </div>

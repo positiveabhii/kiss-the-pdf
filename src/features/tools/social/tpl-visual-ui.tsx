@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ensureFonts } from "./tpl-visual-fonts";
+import { useT } from "@/i18n/client";
 
 /** True once the element has come near the viewport (then stays true). */
 function useSeen<T extends Element>(margin = "200px"): [React.RefObject<T | null>, boolean] {
@@ -88,23 +89,24 @@ export function ThumbFrame({ children }: { children: React.ReactNode }) {
 
 /** "Templates | Edit" switch at the top of a tool's controls column. */
 export function EditorTabs<T extends string>({ value, onChange, tabs, idBase }: { value: T; onChange: (v: T) => void; tabs: { id: T; label: string }[]; idBase: string }) {
+  const t = useT();
   return (
-    <div role="tablist" aria-label="Editor sections" className="grid grid-cols-2 gap-1 rounded-xl border-2 border-ink bg-cream p-1">
-      {tabs.map((t) => (
+    <div role="tablist" aria-label={t("Editor sections")} className="grid grid-cols-2 gap-1 rounded-xl border-2 border-ink bg-cream p-1">
+      {tabs.map((tab) => (
         <button
-          key={t.id}
+          key={tab.id}
           type="button"
           role="tab"
-          id={`${idBase}-tab-${t.id}`}
-          aria-selected={value === t.id}
-          aria-controls={`${idBase}-panel-${t.id}`}
-          onClick={() => onChange(t.id)}
+          id={`${idBase}-tab-${tab.id}`}
+          aria-selected={value === tab.id}
+          aria-controls={`${idBase}-panel-${tab.id}`}
+          onClick={() => onChange(tab.id)}
           className={cn(
             "rounded-lg px-3 py-1.5 text-[12.5px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet",
-            value === t.id ? "bg-ink text-white" : "text-ink hover:bg-butter-soft"
+            value === tab.id ? "bg-ink text-white" : "text-ink hover:bg-butter-soft"
           )}
         >
-          {t.label}
+          {t(tab.label)}
         </button>
       ))}
     </div>

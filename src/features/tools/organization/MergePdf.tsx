@@ -1,5 +1,10 @@
 "use client";
 
+import { errorText } from "./ops/errors";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, FileText, GripVertical, X } from "lucide-react";
 
@@ -20,14 +25,15 @@ interface Entry extends OpenedPdf {
 
 const DRAG_TYPE = "application/x-kissthepdf-file";
 
-function entryPages(e: Entry): { count: number; error: string | null } {
+function entryPages(e: Entry, t: Translate = makeTranslate(undefined)): { count: number; error: string | null } {
   if (!e.range.trim()) return { count: e.pageCount, error: null };
-  const { pages, error } = tryParsePages(e.range, e.pageCount);
+  const { pages, error } = tryParsePages(e.range, e.pageCount, t);
   return { count: pages.length, error };
 }
 
 /** Combine several PDFs, in an order you choose, each optionally limited to a page range. */
 export default function MergePdf() {
+  const t = useT();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [rejected, setRejected] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -36,7 +42,7 @@ export default function MergePdf() {
   // Rows are only draggable while the grip is held, so text in the range field stays selectable.
   const [armed, setArmed] = useState<string | null>(null);
   const { view, execute, error } = useToolRun({
-    processingMessage: "Merging PDFs…",
+    processingMessage: msg("Merging PDFs…"),
     onStartOver: () => {
       setEntries([]);
       setRejected([]);
@@ -51,7 +57,7 @@ export default function MergePdf() {
       try {
         added.push({ ...(await openPdfFile(f)), range: "" });
       } catch (err) {
-        problems.push(err instanceof Error ? err.message : `"${f.name}" couldn't be opened.`);
+        problems.push(err instanceof Error ? errorText(err, t) : t('"{name}" couldn\'t be opened.', { name: f.name }));
       }
     }
     setEntries((prev) => [...prev, ...added]);
@@ -61,16 +67,16 @@ export default function MergePdf() {
 
   if (view) return view;
 
-  const stats = entries.map(entryPages);
+  const stats = entries.map((e) => entryPages(e, t));
   const total = stats.reduce((n, s) => n + s.count, 0);
   const anyRangeError = stats.some((s) => s.error);
   const blocked =
     entries.length < 2
-      ? "Add at least two PDFs to merge."
+      ? t("Add at least two PDFs to merge.")
       : anyRangeError
-        ? "Fix the highlighted page ranges."
+        ? t("Fix the highlighted page ranges.")
         : total === 0
-          ? "The merged PDF would have no pages."
+          ? t("The merged PDF would have no pages.")
           : null;
 
   const merge = () =>
@@ -83,8 +89,8 @@ export default function MergePdf() {
         kind: "file",
         data,
         fileName: outputName(entries[0].file, "merged"),
-        title: "PDFs merged",
-        summary: `${entries.length} files combined into ${pageCount} pages.`,
+        title: msg("PDFs merged"),
+        summary: t("{files} files combined into {pages} pages.", { files: entries.length, pages: pageCount }),
       };
     });
 
@@ -94,25 +100,25 @@ export default function MergePdf() {
         <FileDropZone
           multiple
           accept="application/pdf,.pdf"
-          title={loading ? "Opening…" : "Select PDF files to merge"}
-          formatsLabel="PDF · Processed locally in your browser"
+          title={loading ? msg("Opening…") : msg("Select PDF files to merge")}
+          formatsLabel={msg("PDF · Processed locally in your browser")}
           disabled={loading}
           onFiles={(f) => void addFiles(f)}
-          onRejected={(bad) => setRejected(bad.map((f) => `"${f.name}" isn't a PDF.`))}
+          onRejected={(bad) => setRejected(bad.map((f) => t('"{name}" isn\'t a PDF.', { name: f.name })))}
         />
       ) : (
         <>
           <div className="flex items-baseline justify-between gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Files, in merge order
+              {t("Files, in merge order")}
             </h3>
             <span className="text-[11px] font-mono text-slate-500">
-              {entries.length} files · {total} pages
+              {t("{files} files · {pages} pages", { files: entries.length, pages: total })}
             </span>
           </div>
           <ol
             className="space-y-2"
-            aria-label="Files to merge"
+            aria-label={t("Files to merge")}
             onDragOver={(e) => {
               if (dragId && e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault();
             }}
@@ -161,7 +167,7 @@ export default function MergePdf() {
                   <span
                     onPointerDown={() => setArmed(entry.id)}
                     onPointerUp={() => setArmed(null)}
-                    title="Drag to reorder"
+                    title={t("Drag to reorder")}
                     className="p-0.5 -m-0.5 text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing shrink-0"
                   >
                     <GripVertical size={16} aria-hidden="true" />
@@ -173,13 +179,14 @@ export default function MergePdf() {
                       {entry.file.name}
                     </p>
                     <p className="text-[11px] font-mono text-slate-500">
-                      {formatFileSize(entry.file.size)} · {entry.pageCount} page{entry.pageCount === 1 ? "" : "s"}
-                      {entry.range.trim() && !s.error && ` · using ${s.count}`}
+                      {formatFileSize(entry.file.size)} ·{" "}
+                      {entry.pageCount === 1 ? t("1 page") : t("{count} pages", { count: entry.pageCount })}
+                      {entry.range.trim() && !s.error && ` · ${t("using {count}", { count: s.count })}`}
                     </p>
                   </div>
                   <div className="w-full sm:w-44 order-last sm:order-none">
                     <label htmlFor={rangeId} className="sr-only">
-                      Pages to include from {entry.file.name}
+                      {t("Pages to include from {name}", { name: entry.file.name })}
                     </label>
                     <input
                       id={rangeId}
@@ -189,7 +196,7 @@ export default function MergePdf() {
                         const range = e.target.value;
                         setEntries((prev) => prev.map((x) => (x.id === entry.id ? { ...x, range } : x)));
                       }}
-                      placeholder={`All pages (1-${entry.pageCount})`}
+                      placeholder={t("All pages (1-{count})", { count: entry.pageCount })}
                       aria-invalid={!!s.error}
                       aria-describedby={s.error ? `${rangeId}-err` : undefined}
                       className={`w-full px-2.5 py-1.5 text-xs font-mono bg-white border rounded-md placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
@@ -207,7 +214,7 @@ export default function MergePdf() {
                       type="button"
                       onClick={() => setEntries((prev) => nudge(prev, entry.id, -1))}
                       disabled={i === 0}
-                      aria-label={`Move ${entry.file.name} up`}
+                      aria-label={t("Move {name} up", { name: entry.file.name })}
                       className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                     >
                       <ArrowUp size={14} aria-hidden="true" />
@@ -216,7 +223,7 @@ export default function MergePdf() {
                       type="button"
                       onClick={() => setEntries((prev) => nudge(prev, entry.id, 1))}
                       disabled={i === entries.length - 1}
-                      aria-label={`Move ${entry.file.name} down`}
+                      aria-label={t("Move {name} down", { name: entry.file.name })}
                       className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                     >
                       <ArrowDown size={14} aria-hidden="true" />
@@ -224,7 +231,7 @@ export default function MergePdf() {
                     <button
                       type="button"
                       onClick={() => setEntries((prev) => prev.filter((x) => x.id !== entry.id))}
-                      aria-label={`Remove ${entry.file.name}`}
+                      aria-label={t("Remove {name}", { name: entry.file.name })}
                       className="p-1.5 rounded text-slate-500 hover:text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                     >
                       <X size={14} aria-hidden="true" />
@@ -235,16 +242,18 @@ export default function MergePdf() {
             })}
           </ol>
           <p className="text-[11px] text-slate-500">
-            Drag files or use the arrows to change the order. Page ranges like <span className="font-mono">1-3, 5, 8-</span>; leave blank for all pages.
+            {rich(t("Drag files or use the arrows to change the order. Page ranges like <m>1-3, 5, 8-</m>; leave blank for all pages."), {
+              m: (c) => <span className="font-mono">{c}</span>,
+            })}
           </p>
           <FileDropZone
             compact
             multiple
             accept="application/pdf,.pdf"
-            title={loading ? "Opening…" : "Add more PDFs"}
+            title={loading ? msg("Opening…") : msg("Add more PDFs")}
             disabled={loading}
             onFiles={(f) => void addFiles(f)}
-            onRejected={(bad) => setRejected(bad.map((f) => `"${f.name}" isn't a PDF.`))}
+            onRejected={(bad) => setRejected(bad.map((f) => t('"{name}" isn\'t a PDF.', { name: f.name })))}
           />
         </>
       )}
@@ -266,7 +275,7 @@ export default function MergePdf() {
       {entries.length > 0 && (
         <>
           <PrimaryButton onClick={() => void merge()} disabled={!!blocked || loading}>
-            Merge {entries.length} PDFs
+            {t("Merge {count} PDFs", { count: entries.length })}
           </PrimaryButton>
           {blocked && <p className="text-[11px] text-slate-500 text-center -mt-2">{blocked}</p>}
         </>

@@ -46,7 +46,7 @@ export default function TextCleaner({ preset = "default" }: { preset?: string })
   const [o, setO] = useState<CleanOptions>(() => presetOptions(preset));
   const set = <K extends keyof CleanOptions>(k: K, v: CleanOptions[K]) => setO((p) => ({ ...p, [k]: v }));
   const deferred = useDeferredValue(input.text);
-  const result = useMemo(() => cleanText(deferred, o), [deferred, o]);
+  const result = useMemo(() => cleanText(deferred, o, t), [deferred, o, t]);
   const lines = (s: string) => (s ? s.split("\n").length : 0);
 
   return (
@@ -91,7 +91,7 @@ export default function TextCleaner({ preset = "default" }: { preset?: string })
       <div className="space-y-2">
         {deferred && (result.changes.length ? <Notice>{result.changes.join(" · ")}</Notice> : <Notice>{t("Nothing to clean with these options.")}</Notice>)}
         <StatusLine>
-          {lines(input.text).toLocaleString()} lines → {lines(result.output).toLocaleString()} lines · {input.text.length.toLocaleString()} → {result.output.length.toLocaleString()} characters
+          {t("{before} lines → {after} lines · {beforeChars} → {afterChars} characters", { before: lines(input.text).toLocaleString(), after: lines(result.output).toLocaleString(), beforeChars: input.text.length.toLocaleString(), afterChars: result.output.length.toLocaleString() })}
         </StatusLine>
       </div>
     </div>

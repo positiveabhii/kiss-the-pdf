@@ -5,6 +5,8 @@ import { RotateCcw } from "lucide-react";
 import { SecondaryButton, TextArea } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PASSAGES = [
   "Fast browsers process documents, images, and code snippets locally without uploading personal files to remote servers. Clean typography and steady rhythm keep error rates low while typing technical notes.",
@@ -12,6 +14,7 @@ const PASSAGES = [
 ];
 
 export default function TypingTest() {
+  const t = useT();
   const [duration, setDuration] = useState<"15" | "30" | "60">("30");
   const [passageIdx, setPassageIdx] = useState(0);
   const [typed, setTyped] = useState("");
@@ -71,9 +74,9 @@ export default function TypingTest() {
           ]}
         />
         <div className="flex gap-2">
-          <SecondaryButton onClick={() => reset(duration, (passageIdx + 1) % PASSAGES.length)}>Next text</SecondaryButton>
+          <SecondaryButton onClick={() => reset(duration, (passageIdx + 1) % PASSAGES.length)}>{t("Next text")}</SecondaryButton>
           <SecondaryButton onClick={() => reset()}>
-            <RotateCcw size={14} /> Restart
+            <RotateCcw size={14} /> {t("Restart")}
           </SecondaryButton>
         </div>
       </div>
@@ -83,12 +86,12 @@ export default function TypingTest() {
         items={[
           { label: msg("Net WPM"), value: String(wpm) },
           { label: msg("Accuracy"), value: `${accuracy}%` },
-          { label: msg("Time left"), value: `${remaining}s` },
+          { label: msg("Time left"), value: t("{seconds}s", { seconds: String(remaining) }) },
           { label: msg("Characters"), value: `${correctChars} / ${typed.length}` },
         ]}
       />
 
-      {finished && <ResultHero label={msg("Typing test finished")} value={`${wpm} WPM`} sub={`${accuracy}% accuracy over ${duration} seconds`} />}
+      {finished && <ResultHero label={msg("Typing test finished")} value={`${wpm} WPM`} sub={t("{accuracy}% accuracy over {seconds} seconds", { accuracy: String(accuracy), seconds: duration })} />}
 
       <Panel title={msg("Type the passage below")}>
         <p className="mb-4 select-none rounded-lg border-2 border-ink/15 bg-cream p-4 font-mono text-sm leading-relaxed">
@@ -111,7 +114,7 @@ export default function TypingTest() {
           rows={4}
           value={typed}
           disabled={finished}
-          placeholder="Click here and start typing — the countdown begins on your first keystroke…"
+          placeholder={t("Click here and start typing — the countdown begins on your first keystroke…")}
           className="font-mono text-sm"
           onChange={(e) => {
             const val = e.target.value;

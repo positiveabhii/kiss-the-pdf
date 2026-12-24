@@ -22,7 +22,7 @@ export default function StrikethroughText({ style = "strike" }: { style?: string
   const [spaces, setSpaces] = useState(true);
   const deferred = useDeferredValue(input.text);
   const results = useMemo(() => order.map((s) => ({ ...s, out: deferred ? lineStyle(deferred, s.value, spaces) : "" })), [deferred, spaces, order]);
-  const preview = (s: (typeof LINE_STYLES)[number]) => lineStyle("Sample text", s.value, spaces);
+  const preview = (s: (typeof LINE_STYLES)[number]) => lineStyle(t("Sample text"), s.value, spaces);
 
   return (
     <div className="w-full space-y-3 text-left">
@@ -39,17 +39,17 @@ export default function StrikethroughText({ style = "strike" }: { style?: string
             {results.map((s) => (
               <li key={s.value} className={cn("flex items-center gap-2 px-3 py-2", s.value === active && "bg-butter-soft")}>
                 <button type="button" onClick={() => setActive(s.value)} aria-pressed={s.value === active} className="min-w-0 flex-1 text-left">
-                  <span className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{s.label}</span>
+                  <span className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t(s.label)}</span>
                   <span className={cn("block truncate text-[17px]", s.out ? "text-ink" : "text-ink-muted")}>{s.out ? s.out.split("\n")[0] : preview(s)}</span>
                 </button>
-                <CopyButton text={s.out} size="icon" label={`Copy ${s.label}`} />
+                <CopyButton text={s.out} size="icon" label={t("Copy {label}", { label: t(s.label) })} />
               </li>
             ))}
           </ul>
         </Panel>
       </div>
       <StatusLine>
-        Selected: {LINE_STYLES.find((s) => s.value === active)!.label} · each character gets a combining mark (U+{LINE_STYLES.find((s) => s.value === active)!.mark.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}) · looks best in apps that render combining marks
+        {t("Selected: {style} · each character gets a combining mark (U+{code}) · looks best in apps that render combining marks", { style: t(LINE_STYLES.find((s) => s.value === active)!.label), code: LINE_STYLES.find((s) => s.value === active)!.mark.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0") })}
       </StatusLine>
     </div>
   );

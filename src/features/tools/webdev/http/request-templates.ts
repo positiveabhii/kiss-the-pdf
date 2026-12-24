@@ -1,4 +1,5 @@
 import type { AuthMode, BodyMode, RequestForm, Row } from "./request-form";
+import { msg } from "@/i18n/msg";
 
 /**
  * Request templates for the common API shapes. Hosts are example.com
@@ -30,7 +31,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "get-bearer",
     name: "GET with bearer token",
-    group: "Read",
+    group: msg("Read"),
     description: "Fetch one resource from a REST API with an access token.",
     method: "GET",
     url: "https://api.example.com/v1/users/42",
@@ -40,7 +41,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "paginated-list",
     name: "Paginated list",
-    group: "Read",
+    group: msg("Read"),
     description: "Page through a collection with page and per_page.",
     method: "GET",
     url: "https://api.example.com/v1/orders",
@@ -51,7 +52,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "cursor-list",
     name: "Cursor pagination",
-    group: "Read",
+    group: msg("Read"),
     description: "Fetch the next page with an opaque cursor from the last response.",
     method: "GET",
     url: "https://api.example.com/v1/events",
@@ -62,7 +63,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "search-filters",
     name: "Search with filters",
-    group: "Read",
+    group: msg("Read"),
     description: "Full-text search plus filter and date-range parameters.",
     method: "GET",
     url: "https://api.example.com/v1/products/search",
@@ -72,7 +73,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "api-key-header",
     name: "API key in a header",
-    group: "Auth",
+    group: msg("Auth"),
     description: "Services that take a key in X-API-Key instead of a bearer token.",
     method: "GET",
     url: "https://api.example.com/v2/forecast",
@@ -82,7 +83,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "basic-auth",
     name: "Basic auth",
-    group: "Auth",
+    group: msg("Auth"),
     description: "Username and password over HTTPS, for internal tools and registries.",
     method: "GET",
     url: "https://registry.example.com/v2/_catalog",
@@ -92,7 +93,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "oauth-client-credentials",
     name: "OAuth 2.0 client credentials",
-    group: "Auth",
+    group: msg("Auth"),
     description: "Exchange a client ID and secret for an access token (server to server).",
     method: "POST",
     url: "https://auth.example.com/oauth/token",
@@ -104,7 +105,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "oauth-refresh",
     name: "OAuth 2.0 refresh token",
-    group: "Auth",
+    group: msg("Auth"),
     description: "Get a new access token with a refresh token.",
     method: "POST",
     url: "https://auth.example.com/oauth/token",
@@ -114,7 +115,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "form-login",
     name: "Form login",
-    group: "Auth",
+    group: msg("Auth"),
     description: "Classic HTML form sign-in posted as URL-encoded fields.",
     method: "POST",
     url: "https://app.example.com/login",
@@ -123,7 +124,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "post-json-create",
     name: "Create with JSON",
-    group: "Write",
+    group: msg("Write"),
     description: "POST a JSON object to create a record.",
     method: "POST",
     url: "https://api.example.com/v1/customers",
@@ -134,7 +135,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "put-replace",
     name: "Replace with PUT",
-    group: "Write",
+    group: msg("Write"),
     description: "Send the full resource to replace it.",
     method: "PUT",
     url: "https://api.example.com/v1/customers/42",
@@ -145,7 +146,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "patch-update",
     name: "Partial update with PATCH",
-    group: "Write",
+    group: msg("Write"),
     description: "Change only the fields you send.",
     method: "PATCH",
     url: "https://api.example.com/v1/customers/42",
@@ -156,7 +157,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "delete",
     name: "Delete a record",
-    group: "Write",
+    group: msg("Write"),
     description: "DELETE one resource by id.",
     method: "DELETE",
     url: "https://api.example.com/v1/customers/42",
@@ -165,7 +166,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "bulk-json",
     name: "Bulk create",
-    group: "Write",
+    group: msg("Write"),
     description: "Send an array of records in one request.",
     method: "POST",
     url: "https://api.example.com/v1/products/bulk",
@@ -176,7 +177,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "jsonapi",
     name: "JSON:API document",
-    group: "Write",
+    group: msg("Write"),
     description: "Create a resource with the JSON:API media type.",
     method: "POST",
     url: "https://api.example.com/articles",
@@ -188,7 +189,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "multipart-upload",
     name: "File upload (multipart)",
-    group: "Files",
+    group: msg("Files"),
     description: "Upload a file with extra form fields.",
     method: "POST",
     url: "https://api.example.com/v1/documents",
@@ -198,7 +199,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "range-download",
     name: "Resume a download",
-    group: "Files",
+    group: msg("Files"),
     description: "Ask for a byte range to continue a large download.",
     method: "GET",
     url: "https://files.example.com/exports/backup-2026-12.tar.gz",
@@ -208,7 +209,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "graphql",
     name: "GraphQL query",
-    group: "Protocols",
+    group: msg("Protocols"),
     description: "POST a query with variables to a GraphQL endpoint.",
     method: "POST",
     url: "https://api.example.com/graphql",
@@ -219,7 +220,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "webhook-signed",
     name: "Signed webhook",
-    group: "Protocols",
+    group: msg("Protocols"),
     description: "Test your webhook receiver with a signature and timestamp header.",
     method: "POST",
     url: "https://hooks.example.com/payments",
@@ -229,7 +230,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "sse-stream",
     name: "Server-sent events",
-    group: "Protocols",
+    group: msg("Protocols"),
     description: "Open an event stream with Accept: text/event-stream.",
     method: "GET",
     url: "https://api.example.com/v1/stream/notifications",
@@ -239,7 +240,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "xml-soap",
     name: "XML request",
-    group: "Protocols",
+    group: msg("Protocols"),
     description: "POST an XML document to an older service.",
     method: "POST",
     url: "https://legacy.example.com/services/stock",
@@ -249,7 +250,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "idempotent-payment",
     name: "Idempotent payment",
-    group: "Reliability",
+    group: msg("Reliability"),
     description: "Retry-safe POST with an Idempotency-Key header.",
     method: "POST",
     url: "https://api.example.com/v1/payments",
@@ -260,7 +261,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "conditional-get",
     name: "Conditional GET (ETag)",
-    group: "Reliability",
+    group: msg("Reliability"),
     description: "Skip the download when nothing changed: If-None-Match returns 304.",
     method: "GET",
     url: "https://api.example.com/v1/catalog",
@@ -269,7 +270,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "optimistic-update",
     name: "Update with If-Match",
-    group: "Reliability",
+    group: msg("Reliability"),
     description: "Only update if the record is still the version you read.",
     method: "PATCH",
     url: "https://api.example.com/v1/documents/7",
@@ -280,7 +281,7 @@ export const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
     id: "health-head",
     name: "Health check (HEAD)",
-    group: "Reliability",
+    group: msg("Reliability"),
     description: "Check that an endpoint answers without downloading a body.",
     method: "HEAD",
     url: "https://api.example.com/health",

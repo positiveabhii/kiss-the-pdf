@@ -1,5 +1,8 @@
 import { serializeRows, type QuoteStyle } from "../csv/csv-core";
 import { parseJsonLoc } from "../json/validate";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const EN: Translate = makeTranslate(undefined);
 
 /** JSON → CSV: accepts arrays, objects of objects, single objects and JSON Lines. */
 
@@ -13,13 +16,13 @@ export type FlattenOptions = {
 };
 
 /** Parses JSON, falling back to JSON Lines (one value per line). */
-export function parseJsonInput(text: string): { value: unknown; jsonl: boolean } {
-  const t = text.trim();
-  if (!t) throw new Error("Paste a JSON array of objects, e.g. [{\"id\":1,\"name\":\"Ada\"}].");
+export function parseJsonInput(text: string, t: Translate = EN): { value: unknown; jsonl: boolean } {
+  const src = text.trim();
+  if (!src) throw new Error(t("Paste a JSON array of objects, e.g. {example}.", { example: '[{"id":1,"name":"Ada"}]' }));
   try {
-    return { value: parseJsonLoc(t), jsonl: false };
+    return { value: parseJsonLoc(src, t), jsonl: false };
   } catch (e) {
-    const lines = t.split(/\r?\n/).filter((l) => l.trim());
+    const lines = src.split(/\r?\n/).filter((l) => l.trim());
     if (lines.length > 1) {
       try {
         return { value: lines.map((l) => JSON.parse(l)), jsonl: true };
@@ -39,15 +42,15 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeo
  * values are all objects → one record per entry with its key in "key";
  * any other object → a single record.
  */
-export function toRecords(value: unknown): { records: Record<string, unknown>[]; note?: string } {
+export function toRecords(value: unknown, t: Translate = EN): { records: Record<string, unknown>[]; note?: string } {
   if (Array.isArray(value)) {
-    if (!value.length) throw new Error("The array is empty, so there are no rows to convert.");
+    if (!value.length) throw new Error(t("The array is empty, so there are no rows to convert."));
     if (value.every(Array.isArray)) {
       const [head, ...rest] = value as unknown[][];
       const names = head.map((h, i) => (typeof h === "string" && h ? h : `column_${i + 1}`));
       return {
         records: rest.map((r) => Object.fromEntries(names.map((n, i) => [n, r[i]]))),
-        note: "Array of arrays: the first inner array was used as the header row.",
+        note: t("Array of arrays: the first inner array was used as the header row."),
       };
     }
     return { records: value.map((v) => (isPlainObject(v) ? v : { value: v })) };
@@ -57,16 +60,16 @@ export function toRecords(value: unknown): { records: Record<string, unknown>[];
     if (vals.length && vals.every(isPlainObject)) {
       return {
         records: Object.entries(value).map(([key, v]) => ({ key, ...(v as Record<string, unknown>) })),
-        note: "Object of objects: each entry became a row, with its name in the key column.",
+        note: t("Object of objects: each entry became a row, with its name in the key column."),
       };
     }
     const arrayKey = Object.keys(value).find((k) => Array.isArray(value[k]) && (value[k] as unknown[]).length && (value[k] as unknown[]).every(isPlainObject));
     if (arrayKey && Object.keys(value).length <= 5) {
-      return { records: value[arrayKey] as Record<string, unknown>[], note: `Converted the "${arrayKey}" array inside the object.` };
+      return { records: value[arrayKey] as Record<string, unknown>[], note: t('Converted the "{key}" array inside the object.', { key: arrayKey }) };
     }
-    return { records: [value], note: "A single object becomes one row." };
+    return { records: [value], note: t("A single object becomes one row.") };
   }
-  throw new Error("Expected a JSON array or object, not a single value.");
+  throw new Error(t("Expected a JSON array or object, not a single value."));
 }
 
 function scalar(v: unknown): string {
@@ -113,16 +116,16 @@ export type JsonToCsvOptions = FlattenOptions & {
   newline?: string;
 };
 
-export function jsonToCsv(text: string, opts: JsonToCsvOptions = {}) {
-  const { value, jsonl } = parseJsonInput(text);
-  const { records, note } = toRecords(value);
+export function jsonToCsv(text: string, opts: JsonToCsvOptions = {}, t: Translate = EN) {
+  const { value, jsonl } = parseJsonInput(text, t);
+  const { records, note } = toRecords(value, t);
   const flat = records.map((r) => flattenRecord(r, opts));
   const allColumns = collectColumns(flat);
   const skip = new Set(opts.exclude ?? []);
   const columns = (opts.columns ? opts.columns.filter((c) => allColumns.includes(c)) : allColumns).filter((c) => !skip.has(c));
-  if (!columns.length) throw new Error("No columns selected. Tick at least one column to include.");
+  if (!columns.length) throw new Error(t("No columns selected. Tick at least one column to include."));
   const body = flat.map((r) => columns.map((c) => r[c] ?? ""));
   const rows = opts.header === false ? body : [columns, ...body];
   const output = serializeRows(rows, { delimiter: opts.delimiter ?? ",", quote: opts.quote ?? "minimal", bom: opts.bom, newline: opts.newline ?? "\r\n" });
-  return { output, rows: body.length, columns, allColumns, note: jsonl ? "Read as JSON Lines (one object per line)." : note };
+  return { output, rows: body.length, columns, allColumns, note: jsonl ? t("Read as JSON Lines (one object per line).") : note };
 }

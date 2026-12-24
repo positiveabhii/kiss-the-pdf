@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { asArray, asObject, AiInputError, dataBlock, defineAiAction, optNumber, optString } from "../../ai-kit/core";
 import { taggedPages } from "../../reading/ops/page-texts";
 
@@ -44,13 +46,23 @@ export function suggestOutlineAction(opts: {
   pageTexts: string[] | null;
   pageCount: number;
   apply: (entries: OutlineSuggestion[]) => void;
+  /** For the strings the panel shows as they are. */
+  t?: Translate;
 }) {
+  const t = opts.t ?? makeTranslate(undefined);
   const noun = opts.kind === "bookmarks" ? "bookmarks" : "table of contents entries";
   return defineAiAction({
     id: `suggest-${opts.kind}`,
-    label: opts.kind === "bookmarks" ? "Suggest bookmarks" : "Suggest entries",
-    description: `The text of the PDF's opening pages is sent to your AI provider, which proposes ${noun} from the document's headings. They replace the list below, where you can edit them before saving.`,
-    input: { label: "Guidance", placeholder: "e.g. chapters only, or include numbered sections", examples: ["Chapters only", "Chapters and sections", "Every numbered heading"] },
+    label: opts.kind === "bookmarks" ? msg("Suggest bookmarks") : msg("Suggest entries"),
+    description:
+      opts.kind === "bookmarks"
+        ? msg("The text of the PDF's opening pages is sent to your AI provider, which proposes bookmarks from the document's headings. They replace the list below, where you can edit them before saving.")
+        : msg("The text of the PDF's opening pages is sent to your AI provider, which proposes table of contents entries from the document's headings. They replace the list below, where you can edit them before saving."),
+    input: {
+      label: msg("Guidance"),
+      placeholder: msg("e.g. chapters only, or include numbered sections"),
+      examples: [t("Chapters only"), t("Chapters and sections"), t("Every numbered heading")],
+    },
     system: [
       `You build a PDF outline (${noun}) from the document's own headings: chapter titles, section headings, appendices.`,
       "Use the heading text as it appears (fix only obvious spacing), the page number from the [Page N] tag where the heading appears, and level 0 for top-level headings, 1 for sections, 2 for subsections.",
@@ -58,9 +70,9 @@ export function suggestOutlineAction(opts: {
       "If the text shows no real headings, return an empty list rather than inventing titles.",
     ].join(" "),
     prompt: (input) => {
-      if (!opts.pageTexts) throw new AiInputError("Still reading the PDF's text. Try again in a moment.");
+      if (!opts.pageTexts) throw new AiInputError(msg("Still reading the PDF's text. Try again in a moment."));
       const { text, included } = taggedPages(opts.pageTexts, OUTLINE_AI_BUDGET);
-      if (!included.length) throw new AiInputError("This PDF has no text layer (it looks scanned), so AI can't find its headings. Run OCR PDF first.");
+      if (!included.length) throw new AiInputError(msg("This PDF has no text layer (it looks scanned), so AI can't find its headings. Run OCR PDF first."));
       const last = included[included.length - 1];
       return [
         input ? `Guidance from the user: ${input}` : "",
@@ -88,7 +100,7 @@ export function suggestOutlineAction(opts: {
       parse: (v) => parseOutlineReply(v, opts.pageCount),
     },
     apply: (entries) => opts.apply(entries),
-    applyLabel: (entries) => (entries.length ? `Use these ${entries.length} entries` : "Nothing to add"),
+    applyLabel: (entries) => (entries.length ? t("Use these {count} entries", { count: entries.length }) : t("Nothing to add")),
     maxOutput: 6000,
   });
 }

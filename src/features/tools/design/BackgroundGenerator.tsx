@@ -177,8 +177,8 @@ export default function BackgroundGenerator() {
           <div className="space-y-2">
             <GroupLabel>{t("Themes")}</GroupLabel>
             <div className="flex flex-wrap gap-1.5">
-              {THEMES.map((t, i) => (
-                <button key={i} type="button" aria-label={t("Theme {n}", { n: i + 1 })} onClick={() => set("colors", t)} className="h-8 w-12 rounded-lg border-2 border-ink" style={{ background: `linear-gradient(135deg, ${t.join(", ")})` }} />
+              {THEMES.map((theme, i) => (
+                <button key={i} type="button" aria-label={t("Theme {n}", { n: i + 1 })} onClick={() => set("colors", theme)} className="h-8 w-12 rounded-lg border-2 border-ink" style={{ background: `linear-gradient(135deg, ${theme.join(", ")})` }} />
               ))}
             </div>
           </div>

@@ -16,10 +16,15 @@ import { findMarks, markId, mergeMarks, PRESETS, redactPdf, type Preset, type Re
 import { findSensitiveAction, REDACT_AI_BUDGET, type RedactSuggestion } from "./ops/redact-ai";
 import { PageTextLoader } from "../reading/ops/page-text-loader";
 import { AiAssist } from "../ai-kit/AiAssist";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 export default function RedactPdf() {
+  const t = useT();
+  const areas = (n: number) => (n === 1 ? t("1 area") : t("{count} areas", { count: n }));
+  const pages = (n: number) => (n === 1 ? t("1 page") : t("{count} pages", { count: n }));
+  const boxes = (n: number) => (n === 1 ? t("1 box on:") : t("{count} boxes on:", { count: n }));
   const [marks, setMarks] = useState<RedactMark[]>([]);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
@@ -53,22 +58,22 @@ export default function RedactPdf() {
     setFindMsg(null);
     try {
       const res = await findMarks(pdfjs, "query" in what ? { query: what.query, caseSensitive, wholeWord } : what);
-      const label = "query" in what ? `“${what.query.trim()}”` : what.preset.label.toLowerCase();
+      const label = "query" in what ? `“${what.query.trim()}”` : t(what.preset.label).toLowerCase();
       if (res.matches === 0) {
         setFindMsg({
           tone: "warning",
           text:
             res.pagesWithoutText === pdfjs.numPages
               ? (
-                <>
-                  This PDF has no text layer (it looks scanned), so text search can&apos;t find anything. Draw boxes by hand, or run it through{" "}
-                  <Link href="/ocr-pdf" className="font-semibold underline">
-                    OCR PDF
-                  </Link>{" "}
-                  first to add a text layer.
-                </>
+                rich(t("This PDF has no text layer (it looks scanned), so text search can't find anything. Draw boxes by hand, or run it through <a>OCR PDF</a> first to add a text layer."), {
+                  a: (c) => (
+                    <Link href="/ocr-pdf" className="font-semibold underline">
+                      {c}
+                    </Link>
+                  ),
+                })
               )
-              : `No ${label} found.`,
+              : t("No {label} found.", { label }),
         });
         return;
       }
@@ -78,8 +83,10 @@ export default function RedactPdf() {
       setFindMsg({
         tone: res.pagesWithoutText ? "warning" : "info",
         text:
-          `Marked ${plural(res.matches, "match")} for ${label} on ${plural(res.pagesWithMatches, "page")}. Review them before redacting.` +
-          (res.pagesWithoutText ? ` ${plural(res.pagesWithoutText, "page")} had no text layer and couldn't be searched.` : ""),
+          (res.matches === 1
+            ? t("Marked 1 match for {label} on {pages}. Review them before redacting.", { label, pages: pages(res.pagesWithMatches) })
+            : t("Marked {count} matches for {label} on {pages}. Review them before redacting.", { count: res.matches, label, pages: pages(res.pagesWithMatches) })) +
+          (res.pagesWithoutText ? ` ${t("{pages} had no text layer and couldn't be searched.", { pages: pages(res.pagesWithoutText) })}` : ""),
       });
     } finally {
       setFinding(false);
@@ -102,8 +109,8 @@ export default function RedactPdf() {
       setFindMsg({
         tone: added.length ? "info" : "warning",
         text: added.length
-          ? `AI suggestions marked ${plural(added.length, "area")} on ${plural(new Set(added.map((m) => m.page)).size, "page")}. Check each one: delete any box that shouldn't be redacted.`
-          : "None of the AI suggestions could be located on the page, so nothing was marked.",
+          ? t("AI suggestions marked {areas} on {pages}. Check each one: delete any box that shouldn't be redacted.", { areas: areas(added.length), pages: pages(new Set(added.map((m) => m.page)).size) })
+          : t("None of the AI suggestions could be located on the page, so nothing was marked."),
       });
     } finally {
       setFinding(false);
@@ -116,14 +123,13 @@ export default function RedactPdf() {
   return (
     <SimplePdfTool
       preview
-      actionLabel={marks.length ? `Redact ${plural(marks.length, "area")} on ${plural(pagesMarked.length, "page")}` : "Redact PDF"}
-      processingMessage="Redacting pages…"
+      actionLabel={marks.length ? t("Redact {areas} on {pages}", { areas: areas(marks.length), pages: pages(pagesMarked.length) }) : msg("Redact PDF")}
+      processingMessage={msg("Redacting pages…")}
       onReset={reset}
-      validate={() => (marks.length ? null : "Draw boxes on the page, or use Find & redact, to mark what to remove.")}
+      validate={() => (marks.length ? null : msg("Draw boxes on the page, or use Find & redact, to mark what to remove."))}
       intro={
         <Notice>
-          Redaction permanently removes what you mark. Unlike covering text with a box, the content underneath is deleted, not
-          hidden, so it can&apos;t be copied, searched or recovered from the file.
+          {t("Redaction permanently removes what you mark. Unlike covering text with a box, the content underneath is deleted, not hidden, so it can't be copied, searched or recovered from the file.")}
         </Notice>
       }
       options={(doc) => {
@@ -131,22 +137,22 @@ export default function RedactPdf() {
         const onPage = marks.filter((m) => m.page === p);
         return (
           <>
-            <OptionsPanel title="Mark areas to redact">
+            <OptionsPanel title={msg("Mark areas to redact")}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <PageNav page={p} count={doc.pageCount} onChange={(n) => { setPage(n); setSelected(null); }} label="Page" />
+                <PageNav page={p} count={doc.pageCount} onChange={(n) => { setPage(n); setSelected(null); }} label={msg("Page")} />
                 <div className="flex gap-2">
                   {onPage.length > 0 && (
-                    <SecondaryButton onClick={() => setMarks((all) => all.filter((m) => m.page !== p))}>Clear this page</SecondaryButton>
+                    <SecondaryButton onClick={() => setMarks((all) => all.filter((m) => m.page !== p))}>{t("Clear this page")}</SecondaryButton>
                   )}
                   {marks.length > 0 && (
                     <SecondaryButton onClick={() => { setMarks([]); setSelected(null); }}>
-                      <Trash2 size={12} /> Clear all
+                      <Trash2 size={12} /> {t("Clear all")}
                     </SecondaryButton>
                   )}
                 </div>
               </div>
               <p className="text-[11px] text-slate-500">
-                Drag on the page to draw a box over anything to remove. Click a box to select it, then press Delete or its × to remove it.
+                {t("Drag on the page to draw a box over anything to remove. Click a box to select it, then press Delete or its × to remove it.")}
               </p>
               {doc.pdfjs ? (
                 <PageViewer doc={doc.pdfjs} pageNumber={p} maxWidth={560}>
@@ -164,11 +170,11 @@ export default function RedactPdf() {
                   )}
                 </PageViewer>
               ) : (
-                <p className="text-xs text-slate-500">Preparing page preview…</p>
+                <p className="text-xs text-slate-500">{t("Preparing page preview…")}</p>
               )}
               {pagesMarked.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Pages with redactions">
-                  <span className="font-semibold text-slate-600">{plural(marks.length, "box")} on:</span>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs" aria-label={t("Pages with redactions")}>
+                  <span className="font-semibold text-slate-600">{boxes(marks.length)}</span>
                   {pagesMarked.map((n) => (
                     <button
                       key={n}
@@ -183,7 +189,7 @@ export default function RedactPdf() {
               )}
             </OptionsPanel>
 
-            <OptionsPanel title="Find & redact">
+            <OptionsPanel title={msg("Find & redact")}>
               <form
                 className="flex gap-2"
                 onSubmit={(e) => {
@@ -197,7 +203,7 @@ export default function RedactPdf() {
                     id="redact-search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Word or phrase, e.g. a name"
+                    placeholder={t("Word or phrase, e.g. a name")}
                     className="w-full rounded-md border border-slate-200 py-2 pl-8 pr-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                   />
                 </div>
@@ -206,15 +212,15 @@ export default function RedactPdf() {
                   disabled={!doc.pdfjs || !query.trim() || finding}
                   className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white disabled:opacity-40"
                 >
-                  {finding && <Loader2 size={13} className="animate-spin" />} Find &amp; mark
+                  {finding && <Loader2 size={13} className="animate-spin" />} {t("Find & mark")}
                 </button>
               </form>
               <div className="flex flex-wrap gap-4">
-                <Checkbox id="redact-case" checked={caseSensitive} onChange={setCaseSensitive} label="Match case" />
-                <Checkbox id="redact-word" checked={wholeWord} onChange={setWholeWord} label="Whole words only" />
+                <Checkbox id="redact-case" checked={caseSensitive} onChange={setCaseSensitive} label={msg("Match case")} />
+                <Checkbox id="redact-word" checked={wholeWord} onChange={setWholeWord} label={msg("Whole words only")} />
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Quick find</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("Quick find")}</p>
                 <div className="flex flex-wrap gap-2">
                   {PRESETS.map((preset) => (
                     <button
@@ -222,23 +228,23 @@ export default function RedactPdf() {
                       type="button"
                       disabled={!doc.pdfjs || finding}
                       onClick={() => doc.pdfjs && void find(doc.pdfjs, { preset })}
-                      title={preset.hint}
+                      title={t(preset.hint)}
                       className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-40"
                     >
-                      {preset.label}
+                      {t(preset.label)}
                     </button>
                   ))}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Pattern matches can miss unusual formats or catch extra numbers, so check every page before redacting.
+                  {t("Pattern matches can miss unusual formats or catch extra numbers, so check every page before redacting.")}
                 </p>
               </div>
               {doc.pdfjs && (
                 <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                   <PageTextLoader source={doc.pdfjs} maxChars={REDACT_AI_BUDGET * 2} onDone={setPageTexts} />
                   <AiAssist
-                    label="Find more with AI"
-                    title="AI redaction suggestions"
+                    label={msg("Find more with AI")}
+                    title={msg("AI redaction suggestions")}
                     actions={[
                       {
                         ...findSensitiveAction({
@@ -261,42 +267,40 @@ export default function RedactPdf() {
                               ))}
                             </ul>
                           ) : (
-                            <p className="text-sm text-ink-soft">No further sensitive items found on the pages that were checked.</p>
+                            <p className="text-sm text-ink-soft">{t("No further sensitive items found on the pages that were checked.")}</p>
                           ),
                       },
                     ]}
                   />
-                  <p className="min-w-0 flex-1 text-[11px] text-slate-500">Optional: an AI extra pass with your own key. Only text found word for word on the page is marked, for you to review.</p>
+                  <p className="min-w-0 flex-1 text-[11px] text-slate-500">{t("Optional: an AI extra pass with your own key. Only text found word for word on the page is marked, for you to review.")}</p>
                 </div>
               )}
               {findMsg && <Notice tone={findMsg.tone}>{findMsg.text}</Notice>}
             </OptionsPanel>
 
-            <OptionsPanel title="Output">
+            <OptionsPanel title={msg("Output")}>
               <div className="flex flex-wrap gap-4">
-                <Field label="Box colour" htmlFor="redact-color">
-                  <Select id="redact-color" value={color} onChange={setColor} options={[{ value: "black", label: "Black" }, { value: "white", label: "White" }]} />
+                <Field label={msg("Box colour")} htmlFor="redact-color">
+                  <Select id="redact-color" value={color} onChange={setColor} options={[{ value: "black", label: msg("Black") }, { value: "white", label: msg("White") }]} />
                 </Field>
-                <Field label="Quality of redacted pages" htmlFor="redact-dpi">
+                <Field label={msg("Quality of redacted pages")} htmlFor="redact-dpi">
                   <Select
                     id="redact-dpi"
                     value={dpi}
                     onChange={setDpi}
                     options={[
-                      { value: "150", label: "150 DPI (smaller file)" },
-                      { value: "200", label: "200 DPI (recommended)" },
-                      { value: "300", label: "300 DPI (print quality)" },
+                      { value: "150", label: msg("150 DPI (smaller file)") },
+                      { value: "200", label: msg("200 DPI (recommended)") },
+                      { value: "300", label: msg("300 DPI (print quality)") },
                     ]}
                   />
                 </Field>
               </div>
-              <Checkbox id="redact-metadata" checked={removeMetadata} onChange={setRemoveMetadata} label="Remove document metadata (title, author, XMP)" />
+              <Checkbox id="redact-metadata" checked={removeMetadata} onChange={setRemoveMetadata} label={msg("Remove document metadata (title, author, XMP)")} />
             </OptionsPanel>
 
             <Notice tone="warning">
-              Each page with a redaction is turned into an image so nothing under the boxes survives. Text on those pages can no
-              longer be selected or searched; pages without redactions keep their text. Bookmarks and form fields are not carried
-              over. Keep your original file.
+              {t("Each page with a redaction is turned into an image so nothing under the boxes survives. Text on those pages can no longer be selected or searched; pages without redactions keep their text. Bookmarks and form fields are not carried over. Keep your original file.")}
             </Notice>
           </>
         );
@@ -308,13 +312,13 @@ export default function RedactPdf() {
           kind: "file",
           data: res.bytes,
           fileName: outputName(file, "redacted"),
-          title: v.ok ? "PDF redacted" : "PDF redacted: check the result",
+          title: v.ok ? msg("PDF redacted") : msg("PDF redacted: check the result"),
           summary: [
-            `${plural(marks.length, "area")} removed on ${plural(res.redactedPages.length, "page")} · ${formatFileSize(res.bytes.byteLength)}.`,
+            t("{areas} removed on {pages} · {size}.", { areas: areas(marks.length), pages: pages(res.redactedPages.length), size: formatFileSize(res.bytes.byteLength) }),
             v.ok
-              ? "Verified: no text remains under redactions (redacted pages contain no text or annotations)."
-              : `Verification found ${plural(v.textItemsLeft, "text item")} and ${plural(v.annotationsLeft, "annotation")} on redacted pages.`,
-            removeMetadata ? "Document metadata removed." : "",
+              ? t("Verified: no text remains under redactions (redacted pages contain no text or annotations).")
+              : t("Verification found leftovers on redacted pages (text items: {text}, annotations: {annotations}).", { text: v.textItemsLeft, annotations: v.annotationsLeft }),
+            removeMetadata ? t("Document metadata removed.") : "",
           ]
             .filter(Boolean)
             .join(" "),

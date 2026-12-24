@@ -9,6 +9,8 @@ import { bytes as fmtBytes, num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { ALGORITHMS, ALGO_LABEL, checksumFile, parseExpected, verify, type Algorithm } from "./checksum";
 import { HashWorker } from "./hash-client";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Status = "queued" | "hashing" | "done" | "error" | "cancelled";
 type Item = { key: string; file: File; status: Status; done: number; digests: Partial<Record<Algorithm, string>>; error?: string; startedAt?: number; ms?: number };
@@ -21,6 +23,7 @@ function parseAlgos(s: string | undefined): Algorithm[] {
 }
 
 export default function FileChecksum({ algorithms }: { algorithms?: string }) {
+  const t = useT();
   const [selected, setSelected] = useState<Algorithm[]>(() => parseAlgos(algorithms));
   const [upper, setUpper] = useState(false);
   const [expectedText, setExpectedText] = useState("");
@@ -28,7 +31,7 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
   const worker = useRef<HashWorker | null>(null);
   const addRef = useRef<HTMLInputElement>(null);
 
-  const expected = useMemo(() => parseExpected(expectedText), [expectedText]);
+  const expected = useMemo(() => parseExpected(expectedText, t), [expectedText, t]);
   // Algorithms named by the expected hashes are computed too, so a pasted SHA-512 just works.
   const algos = useMemo(() => {
     const set = new Set<Algorithm>([...selected, ...expected.entries.map((e) => e.algo)]);
@@ -97,9 +100,9 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[300px_minmax(0,1fr)]">
       <div className="space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
-        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Options</h2>
+        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Options")}</h2>
         <fieldset className="space-y-2">
-          <legend className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Algorithms</legend>
+          <legend className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Algorithms")}</legend>
           <div className="grid grid-cols-2 gap-2">
             {ALGORITHMS.map((a) => (
               <Checkbox
@@ -112,8 +115,8 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
             ))}
           </div>
         </fieldset>
-        <Checkbox id="ck-upper" label="Uppercase hex" checked={upper} onChange={setUpper} />
-        <Field label="Expected hash (optional)" htmlFor="ck-expected" hint="Paste a hash, a sha256sum line or a whole checksum file. Lines that name a file are matched to that file.">
+        <Checkbox id="ck-upper" label={msg("Uppercase hex")} checked={upper} onChange={setUpper} />
+        <Field label={msg("Expected hash (optional)")} htmlFor="ck-expected" hint={msg("Paste a hash, a sha256sum line or a whole checksum file. Lines that name a file are matched to that file.")}>
           <TextArea
             id="ck-expected"
             value={expectedText}
@@ -126,11 +129,11 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
         {expected.errors.length > 0 && <Notice tone="warning">{expected.errors.slice(0, 3).join(" ")}</Notice>}
         {expected.entries.length > 0 && (
           <p className="text-[11px] text-ink-muted">
-            {expected.entries.length} expected {expected.entries.length === 1 ? "hash" : "hashes"} ({[...new Set(expected.entries.map((e) => ALGO_LABEL[e.algo]))].join(", ")}).
+            {expected.entries.length === 1 ? t("1 expected hash") : t("{count} expected hashes", { count: expected.entries.length })} ({[...new Set(expected.entries.map((e) => ALGO_LABEL[e.algo]))].join(", ")}).
           </p>
         )}
         <Notice>
-          MD5 and SHA-1 still catch corrupted downloads but can be forged on purpose. To check a file hasn&apos;t been tampered with, compare SHA-256 or longer from a source you trust.
+          {t("MD5 and SHA-1 still catch corrupted downloads but can be forged on purpose. To check a file hasn't been tampered with, compare SHA-256 or longer from a source you trust.")}
         </Notice>
       </div>
 
@@ -140,33 +143,33 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
             multiple
             accept=""
             onFiles={addFiles}
-            title="Choose files to hash"
-            subtitle="Any type and size, as many as you like"
-            formatsLabel="Any file · Hashed on your device"
+            title={msg("Choose files to hash")}
+            subtitle={msg("Any type and size, as many as you like")}
+            formatsLabel={msg("Any file · Hashed on your device")}
           />
         ) : (
           <Panel
-            title={`Files · ${items.length}`}
+            title={t("Files · {count}", { count: items.length })}
             bodyClassName="p-0"
             actions={
               <>
                 {pending > 0 ? (
                   <SecondaryButton onClick={cancel}>
-                    <Square size={12} /> Cancel
+                    <Square size={12} /> {t("Cancel")}
                   </SecondaryButton>
                 ) : stopped ? (
                   <SecondaryButton onClick={resume}>
-                    <RotateCcw size={12} /> Resume
+                    <RotateCcw size={12} /> {t("Resume")}
                   </SecondaryButton>
                 ) : null}
-                <button type="button" onClick={() => addRef.current?.click()} aria-label="Add files" title="Add files" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+                <button type="button" onClick={() => addRef.current?.click()} aria-label={t("Add files")} title={t("Add files")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
                   <FilePlus2 size={15} />
                 </button>
-                <button type="button" onClick={clear} aria-label="Remove all files" title="Remove all" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+                <button type="button" onClick={clear} aria-label={t("Remove all files")} title={t("Remove all")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
                   <Trash2 size={15} />
                 </button>
-                {finished.length > 0 && <DownloadButton data={fileText} fileName={algos.length === 1 ? `${algos[0].toUpperCase()}SUMS` : "CHECKSUMS.txt"} label="Save" />}
-                {finished.length > 0 && <CopyButton text={fileText} label="Copy all" />}
+                {finished.length > 0 && <DownloadButton data={fileText} fileName={algos.length === 1 ? `${algos[0].toUpperCase()}SUMS` : "CHECKSUMS.txt"} label={msg("Save")} />}
+                {finished.length > 0 && <CopyButton text={fileText} label={msg("Copy all")} />}
               </>
             }
           >
@@ -186,7 +189,7 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
                       )}
                       <button
                         type="button"
-                        aria-label={`Remove ${it.file.name}`}
+                        aria-label={t("Remove {name}", { name: it.file.name })}
                         onClick={() => {
                           if (it.status === "hashing") worker.current?.cancel();
                           setItems((list) => list.filter((x) => x.key !== it.key));
@@ -200,14 +203,14 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
                     {(it.status === "queued" || it.status === "hashing") && (
                       <div className="flex items-center gap-2" aria-live="polite">
                         {it.status === "hashing" && <Loader2 size={13} className="shrink-0 animate-spin text-ink" />}
-                        <div className="h-2 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`Hashing ${it.file.name}`}>
+                        <div className="h-2 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={t("Hashing {name}", { name: it.file.name })}>
                           <div className="h-full bg-violet transition-[width]" style={{ width: `${it.status === "hashing" ? pct : 0}%` }} />
                         </div>
-                        <span className="w-24 text-right font-mono text-[11px] text-ink-muted">{it.status === "queued" ? "Waiting" : `${num(pct, 0)}%`}</span>
+                        <span className="w-24 text-right font-mono text-[11px] text-ink-muted">{it.status === "queued" ? t("Waiting") : `${num(pct, 0)}%`}</span>
                       </div>
                     )}
-                    {it.status === "cancelled" && <p className="text-xs text-ink-muted">Cancelled. Click Resume to hash it.</p>}
-                    {it.status === "error" && <Notice tone="error">{it.error}</Notice>}
+                    {it.status === "cancelled" && <p className="text-xs text-ink-muted">{t("Cancelled. Click Resume to hash it.")}</p>}
+                    {it.status === "error" && <Notice tone="error">{t(it.error ?? "")}</Notice>}
 
                     {it.status === "done" && (
                       <>
@@ -219,8 +222,8 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
                             {v.status === "match" ? <CheckCircle2 size={15} className="mt-px shrink-0" /> : <XCircle size={15} className="mt-px shrink-0" />}
                             <span>
                               {v.status === "match"
-                                ? `Match: the ${ALGO_LABEL[v.algo]} is identical to the expected hash.`
-                                : `No match: the ${ALGO_LABEL[v.algo]} differs from the expected hash. The file is corrupted, modified, or the hash belongs to a different file.`}
+                                ? t("Match: the {algorithm} is identical to the expected hash.", { algorithm: ALGO_LABEL[v.algo] })
+                                : t("No match: the {algorithm} differs from the expected hash. The file is corrupted, modified, or the hash belongs to a different file.", { algorithm: ALGO_LABEL[v.algo] })}
                             </span>
                           </div>
                         )}
@@ -233,7 +236,7 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
                                 <dd className={cn("min-w-0 flex-1 select-all break-all font-mono text-[12px] text-ink", v.status !== "none" && v.algo === a && (v.status === "match" ? "text-emerald-700" : "text-red-700"))}>
                                   {shown(it.digests[a]!)}
                                 </dd>
-                                <CopyButton text={shown(it.digests[a]!)} size="icon" label={`Copy ${ALGO_LABEL[a]}`} />
+                                <CopyButton text={shown(it.digests[a]!)} size="icon" label={t("Copy {label}", { label: ALGO_LABEL[a] })} />
                               </div>
                             ))}
                         </dl>
@@ -245,7 +248,7 @@ export default function FileChecksum({ algorithms }: { algorithms?: string }) {
             </ul>
           </Panel>
         )}
-        {items.length > 0 && <FileDropZone compact multiple accept="" onFiles={addFiles} title="Drop or choose more files" />}
+        {items.length > 0 && <FileDropZone compact multiple accept="" onFiles={addFiles} title={msg("Drop or choose more files")} />}
         <input
           ref={addRef}
           type="file"

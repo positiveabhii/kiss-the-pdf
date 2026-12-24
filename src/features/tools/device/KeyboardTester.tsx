@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Notice, SecondaryButton } from "@/features/tools/core/ui";
 import { Panel, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const ROWS: { code: string; label: string; w?: string }[][] = [
   [
@@ -50,11 +52,12 @@ const ROWS: { code: string; label: string; w?: string }[][] = [
 ];
 
 export default function KeyboardTester() {
+  const t = useT();
   const [pressed, setPressed] = useState<Set<string>>(() => new Set());
   const [tested, setTested] = useState<Set<string>>(() => new Set());
   const [maxNkro, setMaxNkro] = useState(0);
   const [lastEvent, setLastEvent] = useState<{ key: string; code: string; keyCode: number } | null>(null);
-  const [chatterWarnings, setChatterWarnings] = useState<string[]>([]);
+  const [chatterWarnings, setChatterWarnings] = useState<{ code: string; ms: string }[]>([]);
   const lastDownRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
@@ -65,7 +68,7 @@ export default function KeyboardTester() {
         const now = performance.now();
         const prev = lastDownRef.current[e.code];
         if (prev && now - prev < 15) {
-          setChatterWarnings((w) => [`${e.code}: rapid bounce (${(now - prev).toFixed(1)} ms)`, ...w].slice(0, 6));
+          setChatterWarnings((w) => [{ code: e.code, ms: (now - prev).toFixed(1) }, ...w].slice(0, 6));
         }
         lastDownRef.current[e.code] = now;
       }
@@ -118,14 +121,14 @@ export default function KeyboardTester() {
       <StatGrid
         columns={4}
         items={[
-          { label: msg("Last key / code"), value: lastEvent ? `${lastEvent.key} (${lastEvent.code})` : "Press any key" },
+          { label: msg("Last key / code"), value: lastEvent ? `${lastEvent.key} (${lastEvent.code})` : t("Press any key") },
           { label: msg("Keys held now"), value: String(pressed.size) },
           { label: msg("Max simultaneous (NKRO)"), value: String(maxNkro) },
           { label: msg("Distinct keys tested"), value: String(tested.size) },
         ]}
       />
 
-      <Panel title={msg("Interactive ANSI keyboard tester")} actions={<SecondaryButton onClick={reset}>Reset test</SecondaryButton>}>
+      <Panel title={msg("Interactive ANSI keyboard tester")} actions={<SecondaryButton onClick={reset}>{t("Reset test")}</SecondaryButton>}>
         <div className="kp-scroll space-y-1.5 overflow-x-auto pb-1">
           {ROWS.map((row, idx) => (
             <div key={idx} className="flex min-w-[660px] gap-1.5">
@@ -155,9 +158,9 @@ export default function KeyboardTester() {
       </Panel>
 
       {chatterWarnings.length > 0 ? (
-        <Notice tone="warning">Possible switch chatter (&lt; 15 ms bounce): {chatterWarnings.join(" · ")}</Notice>
+        <Notice tone="warning">{t("Possible switch chatter (< 15 ms bounce): {list}", { list: chatterWarnings.map((w) => t("{code}: rapid bounce ({ms} ms)", { code: w.code, ms: w.ms })).join(" · ") })}</Notice>
       ) : (
-        <Notice tone="info">Press multiple keys together to verify N-Key Rollover (NKRO), or tap keys individually to detect double-typing chatter.</Notice>
+        <Notice tone="info">{t("Press multiple keys together to verify N-Key Rollover (NKRO), or tap keys individually to detect double-typing chatter.")}</Notice>
       )}
     </div>
   );

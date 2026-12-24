@@ -11,19 +11,23 @@ import { AiAssist } from "../../ai-kit/AiAssist";
 import { cleanOcrAction, stripFences } from "../../convert/text-ai";
 import { SplitTool } from "../../design/design-ui";
 import { RASTER_ACCEPT, canvasFits, drawScaled, loadImage } from "../shared/image-io";
-import { OCR_LANGS, binarize, confidenceLabel, joinResults, tidyOcrText, toGrayscale, txtName, upscaleFactor } from "./ocr-core";
+import { OCR_LANGS, binarize, confidenceMessage, joinResults, tidyOcrText, toGrayscale, txtName, upscaleFactor } from "./ocr-core";
 import { OcrEngineError, explainOcrError, startImageOcr, type ImageOcrEngine, type PageMode } from "./ocr-engine";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 type Status = "waiting" | "reading" | "done" | "error";
 type Item = { id: number; file: File; url: string; status: Status; text: string; confidence: number; error: string; size: string };
 
 const MAX_FILES = 30;
-const plain = (t: string) => <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">{t}</pre>;
+const plain = (text: string) => <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">{text}</pre>;
 
 let nextId = 1;
 
 /** OCR one or many images in the browser with Tesseract. `preset` tunes the defaults for a variant page. */
 export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" }) {
+  const t = useT();
   const [items, setItems] = useState<Item[]>([]);
   const [languages, setLanguages] = useState<string[]>(["eng"]);
   const [upscale, setUpscale] = useState(true);
@@ -58,15 +62,15 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
     setItems((cur) => {
       const room = MAX_FILES - cur.length;
       if (room <= 0) {
-        setError(`Up to ${MAX_FILES} images at a time. Remove some to add more.`);
+        setError(t("Up to {max} images at a time. Remove some to add more.", { max: MAX_FILES }));
         return cur;
       }
-      if (images.length > room) setError(`Only the first ${room} images were added (up to ${MAX_FILES} at a time).`);
+      if (images.length > room) setError(t("Only the first {count} images were added (up to {max} at a time).", { count: room, max: MAX_FILES }));
       const added = images.slice(0, room).map((file): Item => ({ id: nextId++, file, url: URL.createObjectURL(file), status: "waiting", text: "", confidence: 0, error: "", size: bytes(file.size) }));
       return [...cur, ...added];
     });
     setEdited(null);
-  }, []);
+  }, [t]);
 
   // Paste screenshots straight from the clipboard (Ctrl/Cmd + V anywhere on the page).
   useEffect(() => {
@@ -109,7 +113,7 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
   async function prepare(file: File): Promise<HTMLCanvasElement> {
     const img = await loadImage(file);
     try {
-      if (!canvasFits(img.width, img.height)) throw new Error(`${file.name} is ${img.width} × ${img.height} px, too large for this browser to read. Crop or resize it first.`);
+      if (!canvasFits(img.width, img.height)) throw new Error(t("{name} is {width} × {height} px, too large for this browser to read. Crop or resize it first.", { name: file.name, width: String(img.width), height: String(img.height) }));
       let f = upscale ? upscaleFactor(img.width, img.height) : 1;
       while (f > 1 && !canvasFits(img.width * f, img.height * f)) f--;
       const canvas = drawScaled(img.bitmap, img.width * f, img.height * f, "#ffffff");
@@ -138,21 +142,21 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
       if (engine.current?.key !== key) {
         engine.current?.engine.terminate();
         engine.current = null;
-        engine.current = { key, engine: await startImageOcr(languages, setStatus) };
+        engine.current = { key, engine: await startImageOcr(languages, (source, vars) => setStatus(t(source, vars))) };
       }
       const e = engine.current.engine;
       for (let n = 0; n < queue.length; n++) {
         if (stop.current) break;
         const item = queue[n];
         patch(item.id, { status: "reading", error: "" });
-        setStatus(`Reading image ${n + 1} of ${queue.length}…`);
+        setStatus(t("Reading image {current} of {total}…", { current: n + 1, total: queue.length }));
         setPercent(0);
         let canvas: HTMLCanvasElement;
         try {
           canvas = await prepare(item.file);
         } catch (err) {
           // A file that can't be opened is reported on its own row; the others still run.
-          patch(item.id, { status: "error", error: err instanceof Error ? err.message : String(err) });
+          patch(item.id, { status: "error", error: err instanceof Error ? errorText(err, t) : String(err) });
           continue;
         }
         const r = await e.recognize(canvas, mode, setPercent);
@@ -162,7 +166,7 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
     } catch (err) {
       engine.current?.engine.terminate();
       engine.current = null;
-      if (!stop.current) setError(err instanceof OcrEngineError ? err.message : explainOcrError(err).message);
+      if (!stop.current) setError(errorText(err instanceof OcrEngineError ? err : explainOcrError(err), t));
       setItems((cur) => cur.map((i) => (i.status === "reading" ? { ...i, status: "waiting" } : i)));
     } finally {
       setBusy(false);
@@ -181,30 +185,30 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
   const ocrText = joinResults(done.map((i) => ({ name: i.file.name, text: i.text })));
   const text = edited ?? ocrText;
   const pending = items.some((i) => i.status === "waiting" || i.status === "error");
-  const low = done.filter((i) => i.text && confidenceLabel(i.confidence).low);
+  const low = done.filter((i) => i.text && confidenceMessage(i.confidence).low);
   const empty = done.filter((i) => !i.text.trim());
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
-  const dropTitle = preset === "screenshot" ? "Drop or paste screenshots" : preset === "jpg" ? "Drop JPG photos or scans" : "Drop images or paste a screenshot";
+  const dropTitle = preset === "screenshot" ? msg("Drop or paste screenshots") : preset === "jpg" ? msg("Drop JPG photos or scans") : msg("Drop images or paste a screenshot");
 
   return (
     <SplitTool
       wide
-      title="Images and options"
+      title={t("Images and options")}
       controls={
         <>
           <FileDropZone
             multiple
             compact={items.length > 0}
             accept={`${RASTER_ACCEPT},.heic,.heif,image/heic,image/heif`}
-            title={items.length ? "Add more images" : dropTitle}
-            subtitle="Or press Ctrl+V / Cmd+V to paste from the clipboard"
-            formatsLabel="JPG · PNG · WebP · AVIF · GIF · BMP · Read on your device"
+            title={items.length ? msg("Add more images") : dropTitle}
+            subtitle={msg("Or press Ctrl+V / Cmd+V to paste from the clipboard")}
+            formatsLabel={msg("JPG · PNG · WebP · AVIF · GIF · BMP · Read on your device")}
             onFiles={add}
-            onRejected={() => setError("Only image files can be read: JPG, PNG, WebP, AVIF, GIF or BMP.")}
+            onRejected={() => setError(t("Only image files can be read: JPG, PNG, WebP, AVIF, GIF or BMP."))}
           />
           {items.length > 0 && (
-            <ul className="kp-scroll max-h-56 space-y-1.5 overflow-auto" aria-label="Images to read">
+            <ul className="kp-scroll max-h-56 space-y-1.5 overflow-auto" aria-label={t("Images to read")}>
               {items.map((i) => (
                 <li key={i.id} className="flex items-center gap-2 rounded-lg border-2 border-ink bg-cream px-2 py-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
@@ -214,20 +218,20 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
                     <p className="truncate text-[11px] text-ink-muted">
                       {i.size} ·{" "}
                       {i.status === "waiting"
-                        ? "Not read yet"
+                        ? t("Not read yet")
                         : i.status === "reading"
-                          ? "Reading…"
+                          ? t("Reading…")
                           : i.status === "error"
                             ? i.error
                             : i.text
-                              ? `${num(i.confidence, 0)}% confidence`
-                              : "No text found"}
+                              ? t("{percent}% confidence", { percent: num(i.confidence, 0) })
+                              : t("No text found")}
                     </p>
                   </div>
                   {i.status === "reading" ? (
-                    <Loader2 size={15} className="shrink-0 animate-spin" aria-label="Reading" />
+                    <Loader2 size={15} className="shrink-0 animate-spin" aria-label={t("Reading")} />
                   ) : (
-                    <button type="button" aria-label={`Remove ${i.file.name}`} disabled={busy} onClick={() => remove(i.id)} className="shrink-0 rounded-md p-1 hover:bg-coral-soft disabled:opacity-40">
+                    <button type="button" aria-label={t("Remove {name}", { name: i.file.name })} disabled={busy} onClick={() => remove(i.id)} className="shrink-0 rounded-md p-1 hover:bg-coral-soft disabled:opacity-40">
                       <X size={14} />
                     </button>
                   )}
@@ -237,50 +241,50 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
           )}
 
           <fieldset className="space-y-1.5">
-            <legend className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Language of the text</legend>
+            <legend className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Language of the text")}</legend>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1">
               {OCR_LANGS.map((l) => (
                 <Checkbox key={l.code} id={`itt-lang-${l.code}`} label={l.label} checked={languages.includes(l.code)} onChange={(on) => toggleLang(l.code, on)} />
               ))}
             </div>
-            <p className="text-[11px] text-ink-muted">Pick only the languages in the image: each extra one is slower and can add mistakes. The first time a language is used its data (2–15 MB) is downloaded once and kept by your browser.</p>
+            <p className="text-[11px] text-ink-muted">{t("Pick only the languages in the image: each extra one is slower and can add mistakes. The first time a language is used its data (2–15 MB) is downloaded once and kept by your browser.")}</p>
           </fieldset>
 
           <SegmentedControl<PageMode>
-            label="Layout"
+            label={msg("Layout")}
             size="sm"
             value={mode}
             onChange={setMode}
             options={[
-              { value: "auto", label: "Auto (columns, blocks)" },
-              { value: "block", label: "One block" },
-              { value: "line", label: "Single line" },
+              { value: "auto", label: msg("Auto (columns, blocks)") },
+              { value: "block", label: msg("One block") },
+              { value: "line", label: msg("Single line") },
             ]}
           />
 
           <fieldset className="space-y-1.5">
-            <legend className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Clean up before reading</legend>
+            <legend className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Clean up before reading")}</legend>
             <div className="flex flex-col gap-1">
-              <Checkbox id="itt-upscale" label="Enlarge small images (2× or 3×)" checked={upscale} onChange={setUpscale} />
-              <Checkbox id="itt-gray" label="Greyscale" checked={gray} onChange={setGray} />
-              <Checkbox id="itt-threshold" label="Black and white (high contrast)" checked={threshold} onChange={setThreshold} />
+              <Checkbox id="itt-upscale" label={msg("Enlarge small images (2× or 3×)")} checked={upscale} onChange={setUpscale} />
+              <Checkbox id="itt-gray" label={msg("Greyscale")} checked={gray} onChange={setGray} />
+              <Checkbox id="itt-threshold" label={msg("Black and white (high contrast)")} checked={threshold} onChange={setThreshold} />
             </div>
-            <p className="text-[11px] text-ink-muted">Enlarging helps screenshots and small crops. Black and white helps faded scans and dark-mode screenshots; turn it off for photos with shadows.</p>
+            <p className="text-[11px] text-ink-muted">{t("Enlarging helps screenshots and small crops. Black and white helps faded scans and dark-mode screenshots; turn it off for photos with shadows.")}</p>
           </fieldset>
 
           <div className="flex flex-wrap gap-2">
             {busy ? (
               <SecondaryButton onClick={cancel}>
-                <Square size={13} /> Stop
+                <Square size={13} /> {t("Stop")}
               </SecondaryButton>
             ) : (
               <>
                 <PrimaryButton disabled={!items.length} onClick={() => void run(pending)}>
-                  <ScanText size={16} /> {pending || !done.length ? "Extract text" : "Read again with these options"}
+                  <ScanText size={16} /> {pending || !done.length ? t("Extract text") : t("Read again with these options")}
                 </PrimaryButton>
                 {items.length > 0 && (
                   <SecondaryButton onClick={clear}>
-                    <Trash2 size={13} /> Clear all
+                    <Trash2 size={13} /> {t("Clear all")}
                   </SecondaryButton>
                 )}
               </>
@@ -288,7 +292,7 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
           </div>
           {!busy && done.length > 0 && pending && (
             <button type="button" className="text-xs font-bold text-violet underline" onClick={() => void run(false)}>
-              Read every image again
+              {t("Read every image again")}
             </button>
           )}
         </>
@@ -304,12 +308,12 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
         </Notice>
       )}
       <Panel
-        title={done.length ? `Recognised text · ${words.toLocaleString()} words` : "Recognised text"}
+        title={done.length ? t("Recognised text · {count} words", { count: words }) : msg("Recognised text")}
         bodyClassName="space-y-2"
         actions={
           text ? (
             <>
-              <CopyButton text={text} label="Copy text" />
+              <CopyButton text={text} label={msg("Copy text")} />
               <DownloadButton data={text} fileName={txtName(done.map((i) => i.file.name))} label=".txt" />
             </>
           ) : undefined
@@ -317,26 +321,26 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
       >
         {done.length === 0 ? (
           <p className="py-10 text-center text-sm text-ink-muted">
-            {items.length ? "Choose the language and click Extract text." : "Add a photo, scan or screenshot. The text appears here, ready to copy or download."}
+            {items.length ? t("Choose the language and click Extract text.") : t("Add a photo, scan or screenshot. The text appears here, ready to copy or download.")}
           </p>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
               <AiAssist
-                title="AI for recognised text"
-                actions={[{ ...cleanOcrAction(text, languages), apply: (t: string) => setEdited(stripFences(t)), applyLabel: "Use the cleaned text", render: plain }]}
+                title={msg("AI for recognised text")}
+                actions={[{ ...cleanOcrAction(text, languages), apply: (cleaned: string) => setEdited(stripFences(cleaned)), applyLabel: msg("Use the cleaned text"), render: plain }]}
               />
               {edited !== null && (
                 <SecondaryButton onClick={() => setEdited(null)}>
-                  <Undo2 size={13} /> Back to the OCR result
+                  <Undo2 size={13} /> {t("Back to the OCR result")}
                 </SecondaryButton>
               )}
               <span className="text-[11px] text-ink-muted">
-                {done.length} of {items.length} {items.length === 1 ? "image" : "images"} read · {text.length.toLocaleString()} characters{edited !== null ? " · edited" : ""}
+                {items.length === 1 ? t("{done} of 1 image read", { done: done.length }) : t("{done} of {count} images read", { done: done.length, count: items.length })} · {t("{count} characters", { count: text.length })}{edited !== null ? ` · ${t("edited")}` : ""}
               </span>
             </div>
             <label htmlFor="itt-text" className="sr-only">
-              Recognised text (you can edit it)
+              {t("Recognised text (you can edit it)")}
             </label>
             <textarea
               id="itt-text"
@@ -347,15 +351,21 @@ export default function ImageToText({ preset }: { preset?: "jpg" | "screenshot" 
             />
             {low.length > 0 && (
               <Notice tone="warning">
-                {low.map((i) => i.file.name).join(", ")} {low.length === 1 ? "was" : "were"} hard to read ({confidenceLabel(Math.min(...low.map((i) => i.confidence))).label}). A sharper, straight-on image, the right language or the Black and white option usually helps.
+                {(() => {
+                  const worst = confidenceMessage(Math.min(...low.map((i) => i.confidence)));
+                  const vars = { names: low.map((i) => i.file.name).join(", "), reading: t(worst.source, worst.vars) };
+                  return low.length === 1
+                    ? t("{names} was hard to read ({reading}). A sharper, straight-on image, the right language or the Black and white option usually helps.", vars)
+                    : t("{names} were hard to read ({reading}). A sharper, straight-on image, the right language or the Black and white option usually helps.", vars);
+                })()}
               </Notice>
             )}
             {empty.length > 0 && (
               <Notice tone="warning">
-                No text was found in {empty.map((i) => i.file.name).join(", ")}. Check the language, try the Black and white option, or crop to the area with text.
+                {t("No text was found in {names}. Check the language, try the Black and white option, or crop to the area with text.", { names: empty.map((i) => i.file.name).join(", ") })}
               </Notice>
             )}
-            <p className="text-[11px] text-ink-muted">OCR can misread characters such as 0 and O or 1 and l. Check names, amounts and IDs against the image before relying on them. You can edit the text above before copying.</p>
+            <p className="text-[11px] text-ink-muted">{t("OCR can misread characters such as 0 and O or 1 and l. Check names, amounts and IDs against the image before relying on them. You can edit the text above before copying.")}</p>
           </>
         )}
       </Panel>

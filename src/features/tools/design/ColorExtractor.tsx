@@ -206,11 +206,11 @@ export default function ColorExtractor({ count: count0 = 6 }: { count?: number }
                     ["css", "CSS"],
                     ["tailwind", "Tailwind v4"],
                     ["json", "JSON"],
-                    ["list", "HEX list"],
+                    ["list", msg("HEX list")],
                   ] as const
                 ).map(([v, l]) => (
                   <Chip key={v} active={fmt === v} onClick={() => setFmt(v)}>
-                    {l}
+                    {t(l)}
                   </Chip>
                 ))}
               </span>

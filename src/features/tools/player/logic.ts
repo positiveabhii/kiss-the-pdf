@@ -3,6 +3,8 @@
  * zones and double-tap accumulation, A–B loops, time formatting, the keyboard
  * map and resume storage. DOM-free so they can be unit-tested in Node.
  */
+import { msg } from "@/i18n/msg";
+
 
 /** "4K", "1440p (2K)", "1080p (Full HD)"… from the picture's real size (portrait videos use the short side). */
 export function resolutionLabel(width: number, height: number): string {
@@ -197,23 +199,23 @@ export function keyAction(e: KeyLike): KeyAction | null {
 
 /** Shortcut list for the help sheet; keep in step with keyAction. */
 export const SHORTCUTS: [string, string][] = [
-  ["Space / K", "Play or pause"],
-  ["J / L", "Back / forward by the skip setting"],
-  ["← / →", "Back / forward 5 seconds"],
-  ["↑ / ↓", "Volume"],
-  ["M", "Mute"],
-  ["< / >", "Slower / faster"],
-  [", / .", "Previous / next frame (paused)"],
-  ["0–9", "Jump to 0%–90%"],
-  ["Home / End", "Start / end"],
-  ["A", "Set loop start, then end; again to clear"],
-  ["F", "Full screen"],
-  ["T", "Theater mode"],
-  ["I", "Picture-in-picture"],
-  ["C", "Captions on or off"],
-  ["S", "Save a screenshot of the frame"],
-  ["Shift+N / Shift+P", "Next / previous video"],
-  ["?", "This list"],
+  ["Space / K", msg("Play or pause")],
+  ["J / L", msg("Back / forward by the skip setting")],
+  ["← / →", msg("Back / forward 5 seconds")],
+  ["↑ / ↓", msg("Volume")],
+  ["M", msg("Mute")],
+  ["< / >", msg("Slower / faster")],
+  [", / .", msg("Previous / next frame (paused)")],
+  ["0–9", msg("Jump to 0%–90%")],
+  ["Home / End", msg("Start / end")],
+  ["A", msg("Set loop start, then end; again to clear")],
+  ["F", msg("Full screen")],
+  ["T", msg("Theater mode")],
+  ["I", msg("Picture-in-picture")],
+  ["C", msg("Captions on or off")],
+  ["S", msg("Save a screenshot of the frame")],
+  ["Shift+N / Shift+P", msg("Next / previous video")],
+  ["?", msg("This list")],
 ];
 
 /** Key for remembering where a file was left: name, size and duration together. */

@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument, PDFName, PDFNull, PDFNumber, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 
 import { hexToRgb01, UserFacingError } from "../../core/pdf-io";
@@ -170,7 +171,7 @@ export async function insertToc(bytes: Uint8Array, opts: TocOptions): Promise<To
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   const original = doc.getPages();
   const entries = opts.entries.filter((e) => e.pageIndex >= 0 && e.pageIndex < original.length);
-  if (!entries.length) throw new UserFacingError("Add at least one entry that points at a page in this PDF.");
+  if (!entries.length) throw new UserFacingError(msg("Add at least one entry that points at a page in this PDF."));
   const insertAt = Math.min(Math.max(0, opts.insertAt), original.length);
 
   // Match the visible size of the page it follows (or the first page), upright, no /Rotate.

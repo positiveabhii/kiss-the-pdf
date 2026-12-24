@@ -37,6 +37,8 @@ import {
   spreadLabel,
   type Layout,
 } from "./spreads";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 
 type PanelId = "contents" | "display" | "music" | "help" | null;
 
@@ -61,12 +63,12 @@ function useReducedMotion(): boolean {
   );
 }
 
-function minutesLabel(sec: number): string {
+function timeLeftLabel(sec: number, t: Translate): string {
   const m = Math.max(1, Math.round(sec / 60));
-  if (m < 60) return `${m} min`;
+  if (m < 60) return t("About {minutes} min left", { minutes: m });
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return r ? `${h} h ${r} min` : `${h} h`;
+  return r ? t("About {hours} h {minutes} min left", { hours: h, minutes: r }) : t("About {hours} h left", { hours: h });
 }
 
 interface FlowLayoutState {
@@ -85,7 +87,7 @@ interface OutlineEntry {
   fragment: string | null;
 }
 
-async function pdfOutline(book: PdfBook): Promise<OutlineEntry[]> {
+async function pdfOutline(book: PdfBook, t: Translate): Promise<OutlineEntry[]> {
   const doc = book.doc;
   const outline = await doc.getOutline().catch(() => null);
   if (!outline) return [];
@@ -102,7 +104,7 @@ async function pdfOutline(book: PdfBook): Promise<OutlineEntry[]> {
       } catch {
         page = null;
       }
-      if (page) out.push({ label: item.title || `Page ${page}`, depth, key: `${out.length}`, target: page, fragment: null });
+      if (page) out.push({ label: item.title || t("Page {page}", { page }), depth, key: `${out.length}`, target: page, fragment: null });
       if (item.items?.length) await walk(item.items, depth + 1);
     }
   };
@@ -111,6 +113,7 @@ async function pdfOutline(book: PdfBook): Promise<OutlineEntry[]> {
 }
 
 export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void }) {
+  const t = useT();
   const [settings, setSettings] = useState<ReaderSettings>(() => loadSettings());
   const set = useCallback((patch: Partial<ReaderSettings>) => {
     setSettings((s) => {
@@ -176,7 +179,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
     const signal = { cancelled: false };
     const box = wantFlowBox;
     const snapshot = settings;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       const m = measurer.current;
       if (!m) return;
       setMeasuring({ done: 0, total: flowBook.chapters.length });
@@ -192,7 +195,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
     }, 120);
     return () => {
       signal.cancelled = true;
-      window.clearTimeout(t);
+      window.clearTimeout(timer);
     };
     // Re-measure only when the geometry or text settings change (flowKey covers them).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -211,7 +214,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
   // Remember the position on this device.
   useEffect(() => {
     if (!total || resume) return;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       const p: SavedPosition | null = pdf
         ? { kind: "page", page: spread ? firstPage(spread) : page, pages: total, at: Date.now() }
         : flow
@@ -219,7 +222,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
           : null;
       if (p) savePosition(browserStore(), storeKey, p);
     }, 500);
-    return () => window.clearTimeout(t);
+    return () => window.clearTimeout(timer);
   }, [page, total, pdf, flow, spread, storeKey, resume]);
 
   // Render ahead: the spreads either side of this one.
@@ -235,8 +238,8 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
         wanted.push({ page: p, scale: Math.min(pdfBox.w / sz.width, pdfBox.h / sz.height) });
       }
     }
-    const t = window.setTimeout(() => cache.prefetch(wanted), 120);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => cache.prefetch(wanted), 120);
+    return () => window.clearTimeout(timer);
   }, [pdf, cache, sizes, spreads, idx, pdfBox.w, pdfBox.h]);
 
   // ---------- Navigation ----------
@@ -293,8 +296,8 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
   const [pdfToc, setPdfToc] = useState<OutlineEntry[] | null>(null);
   const openContents = useCallback(() => {
     setPanel((p) => (p === "contents" ? null : "contents"));
-    if (pdf && pdfToc === null) void pdfOutline(pdf).then(setPdfToc);
-  }, [pdf, pdfToc]);
+    if (pdf && pdfToc === null) void pdfOutline(pdf, t).then(setPdfToc);
+  }, [pdf, pdfToc, t]);
   const tocEntries: OutlineEntry[] = useMemo(
     () => (pdf ? (pdfToc ?? []) : (flowBook?.toc ?? []).map((e, i) => ({ ...e, key: String(i) }))),
     [pdf, pdfToc, flowBook]
@@ -439,7 +442,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
 
   const percent = total && spread ? Math.round((lastPage(spread) / total) * 100) : 0;
   const remainingSpreads = Math.max(0, spreads.length - 1 - idx);
-  const timeLeft = secPerSpread && remainingSpreads ? `About ${minutesLabel(secPerSpread * remainingSpreads)} left` : null;
+  const timeLeft = secPerSpread && remainingSpreads ? timeLeftLabel(secPerSpread * remainingSpreads, t) : null;
   const chapterName = flowBook
     ? (() => {
         let label: string | null = null;
@@ -465,9 +468,9 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
       onMouseMove={wake}
       onTouchStart={wake}
       onPointerDown={() => root?.focus({ preventScroll: true })}
-      aria-label={`${book.title}, book reader`}
+      aria-label={t("{title}, book reader", { title: book.title })}
       role="application"
-      aria-roledescription="book reader"
+      aria-roledescription={t("book reader")}
       className={`ktp-book-reader relative flex flex-col overflow-hidden focus:outline-none ${
         focus ? "h-full w-full" : "h-[calc(100dvh-200px)] min-h-[520px] rounded-2xl border-2 border-ink shadow-chunky"
       } ${fs.pseudo ? "fixed inset-0 z-[100] h-[100dvh] rounded-none border-0" : ""} ${barsHidden ? "cursor-none" : ""}`}
@@ -478,13 +481,13 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
       {/* Top bar */}
       <div className={`${barMotion} top-0 ${barsHidden ? "-translate-y-2" : ""}`}>
         <div className="flex items-center gap-2 border-b-2 px-2 py-1.5 sm:px-3" style={barStyle}>
-          <button type="button" onClick={onClose} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label="Close this book and open another" title="Open another book">
+          <button type="button" onClick={onClose} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label={t("Close this book and open another")} title={t("Open another book")}>
             <FolderOpen size={16} />
           </button>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate font-display text-[14px] font-extrabold">{book.title}</div>
             <div className="truncate text-[11px] opacity-70">
-              {[flowBook?.author, chapterName, timeLeft].filter(Boolean).join(" · ") || (pdf ? `${total} pages` : "")}
+              {[flowBook?.author, chapterName, timeLeft].filter(Boolean).join(" · ") || (pdf ? t("{count} pages", { count: total }) : "")}
             </div>
           </div>
           <span className="hidden shrink-0 font-mono text-[12px] font-bold tabular-nums sm:inline">{percent}%</span>
@@ -495,7 +498,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
               className="hidden shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet sm:inline-flex"
               style={{ borderColor: theme.barBorder, background: theme.barFg, color: theme.page }}
             >
-              <Maximize size={14} /> Focus mode
+              <Maximize size={14} /> {t("Focus mode")}
             </button>
           )}
         </div>
@@ -530,34 +533,34 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
         ) : (
           <div className="flex h-full items-center justify-center gap-2 text-sm" style={{ color: theme.muted }}>
             <Loader2 size={16} className="animate-spin" />
-            {measuring ? `Laying out pages… ${measuring.done} of ${measuring.total} chapters` : "Opening…"}
+            {measuring ? t("Laying out pages… {done} of {total} chapters", { done: measuring.done, total: measuring.total }) : t("Opening…")}
           </div>
         )}
         {settings.warm && <div aria-hidden="true" className="pointer-events-none absolute inset-0 mix-blend-multiply" style={{ background: "rgba(255,150,50,0.16)" }} />}
         {measuring && flow && (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-bold" style={barStyle}>
-            Re-flowing pages…
+            {t("Re-flowing pages…")}
           </div>
         )}
         {flowBook?.fixedLayout && ready && (
           <div className="pointer-events-none absolute left-1/2 top-3 max-w-[90%] -translate-x-1/2 rounded-full px-3 py-1 text-center text-[11px] font-bold" style={barStyle}>
-            This EPUB is designed as fixed pages; text is reflowed here, so it may look different.
+            {t("This EPUB is designed as fixed pages; text is reflowed here, so it may look different.")}
           </div>
         )}
 
         {resume && saved && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/30 p-4" onClick={(e) => e.stopPropagation()}>
-            <div className="w-full max-w-sm rounded-2xl border-2 p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.35)]" style={barStyle} role="dialog" aria-label="Continue reading">
-              <h2 className="font-display text-lg font-extrabold">Continue where you left off?</h2>
+            <div className="w-full max-w-sm rounded-2xl border-2 p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.35)]" style={barStyle} role="dialog" aria-label={t("Continue reading")}>
+              <h2 className="font-display text-lg font-extrabold">{t("Continue where you left off?")}</h2>
               <p className="mt-1 text-sm opacity-80">
-                {saved.kind === "page" ? `Page ${saved.page} of ${saved.pages}` : `${saved.percent}% through the book`}, saved on this device.
+                {saved.kind === "page" ? t("Page {page} of {total}, saved on this device.", { page: saved.page, total: saved.pages }) : t("{percent}% through the book, saved on this device.", { percent: saved.percent })}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" autoFocus onClick={doResume} className="rounded-full border-2 px-4 py-2 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" style={{ borderColor: theme.barBorder, background: theme.barFg, color: theme.page }}>
-                  {saved.kind === "page" ? `Continue from page ${saved.page}` : `Continue from ${saved.percent}%`}
+                  {saved.kind === "page" ? t("Continue from page {page}", { page: saved.page }) : t("Continue from {percent}%", { percent: saved.percent })}
                 </button>
                 <button type="button" onClick={() => setResume(false)} className="rounded-full border-2 px-4 py-2 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" style={{ borderColor: theme.barBorder }}>
-                  Start from the beginning
+                  {t("Start from the beginning")}
                 </button>
               </div>
             </div>
@@ -604,7 +607,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
       <div className={`${barMotion} bottom-0 ${barsHidden ? "translate-y-2" : ""}`}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t-2 px-2 py-1.5 sm:flex-nowrap sm:px-3" style={barStyle}>
           <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
-            <button type="button" onClick={() => turn(-1)} disabled={idx <= 0} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label="Previous page">
+            <button type="button" onClick={() => turn(-1)} disabled={idx <= 0} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label={t("Previous page")}>
               <ChevronLeft size={18} />
             </button>
             <input
@@ -613,12 +616,12 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
               max={Math.max(1, total)}
               value={Math.min(Math.max(1, page), Math.max(1, total))}
               onChange={(e) => goPage(Number(e.target.value))}
-              aria-label="Page"
+              aria-label={t("Page")}
               aria-valuetext={pageText}
               className="min-w-0 flex-1 accent-violet-600"
               disabled={!total}
             />
-            <button type="button" onClick={() => turn(1)} disabled={idx >= spreads.length - 1} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label="Next page">
+            <button type="button" onClick={() => turn(1)} disabled={idx >= spreads.length - 1} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label={t("Next page")}>
               <ChevronRight size={18} />
             </button>
           </div>
@@ -633,7 +636,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
             }}
           >
             <label htmlFor="ktp-book-page" className="sr-only">
-              Go to page
+              {t("Go to page")}
             </label>
             <input
               id="ktp-book-page"
@@ -647,7 +650,7 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
             <span className="opacity-70">/ {total || "…"}</span>
           </form>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={openContents} className={iconBtn} style={{ borderColor: theme.barBorder, background: panel === "contents" ? "rgba(127,127,127,.2)" : undefined }} aria-label="Contents" aria-pressed={panel === "contents"} title="Contents (C)">
+            <button type="button" onClick={openContents} className={iconBtn} style={{ borderColor: theme.barBorder, background: panel === "contents" ? "rgba(127,127,127,.2)" : undefined }} aria-label={t("Contents")} aria-pressed={panel === "contents"} title={t("Contents (C)")}>
               <ListTree size={16} />
             </button>
             <button
@@ -656,19 +659,19 @@ export function Reader({ book, onClose }: { book: OpenBook; onClose: () => void 
               onDoubleClick={toggleMusic}
               className={iconBtn}
               style={{ borderColor: theme.barBorder, background: playing ? theme.link : undefined, color: playing ? "#fff" : undefined }}
-              aria-label={playing ? "Focus music (playing)" : "Focus music"}
+              aria-label={playing ? t("Focus music (playing)") : t("Focus music")}
               aria-pressed={panel === "music"}
-              title="Focus music (M to play or stop)"
+              title={t("Focus music (M to play or stop)")}
             >
               <Music2 size={16} className={playing ? "animate-pulse" : ""} />
             </button>
-            <button type="button" onClick={() => setPanel((p) => (p === "display" ? null : "display"))} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label="Display and text settings" aria-pressed={panel === "display"} title="Display (T cycles themes)">
+            <button type="button" onClick={() => setPanel((p) => (p === "display" ? null : "display"))} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label={t("Display and text settings")} aria-pressed={panel === "display"} title={t("Display (T cycles themes)")}>
               <SlidersHorizontal size={16} />
             </button>
-            <button type="button" onClick={() => setPanel((p) => (p === "help" ? null : "help"))} className={`${iconBtn} hidden sm:inline-flex`} style={{ borderColor: theme.barBorder }} aria-label="Keyboard shortcuts" title="Shortcuts (?)">
+            <button type="button" onClick={() => setPanel((p) => (p === "help" ? null : "help"))} className={`${iconBtn} hidden sm:inline-flex`} style={{ borderColor: theme.barBorder }} aria-label={t("Keyboard shortcuts")} title={t("Shortcuts (?)")}>
               <HelpCircle size={16} />
             </button>
-            <button type="button" onClick={() => void fs.toggle()} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label={focus ? "Leave focus mode" : "Focus mode (full screen)"} title="Focus mode (F)">
+            <button type="button" onClick={() => void fs.toggle()} className={iconBtn} style={{ borderColor: theme.barBorder }} aria-label={focus ? t("Leave focus mode") : t("Focus mode (full screen)")} title={t("Focus mode (F)")}>
               {focus ? <Minimize size={16} /> : <Maximize size={16} />}
             </button>
           </div>

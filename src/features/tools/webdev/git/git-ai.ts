@@ -12,6 +12,7 @@ import { COMMIT_TYPES, type CommitInput } from "./commit-core";
 import { describe, validate } from "./cron-core";
 import { GIT_SECTIONS, UNDO_RECIPES, type GitCommand } from "./git-commands";
 import { GITIGNORE_TEMPLATES } from "./gitignore-templates";
+import { msg } from "@/i18n/msg";
 
 const formatError = (msg: string) => new AiError(`${msg} Try again, or rephrase the request.`, "format");
 
@@ -30,12 +31,12 @@ export function parseCronSuggestion(v: unknown): CronSuggestion {
 export const cronAction = (ctx: { current: string; timeZone: string }, apply: (expr: string) => void) =>
   defineAiAction<CronSuggestion>({
     id: "cron-from-text",
-    label: "From English",
-    description: "Describe the schedule in words; the expression is checked by the tool's own cron parser before you can use it.",
+    label: msg("From English"),
+    description: msg("Describe the schedule in words; the expression is checked by the tool's own cron parser before you can use it."),
     input: {
-      label: "Describe the schedule",
+      label: msg("Describe the schedule"),
       required: true,
-      placeholder: "Every weekday at 9:30 and 17:30, except in August",
+      placeholder: msg("Every weekday at 9:30 and 17:30, except in August"),
       examples: ["Every 10 minutes during office hours on weekdays", "At midnight on the last day of every month", "Every Sunday at 3am"],
     },
     system: [
@@ -59,7 +60,7 @@ export const cronAction = (ctx: { current: string; timeZone: string }, apply: (e
       parse: parseCronSuggestion,
     },
     apply: (r) => apply(r.expression),
-    applyLabel: "Use this expression",
+    applyLabel: msg("Use this expression"),
   });
 
 // --- .gitignore -------------------------------------------------------------
@@ -83,12 +84,12 @@ export function parseGitignoreSuggestion(v: unknown): GitignoreSuggestion {
 export const gitignoreAction = (apply: (s: GitignoreSuggestion) => void) =>
   defineAiAction<GitignoreSuggestion>({
     id: "gitignore-stack",
-    label: "Pick for my stack",
-    description: "Describe your project; you get the matching bundled templates plus a few extra patterns. Only your description and the template list are sent.",
+    label: msg("Pick for my stack"),
+    description: msg("Describe your project; you get the matching bundled templates plus a few extra patterns. Only your description and the template list are sent."),
     input: {
-      label: "Describe your stack",
+      label: msg("Describe your stack"),
       required: true,
-      placeholder: "Next.js + Prisma app, deployed with Docker, devs on Mac and Windows using VS Code and WebStorm",
+      placeholder: msg("Next.js + Prisma app, deployed with Docker, devs on Mac and Windows using VS Code and WebStorm"),
       examples: ["Unity game with Rider on Windows", "Python FastAPI service with Poetry, pytest and a .env file"],
     },
     system: [
@@ -157,12 +158,12 @@ export function parseGitAnswer(v: unknown): GitAnswer {
 export const gitHowToAction = () =>
   defineAiAction<GitAnswer>({
     id: "git-how",
-    label: "Find the command",
-    description: "Describe what you want to do in git; you get the commands in order, with a warning on anything that discards work or rewrites history.",
+    label: msg("Find the command"),
+    description: msg("Describe what you want to do in git; you get the commands in order, with a warning on anything that discards work or rewrites history."),
     input: {
-      label: "What do you want to do?",
+      label: msg("What do you want to do?"),
       required: true,
-      placeholder: "I committed to main by mistake and want those commits on a new branch instead",
+      placeholder: msg("I committed to main by mistake and want those commits on a new branch instead"),
       examples: ["Undo my last commit but keep the changes", "Rename a branch locally and on GitHub", "Find which commit introduced a bug"],
     },
     system: [
@@ -214,12 +215,12 @@ export function parseCommitSuggestion(v: unknown): CommitSuggestion {
 export const commitAction = (apply: (s: CommitSuggestion) => void) =>
   defineAiAction<CommitSuggestion>({
     id: "commit-from-diff",
-    label: "Write from diff",
-    description: "Paste a diff (git diff --staged) or describe the change; you get the type, scope, subject, body and breaking flag. Only what you paste is sent.",
+    label: msg("Write from diff"),
+    description: msg("Paste a diff (git diff --staged) or describe the change; you get the type, scope, subject, body and breaking flag. Only what you paste is sent."),
     input: {
-      label: "Diff or description",
+      label: msg("Diff or description"),
       required: true,
-      placeholder: "Paste the output of git diff --staged, or describe what changed and why",
+      placeholder: msg("Paste the output of git diff --staged, or describe what changed and why"),
       examples: ["Fixed the login form crashing when the email has a plus sign", "Removed the deprecated v1 /users endpoint; clients must use /v2/users"],
     },
     system: [
@@ -245,7 +246,7 @@ export const commitAction = (apply: (s: CommitSuggestion) => void) =>
       parse: parseCommitSuggestion,
     },
     apply,
-    applyLabel: "Fill the message",
+    applyLabel: msg("Fill the message"),
   });
 
 // --- Branch name ------------------------------------------------------------
@@ -270,12 +271,12 @@ export function parseBranchSuggestion(v: unknown, options: BranchOptions): Branc
 export const branchAction = (options: BranchOptions, apply: (s: BranchSuggestion) => void) =>
   defineAiAction<BranchSuggestion & { name: string }>({
     id: "branch-from-task",
-    label: "From a task",
-    description: "Paste an issue or describe the task; you get the type, ticket and a short English summary, built with your current naming options.",
+    label: msg("From a task"),
+    description: msg("Paste an issue or describe the task; you get the type, ticket and a short English summary, built with your current naming options."),
     input: {
-      label: "Issue or task",
+      label: msg("Issue or task"),
       required: true,
-      placeholder: "JIRA PAY-318: Customers in Brazil see the wrong currency symbol on the checkout summary after switching language",
+      placeholder: msg("JIRA PAY-318: Customers in Brazil see the wrong currency symbol on the checkout summary after switching language"),
       examples: ["Bug: dark mode toggle resets after reload", "Prepare release 2.4.0"],
     },
     system: [

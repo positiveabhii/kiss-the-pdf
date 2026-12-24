@@ -1,12 +1,13 @@
 import { inferColumnType, isMissing, serializeRows, toNumber, type ColumnType, type Table } from "./csv-core";
+import { msg } from "@/i18n/msg";
 
 export type ExportFormat = "csv" | "tsv" | "json" | "jsonl" | "csv-excel";
 
 export const EXPORT_FORMATS: { value: ExportFormat; label: string; ext: string; mime: string }[] = [
   { value: "csv", label: "CSV", ext: "csv", mime: "text/csv;charset=utf-8" },
-  { value: "csv-excel", label: "CSV for Excel (UTF-8 BOM)", ext: "csv", mime: "text/csv;charset=utf-8" },
-  { value: "tsv", label: "TSV (tab-separated)", ext: "tsv", mime: "text/tab-separated-values;charset=utf-8" },
-  { value: "json", label: "JSON (array of objects)", ext: "json", mime: "application/json" },
+  { value: "csv-excel", label: msg("CSV for Excel (UTF-8 BOM)"), ext: "csv", mime: "text/csv;charset=utf-8" },
+  { value: "tsv", label: msg("TSV (tab-separated)"), ext: "tsv", mime: "text/tab-separated-values;charset=utf-8" },
+  { value: "json", label: msg("JSON (array of objects)"), ext: "json", mime: "application/json" },
   { value: "jsonl", label: "JSON Lines", ext: "jsonl", mime: "application/x-ndjson" },
 ];
 

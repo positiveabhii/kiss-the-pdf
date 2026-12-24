@@ -12,6 +12,9 @@ import { useRegexJob } from "./regex-runner";
 import { GROUP_TEXT_TONES, HighlightTextarea, MatchValue, PatternInput } from "./regex-ui";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { explainRegexAction, writeRegexAction } from "./regex-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./ui-error";
 
 const SAMPLE = {
   pattern: "(?<year>\\d{4})-(?<month>0[1-9]|1[0-2])-(?<day>\\d{2})",
@@ -24,60 +27,60 @@ const MAX_MATCHES = 10000;
 
 const CHEATSHEET: [string, [string, string][]][] = [
   [
-    "Characters",
+    msg("Characters"),
     [
-      [".", "Any character except a line break (with s: any)"],
-      ["\\d \\D", "Digit 0–9 / not a digit"],
-      ["\\w \\W", "Word character [A-Za-z0-9_] / not one"],
-      ["\\s \\S", "Whitespace / not whitespace"],
-      ["[abc]", "Any one of a, b or c"],
-      ["[^abc]", "Any character except a, b, c"],
-      ["[a-z]", "Any character in the range"],
-      ["\\p{L}", "Any Unicode letter (needs u or v)"],
-      ["\\. \\* \\\\", "Escaped literal . * \\"],
+      [".", msg("Any character except a line break (with s: any)")],
+      ["\\d \\D", msg("Digit 0–9 / not a digit")],
+      ["\\w \\W", msg("Word character [A-Za-z0-9_] / not one")],
+      ["\\s \\S", msg("Whitespace / not whitespace")],
+      ["[abc]", msg("Any one of a, b or c")],
+      ["[^abc]", msg("Any character except a, b, c")],
+      ["[a-z]", msg("Any character in the range")],
+      ["\\p{L}", msg("Any Unicode letter (needs u or v)")],
+      ["\\. \\* \\\\", msg("Escaped literal . * \\")],
     ],
   ],
   [
-    "Anchors",
+    msg("Anchors"),
     [
-      ["^ $", "Start / end of text (of each line with m)"],
-      ["\\b \\B", "Word boundary / not a boundary"],
+      ["^ $", msg("Start / end of text (of each line with m)")],
+      ["\\b \\B", msg("Word boundary / not a boundary")],
     ],
   ],
   [
-    "Quantifiers",
+    msg("Quantifiers"),
     [
-      ["* + ?", "0 or more / 1 or more / 0 or 1"],
-      ["{3} {2,} {2,5}", "Exactly 3 / 2 or more / 2 to 5"],
-      ["*? +? ??", "Lazy: as few as possible"],
+      ["* + ?", msg("0 or more / 1 or more / 0 or 1")],
+      ["{3} {2,} {2,5}", msg("Exactly 3 / 2 or more / 2 to 5")],
+      ["*? +? ??", msg("Lazy: as few as possible")],
     ],
   ],
   [
-    "Groups",
+    msg("Groups"),
     [
-      ["(abc)", "Capture group, $1 in replacements"],
-      ["(?<name>abc)", "Named group, $<name>"],
-      ["(?:abc)", "Group without capturing"],
-      ["\\1 \\k<name>", "Back-reference to a group"],
-      ["a|b", "a or b"],
+      ["(abc)", msg("Capture group, $1 in replacements")],
+      ["(?<name>abc)", msg("Named group, $<name>")],
+      ["(?:abc)", msg("Group without capturing")],
+      ["\\1 \\k<name>", msg("Back-reference to a group")],
+      ["a|b", msg("a or b")],
     ],
   ],
   [
-    "Lookaround",
+    msg("Lookaround"),
     [
-      ["(?=abc)", "Followed by abc"],
-      ["(?!abc)", "Not followed by abc"],
-      ["(?<=abc)", "Preceded by abc"],
-      ["(?<!abc)", "Not preceded by abc"],
+      ["(?=abc)", msg("Followed by abc")],
+      ["(?!abc)", msg("Not followed by abc")],
+      ["(?<=abc)", msg("Preceded by abc")],
+      ["(?<!abc)", msg("Not preceded by abc")],
     ],
   ],
   [
-    "Replacement",
+    msg("Replacement"),
     [
-      ["$1 $<name>", "Text of a group"],
-      ["$&", "The whole match"],
-      ["$` $'", "Text before / after the match"],
-      ["$$", "A literal $"],
+      ["$1 $<name>", msg("Text of a group")],
+      ["$&", msg("The whole match")],
+      ["$` $'", msg("Text before / after the match")],
+      ["$$", msg("A literal $")],
     ],
   ],
 ];
@@ -86,6 +89,7 @@ type Tab = "matches" | "result" | "cheatsheet";
 
 /** Live JavaScript regex tester: highlights, match table, replace preview, plain-language errors. */
 export default function RegexTester({ mode = "match" }: { mode?: string }) {
+  const t = useT();
   const [pattern, setPattern] = useState("");
   const [flags, setFlags] = useState("g");
   const [text, setText] = useState("");
@@ -136,7 +140,7 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
     setReplacement(SAMPLE.replacement);
   };
 
-  const headers = ["#", "Index", "Match", ...Array.from({ length: groupCount }, (_, i) => (result?.names[i + 1] ? `${i + 1} ${result.names[i + 1]}` : `${i + 1}`))];
+  const headers = ["#", t("Index"), t("Match"), ...Array.from({ length: groupCount }, (_, i) => (result?.names[i + 1] ? `${i + 1} ${result.names[i + 1]}` : `${i + 1}`))];
   const csv = () =>
     result
       ? toCsv(
@@ -146,11 +150,16 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
       : "";
 
   const status = !pattern
-    ? "Enter a pattern to start."
+    ? t("Enter a pattern to start.")
     : compiled.error
-      ? "Pattern has an error."
+      ? t("Pattern has an error.")
       : result
-        ? `${num(result.matches.length)} match${result.matches.length === 1 ? "" : "es"}${result.truncated ? ` (stopped at ${num(MAX_MATCHES)})` : ""} · ${groupCount} group${groupCount === 1 ? "" : "s"}${!flags.includes("g") && !flags.includes("y") ? " · first match only (add g for all)" : ""}`
+        ? [
+            result.matches.length === 1 ? t("{count} match", { count: num(1) }) : t("{count} matches", { count: num(result.matches.length) }),
+            result.truncated ? ` ${t("(stopped at {count})", { count: num(MAX_MATCHES) })}` : "",
+            ` · ${groupCount === 1 ? t("{count} group", { count: groupCount }) : t("{count} groups", { count: groupCount })}`,
+            !flags.includes("g") && !flags.includes("y") ? ` · ${t("first match only (add g for all)")}` : "",
+          ].join("")
         : "";
 
   return (
@@ -158,12 +167,12 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
       <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-[1_1_420px]">
-            <Field label="Regular expression (JavaScript)" htmlFor="rx-pattern">
+            <Field label={msg("Regular expression (JavaScript)")} htmlFor="rx-pattern">
               <PatternInput id="rx-pattern" pattern={pattern} flags={flags} onPattern={setPattern} onFlags={setFlags} onLiteral={literal} invalid={!!compiled.error} />
             </Field>
           </div>
           <SegmentedControl
-            label="Mode"
+            label={msg("Mode")}
             size="sm"
             value={replaceMode ? "replace" : "match"}
             onChange={(v) => {
@@ -171,12 +180,12 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
               setTab(v === "replace" ? "result" : "matches");
             }}
             options={[
-              { value: "match", label: "Match" },
-              { value: "replace", label: "Replace" },
+              { value: "match", label: msg("Match") },
+              { value: "replace", label: msg("Replace") },
             ]}
           />
           <AiAssist
-            title="AI regex assist"
+            title={msg("AI regex assist")}
             initialAction={pattern ? "explain" : "write"}
             actions={[
               writeRegexAction({
@@ -191,67 +200,67 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
           />
         </div>
         {replaceMode && (
-          <Field label="Replace with" htmlFor="rx-replace" hint="Use $1 or $<name> for groups, $& for the whole match, $$ for a dollar sign.">
-            <TextInput id="rx-replace" value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="e.g. $<day>/$<month>/$<year>" spellCheck={false} className="font-mono" />
+          <Field label={msg("Replace with")} htmlFor="rx-replace" hint={msg("Use $1 or $<name> for groups, $& for the whole match, $$ for a dollar sign.")}>
+            <TextInput id="rx-replace" value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder={t("e.g. $<day>/$<month>/$<year>")} spellCheck={false} className="font-mono" />
           </Field>
         )}
       </div>
 
       {compiled.error && (
         <Notice tone="error">
-          <p className="font-semibold">{compiled.error.message}</p>
-          <p className="mt-1 font-mono text-[11px] text-ink-soft">Engine message: {compiled.error.raw}</p>
+          <p className="font-semibold">{t(compiled.error.message)}</p>
+          <p className="mt-1 font-mono text-[11px] text-ink-soft">{t("Engine message: {message}", { message: compiled.error.raw })}</p>
         </Notice>
       )}
-      {run.error && job && <Notice tone="error">{run.error}</Notice>}
+      {run.error && job && <Notice tone="error">{errorText(run.error, t)}</Notice>}
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel
-          title="Test string"
+          title={msg("Test string")}
           bodyClassName="p-0"
           className="h-[clamp(240px,calc(100dvh-470px),560px)]"
           actions={
             <>
               <button type="button" onClick={loadSample} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <Sparkles size={13} /> Sample
+                <Sparkles size={13} /> {t("Sample")}
               </button>
-              <button type="button" onClick={() => setText("")} disabled={!text} aria-label="Clear test string" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+              <button type="button" onClick={() => setText("")} disabled={!text} aria-label={t("Clear test string")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
                 <Eraser size={14} />
               </button>
             </>
           }
         >
-          <HighlightTextarea id="rx-text" value={text} onChange={setText} matches={highlightMatches} label="Test string" placeholder="Paste the text to search. Matches are highlighted as you type." />
+          <HighlightTextarea id="rx-text" value={text} onChange={setText} matches={highlightMatches} label={t("Test string")} placeholder={t("Paste the text to search. Matches are highlighted as you type.")} />
         </Panel>
 
         <Panel
           title={
             <span className="inline-flex items-center gap-2">
-              {tab === "matches" ? "Matches" : tab === "result" ? "Replace result" : "Cheat sheet"}
-              {run.busy && job && <Loader2 size={13} className="animate-spin" aria-label="Running" />}
+              {tab === "matches" ? t("Matches") : tab === "result" ? t("Replace result") : t("Cheat sheet")}
+              {run.busy && job && <Loader2 size={13} className="animate-spin" aria-label={t("Running")} />}
             </span>
           }
           bodyClassName="p-0"
           className="h-[clamp(240px,calc(100dvh-470px),560px)]"
           actions={
             <>
-              <div className="flex gap-1" role="tablist" aria-label="Result view">
+              <div className="flex gap-1" role="tablist" aria-label={t("Result view")}>
                 {(
                   [
-                    ["matches", "Matches"],
-                    ...(replaceMode ? [["result", "Result"]] : []),
-                    ["cheatsheet", "Reference"],
+                    ["matches", msg("Matches")],
+                    ...(replaceMode ? [["result", msg("Result")]] : []),
+                    ["cheatsheet", msg("Reference")],
                   ] as [Tab, string][]
-                ).map(([t, label]) => (
+                ).map(([id, label]) => (
                   <button
-                    key={t}
+                    key={id}
                     type="button"
                     role="tab"
-                    aria-selected={tab === t}
-                    onClick={() => setTab(t)}
-                    className={cn("rounded-md px-2 py-1 text-xs font-bold", tab === t ? "bg-ink text-white" : "text-ink hover:bg-butter-soft")}
+                    aria-selected={tab === id}
+                    onClick={() => setTab(id)}
+                    className={cn("rounded-md px-2 py-1 text-xs font-bold", tab === id ? "bg-ink text-white" : "text-ink hover:bg-butter-soft")}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
@@ -265,12 +274,12 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
               <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
                 {CHEATSHEET.map(([title, rows]) => (
                   <div key={title}>
-                    <h3 className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{title}</h3>
+                    <h3 className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t(title)}</h3>
                     <dl className="space-y-0.5 text-[12px]">
                       {rows.map(([k, v]) => (
                         <div key={k} className="flex gap-2">
                           <dt className="w-[92px] shrink-0 font-mono font-bold text-violet">{k}</dt>
-                          <dd className="text-ink-soft">{v}</dd>
+                          <dd className="text-ink-soft">{t(v)}</dd>
                         </div>
                       ))}
                     </dl>
@@ -280,7 +289,7 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
             </div>
           ) : tab === "result" ? (
             <pre className="kp-scroll h-full overflow-auto whitespace-pre-wrap break-words p-3 font-mono text-[13px] leading-relaxed text-ink">
-              {result?.replaced ? result.replaced.output || <span className="text-ink-muted">The result is empty.</span> : <span className="text-ink-muted">Enter a pattern and some text to preview the replacement.</span>}
+              {result?.replaced ? result.replaced.output || <span className="text-ink-muted">{t("The result is empty.")}</span> : <span className="text-ink-muted">{t("Enter a pattern and some text to preview the replacement.")}</span>}
             </pre>
           ) : result && result.matches.length > 0 ? (
             <div className="kp-scroll h-full overflow-auto">
@@ -313,17 +322,17 @@ export default function RegexTester({ mode = "match" }: { mode?: string }) {
                   ))}
                 </tbody>
               </table>
-              {result.matches.length > 1000 && <p className="p-3 text-xs text-ink-muted">Showing the first 1,000 of {num(result.matches.length)} matches. The CSV has all of them.</p>}
+              {result.matches.length > 1000 && <p className="p-3 text-xs text-ink-muted">{t("Showing the first 1,000 of {count} matches. The CSV has all of them.", { count: num(result.matches.length) })}</p>}
             </div>
           ) : (
-            <p className="p-3 text-sm text-ink-muted">{!pattern ? "Matches and their capture groups appear here." : compiled.error ? "Fix the pattern to see matches." : result ? "No match." : ""}</p>
+            <p className="p-3 text-sm text-ink-muted">{!pattern ? t("Matches and their capture groups appear here.") : compiled.error ? t("Fix the pattern to see matches.") : result ? t("No match.") : ""}</p>
           )}
         </Panel>
       </div>
 
       <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted" aria-live="polite">
-        {status} · JavaScript (ECMAScript) engine, runs in your browser
-        {result?.replaced ? ` · ${num(result.replaced.count)} replaced` : ""}
+        {status} · {t("JavaScript (ECMAScript) engine, runs in your browser")}
+        {result?.replaced ? ` · ${t("{count} replaced", { count: num(result.replaced.count) })}` : ""}
       </p>
     </Workbench>
   );

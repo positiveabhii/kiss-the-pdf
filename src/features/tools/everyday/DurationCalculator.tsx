@@ -5,6 +5,8 @@ import { num } from "@/features/tools/kit/format";
 import { dateDiff, parseYMD } from "./date-core";
 import { splitSeconds } from "./time-core";
 import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 
 const FIELDS: CalcField[] = [
   { key: "sd", label: msg("Start date"), kind: "date", default: "today" },
@@ -13,7 +15,12 @@ const FIELDS: CalcField[] = [
   { key: "et", label: msg("End time"), kind: "time", default: "17:30" },
 ];
 
-const plural = (n: number, w: string) => `${num(n, 0)} ${w}${n === 1 ? "" : "s"}`;
+const years = (n: number, t: Translate) => (n === 1 ? t("1 year") : t("{count} years", { count: num(n, 0) }));
+const months = (n: number, t: Translate) => (n === 1 ? t("1 month") : t("{count} months", { count: num(n, 0) }));
+const days = (n: number, t: Translate) => (n === 1 ? t("1 day") : t("{count} days", { count: num(n, 0) }));
+const hours = (n: number, t: Translate) => (n === 1 ? t("1 hour") : t("{count} hours", { count: num(n, 0) }));
+const minutes = (n: number, t: Translate) => (n === 1 ? t("1 minute") : t("{count} minutes", { count: num(n, 0) }));
+const seconds = (n: number, t: Translate) => (n === 1 ? t("1 second") : t("{count} seconds", { count: num(n, 0) }));
 
 function localMs(dateStr: string, timeStr: string): number | null {
   const d = parseYMD(dateStr);
@@ -25,21 +32,28 @@ function localMs(dateStr: string, timeStr: string): number | null {
   return x.getTime();
 }
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const a = localMs(v.s("sd"), v.s("st"));
   const b = localMs(v.s("ed"), v.s("et"));
   if (a === null || b === null) return { error: msg("Fill in both dates and times.") };
   const secs = Math.round((b - a) / 1000);
   const s = splitSeconds(secs);
-  const parts = [s.days && plural(s.days, "day"), s.hours && plural(s.hours, "hour"), s.minutes && plural(s.minutes, "minute"), s.seconds && plural(s.seconds, "second")].filter(Boolean);
+  const parts = [s.days && days(s.days, t), s.hours && hours(s.hours, t), s.minutes && minutes(s.minutes, t), s.seconds && seconds(s.seconds, t)].filter(Boolean);
   const wallHours = (Date.UTC(...ymdHm(v.s("ed"), v.s("et"))) - Date.UTC(...ymdHm(v.s("sd"), v.s("st")))) / 3_600_000;
   const dstShift = Math.round(wallHours * 60 - secs / 60);
   const cal = dateDiff(parseYMD(v.s("sd"))!, parseYMD(v.s("ed"))!);
   const notes: string[] = [];
-  if (dstShift !== 0) notes.push(`A daylight-saving change in your time zone falls in this period, so the real elapsed time is ${Math.abs(dstShift)} minutes ${dstShift > 0 ? "shorter" : "longer"} than the clock difference.`);
-  notes.push("Times are in your device's time zone. To compare times in different zones, use the Time Zone Converter.");
+  if (dstShift !== 0) {
+    const shift = { count: Math.abs(dstShift) };
+    notes.push(
+      dstShift > 0
+        ? t("A daylight-saving change in your time zone falls in this period, so the real elapsed time is {count} minutes shorter than the clock difference.", shift)
+        : t("A daylight-saving change in your time zone falls in this period, so the real elapsed time is {count} minutes longer than the clock difference.", shift)
+    );
+  }
+  notes.push(msg("Times are in your device's time zone. To compare times in different zones, use the Time Zone Converter."));
   return {
-    primary: { label: secs < 0 ? msg("Duration (end is before start)") : msg("Duration"), value: parts.length ? parts.join(", ") : "0 seconds", sub: cal.years || cal.months ? `${plural(cal.years, "year")}, ${plural(cal.months, "month")}, ${plural(cal.days, "day")} on the calendar` : undefined },
+    primary: { label: secs < 0 ? msg("Duration (end is before start)") : msg("Duration"), value: parts.length ? parts.join(", ") : t("0 seconds"), sub: cal.years || cal.months ? t("{period} on the calendar", { period: `${years(cal.years, t)}, ${months(cal.months, t)}, ${days(cal.days, t)}` }) : undefined },
     items: [
       { label: msg("Total hours"), value: num(Math.abs(secs) / 3600, 2) },
       { label: msg("Total minutes"), value: num(Math.abs(secs) / 60, 0) },
@@ -60,5 +74,6 @@ function ymdHm(date: string, time: string): [number, number, number, number, num
 
 /** Exact time between two date-times, in days, hours, minutes and seconds. */
 export default function DurationCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} columns={2} />;
+  const t = useT();
+  return <CalculatorTool fields={FIELDS} compute={(v) => compute(v, t)} columns={2} />;
 }

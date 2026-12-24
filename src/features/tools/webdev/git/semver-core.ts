@@ -5,6 +5,9 @@
 
 import { UiError } from "../ui-error";
 import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const en: Translate = makeTranslate(undefined);
 export type Ident = string | number;
 
 export type SemVer = {
@@ -49,16 +52,16 @@ export function parse(input: string): SemVer | null {
 }
 
 /** Explains why a version string is not valid SemVer. */
-export function explainInvalid(input: string): string {
+export function explainInvalid(input: string, t: Translate = en): string {
   const s = input.trim();
-  if (!s) return "Enter a version such as 1.4.2.";
-  if (/^v?\d+(\.\d+)?$/.test(s)) return `"${s}" is missing parts. SemVer needs MAJOR.MINOR.PATCH, for example ${s.replace(/^v/, "")}${s.split(".").length === 1 ? ".0.0" : ".0"}.`;
-  if (/(^|\.)0\d/.test(s.split(/[-+]/)[0])) return "Numbers must not have leading zeros (01 is invalid, use 1).";
+  if (!s) return t("Enter a version such as 1.4.2.");
+  if (/^v?\d+(\.\d+)?$/.test(s)) return t("\"{input}\" is missing parts. SemVer needs MAJOR.MINOR.PATCH, for example {example}.", { input: s, example: s.replace(/^v/, "") + (s.split(".").length === 1 ? ".0.0" : ".0") });
+  if (/(^|\.)0\d/.test(s.split(/[-+]/)[0])) return t("Numbers must not have leading zeros (01 is invalid, use 1).");
   const pre = s.split("+")[0].split("-").slice(1).join("-");
-  if (pre && pre.split(".").some((p) => /^0\d+$/.test(p))) return "Numeric prerelease identifiers must not have leading zeros (beta.01 is invalid).";
-  if (/[-+.]\.|\.\.|[-+.]$/.test(s)) return "Identifiers must not be empty (check for doubled or trailing dots).";
-  if (/[^0-9A-Za-z.+\-v=\s]/.test(s)) return "Only letters, digits, hyphens and dots are allowed in identifiers.";
-  return `"${s}" is not a valid SemVer version (expected MAJOR.MINOR.PATCH[-prerelease][+build]).`;
+  if (pre && pre.split(".").some((p) => /^0\d+$/.test(p))) return t("Numeric prerelease identifiers must not have leading zeros (beta.01 is invalid).");
+  if (/[-+.]\.|\.\.|[-+.]$/.test(s)) return t("Identifiers must not be empty (check for doubled or trailing dots).");
+  if (/[^0-9A-Za-z.+\-v=\s]/.test(s)) return t("Only letters, digits, hyphens and dots are allowed in identifiers.");
+  return t("\"{input}\" is not a valid SemVer version (expected MAJOR.MINOR.PATCH[-prerelease][+build]).", { input: s });
 }
 
 export function format(v: SemVer, withBuild = false): string {
@@ -103,31 +106,31 @@ export function compare(a: SemVer, b: SemVer): number {
 }
 
 /** Explains which part decided the comparison of two versions. */
-export function explainCompare(a: SemVer, b: SemVer): string {
+export function explainCompare(a: SemVer, b: SemVer, t: Translate = en): string {
   const parts: [string, number, number][] = [
     ["major", a.major, b.major],
     ["minor", a.minor, b.minor],
     ["patch", a.patch, b.patch],
   ];
-  for (const [name, x, y] of parts) if (x !== y) return `The ${name} numbers differ (${x} vs ${y}).`;
+  for (const [name, x, y] of parts) if (x !== y) return t("The {name} numbers differ ({x} vs {y}).", { name, x: String(x), y: String(y) });
   if (!a.prerelease.length && !b.prerelease.length) {
     const ba = a.build.join(".");
     const bb = b.build.join(".");
-    return ba !== bb ? "Equal precedence: build metadata is ignored when comparing." : "The versions are identical.";
+    return ba !== bb ? t("Equal precedence: build metadata is ignored when comparing.") : t("The versions are identical.");
   }
-  if (!a.prerelease.length || !b.prerelease.length) return "A prerelease has lower precedence than the release with the same numbers.";
+  if (!a.prerelease.length || !b.prerelease.length) return t("A prerelease has lower precedence than the release with the same numbers.");
   const n = Math.max(a.prerelease.length, b.prerelease.length);
   for (let i = 0; i < n; i++) {
     const x = a.prerelease[i];
     const y = b.prerelease[i];
-    if (x === undefined || y === undefined) return "All shared prerelease identifiers are equal, so the one with more identifiers is higher.";
+    if (x === undefined || y === undefined) return t("All shared prerelease identifiers are equal, so the one with more identifiers is higher.");
     if (compareIdents(x, y)) {
-      if (typeof x === "number" && typeof y === "number") return `Prerelease identifier ${i + 1} compared numerically (${x} vs ${y}).`;
-      if (typeof x === "number" || typeof y === "number") return `Prerelease identifier ${i + 1}: numeric identifiers are lower than alphanumeric ones (${x} vs ${y}).`;
-      return `Prerelease identifier ${i + 1} compared in ASCII order ("${x}" vs "${y}").`;
+      if (typeof x === "number" && typeof y === "number") return t("Prerelease identifier {index} compared numerically ({x} vs {y}).", { index: i + 1, x: String(x), y: String(y) });
+      if (typeof x === "number" || typeof y === "number") return t("Prerelease identifier {index}: numeric identifiers are lower than alphanumeric ones ({x} vs {y}).", { index: i + 1, x: String(x), y: String(y) });
+      return t("Prerelease identifier {index} compared in ASCII order (\"{x}\" vs \"{y}\").", { index: i + 1, x: String(x), y: String(y) });
     }
   }
-  return "The versions have equal precedence.";
+  return t("The versions have equal precedence.");
 }
 
 export type ReleaseType = "major" | "minor" | "patch" | "premajor" | "preminor" | "prepatch" | "prerelease";
@@ -421,17 +424,17 @@ export function maxSatisfying(list: SemVer[], r: Range): SemVer | null {
 }
 
 /** Plain-English reading of each comparator set. */
-export function explainRange(r: Range): string[] {
-  const words: Record<Operator, string> = { "": "exactly", "=": "exactly", "<": "below", "<=": "at most", ">": "above", ">=": "at least" };
+export function explainRange(r: Range, t: Translate = en): string[] {
+  const words: Record<Operator, string> = { "": msg("exactly {version}"), "=": msg("exactly {version}"), "<": msg("below {version}"), "<=": msg("at most {version}"), ">": msg("above {version}"), ">=": msg("at least {version}") };
   return r.sets.map((s) => {
-    if (s.length === 1 && !s[0].version) return "any version (prereleases excluded)";
+    if (s.length === 1 && !s[0].version) return t("any version (prereleases excluded)");
     return s
       .map((c) => {
         const v = c.version!;
         // "<2.0.0-0" means "below 2.0.0 and its prereleases".
-        if (c.op === "<" && v.prerelease.length === 1 && v.prerelease[0] === 0) return `below ${v.major}.${v.minor}.${v.patch}`;
-        return `${words[c.op]} ${format(v)}`;
+        if (c.op === "<" && v.prerelease.length === 1 && v.prerelease[0] === 0) return t("below {version}", { version: `${v.major}.${v.minor}.${v.patch}` });
+        return t(words[c.op], { version: format(v) });
       })
-      .join(" and ");
+      .join(` ${t("and")} `);
   });
 }

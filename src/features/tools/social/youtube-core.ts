@@ -4,6 +4,7 @@
  * youtube-core.test.ts. Limits come from platforms.ts.
  */
 
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { STOP_WORDS, graphemeCount } from "../everyday/text-core";
 import { LIMIT_BY_ID } from "./platforms";
 
@@ -135,22 +136,22 @@ export function suggestTags(title: string, description: string, max = 20): strin
 export type Check = { level: "ok" | "warn" | "error"; text: string };
 
 /** Readable problems with a title, worst first. */
-export function titleChecks(title: string): Check[] {
+export function titleChecks(title: string, t: Translate = makeTranslate(undefined)): Check[] {
   const t = title.trim();
   const out: Check[] = [];
-  if (!t) return [{ level: "error", text: "A title is required." }];
+  if (!t) return [{ level: "error", text: t("A title is required.") }];
   const n = graphemeCount(t);
   if (n > TITLE_LIMIT) out.push({ level: "error", text: `${n - TITLE_LIMIT} characters over YouTube's ${TITLE_LIMIT}-character limit.` });
-  if (/[<>]/.test(t)) out.push({ level: "error", text: "YouTube doesn't accept < or > in titles." });
-  if (n > TITLE_VISIBLE && n <= TITLE_LIMIT) out.push({ level: "warn", text: `Search results usually cut titles after about ${TITLE_VISIBLE} characters; put the key words first.` });
+  if (/[<>]/.test(t)) out.push({ level: "error", text: t("YouTube doesn't accept < or > in titles.") });
+  if (n > TITLE_VISIBLE && n <= TITLE_LIMIT) out.push({ level: "warn", text: t("Search results usually cut titles after about {count} characters; put the key words first.", { count: TITLE_VISIBLE }) });
   const letters = t.replace(/[^\p{L}]/gu, "");
   const upper = t.replace(/[^\p{Lu}]/gu, "");
-  if (letters.length >= 12 && upper.length / letters.length > 0.6) out.push({ level: "warn", text: "Mostly capital letters. All-caps titles read as shouting; capitalise one or two words at most." });
-  if (/([!?])\1{2,}/.test(t)) out.push({ level: "warn", text: "Repeated punctuation (!!!, ???) looks like clickbait." });
+  if (letters.length >= 12 && upper.length / letters.length > 0.6) out.push({ level: "warn", text: t("Mostly capital letters. All-caps titles read as shouting; capitalise one or two words at most.") });
+  if (/([!?])\1{2,}/.test(t)) out.push({ level: "warn", text: t("Repeated punctuation (!!!, ???) looks like clickbait.") });
   const tags = t.match(/#[\p{L}\p{N}_]+/gu) ?? [];
-  if (tags.length) out.push({ level: "warn", text: "Hashtags in the title push the real words out of view; put them in the description." });
-  if (n < 20) out.push({ level: "warn", text: "Very short. A few more descriptive words help people find the video." });
-  if (!out.length) out.push({ level: "ok", text: "Length and format look good." });
+  if (tags.length) out.push({ level: "warn", text: t("Hashtags in the title push the real words out of view; put them in the description.") });
+  if (n < 20) out.push({ level: "warn", text: t("Very short. A few more descriptive words help people find the video.") });
+  if (!out.length) out.push({ level: "ok", text: t("Length and format look good.") });
   return out;
 }
 
@@ -177,24 +178,24 @@ export function descriptionHashtags(description: string): string[] {
   return out;
 }
 
-export function descriptionChecks(description: string): Check[] {
+export function descriptionChecks(description: string, t: Translate = makeTranslate(undefined)): Check[] {
   const d = description.trim();
-  if (!d) return [{ level: "warn", text: "No description yet. The first lines appear in search and above “…more”." }];
+  if (!d) return [{ level: "warn", text: t("No description yet. The first lines appear in search and above “…more”.") }];
   const out: Check[] = [];
   const n = graphemeCount(d);
   if (n > DESCRIPTION_LIMIT) out.push({ level: "error", text: `${n - DESCRIPTION_LIMIT} characters over YouTube's ${DESCRIPTION_LIMIT.toLocaleString("en-US")}-character limit.` });
-  if (/[<>]/.test(d)) out.push({ level: "error", text: "YouTube doesn't accept < or > in descriptions." });
+  if (/[<>]/.test(d)) out.push({ level: "error", text: t("YouTube doesn't accept < or > in descriptions.") });
   const tags = descriptionHashtags(d);
   if (tags.length > HASHTAG_MAX) out.push({ level: "error", text: `${tags.length} hashtags: with more than ${HASHTAG_MAX}, YouTube ignores all of them.` });
-  else if (tags.length > 15) out.push({ level: "warn", text: `${tags.length} hashtags. A handful of specific ones works better.` });
+  else if (tags.length > 15) out.push({ level: "warn", text: t("{count} hashtags. A handful of specific ones works better.", { count: tags.length }) });
   const firstLine = d.split("\n")[0];
-  if (/https?:\/\//.test(firstLine)) out.push({ level: "warn", text: "The first line is a link. Start with a sentence about the video; it shows in search." });
+  if (/https?:\/\//.test(firstLine)) out.push({ level: "warn", text: t("The first line is a link. Start with a sentence about the video; it shows in search.") });
   const chapters = parseChapters(d);
   if (chapters.entries.length) {
-    const problems = chapterProblems(chapters.entries);
-    out.push(problems.length ? { level: "warn", text: `Chapters found but YouTube won't use them: ${problems[0]}` } : { level: "ok", text: `${chapters.entries.length} chapters found; YouTube will show them.` });
+    const problems = chapterProblems(chapters.entries, undefined, t);
+    out.push(problems.length ? { level: "warn", text: t("Chapters found but YouTube won't use them: {problem}", { problem: problems[0] }) } : { level: "ok", text: t("{count} chapters found; YouTube will show them.", { count: chapters.entries.length }) });
   }
-  if (!out.length) out.push({ level: "ok", text: "Length and format look good." });
+  if (!out.length) out.push({ level: "ok", text: t("Length and format look good.") });
   return out;
 }
 
@@ -257,15 +258,15 @@ export function parseChapters(text: string): { entries: Chapter[]; ignored: stri
 }
 
 /** Why YouTube would ignore these chapters (empty when they're valid). `videoSeconds` checks the last one. */
-export function chapterProblems(chapters: Chapter[], videoSeconds?: number): string[] {
+export function chapterProblems(chapters: Chapter[], videoSeconds?: number, t: Translate = makeTranslate(undefined)): string[] {
   const out: string[] = [];
-  if (!chapters.length) return ["No timestamps found."];
-  if (chapters[0].seconds !== 0) out.push("The first chapter must start at 0:00.");
-  if (chapters.length < MIN_CHAPTERS) out.push(`YouTube needs at least ${MIN_CHAPTERS} chapters.`);
+  if (!chapters.length) return [t("No timestamps found.")];
+  if (chapters[0].seconds !== 0) out.push(t("The first chapter must start at 0:00."));
+  if (chapters.length < MIN_CHAPTERS) out.push(t("YouTube needs at least {count} chapters.", { count: MIN_CHAPTERS }));
   for (let i = 1; i < chapters.length; i++) {
     const gap = chapters[i].seconds - chapters[i - 1].seconds;
     if (gap <= 0) {
-      out.push(`Timestamps must go up: ${formatTime(chapters[i].seconds)} comes after ${formatTime(chapters[i - 1].seconds)}.`);
+      out.push(t("Timestamps must go up: {time} comes after {previous}.", { time: formatTime(chapters[i].seconds), previous: formatTime(chapters[i - 1].seconds) }));
       break;
     }
     if (gap < MIN_CHAPTER_SECONDS) {
@@ -276,9 +277,9 @@ export function chapterProblems(chapters: Chapter[], videoSeconds?: number): str
   if (videoSeconds && videoSeconds > 0) {
     const last = chapters[chapters.length - 1];
     if (last.seconds >= videoSeconds) out.push(`${formatTime(last.seconds)} is past the end of the video.`);
-    else if (videoSeconds - last.seconds < MIN_CHAPTER_SECONDS) out.push(`The last chapter is shorter than ${MIN_CHAPTER_SECONDS} seconds.`);
+    else if (videoSeconds - last.seconds < MIN_CHAPTER_SECONDS) out.push(t("The last chapter is shorter than {count} seconds.", { count: MIN_CHAPTER_SECONDS }));
   }
-  if (chapters.some((c) => !c.title)) out.push("Every chapter needs a title.");
+  if (chapters.some((c) => !c.title)) out.push(t("Every chapter needs a title."));
   return out;
 }
 

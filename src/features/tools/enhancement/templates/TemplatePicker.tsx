@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useId, useState } from "react";
 import { ChevronDown, LayoutTemplate } from "lucide-react";
 
@@ -25,9 +26,10 @@ export function TemplatePicker<T extends TemplateMeta>({
   renderPreview: (t: T) => React.ReactNode;
   defaultOpen?: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
-  const current = templates.find((t) => t.id === selectedId);
+  const current = templates.find((tpl) => tpl.id === selectedId);
   return (
     <div className="rounded-xl border-2 border-ink bg-white shadow-chunky-sm">
       <button
@@ -38,9 +40,9 @@ export function TemplatePicker<T extends TemplateMeta>({
         className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
       >
         <LayoutTemplate size={15} aria-hidden="true" className="shrink-0 text-ink" />
-        <span className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Templates</span>
+        <span className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Templates")}</span>
         <span className="min-w-0 flex-1 truncate text-[11.5px] text-ink-muted">
-          {current ? `Using: ${current.name}` : `${templates.length} ready-made styles`}
+          {current ? t("Using: {name}", { name: current.name }) : t("{count} ready-made styles", { count: templates.length })}
         </span>
         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-ink transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -55,8 +57,7 @@ export function TemplatePicker<T extends TemplateMeta>({
             columns="grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"
           />
           <p className="mt-3 text-[11px] text-ink-muted">
-            A template sets the style below. Your file and page choices stay as they are, and you can fine-tune
-            everything after picking one.
+            {t("A template sets the style below. Your file and page choices stay as they are, and you can fine-tune everything after picking one.")}
           </p>
         </div>
       )}

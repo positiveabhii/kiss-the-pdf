@@ -12,6 +12,7 @@
  */
 import { concatBytes, fromBase64, fromUtf8, toBase64Url, utf8 } from "../bytes";
 import { LINK_KEY_BYTES } from "./link";
+import { msg } from "@/i18n/msg";
 
 const PREFIX = "ktp-";
 const OFFER = 0x4f; // "O"
@@ -50,48 +51,48 @@ export function extractCode(text: string): string {
 
 async function unpack(text: string, expected: number): Promise<{ key: Uint8Array | null; sdp: string }> {
   const code = extractCode(text);
-  if (!code.startsWith(PREFIX)) throw new CodeError("That isn't a code from this tool. Copy the whole code, starting with ktp-.");
+  if (!code.startsWith(PREFIX)) throw new CodeError(msg("That isn't a code from this tool. Copy the whole code, starting with ktp-."));
   let bytes: Uint8Array;
   try {
     bytes = fromBase64(code.slice(PREFIX.length));
   } catch {
-    throw new CodeError("The code is damaged. Copy it again, all of it.");
+    throw new CodeError(msg("The code is damaged. Copy it again, all of it."));
   }
-  if (bytes.length < 4) throw new CodeError("The code is too short. Copy it again, all of it.");
+  if (bytes.length < 4) throw new CodeError(msg("The code is too short. Copy it again, all of it."));
   const [kind, version, compression] = bytes;
-  if (kind !== OFFER && kind !== ANSWER) throw new CodeError("That isn't a code from this tool.");
+  if (kind !== OFFER && kind !== ANSWER) throw new CodeError(msg("That isn't a code from this tool."));
   if (kind !== expected) {
     throw new CodeError(
       expected === ANSWER
-        ? "That is your own offer code. Paste the answer code that the receiving device shows."
-        : "That is an answer code. On this device, paste the offer code from the sending device."
+        ? msg("That is your own offer code. Paste the answer code that the receiving device shows.")
+        : msg("That is an answer code. On this device, paste the offer code from the sending device.")
     );
   }
-  if (version !== VERSION) throw new CodeError("The code comes from a different version of this tool. Reload both pages and start again.");
+  if (version !== VERSION) throw new CodeError(msg("The code comes from a different version of this tool. Reload both pages and start again."));
   let at = 3;
   let key: Uint8Array | null = null;
   if (kind === OFFER) {
-    if (bytes.length < at + LINK_KEY_BYTES + 1) throw new CodeError("The code is cut short. Copy it again, all of it.");
+    if (bytes.length < at + LINK_KEY_BYTES + 1) throw new CodeError(msg("The code is cut short. Copy it again, all of it."));
     key = bytes.slice(at, at + LINK_KEY_BYTES);
     at += LINK_KEY_BYTES;
   }
   let sdpBytes = bytes.subarray(at);
   if (compression === DEFLATE) {
-    if (!canCompress()) throw new CodeError("This browser can't read compressed codes. Update it, or use the link instead.");
+    if (!canCompress()) throw new CodeError(msg("This browser can't read compressed codes. Update it, or use the link instead."));
     try {
       sdpBytes = await pipe(sdpBytes, new DecompressionStream("deflate-raw"));
     } catch {
-      throw new CodeError("The code is damaged or cut short. Copy it again, all of it.");
+      throw new CodeError(msg("The code is damaged or cut short. Copy it again, all of it."));
     }
-  } else if (compression !== RAW) throw new CodeError("That isn't a code from this tool.");
-  if (sdpBytes.length > MAX_SDP) throw new CodeError("The code is too large to be a connection code.");
+  } else if (compression !== RAW) throw new CodeError(msg("That isn't a code from this tool."));
+  if (sdpBytes.length > MAX_SDP) throw new CodeError(msg("The code is too large to be a connection code."));
   let sdp: string;
   try {
     sdp = fromUtf8(sdpBytes);
   } catch {
-    throw new CodeError("The code is damaged. Copy it again, all of it.");
+    throw new CodeError(msg("The code is damaged. Copy it again, all of it."));
   }
-  if (!sdp.startsWith("v=0")) throw new CodeError("The code is damaged. Copy it again, all of it.");
+  if (!sdp.startsWith("v=0")) throw new CodeError(msg("The code is damaged. Copy it again, all of it."));
   return { key, sdp };
 }
 

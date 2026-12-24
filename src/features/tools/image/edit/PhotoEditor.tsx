@@ -10,13 +10,16 @@ import { ErrorText } from "../../design/icon-ui";
 import { canEncodeWebp, drawScaled, makeCanvas } from "../shared/image-io";
 import { outputFormat } from "../compress/compress-core";
 import { NEUTRAL, SLIDERS, applyAdjustments, isNeutral, type Adjustments, type AdjustKey } from "./adjust-core";
-import { editedName, fitInside, sizeProblem, type OutputFormat } from "./edit-core";
+import { editedName, fitInside, sizeError, type OutputFormat } from "./edit-core";
 import { FILTER_PRESETS, PRESET_BY_ID, START_ADJUSTMENTS, type FilterPreset } from "./filter-presets";
 import { FormatPicker, ImagePicker, PREVIEW_CANVAS, PreviewBox, SaveButton, dimsLabel, encodeCanvas, useSingleImage } from "./edit-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 const PREVIEW_SIDE = 1000;
 const THUMB_SIDE = 132;
-const GROUPS = ["Light", "Colour", "Detail", "Effects"] as const;
+const GROUPS = [msg("Light"), msg("Colour"), msg("Detail"), msg("Effects")] as const;
 
 type Base = { data: ImageData; width: number; height: number };
 
@@ -42,6 +45,7 @@ function scaled(p: FilterPreset, strength: number): Adjustments {
 }
 
 function PresetThumb({ base, preset, active, onPick }: { base: Base | null; preset: FilterPreset; active: boolean; onPick: () => void }) {
+  const t = useT();
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (base && ref.current) render(ref.current, base, scaled(preset, 1));
@@ -56,7 +60,7 @@ function PresetThumb({ base, preset, active, onPick }: { base: Base | null; pres
       <span className="kp-checker flex aspect-square w-full items-center justify-center overflow-hidden rounded-md">
         <canvas ref={ref} className="block max-h-full max-w-full" aria-hidden="true" />
       </span>
-      <span className="w-full truncate text-center">{preset.name}</span>
+      <span className="w-full truncate text-center">{t(preset.name)}</span>
     </button>
   );
 }
@@ -64,6 +68,7 @@ function PresetThumb({ base, preset, active, onPick }: { base: Base | null; pres
 /** Photo editor: light, colour, detail and effect sliders, 25 one-click filters, before/after, JPG/PNG/WebP export. */
 export default function PhotoEditor({ start }: { start?: string }) {
   const startAdj = useMemo<Adjustments>(() => ({ ...NEUTRAL, ...(start ? START_ADJUSTMENTS[start] : {}) }), [start]);
+  const t = useT();
   const [adj, setAdj] = useState<Adjustments>(startAdj);
   const [preset, setPreset] = useState<string | null>(start === "bw" ? "bw" : null);
   const [strength, setStrength] = useState(1);
@@ -101,9 +106,9 @@ export default function PhotoEditor({ start }: { start?: string }) {
   const active = preset ? PRESET_BY_ID.get(preset) : undefined;
 
   const save = async () => {
-    if (!img) throw new Error("Choose an image first.");
-    const problem = sizeProblem(img.width, img.height);
-    if (problem) throw new Error(problem);
+    if (!img) throw new Error(t("Choose an image first."));
+    const problem = sizeError(img.width, img.height);
+    if (problem) throw new Error(errorText(problem, t));
     const canvas = makeCanvas(img.width, img.height);
     const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
     ctx.drawImage(img.bitmap, 0, 0);
@@ -116,30 +121,30 @@ export default function PhotoEditor({ start }: { start?: string }) {
   return (
     <SplitTool
       wide
-      title="Photo editor"
+      title={t("Photo editor")}
       controls={
         <>
-          <ImagePicker hasImage={!!img} name={img?.file.name} onFiles={open} onError={setError} title="Choose a photo to edit" />
+          <ImagePicker hasImage={!!img} name={img?.file.name} onFiles={open} onError={setError} title={msg("Choose a photo to edit")} />
           <ErrorText>{error}</ErrorText>
           <SegmentedControl
-            label="Edit with"
+            label={msg("Edit with")}
             value={tab}
             onChange={setTab}
             options={[
-              { value: "filters", label: `Filters · ${FILTER_PRESETS.length}` },
-              { value: "adjust", label: "Adjust" },
+              { value: "filters", label: t("Filters · {count}", { count: FILTER_PRESETS.length }) },
+              { value: "adjust", label: msg("Adjust") },
             ]}
           />
           {tab === "filters" ? (
             <div className="space-y-3">
-              {!img && <p className="text-xs text-ink-muted">Open a photo to see every filter on it.</p>}
+              {!img && <p className="text-xs text-ink-muted">{t("Open a photo to see every filter on it.")}</p>}
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {FILTER_PRESETS.map((p) => (
                   <PresetThumb key={p.id} base={thumbBase} preset={p} active={preset === p.id} onPick={() => pick(p)} />
                 ))}
               </div>
               {active && (
-                <Field label={`${active.name} strength`} htmlFor="pe-strength">
+                <Field label={t("{name} strength", { name: t(active.name) })} htmlFor="pe-strength">
                   <RangeInput
                     id="pe-strength"
                     min={0}
@@ -159,10 +164,10 @@ export default function PhotoEditor({ start }: { start?: string }) {
             <div className="space-y-4">
               {GROUPS.map((g) => (
                 <div key={g} className="space-y-2.5">
-                  <GroupLabel>{g}</GroupLabel>
+                  <GroupLabel>{t(g)}</GroupLabel>
                   {SLIDERS.filter((s) => s.group === g).map((s) => (
                     <Field key={s.key} label={s.label} htmlFor={`pe-${s.key}`}>
-                      <RangeInput id={`pe-${s.key}`} min={s.min} max={s.max} step={s.step} value={adj[s.key]} onChange={(v) => setOne(s.key, v)} format={s.format} />
+                      <RangeInput id={`pe-${s.key}`} min={s.min} max={s.max} step={s.step} value={adj[s.key]} onChange={(v) => setOne(s.key, v)} format={(v) => t(s.format(v))} />
                     </Field>
                   ))}
                 </div>
@@ -171,23 +176,23 @@ export default function PhotoEditor({ start }: { start?: string }) {
           )}
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
             <FormatPicker id="pe" format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} />
-            <SaveButton label={`Download ${format === "image/jpeg" ? "JPG" : format === "image/png" ? "PNG" : "WebP"}`} make={save} disabled={!img} onError={setError} />
+            <SaveButton label={t("Download {format}", { format: format === "image/jpeg" ? "JPG" : format === "image/png" ? "PNG" : "WebP" })} make={save} disabled={!img} onError={setError} />
           </div>
         </>
       }
     >
       <Panel
-        title={img ? `Preview${active ? ` · ${active.name}` : isNeutral(adj) ? "" : " · Custom"}` : "Preview"}
+        title={img ? `${t("Preview")}${active ? ` · ${t(active.name)}` : isNeutral(adj) ? "" : ` · ${t("Custom")}`}` : t("Preview")}
         actions={
           img && (
             <>
-              <SmallButton onClick={() => setOriginal((v) => !v)} active={original} ariaLabel={original ? "Show the edited photo" : "Show the original photo"}>
+              <SmallButton onClick={() => setOriginal((v) => !v)} active={original} ariaLabel={original ? t("Show the edited photo") : t("Show the original photo")}>
                 {original ? <EyeOff size={13} /> : <Eye size={13} />}
-                {original ? "Original" : "Before / after"}
+                {original ? t("Original") : t("Before / after")}
               </SmallButton>
               <SmallButton onClick={reset} disabled={isNeutral(adj)}>
                 <RotateCcw size={13} />
-                Reset
+                {t("Reset")}
               </SmallButton>
             </>
           )
@@ -200,18 +205,18 @@ export default function PhotoEditor({ start }: { start?: string }) {
                 ref={ref}
                 className={PREVIEW_CANVAS}
                 role="img"
-                aria-label={original ? "Original photo" : "Edited photo preview"}
+                aria-label={original ? t("Original photo") : t("Edited photo preview")}
                 onPointerDown={() => setOriginal(true)}
                 onPointerUp={() => setOriginal(false)}
                 onPointerLeave={() => setOriginal(false)}
               />
             </PreviewBox>
             <p className="text-[11px] text-ink-muted">
-              {dimsLabel(img.width, img.height)} · Press and hold the photo to see the original. The download is full size; the preview is scaled down.
+              {dimsLabel(img.width, img.height)} · {t("Press and hold the photo to see the original. The download is full size; the preview is scaled down.")}
             </p>
           </div>
         ) : (
-          <Notice>Your photo is edited on this device. Nothing is uploaded, and the download keeps the full resolution.</Notice>
+          <Notice>{t("Your photo is edited on this device. Nothing is uploaded, and the download keeps the full resolution.")}</Notice>
         )}
       </Panel>
     </SplitTool>

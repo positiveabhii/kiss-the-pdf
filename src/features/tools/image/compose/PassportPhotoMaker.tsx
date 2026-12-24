@@ -11,6 +11,8 @@ import { canvasToBlob, makeCanvas } from "../shared/image-io";
 import { PHOTO_ACCEPT, usePhotos } from "./compose-ui";
 import { baseName, coverCrop, dragFocus, fitWithin } from "./geometry";
 import { FACE_GUIDE, PHOTO_SPECS, SHEETS, SPEC_BY_ID, applyBrightness, mmToPx, packSheet, pxToMm, setJpegDpi } from "./passport";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const CUSTOM_MM = "custom-mm";
 const CUSTOM_PX = "custom-px";
@@ -69,6 +71,7 @@ async function jpgWithDpi(canvas: HTMLCanvasElement, dpi: number): Promise<Blob>
 
 /** Crops a photo to an official passport or visa size and lays copies out on a printable sheet. */
 export default function PassportPhotoMaker({ spec: initialSpec }: { spec?: string }) {
+  const t = useT();
   const { photos, errors, add, clear } = usePhotos(1);
   const photo = photos[0];
   const [specId, setSpecId] = useState(initialSpec && SPEC_BY_ID.has(initialSpec) ? initialSpec : "india");
@@ -149,26 +152,26 @@ export default function PassportPhotoMaker({ spec: initialSpec }: { spec?: strin
   };
 
   const single = async (type: "image/jpeg" | "image/png") => {
-    if (!photo) throw new Error("Open a photo first.");
-    if (!sizeOk) throw new Error("Choose a size between 50 and 4000 px a side.");
+    if (!photo) throw new Error(t("Open a photo first."));
+    if (!sizeOk) throw new Error(t("Choose a size between 50 and 4000 px a side."));
     const out = renderPhoto(photo.bitmap, W, H, a);
     return type === "image/jpeg" ? jpgWithDpi(out, dpi) : canvasToBlob(out, "image/png");
   };
 
   const sheetJpg = async () => {
-    if (!photo) throw new Error("Open a photo first.");
-    if (!sheet.slots.length) throw new Error("The photo is larger than the sheet. Choose a bigger sheet or a smaller photo size.");
+    if (!photo) throw new Error(t("Open a photo first."));
+    if (!sheet.slots.length) throw new Error(t("The photo is larger than the sheet. Choose a bigger sheet or a smaller photo size."));
     const out = renderPhoto(photo.bitmap, W, H, a);
     const canvas = makeCanvas(sheet.width, sheet.height);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser couldn't create a drawing canvas.");
+    if (!ctx) throw new Error(t("This browser couldn't create a drawing canvas."));
     drawSheet(ctx, out, sheet, W, H, cutLines, lineW);
     return jpgWithDpi(canvas, dpi);
   };
 
   const sheetPdf = async () => {
-    if (!photo) throw new Error("Open a photo first.");
-    if (!sheet.slots.length) throw new Error("The photo is larger than the sheet. Choose a bigger sheet or a smaller photo size.");
+    if (!photo) throw new Error(t("Open a photo first."));
+    if (!sheet.slots.length) throw new Error(t("The photo is larger than the sheet. Choose a bigger sheet or a smaller photo size."));
     const { PDFDocument, rgb } = await import("pdf-lib");
     const pt = (px: number) => (px / dpi) * 72;
     const doc = await PDFDocument.create();
@@ -197,44 +200,44 @@ export default function PassportPhotoMaker({ spec: initialSpec }: { spec?: strin
           <FileDropZone
             compact={!!photo}
             accept={PHOTO_ACCEPT}
-            title={photo ? `Replace ${photo.name}` : "Choose a photo"}
-            subtitle="A well-lit, front-facing photo against a plain wall works best."
+            title={photo ? t("Replace {name}", { name: photo.name }) : msg("Choose a photo")}
+            subtitle={msg("A well-lit, front-facing photo against a plain wall works best.")}
             onFiles={(f) => void open(f)}
-            onRejected={(f) => f.length && setError(`${f[0].name}: not an image this tool can open.`)}
+            onRejected={(f) => f.length && setError(t("{name}: not an image this tool can open.", { name: f[0].name }))}
           />
           {errors.map((m) => (
             <ErrorText key={m}>{m}</ErrorText>
           ))}
-          <Field label="Photo size" htmlFor="pp-spec">
+          <Field label={msg("Photo size")} htmlFor="pp-spec">
             <Select
               id="pp-spec"
               value={specId}
               onChange={(v) => (setSpecId(v), setCount(0))}
-              options={[...PHOTO_SPECS.map((s) => ({ value: s.id, label: s.label })), { value: CUSTOM_MM, label: "Custom size (mm)" }, { value: CUSTOM_PX, label: "Custom size (pixels)" }]}
+              options={[...PHOTO_SPECS.map((s) => ({ value: s.id, label: s.label })), { value: CUSTOM_MM, label: msg("Custom size (mm)") }, { value: CUSTOM_PX, label: msg("Custom size (pixels)") }]}
             />
           </Field>
           {specId === CUSTOM_MM && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Width (mm)" htmlFor="pp-mmw">
+              <Field label={msg("Width (mm)")} htmlFor="pp-mmw">
                 <NumberInput id="pp-mmw" value={mmW} min={10} max={150} step={0.5} onChange={setMmW} />
               </Field>
-              <Field label="Height (mm)" htmlFor="pp-mmh">
+              <Field label={msg("Height (mm)")} htmlFor="pp-mmh">
                 <NumberInput id="pp-mmh" value={mmH} min={10} max={150} step={0.5} onChange={setMmH} />
               </Field>
             </div>
           )}
           {specId === CUSTOM_PX && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Width (px)" htmlFor="pp-pxw">
+              <Field label={msg("Width (px)")} htmlFor="pp-pxw">
                 <NumberInput id="pp-pxw" value={pxW} min={50} max={4000} onChange={setPxW} />
               </Field>
-              <Field label="Height (px)" htmlFor="pp-pxh">
+              <Field label={msg("Height (px)")} htmlFor="pp-pxh">
                 <NumberInput id="pp-pxh" value={pxH} min={50} max={4000} onChange={setPxH} />
               </Field>
             </div>
           )}
           <SegmentedControl
-            label="Print resolution"
+            label={msg("Print resolution")}
             size="sm"
             value={dpi}
             onChange={setDpi}
@@ -243,27 +246,27 @@ export default function PassportPhotoMaker({ spec: initialSpec }: { spec?: strin
               { value: 600, label: "600 dpi" },
             ]}
           />
-          <Field label="Zoom" htmlFor="pp-zoom" hint="Drag the photo to centre the face in the guide.">
+          <Field label={msg("Zoom")} htmlFor="pp-zoom" hint={msg("Drag the photo to centre the face in the guide.")}>
             <RangeInput id="pp-zoom" min={1} max={5} step={0.02} value={a.zoom} onChange={(v) => set("zoom", v)} format={(v) => `${v.toFixed(2)}×`} />
           </Field>
-          <Field label="Straighten" htmlFor="pp-rot">
+          <Field label={msg("Straighten")} htmlFor="pp-rot">
             <RangeInput id="pp-rot" min={-15} max={15} step={0.5} value={a.rotate} onChange={(v) => set("rotate", v)} format={(v) => `${v}°`} />
           </Field>
-          <Field label="Brightness" htmlFor="pp-bright">
+          <Field label={msg("Brightness")} htmlFor="pp-bright">
             <RangeInput id="pp-bright" min={-30} max={30} value={a.brightness} onChange={(v) => set("brightness", v)} format={(v) => `${v > 0 ? "+" : ""}${v}%`} />
           </Field>
-          <ColorField id="pp-bg" label="Fill colour for transparent areas" value={a.bg} onChange={(v) => set("bg", v)} />
+          <ColorField id="pp-bg" label={t("Fill colour for transparent areas")} value={a.bg} onChange={(v) => set("bg", v)} />
           <p className="text-[11px] text-ink-muted">
-            This fills transparent pixels and the corners left by Straighten. It does not remove or replace the background behind you: take the photo against a plain light wall.
+            {t("This fills transparent pixels and the corners left by Straighten. It does not remove or replace the background behind you: take the photo against a plain light wall.")}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Checkbox id="pp-guides" label="Face guide" checked={guides} onChange={setGuides} />
-            <SmallButton onClick={() => setA((p) => ({ ...p, zoom: 1, fx: 0.5, fy: 0.4, rotate: 0, brightness: 0 }))}>Reset</SmallButton>
+            <Checkbox id="pp-guides" label={msg("Face guide")} checked={guides} onChange={setGuides} />
+            <SmallButton onClick={() => setA((p) => ({ ...p, zoom: 1, fx: 0.5, fy: 0.4, rotate: 0, brightness: 0 }))}>{t("Reset")}</SmallButton>
           </div>
         </>
       }
     >
-      <Panel title={`Photo · ${sizeLabel} · ${W}×${H} px at ${dpi} dpi`} bodyClassName="bg-cream p-3">
+      <Panel title={t("Photo · {size} · {pixels} px at {dpi} dpi", { size: sizeLabel, pixels: `${W}×${H}`, dpi: String(dpi) })} bodyClassName="bg-cream p-3">
         {photo && sizeOk ? (
           <div className="flex justify-center">
             <div
@@ -275,7 +278,7 @@ export default function PassportPhotoMaker({ spec: initialSpec }: { spec?: strin
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
             >
-              <canvas ref={ref} role="img" aria-label="Cropped passport photo" className="block h-full w-full border-2 border-ink" />
+              <canvas ref={ref} role="img" aria-label={t("Cropped passport photo")} className="block h-full w-full border-2 border-ink" />
               {guides && (
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
                   <ellipse cx={g.cx * 100} cy={(g.top + g.height / 2) * 100} rx={(g.width / 2) * 100} ry={(g.height / 2) * 100} fill="none" stroke="#5b3df5" strokeWidth={0.8} vectorEffect="non-scaling-stroke" strokeDasharray="4 3" />
@@ -286,44 +289,44 @@ export default function PassportPhotoMaker({ spec: initialSpec }: { spec?: strin
             </div>
           </div>
         ) : (
-          <p className="p-8 text-center text-sm text-ink-muted">{photo ? "Choose a size between 50 and 4000 px a side." : "Open a photo to crop it to the size you need."}</p>
+          <p className="p-8 text-center text-sm text-ink-muted">{photo ? t("Choose a size between 50 and 4000 px a side.") : t("Open a photo to crop it to the size you need.")}</p>
         )}
-        {guides && photo && <p className="mt-2 text-center text-[11px] text-ink-muted">Rough guide only: oval for the head, line for the eyes, centre line. It is not an official template.</p>}
+        {guides && photo && <p className="mt-2 text-center text-[11px] text-ink-muted">{t("Rough guide only: oval for the head, line for the eyes, centre line. It is not an official template.")}</p>}
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download photo (JPG)" fileName={`${name}.jpg`} onError={setError} disabled={!photo || !sizeOk} make={() => single("image/jpeg")} />
+        <ExportButton primary label={t("Download photo (JPG)")} fileName={`${name}.jpg`} onError={setError} disabled={!photo || !sizeOk} make={() => single("image/jpeg")} />
         <ExportButton label="PNG" fileName={`${name}.png`} onError={setError} disabled={!photo || !sizeOk} make={() => single("image/png")} />
       </div>
-      <Panel title={`Print sheet · ${sheet.slots.length} of ${sheet.capacity} fit`} bodyClassName="space-y-3 p-3">
+      <Panel title={t("Print sheet · {count} of {capacity} fit", { count: sheet.slots.length, capacity: sheet.capacity })} bodyClassName="space-y-3 p-3">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <div className="space-y-3">
             <SegmentedControl
-              label="Sheet"
+              label={msg("Sheet")}
               size="sm"
               value={sheetId}
               onChange={(v) => (setSheetId(v), setCount(0))}
               options={SHEETS.map((s) => ({ value: s.id, label: s.label }))}
             />
-            <Field label="Copies" htmlFor="pp-count" hint={`Up to ${sheet.capacity} on this sheet, 3 mm margin and 2 mm gaps.`}>
+            <Field label={msg("Copies")} htmlFor="pp-count" hint={t("Up to {capacity} on this sheet, 3 mm margin and 2 mm gaps.", { capacity: sheet.capacity })}>
               <NumberInput id="pp-count" value={count > 0 ? count : sheet.capacity} min={1} max={Math.max(1, sheet.capacity)} onChange={(v) => setCount(Math.max(1, Math.min(sheet.capacity, Math.round(v))))} />
             </Field>
-            <Checkbox id="pp-cut" label="Cut lines" checked={cutLines} onChange={setCutLines} />
+            <Checkbox id="pp-cut" label={msg("Cut lines")} checked={cutLines} onChange={setCutLines} />
           </div>
           {photo && sheet.slots.length > 0 && (
-            <canvas ref={sheetRef} role="img" aria-label={`Print sheet with ${sheet.slots.length} photos`} className="mx-auto block max-h-[200px] w-auto max-w-full border-2 border-ink bg-white" />
+            <canvas ref={sheetRef} role="img" aria-label={t("Print sheet with {count} photos", { count: sheet.slots.length })} className="mx-auto block max-h-[200px] w-auto max-w-full border-2 border-ink bg-white" />
           )}
         </div>
-        {sheet.capacity === 0 && <Notice tone="warning">This photo size is larger than the sheet.</Notice>}
+        {sheet.capacity === 0 && <Notice tone="warning">{t("This photo size is larger than the sheet.")}</Notice>}
         <div className="flex flex-wrap items-center gap-2">
-          <ExportButton primary label="Download sheet (PDF)" fileName={`${name}-${sheetId}-sheet.pdf`} onError={setError} disabled={!photo || !sheet.slots.length} make={sheetPdf} />
-          <ExportButton label="Sheet JPG" fileName={`${name}-${sheetId}-sheet.jpg`} onError={setError} disabled={!photo || !sheet.slots.length} make={sheetJpg} />
+          <ExportButton primary label={t("Download sheet (PDF)")} fileName={`${name}-${sheetId}-sheet.pdf`} onError={setError} disabled={!photo || !sheet.slots.length} make={sheetPdf} />
+          <ExportButton label={t("Sheet JPG")} fileName={`${name}-${sheetId}-sheet.jpg`} onError={setError} disabled={!photo || !sheet.slots.length} make={sheetJpg} />
         </div>
         <p className="text-[11px] text-ink-muted">
-          Print the PDF at 100% or Actual size (not Fit to page) so each photo comes out at {sizeLabel}. Most photo shops print a 4 × 6 in JPG at its true size.
+          {t("Print the PDF at 100% or Actual size (not Fit to page) so each photo comes out at {size}. Most photo shops print a 4 × 6 in JPG at its true size.", { size: sizeLabel })}
         </p>
       </Panel>
       <Notice tone="warning">
-        Rules for head size, background, glasses and expression differ by country and change. Check your passport office&apos;s or embassy&apos;s current photo rules before you print or upload.
+        {t("Rules for head size, background, glasses and expression differ by country and change. Check your passport office's or embassy's current photo rules before you print or upload.")}
       </Notice>
       <ErrorText>{error}</ErrorText>
     </SplitTool>

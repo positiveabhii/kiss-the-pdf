@@ -3,6 +3,9 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { percentError } from "./math-extra";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 
@@ -11,7 +14,7 @@ const FIELDS: CalcField[] = [
   { key: "exact", label: msg("True / theoretical value"), kind: "number", default: 9.81, step: 0.01 },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const measured = v.n("measured");
   const exact = v.n("exact");
   if (!Number.isFinite(measured) || !Number.isFinite(exact)) return { error: msg("Enter valid observed and true values.") };
@@ -21,7 +24,7 @@ function compute(v: CalcValues): CalcResult {
     primary: {
       label: msg("Percent error"),
       value: `${n(res.pctError)}%`,
-      sub: `Absolute error = ${n(res.absError)} · Signed error = ${res.signedPctError > 0 ? "+" : ""}${n(res.signedPctError)}%`,
+      sub: t("Absolute error = {absolute} · Signed error = {signed}", { absolute: n(res.absError), signed: `${res.signedPctError > 0 ? "+" : ""}${n(res.signedPctError)}%` }),
     },
     items: [
       { label: msg("Absolute error |O − T|"), value: n(res.absError) },
@@ -29,10 +32,11 @@ function compute(v: CalcValues): CalcResult {
       { label: msg("Relative error"), value: n(res.absError / Math.abs(exact)) },
       { label: msg("Signed percent error"), value: `${res.signedPctError > 0 ? "+" : ""}${n(res.signedPctError)}%` },
     ],
-    notes: ["Formula: Percent Error = (|Observed − True| ÷ |True|) × 100."],
+    notes: [msg("Formula: Percent Error = (|Observed − True| ÷ |True|) × 100.")],
   };
 }
 
 export default function PercentErrorCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

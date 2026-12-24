@@ -8,6 +8,10 @@ import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { CodeOutput, DownloadButton, Panel, Workbench } from "@/features/tools/kit/ui";
 import { kb, quoteFamily } from "./font-css";
 import { fontNames, sfntToWoff } from "./woff";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
+import { errorText } from "../developer/ui-error";
 
 type Item = { id: number; name: string; inBytes: number; out?: Uint8Array; family?: string; style?: string; error?: string; busy: boolean };
 
@@ -22,6 +26,7 @@ function guessWeight(style = ""): number {
 
 /** TTF/OTF → WOFF 1.0 in the browser, with ready @font-face rules. */
 export default function FontConverter() {
+  const t = useT();
   const [items, setItems] = useState<Item[]>([]);
 
   const add = (files: File[]) => {
@@ -37,7 +42,7 @@ export default function FontConverter() {
           setItems((list) => list.map((it) => (it.id === id ? { ...it, out, ...names, busy: false } : it)));
         })
         .catch((e: unknown) => {
-          const error = e instanceof Error ? e.message : "This file could not be converted.";
+          const error = e instanceof Error ? errorText(e, t) : t("This file could not be converted.");
           setItems((list) => list.map((it) => (it.id === id ? { ...it, error, busy: false } : it)));
         });
     }
@@ -61,15 +66,15 @@ export default function FontConverter() {
 
   return (
     <Workbench>
-      <FileDropZone onFiles={add} accept=".ttf,.otf,font/ttf,font/otf" multiple title="Drop TTF or OTF fonts" subtitle="or click to choose files" formatsLabel="TTF · OTF · converted in your browser" compact={items.length > 0} />
+      <FileDropZone onFiles={add} accept=".ttf,.otf,font/ttf,font/otf" multiple title={msg("Drop TTF or OTF fonts")} subtitle={msg("or click to choose files")} formatsLabel={msg("TTF · OTF · converted in your browser")} compact={items.length > 0} />
       {items.length > 0 && (
         <Panel
-          title={`${done.length} of ${items.length} converted`}
+          title={t("{done} of {total} converted", { done: done.length, total: items.length })}
           actions={
             <>
-              {done.length > 1 && <DownloadButton data={zipAll} fileName="woff-fonts.zip" mime="application/zip" label="Download all (ZIP)" />}
+              {done.length > 1 && <DownloadButton data={zipAll} fileName="woff-fonts.zip" mime="application/zip" label={msg("Download all (ZIP)")} />}
               <button type="button" onClick={() => setItems([])} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink">
-                <Trash2 size={13} aria-hidden="true" /> Clear
+                <Trash2 size={13} aria-hidden="true" /> {t("Clear")}
               </button>
             </>
           }
@@ -81,10 +86,10 @@ export default function FontConverter() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-ink">{i.name}</p>
                   <p className="text-[11.5px] text-ink-muted">
-                    {i.error ? <span className="font-semibold text-coral">{i.error}</span> : i.busy ? "Converting…" : `${i.family ?? ""} ${i.style ?? ""} · ${kb(i.inBytes)} → ${kb(i.out!.length)} (${Math.round((1 - i.out!.length / i.inBytes) * 100)}% smaller)`}
+                    {i.error ? <span className="font-semibold text-coral">{i.error}</span> : i.busy ? t("Converting…") : `${i.family ?? ""} ${i.style ?? ""} · ${kb(i.inBytes)} → ${kb(i.out!.length)} (${t("{percent}% smaller", { percent: String(Math.round((1 - i.out!.length / i.inBytes) * 100)) })})`}
                   </p>
                 </div>
-                {i.busy && <Loader2 size={16} className="animate-spin text-ink-muted" aria-label="Converting" />}
+                {i.busy && <Loader2 size={16} className="animate-spin text-ink-muted" aria-label={t("Converting")} />}
                 {i.out && <DownloadButton data={i.out} fileName={outName(i.name)} mime="font/woff" label="WOFF" />}
               </li>
             ))}
@@ -93,7 +98,7 @@ export default function FontConverter() {
       )}
       {css && <CodeOutput title="@font-face" code={css} fileName="fonts.css" mime="text/css" />}
       <Notice>
-        WOFF 1.0 wraps the same font data with zlib compression, so the glyphs are untouched and every browser since 2012 can load it. WOFF2 is usually 20–30% smaller still, but its Brotli and glyph transforms need a heavier encoder than this page ships. Only convert fonts whose licence allows web embedding; every font in the <Link className="font-bold underline" href="/free-fonts">free font library</Link> does, and its ZIP already includes WOFF2 files.
+        {rich(t("WOFF 1.0 wraps the same font data with zlib compression, so the glyphs are untouched and every browser since 2012 can load it. WOFF2 is usually 20–30% smaller still, but its Brotli and glyph transforms need a heavier encoder than this page ships. Only convert fonts whose licence allows web embedding; every font in the <a>free font library</a> does, and its ZIP already includes WOFF2 files."), { a: (c) => <Link className="font-bold underline" href="/free-fonts">{c}</Link> })}
       </Notice>
     </Workbench>
   );

@@ -176,14 +176,14 @@ export default function CssButtonGenerator() {
           <div className="flex flex-wrap items-start justify-center gap-4">
             {(
               [
-                ["Normal", ""],
-                ["Hover", "is-hover"],
-                ["Active", "is-hover is-active"],
-                ["Focus", "is-focus"],
+                [msg("Normal"), ""],
+                [msg("Hover"), "is-hover"],
+                [msg("Active"), "is-hover is-active"],
+                [msg("Focus"), "is-focus"],
               ] as const
             ).map(([name, extra]) => (
               <div key={name} className="flex flex-col items-center gap-2">
-                <span className="rounded bg-white/90 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-soft">{name}</span>
+                <span className="rounded bg-white/90 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-soft">{t(name)}</span>
                 <span className={`kp-btn-prev ${extra}`} aria-hidden="true">
                   {label || t("Button")}
                 </span>

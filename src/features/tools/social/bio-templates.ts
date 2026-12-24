@@ -8,6 +8,7 @@
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import type { BioFields } from "./bio-core";
 import { fillTokens } from "./template-core";
+import { msg } from "@/i18n/msg";
 
 export type BioTemplate = TemplateMeta & { body: string; example: BioFields };
 
@@ -26,7 +27,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "creator-niche",
     name: "Niche creator",
-    group: "Creator",
+    group: msg("Creator"),
     description: "Leads with the topic and who it serves; good for a growing Instagram or TikTok account.",
     tags: ["instagram", "tiktok", "influencer"],
     body: "{topics} for {audience}\n{role} · {location}\n{cta}",
@@ -35,7 +36,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "creator-proof",
     name: "Creator with proof",
-    group: "Creator",
+    group: msg("Creator"),
     description: "Puts one trust fact up front for accounts pitching brands.",
     tags: ["collabs", "brand deals"],
     body: "{role} | {proof}\nPosting {topics} every week\n{cta}",
@@ -44,7 +45,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "food-creator",
     name: "Food and recipes",
-    group: "Creator",
+    group: msg("Creator"),
     description: "Warm, specific bio for recipe and food accounts.",
     tags: ["food", "recipes", "cooking"],
     body: "Cooking {topics} in {location}\nRecipes for {audience}\n{cta}",
@@ -53,7 +54,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "travel-creator",
     name: "Travel diary",
-    group: "Creator",
+    group: msg("Creator"),
     description: "For slow-travel and itinerary accounts.",
     tags: ["travel", "wanderlust"],
     body: "{role} on the road\n{topics}\nHome base: {location}\n{cta}",
@@ -62,7 +63,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "podcast-host",
     name: "Podcast host",
-    group: "Creator",
+    group: msg("Creator"),
     description: "Points listeners at the newest episode.",
     tags: ["podcast", "audio"],
     body: "Host of a weekly show on {topics}\nConversations for {audience}\n{proof}\n{cta}",
@@ -71,7 +72,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "fitness-coach",
     name: "Fitness coach",
-    group: "Coach & teacher",
+    group: msg("Coach & teacher"),
     description: "Outcome-first bio for trainers and coaches.",
     tags: ["fitness", "gym", "trainer"],
     body: "{role} helping {audience} get stronger\n{topics}\n{proof}\n{cta}",
@@ -80,7 +81,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "life-coach",
     name: "Coach or mentor",
-    group: "Coach & teacher",
+    group: msg("Coach & teacher"),
     description: "States the problem you solve and who for.",
     tags: ["coach", "mentor", "consultant"],
     body: "I help {audience} with {topics}\n{proof}\n{cta}",
@@ -89,7 +90,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "teacher",
     name: "Teacher or tutor",
-    group: "Coach & teacher",
+    group: msg("Coach & teacher"),
     description: "Clear and friendly for educators and tutors.",
     tags: ["education", "tutor", "study"],
     body: "{role} making {topics} simple\nFor {audience}\n{cta}",
@@ -98,7 +99,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "founder",
     name: "Startup founder",
-    group: "Business",
+    group: msg("Business"),
     description: "What you're building and for whom, with one proof point.",
     tags: ["startup", "founder", "saas"],
     body: "{role}\nBuilding {topics} for {audience}\n{proof}\n{cta}",
@@ -107,7 +108,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "local-business",
     name: "Local business",
-    group: "Business",
+    group: msg("Business"),
     description: "Where you are, what you offer and how to visit or order.",
     tags: ["shop", "store", "local"],
     body: "{role} in {location}\n{topics}\n{proof}\n{cta}",
@@ -116,7 +117,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "online-shop",
     name: "Online shop",
-    group: "Business",
+    group: msg("Business"),
     description: "Product, audience and shipping in three lines.",
     tags: ["ecommerce", "store", "brand"],
     body: "{topics}, made for {audience}\nShips from {location}\n{cta}",
@@ -125,7 +126,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "cafe-restaurant",
     name: "Café or restaurant",
-    group: "Business",
+    group: msg("Business"),
     description: "Opening line, what to order and how to book.",
     tags: ["restaurant", "cafe", "food"],
     body: "{role} · {location}\n{topics}\n{proof}\n{cta}",
@@ -134,7 +135,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "nonprofit",
     name: "Non-profit",
-    group: "Business",
+    group: msg("Business"),
     description: "Mission, impact number and a way to help.",
     tags: ["ngo", "charity", "cause"],
     body: "{role} working with {audience} in {location}\n{proof}\n{cta}",
@@ -143,7 +144,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "freelancer",
     name: "Freelancer",
-    group: "Professional",
+    group: msg("Professional"),
     description: "Service, client type and availability.",
     tags: ["freelance", "services", "hire"],
     body: "Freelance {role} for {audience}\n{topics}\n{proof} · {cta}",
@@ -152,7 +153,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "developer",
     name: "Developer",
-    group: "Professional",
+    group: msg("Professional"),
     description: "Stack, what you write about and a proof point.",
     tags: ["developer", "engineer", "tech"],
     body: "{role} · {topics}\n{proof}\n{location} · {cta}",
@@ -161,7 +162,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "linkedin-headline",
     name: "LinkedIn headline",
-    group: "Professional",
+    group: msg("Professional"),
     description: "Role, value and proof separated by bars, sized for LinkedIn.",
     tags: ["linkedin", "headline", "career"],
     body: "{role} | Helping {audience} with {topics} | {proof}",
@@ -170,7 +171,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "job-seeker",
     name: "Open to work",
-    group: "Professional",
+    group: msg("Professional"),
     description: "Signals the role you want without sounding desperate.",
     tags: ["linkedin", "job search", "career"],
     body: "{role} open to new roles | {topics} | {location}",
@@ -179,7 +180,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "consultant",
     name: "Consultant",
-    group: "Professional",
+    group: msg("Professional"),
     description: "One sentence on the result you deliver.",
     tags: ["consulting", "advisor", "b2b"],
     body: "{role} for {audience}. {proof}. {cta}.",
@@ -188,7 +189,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "artist",
     name: "Artist",
-    group: "Creative",
+    group: msg("Creative"),
     description: "Medium, style and commission status.",
     tags: ["art", "illustration", "commissions"],
     body: "{role} · {topics}\nCommissions open\n{cta}",
@@ -197,7 +198,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "photographer",
     name: "Photographer",
-    group: "Creative",
+    group: msg("Creative"),
     description: "Speciality, city and booking line.",
     tags: ["photography", "weddings", "portraits"],
     body: "{role} based in {location}\n{topics}\n{proof}\n{cta}",
@@ -206,7 +207,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "musician",
     name: "Musician",
-    group: "Creative",
+    group: msg("Creative"),
     description: "Sound, hometown and the newest release.",
     tags: ["music", "band", "singer"],
     body: "{role} from {location}\n{topics}\n{cta}",
@@ -215,7 +216,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "writer",
     name: "Writer",
-    group: "Creative",
+    group: msg("Creative"),
     description: "What you write, who reads it and where.",
     tags: ["author", "newsletter", "writer"],
     body: "{role}. I write about {topics}\nFor {audience}\n{cta}",
@@ -224,7 +225,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "personal-minimal",
     name: "Minimal personal",
-    group: "Personal",
+    group: msg("Personal"),
     description: "Three short lines for a clean personal profile.",
     tags: ["simple", "personal", "aesthetic"],
     body: "{role}\n{location}\n{cta}",
@@ -233,7 +234,7 @@ export const BIO_TEMPLATES: BioTemplate[] = [
   {
     id: "learning-in-public",
     name: "Learning in public",
-    group: "Personal",
+    group: msg("Personal"),
     description: "For people documenting a journey or a skill.",
     tags: ["journey", "learning", "student"],
     body: "{role} learning {topics} in public\n{location}\n{cta}",

@@ -4,10 +4,12 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { num } from "@/features/tools/kit/format";
 import { normalCdf, normalInv, normalPdf } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number, d = 6) => num(v, d);
 
-function fromRawCompute(v: CalcValues): CalcResult {
+function fromRawCompute(v: CalcValues, t: Translate): CalcResult {
   const x = v.n("x");
   const mean = v.n("mean");
   const sd = v.n("sd");
@@ -27,18 +29,18 @@ function fromRawCompute(v: CalcValues): CalcResult {
       { label: msg("Two-tailed p-value"), value: n(pTwoTail, 6) },
       { label: msg("Normal PDF φ(z)"), value: n(normalPdf(z), 6) },
     ],
-    notes: ["Standard normal cumulative probabilities use an accurate rational/error-function approximation (precision < 10⁻⁷)."],
+    notes: [msg("Standard normal cumulative probabilities use an accurate rational/error-function approximation (precision < 10⁻⁷).")],
   };
 }
 
-function fromZCompute(v: CalcValues): CalcResult {
+function fromZCompute(v: CalcValues, t: Translate): CalcResult {
   const z = v.n("z");
   if (!Number.isFinite(z)) return { error: msg("Enter a finite Z-score.") };
   const pLeft = normalCdf(z);
   const pRight = 1 - pLeft;
   const pBetween = 2 * Math.abs(pLeft - 0.5);
   return {
-    primary: { label: "P(Z ≤ z)", value: n(pLeft, 6), sub: `${n(pLeft * 100, 4)}th percentile` },
+    primary: { label: "P(Z ≤ z)", value: n(pLeft, 6), sub: t("{value}th percentile", { value: n(pLeft * 100, 4) }) },
     items: [
       { label: msg("Right tail P(Z ≥ z)"), value: n(pRight, 6) },
       { label: msg("Central area P(−|z| ≤ Z ≤ |z|)"), value: `${n(pBetween * 100, 4)}%` },
@@ -47,12 +49,12 @@ function fromZCompute(v: CalcValues): CalcResult {
   };
 }
 
-function fromProbCompute(v: CalcValues): CalcResult {
+function fromProbCompute(v: CalcValues, t: Translate): CalcResult {
   const p = v.n("p");
   if (!(p > 0 && p < 1)) return { error: msg("Cumulative probability must be strictly between 0 and 1.") };
   const z = normalInv(p);
   return {
-    primary: { label: msg("Z-score for p"), value: n(z, 5), sub: `${n(p * 100, 2)}% cumulative area to the left` },
+    primary: { label: msg("Z-score for p"), value: n(z, 5), sub: t("{percent}% cumulative area to the left", { percent: n(p * 100, 2) }) },
     items: [
       { label: msg("Upper tail P(Z > z)"), value: n(1 - p, 6) },
       { label: msg("Corresponding −z"), value: n(-z, 5) },

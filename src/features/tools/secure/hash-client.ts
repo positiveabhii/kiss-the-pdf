@@ -2,6 +2,7 @@
 
 import type { Algorithm } from "./checksum";
 import type { HashRequest, HashResponse } from "./checksum.worker";
+import { msg } from "@/i18n/msg";
 
 type Job = { resolve: (d: Partial<Record<Algorithm, string>>) => void; reject: (e: Error) => void; onProgress?: (done: number, total: number) => void };
 
@@ -34,7 +35,7 @@ export class HashWorker {
       };
       w.onerror = (e) => {
         e.preventDefault();
-        this.failAll("The hashing worker stopped unexpectedly.");
+        this.failAll(msg("The hashing worker stopped unexpectedly."));
       };
       this.worker = w;
       return w;

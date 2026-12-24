@@ -64,16 +64,16 @@ export default function CountdownTimer() {
       stopAlarm.current?.();
       stopAlarm.current = playAlarm(volume / 100);
     }, 4500);
-    if (notifyOn) notify("Time's up", "Your KissThePDF timer has finished.");
+    if (notifyOn) notify(t("Time's up"), t("Your KissThePDF timer has finished."));
     const auto = setTimeout(() => setRinging(false), 60_000);
     return () => {
       clearInterval(repeat.current);
       clearTimeout(auto);
       stopAlarm.current?.();
     };
-  }, [ringing, volume, notifyOn]);
+  }, [ringing, volume, notifyOn, t]);
 
-  useDocumentTitle(inTitle && (running || ringing) ? (ringing ? "Time's up!" : `${countdownLabel(left)} · Timer`) : null);
+  useDocumentTitle(inTitle && (running || ringing) ? (ringing ? t("Time's up!") : t("{time} · Timer", { time: countdownLabel(left) })) : null);
 
   const setDuration = (ms: number) => {
     setTotal(ms);
@@ -109,7 +109,7 @@ export default function CountdownTimer() {
   const addMinute = () => {
     if (running) {
       setEndAt((e) => (e ? e + 60_000 : e));
-      setTotal((t) => t + 60_000);
+      setTotal((ms) => ms + 60_000);
     } else setDuration(Math.max(left, 0) + 60_000);
   };
 
@@ -129,7 +129,7 @@ export default function CountdownTimer() {
         max={max}
         value={value}
         disabled={running}
-        aria-label={label}
+        aria-label={t(label)}
         onChange={(e) => {
           const v = Math.max(0, Math.min(max, Math.trunc(Number(e.target.value) || 0)));
           set(v);
@@ -139,7 +139,7 @@ export default function CountdownTimer() {
         }}
         className="w-20 rounded-lg border-2 border-ink bg-white px-2 py-2 text-center font-mono text-2xl font-bold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
       />
-      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">{label}</span>
+      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">{t(label)}</span>
     </label>
   );
 
@@ -176,14 +176,14 @@ export default function CountdownTimer() {
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Set the time")}</h2>
         <div className="flex justify-center gap-3">
-          {field("Hours", h, setH, 99)}
-          {field("Minutes", m, setM, 59)}
-          {field("Seconds", s, setS, 59)}
+          {field(msg("Hours"), h, setH, 99)}
+          {field(msg("Minutes"), m, setM, 59)}
+          {field(msg("Seconds"), s, setS, 59)}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
             <Chip key={p} active={!running && total === p * 60_000} onClick={() => setDuration(p * 60_000)}>
-              {p < 60 ? `${p} min` : t("1 hour")}
+              {p < 60 ? t("{count} min", { count: p }) : t("1 hour")}
             </Chip>
           ))}
         </div>

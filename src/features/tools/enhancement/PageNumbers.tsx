@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useState } from "react";
 
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
@@ -19,22 +21,23 @@ type FormatId = "n" | "page-n" | "n-of" | "page-n-of" | "custom";
 
 const FORMATS: { value: FormatId; label: string; template: string }[] = [
   { value: "n", label: "1", template: "{page}" },
-  { value: "page-n", label: "Page 1", template: "Page {page}" },
+  { value: "page-n", label: msg("Page 1"), template: "Page {page}" },
   { value: "n-of", label: "1 / N", template: "{page} / {total}" },
-  { value: "page-n-of", label: "Page 1 of N", template: "Page {page} of {total}" },
-  { value: "custom", label: "Custom", template: "" },
+  { value: "page-n-of", label: msg("Page 1 of N"), template: "Page {page} of {total}" },
+  { value: "custom", label: msg("Custom"), template: "" },
 ];
 
 const POSITIONS: { v: VAlign; h: HAlign; label: string }[] = [
-  { v: "top", h: "left", label: "Top left" },
-  { v: "top", h: "center", label: "Top center" },
-  { v: "top", h: "right", label: "Top right" },
-  { v: "bottom", h: "left", label: "Bottom left" },
-  { v: "bottom", h: "center", label: "Bottom center" },
-  { v: "bottom", h: "right", label: "Bottom right" },
+  { v: "top", h: "left", label: msg("Top left") },
+  { v: "top", h: "center", label: msg("Top center") },
+  { v: "top", h: "right", label: msg("Top right") },
+  { v: "bottom", h: "left", label: msg("Bottom left") },
+  { v: "bottom", h: "center", label: msg("Bottom center") },
+  { v: "bottom", h: "right", label: msg("Bottom right") },
 ];
 
 export default function PageNumbers() {
+  const t = useT();
   const [valign, setValign] = useState<VAlign>("bottom");
   const [halign, setHalign] = useState<HAlign>("center");
   const [format, setFormat] = useState<FormatId>("n");
@@ -51,23 +54,23 @@ export default function PageNumbers() {
   const [templateId, setTemplateId] = useState<string>();
 
   // A template sets the numbering style; the page range stays the person's.
-  const applyTemplate = (t: PageNumberTemplate) => {
-    setTemplateId(t.id);
-    setValign(t.valign);
-    setHalign(t.halign);
-    setMirror(t.mirror);
-    const preset = FORMATS.find((f) => f.value !== "custom" && f.template === t.template);
+  const applyTemplate = (tpl: PageNumberTemplate) => {
+    setTemplateId(tpl.id);
+    setValign(tpl.valign);
+    setHalign(tpl.halign);
+    setMirror(tpl.mirror);
+    const preset = FORMATS.find((f) => f.value !== "custom" && f.template === tpl.template);
     if (preset) setFormat(preset.value);
     else {
       setFormat("custom");
-      setCustom(t.template);
+      setCustom(tpl.template);
     }
-    setFont(t.font);
-    setSize(t.size);
-    setColor(t.color);
-    setMargin(t.margin);
-    setStart(t.start);
-    setSkip(t.skip);
+    setFont(tpl.font);
+    setSize(tpl.size);
+    setColor(tpl.color);
+    setMargin(tpl.margin);
+    setStart(tpl.start);
+    setSkip(tpl.skip);
   };
 
   const template = format === "custom" ? custom : FORMATS.find((f) => f.value === format)!.template;
@@ -87,8 +90,8 @@ export default function PageNumbers() {
 
   return (
     <SimplePdfTool
-      actionLabel="Add page numbers"
-      processingMessage="Numbering pages…"
+      actionLabel={msg("Add page numbers")}
+      processingMessage={msg("Numbering pages…")}
       preview
       onReset={() => setPreviewPage(1)}
       batch={{
@@ -96,22 +99,22 @@ export default function PageNumbers() {
         // The range and "skip first" are per document: a file they don't fit
         // fails with the reason instead of being numbered on the wrong pages.
         validateFile: (doc) => {
-          const pages = `${doc.pageCount} page${doc.pageCount === 1 ? "" : "s"}`;
+          const pages = doc.pageCount === 1 ? t("1 page") : t("{count} pages", { count: doc.pageCount });
           if (parsePageList(rangeText, doc.pageCount).error) {
-            return `The page range “${rangeText.trim()}” doesn't fit this file, which has ${pages}.`;
+            return t("The page range “{range}” doesn't fit this file, which has {pages}.", { range: rangeText.trim(), pages });
           }
           if (!numberedPages(doc.pageCount, makeOpts(doc.pageCount)).length) {
-            return `No pages are left to number in this file with these settings (it has ${pages}).`;
+            return t("No pages are left to number in this file with these settings (it has {pages}).", { pages });
           }
           return null;
         },
       }}
       validate={(doc) => {
-        const rangeError = parsePageList(rangeText, doc.pageCount).error;
+        const rangeError = parsePageList(rangeText, doc.pageCount, t).error;
         if (rangeError) return rangeError;
-        if (!template.trim()) return "Type a number format.";
-        if (!/\{page(:[^{}]+)?\}/.test(template)) return "The format needs {page} somewhere.";
-        if (!numberedPages(doc.pageCount, makeOpts(doc.pageCount)).length) return "No pages left to number with these settings.";
+        if (!template.trim()) return msg("Type a number format.");
+        if (!/\{page(:[^{}]+)?\}/.test(template)) return msg("The format needs {page} somewhere.");
+        if (!numberedPages(doc.pageCount, makeOpts(doc.pageCount)).length) return msg("No pages left to number with these settings.");
         return null;
       }}
       options={(doc) => {
@@ -123,15 +126,15 @@ export default function PageNumbers() {
         return (
           <>
             <TemplatePicker
-              title="Page number templates"
+              title={msg("Page number templates")}
               templates={PAGE_NUMBER_TEMPLATES}
               selectedId={templateId}
               onSelect={applyTemplate}
-              renderPreview={(t) => <PageNumberPreview t={t} />}
+              renderPreview={(tpl) => <PageNumberPreview t={tpl} />}
             />
             <OptionsPanel>
-              <Field label="Position">
-                <div className="grid grid-cols-3 gap-1 max-w-xs" role="group" aria-label="Position">
+              <Field label={msg("Position")}>
+                <div className="grid grid-cols-3 gap-1 max-w-xs" role="group" aria-label={t("Position")}>
                   {POSITIONS.map((p) => {
                     const on = p.v === valign && p.h === halign;
                     return (
@@ -149,7 +152,7 @@ export default function PageNumbers() {
                             : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                         }`}
                       >
-                        {p.label}
+                        {t(p.label)}
                       </button>
                     );
                   })}
@@ -160,11 +163,11 @@ export default function PageNumbers() {
                   id="pn-mirror"
                   checked={mirror}
                   onChange={setMirror}
-                  label="Mirror on even pages (outer edge, for printed books)"
+                  label={msg("Mirror on even pages (outer edge, for printed books)")}
                 />
               )}
               <SegmentedControl
-                label="Format"
+                label={msg("Format")}
                 size="sm"
                 options={FORMATS.map((f) => ({ value: f.value, label: f.label }))}
                 value={format}
@@ -172,46 +175,52 @@ export default function PageNumbers() {
               />
               {format === "custom" && (
                 <Field
-                  label="Custom format"
+                  label={msg("Custom format")}
                   htmlFor="pn-custom"
-                  hint="Use {page} for the number and {total} for the last number. Styles: {page:roman}, {page:ROMAN}, {page:000} for zero-padding."
+                  hint={msg("Use {page} for the number and {total} for the last number. Styles: {page:roman}, {page:ROMAN}, {page:000} for zero-padding.")}
                 >
                   <TextInput id="pn-custom" value={custom} onChange={(e) => setCustom(e.target.value)} />
                 </Field>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="First number" htmlFor="pn-start">
+                <Field label={msg("First number")} htmlFor="pn-start">
                   <NumberInput id="pn-start" value={start} onChange={setStart} min={0} step={1} />
                 </Field>
-                <Field label="Skip first pages" htmlFor="pn-skip" hint="e.g. 1 to leave a cover page unnumbered">
+                <Field label={msg("Skip first pages")} htmlFor="pn-skip" hint={msg("e.g. 1 to leave a cover page unnumbered")}>
                   <NumberInput id="pn-skip" value={skip} onChange={setSkip} min={0} max={doc.pageCount} step={1} />
                 </Field>
               </div>
               <PageRangeField
                 id="pn-range"
-                label="Pages to number"
+                label={msg("Pages to number")}
                 value={rangeText}
                 onChange={setRangeText}
-                error={parsePageList(rangeText, doc.pageCount).error}
+                error={parsePageList(rangeText, doc.pageCount, t).error}
               />
               <p className="text-[11px] text-slate-500 -mt-2">
                 {plan.length
-                  ? `Pages ${plan[0].page}–${plan[plan.length - 1].page} get numbers ${plan[0].number}–${total}${
-                      plan.length !== plan[plan.length - 1].page - plan[0].page + 1 ? ` (${plan.length} pages)` : ""
-                    }.`
-                  : "No pages selected."}
+                  ? t("Pages {first}–{last} get numbers {from}–{to}.", {
+                      first: plan[0].page,
+                      last: plan[plan.length - 1].page,
+                      from: plan[0].number,
+                      to: total,
+                    }) +
+                    (plan.length !== plan[plan.length - 1].page - plan[0].page + 1
+                      ? ` (${t("{count} pages", { count: plan.length })})`
+                      : "")
+                  : t("No pages selected.")}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
-                <Field label="Font" htmlFor="pn-font">
+                <Field label={msg("Font")} htmlFor="pn-font">
                   <Select id="pn-font" value={font} onChange={setFont} options={FONT_CHOICES} />
                 </Field>
-                <Field label="Size" htmlFor="pn-size">
+                <Field label={msg("Size")} htmlFor="pn-size">
                   <NumberInput id="pn-size" value={size} onChange={(v) => setSize(Math.min(72, Math.max(4, v)))} min={4} max={72} suffix="pt" />
                 </Field>
-                <Field label="Color" htmlFor="pn-color">
+                <Field label={msg("Color")} htmlFor="pn-color">
                   <ColorInput id="pn-color" value={color} onChange={setColor} />
                 </Field>
-                <Field label="Margin" htmlFor="pn-margin" hint="Distance from the page edge">
+                <Field label={msg("Margin")} htmlFor="pn-margin" hint={msg("Distance from the page edge")}>
                   <NumberInput id="pn-margin" value={margin} onChange={(v) => setMargin(Math.min(200, Math.max(0, v)))} min={0} max={200} suffix="pt" />
                 </Field>
               </div>
@@ -247,12 +256,11 @@ export default function PageNumbers() {
                     );
                   }}
                 </PageViewer>
-                {!current && <p className="text-[11px] text-slate-500 text-center">This page won&apos;t get a number.</p>}
+                {!current && <p className="text-[11px] text-slate-500 text-center">{t("This page won't get a number.")}</p>}
               </div>
             )}
             <Notice>
-              Numbers are placed on the page as you see it, upright, even on rotated or cropped pages. Standard fonts
-              cover Latin characters only; anything else is replaced with “?”.
+              {t("Numbers are placed on the page as you see it, upright, even on rotated or cropped pages. Standard fonts cover Latin characters only; anything else is replaced with “?”.")}
             </Notice>
           </>
         );
@@ -263,10 +271,10 @@ export default function PageNumbers() {
           kind: "file",
           data: r.bytes,
           fileName: outputName(file, "numbered"),
-          title: "Page numbers added",
-          summary: `${r.stamped} page${r.stamped === 1 ? "" : "s"} numbered.${
-            r.replacedChars ? " Some characters the standard font can't draw were replaced with “?”." : ""
-          }`,
+          title: msg("Page numbers added"),
+          summary:
+            (r.stamped === 1 ? t("1 page numbered.") : t("{count} pages numbered.", { count: r.stamped })) +
+            (r.replacedChars ? ` ${t("Some characters the standard font can't draw were replaced with “?”.")}` : ""),
         };
       }}
     />

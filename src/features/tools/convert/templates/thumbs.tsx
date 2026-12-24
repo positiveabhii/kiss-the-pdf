@@ -2,6 +2,7 @@ import { CAPTION_SIZE, CONTACT, albumPageLayout, contactPageLayout, contactPalet
 import { captionColorFor, framedPlacement } from "../ops/album-style";
 import type { AlbumTemplate } from "./album-templates";
 import type { ContactTemplate } from "./contact-templates";
+import { useT } from "@/i18n/client";
 
 /**
  * Live template thumbnails, drawn as SVG from the same layout math the PDF
@@ -104,9 +105,9 @@ export function AlbumThumb({ t: tpl }: { t: AlbumTemplate }) {
 
 export function ContactThumb({ t: tpl }: { t: ContactTemplate }) {
   const t = useT();
-  const st = t.settings;
+  const st = tpl.settings;
   const labels = st.labelMode !== "none";
-  const title = t.titleHint ? "Title" : "";
+  const title = tpl.titleHint ? "Title" : "";
   const layout = contactPageLayout({
     pageSize: st.pageSize,
     orientation: st.orientation,
@@ -127,7 +128,7 @@ export function ContactThumb({ t: tpl }: { t: ContactTemplate }) {
   const labelH = labels ? CONTACT.labelSize * 2.2 : 0;
   return (
     <div className="absolute inset-0 flex items-center justify-center p-2">
-      <svg viewBox={`0 0 ${W} ${H}`} className="max-h-full max-w-full shadow-sm" role="img" aria-label={`${t.name} contact sheet layout`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="max-h-full max-w-full shadow-sm" role="img" aria-label={t("{name} contact sheet layout", { name: tpl.name })}>
         <rect width={W} height={H} fill={st.background} stroke="#cbd5e1" strokeWidth={2} />
         {layout.header && <rect x={layout.header.x} y={fy(layout.header.y, layout.header.height) + 8} width={layout.header.width * 0.35} height={14} rx={3} fill={pal.title} />}
         {layout.cells.map((c, i) => {

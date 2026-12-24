@@ -1,14 +1,15 @@
 import { PREMIUM_FONTS } from "./premium-data";
 import type { PremiumFont, PremiumMatch } from "./types";
+import { msg } from "@/i18n/msg";
 
 export { PREMIUM_FONTS };
 
 export const PREMIUM_BY_ID = new Map(PREMIUM_FONTS.map((p) => [p.id, p]));
 
 export const MATCH_LABELS: Record<PremiumMatch, string> = {
-  "very-close": "Very close",
-  close: "Close",
-  "similar-feel": "Similar feel",
+  "very-close": msg("Very close"),
+  close: msg("Close"),
+  "similar-feel": msg("Similar feel"),
 };
 
 export const MATCH_TONES: Record<PremiumMatch, string> = {

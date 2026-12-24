@@ -17,6 +17,7 @@
  * Pure, no DOM: the component passes in what it detected.
  */
 import { bytes } from "@/features/tools/kit/format";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 const MB = 1024 ** 2;
 const GB = 1024 ** 3;
@@ -65,20 +66,23 @@ export function detectCapability(env: Environment): Capability {
 export type Verdict = { ok: true; warning: string | null } | { ok: false; message: string };
 
 /** Can this browser take a file of `size` bytes? The message says what to do instead. */
-export function checkSize(size: number, cap: Capability): Verdict {
-  if (!Number.isSafeInteger(size) || size < 0) return { ok: false, message: "The sender announced an invalid file size, so the transfer was refused." };
+export function checkSize(size: number, cap: Capability, t: Translate = makeTranslate(undefined)): Verdict {
+  if (!Number.isSafeInteger(size) || size < 0) return { ok: false, message: t("The sender announced an invalid file size, so the transfer was refused.") };
   if (size > cap.limit) {
-    const what = cap.mobile ? "A phone or tablet browser" : "This browser";
+    const limits = { size: bytes(size), limit: bytes(cap.limit, 0) };
+    const what = cap.mobile
+      ? t("This file is {size}. A phone or tablet browser can save up to {limit} here.", limits)
+      : t("This file is {size}. This browser can save up to {limit} here.", limits);
     const instead =
       cap.storage === "file-system"
-        ? "Split the file first, or send it another way."
-        : `Open the link in Chrome or Edge on a computer, which can save up to ${bytes(LIMIT_FILE_SYSTEM, 0)}.`;
-    return { ok: false, message: `This file is ${bytes(size)}. ${what} can save up to ${bytes(cap.limit, 0)} here. ${instead}` };
+        ? t("Split the file first, or send it another way.")
+        : t("Open the link in Chrome or Edge on a computer, which can save up to {size}.", { size: bytes(LIMIT_FILE_SYSTEM, 0) });
+    return { ok: false, message: `${what} ${instead}` };
   }
   if (cap.warnAbove !== null && size > cap.warnAbove) {
     return {
       ok: true,
-      warning: `This file is ${bytes(size)}. Keep this page open and in front until it finishes: phones pause background tabs, and the transfer stops if the screen locks or you switch apps.`,
+      warning: t("This file is {size}. Keep this page open and in front until it finishes: phones pause background tabs, and the transfer stops if the screen locks or you switch apps.", { size: bytes(size) }),
     };
   }
   return { ok: true, warning: null };

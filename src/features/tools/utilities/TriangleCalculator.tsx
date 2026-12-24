@@ -4,10 +4,11 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { num } from "@/features/tools/kit/format";
 import { triangleFromSides } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
 
 const n = (v: number) => num(v, 6);
 
-function sssCompute(v: CalcValues): CalcResult {
+function sssCompute(v: CalcValues, t: Translate): CalcResult {
   const [a, b, c] = [v.n("a"), v.n("b"), v.n("c")];
   if (!(a > 0 && b > 0 && c > 0)) return { error: msg("All three side lengths must be positive.") };
   if (a + b <= c || a + c <= b || b + c <= a) {
@@ -15,7 +16,7 @@ function sssCompute(v: CalcValues): CalcResult {
   }
   const m = triangleFromSides(a, b, c);
   return {
-    primary: { label: msg("Area (Heron's formula)"), value: n(m.area), sub: `${m.sideKind} (${m.angleKind}) · Perimeter = ${n(m.perimeter)}` },
+    primary: { label: msg("Area (Heron's formula)"), value: n(m.area), sub: `${t(m.sideKind)} (${t(m.angleKind)}) · ${t("Perimeter = {value}", { value: n(m.perimeter) })}` },
     items: [
       { label: msg("Perimeter"), value: n(m.perimeter) },
       { label: msg("Semi-perimeter (s)"), value: n(m.semiperimeter) },
@@ -41,7 +42,7 @@ function bhCompute(v: CalcValues): CalcResult {
   };
 }
 
-function sasCompute(v: CalcValues): CalcResult {
+function sasCompute(v: CalcValues, t: Translate): CalcResult {
   const a = v.n("a");
   const b = v.n("b");
   const deg = v.n("angle");
@@ -51,7 +52,7 @@ function sasCompute(v: CalcValues): CalcResult {
   const c = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(rad));
   const m = triangleFromSides(a, b, c);
   return {
-    primary: { label: msg("Area (½ab sin C)"), value: n(m.area), sub: `Third side c = ${n(c)} · Perimeter = ${n(m.perimeter)}` },
+    primary: { label: msg("Area (½ab sin C)"), value: n(m.area), sub: t("Third side c = {side} · Perimeter = {perimeter}", { side: n(c), perimeter: n(m.perimeter) }) },
     items: [
       { label: msg("Third side (c)"), value: n(c) },
       { label: msg("Perimeter"), value: n(m.perimeter) },

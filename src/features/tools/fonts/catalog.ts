@@ -5,16 +5,17 @@ import { FAMILY_COPY_2 } from "./copy/families-2";
 import { FAMILY_COPY_3 } from "./copy/families-3";
 import { FAMILY_COPY_4 } from "./copy/families-4";
 import type { FamilyCopy } from "./types";
+import { msg } from "@/i18n/msg";
 
 export type FontCategory = "sans" | "serif" | "display" | "handwriting" | "mono";
 export type XHeight = "tall" | "mid" | "low";
 
 export const CATEGORY_LABELS: Record<FontCategory, string> = {
-  sans: "Sans serif",
-  serif: "Serif",
-  display: "Display",
-  handwriting: "Handwriting",
-  mono: "Monospace",
+  sans: msg("Sans serif"),
+  serif: msg("Serif"),
+  display: msg("Display"),
+  handwriting: msg("Handwriting"),
+  mono: msg("Monospace"),
 };
 
 /** Editorial data we add on top of Google's metadata: classification, popularity, x-height and pairings. */
@@ -158,15 +159,15 @@ const COPY: Record<string, FamilyCopy> = { ...FAMILY_COPY_1, ...FAMILY_COPY_2, .
 
 /** Scripts we filter by. Indian scripts first, since many visitors look for them. */
 export const SCRIPT_LABELS: Record<string, string> = {
-  latin: "Latin",
-  "latin-ext": "Latin Extended",
-  devanagari: "Devanagari (Hindi, Marathi)",
-  tamil: "Tamil",
-  bengali: "Bengali",
-  gujarati: "Gujarati",
-  cyrillic: "Cyrillic",
-  greek: "Greek",
-  vietnamese: "Vietnamese",
+  latin: msg("Latin"),
+  "latin-ext": msg("Latin Extended"),
+  devanagari: msg("Devanagari (Hindi, Marathi)"),
+  tamil: msg("Tamil"),
+  bengali: msg("Bengali"),
+  gujarati: msg("Gujarati"),
+  cyrillic: msg("Cyrillic"),
+  greek: msg("Greek"),
+  vietnamese: msg("Vietnamese"),
 };
 
 /** Native-script sample shown on cards for families whose main job is an Indian script. */
@@ -212,13 +213,13 @@ export const FALLBACKS: Record<FontCategory, string> = {
 };
 
 export const WEIGHT_NAMES: Record<number, string> = {
-  100: "Thin",
-  200: "ExtraLight",
-  300: "Light",
-  400: "Regular",
-  500: "Medium",
-  600: "SemiBold",
-  700: "Bold",
-  800: "ExtraBold",
-  900: "Black",
+  100: msg("Thin"),
+  200: msg("ExtraLight"),
+  300: msg("Light"),
+  400: msg("Regular"),
+  500: msg("Medium"),
+  600: msg("SemiBold"),
+  700: msg("Bold"),
+  800: msg("ExtraBold"),
+  900: msg("Black"),
 };

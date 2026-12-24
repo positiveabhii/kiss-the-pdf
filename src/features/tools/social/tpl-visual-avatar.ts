@@ -9,6 +9,7 @@
 import { coverCrop } from "./image-core";
 import { cssFont } from "./tpl-visual-fonts";
 import { drawPattern, type Pattern } from "./tpl-visual-patterns";
+import { msg } from "@/i18n/msg";
 
 export type Shape = "circle" | "rounded" | "square";
 export type RingStyle = "solid" | "segments" | "dashed" | "double";
@@ -47,18 +48,18 @@ type Img = CanvasImageSource & { naturalWidth: number; naturalHeight: number };
 type Ctx = CanvasRenderingContext2D;
 
 export const RING_STYLES: { value: RingStyle; label: string }[] = [
-  { value: "solid", label: "Solid" },
-  { value: "segments", label: "Segments" },
-  { value: "dashed", label: "Dashed" },
-  { value: "double", label: "Double" },
+  { value: "solid", label: msg("Solid") },
+  { value: "segments", label: msg("Segments") },
+  { value: "dashed", label: msg("Dashed") },
+  { value: "double", label: msg("Double") },
 ];
 
 export const PHOTO_LOOKS: { value: PhotoLook; label: string }[] = [
-  { value: "none", label: "Original" },
-  { value: "mono", label: "Black and white" },
-  { value: "duotone", label: "Duotone" },
-  { value: "warm", label: "Warm" },
-  { value: "cool", label: "Cool" },
+  { value: "none", label: msg("Original") },
+  { value: "mono", label: msg("Black and white") },
+  { value: "duotone", label: msg("Duotone") },
+  { value: "warm", label: msg("Warm") },
+  { value: "cool", label: msg("Cool") },
 ];
 
 function shapePath(ctx: Ctx, x: number, size: number, shape: Shape) {

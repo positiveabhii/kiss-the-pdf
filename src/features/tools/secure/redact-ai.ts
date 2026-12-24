@@ -8,6 +8,7 @@
  * where the person sees and can remove them.
  */
 
+import { msg } from "@/i18n/msg";
 import { AiInputError, asArray, asObject, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 
 export interface AiFinding {
@@ -55,12 +56,13 @@ export function withWords(existing: string, found: AiFinding[]): string {
 export function aiRedactAction(original: string, redacted: string, customWords: string, applyWords: (words: string) => void) {
   return defineAiAction({
     id: "find",
-    label: "Find more with AI",
-    description:
-      "An optional second pass for what patterns miss: names, street addresses, dates of birth, company and project names. The already-redacted text (not your original) is sent to your AI provider. Each item it finds must appear exactly in your text and is added to Custom words for you to review.",
+    label: msg("Find more with AI"),
+    description: msg(
+      "An optional second pass for what patterns miss: names, street addresses, dates of birth, company and project names. The already-redacted text (not your original) is sent to your AI provider. Each item it finds must appear exactly in your text and is added to Custom words for you to review."
+    ),
     input: {
-      label: "Anything specific to look for",
-      placeholder: "e.g. also customer and employee names, hospital names",
+      label: msg("Anything specific to look for"),
+      placeholder: msg("e.g. also customer and employee names, hospital names"),
       examples: ["Names and street addresses", "Company, client and project names", "Health information"],
     },
     system: [
@@ -70,7 +72,7 @@ export function aiRedactAction(original: string, redacted: string, customWords: 
       "Copy each item exactly as it appears in the text (same spelling and case). Do not list generic words, job titles, or public organisations unless asked.",
     ].join(" "),
     prompt: (focus) => {
-      if (!original.trim()) throw new AiInputError("Paste some text first.");
+      if (!original.trim()) throw new AiInputError(msg("Paste some text first."));
       return `${focus ? `Also look for: ${focus}\n\n` : ""}Find the sensitive items still visible in this text.\n\n${dataBlock("Text after pattern redaction", redacted)}\n\nReturn {"items": [{"text": "<exact text>", "kind": "name | address | date of birth | number | organisation | other"}]}.`;
     },
     output: {
@@ -82,7 +84,7 @@ export function aiRedactAction(original: string, redacted: string, customWords: 
       parse: (v) => groundFindings(v, original, customWords),
     },
     apply: (found) => applyWords(withWords(customWords, found)),
-    applyLabel: (found) => (found.length ? `Add ${found.length} to Custom words` : "Nothing new to add"),
+    applyLabel: (found) => (found.length ? `Add ${found.length} to Custom words` : msg("Nothing new to add")),
     maxOutput: 3000,
   });
 }

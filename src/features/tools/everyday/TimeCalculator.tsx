@@ -44,11 +44,11 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
     const start = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0);
     const total = start + (op === "add" ? d : -d);
     const dayShift = Math.floor(total / 86400);
-    const t = ((total % 86400) + 86400) % 86400;
+    const rest = ((total % 86400) + 86400) % 86400;
     const p = (n: number) => String(n).padStart(2, "0");
-    const h = Math.floor(t / 3600);
-    const label = `${p(h)}:${p(Math.floor((t % 3600) / 60))}:${p(Math.round(t % 60))}`;
-    const twelve = `${h % 12 || 12}:${p(Math.floor((t % 3600) / 60))} ${h < 12 ? "AM" : "PM"}`;
+    const h = Math.floor(rest / 3600);
+    const label = `${p(h)}:${p(Math.floor((rest % 3600) / 60))}:${p(Math.round(rest % 60))}`;
+    const twelve = `${h % 12 || 12}:${p(Math.floor((rest % 3600) / 60))} ${h < 12 ? "AM" : "PM"}`;
     return { label, twelve, dayShift, d };
   }, [clock, dur, op, bare]);
 
@@ -106,7 +106,7 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
       <div className="min-w-0 space-y-3">
         {mode === "list" ? (
           <>
-            <ResultHero label={`Total of ${list.count} entr${list.count === 1 ? "y" : "ies"}`} value={formatHMS(list.total)} sub={`${formatHMS(list.total, { days: true })} · h:mm:ss`} />
+            <ResultHero label={list.count === 1 ? t("Total of 1 entry") : t("Total of {count} entries", { count: list.count })} value={formatHMS(list.total)} sub={`${formatHMS(list.total, { days: true })} · h:mm:ss`} />
             <StatGrid
               items={[
                 { label: msg("Decimal hours"), value: num(list.total / 3600, 4) },
@@ -115,17 +115,17 @@ export default function TimeCalculator({ mode: initialMode = "list" }: { mode?: 
                 { label: msg("Average"), value: list.count ? formatHMS(list.total / list.count) : "—" },
               ]}
             />
-            {list.invalid.length > 0 && <Notice tone="warning">Skipped lines that aren&apos;t durations: {list.invalid.slice(0, 6).join("; ")}</Notice>}
+            {list.invalid.length > 0 && <Notice tone="warning">{t("Skipped lines that aren\'t durations: {lines}", { lines: list.invalid.slice(0, 6).join("; ") })}</Notice>}
             <Notice>{t("Decimal hours are what most payroll and invoicing tools expect: 7:45 is 7.75 hours.")}</Notice>
           </>
         ) : "error" in clockResult ? (
-          <Notice tone="warning">{clockResult.error}</Notice>
+          <Notice tone="warning">{t(clockResult.error)}</Notice>
         ) : (
           <>
             <ResultHero
               label={msg("Resulting time")}
               value={clockResult.label}
-              sub={`${clockResult.twelve}${clockResult.dayShift ? ` · ${clockResult.dayShift > 0 ? `+${clockResult.dayShift}` : clockResult.dayShift} day${Math.abs(clockResult.dayShift) === 1 ? "" : "s"}` : " · same day"}`}
+              sub={`${clockResult.twelve} · ${clockResult.dayShift ? (Math.abs(clockResult.dayShift) === 1 ? t("{days} day", { days: `${clockResult.dayShift > 0 ? "+" : ""}${clockResult.dayShift}` }) : t("{days} days", { days: `${clockResult.dayShift > 0 ? "+" : ""}${clockResult.dayShift}` })) : t("same day")}`}
             />
             <StatGrid
               items={[

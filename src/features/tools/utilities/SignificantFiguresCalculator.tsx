@@ -2,13 +2,16 @@
 
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { countSignificantFigures, roundToSigFigs, toScientificNotation } from "./math-extra";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const FIELDS: CalcField[] = [
   { key: "raw", label: msg("Number"), kind: "text", default: "0.004520", placeholder: "e.g. 0.004520, 1200, 3.1400e5" },
   { key: "sig", label: msg("Round to significant figures"), kind: "number", default: 3, min: 1, max: 15, step: 1 },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const raw = v.s("raw").trim();
   const sig = Math.floor(v.n("sig"));
   if (!raw) return { error: msg("Enter a number.") };
@@ -21,18 +24,19 @@ function compute(v: CalcValues): CalcResult {
   const rounded = roundToSigFigs(parsed, sig);
   const sci = toScientificNotation(Number(rounded));
   return {
-    primary: { label: msg("Significant figures"), value: String(counted.count), sub: `Rounded to ${sig} sig figs: ${rounded}` },
+    primary: { label: msg("Significant figures"), value: String(counted.count), sub: t("Rounded to {count} sig figs: {value}", { count: String(sig), value: rounded }) },
     items: [
-      { label: `Rounded (${sig} sig figs)`, value: rounded },
+      { label: t("Rounded ({count} sig figs)", { count: String(sig) }), value: rounded },
       { label: msg("In scientific notation"), value: sci.scientific },
       { label: msg("Input digits counted"), value: counted.normalized },
     ],
     notes: [
-      "Rules: non-zero digits and zeros between them are significant; leading zeros are not; trailing zeros after a decimal point are significant; trailing zeros in a whole number without a decimal point are ambiguous (treated as non-significant).",
+      msg("Rules: non-zero digits and zeros between them are significant; leading zeros are not; trailing zeros after a decimal point are significant; trailing zeros in a whole number without a decimal point are ambiguous (treated as non-significant)."),
     ],
   };
 }
 
 export default function SignificantFiguresCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

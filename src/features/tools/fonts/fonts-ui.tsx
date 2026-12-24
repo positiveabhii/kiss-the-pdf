@@ -6,6 +6,9 @@ import { cn } from "@/lib/utils";
 import { downloadFile } from "@/features/tools/kit/ui";
 import { FONT_BY_SLUG, SCRIPT_SAMPLES, type FontFamily } from "./catalog";
 import { buildFamilyZip, previewFamily, useFamilyLoaded, useNearViewport, zipName } from "./font-loader";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../developer/ui-error";
 
 /**
  * Text set in a library font. The font files load only when the element nears the viewport;
@@ -67,7 +70,7 @@ export function nearestWeight(f: Pick<FontFamily, "weights">, w: number): number
 /** Builds and saves the ZIP for one or more families, with a busy state and readable errors. */
 export function ZipButton({
   fonts,
-  label = "Download ZIP",
+  label = msg("Download ZIP"),
   primary,
   className,
   compact,
@@ -78,6 +81,7 @@ export function ZipButton({
   className?: string;
   compact?: boolean;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const run = async () => {
@@ -86,7 +90,7 @@ export function ZipButton({
     try {
       downloadFile(await buildFamilyZip(fonts), zipName(fonts), "application/zip");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The download failed. Check your connection and try again.");
+      setError(e instanceof Error ? errorText(e, t) : t("The download failed. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -97,8 +101,8 @@ export function ZipButton({
         type="button"
         onClick={run}
         disabled={busy}
-        aria-label={compact ? `${label}: ${fonts.map((f) => f.family).join(" and ")}` : undefined}
-        title={compact ? `${label} (${fonts.map((f) => f.family).join(", ")})` : undefined}
+        aria-label={compact ? `${t(label)}: ${fonts.map((f) => f.family).join(", ")}` : undefined}
+        title={compact ? `${t(label)} (${fonts.map((f) => f.family).join(", ")})` : undefined}
         className={cn(
           primary
             ? "inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2 font-display text-sm font-bold text-white shadow-chunky-sm"
@@ -110,7 +114,7 @@ export function ZipButton({
         )}
       >
         {busy ? <Loader2 size={primary ? 16 : 13} className="animate-spin" aria-hidden="true" /> : <Download size={primary ? 16 : 13} aria-hidden="true" />}
-        {!compact && (busy ? "Preparing…" : label)}
+        {!compact && (busy ? t("Preparing…") : t(label))}
       </button>
       {error && (
         <span role="alert" className="text-[11px] font-semibold text-coral">

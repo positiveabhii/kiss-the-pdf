@@ -22,6 +22,9 @@ import {
   type TracePreset,
   type TraceSettings,
 } from "./trace-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 type Loaded = LoadedImage & { url: string };
 type Output = { key: unknown; bg: string | null; svg: string; url: string; paths: number; colors: string[]; ms: number; traceW: number; traceH: number; scaled: boolean };
@@ -31,6 +34,7 @@ const LARGE_SVG = 1024 * 1024;
 
 /** Vectorise a raster image to SVG with imagetracerjs. `format` tunes the defaults for the PNG/JPG pages. */
 export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
+  const t = useT();
   const initial = (): TraceSettings => (format === "jpg" ? { ...presetSettings("logo"), smoothing: 1, speckle: 12 } : presetSettings("logo"));
   const [img, setImg] = useState<Loaded | null>(null);
   const [s, setS] = useState<TraceSettings>(initial);
@@ -64,7 +68,7 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
       setOut(null);
       setImg({ ...loaded, url: URL.createObjectURL(file) });
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(err instanceof Error ? errorText(err, t) : String(err));
     }
   }
 
@@ -72,7 +76,7 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
   useEffect(() => {
     if (!img) return;
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const { default: ImageTracer } = await import("imagetracerjs");
         if (cancelled) return;
@@ -92,14 +96,14 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
         const url = URL.createObjectURL(new Blob([r.svg], { type: "image/svg+xml" }));
         setOut({ key, bg, svg: r.svg, url, paths: r.paths, colors: r.colors, ms, traceW: size.width, traceH: size.height, scaled: size.scaled });
       } catch (err) {
-        if (!cancelled) setTraceError({ key, message: `Tracing failed: ${err instanceof Error ? err.message : String(err)}. Try a smaller trace size or fewer colours.` });
+        if (!cancelled) setTraceError({ key, message: t("Tracing failed: {reason}. Try a smaller trace size or fewer colours.", { reason: err instanceof Error ? err.message : String(err) }) });
       }
     }, 250);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
-  }, [key, img, s, maxSide, closeGaps, dropBg]);
+  }, [key, img, s, maxSide, closeGaps, dropBg, t]);
 
   const failed = traceError?.key === key ? traceError.message : "";
   const busy = !!img && out?.key !== key && !failed;
@@ -110,7 +114,7 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
   return (
     <SplitTool
       wide
-      title="Image and tracing options"
+      title={t("Image and tracing options")}
       controls={
         <>
           {img ? (
@@ -123,23 +127,23 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
                   {img.width} × {img.height} px · {bytes(img.file.size)}
                 </p>
               </div>
-              <button type="button" aria-label="Remove image" onClick={() => (setImg(null), setOut(null))} className="rounded-md p-1 hover:bg-coral-soft">
+              <button type="button" aria-label={t("Remove image")} onClick={() => (setImg(null), setOut(null))} className="rounded-md p-1 hover:bg-coral-soft">
                 <X size={14} />
               </button>
             </div>
           ) : (
             <FileDropZone
               accept={RASTER_ACCEPT}
-              title={format === "jpg" ? "Drop a JPG to vectorise" : format === "png" ? "Drop a PNG to vectorise" : "Drop an image to vectorise"}
-              subtitle="Logos, icons, signatures and drawings trace best"
-              formatsLabel="PNG · JPG · WebP · GIF · BMP · Traced on your device"
+              title={format === "jpg" ? msg("Drop a JPG to vectorise") : format === "png" ? msg("Drop a PNG to vectorise") : msg("Drop an image to vectorise")}
+              subtitle={msg("Logos, icons, signatures and drawings trace best")}
+              formatsLabel={msg("PNG · JPG · WebP · GIF · BMP · Traced on your device")}
               onFiles={(f) => f[0] && void open(f[0])}
-              onRejected={() => setError("Use a PNG, JPG, WebP, AVIF, GIF or BMP image. SVG files are already vectors.")}
+              onRejected={() => setError(t("Use a PNG, JPG, WebP, AVIF, GIF or BMP image. SVG files are already vectors."))}
             />
           )}
 
           <SegmentedControl<TracePreset>
-            label="Preset"
+            label={msg("Preset")}
             size="sm"
             value={s.preset}
             onChange={(p) => setS(presetSettings(p))}
@@ -147,38 +151,38 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
           />
 
           {s.preset === "lineart" ? (
-            <Field label="Ink threshold" htmlFor="svg-threshold" hint="Pixels darker than this become black, the rest white. Raise it if thin lines break up.">
+            <Field label={msg("Ink threshold")} htmlFor="svg-threshold" hint={msg("Pixels darker than this become black, the rest white. Raise it if thin lines break up.")}>
               <RangeInput id="svg-threshold" min={20} max={235} value={s.threshold} onChange={(v) => set("threshold", v)} />
             </Field>
           ) : (
-            <Field label="Colours" htmlFor="svg-colors" hint="Fewer colours give a smaller, cleaner SVG.">
+            <Field label={msg("Colours")} htmlFor="svg-colors" hint={msg("Fewer colours give a smaller, cleaner SVG.")}>
               <RangeInput id="svg-colors" min={2} max={64} value={s.colors} onChange={(v) => set("colors", v)} />
             </Field>
           )}
-          <Field label="Smoothing" htmlFor="svg-smooth" hint="Blurs noise and JPEG blocks before tracing.">
+          <Field label={msg("Smoothing")} htmlFor="svg-smooth" hint={msg("Blurs noise and JPEG blocks before tracing.")}>
             <RangeInput id="svg-smooth" min={0} max={5} value={s.smoothing} onChange={(v) => set("smoothing", v)} />
           </Field>
-          <Field label="Ignore specks under" htmlFor="svg-speckle" hint="Outlines shorter than this many pixels are dropped.">
+          <Field label={msg("Ignore specks under")} htmlFor="svg-speckle" hint={msg("Outlines shorter than this many pixels are dropped.")}>
             <RangeInput id="svg-speckle" min={0} max={40} value={s.speckle} onChange={(v) => set("speckle", v)} format={(v) => `${v} px`} />
           </Field>
           <SegmentedControl<TraceSettings["corners"]>
-            label="Corners"
+            label={msg("Corners")}
             size="sm"
             value={s.corners}
             onChange={(v) => set("corners", v)}
             options={[
-              { value: "sharp", label: "Keep sharp" },
-              { value: "round", label: "Smooth curves" },
+              { value: "sharp", label: msg("Keep sharp") },
+              { value: "round", label: msg("Smooth curves") },
             ]}
           />
-          <Field label="Trace at (longest side)" htmlFor="svg-size" hint="Larger is more detailed but slower. The SVG keeps the original width and height.">
+          <Field label={msg("Trace at (longest side)")} htmlFor="svg-size" hint={msg("Larger is more detailed but slower. The SVG keeps the original width and height.")}>
             <Select id="svg-size" value={maxSide} onChange={setMaxSide} options={SIZES.map((v) => ({ value: v, label: `${v} px` }))} />
           </Field>
           <div className="flex flex-col gap-1">
-            <Checkbox id="svg-gaps" label="Close hairline gaps between shapes" checked={closeGaps} onChange={setCloseGaps} />
-            <Checkbox id="svg-bg" label="Remove background colour" checked={dropBg} onChange={setDropBg} />
+            <Checkbox id="svg-gaps" label={msg("Close hairline gaps between shapes")} checked={closeGaps} onChange={setCloseGaps} />
+            <Checkbox id="svg-bg" label={msg("Remove background colour")} checked={dropBg} onChange={setDropBg} />
           </div>
-          {dropBg && out && !out.bg && <p className="text-[11px] text-ink-muted">The corners have different colours, so no single background colour was found to remove.</p>}
+          {dropBg && out && !out.bg && <p className="text-[11px] text-ink-muted">{t("The corners have different colours, so no single background colour was found to remove.")}</p>}
         </>
       }
     >
@@ -187,65 +191,65 @@ export default function ImageToSvg({ format }: { format?: "png" | "jpg" }) {
         <StatGrid
           columns={4}
           items={[
-            { label: "SVG size", value: bytes(svgBytes), copy: false },
-            { label: "Paths", value: num(out.paths, 0), copy: false },
-            { label: "Colours", value: num(out.colors.length, 0), copy: false },
-            { label: "Traced at", value: `${out.traceW} × ${out.traceH}`, hint: `${num(out.ms / 1000, 1)} s`, copy: false },
+            { label: msg("SVG size"), value: bytes(svgBytes), copy: false },
+            { label: msg("Paths"), value: num(out.paths, 0), copy: false },
+            { label: msg("Colours"), value: num(out.colors.length, 0), copy: false },
+            { label: msg("Traced at"), value: `${out.traceW} × ${out.traceH}`, hint: `${num(out.ms / 1000, 1)} s`, copy: false },
           ]}
         />
       )}
       {out && svgBytes > LARGE_SVG && (
         <Notice tone="warning">
-          This SVG is {bytes(svgBytes)}, large for a vector file. Photos and gradients trace into thousands of shapes; fewer colours, more smoothing or a bigger speck filter make it smaller. For photos, a compressed JPG or WebP is usually the better choice.
+          {t("This SVG is {size}, large for a vector file. Photos and gradients trace into thousands of shapes; fewer colours, more smoothing or a bigger speck filter make it smaller. For photos, a compressed JPG or WebP is usually the better choice.", { size: bytes(svgBytes) })}
         </Notice>
       )}
       <Panel
-        title={busy ? "Tracing…" : "Preview"}
+        title={busy ? msg("Tracing…") : msg("Preview")}
         bodyClassName="space-y-2"
         actions={
           out ? (
             <>
-              <CopyButton text={out.svg} label="Copy SVG" />
+              <CopyButton text={out.svg} label={msg("Copy SVG")} />
               <DownloadButton data={out.svg} fileName={`${base}.svg`} mime="image/svg+xml" label=".svg" primary />
             </>
           ) : undefined
         }
       >
         {!img ? (
-          <p className="py-12 text-center text-sm text-ink-muted">Add a PNG or JPG. Flat graphics such as logos, icons and line drawings give clean, small SVGs; photos become posterised and large.</p>
+          <p className="py-12 text-center text-sm text-ink-muted">{t("Add a PNG or JPG. Flat graphics such as logos, icons and line drawings give clean, small SVGs; photos become posterised and large.")}</p>
         ) : (
           <>
             <SegmentedControl<"svg" | "original">
               size="sm"
               value={view}
               onChange={setView}
-              label="Show"
+              label={msg("Show")}
               options={[
                 { value: "svg", label: "SVG" },
-                { value: "original", label: "Original" },
+                { value: "original", label: msg("Original") },
               ]}
             />
             <div className="kp-checker relative flex min-h-[240px] items-center justify-center overflow-hidden rounded-lg border-2 border-ink">
               {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
               <img
                 src={view === "svg" && out ? out.url : img.url}
-                alt={view === "svg" ? "Traced SVG preview" : "Original image"}
+                alt={view === "svg" ? t("Traced SVG preview") : t("Original image")}
                 className="block max-h-[min(54vh,520px)] w-auto max-w-full object-contain"
               />
               {busy && (
                 <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded bg-ink px-2 py-1 text-[11px] font-bold text-white">
-                  <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Tracing
+                  <Loader2 size={12} className="animate-spin" aria-hidden="true" /> {t("Tracing")}
                 </span>
               )}
             </div>
             {out && (
-              <div className="flex flex-wrap items-center gap-1" aria-label="Colours in the SVG">
+              <div className="flex flex-wrap items-center gap-1" aria-label={t("Colours in the SVG")}>
                 {out.colors.slice(0, 64).map((c) => (
                   <span key={c} title={c} className="h-4 w-4 rounded-sm border border-ink" style={{ background: c }} />
                 ))}
               </div>
             )}
-            {out?.scaled && <p className="text-[11px] text-ink-muted">Traced at {out.traceW} × {out.traceH} px and scaled up to {img.width} × {img.height} in the SVG. Choose a larger trace size for finer detail.</p>}
+            {out?.scaled && <p className="text-[11px] text-ink-muted">{t("Traced at {traceWidth} × {traceHeight} px and scaled up to {width} × {height} in the SVG. Choose a larger trace size for finer detail.", { traceWidth: String(out.traceW), traceHeight: String(out.traceH), width: String(img.width), height: String(img.height) })}</p>}
           </>
         )}
       </Panel>

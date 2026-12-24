@@ -78,7 +78,7 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
   };
 
   const flip = () => {
-    const f: Coin[] = Array.from({ length: coins }, () => ({ side: cryptoRng(2) ? "Heads" : "Tails" }));
+    const f: Coin[] = Array.from({ length: coins }, () => ({ side: cryptoRng(2) ? msg("Heads") : msg("Tails") }));
     setRolling(true);
     setTimeout(() => setRolling(false), 600);
     setFlips(f);
@@ -103,7 +103,7 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
             <Field label={msg("Dice notation")} htmlFor="dr-expr" hint={msg("NdS + modifier. kh/kl keep highest/lowest, dl/dh drop lowest/highest. d% = d100.")}>
               <TextInput id="dr-expr" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && roll()} className="font-mono text-lg" spellCheck={false} />
             </Field>
-            {parsed.error ? <Notice tone="warning">{parsed.error}</Notice> : stats && <p className="font-mono text-xs text-ink-soft">Range {stats.min}–{stats.max} · average {num(stats.mean, 2)}</p>}
+            {parsed.error ? <Notice tone="warning">{t(parsed.error)}</Notice> : stats && <p className="font-mono text-xs text-ink-soft">{t("Range {min}–{max} · average {mean}", { min: stats.min, max: stats.max, mean: num(stats.mean, 2) })}</p>}
             <div className="flex flex-wrap gap-1.5">
               {QUICK.map((q) => (
                 <Chip key={q} active={expr === q} onClick={() => roll(q)}>
@@ -154,7 +154,7 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
                 <Dices size={56} className="text-ink-muted" aria-hidden="true" />
               )}
               <ActionButton onClick={() => roll()} disabled={!!parsed.error} className="min-w-40">
-                <Dices size={18} /> Roll {expr}
+                <Dices size={18} /> {t("Roll {dice}", { dice: expr })}
               </ActionButton>
             </>
           ) : (
@@ -163,20 +163,20 @@ export default function DiceRoller({ mode: initialMode = "dice" }: { mode?: stri
                 {flips.length ? (
                   flips.map((c, i) => (
                     <span key={i} className={cn("flex h-20 w-20 items-center justify-center rounded-full border-4 border-ink font-display text-sm font-extrabold text-ink shadow-chunky-sm", c.side === "Heads" ? "bg-butter" : "bg-sand", rolling && "motion-safe:animate-spin")}>
-                      {c.side}
+                      {t(c.side)}
                     </span>
                   ))
                 ) : (
                   <Coins size={56} className="text-ink-muted" aria-hidden="true" />
                 )}
               </div>
-              {flips.length === 1 && !rolling && <p className="font-display text-3xl font-extrabold text-ink">{flips[0].side}!</p>}
+              {flips.length === 1 && !rolling && <p className="font-display text-3xl font-extrabold text-ink">{t(flips[0].side)}!</p>}
               <ActionButton onClick={flip} className="min-w-40">
-                <Coins size={18} /> Flip {coins > 1 ? `${coins} coins` : t("a coin")}
+                <Coins size={18} /> {coins > 1 ? t("Flip {count} coins", { count: coins }) : t("Flip a coin")}
               </ActionButton>
               <p className="font-mono text-xs text-ink-soft">
-                Tally: {tally.Heads} heads · {tally.Tails} tails
-                {tally.Heads + tally.Tails > 0 && ` (${num((tally.Heads / (tally.Heads + tally.Tails)) * 100, 1)}% heads)`}
+                {t("Tally: {heads} heads · {tails} tails", { heads: tally.Heads, tails: tally.Tails })}
+                {tally.Heads + tally.Tails > 0 && ` ${t("({percent}% heads)", { percent: num((tally.Heads / (tally.Heads + tally.Tails)) * 100, 1) })}`}
                 <button type="button" onClick={() => setTally({ Heads: 0, Tails: 0 })} aria-label={t("Reset tally")} className="ml-2 align-middle text-ink-muted hover:text-ink">
                   <RotateCcw size={12} />
                 </button>

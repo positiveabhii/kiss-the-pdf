@@ -1,4 +1,5 @@
 /** Keyboard shortcuts for the book reader. */
+import { msg } from "@/i18n/msg";
 
 export type ReaderAction =
   | "next"
@@ -77,15 +78,15 @@ export function readerAction(e: KeyInput): ReaderAction | null {
 
 /** Shown in the shortcuts sheet. */
 export const SHORTCUTS: { keys: string; does: string }[] = [
-  { keys: "→  Space  PageDown  L", does: "Next page" },
-  { keys: "←  Shift+Space  PageUp  H", does: "Previous page" },
-  { keys: "Home / End", does: "First / last page" },
-  { keys: "G", does: "Go to a page" },
-  { keys: "C", does: "Contents" },
-  { keys: "F", does: "Focus mode (full screen)" },
-  { keys: "M", does: "Focus music on / off" },
-  { keys: "T", does: "Next theme" },
-  { keys: "+ / −", does: "Bigger / smaller text (EPUB, TXT)" },
-  { keys: "Esc", does: "Close a panel, leave full screen" },
-  { keys: "?", does: "This list" },
+  { keys: "→  Space  PageDown  L", does: msg("Next page") },
+  { keys: "←  Shift+Space  PageUp  H", does: msg("Previous page") },
+  { keys: "Home / End", does: msg("First / last page") },
+  { keys: "G", does: msg("Go to a page") },
+  { keys: "C", does: msg("Contents") },
+  { keys: "F", does: msg("Focus mode (full screen)") },
+  { keys: "M", does: msg("Focus music on / off") },
+  { keys: "T", does: msg("Next theme") },
+  { keys: "+ / −", does: msg("Bigger / smaller text (EPUB, TXT)") },
+  { keys: "Esc", does: msg("Close a panel, leave full screen") },
+  { keys: "?", does: msg("This list") },
 ];

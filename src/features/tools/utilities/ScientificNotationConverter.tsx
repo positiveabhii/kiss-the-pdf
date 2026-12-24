@@ -2,12 +2,14 @@
 
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { toScientificNotation } from "./math-extra";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
 
 const FIELDS: CalcField[] = [
   { key: "value", label: msg("Number (decimal or E-notation)"), kind: "text", default: "0.000452", placeholder: "e.g. 299792458, 6.022e23, 0.000452" },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const raw = v.s("value").trim().replace(/,/g, "").replace(/[×*]\s*10\^/i, "e");
   if (!raw) return { error: msg("Enter a number.") };
   const x = Number(raw);
@@ -23,7 +25,7 @@ function compute(v: CalcValues): CalcResult {
         : x.toLocaleString("en-US", { maximumFractionDigits: 12 });
 
   return {
-    primary: { label: msg("Scientific notation"), value: res.scientific, sub: `E-notation: ${res.eNotation}` },
+    primary: { label: msg("Scientific notation"), value: res.scientific, sub: t("E-notation: {value}", { value: res.eNotation }) },
     items: [
       { label: msg("E-notation"), value: res.eNotation },
       { label: msg("Engineering notation"), value: res.engineering },
@@ -35,5 +37,6 @@ function compute(v: CalcValues): CalcResult {
 }
 
 export default function ScientificNotationConverter() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

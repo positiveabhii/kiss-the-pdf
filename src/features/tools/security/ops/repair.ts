@@ -2,6 +2,7 @@ import { PDFDocument } from "pdf-lib";
 
 import { UserFacingError } from "../../core/pdf-io";
 import type { QpdfRunResult } from "../../core/qpdf";
+import { msg } from "@/i18n/msg";
 
 /**
  * Repairing damaged PDFs, bytes in → bytes out.
@@ -57,27 +58,27 @@ export function diagnose(bytes: Uint8Array): string[] {
   const headerAt = head.indexOf("%PDF-");
   if (headerAt < 0) {
     const anywhere = latin1(bytes, 0, Math.min(bytes.length, 64 * 1024)).indexOf("%PDF-");
-    issues.push(anywhere < 0 ? "No PDF header was found at the start of the file." : "There was extra data before the PDF header.");
+    issues.push(anywhere < 0 ? msg("No PDF header was found at the start of the file.") : msg("There was extra data before the PDF header."));
   } else if (headerAt > 0) {
-    issues.push("There was extra data before the PDF header.");
+    issues.push(msg("There was extra data before the PDF header."));
   }
 
   const tail = latin1(bytes, bytes.length - 2048);
   const eof = tail.lastIndexOf("%%EOF");
   if (eof < 0) {
-    issues.push("The file is truncated: the end-of-file marker is missing (often an interrupted download or email attachment).");
+    issues.push(msg("The file is truncated: the end-of-file marker is missing (often an interrupted download or email attachment)."));
   } else if (tail.slice(eof + 5).trim().length > 32) {
-    issues.push("There was extra data after the end of the PDF.");
+    issues.push(msg("There was extra data after the end of the PDF."));
   }
 
   const sx = /startxref\s+(\d+)/.exec(tail);
   if (!sx) {
-    issues.push("The pointer to the cross-reference table (startxref) is missing.");
+    issues.push(msg("The pointer to the cross-reference table (startxref) is missing."));
   } else {
     const off = Number(sx[1]) + Math.max(0, headerAt);
     const at = latin1(bytes, off, off + 64);
     if (!/^\s*(xref|\d+\s+\d+\s+obj)/.test(at)) {
-      issues.push("The cross-reference table is in the wrong place, so readers can't find the file's objects.");
+      issues.push(msg("The cross-reference table is in the wrong place, so readers can't find the file's objects."));
     }
   }
   return issues;
@@ -86,14 +87,14 @@ export function diagnose(bytes: Uint8Array): string[] {
 /** Turn qpdf's warnings into short, user-facing sentences. */
 export function humaniseQpdfWarnings(text: string): string[] {
   const rules: [RegExp, string][] = [
-    [/reconstruct/i, "The cross-reference table was damaged and has been rebuilt."],
-    [/xref not found|can't find startxref|startxref/i, "The cross-reference table was missing or broken and has been rebuilt."],
-    [/stream.*length|\/Length/i, "Some streams had the wrong length recorded; they were corrected."],
-    [/unexpected (eof|end of file)|EOF while reading|file is truncated/i, "The file was cut off before its end; everything readable was kept."],
-    [/(invalid|bad|unknown).*(object|token)|expected .* obj|object .* not found/i, "Some objects were invalid or missing and were removed or replaced."],
-    [/decode|filter|zlib|inflate/i, "Some compressed content couldn't be decoded and was dropped."],
-    [/page tree|\/Pages|\/Kids/i, "The page list was inconsistent and has been repaired."],
-    [/dictionary|key/i, "Some internal dictionaries were malformed and were cleaned up."],
+    [/reconstruct/i, msg("The cross-reference table was damaged and has been rebuilt.")],
+    [/xref not found|can't find startxref|startxref/i, msg("The cross-reference table was missing or broken and has been rebuilt.")],
+    [/stream.*length|\/Length/i, msg("Some streams had the wrong length recorded; they were corrected.")],
+    [/unexpected (eof|end of file)|EOF while reading|file is truncated/i, msg("The file was cut off before its end; everything readable was kept.")],
+    [/(invalid|bad|unknown).*(object|token)|expected .* obj|object .* not found/i, msg("Some objects were invalid or missing and were removed or replaced.")],
+    [/decode|filter|zlib|inflate/i, msg("Some compressed content couldn't be decoded and was dropped.")],
+    [/page tree|\/Pages|\/Kids/i, msg("The page list was inconsistent and has been repaired.")],
+    [/dictionary|key/i, msg("Some internal dictionaries were malformed and were cleaned up.")],
   ];
   const out: string[] = [];
   for (const raw of text.split("\n")) {
@@ -142,7 +143,7 @@ async function viaPdfLib(bytes: Uint8Array, encrypted: boolean): Promise<Uint8Ar
     ignoreEncryption: encrypted,
     throwOnInvalidObject: false,
   });
-  if (doc.getPageCount() === 0) throw new Error("No pages could be recovered.");
+  if (doc.getPageCount() === 0) throw new Error(msg("No pages could be recovered."));
   return doc.save({ useObjectStreams: true });
 }
 
@@ -157,7 +158,7 @@ export async function repairPdf(
   const found = diagnose(bytes);
   const strictError = await strictlyReadable(bytes, encrypted);
   if (strictError && found.length === 0) {
-    found.push("Some of the file's internal structure couldn't be read by strict PDF readers.");
+    found.push(msg("Some of the file's internal structure couldn't be read by strict PDF readers."));
   }
 
   let qpdfError = "";
@@ -165,7 +166,7 @@ export async function repairPdf(
     const r = await viaQpdf(bytes, password, run);
     if (/invalid password/i.test(r.stderr)) {
       throw new UserFacingError(
-        password ? "That password is wrong. Check it and try again." : "This PDF needs its password before it can be repaired."
+        password ? msg("That password is wrong. Check it and try again.") : msg("This PDF needs its password before it can be repaired.")
       );
     }
     if (r.output && r.output.length > 0) {
@@ -187,8 +188,8 @@ export async function repairPdf(
     if (!opened || (opened.code !== 0 && opened.code !== 3)) {
       throw new UserFacingError(
         password
-          ? "That password doesn't open this PDF. Check it and try again."
-          : "This PDF is password-protected. Enter its password to repair it."
+          ? msg("That password doesn't open this PDF. Check it and try again.")
+          : msg("This PDF is password-protected. Enter its password to repair it.")
       );
     }
     throw new UserFacingError(
@@ -199,7 +200,7 @@ export async function repairPdf(
 
   try {
     const data = await viaPdfLib(bytes, encrypted);
-    const issues = dedupe([...found, "Rebuilt with a tolerant reader; unreadable objects were skipped."]);
+    const issues = dedupe([...found, msg("Rebuilt with a tolerant reader; unreadable objects were skipped.")]);
     return { data, method: "pdf-lib", issues, clean: false };
   } catch {
     throw new UserFacingError(

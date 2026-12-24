@@ -5,9 +5,11 @@ import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import { ASIAN_BANDS, bmi, bmiBand, kgToLb, WHO_BANDS, weightForBmi } from "./health";
 import { IMPERIAL_BODY, METRIC_BODY, bodyError, readBody } from "./body";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 function makeCompute(imperial: boolean) {
-  return (v: CalcValues): CalcResult => {
+  return (v: CalcValues, t: Translate): CalcResult => {
     const { kg, cm } = readBody(v, imperial);
     const err = bodyError(kg, cm);
     if (err) return { error: err };
@@ -19,9 +21,9 @@ function makeCompute(imperial: boolean) {
     const lo = weightForBmi(18.5, cm);
     const hi = weightForBmi(healthyMax, cm);
     const w = (x: number) => (imperial ? `${num(kgToLb(x), 1)} lb` : `${num(x, 1)} kg`);
-    const toHealthy = value < 18.5 ? `Gain ${w(lo - kg)} to reach BMI 18.5` : value > healthyMax ? `Lose ${w(kg - hi)} to reach BMI ${healthyMax}` : "Already in range";
+    const toHealthy = value < 18.5 ? t("Gain {weight} to reach BMI {bmi}", { weight: w(lo - kg), bmi: "18.5" }) : value > healthyMax ? t("Lose {weight} to reach BMI {bmi}", { weight: w(kg - hi), bmi: String(healthyMax) }) : t("Already in range");
     return {
-      primary: { label: msg("Your BMI"), value: num(value, 1), sub: `${band.label}${asian ? " (Asian cut-offs)" : " (WHO adult categories)"}` },
+      primary: { label: msg("Your BMI"), value: num(value, 1), sub: asian ? t("{category} (Asian cut-offs)", { category: t(band.label) }) : t("{category} (WHO adult categories)", { category: t(band.label) }) },
       items: [
         { label: msg("Healthy weight for your height"), value: `${w(lo)} – ${w(hi)}`, hint: `BMI 18.5 – ${healthyMax}` },
         { label: msg("To reach the healthy range"), value: toHealthy },
@@ -32,14 +34,14 @@ function makeCompute(imperial: boolean) {
         caption: asian ? "Categories for Asian adults" : "WHO categories for adults",
         columns: [msg("Category"), msg("BMI"), msg("Weight for your height")],
         rows: bands.map((b) => [
-          b.label + (b === band ? "  ← you" : ""),
-          b.max === Infinity ? `${b.min} and above` : b.min === 0 ? `below ${b.max}` : `${b.min} – ${num(b.max - 0.1, 1)}`,
-          b.max === Infinity ? `${w(weightForBmi(b.min, cm))}+` : b.min === 0 ? `under ${w(weightForBmi(b.max, cm))}` : `${w(weightForBmi(b.min, cm))} – ${w(weightForBmi(b.max, cm))}`,
+          t(b.label) + (b === band ? `  ← ${t("you")}` : ""),
+          b.max === Infinity ? t("{value} and above", { value: String(b.min) }) : b.min === 0 ? t("below {value}", { value: String(b.max) }) : `${b.min} – ${num(b.max - 0.1, 1)}`,
+          b.max === Infinity ? `${w(weightForBmi(b.min, cm))}+` : b.min === 0 ? t("under {value}", { value: w(weightForBmi(b.max, cm)) }) : `${w(weightForBmi(b.min, cm))} – ${w(weightForBmi(b.max, cm))}`,
         ]),
       },
       notes: [
-        "BMI = weight (kg) ÷ height (m)². It is a screening number for adults (18+), not a diagnosis: it does not tell muscle from fat, and it is not used the same way for children, pregnancy or older adults. Talk to a doctor about your health.",
-        ...(asian ? [] : ["For South Asian, Chinese and other Asian adults, health risks rise at a lower BMI. The WHO suggests action from 23, and India's guidelines treat 23–24.9 as overweight and 25+ as obese. Tick \"Asian cut-offs\" to use them."]),
+        msg("BMI = weight (kg) ÷ height (m)². It is a screening number for adults (18+), not a diagnosis: it does not tell muscle from fat, and it is not used the same way for children, pregnancy or older adults. Talk to a doctor about your health."),
+        ...(asian ? [] : [msg("For South Asian, Chinese and other Asian adults, health risks rise at a lower BMI. The WHO suggests action from 23, and India's guidelines treat 23–24.9 as overweight and 25+ as obese. Tick \"Asian cut-offs\" to use them.")]),
       ],
     };
   };

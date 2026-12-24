@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { useRef, useState } from "react";
 import { Link2, Trash2 } from "lucide-react";
 
@@ -24,12 +27,12 @@ interface DraftLink {
 
 let seq = 0;
 
-function linkError(l: DraftLink, pageCount: number): string | null {
+function linkError(l: DraftLink, pageCount: number, t: Translate = makeTranslate(undefined)): string | null {
   if (l.kind === "url") {
-    if (!l.url.trim()) return "Enter a web address";
-    return normalizeUrl(l.url) ? null : "Not a valid web address";
+    if (!l.url.trim()) return t("Enter a web address");
+    return normalizeUrl(l.url) ? null : t("Not a valid web address");
   }
-  return l.page >= 1 && l.page <= pageCount ? null : `Page must be 1–${pageCount}`;
+  return l.page >= 1 && l.page <= pageCount ? null : t("Page must be 1–{count}", { count: pageCount });
 }
 
 /** Screen rect of a PDF-space rect on the current geometry. */
@@ -52,6 +55,7 @@ function DrawLayer({
   onDraw: (rect: PdfRect) => void;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const pos = (e: React.PointerEvent) => {
@@ -97,7 +101,7 @@ function DrawLayer({
           <button
             key={l.id}
             type="button"
-            title={l.kind === "url" ? l.url || "No address yet" : `Go to page ${l.page}`}
+            title={l.kind === "url" ? l.url || t("No address yet") : t("Go to page {page}", { page: l.page })}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => onSelect(l.id)}
             className={`absolute border-2 rounded-sm ${active ? "border-blue-600 bg-blue-500/20" : "border-blue-400 bg-blue-400/10"}`}
@@ -111,6 +115,7 @@ function DrawLayer({
 }
 
 export default function AddHyperlinks() {
+  const t = useT();
   const [links, setLinks] = useState<DraftLink[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -121,8 +126,8 @@ export default function AddHyperlinks() {
 
   return (
     <SimplePdfTool
-      actionLabel={links.length ? `Add ${links.length} link${links.length === 1 ? "" : "s"}` : "Add links"}
-      processingMessage="Adding links…"
+      actionLabel={links.length === 0 ? msg("Add links") : links.length === 1 ? t("Add 1 link") : t("Add {count} links", { count: links.length })}
+      processingMessage={msg("Adding links…")}
       preview
       onReset={() => {
         setLinks([]);
@@ -130,21 +135,20 @@ export default function AddHyperlinks() {
         setPage(1);
       }}
       validate={(doc) => {
-        if (!links.length) return "Drag a rectangle on the page to create a link.";
+        if (!links.length) return msg("Drag a rectangle on the page to create a link.");
         const bad = links.find((l) => linkError(l, doc.pageCount));
-        return bad ? `Link on page ${bad.pageIndex + 1}: ${linkError(bad, doc.pageCount)}.` : null;
+        return bad ? t("Link on page {page}: {error}.", { page: bad.pageIndex + 1, error: linkError(bad, doc.pageCount, t)! }) : null;
       }}
       options={(doc) => {
         const cur = Math.min(page, doc.pageCount);
         return (
           <>
             <Notice>
-              Drag a rectangle over the text or area that should be clickable, then choose where it goes. Click a box
-              to edit it.
+              {t("Drag a rectangle over the text or area that should be clickable, then choose where it goes. Click a box to edit it.")}
             </Notice>
             {doc.pdfjs && (
               <div className="space-y-2">
-                <PageNav page={cur} pageCount={doc.pageCount} onChange={setPage} label="Page" />
+                <PageNav page={cur} pageCount={doc.pageCount} onChange={setPage} label={msg("Page")} />
                 <PageViewer doc={doc.pdfjs} pageNumber={cur} maxWidth={620}>
                   {(g) => (
                     <DrawLayer
@@ -162,13 +166,13 @@ export default function AddHyperlinks() {
                 </PageViewer>
               </div>
             )}
-            <OptionsPanel title={`Links (${links.length})`}>
+            <OptionsPanel title={t("Links ({count})", { count: links.length })}>
               {links.length === 0 ? (
-                <p className="text-xs text-slate-500">No links yet.</p>
+                <p className="text-xs text-slate-500">{t("No links yet.")}</p>
               ) : (
                 <ul className="space-y-2">
                   {links.map((l) => {
-                    const err = linkError(l, doc.pageCount);
+                    const err = linkError(l, doc.pageCount, t);
                     const active = l.id === activeId;
                     const normalized = l.kind === "url" ? normalizeUrl(l.url) : null;
                     return (
@@ -184,17 +188,17 @@ export default function AddHyperlinks() {
                           <Link2 size={13} className="text-slate-400 shrink-0" />
                           <span className="text-xs font-mono text-slate-500 shrink-0">p.{l.pageIndex + 1}</span>
                           <select
-                            aria-label="Link type"
+                            aria-label={t("Link type")}
                             value={l.kind}
                             onChange={(e) => update(l.id, { kind: e.target.value as DraftLink["kind"] })}
                             className="text-xs border border-slate-200 rounded px-1.5 py-1 bg-white"
                           >
-                            <option value="url">Web address</option>
-                            <option value="page">Go to page</option>
+                            <option value="url">{t("Web address")}</option>
+                            <option value="page">{t("Go to page")}</option>
                           </select>
                           {l.kind === "url" ? (
                             <input
-                              aria-label="Web address"
+                              aria-label={t("Web address")}
                               placeholder="example.com/page"
                               value={l.url}
                               autoFocus={active && !l.url}
@@ -204,7 +208,7 @@ export default function AddHyperlinks() {
                           ) : (
                             <input
                               type="number"
-                              aria-label="Target page"
+                              aria-label={t("Target page")}
                               min={1}
                               max={doc.pageCount}
                               value={l.page}
@@ -217,7 +221,7 @@ export default function AddHyperlinks() {
                           )}
                           <button
                             type="button"
-                            aria-label="Delete link"
+                            aria-label={t("Delete link")}
                             onClick={(e) => {
                               e.stopPropagation();
                               setLinks((ls) => ls.filter((x) => x.id !== l.id));
@@ -230,7 +234,7 @@ export default function AddHyperlinks() {
                         {err ? (
                           <p className="text-[11px] text-red-600">{err}</p>
                         ) : normalized && normalized !== l.url.trim() ? (
-                          <p className="text-[11px] text-slate-500 truncate">Will open {normalized}</p>
+                          <p className="text-[11px] text-slate-500 truncate">{t("Will open {url}", { url: normalized })}</p>
                         ) : null}
                       </li>
                     );
@@ -238,19 +242,19 @@ export default function AddHyperlinks() {
                 </ul>
               )}
               <SegmentedControl
-                label="Appearance"
+                label={msg("Appearance")}
                 size="sm"
                 options={[
-                  { value: "none", label: "Invisible" },
-                  { value: "underline", label: "Blue underline" },
-                  { value: "border", label: "Blue box" },
+                  { value: "none", label: msg("Invisible") },
+                  { value: "underline", label: msg("Blue underline") },
+                  { value: "border", label: msg("Blue box") },
                 ]}
                 value={style}
                 onChange={setStyle}
               />
               {style !== "none" && (
                 <p className="text-[11px] text-slate-500 -mt-2">
-                  The underline or box is drawn on the page itself so it looks the same in every viewer.
+                  {t("The underline or box is drawn on the page itself so it looks the same in every viewer.")}
                 </p>
               )}
             </OptionsPanel>
@@ -271,8 +275,8 @@ export default function AddHyperlinks() {
           kind: "file",
           data: out,
           fileName: outputName(file, "links"),
-          title: "Links added",
-          summary: `${links.length} link${links.length === 1 ? "" : "s"} added.`,
+          title: msg("Links added"),
+          summary: links.length === 1 ? t("1 link added.") : t("{count} links added.", { count: links.length }),
         };
       }}
     />

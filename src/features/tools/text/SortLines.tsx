@@ -88,7 +88,7 @@ export default function SortLines({ mode = "alpha" }: { mode?: string }) {
             orderLinesAction(sourceLines, (lines) => {
               input.replace(lines.join("\n"));
               set("mode", "none");
-            }),
+            }, t),
           ]}
         />
       </OptionsBar>
@@ -98,7 +98,8 @@ export default function SortLines({ mode = "alpha" }: { mode?: string }) {
         <OutputPanel title={msg("Sorted")} value={result.output} fileName="sorted.txt" onUseAsInput={() => input.replace(result.output)} />
       </div>
       <StatusLine>
-        {result.count.toLocaleString()} lines{result.removed ? ` · ${result.removed.toLocaleString()} removed (empty or duplicate)` : ""}
+        {t("{count} lines", { count: result.count.toLocaleString() })}
+        {result.removed ? ` · ${t("{count} removed (empty or duplicate)", { count: result.removed.toLocaleString() })}` : ""}
       </StatusLine>
     </div>
   );

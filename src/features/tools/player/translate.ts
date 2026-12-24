@@ -4,6 +4,8 @@
  * have exactly one line per cue.
  */
 import { AiInputError, asObject, asStringArray, dataBlock, defineAiAction } from "../ai-kit/core";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 export interface Cue {
   id: string;
@@ -37,9 +39,9 @@ export function numberedLines(cues: { text: string }[]): string {
 }
 
 /** Parse the model's lines back: strip numbering, restore " / " to line breaks; must match the count. */
-export function parseTranslatedLines(lines: string[], expected: number): string[] {
+export function parseTranslatedLines(lines: string[], expected: number, t: Translate = makeTranslate(undefined)): string[] {
   const clean = lines.map((l) => l.replace(/^\s*\d+[.)]\s*/, "").replace(/\s+\/\s+/g, "\n").trim());
-  if (clean.length !== expected) throw new Error(`The reply had ${clean.length} lines for ${expected} captions, so it can't be matched up. Try again.`);
+  if (clean.length !== expected) throw new Error(t("The reply had {got} lines for {expected} captions, so it can't be matched up. Try again.", { got: clean.length, expected }));
   return clean;
 }
 
@@ -49,24 +51,24 @@ export function applyTranslation<T extends Cue>(cues: T[], lines: string[]): Cue
 }
 
 export const LANGUAGES = [
-  "English", "Hindi", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese (Simplified)",
-  "Arabic", "Russian", "Bengali", "Tamil", "Telugu", "Marathi", "Gujarati", "Kannada", "Malayalam", "Punjabi", "Urdu",
-  "Indonesian", "Turkish", "Vietnamese", "Thai", "Dutch", "Polish", "Ukrainian", "Swedish",
+  msg("English"), msg("Hindi"), msg("Spanish"), msg("French"), msg("German"), msg("Portuguese"), msg("Italian"), msg("Japanese"), msg("Korean"), msg("Chinese (Simplified)"),
+  msg("Arabic"), msg("Russian"), msg("Bengali"), msg("Tamil"), msg("Telugu"), msg("Marathi"), msg("Gujarati"), msg("Kannada"), msg("Malayalam"), msg("Punjabi"), msg("Urdu"),
+  msg("Indonesian"), msg("Turkish"), msg("Vietnamese"), msg("Thai"), msg("Dutch"), msg("Polish"), msg("Ukrainian"), msg("Swedish"),
 ] as const;
 
 /** One batch's translation request (structured: { lines: string[] }). */
-export function translateAction(batch: { text: string }[], language: string) {
+export function translateAction(batch: { text: string }[], language: string, t: Translate = makeTranslate(undefined)) {
   return defineAiAction<string[]>({
     id: "player-translate",
-    label: "Translate captions",
+    label: msg("Translate captions"),
     system: `You translate video captions into ${language}. Translate each numbered line on its own, keeping meaning, tone and names; keep it short enough to read as a subtitle. Never merge, split, skip or reorder lines. Keep " / " where it appears. Return exactly one output line per input line, in order, without the numbers.`,
     prompt: () => {
-      if (!batch.length) throw new AiInputError("There are no captions to translate.");
+      if (!batch.length) throw new AiInputError(msg("There are no captions to translate."));
       return `Translate these ${batch.length} caption lines into ${language}.\n${dataBlock("captions", numberedLines(batch))}`;
     },
     output: {
       schema: { type: "object", properties: { lines: { type: "array", items: { type: "string" } } }, required: ["lines"] },
-      parse: (v) => parseTranslatedLines(asStringArray(asObject(v).lines, "translated lines"), batch.length),
+      parse: (v) => parseTranslatedLines(asStringArray(asObject(v).lines, "translated lines"), batch.length, t),
     },
     maxOutput: 8000,
   });

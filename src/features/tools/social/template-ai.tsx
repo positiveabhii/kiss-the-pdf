@@ -7,6 +7,7 @@
 import { AiError } from "../ai-kit/providers";
 import { AiInputError, asObject, asString, dataBlock, defineAiAction } from "../ai-kit/core";
 import { placeholdersIn } from "./template-core";
+import { msg } from "@/i18n/msg";
 
 export type FillTarget = {
   /** "Instagram caption", "YouTube description", "X thread". */
@@ -22,19 +23,19 @@ export function parseFilled(v: unknown): string {
     .trim()
     .replace(/^["“]([\s\S]*)["”]$/, "$1")
     .trim();
-  if (!t) throw new AiError("The model returned an empty text. Try again.", "format");
+  if (!t) throw new AiError(msg("The model returned an empty text. Try again."), "format");
   return t;
 }
 
 export function fillTemplateAction(opts: { text: string; target: FillTarget; apply: (text: string) => void }) {
   return defineAiAction<string>({
     id: "fill-template",
-    label: "Fill this template",
-    description: "Sends the template in the editor and what it's for; you get it back with every [placeholder] written for you.",
+    label: msg("Fill this template"),
+    description: msg("Sends the template in the editor and what it's for; you get it back with every [placeholder] written for you."),
     input: {
-      label: "Fill this template for…",
+      label: msg("Fill this template for…"),
       required: true,
-      placeholder: "e.g. a bakery in Pune launching a new sourdough",
+      placeholder: msg("e.g. a bakery in Pune launching a new sourdough"),
       examples: ["A yoga studio's first anniversary", "A freelance designer looking for clients", "A budget travel channel's Goa video"],
     },
     system: [
@@ -44,8 +45,8 @@ export function fillTemplateAction(opts: { text: string; target: FillTarget; app
       "Write in the language of the brief. No hashtags unless the template has them.",
     ].join(" "),
     prompt: (brief) => {
-      if (!opts.text.trim()) throw new AiInputError("Pick a template first.");
-      if (!placeholdersIn(opts.text).length) throw new AiInputError("This text has no [placeholders] left to fill. Pick a template first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Pick a template first."));
+      if (!placeholdersIn(opts.text).length) throw new AiInputError(msg("This text has no [placeholders] left to fill. Pick a template first."));
       return [
         `Fill this ${opts.target.label} template for: ${brief}`,
         opts.target.limit ? `Stay within ${opts.target.limit.toLocaleString("en-US")} characters.` : "",
@@ -57,7 +58,7 @@ export function fillTemplateAction(opts: { text: string; target: FillTarget; app
     },
     output: { schema: { type: "object", properties: { text: { type: "string", description: "The filled template, plain text with line breaks" } }, required: ["text"] }, parse: parseFilled },
     apply: opts.apply,
-    applyLabel: "Use the filled template",
+    applyLabel: msg("Use the filled template"),
     render: (r) => <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{r}</p>,
     maxOutput: 3000,
   });

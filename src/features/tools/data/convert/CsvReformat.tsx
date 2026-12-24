@@ -8,6 +8,8 @@ import { num } from "@/features/tools/kit/format";
 import { delimiterName, detectDelimiter, type QuoteStyle } from "../csv/csv-core";
 import { readDelimiter, reformatCsv } from "./reformat";
 import { DelimiterPicker, QuotePicker } from "./controls";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLES: Record<string, string> = {
   ",": `name,city,amount,notes
@@ -28,8 +30,6 @@ Linus Torvalds,Portland
 Grace Hopper,"New York",2100.75,@cmd
 `;
 
-const plural = (n: number, one: string, many: string) => `${num(n, 0)} ${n === 1 ? one : many}`;
-
 const fileExt = (d: string) => (d === "\t" ? "tsv" : d === "," ? "csv" : "txt");
 
 /**
@@ -48,6 +48,7 @@ export function CsvReformat({ mode, from: initialFrom = "", to: initialTo }: { m
   const [bom, setBom] = useState(false);
   const [escapeFormulas, setEscapeFormulas] = useState(false);
   const [detected, setDetected] = useState(",");
+  const t = useT();
 
   const outDelim = to === "same" ? detected : to || ",";
 
@@ -63,19 +64,20 @@ export function CsvReformat({ mode, from: initialFrom = "", to: initialTo }: { m
         newline,
         ...(mode === "format" ? { trim, removeEmpty, pad, bom, escapeFormulas } : { bom }),
       });
-      if (!r.rows) throw new Error("No rows found. Paste CSV or open a file.");
-      const parts = [`${plural(r.rows, "row", "rows")}, ${delimiterName(r.from)} → ${delimiterName(target)}.`];
+      if (!r.rows) throw new Error(t("No rows found. Paste CSV or open a file."));
+      const names = { from: t(delimiterName(r.from)), to: t(delimiterName(target)) };
+      const parts = [r.rows === 1 ? t("1 row, {from} → {to}.", names) : t("{count} rows, {from} → {to}.", { count: num(r.rows, 0), ...names })];
       if (mode === "format") {
-        if (r.trimmed) parts.push(`${plural(r.trimmed, "cell", "cells")} trimmed.`);
-        if (r.removed) parts.push(`${plural(r.removed, "empty row", "empty rows")} removed.`);
-        if (r.padded) parts.push(`${plural(r.padded, "short row", "short rows")} padded.`);
+        if (r.trimmed) parts.push(r.trimmed === 1 ? t("1 cell trimmed.") : t("{count} cells trimmed.", { count: num(r.trimmed, 0) }));
+        if (r.removed) parts.push(r.removed === 1 ? t("1 empty row removed.") : t("{count} empty rows removed.", { count: num(r.removed, 0) }));
+        if (r.padded) parts.push(r.padded === 1 ? t("1 short row padded.") : t("{count} short rows padded.", { count: num(r.padded, 0) }));
       }
       const warning = r.problemLines.length
-        ? `Quote problems on line${r.problemLines.length === 1 ? "" : "s"} ${r.problemLines.slice(0, 8).join(", ")}${r.problemLines.length > 8 ? "…" : ""}: check those rows in the output. The CSV Validator explains each one.`
+        ? t("Quote problems on line(s) {lines}: check those rows in the output. The CSV Validator explains each one.", { lines: `${r.problemLines.slice(0, 8).join(", ")}${r.problemLines.length > 8 ? "…" : ""}` })
         : undefined;
       return { output: r.output, note: parts.join(" "), warning };
     },
-    [mode, from, to, quote, newline, trim, removeEmpty, pad, bom, escapeFormulas]
+    [mode, from, to, quote, newline, trim, removeEmpty, pad, bom, escapeFormulas, t]
   );
 
   const sample = mode === "format" ? MESSY : SAMPLES[from] ?? SAMPLES[","];
@@ -85,19 +87,19 @@ export function CsvReformat({ mode, from: initialFrom = "", to: initialTo }: { m
       transform={transform}
       sample={sample}
       inputLabel={from === "\t" ? "TSV" : "CSV"}
-      outputLabel={outDelim === "\t" ? "TSV" : mode === "format" ? "Formatted CSV" : "Converted"}
-      inputPlaceholder={from === "\t" ? "Paste tab-separated data, e.g. copied from a spreadsheet" : "Paste CSV or drop a .csv file"}
+      outputLabel={outDelim === "\t" ? "TSV" : mode === "format" ? msg("Formatted CSV") : msg("Converted")}
+      inputPlaceholder={from === "\t" ? msg("Paste tab-separated data, e.g. copied from a spreadsheet") : msg("Paste CSV or drop a .csv file")}
       outputFileName={`${mode === "format" ? "formatted" : "converted"}.${fileExt(outDelim)}`}
       outputMime={outDelim === "\t" ? "text/tab-separated-values;charset=utf-8" : "text/csv;charset=utf-8"}
       acceptFile=".csv,.tsv,.tab,.txt,.psv,text/csv,text/tab-separated-values,text/plain"
       swappable={mode === "delimiter"}
       options={
         <>
-          <DelimiterPicker id={`${mode}-from`} label="Input delimiter" value={from} onChange={setFrom} allowAuto />
-          <DelimiterPicker id={`${mode}-to`} label="Output delimiter" value={to} onChange={setTo} allowSame={mode === "format"} />
+          <DelimiterPicker id={`${mode}-from`} label={msg("Input delimiter")} value={from} onChange={setFrom} allowAuto />
+          <DelimiterPicker id={`${mode}-to`} label={msg("Output delimiter")} value={to} onChange={setTo} allowSame={mode === "format"} />
           <QuotePicker id={`${mode}-quote`} value={quote} onChange={setQuote} />
           <SegmentedControl
-            label="Line endings"
+            label={msg("Line endings")}
             size="sm"
             value={newline}
             onChange={setNewline}
@@ -109,13 +111,13 @@ export function CsvReformat({ mode, from: initialFrom = "", to: initialTo }: { m
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-1">
             {mode === "format" && (
               <>
-                <Checkbox id="fmt-trim" label="Trim spaces" checked={trim} onChange={setTrim} />
-                <Checkbox id="fmt-empty" label="Remove empty rows" checked={removeEmpty} onChange={setRemoveEmpty} />
-                <Checkbox id="fmt-pad" label="Pad short rows" checked={pad} onChange={setPad} />
-                <Checkbox id="fmt-formula" label="Escape formulas" checked={escapeFormulas} onChange={setEscapeFormulas} />
+                <Checkbox id="fmt-trim" label={msg("Trim spaces")} checked={trim} onChange={setTrim} />
+                <Checkbox id="fmt-empty" label={msg("Remove empty rows")} checked={removeEmpty} onChange={setRemoveEmpty} />
+                <Checkbox id="fmt-pad" label={msg("Pad short rows")} checked={pad} onChange={setPad} />
+                <Checkbox id="fmt-formula" label={msg("Escape formulas")} checked={escapeFormulas} onChange={setEscapeFormulas} />
               </>
             )}
-            <Checkbox id={`${mode}-bom`} label="BOM for Excel" checked={bom} onChange={setBom} />
+            <Checkbox id={`${mode}-bom`} label={msg("BOM for Excel")} checked={bom} onChange={setBom} />
           </div>
         </>
       }

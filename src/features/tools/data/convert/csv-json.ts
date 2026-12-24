@@ -1,4 +1,5 @@
 import { parseCsv, typedValue } from "../csv/csv-core";
+import { makeTranslate, type Translate } from "@/i18n/format";
 
 /** CSV → JSON conversion (array of objects / arrays / keyed object, JSON Lines). */
 
@@ -66,11 +67,14 @@ function arrayify(v: unknown): unknown {
   return v;
 }
 
+
+const EN: Translate = makeTranslate(undefined);
+
 function indentArg(indent: JsonIndent): string | number | undefined {
   return indent === "min" ? undefined : indent === "tab" ? "\t" : Number(indent);
 }
 
-export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonResult {
+export function csvToJson(text: string, opts: CsvToJsonOptions = {}, t: Translate = EN): CsvToJsonResult {
   const header = opts.header !== false;
   const shape = opts.shape ?? "objects";
   const types = opts.types !== false;
@@ -78,15 +82,15 @@ export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonR
   const indent = opts.indent ?? "2";
   const parsed = parseCsv(text, { delimiter: opts.delimiter, header });
   const { headers, rows } = parsed;
-  if (!headers.length) throw new Error("No rows found. Paste CSV with a header row, or open a .csv file.");
+  if (!headers.length) throw new Error(t("No rows found. Paste CSV with a header row, or open a .csv file."));
   const warnings: string[] = [];
-  if (parsed.issues.length) warnings.push(`Row ${parsed.issues[0].row}: ${parsed.issues[0].message}`);
-  if (parsed.ragged) warnings.push(`${parsed.ragged} row${parsed.ragged === 1 ? " has" : "s have"} a different number of cells than the header; missing cells were left empty.`);
+  if (parsed.issues.length) warnings.push(t("Row {row}: {message}", { row: parsed.issues[0].row, message: t(parsed.issues[0].message) }));
+  if (parsed.ragged) warnings.push(parsed.ragged === 1 ? t("1 row has a different number of cells than the header; missing cells were left empty.") : t("{count} rows have a different number of cells than the header; missing cells were left empty.", { count: parsed.ragged }));
 
   // A column with any leading-zero number (zip codes, IDs) stays text in every row, so types are consistent.
   const textCols = headers.map((_, c) => types && rows.some((r) => /^[-+]?0\d+(\.\d+)?$/.test((r[c] ?? "").trim())));
   const notes: string[] = [];
-  if (textCols.some(Boolean)) notes.push(`Kept as text because of leading zeros: ${headers.filter((_, c) => textCols[c]).join(", ")}.`);
+  if (textCols.some(Boolean)) notes.push(t("Kept as text because of leading zeros: {columns}.", { columns: headers.filter((_, c) => textCols[c]).join(", ") }));
   const paths = headers.map((h) => (opts.nested && h.includes(".") ? h.split(".").filter(Boolean) : [h]));
   let blocked = 0;
 
@@ -124,13 +128,13 @@ export function csvToJson(text: string, opts: CsvToJsonOptions = {}): CsvToJsonR
       if (key in out) dupes++;
       out[key] = toObject(r);
     }
-    if (dupes) warnings.push(`${dupes} duplicate key${dupes === 1 ? "" : "s"} in "${headers[k]}": the last row with each key wins.`);
-    if (blanks) warnings.push(`${blanks} row${blanks === 1 ? "" : "s"} skipped because "${headers[k]}" is empty.`);
+    if (dupes) warnings.push(dupes === 1 ? t('1 duplicate key in "{column}": the last row with each key wins.', { column: headers[k] }) : t('{count} duplicate keys in "{column}": the last row with each key wins.', { count: dupes, column: headers[k] }));
+    if (blanks) warnings.push(blanks === 1 ? t('1 row skipped because "{column}" is empty.', { column: headers[k] }) : t('{count} rows skipped because "{column}" is empty.', { count: blanks, column: headers[k] }));
     values = out;
   } else {
     values = rows.map(toObject);
   }
-  if (blocked) warnings.push(`Some dotted headers clash with a plain header of the same name (e.g. "a" and "a.b"); those were kept as flat keys.`);
+  if (blocked) warnings.push(t('Some dotted headers clash with a plain header of the same name (e.g. "a" and "a.b"); those were kept as flat keys.'));
 
   let output: string;
   if (opts.jsonl) {

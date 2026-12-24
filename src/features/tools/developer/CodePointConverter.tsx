@@ -4,6 +4,9 @@ import { useCallback, useState } from "react";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { codePoints, formatCodePoints, parseCodePoints, type BareNumbers, type CodePointFormat } from "./codepoint-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./ui-error";
 
 type Mode = "to-points" | "to-text";
 type Sep = "space" | "comma" | "newline";
@@ -21,6 +24,7 @@ const visible = (ch: string) => {
 
 /** Text ⇄ Unicode code points (U+ notation, hex, decimal) with UTF-8/UTF-16 per character. */
 export default function CodePointConverter({ mode: initialMode = "to-points" }: { mode?: string }) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>(initialMode === "to-text" ? "to-text" : "to-points");
   const [format, setFormat] = useState<CodePointFormat>("uplus");
   const [sep, setSep] = useState<Sep>("space");
@@ -30,17 +34,22 @@ export default function CodePointConverter({ mode: initialMode = "to-points" }: 
   const transform = useCallback(
     (input: string) => {
       if (mode === "to-text") {
-        const output = parseCodePoints(input, bare);
-        return { output, note: `${Array.from(output).length.toLocaleString()} characters.` };
+        let output: string;
+        try {
+          output = parseCodePoints(input, bare);
+        } catch (e) {
+          throw new Error(errorText(e, t));
+        }
+        return { output, note: t("{count} characters.", { count: Array.from(output).length.toLocaleString() }) };
       }
       setSource(input);
       const lone = codePoints(input).filter((c) => c.lone).length;
       return {
         output: formatCodePoints(input, format, SEPS[sep]),
-        warning: lone ? `${lone} unpaired surrogate${lone > 1 ? "s" : ""} in the input. They are shown, but are not valid characters.` : undefined,
+        warning: lone ? (lone > 1 ? t("{count} unpaired surrogates in the input. They are shown, but are not valid characters.", { count: lone }) : t("{count} unpaired surrogate in the input. They are shown, but are not valid characters.", { count: lone })) : undefined,
       };
     },
-    [mode, format, sep, bare]
+    [mode, format, sep, bare, t]
   );
 
   // In to-points mode the output pane shows the list followed by a per-character table of the current input.
@@ -55,28 +64,28 @@ export default function CodePointConverter({ mode: initialMode = "to-points" }: 
     <TextTransformTool
       transform={transform}
       sample={mode === "to-points" ? "Aé€😀👍🏽" : "U+0048 U+0065 U+006C U+006C U+006F U+0020 U+1F30D"}
-      inputLabel={mode === "to-points" ? "Text" : "Code points"}
-      outputLabel={mode === "to-points" ? "Code points" : "Text"}
-      inputPlaceholder={mode === "to-points" ? "Type or paste any text" : "U+0041 U+1F600, 0x41 0x1F600, or 65 128512"}
+      inputLabel={mode === "to-points" ? msg("Text") : msg("Code points")}
+      outputLabel={mode === "to-points" ? msg("Code points") : msg("Text")}
+      inputPlaceholder={mode === "to-points" ? msg("Type or paste any text") : msg("U+0041 U+1F600, 0x41 0x1F600, or 65 128512")}
       outputFileName={mode === "to-points" ? "code-points.txt" : "text.txt"}
       swappable
       renderOutput={renderOutput}
       options={
         <>
           <SegmentedControl
-            label="Direction"
+            label={msg("Direction")}
             size="sm"
             value={mode}
             onChange={setMode}
             options={[
-              { value: "to-points", label: "Text → code points" },
-              { value: "to-text", label: "Code points → text" },
+              { value: "to-points", label: msg("Text → code points") },
+              { value: "to-text", label: msg("Code points → text") },
             ]}
           />
           {mode === "to-points" ? (
             <>
               <SegmentedControl
-                label="Format"
+                label={msg("Format")}
                 size="sm"
                 value={format}
                 onChange={setFormat}
@@ -87,26 +96,26 @@ export default function CodePointConverter({ mode: initialMode = "to-points" }: 
                 ]}
               />
               <SegmentedControl
-                label="Separator"
+                label={msg("Separator")}
                 size="sm"
                 value={sep}
                 onChange={setSep}
                 options={[
-                  { value: "space", label: "Space" },
-                  { value: "comma", label: "Comma" },
-                  { value: "newline", label: "New line" },
+                  { value: "space", label: msg("Space") },
+                  { value: "comma", label: msg("Comma") },
+                  { value: "newline", label: msg("New line") },
                 ]}
               />
             </>
           ) : (
             <SegmentedControl
-              label="Bare numbers are"
+              label={msg("Bare numbers are")}
               size="sm"
               value={bare}
               onChange={setBare}
               options={[
-                { value: "dec", label: "Decimal" },
-                { value: "hex", label: "Hex" },
+                { value: "dec", label: msg("Decimal") },
+                { value: "hex", label: msg("Hex") },
               ]}
             />
           )}
@@ -117,15 +126,16 @@ export default function CodePointConverter({ mode: initialMode = "to-points" }: 
 }
 
 function PointsTable({ text }: { text: string }) {
+  const t = useT();
   const all = codePoints(text);
   const rows = all.slice(0, TABLE_LIMIT);
   return (
     <div className="overflow-x-auto rounded-lg border-2 border-ink">
       <table className="w-full border-collapse text-left text-[12px]">
-        <caption className="sr-only">Code point, UTF-8 and UTF-16 of each character</caption>
+        <caption className="sr-only">{t("Code point, UTF-8 and UTF-16 of each character")}</caption>
         <thead className="bg-butter-soft">
           <tr>
-            {["Char", "Code point", "Decimal", "UTF-8", "UTF-16"].map((h) => (
+            {[t("Char"), t("Code point"), t("Decimal"), "UTF-8", "UTF-16"].map((h) => (
               <th key={h} scope="col" className="whitespace-nowrap border-b-2 border-ink px-2 py-1.5 font-display text-[10.5px] font-bold uppercase tracking-wide text-ink">
                 {h}
               </th>
@@ -146,7 +156,7 @@ function PointsTable({ text }: { text: string }) {
       </table>
       {all.length > TABLE_LIMIT && (
         <p className="border-t-2 border-ink bg-cream px-2 py-1 text-[11px] text-ink-muted">
-          Table shows the first {TABLE_LIMIT.toLocaleString()} of {all.length.toLocaleString()} characters; the list above has all of them.
+          {t("Table shows the first {shown} of {total} characters; the list above has all of them.", { shown: TABLE_LIMIT.toLocaleString(), total: all.length.toLocaleString() })}
         </p>
       )}
     </div>

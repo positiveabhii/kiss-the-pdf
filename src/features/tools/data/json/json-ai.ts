@@ -47,7 +47,7 @@ export function fixJsonAction(text: string, error: string | null, apply: (json: 
     output: {
       schema: {
         type: "object",
-        properties: { fixed: { type: "string", description: msg("The corrected JSON document as a string") }, explanation: { type: "string" } },
+        properties: { fixed: { type: "string", description: "The corrected JSON document as a string" }, explanation: { type: "string" } },
         required: ["fixed", "explanation"],
       },
       parse: parseJsonFix,

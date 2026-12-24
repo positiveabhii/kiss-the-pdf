@@ -52,12 +52,16 @@ import {
   type YtInfo,
   type YtNote,
 } from "./youtube";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 const CONSENT_KEY = "kp-yt-consent";
 const SKIPS = [5, 10, 15, 30] as const;
 const SLEEP = [0, 15, 30, 60, -1] as const;
 
 export function YouTubeLinkForm({ onOpen, compact }: { onOpen: (r: YouTubeRef) => void; compact?: boolean }) {
+  const t = useT();
   const [value, setValue] = useState("");
   const [bad, setBad] = useState(false);
   const submit = () => {
@@ -75,51 +79,52 @@ export function YouTubeLinkForm({ onOpen, compact }: { onOpen: (r: YouTubeRef) =
         submit();
       }}
     >
-      {!compact && <label htmlFor="yt-link" className="text-center text-sm font-bold text-ink">Or watch a YouTube video in focus mode</label>}
+      {!compact && <label htmlFor="yt-link" className="text-center text-sm font-bold text-ink">{t("Or watch a YouTube video in focus mode")}</label>}
       <div className="flex gap-2">
         <input
           id={compact ? undefined : "yt-link"}
-          aria-label="YouTube link"
+          aria-label={t("YouTube link")}
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
             setBad(false);
           }}
-          placeholder="Paste a YouTube link, e.g. youtube.com/watch?v=…"
+          placeholder={t("Paste a YouTube link, e.g. youtube.com/watch?v=…")}
           inputMode="url"
           autoComplete="off"
           className="min-w-0 flex-1 rounded-xl border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
         />
         <button type="submit" className="kp-btn-primary shrink-0 !px-4 !py-2 text-sm">
           {compact ? <Plus size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-          {compact ? "Add" : "Watch"}
+          {compact ? t("Add") : t("Watch")}
         </button>
       </div>
-      {bad && <p className="text-sm font-semibold text-red-700">That doesn&apos;t look like a YouTube video link. Copy the link from the address bar or the Share button.</p>}
+      {bad && <p className="text-sm font-semibold text-red-700">{t("That doesn't look like a YouTube video link. Copy the link from the address bar or the Share button.")}</p>}
     </form>
   );
 }
 
 function Consent({ onAccept, onCancel }: { onAccept: (remember: boolean) => void; onCancel: () => void }) {
+  const t = useT();
   const [remember, setRemember] = useState(false);
   return (
     <div className="kp-card mx-auto max-w-xl space-y-3 p-5">
-      <h3 className="font-display text-lg font-extrabold text-ink">Load YouTube&apos;s player?</h3>
+      <h3 className="font-display text-lg font-extrabold text-ink">{t("Load YouTube's player?")}</h3>
       <p className="text-sm leading-relaxed text-ink-soft">
-        YouTube videos play in YouTube&apos;s own player, loaded from <strong className="text-ink">youtube-nocookie.com</strong> (its privacy-enhanced mode). YouTube then
-        receives your IP address and what you watch, may show ads, and its own privacy policy applies. Nothing else on this page is shared with YouTube. Local videos never
-        involve YouTube.
+        {rich(t("YouTube videos play in YouTube's own player, loaded from <b>youtube-nocookie.com</b> (its privacy-enhanced mode). YouTube then receives your IP address and what you watch, may show ads, and its own privacy policy applies. Nothing else on this page is shared with YouTube. Local videos never involve YouTube."), {
+          b: (c) => <strong className="text-ink">{c}</strong>,
+        })}
       </p>
       <label className="flex items-center gap-2 text-sm text-ink">
         <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-violet" />
-        Don&apos;t ask again on this device
+        {t("Don't ask again on this device")}
       </label>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="kp-btn-primary" onClick={() => onAccept(remember)}>
-          <Play size={15} aria-hidden="true" /> Load and play
+          <Play size={15} aria-hidden="true" /> {t("Load and play")}
         </button>
         <button type="button" className="kp-btn-secondary" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </div>
@@ -127,6 +132,7 @@ function Consent({ onAccept, onCancel }: { onAccept: (remember: boolean) => void
 }
 
 export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef; onClose: () => void }) {
+  const t = useT();
   const [consented, setConsented] = useState(() => typeof window !== "undefined" && localStorage.getItem(CONSENT_KEY) === "1");
   const [queue, setQueue] = useState<YouTubeRef[]>([initial]);
   const [index, setIndex] = useState(0);
@@ -159,9 +165,9 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
     frame.current?.contentWindow?.postMessage(ytCommand(func, args), YT_EMBED_ORIGIN);
   }, []);
 
-  const flash = useCallback((msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 1600);
+  const flash = useCallback((text: string) => {
+    setToast(text);
+    window.setTimeout(() => setToast((cur) => (cur === text ? null : cur)), 1600);
   }, []);
 
   const time = useCallback(() => {
@@ -208,7 +214,7 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
       if (ev.kind === "ready") {
         for (const name of ["onStateChange", "onError", "onPlaybackRateChange"]) send("addEventListener", [name]);
       } else if (ev.kind === "error") {
-        setError(ytErrorText(ev.code));
+        setError(ytErrorText(ev.code, t));
       } else {
         const st = ev.kind === "state" ? ev.state : ev.info.playerState;
         if (ev.kind === "info") {
@@ -241,7 +247,7 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [consented, ended, send, time, goTo]);
+  }, [consented, ended, send, time, goTo, t]);
 
   // Handshake: keep saying "listening" until the player answers.
   const onFrameLoad = useCallback(() => {
@@ -266,28 +272,28 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
     if (!connected || ended) return;
     let lastSave = 0;
     const id = window.setInterval(() => {
-      const t = time();
-      setNow(t);
-      if (loop.a !== null && loop.b !== null && t >= loop.b) send("seekTo", [loop.a, true]);
+      const pos = time();
+      setNow(pos);
+      if (loop.a !== null && loop.b !== null && pos >= loop.b) send("seekTo", [loop.a, true]);
       if (performance.now() - lastSave > 5000 && clock.current.playing) {
         lastSave = performance.now();
-        saveResume(current.id, t);
+        saveResume(current.id, pos);
       }
       if (sleep.mode > 0 && Date.now() >= sleep.until) {
         send("pauseVideo");
         setSleep({ mode: 0, until: 0 });
-        flash("Sleep timer: paused");
+        flash(t("Sleep timer: paused"));
       }
     }, 200);
     return () => window.clearInterval(id);
-  }, [connected, ended, loop, sleep, current.id, send, time, flash]);
+  }, [connected, ended, loop, sleep, current.id, send, time, flash, t]);
 
 
   const playing = state === YT_STATE.playing || state === YT_STATE.buffering;
   const toggle = useCallback(() => send(playing ? "pauseVideo" : "playVideo"), [playing, send]);
   const seek = useCallback(
-    (t: number) => {
-      const to = Math.max(0, duration ? Math.min(duration - 0.5, t) : t);
+    (at: number) => {
+      const to = Math.max(0, duration ? Math.min(duration - 0.5, at) : at);
       send("seekTo", [to, true]);
       clock.current = { ...clock.current, t: to, at: performance.now() };
       setNow(to);
@@ -326,8 +332,8 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
   }, []);
 
   const markLoop = useCallback(() => {
-    const t = time();
-    setLoop((l) => (l.a === null ? { a: t, b: null } : l.b === null ? (t > l.a ? { a: l.a, b: t } : { a: t, b: null }) : { a: null, b: null }));
+    const pos = time();
+    setLoop((l) => (l.a === null ? { a: pos, b: null } : l.b === null ? (pos > l.a ? { a: l.a, b: pos } : { a: pos, b: null }) : { a: null, b: null }));
   }, [time]);
 
   const addNote = useCallback(() => {
@@ -413,7 +419,7 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                     key={current.id}
                     ref={frame}
                     src={embedUrl(current, origin)}
-                    title={title || "YouTube video player"}
+                    title={title || t("YouTube video player")}
                     onLoad={onFrameLoad}
                     className="absolute inset-0 h-full w-full"
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -422,18 +428,18 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                   />
                 ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-neutral-900 p-6 text-center text-white">
-                    <p className="font-display text-2xl font-extrabold">Finished</p>
-                    <p className="max-w-sm text-sm text-white/75">No suggestions, no autoplay into something else. Replay, add another link, or take a break.</p>
+                    <p className="font-display text-2xl font-extrabold">{t("Finished")}</p>
+                    <p className="max-w-sm text-sm text-white/75">{t("No suggestions, no autoplay into something else. Replay, add another link, or take a break.")}</p>
                     <div className="flex flex-wrap justify-center gap-2">
                       <button type="button" className="kp-btn-butter" onClick={() => {
                           const q = queue.map((r, i) => (i === index ? { ...r, start: 0 } : r));
                           setQueue(q);
                           goTo(index, q);
                         }}>
-                        <Repeat size={15} aria-hidden="true" /> Watch again
+                        <Repeat size={15} aria-hidden="true" /> {t("Watch again")}
                       </button>
                       <button type="button" className="kp-btn-secondary" onClick={onClose}>
-                        Close
+                        {t("Close")}
                       </button>
                     </div>
                   </div>
@@ -447,11 +453,11 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                 className="group relative mx-1 mb-1.5 h-2 cursor-pointer rounded-full bg-white/20"
                 role="slider"
                 tabIndex={0}
-                aria-label="Seek"
+                aria-label={t("Seek")}
                 aria-valuemin={0}
                 aria-valuemax={Math.round(duration)}
                 aria-valuenow={Math.round(now)}
-                aria-valuetext={`${formatTime(now)} of ${formatTime(duration)}`}
+                aria-valuetext={t("{time} of {duration}", { time: formatTime(now), duration: formatTime(duration) })}
                 onPointerDown={(e) => {
                   const r = e.currentTarget.getBoundingClientRect();
                   if (duration) seek(((e.clientX - r.left) / r.width) * duration);
@@ -476,13 +482,13 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                 <span className="absolute inset-y-0 left-0 rounded-full bg-[#ff4e45]" style={{ width: `${pct}%` }} />
               </div>
               <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
-                <PBtn label={playing ? "Pause (K)" : "Play (K)"} onClick={toggle} disabled={!connected}>
+                <PBtn label={playing ? msg("Pause (K)") : msg("Play (K)")} onClick={toggle} disabled={!connected}>
                   {playing ? <Pause size={18} /> : <Play size={18} />}
                 </PBtn>
-                <PBtn label={`Back ${skip} seconds (J)`} onClick={() => jump(-skip)} disabled={!connected}>
+                <PBtn label={t("Back {count} seconds (J)", { count: skip })} onClick={() => jump(-skip)} disabled={!connected}>
                   <RotateCcw size={17} />
                 </PBtn>
-                <PBtn label={`Forward ${skip} seconds (L)`} onClick={() => jump(skip)} disabled={!connected}>
+                <PBtn label={t("Forward {count} seconds (L)", { count: skip })} onClick={() => jump(skip)} disabled={!connected}>
                   <RotateCw size={17} />
                 </PBtn>
                 <span className="px-1.5 font-mono text-[12px] tabular-nums text-white/85">
@@ -495,44 +501,44 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                       data-menu-toggle
                       onClick={() => setMenu((m) => (m === "speed" ? null : "speed"))}
                       className="h-8 rounded-full px-2 font-mono text-[12px] font-bold hover:bg-white/15 sm:h-9"
-                      aria-label="Speed"
+                      aria-label={t("Speed")}
                     >
                       {rate}×
                     </button>
-                    <PMenu open={menu === "speed"} onClose={() => setMenu(null)} label="Speed">
-                      <MenuLabel>Speed (set by YouTube)</MenuLabel>
+                    <PMenu open={menu === "speed"} onClose={() => setMenu(null)} label={msg("Speed")}>
+                      <MenuLabel>{t("Speed (set by YouTube)")}</MenuLabel>
                       <DarkPills
                         value={rate}
-                        label="Speed"
+                        label={msg("Speed")}
                         options={(rates?.length ? rates : [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]).map((r) => ({ value: r, label: `${r}×` }))}
                         onChange={(r) => setRate(r)}
                       />
-                      <p className="mt-2 text-[12px] text-white/60">YouTube&apos;s player allows up to 2×. Local files go to 16×.</p>
+                      <p className="mt-2 text-[12px] text-white/60">{t("YouTube's player allows up to 2×. Local files go to 16×.")}</p>
                     </PMenu>
                   </div>
-                  <PBtn label="A–B loop (A)" onClick={markLoop} active={loop.a !== null} disabled={!connected}>
+                  <PBtn label={msg("A–B loop (A)")} onClick={markLoop} active={loop.a !== null} disabled={!connected}>
                     <Repeat size={17} />
                   </PBtn>
-                  <PBtn label="Notes (N)" onClick={() => setNotesOpen((o) => !o)} active={notesOpen}>
+                  <PBtn label={msg("Notes (N)")} onClick={() => setNotesOpen((o) => !o)} active={notesOpen}>
                     <StickyNote size={17} />
                   </PBtn>
                   <div className="relative">
-                    <PBtn label="More" data-menu-toggle onClick={() => setMenu((m) => (m === "more" ? null : "more"))} active={menu === "more"}>
+                    <PBtn label={msg("More")} data-menu-toggle onClick={() => setMenu((m) => (m === "more" ? null : "more"))} active={menu === "more"}>
                       <Clock size={17} />
                     </PBtn>
-                    <PMenu open={menu === "more"} onClose={() => setMenu(null)} label="Skip and sleep timer">
-                      <MenuLabel>Skip by</MenuLabel>
-                      <DarkPills value={skip} label="Skip by" options={SKIPS.map((s) => ({ value: s, label: `${s} s` }))} onChange={setSkip} />
-                      <MenuLabel>Sleep timer</MenuLabel>
+                    <PMenu open={menu === "more"} onClose={() => setMenu(null)} label={msg("Skip and sleep timer")}>
+                      <MenuLabel>{t("Skip by")}</MenuLabel>
+                      <DarkPills value={skip} label={msg("Skip by")} options={SKIPS.map((s) => ({ value: s, label: `${s} s` }))} onChange={setSkip} />
+                      <MenuLabel>{t("Sleep timer")}</MenuLabel>
                       <DarkPills
                         value={sleep.mode}
-                        label="Sleep timer"
-                        options={SLEEP.map((m) => ({ value: m, label: m === 0 ? "Off" : m === -1 ? "End of video" : `${m} min` }))}
+                        label={msg("Sleep timer")}
+                        options={SLEEP.map((m) => ({ value: m, label: m === 0 ? msg("Off") : m === -1 ? msg("End of video") : t("{count} min", { count: m }) }))}
                         onChange={(m) => setSleep({ mode: m, until: m > 0 ? Date.now() + m * 60_000 : 0 })}
                       />
                     </PMenu>
                   </div>
-                  <PBtn label={focus ? "Exit focus mode (F)" : "Focus mode (F)"} onClick={() => void toggleFocus()}>
+                  <PBtn label={focus ? msg("Exit focus mode (F)") : msg("Focus mode (F)")} onClick={() => void toggleFocus()}>
                     {focus ? <Minimize size={17} /> : <Maximize size={17} />}
                   </PBtn>
                 </div>
@@ -546,10 +552,10 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
           </div>
 
           {notesOpen && (
-            <aside className="kp-card flex max-h-[70vh] w-full flex-col gap-2 p-3 lg:w-[320px]" aria-label="Notes">
+            <aside className="kp-card flex max-h-[70vh] w-full flex-col gap-2 p-3 lg:w-[320px]" aria-label={t("Notes")}>
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-extrabold text-ink">Notes</h3>
-                <button type="button" className="rounded-full p-1 text-ink hover:bg-ink/10" aria-label="Close notes" onClick={() => setNotesOpen(false)}>
+                <h3 className="font-display text-base font-extrabold text-ink">{t("Notes")}</h3>
+                <button type="button" className="rounded-full p-1 text-ink hover:bg-ink/10" aria-label={t("Close notes")} onClick={() => setNotesOpen(false)}>
                   <X size={16} />
                 </button>
               </div>
@@ -570,23 +576,23 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                     }
                   }}
                   rows={2}
-                  aria-label="New note"
-                  placeholder={`Note at ${formatTime(now)}…`}
+                  aria-label={t("New note")}
+                  placeholder={t("Note at {time}…", { time: formatTime(now) })}
                   className="w-full resize-none rounded-xl border-2 border-ink bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted"
                 />
                 <button type="submit" className="kp-btn-primary w-full justify-center !py-1.5 text-sm" disabled={!draft.trim()}>
-                  <Plus size={14} aria-hidden="true" /> Add at {formatTime(now)}
+                  <Plus size={14} aria-hidden="true" /> {t("Add at {time}", { time: formatTime(now) })}
                 </button>
               </form>
               <ul className="kp-scroll -mx-1 flex-1 space-y-1 overflow-y-auto px-1">
-                {notes.length === 0 && <li className="text-sm text-ink-muted">Notes are saved on this device, with the moment you wrote them. Click a time to jump back.</li>}
+                {notes.length === 0 && <li className="text-sm text-ink-muted">{t("Notes are saved on this device, with the moment you wrote them. Click a time to jump back.")}</li>}
                 {notes.map((n, i) => (
                   <li key={`${n.t}-${i}`} className="group flex items-start gap-2 rounded-lg p-1.5 hover:bg-ink/5">
                     <button type="button" className="font-mono text-[12px] font-bold text-violet underline-offset-2 hover:underline" onClick={() => seek(n.t)}>
                       {formatTime(n.t)}
                     </button>
                     <span className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm text-ink">{n.text}</span>
-                    <button type="button" aria-label="Delete note" className="text-ink-muted opacity-60 hover:text-red-700 group-hover:opacity-100" onClick={() => removeNote(i)}>
+                    <button type="button" aria-label={t("Delete note")} className="text-ink-muted opacity-60 hover:text-red-700 group-hover:opacity-100" onClick={() => removeNote(i)}>
                       <Trash2 size={14} />
                     </button>
                   </li>
@@ -598,7 +604,7 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                   className="kp-btn-secondary justify-center !py-1.5 text-sm"
                   onClick={() => downloadFile(notesMarkdown(title, current.id, notes), `${(title || current.id).replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80)}-notes.md`, "text/markdown;charset=utf-8")}
                 >
-                  <FileDown size={14} aria-hidden="true" /> Download notes (.md)
+                  <FileDown size={14} aria-hidden="true" /> {t("Download notes (.md)")}
                 </button>
               )}
             </aside>
@@ -610,27 +616,27 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
             {error && <p className="rounded-xl border-2 border-ink bg-coral-soft p-3 text-sm font-semibold text-ink">{error}</p>}
             {resume !== null && (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-butter-soft p-2.5 text-sm text-ink">
-                You stopped at {formatTime(resume)} last time.
+                {t("You stopped at {time} last time.", { time: formatTime(resume) })}
                 <button type="button" className="font-bold underline" onClick={() => { seek(resume); setResume(null); }}>
-                  Continue
+                  {t("Continue")}
                 </button>
                 <button type="button" className="text-ink-muted underline" onClick={() => setResume(null)}>
-                  Start over
+                  {t("Start over")}
                 </button>
               </div>
             )}
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1 truncate font-bold text-ink">{title || "YouTube video"}</span>
+              <span className="min-w-0 flex-1 truncate font-bold text-ink">{title || t("YouTube video")}</span>
               <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink-soft underline-offset-2 hover:underline">
-                Open on YouTube <ExternalLink size={13} aria-hidden="true" />
+                {t("Open on YouTube")} <ExternalLink size={13} aria-hidden="true" />
               </a>
               <button type="button" className="inline-flex items-center gap-1 font-semibold text-ink-soft hover:underline" onClick={onClose}>
-                <X size={14} aria-hidden="true" /> Close
+                <X size={14} aria-hidden="true" /> {t("Close")}
               </button>
             </div>
             <div className="kp-card space-y-2 p-3">
               <p className="flex items-center gap-1.5 text-sm font-bold text-ink">
-                <ListPlus size={15} aria-hidden="true" /> Up next {queue.length > 1 && <span className="font-normal text-ink-muted">({index + 1} of {queue.length})</span>}
+                <ListPlus size={15} aria-hidden="true" /> {t("Up next")} {queue.length > 1 && <span className="font-normal text-ink-muted">({t("{n} of {total}", { n: index + 1, total: queue.length })})</span>}
               </p>
               {queue.length > 1 && (
                 <ol className="space-y-1">
@@ -641,7 +647,7 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
                         {i === index && title ? title : `youtu.be/${r.id}`}
                       </button>
                       {i > index && (
-                        <button type="button" aria-label="Remove from queue" className="text-ink-muted hover:text-red-700" onClick={() => setQueue((q) => q.filter((_, j) => j !== i))}>
+                        <button type="button" aria-label={t("Remove from queue")} className="text-ink-muted hover:text-red-700" onClick={() => setQueue((q) => q.filter((_, j) => j !== i))}>
                           <X size={14} />
                         </button>
                       )}
@@ -652,13 +658,12 @@ export default function YouTubeWatch({ initial, onClose }: { initial: YouTubeRef
               <YouTubeLinkForm compact onOpen={(r) => setQueue((q) => [...q, r])} />
               {index < queue.length - 1 && (
                 <button type="button" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:underline" onClick={() => goTo(index + 1)}>
-                  <SkipForward size={14} aria-hidden="true" /> Play next now
+                  <SkipForward size={14} aria-hidden="true" /> {t("Play next now")}
                 </button>
               )}
             </div>
             <p className="text-[12.5px] leading-relaxed text-ink-muted">
-              Plays in YouTube&apos;s own player (youtube-nocookie.com). Shortcuts work when the page has focus: K play, J/L skip, ←/→ 5 s, &lt; &gt; speed, A loop, N note, F
-              focus mode. Sound effects, 16× speed, screenshots and AI captions are for videos on your device: YouTube&apos;s player can&apos;t be changed by other sites.
+              {t("Plays in YouTube's own player (youtube-nocookie.com). Shortcuts work when the page has focus: K play, J/L skip, ←/→ 5 s, < > speed, A loop, N note, F focus mode. Sound effects, 16× speed, screenshots and AI captions are for videos on your device: YouTube's player can't be changed by other sites.")}
             </p>
           </div>
         )}

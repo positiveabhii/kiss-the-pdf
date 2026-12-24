@@ -3,6 +3,8 @@
 import { useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { ALL_FLAGS, FLAG_INFO, supportsFlag, type MatchInfo, type RegexFlag } from "./regex-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Shared pieces for the regex tools: pattern bar with flag toggles and a highlighting textarea. */
 
@@ -30,7 +32,7 @@ export function PatternInput({
   onFlags,
   onLiteral,
   invalid,
-  placeholder = "e.g. \\b\\w+@\\w+\\.\\w+\\b",
+  placeholder = msg("e.g. \\b\\w+@\\w+\\.\\w+\\b"),
   allowedFlags = ALL_FLAGS,
 }: {
   id: string;
@@ -45,6 +47,7 @@ export function PatternInput({
   /** Flags offered as toggles (others are managed by the tool). */
   allowedFlags?: readonly RegexFlag[];
 }) {
+  const t = useT();
   return (
     <div className="min-w-0 space-y-2">
       <div
@@ -62,7 +65,7 @@ export function PatternInput({
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           onChange={(e) => {
             const v = e.target.value;
             if (onLiteral && v.startsWith("/") && onLiteral(v)) return;
@@ -71,11 +74,11 @@ export function PatternInput({
           aria-invalid={invalid || undefined}
           className="min-w-0 flex-1 bg-transparent px-1 py-2 text-ink placeholder:text-ink-muted focus:outline-none"
         />
-        <span className="select-none pr-3 text-ink-muted" aria-label={`flags ${flags || "none"}`}>
+        <span className="select-none pr-3 text-ink-muted" aria-label={t("flags {flags}", { flags: flags || t("none") })}>
           /<span className="text-violet">{flags}</span>
         </span>
       </div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Flags">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Flags")}>
         {allowedFlags.map((f) => {
           const supported = flagSupported(f);
           const on = flags.includes(f);
@@ -85,14 +88,14 @@ export function PatternInput({
               type="button"
               disabled={!supported}
               aria-pressed={on}
-              title={supported ? `${FLAG_INFO[f].name}: ${FLAG_INFO[f].help}` : `${FLAG_INFO[f].name}: not supported by this browser`}
+              title={supported ? `${t(FLAG_INFO[f].name)}: ${t(FLAG_INFO[f].help)}` : t("{flag}: not supported by this browser", { flag: t(FLAG_INFO[f].name) })}
               onClick={() => onFlags(toggleFlag(flags, f))}
               className={cn(
                 "rounded-full border-2 border-ink px-2.5 py-0.5 font-mono text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-35",
                 on ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft"
               )}
             >
-              {f} <span className={cn("font-sans font-semibold", on ? "text-white/80" : "text-ink-muted")}>{FLAG_INFO[f].name}</span>
+              {f} <span className={cn("font-sans font-semibold", on ? "text-white/80" : "text-ink-muted")}>{t(FLAG_INFO[f].name)}</span>
             </button>
           );
         })}
@@ -208,7 +211,8 @@ export function HighlightTextarea({
 
 /** Shows a value with visible markers for empty / undefined. */
 export function MatchValue({ value, className }: { value: string | undefined; className?: string }) {
-  if (value === undefined) return <span className="italic text-ink-muted">not set</span>;
-  if (value === "") return <span className="italic text-ink-muted">empty</span>;
+  const t = useT();
+  if (value === undefined) return <span className="italic text-ink-muted">{t("not set")}</span>;
+  if (value === "") return <span className="italic text-ink-muted">{t("empty")}</span>;
   return <span className={cn("whitespace-pre-wrap break-all", className)}>{value}</span>;
 }

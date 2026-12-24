@@ -6,6 +6,8 @@ import { Field, Notice, NumberInput, Select, TextInput } from "@/features/tools/
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { base32Encode, buildOtpauth, parseSecretInput, timeStep, totp, type OtpAlgorithm } from "./totp";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Mode = "use" | "create";
 
@@ -26,12 +28,13 @@ function newSecret(): Uint8Array {
 const spaced = (code: string) => (code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code.length === 8 ? `${code.slice(0, 4)} ${code.slice(4)}` : code);
 
 function Countdown({ remaining, period }: { remaining: number; period: number }) {
+  const t = useT();
   const r = 26;
   const c = 2 * Math.PI * r;
   const frac = Math.max(0, Math.min(1, remaining / period));
   const urgent = remaining <= 5;
   return (
-    <div className="relative h-16 w-16 shrink-0" role="timer" aria-label={`${Math.ceil(remaining)} seconds left`}>
+    <div className="relative h-16 w-16 shrink-0" role="timer" aria-label={t("{count} seconds left", { count: Math.ceil(remaining) })}>
       <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden="true">
         <circle cx="32" cy="32" r={r} fill="white" stroke="currentColor" strokeWidth="6" className="text-cream" />
         <circle
@@ -53,6 +56,7 @@ function Countdown({ remaining, period }: { remaining: number; period: number })
 }
 
 export default function TotpGenerator() {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("use");
   const [input, setInput] = useState("");
   const [created, setCreated] = useState<Uint8Array | null>(null);
@@ -85,13 +89,13 @@ export default function TotpGenerator() {
     try {
       const r = parseSecretInput(input);
       if (r.secret.length < 10) {
-        return { secret: r.secret, error: null, fromUri: !!r.fromUri, warning: `This secret is only ${r.secret.length * 8} bits. RFC 4226 requires at least 128 bits; most services use 160.`, uri: r.fromUri };
+        return { secret: r.secret, error: null, fromUri: !!r.fromUri, warning: t("This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.", { bits: r.secret.length * 8 }), uri: r.fromUri };
       }
       return { secret: r.secret, error: null, fromUri: !!r.fromUri, uri: r.fromUri };
     } catch (e) {
       return { secret: null, error: e instanceof Error ? e.message : String(e), fromUri: false };
     }
-  }, [mode, input, created]);
+  }, [mode, input, created, t]);
 
   // Settings from an otpauth:// link override the manual ones.
   const uriCfg = "uri" in parsed ? parsed.uri : undefined;
@@ -108,8 +112,8 @@ export default function TotpGenerator() {
   useEffect(() => {
     if (!secret || step === null) return;
     let cancelled = false;
-    const t = step * per;
-    Promise.all([totp(secret, t - per, alg, dig, per), totp(secret, t, alg, dig, per), totp(secret, t + per, alg, dig, per)])
+    const at = step * per;
+    Promise.all([totp(secret, at - per, alg, dig, per), totp(secret, at, alg, dig, per), totp(secret, at + per, alg, dig, per)])
       .then(([prev, cur, next]) => !cancelled && setCodes({ key: codesKey, prev, cur, next }))
       .catch(() => !cancelled && setCodes(null));
     return () => {
@@ -147,46 +151,46 @@ export default function TotpGenerator() {
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
         <SegmentedControl
-          label="Secret"
+          label={msg("Secret")}
           value={mode}
           onChange={switchMode}
           options={[
-            { value: "use", label: "Use my secret" },
-            { value: "create", label: "Create a new secret" },
+            { value: "use", label: msg("Use my secret") },
+            { value: "create", label: msg("Create a new secret") },
           ]}
         />
 
         {mode === "use" ? (
-          <Field label="Secret key or otpauth:// link" htmlFor="totp-secret" hint="Base32, as shown under the QR code when you set up 2FA. Spaces and lowercase are fine.">
+          <Field label={msg("Secret key or otpauth:// link")} htmlFor="totp-secret" hint={msg("Base32, as shown under the QR code when you set up 2FA. Spaces and lowercase are fine.")}>
             <div className="flex gap-2">
               <TextInput
                 id="totp-secret"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="e.g. JBSW Y3DP EHPK 3PXP"
+                placeholder={t("e.g. JBSW Y3DP EHPK 3PXP")}
                 spellCheck={false}
                 autoComplete="off"
                 className="font-mono"
               />
               <button type="button" onClick={() => setInput(SAMPLE)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-bold text-ink hover:bg-butter-soft">
-                <Sparkles size={13} /> Sample
+                <Sparkles size={13} /> {t("Sample")}
               </button>
             </div>
           </Field>
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Issuer (service name)" htmlFor="totp-issuer">
-                <TextInput id="totp-issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)} placeholder="My App" />
+              <Field label={msg("Issuer (service name)")} htmlFor="totp-issuer">
+                <TextInput id="totp-issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)} placeholder={t("My App")} />
               </Field>
-              <Field label="Account" htmlFor="totp-account">
+              <Field label={msg("Account")} htmlFor="totp-account">
                 <TextInput id="totp-account" value={account} onChange={(e) => setAccount(e.target.value)} placeholder="you@example.com" />
               </Field>
             </div>
             <div className="flex items-center gap-2 rounded-lg border-2 border-ink bg-cream px-3 py-2">
               <span className="min-w-0 flex-1 break-all font-mono text-[13px] text-ink">{created ? base32Encode(created) : "…"}</span>
-              {created && <CopyButton text={base32Encode(created)} size="icon" label="Copy secret" />}
-              <button type="button" onClick={() => setCreated(newSecret())} aria-label="New secret" title="New secret" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+              {created && <CopyButton text={base32Encode(created)} size="icon" label={msg("Copy secret")} />}
+              <button type="button" onClick={() => setCreated(newSecret())} aria-label={t("New secret")} title={t("New secret")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
                 <RefreshCw size={15} />
               </button>
             </div>
@@ -194,35 +198,35 @@ export default function TotpGenerator() {
         )}
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label="Algorithm" htmlFor="totp-alg">
+          <Field label={msg("Algorithm")} htmlFor="totp-alg">
             {uriCfg ? <p className="py-2 font-mono text-sm text-ink">{alg}</p> : <Select id="totp-alg" value={algorithm} onChange={setAlgorithm} options={ALG_OPTIONS} />}
           </Field>
           <div className="min-w-0">
             {uriCfg ? (
-              <Field label="Digits">
+              <Field label={msg("Digits")}>
                 <p className="py-2 font-mono text-sm text-ink">{dig}</p>
               </Field>
             ) : (
-              <SegmentedControl label="Digits" size="sm" value={digits} onChange={setDigits} options={[{ value: 6, label: "6" }, { value: 8, label: "8" }]} />
+              <SegmentedControl label={msg("Digits")} size="sm" value={digits} onChange={setDigits} options={[{ value: 6, label: "6" }, { value: 8, label: "8" }]} />
             )}
           </div>
-          <Field label="Period" htmlFor="totp-period">
-            {uriCfg ? <p className="py-2 font-mono text-sm text-ink">{per}s</p> : <NumberInput id="totp-period" value={period} onChange={setPeriod} min={1} max={3600} suffix="sec" />}
+          <Field label={msg("Period")} htmlFor="totp-period">
+            {uriCfg ? <p className="py-2 font-mono text-sm text-ink">{per}s</p> : <NumberInput id="totp-period" value={period} onChange={setPeriod} min={1} max={3600} suffix={t("sec")} />}
           </Field>
         </div>
-        {uriCfg && <p className="text-[11px] text-ink-muted">Algorithm, digits and period come from the link{uriCfg.issuer ? ` (${uriCfg.issuer}${uriCfg.account ? `: ${uriCfg.account}` : ""})` : ""}.</p>}
+        {uriCfg && <p className="text-[11px] text-ink-muted">{t("Algorithm, digits and period come from the link.")}{uriCfg.issuer ? ` (${uriCfg.issuer}${uriCfg.account ? `: ${uriCfg.account}` : ""})` : ""}</p>}
 
         <Notice tone="warning">
-          A 2FA secret is as sensitive as a password: anyone who has it can generate your codes. It stays in this tab; nothing is sent or saved.
+          {t("A 2FA secret is as sensitive as a password: anyone who has it can generate your codes. It stays in this tab; nothing is sent or saved.")}
         </Notice>
       </div>
 
       <div className="min-w-0 space-y-3">
-        <Panel title={uriCfg?.issuer ? `Code · ${uriCfg.issuer}` : "Current code"} actions={shown ? <CopyButton text={shown.cur} /> : undefined}>
+        <Panel title={uriCfg?.issuer ? t("Code · {issuer}", { issuer: uriCfg.issuer }) : msg("Current code")} actions={shown ? <CopyButton text={shown.cur} /> : undefined}>
           {parsed.error ? (
-            <p className="text-sm font-semibold text-coral" role="alert">{parsed.error}</p>
+            <p className="text-sm font-semibold text-coral" role="alert">{t(parsed.error)}</p>
           ) : !secret ? (
-            <p className="text-sm text-ink-muted">Paste a secret key or otpauth:// link, or create a new secret, to see live codes.</p>
+            <p className="text-sm text-ink-muted">{t("Paste a secret key or otpauth:// link, or create a new secret, to see live codes.")}</p>
           ) : (
             <div className="space-y-3">
               <div className="flex items-center gap-4">
@@ -233,40 +237,40 @@ export default function TotpGenerator() {
               </div>
               <dl className="grid grid-cols-2 gap-2 text-sm">
                 <div className="rounded-lg border-2 border-ink/20 px-3 py-1.5">
-                  <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">Previous</dt>
+                  <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Previous")}</dt>
                   <dd className="font-mono font-bold text-ink-soft">{shown ? spaced(shown.prev) : "…"}</dd>
                 </div>
                 <div className="rounded-lg border-2 border-ink/20 px-3 py-1.5">
-                  <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">Next</dt>
+                  <dt className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Next")}</dt>
                   <dd className="font-mono font-bold text-ink-soft">{shown ? spaced(shown.next) : "…"}</dd>
                 </div>
               </dl>
               {"warning" in parsed && parsed.warning && <Notice tone="warning">{parsed.warning}</Notice>}
               <p className="text-[11px] text-ink-muted">
-                Codes depend on this device&apos;s clock. If a code is rejected, check that the time is set automatically.
+                {t("Codes depend on this device's clock. If a code is rejected, check that the time is set automatically.")}
               </p>
             </div>
           )}
         </Panel>
 
         {mode === "create" && created && (
-          <Panel title="Set up in an authenticator app" actions={<CopyButton text={setupUri} label="Copy link" />}>
+          <Panel title={msg("Set up in an authenticator app")} actions={<CopyButton text={setupUri} label={msg("Copy link")} />}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
               <div className="grid h-[180px] w-[180px] shrink-0 place-items-center rounded-lg border-2 border-ink bg-white p-1">
                 {qrUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- local data URL
-                  <img src={qrUrl} alt="QR code with the otpauth setup link" width={172} height={172} className="h-[172px] w-[172px]" />
+                  <img src={qrUrl} alt={t("QR code with the otpauth setup link")} width={172} height={172} className="h-[172px] w-[172px]" />
                 ) : (
-                  <span className="text-xs text-ink-muted">Drawing QR…</span>
+                  <span className="text-xs text-ink-muted">{t("Drawing QR…")}</span>
                 )}
               </div>
               <div className="min-w-0 space-y-2">
                 <p className="break-all font-mono text-[11.5px] text-ink-soft">{setupUri}</p>
                 <p className="text-xs text-ink-soft">
-                  Scan with Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden or any TOTP app, then confirm the code matches the one above.
+                  {t("Scan with Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden or any TOTP app, then confirm the code matches the one above.")}
                 </p>
                 {nonStandard && (
-                  <Notice tone="warning">Some apps (including Google Authenticator) ignore non-default settings and always use SHA-1, 6 digits and 30 seconds. Test before relying on it.</Notice>
+                  <Notice tone="warning">{t("Some apps (including Google Authenticator) ignore non-default settings and always use SHA-1, 6 digits and 30 seconds. Test before relying on it.")}</Notice>
                 )}
               </div>
             </div>

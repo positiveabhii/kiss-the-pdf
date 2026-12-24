@@ -19,7 +19,7 @@ export default function UpsideDownText({ mode = "upside-down" }: { mode?: string
   const deferred = useDeferredValue(input.text);
   const output = useMemo(() => (m === "unflip" ? unflip(deferred) : flipText(deferred, m)), [deferred, m]);
   const missing = m === "unflip" ? [] : untransformed(deferred, m);
-  const hint = m === "unflip" ? "Turns upside-down text back to normal" : FLIP_MODES.find((x) => x.value === m)!.hint;
+  const hint = m === "unflip" ? msg("Turns upside-down text back to normal") : FLIP_MODES.find((x) => x.value === m)!.hint;
 
   return (
     <div className="w-full space-y-3 text-left">
@@ -27,14 +27,14 @@ export default function UpsideDownText({ mode = "upside-down" }: { mode?: string
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Effect")}>
           {FLIP_MODES.map((x) => (
             <Chip key={x.value} active={m === x.value} onClick={() => setM(x.value)}>
-              {x.label}
+              {t(x.label)}
             </Chip>
           ))}
           <Chip active={m === "unflip"} onClick={() => setM("unflip")}>
             {t("Flip back to normal")}
           </Chip>
         </div>
-        <p className="text-xs text-ink-soft">{hint}</p>
+        <p className="text-xs text-ink-soft">{t(hint)}</p>
       </OptionsBar>
       <div className="grid gap-3 lg:grid-cols-2">
         <InputPanel value={input.text} onChange={input.set} sample={m === "unflip" ? flipText(SAMPLE, "upside-down") : SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder={msg("Type something to flip…")} id="ud-input" />
@@ -42,7 +42,13 @@ export default function UpsideDownText({ mode = "upside-down" }: { mode?: string
           <textarea readOnly value={output} aria-label={t("Result")} placeholder={t("Your flipped text appears here.")} className="kp-scroll h-full w-full resize-none bg-white p-3 text-[20px] leading-snug text-ink placeholder:text-[13px] placeholder:text-ink-muted focus:outline-none" />
         </OutputPanel>
       </div>
-      {missing.length > 0 && <Notice tone="warning">No flipped look-alike exists for {missing.slice(0, 12).join(" ")}, so {missing.length === 1 ? t("it stays") : t("they stay")} as typed.</Notice>}
+      {missing.length > 0 && (
+        <Notice tone="warning">
+          {missing.length === 1
+            ? t("No flipped look-alike exists for {list}, so it stays as typed.", { list: missing[0] })
+            : t("No flipped look-alike exists for {list}, so they stay as typed.", { list: missing.slice(0, 12).join(" ") })}
+        </Notice>
+      )}
       <StatusLine>{t("Made of ordinary Unicode characters · works in Instagram, WhatsApp, X, Discord and most apps")}</StatusLine>
     </div>
   );

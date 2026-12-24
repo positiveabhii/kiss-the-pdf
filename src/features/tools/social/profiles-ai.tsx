@@ -9,6 +9,8 @@ import { AiInputError, asArray, asObject, asStringArray, dataBlock, defineAiActi
 import { graphemeCount } from "../everyday/text-core";
 import { cleanTag, TITLE_LIMIT, TITLE_VISIBLE, DESCRIPTION_LIMIT, TAGS_LIMIT } from "./youtube-core";
 import type { BioFields } from "./bio-core";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 const TEXT_LIMIT = 8_000;
 const unquote = (s: string) =>
@@ -17,17 +19,23 @@ const unquote = (s: string) =>
     .replace(/^["“'‘]([\s\S]*)["”'’]$/, "$1")
     .trim();
 
-function UseList({ items, onUse, meta }: { items: string[]; onUse: (s: string) => void; meta?: (s: string) => string }) {
+function Chars({ count }: { count: number }) {
+  const t = useT();
+  return <>{t("{count} chars", { count })}</>;
+}
+
+function UseList({ items, onUse, meta }: { items: string[]; onUse: (s: string) => void; meta?: (s: string) => React.ReactNode }) {
+  const t = useT();
   return (
     <ol className="space-y-2">
-      {items.map((t, i) => (
-        <li key={`${i}-${t}`} className="flex items-start gap-2 rounded-lg border-2 border-ink bg-white p-2">
-          <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[13px] leading-snug text-ink">{t}</p>
+      {items.map((item, i) => (
+        <li key={`${i}-${item}`} className="flex items-start gap-2 rounded-lg border-2 border-ink bg-white p-2">
+          <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[13px] leading-snug text-ink">{item}</p>
           <div className="flex shrink-0 flex-col items-end gap-1">
-            <button type="button" onClick={() => onUse(t)} className="rounded-md border-2 border-ink bg-butter px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">
-              Use
+            <button type="button" onClick={() => onUse(item)} className="rounded-md border-2 border-ink bg-butter px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">
+              {t("Use")}
             </button>
-            {meta && <span className="font-mono text-[10px] text-ink-muted">{meta(t)}</span>}
+            {meta && <span className="font-mono text-[10px] text-ink-muted">{meta(item)}</span>}
           </div>
         </li>
       ))}
@@ -49,7 +57,7 @@ const videoContext = (v: VideoState) =>
     .join("\n\n");
 
 const needVideo = (v: VideoState, input: string) => {
-  if (!input.trim() && !v.title.trim() && !v.description.trim()) throw new AiInputError("Describe the video, or add a title or description first.");
+  if (!input.trim() && !v.title.trim() && !v.description.trim()) throw new AiInputError(msg("Describe the video, or add a title or description first."));
 };
 
 /** Validates `{ titles: [...] }`: unquoted, within the limit, no angle brackets. */
@@ -57,16 +65,16 @@ export function parseTitles(v: unknown): string[] {
   const titles = asStringArray(asObject(v, "a list of titles").titles, "a list of titles")
     .map((t) => unquote(t).replace(/[<>]/g, "").replace(/\s+/g, " "))
     .filter((t) => t && graphemeCount(t) <= TITLE_LIMIT);
-  if (!titles.length) throw new AiError("The model didn't return any usable titles. Try again.", "format");
+  if (!titles.length) throw new AiError(msg("The model didn't return any usable titles. Try again."), "format");
   return [...new Set(titles)];
 }
 
 export function youtubeTitlesAction(opts: { video: VideoState; apply: (title: string) => void }) {
   return defineAiAction<string[]>({
     id: "titles",
-    label: "Write titles",
-    description: "Sends your title, description and tags (whatever is filled in) and your note; you get title options that fit YouTube's limit.",
-    input: { label: "What is the video about? (optional if the fields are filled)", placeholder: "e.g. a 10-minute vada pav recipe for beginners", examples: ["Make it more curious, not clickbait", "Include the keyword 'budget travel'", "Shorter titles for Shorts"] },
+    label: msg("Write titles"),
+    description: msg("Sends your title, description and tags (whatever is filled in) and your note; you get title options that fit YouTube's limit."),
+    input: { label: msg("What is the video about? (optional if the fields are filled)"), placeholder: msg("e.g. a 10-minute vada pav recipe for beginners"), examples: ["Make it more curious, not clickbait", "Include the keyword 'budget travel'", "Shorter titles for Shorts"] },
     system: [
       "You write YouTube video titles that are specific, honest and searchable.",
       `Each title must be at most ${TITLE_LIMIT} characters, and should put the main keyword in the first ${TITLE_VISIBLE} characters.`,
@@ -82,8 +90,8 @@ export function youtubeTitlesAction(opts: { video: VideoState; apply: (title: st
       parse: parseTitles,
     },
     apply: (r) => opts.apply(r[0]),
-    applyLabel: "Use the first title",
-    render: (r) => <UseList items={r} onUse={opts.apply} meta={(t) => `${graphemeCount(t)} chars`} />,
+    applyLabel: msg("Use the first title"),
+    render: (r) => <UseList items={r} onUse={opts.apply} meta={(s) => <Chars count={graphemeCount(s)} />} />,
     maxOutput: 1200,
   });
 }
@@ -91,9 +99,9 @@ export function youtubeTitlesAction(opts: { video: VideoState; apply: (title: st
 export function youtubeDescriptionAction(opts: { video: VideoState; chapters: string; apply: (description: string) => void }) {
   return defineAiAction<string>({
     id: "description",
-    label: "Write description",
-    description: "Sends the title, current description, tags and chapters; you get a full description you can edit.",
-    input: { label: "Key points, links or tone (optional)", placeholder: "e.g. mention the free checklist at example.com/list", examples: ["Friendly and short", "Add a section on gear used", "Keep my links and chapters"] },
+    label: msg("Write description"),
+    description: msg("Sends the title, current description, tags and chapters; you get a full description you can edit."),
+    input: { label: msg("Key points, links or tone (optional)"), placeholder: msg("e.g. mention the free checklist at example.com/list"), examples: ["Friendly and short", "Add a section on gear used", "Keep my links and chapters"] },
     system: [
       "You write YouTube video descriptions in plain text (no Markdown symbols such as ** or #headings).",
       "Start with one or two sentences that say what the viewer gets, using the main keyword naturally: only about 150 characters show above “…more”.",
@@ -112,7 +120,7 @@ export function youtubeDescriptionAction(opts: { video: VideoState; chapters: st
         .join("\n\n");
     },
     apply: (r) => opts.apply(r.replace(/[<>]/g, "")),
-    applyLabel: "Replace my description",
+    applyLabel: msg("Replace my description"),
     maxOutput: 2500,
   });
 }
@@ -128,16 +136,16 @@ export function parseTags(v: unknown): string[] {
     seen.add(k);
     tags.push(t);
   }
-  if (!tags.length) throw new AiError("The model didn't return any usable tags. Try again.", "format");
+  if (!tags.length) throw new AiError(msg("The model didn't return any usable tags. Try again."), "format");
   return tags;
 }
 
 export function youtubeTagsAction(opts: { video: VideoState; apply: (tags: string[]) => void }) {
   return defineAiAction<string[]>({
     id: "tags",
-    label: "Suggest tags",
-    description: "Sends the title, description and current tags; you get relevant tags to add within the 500-character budget.",
-    input: { label: "Focus (optional)", placeholder: "e.g. Hindi viewers, beginners", examples: ["Include common misspellings", "More specific long-tail tags", "Hindi and English"] },
+    label: msg("Suggest tags"),
+    description: msg("Sends the title, description and current tags; you get relevant tags to add within the 500-character budget."),
+    input: { label: msg("Focus (optional)"), placeholder: msg("e.g. Hindi viewers, beginners"), examples: ["Include common misspellings", "More specific long-tail tags", "Hindi and English"] },
     system: [
       "You suggest YouTube video tags: specific search phrases a viewer would type, from broad to long-tail, plus the channel or series name if given.",
       `Tags together must fit YouTube's ${TAGS_LIMIT}-character budget, so suggest 10–20 short tags. No hashtags (#), no commas inside a tag, no duplicates of current tags.`,
@@ -190,9 +198,9 @@ const describeFields = (f: BioFields) =>
 export function bioAction(opts: { fields: BioFields; current: string; target: { label: string; limit: number }; apply: (bio: string) => void }) {
   return defineAiAction<string[]>({
     id: "bio",
-    label: "Write bios",
-    description: "Sends the details you filled in and your current bio; you get several bios that fit the limit.",
-    input: { label: "Tone or extra details (optional)", placeholder: "e.g. witty, mention I post every Friday", examples: ["Warm and friendly", "Professional", "Witty", "Minimal, no emoji", "With a few emoji"] },
+    label: msg("Write bios"),
+    description: msg("Sends the details you filled in and your current bio; you get several bios that fit the limit."),
+    input: { label: msg("Tone or extra details (optional)"), placeholder: msg("e.g. witty, mention I post every Friday"), examples: ["Warm and friendly", "Professional", "Witty", "Minimal, no emoji", "With a few emoji"] },
     system: [
       "You write short social media profile bios and headlines.",
       `Each must be at most ${opts.target.limit} characters (count emoji as one). Use line breaks only if they help scanning.`,
@@ -201,7 +209,7 @@ export function bioAction(opts: { fields: BioFields; current: string; target: { 
     ].join(" "),
     prompt: (input) => {
       const facts = describeFields(opts.fields);
-      if (!facts && !opts.current.trim() && !input.trim()) throw new AiInputError("Fill in at least your role or topics first.");
+      if (!facts && !opts.current.trim() && !input.trim()) throw new AiInputError(msg("Fill in at least your role or topics first."));
       return [
         `Write bios for: ${opts.target.label} (limit ${opts.target.limit} characters).`,
         input ? `Tone and notes: ${input}` : "",
@@ -216,7 +224,7 @@ export function bioAction(opts: { fields: BioFields; current: string; target: { 
       parse: (v) => parseBios(v, opts.target.limit),
     },
     apply: (r) => opts.apply(r[0]),
-    applyLabel: "Use the first bio",
+    applyLabel: msg("Use the first bio"),
     render: (r) => <UseList items={r} onUse={opts.apply} meta={(t) => `${graphemeCount(t)}/${opts.target.limit}`} />,
     maxOutput: 1200,
   });
@@ -234,15 +242,15 @@ export function parseLabels(v: unknown, count: number): string[] {
 export function linkLabelsAction(opts: { links: { label: string; url: string }[]; apply: (labels: string[]) => void }) {
   return defineAiAction<string[]>({
     id: "labels",
-    label: "Improve button labels",
-    description: "Sends your link labels and addresses; you get clearer, shorter button text, one per link.",
-    input: { label: "Style (optional)", placeholder: "e.g. action verbs, under 4 words", examples: ["Action verbs", "Short and plain", "Friendly"] },
+    label: msg("Improve button labels"),
+    description: msg("Sends your link labels and addresses; you get clearer, shorter button text, one per link."),
+    input: { label: msg("Style (optional)"), placeholder: msg("e.g. action verbs, under 4 words"), examples: ["Action verbs", "Short and plain", "Friendly"] },
     system:
       "You write button labels for a link-in-bio page. One label per link, in the same order, at most 30 characters each, saying what the visitor gets (\"Watch the latest video\", \"Book a call\"). No emoji unless asked. Don't change what a link is for.",
     prompt: (input) => {
       const links = opts.links.filter((l) => l.url.trim() || l.label.trim());
-      if (!links.length) throw new AiInputError("Add at least one link first.");
-      if (links.length !== opts.links.length) throw new AiInputError("Fill in or remove the empty link rows first.");
+      if (!links.length) throw new AiInputError(msg("Add at least one link first."));
+      if (links.length !== opts.links.length) throw new AiInputError(msg("Fill in or remove the empty link rows first."));
       return [
         `Write ${links.length} labels.${input ? ` Style: ${input}` : ""}`,
         dataBlock("Links", links.map((l, i) => `${i + 1}. ${l.label || "(no label)"} -> ${l.url}`).join("\n"), 4000),
@@ -250,7 +258,7 @@ export function linkLabelsAction(opts: { links: { label: string; url: string }[]
     },
     output: { schema: { type: "object", properties: { labels: { type: "array", items: { type: "string" } } }, required: ["labels"] }, parse: (v) => parseLabels(v, opts.links.length) },
     apply: opts.apply,
-    applyLabel: "Use these labels",
+    applyLabel: msg("Use these labels"),
     render: (r) => (
       <ol className="list-decimal space-y-1 pl-5 text-[13px] text-ink">
         {r.map((l, i) => (

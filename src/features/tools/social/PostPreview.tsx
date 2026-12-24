@@ -12,15 +12,17 @@ import { countFor, visiblePart } from "./caption-core";
 import { LIMIT_BY_ID, type TextLimitId } from "./platforms";
 import { adaptPostAction } from "./posts-ai";
 import { LimitMeter } from "./posts-ui";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 type Kind = "x" | "linkedin" | "instagram" | "facebook" | "link";
 
 const KINDS: { value: Kind; label: string; limit: TextLimitId }[] = [
-  { value: "x", label: "X post", limit: "x-post" },
+  { value: "x", label: msg("X post"), limit: "x-post" },
   { value: "linkedin", label: "LinkedIn", limit: "linkedin-post" },
   { value: "instagram", label: "Instagram", limit: "instagram-caption" },
   { value: "facebook", label: "Facebook", limit: "facebook-post" },
-  { value: "link", label: "Link card", limit: "facebook-post" },
+  { value: "link", label: msg("Link card"), limit: "facebook-post" },
 ];
 
 const SAMPLE_TEXT =
@@ -107,14 +109,15 @@ function readAsDataUrl(file: File): Promise<string> {
 }
 
 function ImagePicker({ label, file, onChange }: { label: string; file: Picked; onChange: (f: Picked) => void }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="min-w-0 space-y-1.5">
-      <GroupLabel>{label}</GroupLabel>
+      <GroupLabel>{t(label)}</GroupLabel>
       <div className="flex items-center gap-2">
         <label htmlFor={id} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft focus-within:ring-2 focus-within:ring-violet">
           <ImagePlus size={13} aria-hidden="true" />
-          {file ? "Replace" : "Choose image"}
+          {file ? t("Replace") : t("Choose image")}
           <input
             id={id}
             type="file"
@@ -130,7 +133,7 @@ function ImagePicker({ label, file, onChange }: { label: string; file: Picked; o
         {file && (
           <>
             <span className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">{file.name}</span>
-            <button type="button" aria-label={`Remove ${label.toLowerCase()}`} onClick={() => onChange(null)} className="rounded-md p-1 hover:bg-coral-soft">
+            <button type="button" aria-label={t("Remove {name}", { name: t(label).toLowerCase() })} onClick={() => onChange(null)} className="rounded-md p-1 hover:bg-coral-soft">
               <XIcon size={14} aria-hidden="true" />
             </button>
           </>
@@ -142,6 +145,7 @@ function ImagePicker({ label, file, onChange }: { label: string; file: Picked; o
 
 /** Local mock-ups of an X, LinkedIn, Instagram or Facebook post and a link card. Nothing is fetched or posted. */
 export default function PostPreview({ platform }: { platform?: string }) {
+  const t = useT();
   const [kind, setKind] = useState<Kind>(KINDS.some((k) => k.value === platform) ? (platform as Kind) : "x");
   const [name, setName] = useState("Asha Rao");
   const [handle, setHandle] = useState("asharao");
@@ -160,8 +164,8 @@ export default function PostPreview({ platform }: { platform?: string }) {
   const isLink = kind === "link";
   const length = isLink ? 0 : countFor(limit, text);
   const cleanHandle = handle.replace(/^@+/, "").trim() || "handle";
-  const displayName = name.trim() || "Your name";
-  const aiTarget = isLink ? { label: "a link preview card (title up to about 60 characters, description up to about 160)", limit: 220 } : { label: limit.label, limit: limit.limit, visible: limit.visible, weighted: limit.weighted };
+  const displayName = name.trim() || t("Your name");
+  const aiTarget = isLink ? { label: msg("a link preview card (title up to about 60 characters, description up to about 160)"), limit: 220 } : { label: limit.label, limit: limit.limit, visible: limit.visible, weighted: limit.weighted };
 
   const copyText = isLink ? `${link.title}\n${link.description}` : text;
 
@@ -169,7 +173,7 @@ export default function PostPreview({ platform }: { platform?: string }) {
   if (kind === "x") {
     const [ok, over] = splitAtWeighted(text, limit.limit);
     preview = (
-      <article className={cn("rounded-xl border p-4 font-sans", dark ? "border-[#2f3336] bg-black text-[#e7e9ea]" : "border-[#e1e8ed] bg-white text-[#0f1419]")} aria-label="X post preview">
+      <article className={cn("rounded-xl border p-4 font-sans", dark ? "border-[#2f3336] bg-black text-[#e7e9ea]" : "border-[#e1e8ed] bg-white text-[#0f1419]")} aria-label={t("X post preview")}>
         <div className="flex gap-3">
           <Avatar src={avatar} name={displayName} />
           <div className="min-w-0 flex-1">
@@ -201,7 +205,7 @@ export default function PostPreview({ platform }: { platform?: string }) {
     );
   } else if (kind === "linkedin") {
     preview = (
-      <article className="rounded-lg border border-[#e0dfdc] bg-white font-sans text-[#191919]" aria-label="LinkedIn post preview">
+      <article className="rounded-lg border border-[#e0dfdc] bg-white font-sans text-[#191919]" aria-label={t("LinkedIn post preview")}>
         <div className="flex gap-2 p-3 pb-2">
           <Avatar src={avatar} name={displayName} size={48} />
           <div className="min-w-0 flex-1 leading-tight">
@@ -214,21 +218,21 @@ export default function PostPreview({ platform }: { platform?: string }) {
           <Ellipsis size={20} className="shrink-0 text-[#666]" aria-hidden="true" />
         </div>
         <div className="px-3 pb-2 text-[14px] leading-[1.45]">
-          <Collapsed text={text} visible={limit.visible} expanded={expanded} more="…more" linkClass="font-semibold text-[#0a66c2]" />
+          <Collapsed text={text} visible={limit.visible} expanded={expanded} more={t("…more")} linkClass="font-semibold text-[#0a66c2]" />
         </div>
         <PostImage src={image} />
         <div className="mx-3 flex justify-between border-t border-[#e0dfdc] py-1.5 text-[13px] font-semibold text-[#666]" aria-hidden="true">
           {[
-            [ThumbsUp, "Like"],
-            [MessageSquare, "Comment"],
-            [Repeat2, "Repost"],
-            [Send, "Send"],
+            [ThumbsUp, msg("Like")],
+            [MessageSquare, msg("Comment")],
+            [Repeat2, msg("Repost")],
+            [Send, msg("Send")],
           ].map(([Icon, l]) => {
             const I = Icon as typeof ThumbsUp;
             return (
               <span key={l as string} className="flex items-center gap-1 px-1 py-1">
                 <I size={16} />
-                <span className="hidden sm:inline">{l as string}</span>
+                <span className="hidden sm:inline">{t(l as string)}</span>
               </span>
             );
           })}
@@ -237,7 +241,7 @@ export default function PostPreview({ platform }: { platform?: string }) {
     );
   } else if (kind === "instagram") {
     preview = (
-      <article className="mx-auto max-w-[470px] rounded-lg border border-[#dbdbdb] bg-white font-sans text-[#000]" aria-label="Instagram post preview">
+      <article className="mx-auto max-w-[470px] rounded-lg border border-[#dbdbdb] bg-white font-sans text-[#000]" aria-label={t("Instagram post preview")}>
         <div className="flex items-center gap-2.5 p-2.5">
           <span className="rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
             <span className="block rounded-full bg-white p-[2px]">
@@ -250,7 +254,7 @@ export default function PostPreview({ platform }: { platform?: string }) {
         {image ? (
           <PostImage src={image} ratio="4 / 5" />
         ) : (
-          <div className="flex aspect-[4/5] w-full items-center justify-center bg-[#efefef] text-[13px] text-[#737373]">Add a post image to see it here (4:5)</div>
+          <div className="flex aspect-[4/5] w-full items-center justify-center bg-[#efefef] text-[13px] text-[#737373]">{t("Add a post image to see it here (4:5)")}</div>
         )}
         <div className="flex items-center gap-4 px-3 pt-2.5" aria-hidden="true">
           <Heart size={22} />
@@ -259,37 +263,37 @@ export default function PostPreview({ platform }: { platform?: string }) {
           <Bookmark size={22} className="ml-auto" />
         </div>
         <div className="space-y-1 px-3 pb-3 pt-2 text-[14px] leading-[1.4]">
-          <p className="font-semibold">1,024 likes</p>
-          <Collapsed text={text} visible={limit.visible} expanded={expanded} more="… more" linkClass="text-[#00376b]" prefix={<span className="mr-1 font-semibold">{cleanHandle}</span>} />
+          <p className="font-semibold">{t("{count} likes", { count: 1024 })}</p>
+          <Collapsed text={text} visible={limit.visible} expanded={expanded} more={t("… more")} linkClass="text-[#00376b]" prefix={<span className="mr-1 font-semibold">{cleanHandle}</span>} />
         </div>
       </article>
     );
   } else if (kind === "facebook") {
     preview = (
-      <article className="rounded-lg border border-[#dadde1] bg-white font-sans text-[#050505]" aria-label="Facebook post preview">
+      <article className="rounded-lg border border-[#dadde1] bg-white font-sans text-[#050505]" aria-label={t("Facebook post preview")}>
         <div className="flex items-center gap-2 p-3 pb-2">
           <Avatar src={avatar} name={displayName} size={40} />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-[15px] font-semibold">{displayName}</p>
             <p className="flex items-center gap-1 text-[13px] text-[#65676b]">
-              Just now · <Globe size={12} aria-hidden="true" />
+              {t("Just now")} · <Globe size={12} aria-hidden="true" />
             </p>
           </div>
           <Ellipsis size={20} className="text-[#65676b]" aria-hidden="true" />
         </div>
         <div className="px-3 pb-2 text-[15px] leading-[1.35]">
-          <Collapsed text={text} visible={limit.visible} expanded={expanded} more="… See more" linkClass="text-[#385898]" />
+          <Collapsed text={text} visible={limit.visible} expanded={expanded} more={t("… See more")} linkClass="text-[#385898]" />
         </div>
         <PostImage src={image} />
         <div className="mx-3 flex justify-around border-t border-[#ced0d4] py-1.5 text-[14px] font-semibold text-[#65676b]" aria-hidden="true">
           <span className="flex items-center gap-1.5">
-            <ThumbsUp size={17} /> Like
+            <ThumbsUp size={17} /> {t("Like")}
           </span>
           <span className="flex items-center gap-1.5">
-            <MessageCircle size={17} /> Comment
+            <MessageCircle size={17} /> {t("Comment")}
           </span>
           <span className="flex items-center gap-1.5">
-            <Share size={17} /> Share
+            <Share size={17} /> {t("Share")}
           </span>
         </div>
       </article>
@@ -297,23 +301,23 @@ export default function PostPreview({ platform }: { platform?: string }) {
   } else {
     const domain = link.domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "") || "example.com";
     preview = (
-      <div className="space-y-4" aria-label="Link preview cards">
+      <div className="space-y-4" aria-label={t("Link preview cards")}>
         <div>
-          <GroupLabel className="mb-1.5">Large card (most apps)</GroupLabel>
+          <GroupLabel className="mb-1.5">{t("Large card (most apps)")}</GroupLabel>
           <article className="overflow-hidden rounded-xl border border-[#cfd9de] bg-white font-sans text-[#0f1419]">
-            {image ? <PostImage src={image} ratio="1.91 / 1" /> : <div className="flex aspect-[1.91/1] items-center justify-center bg-[#eff3f4] text-[13px] text-[#536471]">Add a 1200×630 image</div>}
+            {image ? <PostImage src={image} ratio="1.91 / 1" /> : <div className="flex aspect-[1.91/1] items-center justify-center bg-[#eff3f4] text-[13px] text-[#536471]">{t("Add a 1200×630 image")}</div>}
             <div className="space-y-0.5 border-t border-[#cfd9de] p-3">
               <p className="text-[12px] uppercase tracking-wide text-[#536471]">{domain}</p>
-              <p className="line-clamp-2 text-[15px] font-semibold leading-snug">{link.title || "Page title"}</p>
+              <p className="line-clamp-2 text-[15px] font-semibold leading-snug">{link.title || t("Page title")}</p>
               <p className="line-clamp-2 text-[13px] text-[#536471]">{link.description}</p>
             </div>
           </article>
         </div>
         <div>
-          <GroupLabel className="mb-1.5">Compact card (chat apps)</GroupLabel>
+          <GroupLabel className="mb-1.5">{t("Compact card (chat apps)")}</GroupLabel>
           <article className="flex overflow-hidden rounded-lg border-l-4 border-[#25d366] bg-[#f0f2f5] font-sans text-[#111b21]">
             <div className="min-w-0 flex-1 space-y-0.5 p-2.5">
-              <p className="line-clamp-1 text-[14px] font-semibold">{link.title || "Page title"}</p>
+              <p className="line-clamp-1 text-[14px] font-semibold">{link.title || t("Page title")}</p>
               <p className="line-clamp-2 text-[13px] text-[#54656f]">{link.description}</p>
               <p className="text-[12px] text-[#667781]">{domain}</p>
             </div>
@@ -330,72 +334,72 @@ export default function PostPreview({ platform }: { platform?: string }) {
   return (
     <SplitTool
       wide
-      title="Post"
+      title={msg("Post")}
       controls={
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <AiAssist title="AI post help" actions={[adaptPostAction({ text: isLink ? `${link.title}\n${link.description}` : text, target: aiTarget, apply: (t) => {
-              if (!isLink) return setText(t);
-              const [first, ...rest] = t.split("\n");
+            <AiAssist title={msg("AI post help")} actions={[adaptPostAction({ text: isLink ? `${link.title}\n${link.description}` : text, target: aiTarget, apply: (adapted) => {
+              if (!isLink) return setText(adapted);
+              const [first, ...rest] = adapted.split("\n");
               setLink((p) => ({ ...p, title: first.trim(), description: rest.join(" ").trim() || p.description }));
             } })]} />
-            <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">Rewrite the text for the platform you picked.</span>
+            <span className="min-w-0 flex-1 text-[11px] leading-snug text-ink-muted">{t("Rewrite the text for the platform you picked.")}</span>
           </div>
-          <SegmentedControl label="Platform" size="sm" value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k.value, label: k.label }))} />
+          <SegmentedControl label={msg("Platform")} size="sm" value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k.value, label: k.label }))} />
           {isLink ? (
             <>
-              <Field label="Title (og:title)" htmlFor="pp-title">
+              <Field label={msg("Title (og:title)")} htmlFor="pp-title">
                 <TextInput id="pp-title" value={link.title} onChange={(e) => setLink((p) => ({ ...p, title: e.target.value }))} />
               </Field>
-              <Field label="Description (og:description)" htmlFor="pp-desc">
+              <Field label={msg("Description (og:description)")} htmlFor="pp-desc">
                 <TextArea id="pp-desc" rows={3} value={link.description} onChange={(e) => setLink((p) => ({ ...p, description: e.target.value }))} className="min-h-[72px]" />
               </Field>
-              <Field label="Domain" htmlFor="pp-domain">
+              <Field label={msg("Domain")} htmlFor="pp-domain">
                 <TextInput id="pp-domain" value={link.domain} onChange={(e) => setLink((p) => ({ ...p, domain: e.target.value }))} />
               </Field>
               <p className="font-mono text-[11px] text-ink-muted">
-                Title {[...link.title].length} characters (about 60 fit) · description {[...link.description].length} (about 160 fit)
+                {t("Title {title} characters (about 60 fit) · description {description} (about 160 fit)", { title: [...link.title].length, description: [...link.description].length })}
               </p>
             </>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Name" htmlFor="pp-name">
+                <Field label={msg("Name")} htmlFor="pp-name">
                   <TextInput id="pp-name" value={name} onChange={(e) => setName(e.target.value)} />
                 </Field>
                 {kind === "linkedin" ? (
-                  <Field label="Headline" htmlFor="pp-headline">
+                  <Field label={msg("Headline")} htmlFor="pp-headline">
                     <TextInput id="pp-headline" value={headline} onChange={(e) => setHeadline(e.target.value)} />
                   </Field>
                 ) : (
-                  <Field label="Handle" htmlFor="pp-handle">
+                  <Field label={msg("Handle")} htmlFor="pp-handle">
                     <TextInput id="pp-handle" value={handle} onChange={(e) => setHandle(e.target.value)} />
                   </Field>
                 )}
               </div>
-              <Field label="Post text" htmlFor="pp-text">
+              <Field label={msg("Post text")} htmlFor="pp-text">
                 <TextArea id="pp-text" rows={7} value={text} onChange={(e) => setText(e.target.value)} className="min-h-[140px]" />
               </Field>
-              <ImagePicker label="Profile photo" file={avatarFile} onChange={setAvatarFile} />
+              <ImagePicker label={msg("Profile photo")} file={avatarFile} onChange={setAvatarFile} />
             </>
           )}
-          <ImagePicker label={isLink ? "Link image" : "Post image"} file={imageFile} onChange={setImageFile} />
+          <ImagePicker label={isLink ? msg("Link image") : msg("Post image")} file={imageFile} onChange={setImageFile} />
           <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-            {kind === "x" && <Checkbox id="pp-dark" label="Dark mode" checked={dark} onChange={setDark} />}
-            {(kind === "linkedin" || kind === "instagram" || kind === "facebook") && <Checkbox id="pp-expand" label="Show full text (expand “more”)" checked={expanded} onChange={setExpanded} />}
+            {kind === "x" && <Checkbox id="pp-dark" label={msg("Dark mode")} checked={dark} onChange={setDark} />}
+            {(kind === "linkedin" || kind === "instagram" || kind === "facebook") && <Checkbox id="pp-expand" label={msg("Show full text (expand “more”)")} checked={expanded} onChange={setExpanded} />}
           </div>
         </>
       }
     >
-      <Panel title={`Preview · ${def.label}`} bodyClassName="kp-scroll overflow-auto bg-cream p-3 lg:max-h-[calc(100dvh-330px)]" actions={<CopyButton text={copyText} label="Copy text" />}>
+      <Panel title={t("Preview · {name}", { name: t(def.label) })} bodyClassName="kp-scroll overflow-auto bg-cream p-3 lg:max-h-[calc(100dvh-330px)]" actions={<CopyButton text={copyText} label={msg("Copy text")} />}>
         {preview}
       </Panel>
       {!isLink && (
         <div className="rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-          <LimitMeter count={length} limit={limit.limit} label={limit.label} note={limit.note ?? (limit.visible ? `About ${limit.visible} characters show before the text collapses.` : undefined)} />
+          <LimitMeter count={length} limit={limit.limit} label={limit.label} note={limit.note ?? (limit.visible ? t("About {count} characters show before the text collapses.", { count: limit.visible }) : undefined)} />
         </div>
       )}
-      <Notice>An approximate preview drawn on your device: real apps vary by screen, font and version. Nothing is posted, and no link is fetched.</Notice>
+      <Notice>{t("An approximate preview drawn on your device: real apps vary by screen, font and version. Nothing is posted, and no link is fetched.")}</Notice>
     </SplitTool>
   );
 }

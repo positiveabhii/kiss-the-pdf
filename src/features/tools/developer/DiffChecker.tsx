@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { collapseRows, inlineDiff, lineDiff, unifiedLines, unifiedPatch, type Gap, type Part, type Row } from "./diff-core";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { summarizeDiffAction } from "./diff-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE_A = `# Release checklist
 1. Run the unit tests
@@ -56,6 +58,7 @@ const lineNo = "select-none px-1.5 py-0.5 text-right text-ink-muted";
 
 /** Compare two texts by line, word or character, side by side or unified, with a downloadable patch. */
 export default function DiffChecker({ granularity: initialGranularity = "line" }: { granularity?: string }) {
+  const t = useT();
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [granularity, setGranularity] = useState<Granularity>((["line", "word", "char"].includes(initialGranularity) ? initialGranularity : "line") as Granularity);
@@ -99,18 +102,18 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
   const inputPanel = (side: "a" | "b") => {
     const value = side === "a" ? a : b;
     const set = side === "a" ? setA : setB;
-    const label = side === "a" ? "Original text" : "Changed text";
+    const label = side === "a" ? t("Original text") : t("Changed text");
     return (
       <Panel
-        title={side === "a" ? "Original" : "Changed"}
+        title={side === "a" ? msg("Original") : msg("Changed")}
         bodyClassName="p-0"
         className="h-[clamp(130px,calc(28dvh-40px),280px)]"
         actions={
           <>
             <button type="button" onClick={() => (side === "a" ? fileA : fileB).current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-              <FileUp size={13} /> Open
+              <FileUp size={13} /> {t("Open")}
             </button>
-            <button type="button" onClick={() => set("")} disabled={!value} aria-label={`Clear ${label.toLowerCase()}`} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+            <button type="button" onClick={() => set("")} disabled={!value} aria-label={side === "a" ? t("Clear original text") : t("Clear changed text")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
               <Eraser size={14} />
             </button>
           </>
@@ -129,7 +132,7 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
           }}
           spellCheck={false}
           aria-label={label}
-          placeholder={side === "a" ? "Paste the original text or drop a file" : "Paste the changed text or drop a file"}
+          placeholder={side === "a" ? t("Paste the original text or drop a file") : t("Paste the changed text or drop a file")}
           className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[12.5px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
         />
       </Panel>
@@ -156,7 +159,7 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
       onClick={() => setOpened((s) => new Set(s).add(g))}
       className="block w-full border-y border-ink/10 bg-sky-soft/60 px-3 py-1 text-left font-mono text-[11px] font-bold text-ink-soft hover:bg-sky-soft"
     >
-      Show {num(g.count)} unchanged line{g.count === 1 ? "" : "s"}
+      {g.count === 1 ? t("Show {count} unchanged line", { count: num(g.count) }) : t("Show {count} unchanged lines", { count: num(g.count) })}
     </button>
   );
 
@@ -192,36 +195,36 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
     <Workbench className="space-y-3">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <SegmentedControl
-          label="Compare by"
+          label={msg("Compare by")}
           size="sm"
           value={granularity}
           onChange={setGranularity}
           options={[
-            { value: "line", label: "Lines" },
-            { value: "word", label: "Words" },
-            { value: "char", label: "Characters" },
+            { value: "line", label: msg("Lines") },
+            { value: "word", label: msg("Words") },
+            { value: "char", label: msg("Characters") },
           ]}
         />
         {granularity === "line" && (
           <SegmentedControl
-            label="View"
+            label={msg("View")}
             size="sm"
             value={view}
             onChange={setView}
             options={[
-              { value: "split", label: "Side by side" },
-              { value: "unified", label: "Unified" },
+              { value: "split", label: msg("Side by side") },
+              { value: "unified", label: msg("Unified") },
             ]}
           />
         )}
         <div className="flex flex-wrap gap-x-4 gap-y-1 pb-1.5">
-          {granularity !== "char" && <Checkbox id="diff-ws" label="Ignore whitespace" checked={ignoreWhitespace} onChange={setIgnoreWhitespace} />}
-          <Checkbox id="diff-case" label="Ignore case" checked={ignoreCase} onChange={setIgnoreCase} />
-          {granularity === "line" && <Checkbox id="diff-blank" label="Ignore blank lines" checked={ignoreBlankLines} onChange={setIgnoreBlankLines} />}
-          {granularity === "line" && view === "split" && <Checkbox id="diff-collapse" label="Hide unchanged lines" checked={collapse} onChange={setCollapse} />}
+          {granularity !== "char" && <Checkbox id="diff-ws" label={msg("Ignore whitespace")} checked={ignoreWhitespace} onChange={setIgnoreWhitespace} />}
+          <Checkbox id="diff-case" label={msg("Ignore case")} checked={ignoreCase} onChange={setIgnoreCase} />
+          {granularity === "line" && <Checkbox id="diff-blank" label={msg("Ignore blank lines")} checked={ignoreBlankLines} onChange={setIgnoreBlankLines} />}
+          {granularity === "line" && view === "split" && <Checkbox id="diff-collapse" label={msg("Hide unchanged lines")} checked={collapse} onChange={setCollapse} />}
         </div>
         <div className="ml-auto flex flex-wrap gap-1.5 pb-0.5">
-          <AiAssist className="!py-1 text-xs" title="AI diff summary" actions={[summarizeDiffAction({ a, b, nameA: names.a, nameB: names.b })]} />
+          <AiAssist className="!py-1 text-xs" title={msg("AI diff summary")} actions={[summarizeDiffAction({ a, b, nameA: names.a, nameB: names.b })]} />
           <button
             type="button"
             onClick={() => {
@@ -231,7 +234,7 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
             }}
             className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
           >
-            <Sparkles size={13} /> Sample
+            <Sparkles size={13} /> {t("Sample")}
           </button>
           <button
             type="button"
@@ -243,7 +246,7 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
             disabled={!a && !b}
             className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft disabled:opacity-40"
           >
-            <ArrowLeftRight size={13} /> Swap
+            <ArrowLeftRight size={13} /> {t("Swap")}
           </button>
         </div>
       </div>
@@ -253,53 +256,53 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
         {inputPanel("b")}
       </div>
 
-      {granularity === "char" && dA.length + dB.length > BIG && <Notice tone="warning">These texts are over 1 MB. Character mode can be slow on text this large; Lines or Words is much faster.</Notice>}
-      {timedOut && <Notice tone="error">The texts are too different to compare by {granularity === "line" ? "line" : granularity === "word" ? "word" : "character"} within a few seconds. Try Lines, or compare smaller sections.</Notice>}
+      {granularity === "char" && dA.length + dB.length > BIG && <Notice tone="warning">{t("These texts are over 1 MB. Character mode can be slow on text this large; Lines or Words is much faster.")}</Notice>}
+      {timedOut && <Notice tone="error">{granularity === "line" ? t("The texts are too different to compare by line within a few seconds. Try Lines, or compare smaller sections.") : granularity === "word" ? t("The texts are too different to compare by word within a few seconds. Try Lines, or compare smaller sections.") : t("The texts are too different to compare by character within a few seconds. Try Lines, or compare smaller sections.")}</Notice>}
 
       <Panel
         title={
           !hasInput ? (
-            "Differences"
+            msg("Differences")
           ) : identical ? (
-            "No differences"
+            msg("No differences")
           ) : lines ? (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 normal-case tracking-normal">
               <span className="text-teal">+{num(lines.stats.additions)}</span>
               <span className="text-coral">−{num(lines.stats.deletions)}</span>
               <span className="hidden font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted sm:inline">
-                {num(lines.stats.changed)} changed · {num(lines.stats.unchanged)} same · {pct(lines.stats.similarity, 0)} similar
+                {t("{changed} changed · {same} same · {similarity} similar", { changed: num(lines.stats.changed), same: num(lines.stats.unchanged), similarity: pct(lines.stats.similarity, 0) })}
               </span>
             </span>
           ) : inline ? (
             <span className="flex items-center gap-3 normal-case tracking-normal">
               <span className="text-teal">+{num(inline.added)}</span>
               <span className="text-coral">−{num(inline.removed)}</span>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{granularity === "char" ? "characters" : "words and spaces"}</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{granularity === "char" ? t("characters") : t("words and spaces")}</span>
             </span>
           ) : (
-            "Differences"
+            msg("Differences")
           )
         }
         bodyClassName="p-0"
         className="h-[clamp(220px,calc(72dvh-330px),760px)]"
         actions={
           <>
-            <CopyButton text={hasInput ? patch : ""} label="Copy patch" />
+            <CopyButton text={hasInput ? patch : ""} label={msg("Copy patch")} />
             <DownloadButton data={hasInput ? patch : ""} fileName="changes.diff" mime="text/x-diff;charset=utf-8" label=".diff" />
           </>
         }
       >
         <div className="kp-scroll h-full overflow-auto font-mono text-[12.5px] leading-relaxed text-ink">
           {!hasInput ? (
-            <p className="p-3 font-sans text-sm text-ink-muted">Paste two versions above. Differences show here as you type; nothing is uploaded.</p>
+            <p className="p-3 font-sans text-sm text-ink-muted">{t("Paste two versions above. Differences show here as you type; nothing is uploaded.")}</p>
           ) : identical && (lines || inline) ? (
             <p className="p-3 font-sans text-sm text-ink-soft">
-              The texts are identical{ignoreWhitespace || ignoreCase || ignoreBlankLines ? " with the current ignore options" : ""}.
+              {ignoreWhitespace || ignoreCase || ignoreBlankLines ? t("The texts are identical with the current ignore options.") : t("The texts are identical.")}
             </p>
           ) : granularity === "line" ? (
             <>
               {view === "split" ? splitView() : unifiedView()}
-              {tooMany && <p className="p-3 font-sans text-xs text-ink-muted">Showing the first {num(MAX_ROWS)} rows. Download the .diff for the full comparison.</p>}
+              {tooMany && <p className="p-3 font-sans text-xs text-ink-muted">{t("Showing the first {count} rows. Download the .diff for the full comparison.", { count: num(MAX_ROWS) })}</p>}
             </>
           ) : inline ? (
             <p className="whitespace-pre-wrap break-words p-3">
@@ -320,7 +323,7 @@ export default function DiffChecker({ granularity: initialGranularity = "line" }
           ) : null}
         </div>
       </Panel>
-      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">The .diff is a standard unified patch of the exact texts; ignore options only change the view.</p>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">{t("The .diff is a standard unified patch of the exact texts; ignore options only change the view.")}</p>
 
       <input ref={fileA} type="file" className="sr-only" tabIndex={-1} accept="text/*,.txt,.md,.json,.csv,.xml,.html,.css,.js,.ts,.tsx,.py,.java,.c,.cpp,.go,.rs,.yml,.yaml,.ini,.log,.sql,.diff" onChange={(e) => { void load("a", e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={fileB} type="file" className="sr-only" tabIndex={-1} accept="text/*,.txt,.md,.json,.csv,.xml,.html,.css,.js,.ts,.tsx,.py,.java,.c,.cpp,.go,.rs,.yml,.yaml,.ini,.log,.sql,.diff" onChange={(e) => { void load("b", e.target.files?.[0]); e.target.value = ""; }} />

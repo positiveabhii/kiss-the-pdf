@@ -1,4 +1,8 @@
 import { compareCells, isMissing, toNumber, type Table } from "./csv-core";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const EN: Translate = makeTranslate(undefined);
 
 /**
  * A view over a table: which rows are visible (filters + search) and in what
@@ -21,19 +25,19 @@ export type FilterOp =
   | "regex";
 
 export const FILTER_OPS: { value: FilterOp; label: string; needsValue: boolean }[] = [
-  { value: "contains", label: "contains", needsValue: true },
-  { value: "not_contains", label: "does not contain", needsValue: true },
-  { value: "equals", label: "is", needsValue: true },
-  { value: "not_equals", label: "is not", needsValue: true },
-  { value: "starts", label: "starts with", needsValue: true },
-  { value: "ends", label: "ends with", needsValue: true },
+  { value: "contains", label: msg("contains"), needsValue: true },
+  { value: "not_contains", label: msg("does not contain"), needsValue: true },
+  { value: "equals", label: msg("is"), needsValue: true },
+  { value: "not_equals", label: msg("is not"), needsValue: true },
+  { value: "starts", label: msg("starts with"), needsValue: true },
+  { value: "ends", label: msg("ends with"), needsValue: true },
   { value: "gt", label: ">", needsValue: true },
   { value: "gte", label: "≥", needsValue: true },
   { value: "lt", label: "<", needsValue: true },
   { value: "lte", label: "≤", needsValue: true },
-  { value: "empty", label: "is empty", needsValue: false },
-  { value: "not_empty", label: "is not empty", needsValue: false },
-  { value: "regex", label: "matches regex", needsValue: true },
+  { value: "empty", label: msg("is empty"), needsValue: false },
+  { value: "not_empty", label: msg("is not empty"), needsValue: false },
+  { value: "regex", label: msg("matches regex"), needsValue: true },
 ];
 
 export type Filter = { col: number; op: FilterOp; value: string };
@@ -52,7 +56,7 @@ export type ViewSpec = {
 type Test = (row: string[]) => boolean;
 
 /** Compiles a filter to a row predicate. Throws for an invalid regex. */
-export function compileFilter(f: Filter): Test {
+export function compileFilter(f: Filter, t: Translate = EN): Test {
   const c = f.col;
   const v = f.value;
   const lv = v.toLowerCase();
@@ -109,7 +113,7 @@ export function compileFilter(f: Filter): Test {
       try {
         re = new RegExp(v, "i");
       } catch {
-        throw new Error(`"${v}" is not a valid regular expression.`);
+        throw new Error(t('"{pattern}" is not a valid regular expression.', { pattern: v }));
       }
       return (r) => re.test(cell(r));
     }
@@ -168,8 +172,8 @@ export function sortComparator(table: Table, keys: SortKey[]): (a: number, b: nu
 }
 
 /** Row indices visible under `spec`, in display order. */
-export function computeView(table: Table, spec: ViewSpec): number[] {
-  const tests = (spec.filters ?? []).filter((f) => f.col >= 0 && f.col < table.headers.length).map(compileFilter);
+export function computeView(table: Table, spec: ViewSpec, t: Translate = EN): number[] {
+  const tests = (spec.filters ?? []).filter((f) => f.col >= 0 && f.col < table.headers.length).map((f) => compileFilter(f, t));
   const any = spec.match === "any";
   const q = (spec.search ?? "").trim().toLowerCase();
   const cols = spec.searchCols ?? table.headers.map((_, i) => i);
@@ -177,7 +181,7 @@ export function computeView(table: Table, spec: ViewSpec): number[] {
   for (let i = 0; i < table.rows.length; i++) {
     const r = table.rows[i];
     if (tests.length) {
-      const ok = any ? tests.some((t) => t(r)) : tests.every((t) => t(r));
+      const ok = any ? tests.some((test) => test(r)) : tests.every((test) => test(r));
       if (!ok) continue;
     }
     if (q) {

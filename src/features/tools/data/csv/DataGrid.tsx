@@ -5,6 +5,8 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ColumnType, Table } from "./csv-core";
 import type { SortKey } from "./view";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /**
  * Virtualised spreadsheet grid. Only the rows and columns in the viewport are
@@ -25,7 +27,7 @@ export const TYPE_BADGE: Record<ColumnType, { label: string; tone: string }> = {
   integer: { label: "123", tone: "bg-sky-soft" },
   number: { label: "1.5", tone: "bg-sky-soft" },
   boolean: { label: "T/F", tone: "bg-mint-soft" },
-  date: { label: "date", tone: "bg-butter-soft" },
+  date: { label: msg("date"), tone: "bg-butter-soft" },
   string: { label: "abc", tone: "bg-lilac-soft" },
   empty: { label: "—", tone: "bg-stone-soft" },
 };
@@ -102,9 +104,10 @@ export const DataGrid = memo(function DataGrid({
   onActiveChange,
   className,
   style,
-  emptyMessage = "No rows match.",
-  label = "Data table",
+  emptyMessage = msg("No rows match."),
+  label = msg("Data table"),
 }: Props) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState({ top: 0, left: 0 });
   const [size, setSize] = useState({ w: 900, h: 480 });
@@ -330,7 +333,7 @@ export const DataGrid = memo(function DataGrid({
     <div
       ref={box}
       role="grid"
-      aria-label={label}
+      aria-label={t(label)}
       aria-rowcount={order.length + 1}
       aria-colcount={cols.length}
       tabIndex={0}
@@ -347,7 +350,7 @@ export const DataGrid = memo(function DataGrid({
             const vc = firstCol + k;
             const si = sortOf(c);
             const dir = si >= 0 ? sort[si].dir : null;
-            const t = types?.[c];
+            const type = types?.[c];
             return (
               <div
                 key={c}
@@ -360,10 +363,10 @@ export const DataGrid = memo(function DataGrid({
                   type="button"
                   disabled={!onSort}
                   onClick={(e) => onSort?.(c, e.shiftKey)}
-                  title={onSort ? `${table.headers[c]}: click to sort, Shift-click to add a sort level` : table.headers[c]}
+                  title={onSort ? t("{column}: click to sort, Shift-click to add a sort level", { column: table.headers[c] }) : table.headers[c]}
                   className="flex h-full w-full items-center gap-1.5 px-2 text-left hover:bg-butter disabled:cursor-default disabled:hover:bg-transparent"
                 >
-                  {t && <span className={cn("shrink-0 rounded border border-ink/30 px-1 font-mono text-[9.5px] font-bold text-ink-soft", TYPE_BADGE[t].tone)}>{TYPE_BADGE[t].label}</span>}
+                  {type && <span className={cn("shrink-0 rounded border border-ink/30 px-1 font-mono text-[9.5px] font-bold text-ink-soft", TYPE_BADGE[type].tone)}>{t(TYPE_BADGE[type].label)}</span>}
                   <span className="min-w-0 flex-1 truncate font-display text-[12px] font-bold text-ink">{table.headers[c]}</span>
                   {dir && (
                     <span className="flex shrink-0 items-center text-violet">
@@ -380,7 +383,7 @@ export const DataGrid = memo(function DataGrid({
         {safeActive && editing && (
           <input
             ref={editRef}
-            aria-label={`Edit ${table.headers[cols[safeActive.vc]]}, row ${order[safeActive.vr] + 1}`}
+            aria-label={t("Edit {column}, row {row}", { column: table.headers[cols[safeActive.vc]], row: order[safeActive.vr] + 1 })}
             value={editing.value}
             onChange={(e) => setEditing({ value: e.target.value })}
             onBlur={() => editing && commit(editing.value)}
@@ -405,7 +408,7 @@ export const DataGrid = memo(function DataGrid({
         )}
         {!order.length && (
           <p className="absolute left-0 right-0 px-4 text-center text-sm font-semibold text-ink-muted" style={{ top: HEAD_H + 24, width: Math.min(totalW, size.w) }}>
-            {emptyMessage}
+            {t(emptyMessage)}
           </p>
         )}
       </div>

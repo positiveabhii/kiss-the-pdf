@@ -11,9 +11,12 @@ import { Popover } from "./CsvSource";
 import { TYPE_BADGE } from "./DataGrid";
 import { computeView, nextSort, type Filter, type SortKey } from "./view";
 import type { useTableHistory } from "./useHistory";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Search, filters, sort and hidden columns over a table, with the resulting row order. */
 export function useTableView(table: Table | null) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Filter[]>([]);
   const [match, setMatch] = useState<"all" | "any">("all");
@@ -37,11 +40,11 @@ export function useTableView(table: Table | null) {
   const { order, error } = useMemo(() => {
     if (!table) return { order: [] as number[], error: null };
     try {
-      return { order: computeView(table, { filters: activeFilters, match, search: q, searchCols: cols, sort }), error: null };
+      return { order: computeView(table, { filters: activeFilters, match, search: q, searchCols: cols, sort }, t), error: null };
     } catch (e) {
       return { order: computeView(table, { search: q, searchCols: cols, sort }), error: e instanceof Error ? e.message : String(e) };
     }
-  }, [table, activeFilters, match, q, cols, sort]);
+  }, [table, activeFilters, match, q, cols, sort, t]);
 
   const isFiltered = activeFilters.length > 0 || q.trim() !== "";
   return {
@@ -77,6 +80,7 @@ export const toolBtn =
   "inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px hover:bg-butter-soft active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-x-0 disabled:hover:translate-y-0";
 
 export function SearchBox({ view, className }: { view: TableView; className?: string }) {
+  const t = useT();
   return (
     <div className={cn("relative min-w-[150px] flex-1 sm:max-w-[260px]", className)}>
       <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
@@ -84,12 +88,12 @@ export function SearchBox({ view, className }: { view: TableView; className?: st
         type="search"
         value={view.search}
         onChange={(e) => view.setSearch(e.target.value)}
-        placeholder="Search all cells"
-        aria-label="Search all cells"
+        placeholder={t("Search all cells")}
+        aria-label={t("Search all cells")}
         className="w-full rounded-lg border-2 border-ink bg-white py-1 pl-8 pr-7 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
       />
       {view.search && (
-        <button type="button" aria-label="Clear search" onClick={() => view.setSearch("")} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink">
+        <button type="button" aria-label={t("Clear search")} onClick={() => view.setSearch("")} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink">
           <X size={13} />
         </button>
       )}
@@ -98,12 +102,13 @@ export function SearchBox({ view, className }: { view: TableView; className?: st
 }
 
 export function UndoRedo({ hist }: { hist: ReturnType<typeof useTableHistory> }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-1">
-      <button type="button" onClick={hist.undo} disabled={!hist.canUndo} className={toolBtn} aria-label={hist.canUndo ? `Undo: ${hist.undoLabel}` : "Undo"} title={hist.canUndo ? `Undo: ${hist.undoLabel} (Ctrl+Z)` : "Nothing to undo"}>
-        <Undo2 size={13} /> <span className="hidden sm:inline">Undo</span>
+      <button type="button" onClick={hist.undo} disabled={!hist.canUndo} className={toolBtn} aria-label={hist.canUndo ? t("Undo: {action}", { action: t(hist.undoLabel) }) : t("Undo")} title={hist.canUndo ? t("Undo: {action} (Ctrl+Z)", { action: t(hist.undoLabel) }) : t("Nothing to undo")}>
+        <Undo2 size={13} /> <span className="hidden sm:inline">{t("Undo")}</span>
       </button>
-      <button type="button" onClick={hist.redo} disabled={!hist.canRedo} className={toolBtn} aria-label={hist.canRedo ? `Redo: ${hist.redoLabel}` : "Redo"} title={hist.canRedo ? `Redo: ${hist.redoLabel} (Ctrl+Shift+Z)` : "Nothing to redo"}>
+      <button type="button" onClick={hist.redo} disabled={!hist.canRedo} className={toolBtn} aria-label={hist.canRedo ? t("Redo: {action}", { action: t(hist.redoLabel) }) : t("Redo")} title={hist.canRedo ? t("Redo: {action} (Ctrl+Shift+Z)", { action: t(hist.redoLabel) }) : t("Nothing to redo")}>
         <Redo2 size={13} />
       </button>
     </div>
@@ -112,21 +117,22 @@ export function UndoRedo({ hist }: { hist: ReturnType<typeof useTableHistory> })
 
 /** Show/hide columns. */
 export function ColumnsMenu({ table, view }: { table: Table; view: TableView }) {
+  const t = useT();
   const [q, setQ] = useState("");
   const hiddenCount = view.hidden.size;
   const list = table.headers.map((h, i) => ({ h, i })).filter((x) => x.h.toLowerCase().includes(q.toLowerCase()));
   return (
-    <Popover label={hiddenCount ? `Columns (${hiddenCount} hidden)` : "Columns"} icon={<Columns3 size={13} />}>
+    <Popover label={hiddenCount ? t("Columns ({count} hidden)", { count: hiddenCount }) : msg("Columns")} icon={<Columns3 size={13} />}>
       <div className="space-y-2">
         {table.headers.length > 8 && (
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a column" aria-label="Find a column" className="w-full rounded-lg border-2 border-ink px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Find a column")} aria-label={t("Find a column")} className="w-full rounded-lg border-2 border-ink px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-violet" />
         )}
         <div className="flex gap-3 text-xs font-bold">
           <button type="button" className="underline-offset-2 hover:underline" onClick={() => view.setHidden(new Set())}>
-            Show all
+            {t("Show all")}
           </button>
           <button type="button" className="underline-offset-2 hover:underline" onClick={() => view.setHidden(new Set(table.headers.map((_, i) => i).slice(1)))}>
-            Hide all but first
+            {t("Hide all but first")}
           </button>
         </div>
         <ul className="kp-scroll max-h-64 space-y-0.5 overflow-auto">
@@ -144,7 +150,7 @@ export function ColumnsMenu({ table, view }: { table: Table; view: TableView }) 
                     view.setHidden(next);
                   }}
                 />
-                <span className={cn("rounded border border-ink/30 px-1 font-mono text-[9.5px] font-bold", TYPE_BADGE[view.types[i] ?? "string"].tone)}>{TYPE_BADGE[view.types[i] ?? "string"].label}</span>
+                <span className={cn("rounded border border-ink/30 px-1 font-mono text-[9.5px] font-bold", TYPE_BADGE[view.types[i] ?? "string"].tone)}>{t(TYPE_BADGE[view.types[i] ?? "string"].label)}</span>
                 <span className="truncate">{h}</span>
               </label>
             </li>
@@ -157,6 +163,7 @@ export function ColumnsMenu({ table, view }: { table: Table; view: TableView }) 
 
 /** Download or copy the table (visible rows/columns or everything) as CSV, TSV or JSON. */
 export function ExportMenu({ table, view, fileName, primary }: { table: Table; view: TableView; fileName: string; primary?: boolean }) {
+  const t = useT();
   const [scope, setScope] = useState<"view" | "all">("view");
   const narrowed = view.isFiltered || view.hidden.size > 0 || view.sort.length > 0;
   const rows = scope === "view" ? view.order : table.rows.map((_, i) => i);
@@ -164,7 +171,7 @@ export function ExportMenu({ table, view, fileName, primary }: { table: Table; v
   const make = (f: ExportFormat) => exportTable(table, rows, cols, f);
   return (
     <Popover
-      label="Export"
+      label={msg("Export")}
       icon={<Download size={13} />}
       align="right"
       className={primary ? "[&>summary]:bg-violet [&>summary]:text-white [&>summary]:hover:bg-violet" : undefined}
@@ -172,14 +179,14 @@ export function ExportMenu({ table, view, fileName, primary }: { table: Table; v
       <div className="space-y-3">
         {narrowed && (
           <fieldset className="space-y-1 text-xs text-ink">
-            <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">What to export</legend>
+            <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("What to export")}</legend>
             <label className="flex items-center gap-2">
               <input type="radio" name="export-scope" className="accent-violet" checked={scope === "view"} onChange={() => setScope("view")} />
-              What you see: {num(view.order.length, 0)} rows, {view.cols.length} columns{view.sort.length ? ", sorted" : ""}
+              {t("What you see: {rows} rows, {columns} columns", { rows: num(view.order.length, 0), columns: view.cols.length })}{view.sort.length ? t(", sorted") : ""}
             </label>
             <label className="flex items-center gap-2">
               <input type="radio" name="export-scope" className="accent-violet" checked={scope === "all"} onChange={() => setScope("all")} />
-              Everything: {num(table.rows.length, 0)} rows, {table.headers.length} columns
+              {t("Everything: {rows} rows, {columns} columns", { rows: num(table.rows.length, 0), columns: table.headers.length })}
             </label>
           </fieldset>
         )}
@@ -191,13 +198,13 @@ export function ExportMenu({ table, view, fileName, primary }: { table: Table; v
                 onClick={() => downloadFile(make(f.value), swapExt(fileName, f.ext), f.mime)}
                 className="flex flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-bold text-ink hover:bg-butter-soft"
               >
-                <Download size={13} /> {f.label}
+                <Download size={13} /> {t(f.label)}
               </button>
-              {f.value !== "csv-excel" && rows.length <= 50000 && <CopyButton size="icon" label={`Copy as ${f.label}`} text={() => make(f.value)} />}
+              {f.value !== "csv-excel" && rows.length <= 50000 && <CopyButton size="icon" label={t("Copy as {format}", { format: t(f.label) })} text={() => make(f.value)} />}
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-ink-muted">Files are created on your device. JSON numbers and true/false are typed per column; IDs with leading zeros stay text.</p>
+        <p className="text-[11px] text-ink-muted">{t("Files are created on your device. JSON numbers and true/false are typed per column; IDs with leading zeros stay text.")}</p>
       </div>
     </Popover>
   );
@@ -237,8 +244,8 @@ export function StatusLine({ children }: { children: React.ReactNode }) {
 export function useUndoKeys(hist: ReturnType<typeof useTableHistory>) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, select, [contenteditable]")) return;
       if (!(e.metaKey || e.ctrlKey)) return;
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) {

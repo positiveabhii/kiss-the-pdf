@@ -11,6 +11,7 @@ import {
   type VisualRect,
 } from "./geometry";
 import { isolatePageContent } from "./pdf-objects";
+import { msg } from "@/i18n/msg";
 
 /**
  * Draw signatures / initials into page content (not annotations), so they
@@ -45,7 +46,7 @@ export async function stampImage(
 ): Promise<{ data: Uint8Array; pages: number }> {
   const doc = await loadPdf(bytes);
   const placements = place(doc);
-  if (placements.length === 0) throw new UserFacingError("Choose at least one page.");
+  if (placements.length === 0) throw new UserFacingError(msg("Choose at least one page."));
   const image = await doc.embedPng(png);
   const isolated = new Set<number>();
   for (const pl of placements) {
@@ -94,8 +95,8 @@ export interface TextStampOptions {
 /** Initials as real (vector) text in a corner of each chosen page. */
 export async function stampTextInCorner(bytes: Uint8Array, o: TextStampOptions): Promise<{ data: Uint8Array; pages: number }> {
   const text = o.text.trim();
-  if (!text) throw new UserFacingError("Enter your initials.");
-  if (o.pageIndices.length === 0) throw new UserFacingError("Choose at least one page.");
+  if (!text) throw new UserFacingError(msg("Enter your initials."));
+  if (o.pageIndices.length === 0) throw new UserFacingError(msg("Choose at least one page."));
   const doc = await loadPdf(bytes);
   let font: PDFFont;
   if (o.fontBytes) {
@@ -112,8 +113,8 @@ export async function stampTextInCorner(bytes: Uint8Array, o: TextStampOptions):
   } catch {
     throw new UserFacingError(
       o.fontBytes
-        ? "This handwriting style doesn't have some of those characters. Pick a serif or sans style, or draw your initials."
-        : "Those characters aren't in the built-in PDF fonts. Draw your initials instead."
+        ? msg("This handwriting style doesn't have some of those characters. Pick a serif or sans style, or draw your initials.")
+        : msg("Those characters aren't in the built-in PDF fonts. Draw your initials instead.")
     );
   }
   const factor = o.sizeFactor ?? 0.62;

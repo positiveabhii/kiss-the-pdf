@@ -7,6 +7,10 @@ import { Field, Notice, SecondaryButton } from "@/features/tools/core/ui";
 import { num } from "@/features/tools/kit/format";
 import { Panel, ResultHero, StatGrid } from "@/features/tools/kit/ui";
 import { cumulative, gpa, UGC_GRADES, US_GRADES } from "./grades";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./user-error";
 
 type Scale = "us4" | "ugc10" | "points";
 type Row = { id: number; name: string; credits: string; grade: string };
@@ -21,11 +25,12 @@ const DEFAULTS: Record<Scale, string[]> = { us4: ["A", "B+", "A-", "B"], ugc10: 
 
 const cell = "w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
-const makeRows = (scale: Scale): Row[] => ["Course 1", "Course 2", "Course 3", "Course 4"].map((name, i) => ({ id: i + 1, name, credits: String([4, 3, 3, 2][i]), grade: DEFAULTS[scale][i] }));
+const makeRows = (scale: Scale, t: Translate): Row[] => [1, 2, 3, 4].map((number, i) => ({ id: i + 1, name: t("Course {number}", { number: String(number) }), credits: String([4, 3, 3, 2][i]), grade: DEFAULTS[scale][i] }));
 
 export default function GpaCalculator() {
+  const t = useT();
   const [scale, setScale] = useState<Scale>("us4");
-  const [rows, setRows] = useState<Row[]>(() => makeRows("us4"));
+  const [rows, setRows] = useState<Row[]>(() => makeRows("us4", t));
   const [nextId, setNextId] = useState(10);
   const [prevGpa, setPrevGpa] = useState("");
   const [prevCredits, setPrevCredits] = useState("");
@@ -39,7 +44,7 @@ export default function GpaCalculator() {
       points: s.grades ? (s.grades.find((g) => g.value === r.grade)?.points ?? NaN) : Number(r.grade),
     }));
     const bad = courses.find((c) => !(c.credits > 0) || !Number.isFinite(c.points) || c.points < 0 || c.points > s.max);
-    if (bad) return { error: `Check "${bad.name || "a course"}": credits must be a number above 0 and the grade must be on the ${s.max}-point scale.` };
+    if (bad) return { error: t('Check "{course}": credits must be a number above 0 and the grade must be on the {max}-point scale.', { course: bad.name || t("a course"), max: String(s.max) }) };
     try {
       const g = gpa(courses);
       const pg = Number(prevGpa);
@@ -47,9 +52,9 @@ export default function GpaCalculator() {
       const hasPrev = prevGpa.trim() !== "" && prevCredits.trim() !== "" && pg >= 0 && pg <= s.max && pc > 0;
       return { ...g, cum: hasPrev ? cumulative(pg, pc, g) : null, totalCredits: hasPrev ? pc + g.credits : g.credits };
     } catch (e) {
-      return { error: (e as Error).message };
+      return { error: errorText(e, t) };
     }
-  }, [rows, s, prevGpa, prevCredits]);
+  }, [rows, s, prevGpa, prevCredits, t]);
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
@@ -59,7 +64,7 @@ export default function GpaCalculator() {
           value={scale}
           onChange={(v) => {
             setScale(v);
-            setRows(makeRows(v));
+            setRows(makeRows(v, t));
           }}
           size="sm"
           options={(Object.keys(SCALES) as Scale[]).map((k) => ({ value: k, label: SCALES[k].label }))}
@@ -69,37 +74,37 @@ export default function GpaCalculator() {
           actions={
             <SecondaryButton
               onClick={() => {
-                setRows((rs) => [...rs, { id: nextId, name: `Course ${rs.length + 1}`, credits: "3", grade: s.grades ? s.grades[0].value : "" }]);
+                setRows((rs) => [...rs, { id: nextId, name: t("Course {number}", { number: String(rs.length + 1) }), credits: "3", grade: s.grades ? s.grades[0].value : "" }]);
                 setNextId((x) => x + 1);
               }}
             >
-              <Plus size={13} /> Course
+              <Plus size={13} /> {t("Course")}
             </SecondaryButton>
           }
         >
           <div className="kp-scroll max-h-[40vh] space-y-2 overflow-auto pr-1">
             <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1.3fr)_28px] gap-1.5 font-display text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-soft">
-              <span>Course</span>
-              <span>Credits</span>
-              <span>{s.grades ? "Grade" : `Points (0–${s.max})`}</span>
-              <span className="sr-only">Remove</span>
+              <span>{t("Course")}</span>
+              <span>{t("Credits")}</span>
+              <span>{s.grades ? t("Grade") : t("Points (0–{max})", { max: String(s.max) })}</span>
+              <span className="sr-only">{t("Remove")}</span>
             </div>
             {rows.map((r, i) => (
               <div key={r.id} className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1.3fr)_28px] items-center gap-1.5">
-                <input aria-label={`Course ${i + 1} name`} className={cell} value={r.name} onChange={(e) => upd(r.id, { name: e.target.value })} />
-                <input aria-label={`Course ${i + 1} credits`} inputMode="decimal" className={`${cell} font-mono`} value={r.credits} onChange={(e) => upd(r.id, { credits: e.target.value })} />
+                <input aria-label={t("Course {number} name", { number: String(i + 1) })} className={cell} value={r.name} onChange={(e) => upd(r.id, { name: e.target.value })} />
+                <input aria-label={t("Course {number} credits", { number: String(i + 1) })} inputMode="decimal" className={`${cell} font-mono`} value={r.credits} onChange={(e) => upd(r.id, { credits: e.target.value })} />
                 {s.grades ? (
-                  <select aria-label={`Course ${i + 1} grade`} className={cell} value={r.grade} onChange={(e) => upd(r.id, { grade: e.target.value })}>
+                  <select aria-label={t("Course {number} grade", { number: String(i + 1) })} className={cell} value={r.grade} onChange={(e) => upd(r.id, { grade: e.target.value })}>
                     {s.grades.map((g) => (
                       <option key={g.value} value={g.value}>
-                        {g.label}
+                        {t(g.label)}
                       </option>
                     ))}
                   </select>
                 ) : (
-                  <input aria-label={`Course ${i + 1} grade points`} inputMode="decimal" className={`${cell} font-mono`} value={r.grade} onChange={(e) => upd(r.id, { grade: e.target.value })} />
+                  <input aria-label={t("Course {number} grade points", { number: String(i + 1) })} inputMode="decimal" className={`${cell} font-mono`} value={r.grade} onChange={(e) => upd(r.id, { grade: e.target.value })} />
                 )}
-                <button type="button" aria-label={`Remove course ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))} className="rounded-md p-1 text-ink hover:bg-coral-soft">
+                <button type="button" aria-label={t("Remove course {number}", { number: String(i + 1) })} onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))} className="rounded-md p-1 text-ink hover:bg-coral-soft">
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -108,7 +113,7 @@ export default function GpaCalculator() {
         </Panel>
         <Panel title={msg("Previous terms (optional, for cumulative GPA)")}>
           <div className="grid grid-cols-2 gap-2">
-            <Field label={`Current CGPA (out of ${s.max})`} htmlFor="gpa-prev">
+            <Field label={t("Current CGPA (out of {max})", { max: String(s.max) })} htmlFor="gpa-prev">
               <input id="gpa-prev" inputMode="decimal" className={`${cell} font-mono`} value={prevGpa} onChange={(e) => setPrevGpa(e.target.value)} />
             </Field>
             <Field label={msg("Credits completed")} htmlFor="gpa-prevc">
@@ -122,7 +127,7 @@ export default function GpaCalculator() {
           <Notice tone="warning">{result.error}</Notice>
         ) : (
           <>
-            <ResultHero label={result.cum !== null ? "Cumulative GPA" : "Term GPA"} value={num(result.cum ?? result.gpa, 2)} sub={`Out of ${s.max} · ${num(result.totalCredits, 1)} credits`} />
+            <ResultHero label={result.cum !== null ? msg("Cumulative GPA") : msg("Term GPA")} value={num(result.cum ?? result.gpa, 2)} sub={t("Out of {max} · {credits} credits", { max: String(s.max), credits: num(result.totalCredits, 1) })} />
             <StatGrid
               items={[
                 { label: msg("Term GPA"), value: num(result.gpa, 3) },
@@ -131,7 +136,7 @@ export default function GpaCalculator() {
                 ...(scale !== "us4" ? [{ label: msg("× 9.5 percentage (indicative)"), value: `${num((result.cum ?? result.gpa) * 9.5, 2)}%` }] : []),
               ]}
             />
-            <Notice>GPA = Σ(credits × grade points) ÷ Σ credits. Courses with more credits count for more. Grade-point tables differ between schools (some give A+ 4.3 or use 5-point scales); choose Grade points to enter your own values.</Notice>
+            <Notice>{t("GPA = Σ(credits × grade points) ÷ Σ credits. Courses with more credits count for more. Grade-point tables differ between schools (some give A+ 4.3 or use 5-point scales); choose Grade points to enter your own values.")}</Notice>
           </>
         )}
       </div>

@@ -17,7 +17,7 @@ const SAMPLE = `At the end of the day, our team delivered the project on time. T
 At the end of the day, what matters is that the client trusts the team. We really really want to keep that trust. Our team will keep improving the process, because a better process means better results for the client.`;
 
 type Tab = "phrases" | "doubled" | "words" | "echoes";
-const RANGE = [2, 3, 4, 5, 6, 8, 10].map((n) => ({ value: String(n), label: `${n} words` }));
+const RANGE_WORDS = [2, 3, 4, 5, 6, 8, 10];
 
 const context = (text: string, start: number, end: number) => ({
   before: text.slice(Math.max(0, start - 30), start).replace(/\s+/g, " "),
@@ -29,6 +29,7 @@ const context = (text: string, start: number, end: number) => ({
 export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: string }) {
   const t = useT();
   const input = useUndoableText();
+  const RANGE = RANGE_WORDS.map((n) => ({ value: String(n), label: t("{count} words", { count: n }) }));
   const [tab, setTab] = useState<Tab>(["phrases", "doubled", "words", "echoes"].includes(focus) ? (focus as Tab) : "phrases");
   const [min, setMin] = useState(2);
   const [max, setMax] = useState(6);
@@ -63,7 +64,7 @@ export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: st
           ))}
         </ul>
       ) : (
-        <p className="p-3 text-sm text-ink-muted">No phrase of {min}–{max} words is used twice.</p>
+        <p className="p-3 text-sm text-ink-muted">{t("No phrase of {min}–{max} words is used twice.", { min, max })}</p>
       );
     if (tab === "doubled")
       return doubled.length ? (
@@ -97,7 +98,7 @@ export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: st
           ))}
         </ul>
       ) : (
-        <p className="p-3 text-sm text-ink-muted">No word is used more than once{skipStop ? t(" (common words skipped)") : ""}.</p>
+        <p className="p-3 text-sm text-ink-muted">{skipStop ? t("No word is used more than once (common words skipped).") : t("No word is used more than once.")}</p>
       );
     return echo.length ? (
       <ul className="divide-y-2 divide-ink/10">
@@ -105,7 +106,7 @@ export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: st
           const c = context(deferred, e.first, e.second + e.word.length);
           return (
             <li key={`${e.first}-${e.second}`} className="px-3 py-2 text-sm">
-              <span className="font-bold text-ink">{e.word}</span> <span className="text-xs text-ink-muted">again after {e.gap} words</span>
+              <span className="font-bold text-ink">{e.word}</span> <span className="text-xs text-ink-muted">{t("again after {count} words", { count: e.gap })}</span>
               <p className="break-words text-[12px] text-ink-soft">“{c.match.length > 140 ? `${c.match.slice(0, 140)}…` : c.match}”</p>
             </li>
           );
@@ -133,7 +134,7 @@ export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: st
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => input.replace(fixDoubled(input.text))} disabled={!fixable} className={`${smallBtn} border-2 border-ink bg-white py-1.5 shadow-chunky-sm`}>
-            <Wand2 size={13} aria-hidden="true" /> Fix {fixable || ""} doubled word{fixable === 1 ? "" : "s"}
+            <Wand2 size={13} aria-hidden="true" /> {fixable === 1 ? t("Fix 1 doubled word") : fixable ? t("Fix {count} doubled words", { count: fixable }) : t("Fix doubled words")}
           </button>
           <AiAssist title={msg("AI editing")} actions={[varyWordingAction(input.text, top, input.replace), synonymsAction(top, input.text)]} />
         </div>
@@ -142,9 +143,9 @@ export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: st
         <InputPanel title={msg("Your text")} value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} id="rp-input" />
         <Panel title={msg("Repetition")} bodyClassName="p-0 flex flex-col" className={paneHeight} actions={<CopyButton text={copyText} label={msg("Copy list")} />}>
           <div className="flex flex-wrap gap-1.5 border-b-2 border-ink/10 p-2" role="group" aria-label={t("Show")}>
-            {TABS.map((t) => (
-              <Chip key={t.value} active={tab === t.value} onClick={() => setTab(t.value)}>
-                {t.label} {deferred && <span className="opacity-70">{t.n}</span>}
+            {TABS.map((tb) => (
+              <Chip key={tb.value} active={tab === tb.value} onClick={() => setTab(tb.value)}>
+                {t(tb.label)} {deferred && <span className="opacity-70">{tb.n}</span>}
               </Chip>
             ))}
           </div>
@@ -152,7 +153,7 @@ export default function RepeatedPhraseFinder({ focus = "phrases" }: { focus?: st
         </Panel>
       </div>
       <StatusLine>
-        {tokens.length.toLocaleString()} words · {phrases.length} repeated phrases · {doubled.length} doubled · {words.length} words used 2+ times
+        {t("{words} words · {phrases} repeated phrases · {doubled} doubled · {repeated} words used 2+ times", { words: tokens.length.toLocaleString(), phrases: phrases.length, doubled: doubled.length, repeated: words.length })}
       </StatusLine>
     </div>
   );

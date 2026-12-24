@@ -1,3 +1,4 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { md5 } from "js-md5";
 import { constantTimeEqual, fromBase64, fromHex, toHex } from "./bytes";
 import { Sha1, Sha256, Sha384, Sha512, type IncrementalHash } from "./sha";
@@ -93,7 +94,7 @@ function algoFromName(name: string): Algorithm | null {
 }
 
 /** "abc…", "abc…  file.iso", "abc… *file.iso", "SHA256 (file.iso) = abc…", "sha384-BASE64". */
-export function parseExpected(text: string): { entries: ExpectedHash[]; errors: string[] } {
+export function parseExpected(text: string, t: Translate = makeTranslate(undefined)): { entries: ExpectedHash[]; errors: string[] } {
   const entries: ExpectedHash[] = [];
   const errors: string[] = [];
   for (const raw of text.split(/\r?\n/)) {
@@ -102,7 +103,7 @@ export function parseExpected(text: string): { entries: ExpectedHash[]; errors: 
     let m: RegExpExecArray | null;
     if ((m = /^(MD5|SHA-?1|SHA-?256|SHA-?384|SHA-?512)\s*\((.+)\)\s*=\s*([0-9a-fA-F]+)$/i.exec(line))) {
       const algo = algoFromName(m[1])!;
-      if (m[3].length !== ALGO_BYTES[algo] * 2) errors.push(`"${m[2]}": a ${ALGO_LABEL[algo]} hash has ${ALGO_BYTES[algo] * 2} hex digits, this one has ${m[3].length}.`);
+      if (m[3].length !== ALGO_BYTES[algo] * 2) errors.push(t("\"{name}\": a {algorithm} hash has {expected} hex digits, this one has {actual}.", { name: m[2], algorithm: ALGO_LABEL[algo], expected: ALGO_BYTES[algo] * 2, actual: m[3].length }));
       else entries.push({ algo, hex: m[3].toLowerCase(), fileName: m[2] });
       continue;
     }
@@ -113,18 +114,18 @@ export function parseExpected(text: string): { entries: ExpectedHash[]; errors: 
         if (b.length !== ALGO_BYTES[algo]) throw new Error();
         entries.push({ algo, hex: toHex(b) });
       } catch {
-        errors.push(`"${line.slice(0, 40)}…" isn't a valid ${ALGO_LABEL[algo]} integrity value.`);
+        errors.push(t("\"{value}…\" isn't a valid {algorithm} integrity value.", { value: line.slice(0, 40), algorithm: ALGO_LABEL[algo] }));
       }
       continue;
     }
     if ((m = /^(?:0x)?([0-9a-fA-F]+)(?:\s+\*?(.+))?$/.exec(line))) {
       const hex = m[1].toLowerCase();
       const algo = BY_HEX_LENGTH[hex.length];
-      if (!algo) errors.push(`A hash with ${hex.length} hex digits doesn't match MD5 (32), SHA-1 (40), SHA-256 (64), SHA-384 (96) or SHA-512 (128).`);
+      if (!algo) errors.push(t("A hash with {count} hex digits doesn't match MD5 (32), SHA-1 (40), SHA-256 (64), SHA-384 (96) or SHA-512 (128).", { count: hex.length }));
       else entries.push({ algo, hex, fileName: m[2]?.trim() });
       continue;
     }
-    errors.push(`Couldn't read "${line.length > 48 ? `${line.slice(0, 48)}…` : line}" as a hash.`);
+    errors.push(t("Couldn't read \"{line}\" as a hash.", { line: line.length > 48 ? `${line.slice(0, 48)}…` : line }));
   }
   return { entries, errors };
 }

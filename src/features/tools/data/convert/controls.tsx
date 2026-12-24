@@ -5,6 +5,8 @@ import { ChevronDown } from "lucide-react";
 import { Field, Select } from "@/features/tools/core/ui";
 import { DELIMITERS, type QuoteStyle } from "../csv/csv-core";
 import { readDelimiter } from "./reformat";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const known = (d: string) => DELIMITERS.some((x) => x.value === d);
 
@@ -28,13 +30,14 @@ export function DelimiterPicker({
   /** Adds a "Same as input" entry, stored as "same". */
   allowSame?: boolean;
 }) {
+  const t = useT();
   const [custom, setCustom] = useState(!!value && value !== "same" && !known(value));
   const selectValue = custom ? "custom" : value === "" ? "auto" : value;
   const options = [
-    ...(allowAuto ? [{ value: "auto", label: "Detect" }] : []),
-    ...(allowSame ? [{ value: "same", label: "Same as input" }] : []),
+    ...(allowAuto ? [{ value: "auto", label: msg("Detect") }] : []),
+    ...(allowSame ? [{ value: "same", label: msg("Same as input") }] : []),
     ...DELIMITERS.map((d) => ({ value: d.value, label: d.label })),
-    { value: "custom", label: "Custom…" },
+    { value: "custom", label: msg("Custom…") },
   ];
   return (
     <Field label={label} htmlFor={id}>
@@ -55,7 +58,7 @@ export function DelimiterPicker({
         />
         {custom && (
           <input
-            aria-label={`${label}: custom character`}
+            aria-label={t("{label}: custom character", { label: t(label) })}
             value={value === "\t" ? "\\t" : value}
             maxLength={4}
             onChange={(e) => onChange(readDelimiter(e.target.value))}
@@ -68,14 +71,14 @@ export function DelimiterPicker({
 }
 
 export const QUOTE_OPTIONS: { value: QuoteStyle; label: string }[] = [
-  { value: "minimal", label: "Only when needed" },
-  { value: "all", label: "Every cell" },
-  { value: "nonnumeric", label: "Non-numeric cells" },
+  { value: "minimal", label: msg("Only when needed") },
+  { value: "all", label: msg("Every cell") },
+  { value: "nonnumeric", label: msg("Non-numeric cells") },
 ];
 
 export function QuotePicker({ id, value, onChange }: { id: string; value: QuoteStyle; onChange: (v: QuoteStyle) => void }) {
   return (
-    <Field label="Quotes" htmlFor={id}>
+    <Field label={msg("Quotes")} htmlFor={id}>
       <Select id={id} value={value} onChange={onChange} options={QUOTE_OPTIONS} />
     </Field>
   );
@@ -91,6 +94,7 @@ export function ColumnPicker({
   excluded: Set<string>;
   onChange: (excluded: Set<string>) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -109,7 +113,7 @@ export function ColumnPicker({
   const included = columns.filter((c) => !excluded.has(c)).length;
   return (
     <div ref={ref} className="relative min-w-0">
-      <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Columns</span>
+      <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Columns")}</span>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -117,17 +121,17 @@ export function ColumnPicker({
         disabled={!columns.length}
         className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-sm text-ink disabled:opacity-50"
       >
-        {columns.length ? `${included} of ${columns.length}` : "Paste JSON first"}
+        {columns.length ? t("{included} of {total}", { included, total: columns.length }) : t("Paste JSON first")}
         <ChevronDown size={14} />
       </button>
       {open && (
         <div className="absolute left-0 top-full z-30 mt-1 w-[min(300px,80vw)] rounded-xl border-2 border-ink bg-white p-2 shadow-chunky">
           <div className="mb-1 flex gap-2 border-b border-ink/15 pb-1.5">
             <button type="button" className="rounded px-2 py-0.5 text-xs font-bold hover:bg-butter-soft" onClick={() => onChange(new Set())}>
-              All
+              {t("All")}
             </button>
             <button type="button" className="rounded px-2 py-0.5 text-xs font-bold hover:bg-butter-soft" onClick={() => onChange(new Set(columns))}>
-              None
+              {t("None")}
             </button>
           </div>
           <ul className="kp-scroll max-h-64 space-y-0.5 overflow-auto">

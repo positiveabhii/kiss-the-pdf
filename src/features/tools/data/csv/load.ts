@@ -1,4 +1,8 @@
 import { decodeBytes, parseCsv, type ParsedCsv } from "./csv-core";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const EN: Translate = makeTranslate(undefined);
 
 /** A CSV loaded into memory, with where it came from. */
 export type LoadedCsv = ParsedCsv & { encoding: string; fileName: string; size: number };
@@ -58,7 +62,7 @@ function viaWorker(req: Omit<LoadRequest, "id">, onProgress?: (p: number) => voi
       w.removeEventListener("error", onError);
       worker?.terminate();
       worker = null;
-      reject(new Error(e.message || "The CSV parser stopped unexpectedly."));
+      reject(new Error(e.message || msg("The CSV parser stopped unexpectedly.")));
     };
     w.addEventListener("message", onMessage);
     w.addEventListener("error", onError);
@@ -68,9 +72,9 @@ function viaWorker(req: Omit<LoadRequest, "id">, onProgress?: (p: number) => voi
 }
 
 /** Reads and parses a CSV/TSV file (big files in a worker). */
-export async function loadCsvFile(file: File, opts: LoadOptions = {}, onProgress?: (p: number) => void): Promise<LoadedCsv> {
+export async function loadCsvFile(file: File, opts: LoadOptions = {}, onProgress?: (p: number) => void, t: Translate = EN): Promise<LoadedCsv> {
   if (file.size > MAX_BYTES) {
-    throw new Error(`This file is ${Math.round(file.size / 1048576)} MB. Browsers can hold about ${MAX_BYTES / 1048576} MB of CSV in a tab; split it first, or open it in a desktop tool.`);
+    throw new Error(t("This file is {size} MB. Browsers can hold about {max} MB of CSV in a tab; split it first, or open it in a desktop tool.", { size: Math.round(file.size / 1048576), max: MAX_BYTES / 1048576 }));
   }
   const bytes = await file.arrayBuffer();
   const header = opts.header !== false;

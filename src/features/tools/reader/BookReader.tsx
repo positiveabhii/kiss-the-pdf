@@ -13,6 +13,9 @@ import type { OpenBook } from "./book-types";
 import { openEpub } from "./epub";
 import { Reader } from "./Reader";
 import { openTxt } from "./txt-book";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 export const MAX_BOOK_BYTES = 200 * 1024 * 1024;
 const ACCEPT = ".pdf,.epub,.txt,application/pdf,application/epub+zip,text/plain";
@@ -39,6 +42,7 @@ interface PendingPdf {
 }
 
 export default function BookReader() {
+  const t = useT();
   const [book, setBook] = useState<OpenBook | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,8 +58,8 @@ export default function BookReader() {
       let title = stripExt(file.name);
       try {
         const meta = await doc.getMetadata();
-        const t = (meta.info as { Title?: unknown } | undefined)?.Title;
-        if (typeof t === "string" && t.trim().length > 1 && !/^untitled|^microsoft word/i.test(t.trim())) title = t.trim();
+        const metaTitle = (meta.info as { Title?: unknown } | undefined)?.Title;
+        if (typeof metaTitle === "string" && metaTitle.trim().length > 1 && !/^untitled|^microsoft word/i.test(metaTitle.trim())) title = metaTitle.trim();
       } catch {
         /* no metadata */
       }
@@ -68,7 +72,7 @@ export default function BookReader() {
         setLocked({ file, bytes, wrong: !!pw });
         return;
       }
-      throw new UserFacingError("This file couldn't be opened as a PDF. It may be damaged or not a real PDF.");
+      throw new UserFacingError(msg("This file couldn't be opened as a PDF. It may be damaged or not a real PDF."));
     }
   }, []);
 
@@ -77,31 +81,31 @@ export default function BookReader() {
       setError(null);
       setLocked(null);
       if (file.size > MAX_BOOK_BYTES) {
-        setError(`"${file.name}" is ${formatFileSize(file.size)}. Books up to ${formatFileSize(MAX_BOOK_BYTES)} open here.`);
+        setError(t('"{name}" is {size}. Books up to {limit} open here.', { name: file.name, size: formatFileSize(file.size), limit: formatFileSize(MAX_BOOK_BYTES) }));
         return;
       }
-      setBusy("Reading the file…");
+      setBusy(t("Reading the file…"));
       try {
         const bytes = await readFileBytes(file);
         const kind = sniffKind(bytes.subarray(0, 1024), file.name, file.type);
-        if (!kind) throw new UserFacingError(`"${file.name}" isn't a PDF, EPUB or plain-text file.`);
+        if (!kind) throw new UserFacingError(t('"{name}" isn\'t a PDF, EPUB or plain-text file.', { name: file.name }));
         if (kind === "pdf") {
-          setBusy("Opening the PDF…");
+          setBusy(t("Opening the PDF…"));
           await openPdf(file, bytes);
         } else if (kind === "epub") {
-          setBusy("Opening the EPUB…");
-          const flow = await openEpub(bytes, (done, total) => setBusy(`Preparing chapters… ${done} of ${total}`));
+          setBusy(t("Opening the EPUB…"));
+          const flow = await openEpub(bytes, (done, total) => setBusy(t("Preparing chapters… {done} of {total}", { done, total })));
           setBook({ ...flow, fileName: file.name, fileSize: file.size });
         } else {
           setBook({ ...openTxt(bytes, file.name), fileName: file.name, fileSize: file.size });
         }
       } catch (e) {
-        setError(e instanceof UserFacingError ? e.message : "This file couldn't be opened. It may be damaged.");
+        setError(e instanceof UserFacingError ? e.message : msg("This file couldn't be opened. It may be damaged."));
       } finally {
         setBusy(null);
       }
     },
-    [openPdf]
+    [openPdf, t]
   );
 
   if (book) return <Reader key={`${book.fileName}:${book.fileSize}`} book={book} onClose={() => setBook(null)} />;
@@ -114,31 +118,31 @@ export default function BookReader() {
           onSubmit={(e) => {
             e.preventDefault();
             if (!password) return;
-            setBusy("Opening the PDF…");
+            setBusy(t("Opening the PDF…"));
             void openPdf(locked.file, locked.bytes, password)
-              .catch((err: unknown) => setError(err instanceof Error ? err.message : "Couldn't open this PDF."))
+              .catch((err: unknown) => setError(err instanceof Error ? err.message : msg("Couldn't open this PDF.")))
               .finally(() => setBusy(null));
           }}
         >
           <div className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
-            <KeyRound size={18} aria-hidden="true" /> &ldquo;{locked.file.name}&rdquo; needs a password
+            <KeyRound size={18} aria-hidden="true" /> {t("“{name}” needs a password", { name: locked.file.name })}
           </div>
-          <p className="text-sm text-ink-soft">The password is checked here in your browser and isn&apos;t sent or saved anywhere.</p>
+          <p className="text-sm text-ink-soft">{t("The password is checked here in your browser and isn't sent or saved anywhere.")}</p>
           <input
             type="password"
             autoFocus
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            aria-label="PDF password"
+            aria-label={t("PDF password")}
             className="w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           />
-          {locked.wrong && <Notice tone="error">That password is incorrect. Check Caps Lock and try again.</Notice>}
+          {locked.wrong && <Notice tone="error">{t("That password is incorrect. Check Caps Lock and try again.")}</Notice>}
           <div className="flex flex-wrap gap-2">
             <PrimaryButton type="submit" className="!w-auto">
-              Open the book
+              {t("Open the book")}
             </PrimaryButton>
             <button type="button" onClick={() => setLocked(null)} className="rounded-full border-2 border-ink px-4 py-2 text-sm font-bold text-ink">
-              Choose another file
+              {t("Choose another file")}
             </button>
           </div>
         </form>
@@ -146,10 +150,10 @@ export default function BookReader() {
         <FileDropZone
           accept={ACCEPT}
           onFiles={(files) => files[0] && void open(files[0])}
-          onRejected={(files) => setError(`"${files[0]?.name ?? "That file"}" isn't a PDF, EPUB or TXT file.`)}
-          title="Open a book"
-          subtitle="Drop a PDF, EPUB or TXT file, or click to choose one"
-          formatsLabel="PDF · EPUB · TXT · up to 200 MB · stays on your device"
+          onRejected={(files) => setError(t('"{name}" isn\'t a PDF, EPUB or TXT file.', { name: files[0]?.name ?? t("That file") }))}
+          title={msg("Open a book")}
+          subtitle={msg("Drop a PDF, EPUB or TXT file, or click to choose one")}
+          formatsLabel={msg("PDF · EPUB · TXT · up to 200 MB · stays on your device")}
           disabled={!!busy}
         />
       )}
@@ -158,10 +162,11 @@ export default function BookReader() {
           <Loader2 size={16} className="animate-spin" aria-hidden="true" /> {busy}
         </div>
       )}
-      {error && <Notice tone="error">{error}</Notice>}
+      {error && <Notice tone="error">{t(error)}</Notice>}
       <Notice>
-        Opens as a book with two pages side by side and a page-turn animation. Press <b>F</b> for focus mode, <b>→</b> or <b>Space</b> to turn,
-        <b> M</b> for calm focus music and <b>?</b> for every shortcut. Your place is remembered on this device; the book itself is never uploaded or stored.
+        {rich(t("Opens as a book with two pages side by side and a page-turn animation. Press <b>F</b> for focus mode, <b>→</b> or <b>Space</b> to turn, <b>M</b> for calm focus music and <b>?</b> for every shortcut. Your place is remembered on this device; the book itself is never uploaded or stored."), {
+          b: (c) => <b>{c}</b>,
+        })}
       </Notice>
     </div>
   );

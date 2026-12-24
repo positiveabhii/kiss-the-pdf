@@ -11,6 +11,8 @@ import { drawScaled, makeCanvas } from "../shared/image-io";
 import { fitInside } from "./edit-core";
 import { ImagePicker, PreviewBox, useSingleImage } from "./edit-ui";
 import { asCssVariables, clampPx, formats, inkOn, sampleAt, type Picked } from "./picker-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const PREVIEW_SIDE = 1100;
 const LOUPE_CELLS = 11;
@@ -21,6 +23,7 @@ type Point = { x: number; y: number };
 
 /** Click or hover anywhere on an image to read the exact pixel colour, with a magnifier and a list of picked colours. */
 export default function ImageColorPicker() {
+  const t = useT();
   const [error, setError] = useState("");
   const [cursor, setCursor] = useState<Point | null>(null);
   const { img, open } = useSingleImage(setError, () => setCursor(null));
@@ -136,24 +139,24 @@ export default function ImageColorPicker() {
   return (
     <SplitTool
       wide
-      title="Colour picker"
+      title={t("Colour picker")}
       controls={
         <>
-          <ImagePicker hasImage={!!img} name={img?.file.name} onFiles={open} onError={setError} title="Choose an image, or paste one" />
+          <ImagePicker hasImage={!!img} name={img?.file.name} onFiles={open} onError={setError} title={msg("Choose an image, or paste one")} />
           <ErrorText>{error}</ErrorText>
           <SegmentedControl
-            label="Sample"
+            label={msg("Sample")}
             size="sm"
             value={size}
             onChange={setSize}
             options={[
-              { value: 1, label: "1 pixel" },
-              { value: 3, label: "3 × 3 average" },
-              { value: 5, label: "5 × 5 average" },
+              { value: 1, label: msg("1 pixel") },
+              { value: 3, label: msg("3 × 3 average") },
+              { value: 5, label: msg("5 × 5 average") },
             ]}
           />
           <div className="space-y-2">
-            <GroupLabel>Under the cursor</GroupLabel>
+            <GroupLabel>{t("Under the cursor")}</GroupLabel>
             <div className="flex items-start gap-3">
               <canvas ref={loupe} width={LOUPE_PX} height={LOUPE_PX} className="kp-checker shrink-0 rounded-lg border-2 border-ink" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-1.5" aria-live="polite">
@@ -168,17 +171,17 @@ export default function ImageColorPicker() {
                     </p>
                   </>
                 ) : (
-                  <p className="text-xs text-ink-muted">{img ? "Move over the image to magnify it. Click to keep a colour." : "Open an image to start."}</p>
+                  <p className="text-xs text-ink-muted">{img ? t("Move over the image to magnify it. Click to keep a colour.") : t("Open an image to start.")}</p>
                 )}
               </div>
             </div>
           </div>
           <div className="space-y-2 border-t-2 border-ink/10 pt-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <GroupLabel className="mr-auto">Picked · {picks.length}</GroupLabel>
-              <CopyButton text={allHex} label="Copy HEX list" />
-              <CopyButton text={picks.length ? asCssVariables([...picks].reverse()) : ""} label="Copy CSS" />
-              <SmallButton onClick={() => setPicks([])} disabled={!picks.length} ariaLabel="Clear picked colours">
+              <GroupLabel className="mr-auto">{t("Picked · {count}", { count: picks.length })}</GroupLabel>
+              <CopyButton text={allHex} label={msg("Copy HEX list")} />
+              <CopyButton text={picks.length ? asCssVariables([...picks].reverse()) : ""} label={msg("Copy CSS")} />
+              <SmallButton onClick={() => setPicks([])} disabled={!picks.length} ariaLabel={t("Clear picked colours")}>
                 <Trash2 size={13} />
               </SmallButton>
             </div>
@@ -195,10 +198,10 @@ export default function ImageColorPicker() {
                         <p className="truncate font-mono text-xs font-bold text-ink">{f.hex}</p>
                         <p className="truncate font-mono text-[10px] text-ink-muted">{f.rgb} · {f.hsl}</p>
                       </div>
-                      <CopyButton text={f.hex} label={`Copy ${f.hex}`} size="icon" />
-                      <CopyButton text={f.rgb} label="Copy RGB" size="icon" className="hidden sm:inline-flex" />
-                      <CopyButton text={f.hsl} label="Copy HSL" size="icon" className="hidden sm:inline-flex" />
-                      <button type="button" aria-label={`Remove ${f.hex}`} onClick={() => setPicks((l) => l.filter((_, j) => j !== i))} className="rounded-md p-1.5 hover:bg-coral-soft">
+                      <CopyButton text={f.hex} label={t("Copy {label}", { label: f.hex })} size="icon" />
+                      <CopyButton text={f.rgb} label={msg("Copy RGB")} size="icon" className="hidden sm:inline-flex" />
+                      <CopyButton text={f.hsl} label={msg("Copy HSL")} size="icon" className="hidden sm:inline-flex" />
+                      <button type="button" aria-label={t("Remove {name}", { name: f.hex })} onClick={() => setPicks((l) => l.filter((_, j) => j !== i))} className="rounded-md p-1.5 hover:bg-coral-soft">
                         <X size={14} />
                       </button>
                     </li>
@@ -206,13 +209,13 @@ export default function ImageColorPicker() {
                 })}
               </ul>
             ) : (
-              <p className="text-xs text-ink-muted">Colours you click appear here, newest first.</p>
+              <p className="text-xs text-ink-muted">{t("Colours you click appear here, newest first.")}</p>
             )}
           </div>
         </>
       }
     >
-      <Panel title={img ? `${img.file.name} · ${img.width} × ${img.height} px` : "Image"}>
+      <Panel title={img ? `${img.file.name} · ${img.width} × ${img.height} px` : msg("Image")}>
         {img ? (
           <div className="space-y-2">
             <PreviewBox>
@@ -220,7 +223,7 @@ export default function ImageColorPicker() {
                 ref={view}
                 tabIndex={0}
                 role="img"
-                aria-label="Image. Move the pointer or use the arrow keys to inspect a pixel; click or press Enter to keep its colour."
+                aria-label={t("Image. Move the pointer or use the arrow keys to inspect a pixel; click or press Enter to keep its colour.")}
                 className="block h-auto max-h-[66dvh] w-auto max-w-full cursor-crosshair touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 onPointerMove={(e) => setCursor(toImage(e))}
                 onPointerDown={(e) => setCursor(toImage(e))}
@@ -228,10 +231,10 @@ export default function ImageColorPicker() {
                 onKeyDown={onKey}
               />
             </PreviewBox>
-            <p className="text-[11px] text-ink-muted">Colours are read from the full-size image, not the scaled preview. Arrow keys move one pixel (Shift: ten); Enter keeps the colour.</p>
+            <p className="text-[11px] text-ink-muted">{t("Colours are read from the full-size image, not the scaled preview. Arrow keys move one pixel (Shift: ten); Enter keeps the colour.")}</p>
           </div>
         ) : (
-          <Notice>Open or paste a screenshot, photo or design. The image is read on this device only. For a palette of the main colours instead of one exact pixel, use the Color Extractor.</Notice>
+          <Notice>{t("Open or paste a screenshot, photo or design. The image is read on this device only. For a palette of the main colours instead of one exact pixel, use the Color Extractor.")}</Notice>
         )}
       </Panel>
     </SplitTool>

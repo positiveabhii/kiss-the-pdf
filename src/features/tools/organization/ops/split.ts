@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument, type PDFRef } from "pdf-lib";
 
 import { loadPdf, outputName, savePdf, UserFacingError } from "../../core/pdf-io";
@@ -28,7 +29,7 @@ export function splitGroups(mode: SplitMode, pageCount: number): RangeGroup[] {
       return Array.from({ length: pageCount }, (_, i) => ({ start: i + 1, end: i + 1 }));
     case "every": {
       const n = Math.floor(mode.size);
-      if (!Number.isFinite(n) || n < 1) throw new UserFacingError("Enter a number of pages of 1 or more.");
+      if (!Number.isFinite(n) || n < 1) throw new UserFacingError(msg("Enter a number of pages of 1 or more."));
       const groups: RangeGroup[] = [];
       for (let s = 1; s <= pageCount; s += n) groups.push({ start: s, end: Math.min(pageCount, s + n - 1) });
       return groups;

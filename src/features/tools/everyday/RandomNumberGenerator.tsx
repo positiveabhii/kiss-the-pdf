@@ -49,14 +49,14 @@ export default function RandomNumberGenerator() {
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
               <Chip key={p.label} onClick={() => setO((x) => ({ ...x, sort: "none", ...p.o }))}>
-                {p.label}
+                {t(p.label)}
               </Chip>
             ))}
           </div>
           <div className="grid grid-cols-3 gap-3">
-            {numField("min", "Min")}
-            {numField("max", "Max")}
-            {numField("count", "How many")}
+            {numField("min", msg("Min"))}
+            {numField("max", msg("Max"))}
+            {numField("count", msg("How many"))}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label={msg("Decimal places")} htmlFor="rn-dec">
@@ -92,7 +92,7 @@ export default function RandomNumberGenerator() {
           </div>
         ) : (
           <Notice>
-            {num(values.length === 1 && sep === "comma" ? o.count : values.length, 0)} numbers from {o.min} to {o.max}, drawn with crypto.getRandomValues without modulo bias. Every value is equally likely.
+            {t("{count} numbers from {min} to {max}, drawn with crypto.getRandomValues without modulo bias. Every value is equally likely.", { count: num(values.length === 1 && sep === "comma" ? o.count : values.length, 0), min: String(o.min), max: String(o.max) })}
           </Notice>
         )
       }

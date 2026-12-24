@@ -10,6 +10,8 @@ import { describeMethod } from "../ops/qpdf-args";
 import { inspectLock, unlockPdf, type LockState } from "../ops/qpdf-ops";
 import { PasswordInput } from "./PasswordInput";
 import { PermissionTable } from "./VerificationReport";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Inspection = { bytes: Uint8Array; state: LockState | null; error: string | null };
 
@@ -32,7 +34,7 @@ function LockInspector({
           onResult({
             bytes,
             state: null,
-            error: e instanceof Error ? e.message : "Could not read this file's encryption.",
+            error: e instanceof Error ? e.message : msg("Could not read this file's encryption."),
           });
         }
       });
@@ -44,6 +46,7 @@ function LockInspector({
 }
 
 export function UnlockTool({ variant }: { variant: "remove" | "decrypt" }) {
+  const t = useT();
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [password, setPassword] = useState("");
 
@@ -52,32 +55,30 @@ export function UnlockTool({ variant }: { variant: "remove" | "decrypt" }) {
   return (
     <SimplePdfTool
       acceptEncrypted
-      actionLabel={variant === "decrypt" ? "Decrypt PDF" : "Remove password"}
-      processingMessage="Unlocking…"
+      actionLabel={variant === "decrypt" ? msg("Decrypt PDF") : msg("Remove password")}
+      processingMessage={msg("Unlocking…")}
       onReset={() => {
         setPassword("");
         setInspection(null);
       }}
       intro={
         <Notice>
-          Only unlock files you own or are authorised to open. Everything happens in your browser —
-          the file and password are never uploaded.
+          {t("Only unlock files you own or are authorised to open. Everything happens in your browser — the file and password are never uploaded.")}
         </Notice>
       }
       validate={(doc) => {
-        if (!doc.encrypted) return "This PDF isn't password-protected.";
+        if (!doc.encrypted) return msg("This PDF isn't password-protected.");
         const ins = current(doc);
-        if (!ins) return "Checking the file…";
-        if (ins.error) return "This file's encryption couldn't be read.";
-        if (ins.state?.kind === "needs-password" && !password) return "Enter the password.";
+        if (!ins) return msg("Checking the file…");
+        if (ins.error) return msg("This file's encryption couldn't be read.");
+        if (ins.state?.kind === "needs-password" && !password) return msg("Enter the password.");
         return null;
       }}
       options={(doc) => {
         if (!doc.encrypted) {
           return (
             <Notice>
-              This PDF isn&apos;t password-protected or encrypted, so there&apos;s nothing to remove.
-              It already opens in any reader.
+              {t("This PDF isn't password-protected or encrypted, so there's nothing to remove. It already opens in any reader.")}
             </Notice>
           );
         }
@@ -87,32 +88,31 @@ export function UnlockTool({ variant }: { variant: "remove" | "decrypt" }) {
             <LockInspector doc={doc} onResult={setInspection} />
             {!ins && (
               <div className="flex items-center gap-2 text-xs text-ink-muted">
-                <Loader2 size={14} className="animate-spin" /> Checking how this PDF is protected…
+                <Loader2 size={14} className="animate-spin" /> {t("Checking how this PDF is protected…")}
               </div>
             )}
-            {ins?.error && <Notice tone="error">{ins.error}</Notice>}
+            {ins?.error && <Notice tone="error">{t(ins.error)}</Notice>}
             {ins?.state?.kind === "owner-only" && (
-              <OptionsPanel title="Restrictions only">
+              <OptionsPanel title={msg("Restrictions only")}>
                 <p className="text-sm text-ink-soft">
-                  This PDF opens without a password but carries restrictions (
-                  {describeMethod(ins.state.info.method)}). You can remove them — no password needed.
+                  {t("This PDF opens without a password but carries restrictions ({method}). You can remove them — no password needed.", { method: t(describeMethod(ins.state.info.method)) })}
                 </p>
                 {ins.state.info.permissions && <PermissionTable permissions={ins.state.info.permissions} />}
               </OptionsPanel>
             )}
             {ins?.state?.kind === "needs-password" && (
-              <OptionsPanel title="Password">
+              <OptionsPanel title={msg("Password")}>
                 <Field
-                  label="Password"
+                  label={msg("Password")}
                   htmlFor="unlock-pw"
-                  hint="Either the password used to open it, or the owner password."
+                  hint={msg("Either the password used to open it, or the owner password.")}
                 >
                   <PasswordInput id="unlock-pw" value={password} onChange={setPassword} autoFocus />
                 </Field>
                 {variant === "decrypt" && (
                   <p className="text-[11px] text-ink-muted">
-                    Encryption: {describeMethod(ins.state.info.method)}
-                    {ins.state.info.revision !== null ? ` (revision ${ins.state.info.revision})` : ""}
+                    {t("Encryption: {method}", { method: t(describeMethod(ins.state.info.method)) })}
+                    {ins.state.info.revision !== null ? ` ${t("(revision {revision})", { revision: String(ins.state.info.revision) })}` : ""}
                   </p>
                 )}
               </OptionsPanel>
@@ -130,13 +130,13 @@ export function UnlockTool({ variant }: { variant: "remove" | "decrypt" }) {
           data,
           fileName,
           title: ownerOnly
-            ? "Restrictions removed"
+            ? msg("Restrictions removed")
             : variant === "decrypt"
-              ? "PDF decrypted"
-              : "Password removed",
+              ? msg("PDF decrypted")
+              : msg("Password removed"),
           summary: ownerOnly
-            ? `${fileName} — no encryption and no restrictions left.`
-            : `${fileName} — opens without a password now.`,
+            ? t("{name} — no encryption and no restrictions left.", { name: fileName })
+            : t("{name} — opens without a password now.", { name: fileName }),
         };
       }}
     />

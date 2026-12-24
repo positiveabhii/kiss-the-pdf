@@ -10,11 +10,14 @@ import { formatLossless } from "./json-lossless";
 import { parseJsonLoc as parseJson } from "@/features/tools/data/json/validate";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { explainJsonAction, fixJsonAction } from "./json-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const SAMPLE = `{"name":"KissThePDF","free":true,"tools":["merge","split","compress"],"limits":null,"stats":{"categories":14,"uploads":0}}`;
 
 /** Beautify / minify / validate JSON with exact error locations. */
 export default function JsonFormatter({ mode = "2" }: { mode?: string }) {
+  const t = useT();
   const [indent, setIndent] = useState<Indent>((["2", "4", "tab", "min"].includes(mode) ? mode : "2") as Indent);
   const [sorted, setSorted] = useState(false);
   // The shell owns the input; mirror it (and the parse error) for AI assist, and remount to replace it.
@@ -38,19 +41,27 @@ export default function JsonFormatter({ mode = "2" }: { mode?: string }) {
       return {
         output,
         note: [
-          `Valid JSON. ${diff > 0 ? `${bytes(diff)} smaller` : diff < 0 ? `${bytes(-diff)} larger` : "Same size"} than the input.`,
-          report.bigNumbers.length
-            ? `${report.bigNumbers.length === 1 ? "1 number is" : `${report.bigNumbers.length} numbers are`} too large for JavaScript (above 9,007,199,254,740,991) and kept exactly as written; many apps will round ${report.bigNumbers.length === 1 ? "it" : "them"}.`
-            : "",
+          diff > 0
+            ? t("Valid JSON. {size} smaller than the input.", { size: bytes(diff) })
+            : diff < 0
+              ? t("Valid JSON. {size} larger than the input.", { size: bytes(-diff) })
+              : t("Valid JSON. Same size as the input."),
+          report.bigNumbers.length === 1
+            ? t("1 number is too large for JavaScript (above 9,007,199,254,740,991) and kept exactly as written; many apps will round it.")
+            : report.bigNumbers.length
+              ? t("{count} numbers are too large for JavaScript (above 9,007,199,254,740,991) and kept exactly as written; many apps will round them.", { count: report.bigNumbers.length })
+              : "",
           report.duplicateKeys.length
-            ? `Repeated key${report.duplicateKeys.length === 1 ? "" : "s"} ${report.duplicateKeys.slice(0, 3).map((k) => `"${k}"`).join(", ")}${report.duplicateKeys.length > 3 ? "…" : ""} kept as written; most parsers keep only the last value.`
+            ? t(report.duplicateKeys.length === 1 ? msg("Repeated key {keys} kept as written; most parsers keep only the last value.") : msg("Repeated keys {keys} kept as written; most parsers keep only the last value."), {
+                keys: report.duplicateKeys.slice(0, 3).map((k) => `"${k}"`).join(", ") + (report.duplicateKeys.length > 3 ? "…" : ""),
+              })
             : "",
         ]
           .filter(Boolean)
           .join(" "),
       };
     },
-    [indent, sorted]
+    [indent, sorted, t]
   );
 
   return (
@@ -60,26 +71,26 @@ export default function JsonFormatter({ mode = "2" }: { mode?: string }) {
       transform={transform}
       sample={SAMPLE}
       inputLabel="JSON"
-      outputLabel={indent === "min" ? "Minified" : "Formatted"}
-      inputPlaceholder='Paste JSON, e.g. {"hello":"world"}'
+      outputLabel={indent === "min" ? msg("Minified") : msg("Formatted")}
+      inputPlaceholder={msg('Paste JSON, e.g. {"hello":"world"}')}
       outputFileName="formatted.json"
       outputMime="application/json"
       acceptFile=".json,application/json,text/plain"
       options={
         <>
           <SegmentedControl
-            label="Indentation"
+            label={msg("Indentation")}
             size="sm"
             value={indent}
             onChange={setIndent}
             options={[
-              { value: "2", label: "2 spaces" },
-              { value: "4", label: "4 spaces" },
-              { value: "tab", label: "Tabs" },
-              { value: "min", label: "Minify" },
+              { value: "2", label: msg("2 spaces") },
+              { value: "4", label: msg("4 spaces") },
+              { value: "tab", label: msg("Tabs") },
+              { value: "min", label: msg("Minify") },
             ]}
           />
-          <Checkbox id="json-sort" label="Sort keys A–Z" checked={sorted} onChange={setSorted} />
+          <Checkbox id="json-sort" label={msg("Sort keys A–Z")} checked={sorted} onChange={setSorted} />
           <AiAssist
             className="ml-auto"
             initialAction={current.error ? "fix" : "explain"}

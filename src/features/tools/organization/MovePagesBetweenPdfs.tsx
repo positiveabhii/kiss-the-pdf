@@ -1,5 +1,8 @@
 "use client";
 
+import { errorText } from "./ops/errors";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, Undo2 } from "lucide-react";
 
@@ -43,6 +46,7 @@ function isPristine(lists: Lists, a: OpenedPdf | null, b: OpenedPdf | null) {
 
 /** Two PDFs side by side: move or copy pages between them, then download both. */
 export default function MovePagesBetweenPdfs() {
+  const t = useT();
   const [pdfA, setPdfA] = useState<OpenedPdf | null>(null);
   const [pdfB, setPdfB] = useState<OpenedPdf | null>(null);
   const [lists, setLists] = useState<Lists>({ a: [], b: [] });
@@ -68,7 +72,7 @@ export default function MovePagesBetweenPdfs() {
   };
 
   const { view, execute, error } = useToolRun({
-    processingMessage: "Building both PDFs…",
+    processingMessage: msg("Building both PDFs…"),
     onStartOver: () => {
       setPdfA(null);
       setPdfB(null);
@@ -95,20 +99,20 @@ export default function MovePagesBetweenPdfs() {
       if (from === 0) setSelA(new Set());
       else setSelB(new Set());
     } catch (err) {
-      setEditError(err instanceof UserFacingError ? err.message : String(err));
+      setEditError(err instanceof UserFacingError ? errorText(err, t) : String(err));
     }
   };
 
   const tilesFor = (list: PageRef[]): SortableTile[] =>
     list.map((p) => {
-      const t = p.source === 0 ? thumbsA : thumbsB;
+      const thumbs = p.source === 0 ? thumbsA : thumbsB;
       const name = SIDE_NAME[p.source];
       return {
         id: p.id,
-        label: `Page ${p.index + 1} of ${name}`,
-        caption: `${name} · p. ${p.index + 1}`,
-        thumb: t.thumbs.get(p.index + 1),
-        onVisible: () => t.request(p.index + 1),
+        label: t("Page {n} of {name}", { n: p.index + 1, name }),
+        caption: `${name} · ${t("p. {n}", { n: p.index + 1 })}`,
+        thumb: thumbs.thumbs.get(p.index + 1),
+        onVisible: () => thumbs.request(p.index + 1),
       };
     });
 
@@ -131,8 +135,13 @@ export default function MovePagesBetweenPdfs() {
           { fileName: nameB, data: outB },
         ],
         zipName: "moved-pages.zip",
-        title: "Both PDFs updated",
-        summary: `${pdfA!.file.name}: ${lists.a.length} pages · ${pdfB!.file.name}: ${lists.b.length} pages.`,
+        title: msg("Both PDFs updated"),
+        summary: t("{fileA}: {countA} pages · {fileB}: {countB} pages.", {
+          fileA: pdfA!.file.name,
+          countA: lists.a.length,
+          fileB: pdfB!.file.name,
+          countB: lists.b.length,
+        }),
       };
     });
 
@@ -143,7 +152,7 @@ export default function MovePagesBetweenPdfs() {
     const setSel = side === 0 ? setSelA : setSelB;
     const otherName = SIDE_NAME[side === 0 ? 1 : 0];
     return (
-      <section className="min-w-0 p-3 bg-white border border-slate-200 rounded-lg space-y-3" aria-label={`PDF ${SIDE_NAME[side]}`}>
+      <section className="min-w-0 p-3 bg-white border border-slate-200 rounded-lg space-y-3" aria-label={t("PDF {name}", { name: SIDE_NAME[side] })}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-slate-900 truncate" title={pdf.file.name}>
@@ -151,24 +160,30 @@ export default function MovePagesBetweenPdfs() {
               {pdf.file.name}
             </p>
             <p className="text-[11px] font-mono text-slate-500 mt-0.5">
-              {list.length} pages · {sel.size} selected
+              {t("{count} pages · {selected} selected", { count: list.length, selected: sel.size })}
             </p>
           </div>
           <div className="flex gap-1.5">
-            <SecondaryButton onClick={() => setSel(new Set(list.map((p) => p.id)))}>All</SecondaryButton>
+            <SecondaryButton onClick={() => setSel(new Set(list.map((p) => p.id)))}>{t("All")}</SecondaryButton>
             <SecondaryButton onClick={() => setSel(new Set())} disabled={!sel.size}>
-              None
+              {t("None")}
             </SecondaryButton>
           </div>
         </div>
         <PrimaryButton onClick={() => transfer(side)} disabled={!sel.size} className="py-2! text-xs!">
           {side === 1 && <ArrowLeft size={14} aria-hidden="true" />}
-          {mode === "move" ? "Move" : "Copy"} {sel.size || ""} selected to {otherName}
+          {mode === "move"
+            ? sel.size
+              ? t("Move {count} selected to {name}", { count: sel.size, name: otherName })
+              : t("Move selected to {name}", { name: otherName })
+            : sel.size
+              ? t("Copy {count} selected to {name}", { count: sel.size, name: otherName })
+              : t("Copy selected to {name}", { name: otherName })}
           {side === 0 && <ArrowRight size={14} aria-hidden="true" />}
         </PrimaryButton>
         <div className="max-h-[70vh] overflow-y-auto pr-1">
           <SortablePageGrid
-            ariaLabel={`Pages of PDF ${SIDE_NAME[side]}`}
+            ariaLabel={t("Pages of PDF {name}", { name: SIDE_NAME[side] })}
             tiles={tilesFor(list)}
             selected={sel}
             onSelectionChange={setSel}
@@ -189,8 +204,8 @@ export default function MovePagesBetweenPdfs() {
     <div className="w-full min-w-0 space-y-5">
       <div className="grid gap-4 md:grid-cols-2">
         <PdfFileSlot
-          label="PDF A"
-          title="Select PDF A"
+          label={msg("PDF A")}
+          title={msg("Select PDF A")}
           value={pdfA}
           onChange={(pdf) => {
             setPdfA(pdf);
@@ -198,8 +213,8 @@ export default function MovePagesBetweenPdfs() {
           }}
         />
         <PdfFileSlot
-          label="PDF B"
-          title="Select PDF B"
+          label={msg("PDF B")}
+          title={msg("Select PDF B")}
           value={pdfB}
           onChange={(pdf) => {
             setPdfB(pdf);
@@ -212,28 +227,28 @@ export default function MovePagesBetweenPdfs() {
         <>
           <div className="p-3 bg-white border border-slate-200 rounded-lg flex flex-wrap items-end gap-4">
             <SegmentedControl<TransferMode>
-              label="Action"
+              label={msg("Action")}
               value={mode}
               onChange={setMode}
               options={[
-                { value: "move", label: "Move" },
-                { value: "copy", label: "Copy" },
+                { value: "move", label: msg("Move") },
+                { value: "copy", label: msg("Copy") },
               ]}
             />
-            <Field label="Place in the other PDF" htmlFor="move-position">
+            <Field label={msg("Place in the other PDF")} htmlFor="move-position">
               <Select<TransferPosition>
                 id="move-position"
                 value={position}
                 onChange={setPosition}
                 options={[
-                  { value: "end", label: "At the end" },
-                  { value: "start", label: "At the start" },
-                  { value: "after", label: "After page…" },
+                  { value: "end", label: msg("At the end") },
+                  { value: "start", label: msg("At the start") },
+                  { value: "after", label: msg("After page…") },
                 ]}
               />
             </Field>
             {position === "after" && (
-              <Field label="Page" htmlFor="move-after">
+              <Field label={msg("Page")} htmlFor="move-after">
                 <NumberInput id="move-after" value={afterPage} min={1} max={maxAfter} step={1} onChange={(v) => setAfterPage(Math.round(v))} />
               </Field>
             )}
@@ -247,25 +262,25 @@ export default function MovePagesBetweenPdfs() {
                 }}
                 disabled={!history.length}
               >
-                <Undo2 size={13} aria-hidden="true" /> Undo
+                <Undo2 size={13} aria-hidden="true" /> {t("Undo")}
               </SecondaryButton>
               <SecondaryButton onClick={() => resetAll(pdfA, pdfB)} disabled={pristine}>
-                <RotateCcw size={13} aria-hidden="true" /> Reset
+                <RotateCcw size={13} aria-hidden="true" /> {t("Reset")}
               </SecondaryButton>
             </div>
           </div>
           {editError && <Notice tone="error">{editError}</Notice>}
           <p className="text-[11px] text-slate-500">
-            Select pages in one PDF, then move or copy them to the other. Drag (or Alt+←/→) to reorder within a PDF.
+            {t("Select pages in one PDF, then move or copy them to the other. Drag (or Alt+←/→) to reorder within a PDF.")}
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             {panel(0)}
             {panel(1)}
           </div>
           <PrimaryButton onClick={() => void download()} disabled={pristine}>
-            Save both PDFs
+            {t("Save both PDFs")}
           </PrimaryButton>
-          {pristine && <p className="text-[11px] text-slate-500 text-center -mt-2">Move or copy at least one page first.</p>}
+          {pristine && <p className="text-[11px] text-slate-500 text-center -mt-2">{t("Move or copy at least one page first.")}</p>}
         </>
       )}
       {error && <Notice tone="error">{error}</Notice>}

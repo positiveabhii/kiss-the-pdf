@@ -6,6 +6,7 @@
  * "cacheable" marks codes that are heuristically cacheable by default
  * (RFC 9110 §15.1; 451 per RFC 7725). Unofficial codes name the vendor in `vendor`.
  */
+import { msg } from "@/i18n/msg";
 export type Retry = "no" | "yes" | "after" | "idempotent" | "n/a";
 
 export type StatusCode = {
@@ -20,11 +21,11 @@ export type StatusCode = {
 };
 
 export const RETRY_LABEL: Record<Retry, string> = {
-  no: "Don't retry unchanged",
-  yes: "Retry with backoff",
-  after: "Retry later (honour Retry-After)",
-  idempotent: "Retry idempotent requests only",
-  "n/a": "Not an error",
+  no: msg("Don't retry unchanged"),
+  yes: msg("Retry with backoff"),
+  after: msg("Retry later (honour Retry-After)"),
+  idempotent: msg("Retry idempotent requests only"),
+  "n/a": msg("Not an error"),
 };
 
 export const STATUS_CODES: StatusCode[] = [
@@ -110,12 +111,12 @@ export const STATUS_CODES: StatusCode[] = [
 export type StatusClass = "1" | "2" | "3" | "4" | "5" | "x";
 
 export const CLASS_LABEL: Record<StatusClass, string> = {
-  "1": "1xx Informational",
-  "2": "2xx Success",
-  "3": "3xx Redirection",
-  "4": "4xx Client error",
-  "5": "5xx Server error",
-  x: "Unofficial",
+  "1": msg("1xx Informational"),
+  "2": msg("2xx Success"),
+  "3": msg("3xx Redirection"),
+  "4": msg("4xx Client error"),
+  "5": msg("5xx Server error"),
+  x: msg("Unofficial"),
 };
 
 export function classOf(c: StatusCode): StatusClass {

@@ -14,15 +14,15 @@ type City = { zone: string; label: string };
 
 const STORE_KEY = "kp-world-clock";
 const DEFAULT: City[] = [
-  { zone: "America/Los_Angeles", label: msg("Los Angeles") },
-  { zone: "America/New_York", label: msg("New York") },
-  { zone: "Europe/London", label: msg("London") },
-  { zone: "Europe/Berlin", label: msg("Berlin") },
-  { zone: "Asia/Dubai", label: msg("Dubai") },
-  { zone: "Asia/Kolkata", label: msg("New Delhi") },
-  { zone: "Asia/Singapore", label: msg("Singapore") },
-  { zone: "Asia/Tokyo", label: msg("Tokyo") },
-  { zone: "Australia/Sydney", label: msg("Sydney") },
+  { zone: "America/Los_Angeles", label: "Los Angeles" },
+  { zone: "America/New_York", label: "New York" },
+  { zone: "Europe/London", label: "London" },
+  { zone: "Europe/Berlin", label: "Berlin" },
+  { zone: "Asia/Dubai", label: "Dubai" },
+  { zone: "Asia/Kolkata", label: "New Delhi" },
+  { zone: "Asia/Singapore", label: "Singapore" },
+  { zone: "Asia/Tokyo", label: "Tokyo" },
+  { zone: "Australia/Sydney", label: "Sydney" },
 ];
 
 function load(): City[] {
@@ -77,7 +77,7 @@ export default function WorldClock() {
 
   if (!now) return null;
   const homeOff = zoneOffset(now, home);
-  const all: (City & { home?: boolean })[] = [{ zone: home, label: `${zoneLabel(home)} (you)`, home: true }, ...cities.filter((c) => c.zone !== home || c.label !== zoneLabel(home))];
+  const all: (City & { home?: boolean })[] = [{ zone: home, label: t("{city} (you)", { city: zoneLabel(home) }), home: true }, ...cities.filter((c) => c.zone !== home || c.label !== zoneLabel(home))];
   const timeFmt = (zone: string) => new Intl.DateTimeFormat(undefined, { timeZone: zone, hour: "numeric", minute: "2-digit", second: seconds ? "2-digit" : undefined, hour12: h12 });
   const dateFmt = (zone: string) => new Intl.DateTimeFormat(undefined, { timeZone: zone, weekday: "short", day: "numeric", month: "short" });
   const summary = all.map((c) => `${c.label}: ${timeFmt(c.zone).format(new Date(now))}, ${dateFmt(c.zone).format(new Date(now))} (${zoneAbbr(now, c.zone)})`).join("\n");
@@ -117,10 +117,10 @@ export default function WorldClock() {
                 <p className="truncate font-mono text-[10.5px] text-ink-soft">
                   {dateFmt(c.zone).format(new Date(now))} · {zoneTag(now, c.zone)}
                 </p>
-                {!c.home && <p className="font-mono text-[10.5px] font-bold text-ink-muted">{diff === 0 ? t("Same time as you") : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} h from you`}</p>}
+                {!c.home && <p className="font-mono text-[10.5px] font-bold text-ink-muted">{diff === 0 ? t("Same time as you") : t("{diff} h from you", { diff: `${diff > 0 ? "+" : "−"}${Math.abs(diff)}` })}</p>}
               </div>
               {!c.home && (
-                <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setCities((l) => l.filter((x) => x !== c))} className="self-start rounded p-1 text-ink-muted opacity-60 hover:bg-coral-soft hover:text-ink group-hover:opacity-100">
+                <button type="button" aria-label={t("Remove {name}", { name: c.label })} onClick={() => setCities((l) => l.filter((x) => x !== c))} className="self-start rounded p-1 text-ink-muted opacity-60 hover:bg-coral-soft hover:text-ink group-hover:opacity-100">
                   <X size={14} />
                 </button>
               )}

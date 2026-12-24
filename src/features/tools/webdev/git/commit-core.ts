@@ -3,18 +3,22 @@
  * quoting for the matching `git commit` command.
  */
 
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
+const en: Translate = makeTranslate(undefined);
 export const COMMIT_TYPES: { type: string; desc: string; bump: string }[] = [
-  { type: "feat", desc: "A new feature for users", bump: "minor" },
-  { type: "fix", desc: "A bug fix for users", bump: "patch" },
-  { type: "docs", desc: "Documentation only", bump: "none" },
-  { type: "style", desc: "Formatting, whitespace, semicolons; no code change", bump: "none" },
-  { type: "refactor", desc: "Code change that neither fixes a bug nor adds a feature", bump: "none" },
-  { type: "perf", desc: "A change that improves performance", bump: "patch" },
-  { type: "test", desc: "Adding or correcting tests", bump: "none" },
-  { type: "build", desc: "Build system or dependencies (npm, webpack, Gradle)", bump: "none" },
-  { type: "ci", desc: "CI configuration and scripts (GitHub Actions, CircleCI)", bump: "none" },
-  { type: "chore", desc: "Maintenance that doesn't touch src or tests", bump: "none" },
-  { type: "revert", desc: "Reverts a previous commit", bump: "patch" },
+  { type: "feat", desc: msg("A new feature for users"), bump: "minor" },
+  { type: "fix", desc: msg("A bug fix for users"), bump: "patch" },
+  { type: "docs", desc: msg("Documentation only"), bump: "none" },
+  { type: "style", desc: msg("Formatting, whitespace, semicolons; no code change"), bump: "none" },
+  { type: "refactor", desc: msg("Code change that neither fixes a bug nor adds a feature"), bump: "none" },
+  { type: "perf", desc: msg("A change that improves performance"), bump: "patch" },
+  { type: "test", desc: msg("Adding or correcting tests"), bump: "none" },
+  { type: "build", desc: msg("Build system or dependencies (npm, webpack, Gradle)"), bump: "none" },
+  { type: "ci", desc: msg("CI configuration and scripts (GitHub Actions, CircleCI)"), bump: "none" },
+  { type: "chore", desc: msg("Maintenance that doesn't touch src or tests"), bump: "none" },
+  { type: "revert", desc: msg("Reverts a previous commit"), bump: "patch" },
 ];
 
 export type CommitInput = {
@@ -110,22 +114,22 @@ const NOT_IMPERATIVE = /^(added|adds|adding|fixed|fixes|fixing|updated|updates|u
 
 export type Lint = { level: "error" | "warning"; message: string };
 
-export function lint(c: CommitInput): Lint[] {
+export function lint(c: CommitInput, t: Translate = en): Lint[] {
   const out: Lint[] = [];
   const subject = c.subject.trim();
   const h = header(c);
-  if (!c.type) out.push({ level: "error", message: "Pick a type." });
-  if (!subject) out.push({ level: "error", message: "Write a short description (the subject)." });
-  if (c.scope.trim() && !/^[\w./-]+(?:,[\w./-]+)*$/.test(c.scope.trim())) out.push({ level: "warning", message: "Scopes are usually a single word or path, like api or auth/session (no spaces)." });
-  if (subject && /[.。]$/.test(subject)) out.push({ level: "warning", message: "Drop the full stop at the end of the subject." });
-  if (subject && /^[A-Z][a-z]/.test(subject)) out.push({ level: "warning", message: "Most projects (and commitlint's default) start the subject in lower case." });
-  if (subject && NOT_IMPERATIVE.test(subject)) out.push({ level: "warning", message: `Use the imperative mood ("add", "fix", "update") rather than "${subject.split(/\s/)[0]}": the subject should complete "If applied, this commit will…".` });
-  if (h.length > 100) out.push({ level: "error", message: `The header is ${h.length} characters; commitlint rejects headers over 100.` });
-  else if (h.length > 72) out.push({ level: "warning", message: `The header is ${h.length} characters. Keep it to 72 or fewer so it isn't cut off in git log and on GitHub.` });
-  if (c.breaking && !c.breakingNote.trim()) out.push({ level: "warning", message: "Add a BREAKING CHANGE note that tells users what to change." });
+  if (!c.type) out.push({ level: "error", message: t("Pick a type.") });
+  if (!subject) out.push({ level: "error", message: t("Write a short description (the subject).") });
+  if (c.scope.trim() && !/^[\w./-]+(?:,[\w./-]+)*$/.test(c.scope.trim())) out.push({ level: "warning", message: t("Scopes are usually a single word or path, like api or auth/session (no spaces).") });
+  if (subject && /[.。]$/.test(subject)) out.push({ level: "warning", message: t("Drop the full stop at the end of the subject.") });
+  if (subject && /^[A-Z][a-z]/.test(subject)) out.push({ level: "warning", message: t("Most projects (and commitlint's default) start the subject in lower case.") });
+  if (subject && NOT_IMPERATIVE.test(subject)) out.push({ level: "warning", message: t("Use the imperative mood (\"add\", \"fix\", \"update\") rather than \"{word}\": the subject should complete \"If applied, this commit will…\".", { word: subject.split(/\s/)[0] }) });
+  if (h.length > 100) out.push({ level: "error", message: t("The header is {length} characters; commitlint rejects headers over 100.", { length: h.length }) });
+  else if (h.length > 72) out.push({ level: "warning", message: t("The header is {length} characters. Keep it to 72 or fewer so it isn't cut off in git log and on GitHub.", { length: h.length }) });
+  if (c.breaking && !c.breakingNote.trim()) out.push({ level: "warning", message: t("Add a BREAKING CHANGE note that tells users what to change.") });
   if (c.coAuthors.trim()) {
     for (const line of c.coAuthors.split("\n").map((s) => s.trim()).filter(Boolean)) {
-      if (!/^.+\s<[^<>\s]+@[^<>\s]+>$/.test(line)) out.push({ level: "warning", message: `Co-author "${line}" should look like: Name <email@example.com>.` });
+      if (!/^.+\s<[^<>\s]+@[^<>\s]+>$/.test(line)) out.push({ level: "warning", message: t("Co-author \"{line}\" should look like: Name <email@example.com>.", { line }) });
     }
   }
   return out;

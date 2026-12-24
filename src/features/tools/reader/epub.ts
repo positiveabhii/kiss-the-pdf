@@ -9,6 +9,7 @@ import { UserFacingError } from "../core/pdf-io";
 import type { FlowBook, FlowChapter, TocEntry } from "./book-types";
 import { extractFontFaces, guessMime, isExternal, resolveHref, rewriteCssUrls, scopeBookCss, splitFragment } from "./epub-paths";
 import { collectRefs, sanitizeTree } from "./sanitize";
+import { msg } from "@/i18n/msg";
 
 const OPS = "http://www.idpf.org/2007/ops";
 const FONT_OBFUSCATION = ["http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC"];
@@ -53,7 +54,7 @@ export async function openEpub(bytes: Uint8Array, onProgress?: (done: number, to
   try {
     zip = await JSZip.loadAsync(bytes);
   } catch {
-    throw new UserFacingError("This file couldn't be opened as an EPUB. It may be damaged, or not really an EPUB.");
+    throw new UserFacingError(msg("This file couldn't be opened as an EPUB. It may be damaged, or not really an EPUB."));
   }
 
   // Package document.
@@ -62,7 +63,7 @@ export async function openEpub(bytes: Uint8Array, onProgress?: (done: number, to
   if (container) opfPath = byLocalName(parseXml(container), "rootfile")[0]?.getAttribute("full-path") ?? null;
   if (!opfPath) opfPath = Object.keys(zip.files).find((p) => p.toLowerCase().endsWith(".opf")) ?? null;
   const opfText = opfPath ? await readText(zip, opfPath) : null;
-  if (!opfPath || !opfText) throw new UserFacingError("This EPUB has no package file (content.opf), so its chapters can't be found.");
+  if (!opfPath || !opfText) throw new UserFacingError(msg("This EPUB has no package file (content.opf), so its chapters can't be found."));
   const opf = parseXml(opfText);
 
   // DRM: anything encrypted other than obfuscated fonts can't be read.
@@ -75,7 +76,7 @@ export async function openEpub(bytes: Uint8Array, onProgress?: (done: number, to
       if (FONT_OBFUSCATION.includes(alg)) obfuscatedFonts.add(resolveHref("", uri) ?? uri);
       else
         throw new UserFacingError(
-          "This EPUB is copy-protected (DRM), so its text is encrypted and can only be opened in the store's own reading app."
+          msg("This EPUB is copy-protected (DRM), so its text is encrypted and can only be opened in the store's own reading app.")
         );
     }
   }
@@ -105,7 +106,7 @@ export async function openEpub(bytes: Uint8Array, onProgress?: (done: number, to
   const spineItems = byLocalName(opf, "itemref")
     .map((r) => manifest.get(r.getAttribute("idref") ?? ""))
     .filter((m): m is ManifestItem => !!m && /html|xml/i.test(m.mediaType) && !/ncx/i.test(m.mediaType));
-  if (spineItems.length === 0) throw new UserFacingError("This EPUB lists no chapters to read.");
+  if (spineItems.length === 0) throw new UserFacingError(msg("This EPUB lists no chapters to read."));
 
   // Resources.
   const blobUrls: string[] = [];
@@ -206,7 +207,7 @@ export async function openEpub(bytes: Uint8Array, onProgress?: (done: number, to
     if (i % 4 === 3) await yieldToBrowser();
   }
   onProgress?.(spineItems.length, spineItems.length);
-  if (chapters.length === 0) throw new UserFacingError("This EPUB's chapters couldn't be read. The file may be damaged.");
+  if (chapters.length === 0) throw new UserFacingError(msg("This EPUB's chapters couldn't be read. The file may be damaged."));
 
   // Contents: EPUB 3 nav document, else EPUB 2 NCX.
   const chapterOf = new Map(chapters.map((c, i) => [c.path, i]));

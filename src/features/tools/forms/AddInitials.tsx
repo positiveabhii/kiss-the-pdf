@@ -18,23 +18,20 @@ import { fetchHandFontTtf, HAND_FONTS, handFontCss, useHandFonts } from "./compo
 import { handId, INITIALS_STYLES, type InitialsFace, type InitialsStyle } from "./components/initials-styles";
 import { clampToPage, cornerRect, type Corner } from "./ops/geometry";
 import { cornerPlacements, stampImage, stampTextInCorner, type InitialsFont } from "./ops/stamp";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const CORNERS: { value: Corner; label: string }[] = [
-  { value: "top-left", label: "Top left" },
-  { value: "top-right", label: "Top right" },
-  { value: "bottom-left", label: "Bottom left" },
-  { value: "bottom-right", label: "Bottom right" },
+  { value: "top-left", label: msg("Top left") },
+  { value: "top-right", label: msg("Top right") },
+  { value: "bottom-left", label: msg("Bottom left") },
+  { value: "bottom-right", label: msg("Bottom right") },
 ];
 
 const FONTS: { value: InitialsFont; label: string; css: string }[] = [
-  { value: "times-italic", label: "Serif italic", css: "italic bold {s}px 'Times New Roman', Times, serif" },
-  { value: "helvetica-bold", label: "Sans bold", css: "bold {s}px Helvetica, Arial, sans-serif" },
-  { value: "courier", label: "Mono", css: "bold {s}px 'Courier New', Courier, monospace" },
-];
-
-const FACE_OPTIONS: { value: InitialsFace; label: string }[] = [
-  ...FONTS.map((f) => ({ value: f.value as InitialsFace, label: f.label })),
-  ...HAND_FONTS.map((f) => ({ value: `hand:${f.id}` as InitialsFace, label: `${f.label} (handwriting)` })),
+  { value: "times-italic", label: msg("Serif italic"), css: "italic bold {s}px 'Times New Roman', Times, serif" },
+  { value: "helvetica-bold", label: msg("Sans bold"), css: "bold {s}px Helvetica, Arial, sans-serif" },
+  { value: "courier", label: msg("Mono"), css: "bold {s}px 'Courier New', Courier, monospace" },
 ];
 
 /** Handwriting faces draw small for their point size; give them more of the box. */
@@ -85,6 +82,11 @@ function InitialsThumb({ style, text }: { style: InitialsStyle; text: string }) 
 }
 
 export default function AddInitials() {
+  const t = useT();
+  const faceOptions: { value: InitialsFace; label: string }[] = [
+    ...FONTS.map((f) => ({ value: f.value as InitialsFace, label: f.label })),
+    ...HAND_FONTS.map((f) => ({ value: `hand:${f.id}` as InitialsFace, label: t("{font} (handwriting)", { font: f.label }) })),
+  ];
   const [mode, setMode] = useState<"type" | "draw">("type");
   const [text, setText] = useState("");
   const [face, setFace] = useState<InitialsFace>(INITIALS_STYLES[0].face);
@@ -124,11 +126,11 @@ export default function AddInitials() {
   return (
     <SimplePdfTool
       preview
-      actionLabel="Add initials"
-      processingMessage="Adding initials…"
+      actionLabel={msg("Add initials")}
+      processingMessage={msg("Adding initials…")}
       onReset={() => setPage(1)}
       validate={(doc) => {
-        if (!ready) return mode === "type" ? "Enter your initials." : "Draw your initials.";
+        if (!ready) return mode === "type" ? msg("Enter your initials.") : msg("Draw your initials.");
         return resolveTargets(targets, page, doc.pageCount).error;
       }}
       options={(doc) => {
@@ -143,18 +145,18 @@ export default function AddInitials() {
 
         return (
           <>
-            <OptionsPanel title="Initials">
+            <OptionsPanel title={msg("Initials")}>
               <SegmentedControl
                 options={[
-                  { value: "type", label: "Type" },
-                  { value: "draw", label: "Draw" },
+                  { value: "type", label: msg("Type") },
+                  { value: "draw", label: msg("Draw") },
                 ]}
                 value={mode}
                 onChange={setMode}
               />
               {mode === "type" ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Initials" htmlFor="ini-text">
+                  <Field label={msg("Initials")} htmlFor="ini-text">
                     <TextInput
                       id="ini-text"
                       value={text}
@@ -163,8 +165,8 @@ export default function AddInitials() {
                       placeholder="J.D."
                     />
                   </Field>
-                  <Field label="Font" htmlFor="ini-face">
-                    <Select id="ini-face" value={face} onChange={custom(setFace)} options={FACE_OPTIONS} />
+                  <Field label={msg("Font")} htmlFor="ini-face">
+                    <Select id="ini-face" value={face} onChange={custom(setFace)} options={faceOptions} />
                   </Field>
                 </div>
               ) : (
@@ -175,17 +177,17 @@ export default function AddInitials() {
                     onImage={setImg}
                     width={300}
                     height={150}
-                    placeholder="Draw initials"
+                    placeholder={msg("Draw initials")}
                   />
                 </div>
               )}
-              <Field label="Ink">
+              <Field label={msg("Ink")}>
                 <InkPicker value={color} onChange={custom(setColor)} />
               </Field>
               {mode === "type" && (
                 <div className="kp-scroll max-h-[300px] overflow-y-auto pr-1">
                   <TemplateGallery
-                    title="Initials styles"
+                    title={msg("Initials styles")}
                     templates={INITIALS_STYLES}
                     selectedId={styleId}
                     onSelect={applyStyle}
@@ -197,18 +199,18 @@ export default function AddInitials() {
               )}
             </OptionsPanel>
 
-            <OptionsPanel title="Position">
-              <SegmentedControl label="Corner" options={CORNERS} value={corner} onChange={custom(setCorner)} />
+            <OptionsPanel title={msg("Position")}>
+              <SegmentedControl label={msg("Corner")} options={CORNERS} value={corner} onChange={custom(setCorner)} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Distance from edges">
+                <Field label={msg("Distance from edges")}>
                   <NumberInput value={margin} onChange={setMargin} min={0} max={200} step={2} suffix="pt" />
                 </Field>
-                <Field label="Height">
+                <Field label={msg("Height")}>
                   <RangeInput value={height} onChange={custom(setHeight)} min={12} max={72} format={(v) => `${v} pt`} />
                 </Field>
               </div>
               {mode === "type" && (
-                <Checkbox id="ini-border" checked={border} onChange={custom(setBorder)} label="Draw a box around them" />
+                <Checkbox id="ini-border" checked={border} onChange={custom(setBorder)} label={msg("Draw a box around them")} />
               )}
               <PageTargets value={targets} onChange={setTargets} pageCount={doc.pageCount} current={page} />
             </OptionsPanel>
@@ -238,7 +240,7 @@ export default function AddInitials() {
                           font: faceCss(face, height * sizeFactor(face) * s),
                           lineHeight: 1,
                         }}
-                        title={onThisPage ? undefined : "Not added on this page"}
+                        title={onThisPage ? undefined : t("Not added on this page")}
                       >
                         {mode === "type"
                           ? text.trim()
@@ -257,7 +259,7 @@ export default function AddInitials() {
       }}
       run={async ({ file, bytes, pageCount }) => {
         const { indices, error } = resolveTargets(targets, page, pageCount);
-        if (error) throw new Error(error);
+        if (error) throw new Error(t(error));
         const hand = handId(face);
         const result =
           mode === "type"
@@ -280,8 +282,8 @@ export default function AddInitials() {
           kind: "file",
           data: result.data,
           fileName: outputName(file, "initialed"),
-          title: "Initials added",
-          summary: `Added to ${result.pages} page${result.pages === 1 ? "" : "s"}.`,
+          title: msg("Initials added"),
+          summary: result.pages === 1 ? t("Added to 1 page.") : t("Added to {count} pages.", { count: result.pages }),
         };
       }}
     />

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { CopyButton, Panel, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type ScreenMetrics = {
   screenWidth: number;
@@ -55,6 +57,7 @@ function readMetrics(): ScreenMetrics {
 }
 
 export default function ScreenInfo() {
+  const t = useT();
   const [info, setInfo] = useState<ScreenMetrics | null>(null);
 
   useEffect(() => {
@@ -87,7 +90,7 @@ export default function ScreenInfo() {
             { label: msg("Color gamut & HDR"), value: `${info.colorGamut} · ${info.hdr ? "HDR" : "SDR"}` },
             { label: msg("Color depth"), value: `${info.colorDepth}-bit` },
             { label: msg("Touch points"), value: String(info.touchPoints) },
-            { label: msg("Orientation / Theme"), value: `${info.orientation} · ${info.darkMode ? "Dark" : "Light"}` },
+            { label: msg("Orientation / Theme"), value: `${info.orientation} · ${info.darkMode ? t("Dark") : t("Light")}` },
           ]}
         />
       </Panel>

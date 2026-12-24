@@ -4,6 +4,8 @@ import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/Cal
 import { num } from "@/features/tools/kit/format";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
 import { clock, KM_PER_MILE, parseDuration, RACES, splits } from "./practical";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const UNIT: CalcField = { key: "unit", label: msg("Units"), kind: "segmented", default: "km", options: [{ value: "km", label: msg("Kilometres") }, { value: "mi", label: msg("Miles") }] };
 const RACE: CalcField = { key: "race", label: msg("Distance"), kind: "select", default: "10", options: RACES.map((r) => ({ value: r.value, label: r.label })) };
@@ -18,51 +20,51 @@ function distanceOf(v: CalcValues): number {
   return mi ? km / KM_PER_MILE : km;
 }
 
-function result(distance: number, seconds: number, mi: boolean): CalcResult {
+function result(distance: number, seconds: number, mi: boolean, t: Translate): CalcResult {
   const u = mi ? "mi" : "km";
   const pace = seconds / distance;
   const speed = distance / (seconds / 3600);
   const other = mi ? pace / KM_PER_MILE : pace * KM_PER_MILE;
   const sp = splits(distance, seconds);
   return {
-    primary: { label: msg("Pace"), value: `${clock(pace)} /${u}`, sub: `${num(distance, 3)} ${u} in ${clock(seconds)}` },
+    primary: { label: msg("Pace"), value: `${clock(pace)} /${u}`, sub: t("{distance} in {time}", { distance: `${num(distance, 3)} ${u}`, time: clock(seconds) }) },
     items: [
       { label: msg("Finish time"), value: clock(seconds) },
-      { label: `Pace per ${mi ? "km" : "mile"}`, value: `${clock(other)} /${mi ? "km" : "mi"}` },
+      { label: mi ? msg("Pace per km") : msg("Pace per mile"), value: `${clock(other)} /${mi ? "km" : "mi"}` },
       { label: msg("Speed"), value: `${num(speed, 2)} ${mi ? "mph" : "km/h"}`, hint: mi ? `${num(speed * KM_PER_MILE, 2)} km/h` : `${num(speed / KM_PER_MILE, 2)} mph` },
       { label: msg("400 m lap"), value: clock(((mi ? pace / KM_PER_MILE : pace) * 0.4), 1) },
     ],
-    table: sp.length <= 120 ? { caption: `Splits per ${u}`, columns: [`Distance (${u})`, msg("Elapsed time")], rows: sp.map((s) => [num(s.at, 3), clock(s.time)]), csvName: "pace-splits.csv" } : undefined,
-    notes: ["Even splits assume a steady pace. For races, many runners aim for even or slightly faster second-half splits."],
+    table: sp.length <= 120 ? { caption: t("Splits per {unit}", { unit: u }), columns: [t("Distance ({unit})", { unit: u }), msg("Elapsed time")], rows: sp.map((s) => [num(s.at, 3), clock(s.time)]), csvName: "pace-splits.csv" } : undefined,
+    notes: [msg("Even splits assume a steady pace. For races, many runners aim for even or slightly faster second-half splits.")],
   };
 }
 
-function paceCompute(v: CalcValues): CalcResult {
+function paceCompute(v: CalcValues, t: Translate): CalcResult {
   const d = distanceOf(v);
-  const t = parseDuration(v.s("time"));
+  const time = parseDuration(v.s("time"));
   if (!(d > 0)) return { error: msg("Enter a distance.") };
-  if (!(t > 0)) return { error: msg("Enter a time like 52:30 or 1:45:00 (h:mm:ss).") };
-  return result(d, t, v.s("unit") === "mi");
+  if (!(time > 0)) return { error: msg("Enter a time like 52:30 or 1:45:00 (h:mm:ss).") };
+  return result(d, time, v.s("unit") === "mi", t);
 }
 
-function timeCompute(v: CalcValues): CalcResult {
+function timeCompute(v: CalcValues, t: Translate): CalcResult {
   const d = distanceOf(v);
   const p = parseDuration(v.s("pace"));
   if (!(d > 0)) return { error: msg("Enter a distance.") };
   if (!(p > 0)) return { error: msg("Enter a pace like 5:30 (min:sec per km or mile).") };
-  const r = result(d, p * d, v.s("unit") === "mi");
-  r.primary = { label: msg("Finish time"), value: clock(p * d), sub: `${num(d, 3)} ${v.s("unit")} at ${clock(p)} /${v.s("unit")}` };
+  const r = result(d, p * d, v.s("unit") === "mi", t);
+  r.primary = { label: msg("Finish time"), value: clock(p * d), sub: t("{distance} at {pace}", { distance: `${num(d, 3)} ${v.s("unit")}`, pace: `${clock(p)} /${v.s("unit")}` }) };
   return r;
 }
 
-function distanceCompute(v: CalcValues): CalcResult {
-  const t = parseDuration(v.s("time"));
+function distanceCompute(v: CalcValues, t: Translate): CalcResult {
+  const time = parseDuration(v.s("time"));
   const p = parseDuration(v.s("pace"));
-  if (!(t > 0)) return { error: msg("Enter a time like 45:00.") };
+  if (!(time > 0)) return { error: msg("Enter a time like 45:00.") };
   if (!(p > 0)) return { error: msg("Enter a pace like 6:00.") };
-  const d = t / p;
-  const r = result(d, t, v.s("unit") === "mi");
-  r.primary = { label: msg("Distance"), value: `${num(d, 2)} ${v.s("unit")}`, sub: `${clock(t)} at ${clock(p)} /${v.s("unit")}` };
+  const d = time / p;
+  const r = result(d, time, v.s("unit") === "mi", t);
+  r.primary = { label: msg("Distance"), value: `${num(d, 2)} ${v.s("unit")}`, sub: t("{time} at {pace}", { time: clock(time), pace: `${clock(p)} /${v.s("unit")}` }) };
   return r;
 }
 

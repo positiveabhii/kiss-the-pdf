@@ -12,6 +12,7 @@ import type { TextPdfStyle } from "./text-pdf-styles";
 import { mdFontStack, mdStyleFonts, type MdStyle } from "./md-styles";
 import type { DocTemplate } from "./doc-templates";
 import { useT } from "@/i18n/client";
+import { rich } from "@/i18n/rich";
 
 /** @font-face rules for the library fonts the thumbnails use. Fonts download only when a thumbnail draws with them. */
 export function FontFaces({ fonts }: { fonts: PageFontKey[] }) {
@@ -49,14 +50,12 @@ export function TemplateDrawer<T extends TemplateMeta>({
         className="flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
       >
         <LayoutTemplate size={15} className="shrink-0 text-violet" aria-hidden="true" />
-        <span className="shrink-0 font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{label}</span>
+        <span className="shrink-0 font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t(label)}</span>
         <span className="min-w-0 flex-1 truncate text-xs text-ink-soft">
           {current ? (
-            <>
-              Using <strong className="text-ink">{current.name}</strong>
-            </>
+            rich(t("Using <b>{name}</b>", { name: current.name }), { b: (c) => <strong className="text-ink">{c}</strong> })
           ) : (
-            hint
+            hint && t(hint)
           )}
         </span>
         <span className="shrink-0 text-xs font-bold text-violet">{open ? t("Hide") : t("Browse")}</span>
@@ -100,6 +99,7 @@ function roughWrap(text: string, charsPerLine: number): { text: string; first: b
 
 /** A live miniature of the first page a Text to PDF style produces (same geometry, colours and fonts, drawn as SVG). */
 export function TextPdfThumb({ style, title = "Project notes" }: { style: TextPdfStyle; title?: string }) {
+  const t = useT();
   const o = style.options;
   const { w: pw, h: ph } = PAGE_SIZES[o.size];
   const MM = 72 / 25.4;
@@ -114,7 +114,7 @@ export function TextPdfThumb({ style, title = "Project notes" }: { style: TextPd
   const textW = pw - margin * 2 - gutter;
   const perPage = Math.max(1, Math.floor((ph - margin * 2 - headerH - footerH) / lh));
   const lines = roughWrap(indentParagraphs(THUMB_TEXT.repeat(4), o.indent), Math.floor(textW / (size * glyph))).slice(0, perPage);
-  const t = o.upperTitle ? title.toUpperCase() : title;
+  const shownTitle = o.upperTitle ? title.toUpperCase() : title;
   const titleSize = size * (o.header === "plain" ? 1.05 : 1.2);
   const decoratedWeight = o.header === "plain" ? 400 : 700;
   const top = margin;
@@ -123,7 +123,7 @@ export function TextPdfThumb({ style, title = "Project notes" }: { style: TextPd
   const clip = `tp-${style.id}`;
   return (
     <div className="flex h-full w-full items-center justify-center p-2">
-      <svg viewBox={`0 0 ${pw} ${ph}`} className="h-full max-w-full drop-shadow-[2px_2px_0_rgba(26,22,37,0.35)]" role="img" aria-label={`${style.name} page preview`} style={{ fontFamily: font.css }}>
+      <svg viewBox={`0 0 ${pw} ${ph}`} className="h-full max-w-full drop-shadow-[2px_2px_0_rgba(26,22,37,0.35)]" role="img" aria-label={t("{name} page preview", { name: style.name })} style={{ fontFamily: font.css }}>
         <defs>
           <clipPath id={clip}>
             <rect x={margin + gutter} y={0} width={textW} height={ph} />
@@ -134,19 +134,19 @@ export function TextPdfThumb({ style, title = "Project notes" }: { style: TextPd
         {o.header === "band" && <rect x={0} y={0} width={pw} height={top + size * 1.9} fill={o.accent} />}
         {o.header === "band" ? (
           <text x={margin} y={top + titleSize} fontSize={titleSize} fontWeight={700} fill={onColor(o.accent)}>
-            {t}
+            {shownTitle}
           </text>
         ) : o.header === "center" ? (
           <>
             <text x={pw / 2} y={top + titleSize} fontSize={titleSize} fontWeight={700} fill={soft} textAnchor="middle">
-              {t}
+              {shownTitle}
             </text>
             <line x1={pw / 2 - size * 2} x2={pw / 2 + size * 2} y1={top + titleSize + size * 0.7} y2={top + titleSize + size * 0.7} stroke={o.accent} strokeWidth={1.2} />
           </>
         ) : (
           <>
             <text x={margin} y={top + titleSize} fontSize={titleSize} fontWeight={decoratedWeight} fill={o.header === "rule" ? o.ink : soft}>
-              {t}
+              {shownTitle}
             </text>
             {o.header === "rule" && <line x1={margin} x2={pw - margin} y1={top + titleSize + size * 0.7} y2={top + titleSize + size * 0.7} stroke={o.accent} strokeWidth={1.6} />}
           </>
@@ -193,7 +193,6 @@ export function TextPdfThumb({ style, title = "Project notes" }: { style: TextPd
 
 /** A live miniature of a Markdown print style, drawn from the style's tokens at reduced scale. */
 export function MdStyleThumb({ style: st }: { style: MdStyle }) {
-  const t = useT();
   const a = st.accent;
   const line = `color-mix(in srgb,${a} 30%,${st.paper})`;
   const h1: React.CSSProperties = {
@@ -249,35 +248,35 @@ export function MdStyleThumb({ style: st }: { style: MdStyle }) {
             color: st.ink,
           }}
         >
-          <div style={h1}>{t("Quarterly review")}</div>
+          <div style={h1}>Quarterly review</div>
           <p style={{ margin: "0 0 8px" }}>
-            Revenue grew <strong>18%</strong> and churn fell for the third month. See the <span style={{ color: a, textDecoration: "underline" }}>{t("full dashboard")}</span> for detail.
+            Revenue grew <strong>18%</strong> and churn fell for the third month. See the <span style={{ color: a, textDecoration: "underline" }}>full dashboard</span> for detail.
           </p>
-          <div style={h2}>{t("Highlights")}</div>
+          <div style={h2}>Highlights</div>
           <ul style={{ margin: "0 0 8px", paddingLeft: 20 }}>
-            <li>{t("New onboarding is live")}</li>
+            <li>New onboarding is live</li>
             <li>
               Exports use <code style={{ fontFamily: mdFontStack(st.mono), background: st.soft, padding: "0 4px", borderRadius: 4, fontSize: "0.88em" }}>v2</code>
             </li>
           </ul>
-          <div style={{ ...quote, margin: "0 0 8px" }}>{t("Small steps, every week.")}</div>
+          <div style={{ ...quote, margin: "0 0 8px" }}>Small steps, every week.</div>
           <table style={{ borderCollapse: "collapse", fontSize: "0.85em", marginBottom: 8 }}>
             <tbody>
               <tr>
-                <th style={cell(true, false)}>{t("Team")}</th>
-                <th style={cell(true, false)}>{t("Goal")}</th>
+                <th style={cell(true, false)}>Team</th>
+                <th style={cell(true, false)}>Goal</th>
               </tr>
               <tr>
-                <td style={cell(false, false)}>{t("Growth")}</td>
-                <td style={cell(false, false)}>{t("On track")}</td>
+                <td style={cell(false, false)}>Growth</td>
+                <td style={cell(false, false)}>On track</td>
               </tr>
               <tr>
-                <td style={cell(false, true)}>{t("Platform")}</td>
-                <td style={cell(false, true)}>{t("At risk")}</td>
+                <td style={cell(false, true)}>Platform</td>
+                <td style={cell(false, true)}>At risk</td>
               </tr>
             </tbody>
           </table>
-          <pre style={{ background: st.preBg, color: st.preInk, fontFamily: mdFontStack(st.mono), fontSize: 12, padding: "6px 9px", borderRadius: 6, margin: 0 }}>{t("npm run report")}</pre>
+          <pre style={{ background: st.preBg, color: st.preInk, fontFamily: mdFontStack(st.mono), fontSize: 12, padding: "6px 9px", borderRadius: 6, margin: 0 }}>npm run report</pre>
         </div>
       </div>
     </div>

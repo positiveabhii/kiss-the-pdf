@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import type { PageGeometry } from "../../core/PageViewer";
 import { capturePointer, releasePointer } from "../../core/pointer";
 import type { RedactColor, RedactMark } from "../ops/redact";
+import { useT } from "@/i18n/client";
 
 /** Smallest box (CSS px) a drag must make to count as a mark rather than a click. */
 const MIN_DRAG = 4;
@@ -48,6 +49,7 @@ export function RedactOverlay({
   onAdd: (rect: { x: number; y: number; width: number; height: number }) => void;
   onDelete: (id: string) => void;
 }) {
+  const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [draft, setDraft] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -55,8 +57,8 @@ export function RedactOverlay({
   useEffect(() => {
     if (!selectedId) return;
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
         onDelete(selectedId);
@@ -115,7 +117,7 @@ export function RedactOverlay({
             key={m.id}
             role="button"
             tabIndex={0}
-            aria-label={`Redaction box${m.label ? ` over “${m.label}”` : ""}`}
+            aria-label={m.label ? t("Redaction box over “{text}”", { text: m.label }) : t("Redaction box")}
             aria-pressed={selected}
             onPointerDown={(e) => {
               e.stopPropagation();
@@ -130,7 +132,7 @@ export function RedactOverlay({
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => onDelete(m.id)}
                 className="absolute -right-2.5 -top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white shadow"
-                aria-label="Remove this redaction box"
+                aria-label={t("Remove this redaction box")}
               >
                 <X size={12} />
               </button>

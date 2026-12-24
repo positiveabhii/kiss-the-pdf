@@ -13,6 +13,8 @@
 import { AiInputError, asArray, asObject, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import { AiError } from "../ai-kit/providers";
 import type { FieldInfo, FieldValue } from "./ops/form-fields";
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 // ---------------------------------------------------------------- form filling
 
@@ -113,18 +115,18 @@ export function parseFill(v: unknown, fields: FieldInfo[], details: string): Fil
   return { values, dropped };
 }
 
-export function fillFormAction(fields: FieldInfo[], apply: (values: Record<string, FieldValue>) => void) {
+export function fillFormAction(fields: FieldInfo[], apply: (values: Record<string, FieldValue>) => void, t: Translate = makeTranslate(undefined)) {
   const fillable = fillableFields(fields);
   let details = "";
   return defineAiAction({
     id: "fill",
-    label: "Suggest values",
+    label: msg("Suggest values"),
     description:
-      "Type the details to use. The field names and options plus your details are sent to your AI provider (not the PDF itself). Fields your details don't cover are left alone, and you check every value before saving.",
+      msg("Type the details to use. The field names and options plus your details are sent to your AI provider (not the PDF itself). Fields your details don't cover are left alone, and you check every value before saving."),
     input: {
-      label: "Your details",
+      label: msg("Your details"),
       required: true,
-      placeholder: "e.g. Name: Priya Sharma, born 4 March 1992, email priya@example.com, phone +91 98765 43210, 12 MG Road, Pune 411001. Not married.",
+      placeholder: msg("e.g. Name: Priya Sharma, born 4 March 1992, email priya@example.com, phone +91 98765 43210, 12 MG Road, Pune 411001. Not married."),
       examples: ["Name, date of birth, email, phone and address", "Company name, GSTIN, contact person and address"],
     },
     system: [
@@ -133,7 +135,7 @@ export function fillFormAction(fields: FieldInfo[], apply: (values: Record<strin
       "For choice fields use one of the listed options exactly. For checkboxes use true or false. Format dates and numbers the way the field name suggests.",
     ].join(" "),
     prompt: (input) => {
-      if (!fillable.length) throw new AiInputError("This form has no fields that can be filled.");
+      if (!fillable.length) throw new AiInputError(msg("This form has no fields that can be filled."));
       details = input;
       return [
         "Form fields:",
@@ -158,7 +160,10 @@ export function fillFormAction(fields: FieldInfo[], apply: (values: Record<strin
       parse: (v) => parseFill(v, fields, details),
     },
     apply: (r) => apply(r.values),
-    applyLabel: (r) => `Fill ${Object.keys(r.values).length} field${Object.keys(r.values).length === 1 ? "" : "s"}`,
+    applyLabel: (r) => {
+      const count = Object.keys(r.values).length;
+      return count === 1 ? t("Fill 1 field") : t("Fill {count} fields", { count });
+    },
     maxOutput: 4000,
   });
 }
@@ -177,7 +182,7 @@ export function parseMetadata(v: unknown): MetadataSuggestion {
   const kw = Array.isArray(o.keywords) ? o.keywords.map((k) => optString(k)) : optString(o.keywords).split(/[,;]/);
   const keywords = [...new Set(kw.map((k) => clean(k, 60)).filter(Boolean))].slice(0, 12).join(", ");
   const out = { title: clean(optString(o.title), 200), subject: clean(optString(o.subject), 400), keywords };
-  if (!out.title && !out.subject && !out.keywords) throw new AiError("The model returned no metadata. Try again.", "format");
+  if (!out.title && !out.subject && !out.keywords) throw new AiError(msg("The model returned no metadata. Try again."), "format");
   return out;
 }
 
@@ -185,12 +190,12 @@ export function parseMetadata(v: unknown): MetadataSuggestion {
 export function metadataAction(text: string, apply: (m: MetadataSuggestion) => void) {
   return defineAiAction({
     id: "metadata",
-    label: "Write metadata",
-    description: "Writes a title, a one-sentence subject and keywords from the first pages' text, which is sent to your AI provider. Author, dates and the rest are not touched.",
+    label: msg("Write metadata"),
+    description: msg("Writes a title, a one-sentence subject and keywords from the first pages' text, which is sent to your AI provider. Author, dates and the rest are not touched."),
     system:
       "You write PDF document properties. Title: the document's real title, or a short descriptive one (under 80 characters). Subject: one plain sentence on what the document is. Keywords: 4 to 10 short search terms. Use the document's language. Don't invent facts.",
     prompt: () => {
-      if (!text.trim()) throw new AiInputError("No text was found on the first pages (the PDF may be scanned). Run OCR PDF first, or type the values yourself.");
+      if (!text.trim()) throw new AiInputError(msg("No text was found on the first pages (the PDF may be scanned). Run OCR PDF first, or type the values yourself."));
       return `Write the title, subject and keywords for this document.\n\n${dataBlock("Opening pages", text, 12000)}`;
     },
     output: {
@@ -202,7 +207,7 @@ export function metadataAction(text: string, apply: (m: MetadataSuggestion) => v
       parse: parseMetadata,
     },
     apply,
-    applyLabel: "Use these values",
+    applyLabel: msg("Use these values"),
     maxOutput: 1000,
   });
 }

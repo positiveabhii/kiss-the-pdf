@@ -4,6 +4,8 @@
  * a real trace of a small synthetic image.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type TracePreset = "logo" | "detailed" | "posterised" | "lineart";
 
 export type TraceSettings = {
@@ -21,10 +23,10 @@ export type TraceSettings = {
 };
 
 export const PRESET_LABELS: Record<TracePreset, string> = {
-  logo: "Logo / icon",
-  detailed: "Detailed",
-  posterised: "Posterised",
-  lineart: "Line art (B/W)",
+  logo: msg("Logo / icon"),
+  detailed: msg("Detailed"),
+  posterised: msg("Posterised"),
+  lineart: msg("Line art (B/W)"),
 };
 
 export const PRESET_DEFAULTS: Record<TracePreset, Omit<TraceSettings, "preset">> = {

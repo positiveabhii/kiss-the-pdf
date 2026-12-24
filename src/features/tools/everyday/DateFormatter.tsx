@@ -12,22 +12,22 @@ import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
 
 const LOCALES = [
-  ["en-US", "English (US)"],
-  ["en-GB", "English (UK)"],
-  ["en-IN", "English (India)"],
-  ["hi-IN", "Hindi"],
-  ["de-DE", "German"],
-  ["fr-FR", "French"],
-  ["es-ES", "Spanish"],
-  ["pt-BR", "Portuguese (Brazil)"],
-  ["it-IT", "Italian"],
-  ["nl-NL", "Dutch"],
-  ["ja-JP", "Japanese"],
-  ["zh-CN", "Chinese (Simplified)"],
-  ["ko-KR", "Korean"],
-  ["ar-EG", "Arabic"],
-  ["ru-RU", "Russian"],
-  ["tr-TR", "Turkish"],
+  ["en-US", msg("English (US)")],
+  ["en-GB", msg("English (UK)")],
+  ["en-IN", msg("English (India)")],
+  ["hi-IN", msg("Hindi")],
+  ["de-DE", msg("German")],
+  ["fr-FR", msg("French")],
+  ["es-ES", msg("Spanish")],
+  ["pt-BR", msg("Portuguese (Brazil)")],
+  ["it-IT", msg("Italian")],
+  ["nl-NL", msg("Dutch")],
+  ["ja-JP", msg("Japanese")],
+  ["zh-CN", msg("Chinese (Simplified)")],
+  ["ko-KR", msg("Korean")],
+  ["ar-EG", msg("Arabic")],
+  ["ru-RU", msg("Russian")],
+  ["tr-TR", msg("Turkish")],
 ] as const;
 
 const STRF_PRESETS = ["%Y-%m-%d %H:%M:%S", "%d/%m/%Y", "%m/%d/%Y", "%A, %B %-d, %Y", "%d %b %Y, %I:%M %p", "%Y%m%dT%H%M%S", "%G-W%V-%u", "%a, %d %b %Y %H:%M:%S %z"];
@@ -75,16 +75,16 @@ export default function DateFormatter() {
       ["ISO 8601", iso8601(p)],
       ["ISO 8601 (UTC)", d.toISOString()],
       ["RFC 3339", iso8601(p, true).replace("T", " ")],
-      ["RFC 2822 (email)", rfc2822(p)],
-      ["HTTP date (RFC 7231)", d.toUTCString()],
-      ["Unix seconds", String(Math.floor(epoch / 1000))],
-      ["Unix milliseconds", String(epoch)],
-      ["Locale: full", intl({ dateStyle: "full", timeStyle: "long" })],
-      ["Locale: long", intl({ dateStyle: "long", timeStyle: "short" })],
-      ["Locale: medium", intl({ dateStyle: "medium", timeStyle: "medium" })],
-      ["Locale: short", intl({ dateStyle: "short", timeStyle: "short" })],
-      ["SQL datetime", `${p.year}-${p2(p.month)}-${p2(p.day)} ${p2(p.hour)}:${p2(p.minute)}:${p2(p.second)}`],
-      ["Excel serial (local)", String(Math.round(((epoch + p.offset * 60000) / 86400000 + 25569) * 1e6) / 1e6)],
+      [msg("RFC 2822 (email)"), rfc2822(p)],
+      [msg("HTTP date (RFC 7231)"), d.toUTCString()],
+      [msg("Unix seconds"), String(Math.floor(epoch / 1000))],
+      [msg("Unix milliseconds"), String(epoch)],
+      [msg("Locale: full"), intl({ dateStyle: "full", timeStyle: "long" })],
+      [msg("Locale: long"), intl({ dateStyle: "long", timeStyle: "short" })],
+      [msg("Locale: medium"), intl({ dateStyle: "medium", timeStyle: "medium" })],
+      [msg("Locale: short"), intl({ dateStyle: "short", timeStyle: "short" })],
+      [msg("SQL datetime"), `${p.year}-${p2(p.month)}-${p2(p.day)} ${p2(p.hour)}:${p2(p.minute)}:${p2(p.second)}`],
+      [msg("Excel serial (local)"), String(Math.round(((epoch + p.offset * 60000) / 86400000 + 25569) * 1e6) / 1e6)],
     ] as [string, string][];
   }, [epoch, zone.zone, locale]);
 
@@ -120,7 +120,7 @@ export default function DateFormatter() {
           </button>
         </div>
         <div>
-          <Label htmlFor="df-zone">Time zone · {zone.label}</Label>
+          <Label htmlFor="df-zone">{t("Time zone · {zone}", { zone: zone.label })}</Label>
           <ZonePicker id="df-zone" placeholder={msg("Change zone: city, PST, UTC…")} onPick={(z, label) => setZone({ zone: z, label })} />
           <p className="mt-1 text-[11px] text-ink-muted">{t("Inputs without an offset are read in this zone; outputs are shown in it.")}</p>
         </div>
@@ -157,7 +157,7 @@ export default function DateFormatter() {
           <>
             <div className="flex items-center gap-3 rounded-xl border-2 border-ink bg-butter p-3 shadow-chunky-sm">
               <div className="min-w-0 flex-1">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Custom {live ? t("· live") : ""}</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink">{t("Custom")} {live ? t("· live") : ""}</p>
                 <p className="break-words font-display text-xl font-extrabold text-ink">{custom || "—"}</p>
               </div>
               <CopyButton text={custom} />
@@ -166,9 +166,9 @@ export default function DateFormatter() {
               <ul className="kp-scroll max-h-[calc(100dvh-330px)] divide-y divide-ink/10 overflow-auto">
                 {rows.map(([k, v]) => (
                   <li key={k} className="group flex items-center gap-3 px-3 py-1.5">
-                    <span className="w-36 shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{k}</span>
+                    <span className="w-36 shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t(k)}</span>
                     <span className="min-w-0 flex-1 select-all break-all font-mono text-[12.5px] text-ink">{v}</span>
-                    <CopyButton text={v} size="icon" label={`Copy ${k}`} />
+                    <CopyButton text={v} size="icon" label={t("Copy {label}", { label: t(k) })} />
                   </li>
                 ))}
               </ul>

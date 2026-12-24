@@ -4,6 +4,8 @@ import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/Cal
 import { MultiCalc, type CalcMode } from "@/features/tools/utilities/MultiCalc";
 import { dateToExcelSerial, excelSerialToDate } from "./date-extra";
 import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/format";
 
 const SYSTEM_FIELD: CalcField = {
   key: "system",
@@ -16,15 +18,15 @@ const SYSTEM_FIELD: CalcField = {
   ],
 };
 
-function serialToDateCompute(v: CalcValues): CalcResult {
+function serialToDateCompute(v: CalcValues, t: Translate): CalcResult {
   const serial = v.n("serial");
   const system = (v.s("system") === "1904" ? "1904" : "1900") as "1900" | "1904";
   const res = excelSerialToDate(serial, system);
   return {
     primary: {
-      label: `Excel serial ${serial} (${system} system)`,
+      label: t("Excel serial {serial} ({system} system)", { serial: String(serial), system }),
       value: res.isoDate,
-      sub: `${res.weekday} · Timestamp: ${res.isoDateTime}`,
+      sub: `${res.weekday} · ${t("Timestamp: {time}", { time: res.isoDateTime })}`,
     },
     items: [
       { label: msg("ISO Date"), value: res.isoDate },
@@ -32,20 +34,20 @@ function serialToDateCompute(v: CalcValues): CalcResult {
       { label: msg("Day of week"), value: res.weekday },
     ],
     notes: res.is1900BugDate
-      ? ["Serial 60 in Excel's 1900 system is the intentional non-existent date 1900-02-29 kept for Lotus 1-2-3 backward compatibility."]
-      : ["Decimals represent fractional time of day (e.g. .5 = 12:00 PM noon)."],
+      ? [msg("Serial 60 in Excel's 1900 system is the intentional non-existent date 1900-02-29 kept for Lotus 1-2-3 backward compatibility.")]
+      : [msg("Decimals represent fractional time of day (e.g. .5 = 12:00 PM noon).")],
   };
 }
 
-function dateToSerialCompute(v: CalcValues): CalcResult {
+function dateToSerialCompute(v: CalcValues, t: Translate): CalcResult {
   const dateStr = v.s("date");
   const system = (v.s("system") === "1904" ? "1904" : "1900") as "1900" | "1904";
   const serial = dateToExcelSerial(dateStr, system);
   return {
     primary: {
-      label: `Excel serial number (${system} system)`,
+      label: t("Excel serial number ({system} system)", { system }),
       value: Number.isInteger(serial) ? String(serial) : serial.toFixed(6),
-      sub: `Input: ${dateStr}`,
+      sub: t("Input: {value}", { value: dateStr }),
     },
     items: [
       { label: msg("Integer day serial"), value: String(Math.floor(serial)) },
@@ -54,7 +56,7 @@ function dateToSerialCompute(v: CalcValues): CalcResult {
   };
 }
 
-const MODES: CalcMode[] = [
+const MODES: (Omit<CalcMode, "compute"> & { compute: (v: CalcValues, t: Translate) => CalcResult })[] = [
   {
     id: "to-date",
     label: msg("Serial → Date"),
@@ -76,5 +78,6 @@ const MODES: CalcMode[] = [
 ];
 
 export default function ExcelDateConverter({ mode }: { mode?: string }) {
-  return <MultiCalc modes={MODES} initial={mode} />;
+  const t = useT();
+  return <MultiCalc modes={MODES.map((m) => ({ ...m, compute: (v: CalcValues) => m.compute(v, t) }))} initial={mode} />;
 }

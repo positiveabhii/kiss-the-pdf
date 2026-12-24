@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument, PDFName, PDFNull, PDFString, rgb, type PDFOperator } from "pdf-lib";
 
 import { UserFacingError } from "../../core/pdf-io";
@@ -51,7 +52,7 @@ export function normalizeUrl(input: string): string | null {
 }
 
 export async function addLinks(bytes: Uint8Array, links: NewLink[], style: LinkStyle): Promise<Uint8Array> {
-  if (!links.length) throw new UserFacingError("Draw at least one link on a page first.");
+  if (!links.length) throw new UserFacingError(msg("Draw at least one link on a page first."));
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   const pages = doc.getPages();
   const blue = rgb(0.1, 0.3, 0.85);
@@ -66,7 +67,7 @@ export async function addLinks(bytes: Uint8Array, links: NewLink[], style: LinkS
         ? { A: doc.context.obj({ Type: "Action", S: "URI", URI: PDFString.of(link.target.url) }) }
         : (() => {
             const target = pages[(link.target as { pageIndex: number }).pageIndex];
-            if (!target) throw new UserFacingError("A link points at a page that doesn't exist.");
+            if (!target) throw new UserFacingError(msg("A link points at a page that doesn't exist."));
             return { Dest: doc.context.obj([target.ref, PDFName.of("XYZ"), PDFNull, PDFNull, PDFNull]) };
           })();
     const annot = doc.context.register(

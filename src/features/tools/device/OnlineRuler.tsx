@@ -4,10 +4,14 @@ import { useState } from "react";
 import { Field, SecondaryButton } from "@/features/tools/core/ui";
 import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedControl";
 import { Panel, StatGrid } from "@/features/tools/kit/ui";
+import { rich } from "@/i18n/rich";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const BANK_CARD_MM = 85.6;
 
 export default function OnlineRuler() {
+  const t = useT();
   const [ppi, setPpi] = useState(96);
   const [unit, setUnit] = useState<"cm" | "in">("cm");
   const [measureMm, setMeasureMm] = useState(50);
@@ -40,15 +44,17 @@ export default function OnlineRuler() {
         <Panel title={msg("Calibration (match a physical card)")}>
           <div className="space-y-3">
             <p className="text-xs text-ink-soft">
-              Hold a standard credit/debit card (or Aadhaar/ID-1 card, exact width <strong>85.60 mm / 3.37 in</strong>) against the yellow card outline below and drag the PPI slider until the outlines match.
+              {rich(t("Hold a standard credit/debit card (or Aadhaar/ID-1 card, exact width <b>85.60 mm / 3.37 in</b>) against the yellow card outline below and drag the PPI slider until the outlines match."), {
+                b: (c) => <strong>{c}</strong>,
+              })}
             </p>
             <div
               style={{ width: `${cardWidthPx}px` }}
               className="flex h-14 max-w-full items-center justify-center rounded-lg border-2 border-ink bg-butter font-mono text-xs font-bold text-ink shadow-chunky-sm"
             >
-              85.60 mm (Standard ID-1 Card)
+              {t("85.60 mm (Standard ID-1 Card)")}
             </div>
-            <Field label={`Screen calibration: ${ppi} CSS PPI`} htmlFor="ruler-ppi">
+            <Field label={t("Screen calibration: {ppi} CSS PPI", { ppi: String(ppi) })} htmlFor="ruler-ppi">
               <div className="flex items-center gap-3">
                 <input
                   id="ruler-ppi"
@@ -60,7 +66,7 @@ export default function OnlineRuler() {
                   onChange={(e) => setPpi(Number(e.target.value))}
                   className="w-full accent-violet"
                 />
-                <SecondaryButton onClick={() => setPpi(96)}>Reset (96)</SecondaryButton>
+                <SecondaryButton onClick={() => setPpi(96)}>{t("Reset (96)")}</SecondaryButton>
               </div>
             </Field>
           </div>
@@ -106,14 +112,14 @@ export default function OnlineRuler() {
           }}
         >
           <div style={{ width: `${rulerWidthPx}px` }} className="relative h-24 rounded border-2 border-ink bg-white">
-            {ticks.map((t, i) => (
+            {ticks.map((tick, i) => (
               <div
                 key={i}
-                style={{ left: `${t.pos}px` }}
-                className={`absolute top-0 w-px bg-ink ${t.major ? "h-10 w-[2px]" : t.mid ? "h-7" : "h-4 opacity-60"}`}
+                style={{ left: `${tick.pos}px` }}
+                className={`absolute top-0 w-px bg-ink ${tick.major ? "h-10 w-[2px]" : tick.mid ? "h-7" : "h-4 opacity-60"}`}
               >
-                {t.label !== undefined && (
-                  <span className="absolute top-11 -translate-x-1/2 font-mono text-xs font-bold text-ink">{t.label}</span>
+                {tick.label !== undefined && (
+                  <span className="absolute top-11 -translate-x-1/2 font-mono text-xs font-bold text-ink">{tick.label}</span>
                 )}
               </div>
             ))}

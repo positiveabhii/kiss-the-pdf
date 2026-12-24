@@ -57,14 +57,14 @@ export default function TypeScaleGenerator() {
             selectedId={templateId}
             onSelect={applyTemplate}
             previewClassName="aspect-[4/3]"
-            renderPreview={(t) => {
-              const stack = SYSTEM_STACKS.find((x) => x.id === t.font)?.stack;
-              const k = 10 / t.base;
+            renderPreview={(tpl) => {
+              const stack = SYSTEM_STACKS.find((x) => x.id === tpl.font)?.stack;
+              const k = 10 / tpl.base;
               return (
                 <div className="flex h-full w-full flex-col justify-center gap-0.5 overflow-hidden bg-white px-2 text-ink" style={{ fontFamily: stack }}>
-                  <span className="truncate font-bold leading-none" style={{ fontSize: Math.min(20, t.base * t.ratio ** Math.min(t.up, 4) * k) }}>{t.sample}</span>
-                  <span className="truncate font-semibold leading-tight" style={{ fontSize: t.base * t.ratio ** 2 * k }}>{t("Subheading")}</span>
-                  <span className="truncate leading-snug text-ink-soft" style={{ fontSize: 10 }}>{tr("Body text at {base}px · ×{ratio}", { base: String(t.base), ratio: String(t.ratio) })}</span>
+                  <span className="truncate font-bold leading-none" style={{ fontSize: Math.min(20, tpl.base * tpl.ratio ** Math.min(tpl.up, 4) * k) }}>{tpl.sample}</span>
+                  <span className="truncate font-semibold leading-tight" style={{ fontSize: tpl.base * tpl.ratio ** 2 * k }}>{t("Subheading")}</span>
+                  <span className="truncate leading-snug text-ink-soft" style={{ fontSize: 10 }}>{t("Body text at {base}px · ×{ratio}", { base: String(tpl.base), ratio: String(tpl.ratio) })}</span>
                 </div>
               );
             }}

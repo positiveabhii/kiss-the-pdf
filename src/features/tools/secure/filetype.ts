@@ -7,6 +7,8 @@
  * containers the entry names read from the central directory.
  */
 
+import { makeTranslate, type Translate } from "@/i18n/format";
+
 export const HEAD_BYTES = 64 * 1024;
 export const TAIL_BYTES = 512;
 
@@ -266,44 +268,46 @@ export interface Check {
 }
 
 /** Compare name and content and list anything suspicious. */
-export function checkName(name: string, det: Detection): Check[] {
+export function checkName(name: string, det: Detection, t: Translate = makeTranslate(undefined)): Check[] {
   const out: Check[] = [];
   const ext = extensionOf(name);
   const base = (name.split(/[\\/]/).pop() ?? name).replace(/\s+$/, "");
 
   if (/[‪-‮⁦-⁩‎‏]/.test(name)) {
-    out.push({ level: "danger", message: "The file name contains invisible text-direction characters. This trick makes a name like \"photo‮gpj.exe\" display as \"photoexe.jpg\". Treat the file as dangerous." });
+    out.push({ level: "danger", message: t("The file name contains invisible text-direction characters. This trick makes a name like \"photo‮gpj.exe\" display as \"photoexe.jpg\". Treat the file as dangerous.") });
   }
   const parts = base.toLowerCase().split(".");
   if (parts.length >= 3) {
     const inner = parts[parts.length - 2];
     if (DOC_EXT.test(inner) && RISKY_EXT.test(ext)) {
-      out.push({ level: "danger", message: `Double extension ".${inner}.${ext}": it's named to look like a .${inner} file but opens as .${ext}.` });
+      out.push({ level: "danger", message: t("Double extension \".{inner}.{ext}\": it's named to look like a .{inner} file but opens as .{ext}.", { inner, ext }) });
     }
   }
-  if (/\s{3,}\.\w+$/.test(name)) out.push({ level: "warning", message: "Lots of spaces before the extension, a common way to push the real extension out of view." });
+  if (/\s{3,}\.\w+$/.test(name)) out.push({ level: "warning", message: t("Lots of spaces before the extension, a common way to push the real extension out of view.") });
 
   if (det.kind === "unknown" || det.label === "Empty file") {
-    out.push({ level: "info", message: det.label === "Empty file" ? "The file is empty (0 bytes)." : "The content has no signature this checker knows, so it can't confirm the extension." });
+    out.push({ level: "info", message: det.label === "Empty file" ? t("The file is empty (0 bytes).") : t("The content has no signature this checker knows, so it can't confirm the extension.") });
     return out;
   }
   if (!ext) {
-    out.push({ level: det.kind === "executable" ? "warning" : "info", message: `No extension. The content is ${det.label}${det.exts[0] ? ` (usually .${det.exts[0]})` : ""}.` });
+    out.push({ level: det.kind === "executable" ? "warning" : "info", message: det.exts[0] ? t("No extension. The content is {type} (usually .{ext}).", { type: det.label, ext: det.exts[0] }) : t("No extension. The content is {type}.", { type: det.label }) });
   } else if (det.exts.includes(ext)) {
-    out.push({ level: "ok", message: `The extension .${ext} matches the content (${det.label}).` });
+    out.push({ level: "ok", message: t("The extension .{ext} matches the content ({type}).", { ext, type: det.label }) });
   } else if (det.kind === "text" && !/^(exe|dll|pdf|jpe?g|png|gif|zip|docx?|xlsx?|pptx?|mp[34]|mov)$/.test(ext)) {
-    out.push({ level: "info", message: `Text file saved as .${ext}. Text has no signature, so any text extension is plausible.` });
+    out.push({ level: "info", message: t("Text file saved as .{ext}. Text has no signature, so any text extension is plausible.", { ext }) });
   } else {
     const dangerous = det.kind === "executable" || det.kind === "script";
     out.push({
       level: dangerous ? "danger" : "warning",
       message: dangerous
-        ? `Named .${ext} but the content is ${det.label}. Don't open it: running it could execute code.`
-        : `Named .${ext} but the content is ${det.label}${det.exts[0] ? ` (normally .${det.exts[0]})` : ""}. Renaming it to the right extension usually lets it open.`,
+        ? t("Named .{ext} but the content is {type}. Don't open it: running it could execute code.", { ext, type: det.label })
+        : det.exts[0]
+          ? t("Named .{ext} but the content is {type} (normally .{normal}). Renaming it to the right extension usually lets it open.", { ext, type: det.label, normal: det.exts[0] })
+          : t("Named .{ext} but the content is {type}. Renaming it to the right extension usually lets it open.", { ext, type: det.label }),
     });
   }
-  if (det.detail === "contains macros") out.push({ level: "warning", message: "It contains macros (VBA code). Only enable them if you trust the sender." });
-  if (det.detail === "contains script") out.push({ level: "warning", message: "This SVG contains script, which can run when it's opened directly in a browser." });
+  if (det.detail === "contains macros") out.push({ level: "warning", message: t("It contains macros (VBA code). Only enable them if you trust the sender.") });
+  if (det.detail === "contains script") out.push({ level: "warning", message: t("This SVG contains script, which can run when it's opened directly in a browser.") });
   return out;
 }
 

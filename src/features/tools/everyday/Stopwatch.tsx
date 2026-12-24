@@ -9,6 +9,7 @@ import { ActionButton, useDocumentTitle } from "./shared";
 import { formatClock } from "./time-core";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 type Lap = { lap: number; split: number };
 
@@ -62,8 +63,8 @@ export default function Stopwatch() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, select, [contenteditable]")) return;
       if (e.code === "Space") {
         e.preventDefault();
         toggle();
@@ -74,7 +75,7 @@ export default function Stopwatch() {
     return () => window.removeEventListener("keydown", onKey);
   }, [toggle, lap, reset]);
 
-  useDocumentTitle(inTitle && (running || elapsed > 0) ? `${formatClock(elapsed, 1)} · Stopwatch` : null);
+  useDocumentTitle(inTitle && (running || elapsed > 0) ? t("{time} · Stopwatch", { time: formatClock(elapsed, 1) }) : null);
 
   const times = laps.map((l) => l.lap);
   const best = times.length > 1 ? Math.min(...times) : -1;
@@ -89,7 +90,7 @@ export default function Stopwatch() {
         <p className="font-mono text-[clamp(3rem,11vw,6.5rem)] font-bold tabular-nums leading-none tracking-tight text-ink" role="timer" aria-live="off">
           {formatClock(elapsed, 2)}
         </p>
-        {laps.length > 0 && <p className="font-mono text-lg tabular-nums text-ink-soft">Lap {laps.length + 1}: {formatClock(currentLap, 2)}</p>}
+        {laps.length > 0 && <p className="font-mono text-lg tabular-nums text-ink-soft">{t("Lap {number}: {time}", { number: laps.length + 1, time: formatClock(currentLap, 2) })}</p>}
         <div className="flex flex-wrap justify-center gap-3">
           <ActionButton onClick={toggle} tone={running ? "coral" : "violet"} className="min-w-36">
             {running ? <Pause size={18} /> : <Play size={18} />} {running ? t("Stop") : elapsed ? t("Resume") : t("Start")}
@@ -103,7 +104,11 @@ export default function Stopwatch() {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-ink-muted">
           <span>
-            Keys: <kbd className="rounded border border-ink/30 px-1 font-mono">{t("Space")}</kbd> start/stop · <kbd className="rounded border border-ink/30 px-1 font-mono">L</kbd> lap · <kbd className="rounded border border-ink/30 px-1 font-mono">R</kbd> reset
+            {rich(t("Keys: <space>Space</space> start/stop · <l>L</l> lap · <r>R</r> reset"), {
+              space: (c) => <kbd className="rounded border border-ink/30 px-1 font-mono">{c}</kbd>,
+              l: (c) => <kbd className="rounded border border-ink/30 px-1 font-mono">{c}</kbd>,
+              r: (c) => <kbd className="rounded border border-ink/30 px-1 font-mono">{c}</kbd>,
+            })}
           </span>
           <Checkbox id="sw-title" label={msg("Show in tab title")} checked={inTitle} onChange={setInTitle} />
         </div>

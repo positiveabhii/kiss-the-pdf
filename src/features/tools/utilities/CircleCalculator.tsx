@@ -3,6 +3,9 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { circleFromRadius } from "./math-extra";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 
@@ -22,7 +25,7 @@ const FIELDS: CalcField[] = [
   { key: "val", label: msg("Value"), kind: "number", default: 5, min: 0.000001 },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const given = v.s("given");
   const val = v.n("val");
   if (!(val > 0)) return { error: msg("Enter a positive measurement.") };
@@ -33,17 +36,18 @@ function compute(v: CalcValues): CalcResult {
 
   const m = circleFromRadius(r);
   return {
-    primary: { label: msg("Area (πr²)"), value: n(m.area), sub: `Circumference = ${n(m.circumference)}` },
+    primary: { label: msg("Area (πr²)"), value: n(m.area), sub: t("Circumference = {value}", { value: n(m.circumference) }) },
     items: [
       { label: msg("Radius (r)"), value: n(m.radius) },
       { label: msg("Diameter (d = 2r)"), value: n(m.diameter) },
       { label: msg("Circumference (2πr)"), value: n(m.circumference) },
       { label: msg("Area (πr²)"), value: n(m.area) },
     ],
-    notes: ["Formulas: d = 2r · C = 2πr · A = πr²."],
+    notes: [msg("Formulas: d = 2r · C = 2πr · A = πr².")],
   };
 }
 
 export default function CircleCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

@@ -5,6 +5,7 @@
 
 import type { TemplateMeta } from "@/features/tools/kit/templates/TemplateGallery";
 import { clamp, type Rect } from "./geometry";
+import { msg } from "@/i18n/msg";
 
 export type Background =
   | { kind: "solid"; color: string }
@@ -40,38 +41,38 @@ const t = (meta: { id: string; name: string; group: string; description: string 
 
 export const SHOT_TEMPLATES: ShotTemplate[] = [
   // Gradients
-  t({ id: "dusk", name: "Dusk", group: "Gradient", description: "Violet into coral, a warm launch-post look." }, { bg: lin(135, "#5b3df5", "#f0607a") }),
-  t({ id: "lagoon", name: "Lagoon", group: "Gradient", description: "Teal into deep blue for product updates." }, { bg: lin(160, "#14b8a6", "#1e3a8a") }),
-  t({ id: "citrus", name: "Citrus", group: "Gradient", description: "Butter yellow into orange, bright and friendly." }, { bg: lin(120, "#ffd45c", "#fb923c") }),
-  t({ id: "meadow", name: "Meadow", group: "Gradient", description: "Mint into lime for calm, fresh posts." }, { bg: lin(140, "#9bebc2", "#bef264") }),
-  t({ id: "plum", name: "Plum", group: "Gradient", description: "Three-stop berry gradient with a dark window." }, { bg: lin(150, "#4c1d95", "#9d174d", "#f97316"), frame: "window-dark" }),
-  t({ id: "glacier", name: "Glacier", group: "Gradient", description: "Pale sky into lilac, soft behind light UIs." }, { bg: lin(180, "#e0f2fe", "#ede9fe"), shadow: 0.35 }),
-  t({ id: "ember", name: "Ember", group: "Gradient", description: "Deep red into amber, high contrast." }, { bg: lin(45, "#7f1d1d", "#f59e0b"), frame: "browser-dark" }),
-  t({ id: "orchard", name: "Orchard", group: "Gradient", description: "Peach into pink with a light browser bar." }, { bg: lin(110, "#fed7aa", "#f9a8d4"), frame: "browser-light" }),
+  t({ id: "dusk", name: "Dusk", group: msg("Gradient"), description: "Violet into coral, a warm launch-post look." }, { bg: lin(135, "#5b3df5", "#f0607a") }),
+  t({ id: "lagoon", name: "Lagoon", group: msg("Gradient"), description: "Teal into deep blue for product updates." }, { bg: lin(160, "#14b8a6", "#1e3a8a") }),
+  t({ id: "citrus", name: "Citrus", group: msg("Gradient"), description: "Butter yellow into orange, bright and friendly." }, { bg: lin(120, "#ffd45c", "#fb923c") }),
+  t({ id: "meadow", name: "Meadow", group: msg("Gradient"), description: "Mint into lime for calm, fresh posts." }, { bg: lin(140, "#9bebc2", "#bef264") }),
+  t({ id: "plum", name: "Plum", group: msg("Gradient"), description: "Three-stop berry gradient with a dark window." }, { bg: lin(150, "#4c1d95", "#9d174d", "#f97316"), frame: "window-dark" }),
+  t({ id: "glacier", name: "Glacier", group: msg("Gradient"), description: "Pale sky into lilac, soft behind light UIs." }, { bg: lin(180, "#e0f2fe", "#ede9fe"), shadow: 0.35 }),
+  t({ id: "ember", name: "Ember", group: msg("Gradient"), description: "Deep red into amber, high contrast." }, { bg: lin(45, "#7f1d1d", "#f59e0b"), frame: "browser-dark" }),
+  t({ id: "orchard", name: "Orchard", group: msg("Gradient"), description: "Peach into pink with a light browser bar." }, { bg: lin(110, "#fed7aa", "#f9a8d4"), frame: "browser-light" }),
 
   // Radial glows
-  t({ id: "spotlight", name: "Spotlight", group: "Glow", description: "A bright centre fading to navy, so the shot stands out." }, { bg: rad("#6366f1", "#0f172a"), frame: "window-dark", shadow: 0.8 }),
-  t({ id: "sunrise", name: "Sunrise", group: "Glow", description: "Butter centre into coral edges." }, { bg: rad("#fff3c4", "#f87171") }),
-  t({ id: "aurora", name: "Aurora", group: "Glow", description: "Teal glow on near-black for dark-mode apps." }, { bg: rad("#2dd4bf", "#020617"), frame: "browser-dark", shadow: 0.85 }),
-  t({ id: "halo", name: "Halo", group: "Glow", description: "White centre into pale violet, subtle and clean." }, { bg: rad("#ffffff", "#c4b5fd"), frame: "browser-light", shadow: 0.4 }),
+  t({ id: "spotlight", name: "Spotlight", group: msg("Glow"), description: "A bright centre fading to navy, so the shot stands out." }, { bg: rad("#6366f1", "#0f172a"), frame: "window-dark", shadow: 0.8 }),
+  t({ id: "sunrise", name: "Sunrise", group: msg("Glow"), description: "Butter centre into coral edges." }, { bg: rad("#fff3c4", "#f87171") }),
+  t({ id: "aurora", name: "Aurora", group: msg("Glow"), description: "Teal glow on near-black for dark-mode apps." }, { bg: rad("#2dd4bf", "#020617"), frame: "browser-dark", shadow: 0.85 }),
+  t({ id: "halo", name: "Halo", group: msg("Glow"), description: "White centre into pale violet, subtle and clean." }, { bg: rad("#ffffff", "#c4b5fd"), frame: "browser-light", shadow: 0.4 }),
 
   // Solid and paper
-  t({ id: "paper", name: "Paper", group: "Solid", description: "Warm cream with a thin outline, like a printed page." }, { bg: solid("#fffaf0"), frame: "outline", shadow: 0.25, radius: 0.8 }),
-  t({ id: "ink", name: "Ink", group: "Solid", description: "Plain near-black for code and dark interfaces." }, { bg: solid("#111827"), frame: "window-dark", shadow: 0.7 }),
-  t({ id: "chalk", name: "Chalk", group: "Solid", description: "Light grey with a light window and dot grid." }, { bg: solid("#f1f5f9"), pattern: "dots", frame: "window-light", shadow: 0.35 }),
-  t({ id: "cobalt", name: "Cobalt", group: "Solid", description: "Strong blue with a white browser bar." }, { bg: solid("#1d4ed8"), frame: "browser-light", shadow: 0.7 }),
-  t({ id: "brutal", name: "Bold outline", group: "Solid", description: "Butter yellow, thick outline and hard edges." }, { bg: solid("#ffd45c"), frame: "outline", radius: 0, shadow: 0 }),
+  t({ id: "paper", name: "Paper", group: msg("Solid"), description: "Warm cream with a thin outline, like a printed page." }, { bg: solid("#fffaf0"), frame: "outline", shadow: 0.25, radius: 0.8 }),
+  t({ id: "ink", name: "Ink", group: msg("Solid"), description: "Plain near-black for code and dark interfaces." }, { bg: solid("#111827"), frame: "window-dark", shadow: 0.7 }),
+  t({ id: "chalk", name: "Chalk", group: msg("Solid"), description: "Light grey with a light window and dot grid." }, { bg: solid("#f1f5f9"), pattern: "dots", frame: "window-light", shadow: 0.35 }),
+  t({ id: "cobalt", name: "Cobalt", group: msg("Solid"), description: "Strong blue with a white browser bar." }, { bg: solid("#1d4ed8"), frame: "browser-light", shadow: 0.7 }),
+  t({ id: "brutal", name: "Bold outline", group: msg("Solid"), description: "Butter yellow, thick outline and hard edges." }, { bg: solid("#ffd45c"), frame: "outline", radius: 0, shadow: 0 }),
 
   // Patterns
-  t({ id: "blueprint", name: "Blueprint", group: "Pattern", description: "Navy with a fine grid, for technical write-ups." }, { bg: solid("#1e3a8a"), pattern: "grid", frame: "window-dark" }),
-  t({ id: "notebook", name: "Notebook", group: "Pattern", description: "Off-white with a light grid and a light window." }, { bg: solid("#fefce8"), pattern: "grid", frame: "window-light", shadow: 0.3 }),
-  t({ id: "candy", name: "Candy stripes", group: "Pattern", description: "Pink gradient with soft diagonal stripes." }, { bg: lin(135, "#f472b6", "#c084fc"), pattern: "diagonal" }),
-  t({ id: "confetti", name: "Dotted mint", group: "Pattern", description: "Mint gradient with a dot grid and a browser bar." }, { bg: lin(160, "#6ee7b7", "#38bdf8"), pattern: "dots", frame: "browser-light" }),
+  t({ id: "blueprint", name: "Blueprint", group: msg("Pattern"), description: "Navy with a fine grid, for technical write-ups." }, { bg: solid("#1e3a8a"), pattern: "grid", frame: "window-dark" }),
+  t({ id: "notebook", name: "Notebook", group: msg("Pattern"), description: "Off-white with a light grid and a light window." }, { bg: solid("#fefce8"), pattern: "grid", frame: "window-light", shadow: 0.3 }),
+  t({ id: "candy", name: "Candy stripes", group: msg("Pattern"), description: "Pink gradient with soft diagonal stripes." }, { bg: lin(135, "#f472b6", "#c084fc"), pattern: "diagonal" }),
+  t({ id: "confetti", name: "Dotted mint", group: msg("Pattern"), description: "Mint gradient with a dot grid and a browser bar." }, { bg: lin(160, "#6ee7b7", "#38bdf8"), pattern: "dots", frame: "browser-light" }),
 
   // Minimal
-  t({ id: "tight", name: "Tight crop", group: "Minimal", description: "Thin padding and small corners, for docs and threads." }, { bg: solid("#e5e7eb"), padding: 3, radius: 0.6, shadow: 0.3 }),
-  t({ id: "clear", name: "Transparent", group: "Minimal", description: "No background: rounded corners and shadow only (PNG)." }, { bg: { kind: "transparent" }, padding: 5, shadow: 0.5 }),
-  t({ id: "floating", name: "Floating", group: "Minimal", description: "Lots of space and a long soft shadow." }, { bg: solid("#f8fafc"), padding: 14, radius: 1.6, shadow: 1 }),
+  t({ id: "tight", name: "Tight crop", group: msg("Minimal"), description: "Thin padding and small corners, for docs and threads." }, { bg: solid("#e5e7eb"), padding: 3, radius: 0.6, shadow: 0.3 }),
+  t({ id: "clear", name: "Transparent", group: msg("Minimal"), description: "No background: rounded corners and shadow only (PNG)." }, { bg: { kind: "transparent" }, padding: 5, shadow: 0.5 }),
+  t({ id: "floating", name: "Floating", group: msg("Minimal"), description: "Lots of space and a long soft shadow." }, { bg: solid("#f8fafc"), padding: 14, radius: 1.6, shadow: 1 }),
 ];
 
 export const SHOT_TEMPLATE_BY_ID = new Map(SHOT_TEMPLATES.map((x) => [x.id, x]));
@@ -80,13 +81,13 @@ export type ShotSize = { id: string; label: string; width: number; height: numbe
 
 /** Output sizes; "auto" fits the canvas to the screenshot plus padding. */
 export const SHOT_SIZES: ShotSize[] = [
-  { id: "auto", label: "Fit to screenshot", width: 0, height: 0 },
-  { id: "16x9", label: "16:9 (1920 × 1080)", width: 1920, height: 1080 },
-  { id: "1x1", label: "Square 1:1 (1080 × 1080)", width: 1080, height: 1080 },
-  { id: "4x5", label: "Portrait 4:5 (1080 × 1350)", width: 1080, height: 1350 },
-  { id: "x-post", label: "X post 16:9 (1600 × 900)", width: 1600, height: 900 },
-  { id: "linkedin", label: "LinkedIn landscape (1200 × 627)", width: 1200, height: 627 },
-  { id: "9x16", label: "Story 9:16 (1080 × 1920)", width: 1080, height: 1920 },
+  { id: "auto", label: msg("Fit to screenshot"), width: 0, height: 0 },
+  { id: "16x9", label: msg("16:9 (1920 × 1080)"), width: 1920, height: 1080 },
+  { id: "1x1", label: msg("Square 1:1 (1080 × 1080)"), width: 1080, height: 1080 },
+  { id: "4x5", label: msg("Portrait 4:5 (1080 × 1350)"), width: 1080, height: 1350 },
+  { id: "x-post", label: msg("X post 16:9 (1600 × 900)"), width: 1600, height: 900 },
+  { id: "linkedin", label: msg("LinkedIn landscape (1200 × 627)"), width: 1200, height: 627 },
+  { id: "9x16", label: msg("Story 9:16 (1080 × 1920)"), width: 1080, height: 1920 },
 ];
 
 export const SHOT_SIZE_BY_ID = new Map(SHOT_SIZES.map((s) => [s.id, s]));

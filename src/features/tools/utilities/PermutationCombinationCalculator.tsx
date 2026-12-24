@@ -3,11 +3,13 @@
 import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { ncr, npr } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
-const fmtBig = (x: bigint): string => {
+const fmtBig = (x: bigint, t: Translate): string => {
   const s = x.toString();
   if (s.length <= 18) return x.toLocaleString("en-US");
-  return `${s[0]}.${s.slice(1, 7)} × 10^${s.length - 1} (${s.length} digits)`;
+  return `${s[0]}.${s.slice(1, 7)} × 10^${s.length - 1} (${t("{count} digits", { count: String(s.length) })})`;
 };
 
 const FIELDS: CalcField[] = [
@@ -25,7 +27,7 @@ const FIELDS: CalcField[] = [
   },
 ];
 
-function compute(kind: "npr" | "ncr", v: CalcValues): CalcResult {
+function compute(kind: "npr" | "ncr", v: CalcValues, t: Translate): CalcResult {
   const n = Math.floor(v.n("n"));
   const r = Math.floor(v.n("r"));
   const rep = v.s("rep") === "yes";
@@ -39,29 +41,29 @@ function compute(kind: "npr" | "ncr", v: CalcValues): CalcResult {
   const primaryVal = kind === "npr" ? perm : comb;
   return {
     primary: {
-      label: kind === "npr" ? `Permutations P(${n}, ${r})` : `Combinations C(${n}, ${r})`,
-      value: fmtBig(primaryVal),
-      sub: rep ? "With repetition allowed" : "Without repetition",
+      label: kind === "npr" ? t("Permutations P({n}, {r})", { n: String(n), r: String(r) }) : t("Combinations C({n}, {r})", { n: String(n), r: String(r) }),
+      value: fmtBig(primaryVal, t),
+      sub: rep ? msg("With repetition allowed") : msg("Without repetition"),
     },
     items: [
-      { label: kind === "npr" ? "Combinations C(n, r)" : "Permutations P(n, r)", value: fmtBig(kind === "npr" ? comb : perm) },
-      { label: msg("Exact integer"), value: primaryVal.toString().length <= 60 ? primaryVal.toString() : `${primaryVal.toString().slice(0, 30)}… (${primaryVal.toString().length} digits)` },
+      { label: kind === "npr" ? msg("Combinations C(n, r)") : msg("Permutations P(n, r)"), value: fmtBig(kind === "npr" ? comb : perm, t) },
+      { label: msg("Exact integer"), value: primaryVal.toString().length <= 60 ? primaryVal.toString() : `${primaryVal.toString().slice(0, 30)}… (${t("{count} digits", { count: String(primaryVal.toString().length) })})` },
     ],
     notes: [
       kind === "npr"
         ? rep
-          ? `Order matters, repetition allowed: nʳ = ${n}^${r}.`
-          : `Order matters, no repetition: n! ÷ (n − r)!.`
+          ? t("Order matters, repetition allowed: nʳ = {expression}.", { expression: `${n}^${r}` })
+          : msg("Order matters, no repetition: n! ÷ (n − r)!.")
         : rep
-          ? `Order does not matter, repetition allowed: C(n + r − 1, r).`
-          : `Order does not matter, no repetition: n! ÷ (r! × (n − r)!).`,
+          ? msg("Order does not matter, repetition allowed: C(n + r − 1, r).")
+          : msg("Order does not matter, no repetition: n! ÷ (r! × (n − r)!)."),
     ],
   };
 }
 
 const MODES: CalcMode[] = [
-  { id: "npr", label: msg("Permutations (nPr)"), fields: FIELDS, compute: (v) => compute("npr", v) },
-  { id: "ncr", label: msg("Combinations (nCr)"), fields: FIELDS, compute: (v) => compute("ncr", v) },
+  { id: "npr", label: msg("Permutations (nPr)"), fields: FIELDS, compute: (v, t) => compute("npr", v, t) },
+  { id: "ncr", label: msg("Combinations (nCr)"), fields: FIELDS, compute: (v, t) => compute("ncr", v, t) },
 ];
 
 export default function PermutationCombinationCalculator({ mode }: { mode?: string }) {

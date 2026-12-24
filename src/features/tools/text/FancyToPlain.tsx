@@ -32,7 +32,7 @@ export default function FancyToPlain() {
         <InputPanel title={msg("Fancy text")} value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder={msg("Paste a styled bio, name or caption…")} id="fp-input" />
         <OutputPanel title={msg("Plain text")} value={result.output} fileName="plain.txt" />
       </div>
-      {deferred && <Notice>{result.changed ? `${result.changed.toLocaleString()} styled character${result.changed === 1 ? "" : "s"} converted to normal letters.` : t("No styled letters found: this text is already plain.")}</Notice>}
+      {deferred && <Notice>{result.changed ? result.changed === 1 ? t("1 styled character converted to normal letters.") : t("{count} styled characters converted to normal letters.", { count: result.changed.toLocaleString() }) : t("No styled letters found: this text is already plain.")}</Notice>}
       <StatusLine>{t("Plain text is searchable, read correctly by screen readers and accepted by forms that reject symbols")}</StatusLine>
     </div>
   );

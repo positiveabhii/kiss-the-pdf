@@ -6,12 +6,15 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { TextTransformTool } from "@/features/tools/kit/TextTransformTool";
 import { cn } from "@/lib/utils";
 import { bruteForce, rotate, type RotMode } from "./cipher-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const MODES: RotMode[] = ["rot13", "caesar", "rot18", "rot47", "rot5"];
 const LINE = /^Shift (\d+)\s+(.*)$/;
 
 /** ROT13, Caesar (any shift, with brute force), ROT5, ROT18 and ROT47. */
 export default function Rot13({ mode: initialMode = "rot13", shift: initialShift = 3 }: { mode?: string; shift?: number }) {
+  const t = useT();
   const [mode, setMode] = useState<RotMode>(MODES.includes(initialMode as RotMode) ? (initialMode as RotMode) : "rot13");
   const [shift, setShift] = useState(Math.min(25, Math.max(1, Math.round(initialShift))));
   const [decode, setDecode] = useState(false);
@@ -29,32 +32,40 @@ export default function Rot13({ mode: initialMode = "rot13", shift: initialShift
         setBestShift(best?.shift ?? 0);
         return {
           output: rows.map((r) => `Shift ${String(r.shift).padEnd(2)}  ${r.text.replace(/\n/g, " ")}`).join("\n"),
-          note: best ? `Shift ${best.shift} reads most like English (letter-frequency test). Check the others if the text is short or not English.` : "No letters to analyse.",
+          note: best ? t("Shift {shift} reads most like English (letter-frequency test). Check the others if the text is short or not English.", { shift: best.shift }) : t("No letters to analyse."),
         };
       }
       const output = rotate(input, mode, shift, decode, digits);
       const what =
         mode === "rot13"
-          ? "ROT13 is its own inverse: run the result through again to get the original."
+          ? t("ROT13 is its own inverse: run the result through again to get the original.")
           : mode === "rot47"
-            ? "ROT47 rotates every printable ASCII character and is its own inverse."
+            ? t("ROT47 rotates every printable ASCII character and is its own inverse.")
             : mode === "rot18"
-              ? "ROT18 = ROT13 on letters + ROT5 on digits. It is its own inverse."
+              ? t("ROT18 = ROT13 on letters + ROT5 on digits. It is its own inverse.")
               : mode === "rot5"
-                ? "ROT5 rotates digits only and is its own inverse."
-                : `Each letter moved ${decode ? "back" : "forward"} ${shift} place${shift > 1 ? "s" : ""}${digits ? " (digits too)" : ""}. To decode, switch to Decode with the same shift.`;
+                ? t("ROT5 rotates digits only and is its own inverse.")
+                : [
+                    decode
+                      ? t("Each letter moved back by {shift}.", { shift })
+                      : t("Each letter moved forward by {shift}.", { shift }),
+                    digits ? t("Digits moved too.") : "",
+                    t("To decode, switch to Decode with the same shift."),
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
       return { output, note: what };
     },
-    [mode, shift, decode, digits, bruting]
+    [mode, shift, decode, digits, bruting, t]
   );
 
   return (
     <TextTransformTool
       transform={transform}
       sample={caesar ? "Wkh glh lv fdvw. Phhw ph dw wkh ruxqg eulgjh dw vhyhq." : "Why did the chicken cross the road? Gb trg gb gur bgure fvqr!"}
-      inputLabel="Text"
-      outputLabel={bruting ? "All 25 shifts" : mode === "caesar" ? (decode ? "Decoded" : "Encoded") : mode.toUpperCase()}
-      inputPlaceholder="Type or paste text"
+      inputLabel={msg("Text")}
+      outputLabel={bruting ? msg("All 25 shifts") : mode === "caesar" ? (decode ? msg("Decoded") : msg("Encoded")) : mode.toUpperCase()}
+      inputPlaceholder={msg("Type or paste text")}
       outputFileName={bruting ? "caesar-shifts.txt" : `${mode}.txt`}
       acceptFile=".txt,text/plain"
       swappable={!bruting}
@@ -69,7 +80,7 @@ export default function Rot13({ mode: initialMode = "rot13", shift: initialShift
                   const best = n === bestShift;
                   return (
                     <li key={n} className={cn("flex gap-3 rounded-md px-2 py-1 font-mono text-[12.5px] text-ink", best && "border-2 border-ink bg-mint-soft font-bold")}>
-                      <span className="w-16 shrink-0 text-ink-muted">Shift {n}</span>
+                      <span className="w-16 shrink-0 text-ink-muted">{t("Shift {shift}", { shift: n })}</span>
                       <span className="min-w-0 break-words">{m?.[2]}</span>
                     </li>
                   );
@@ -81,13 +92,13 @@ export default function Rot13({ mode: initialMode = "rot13", shift: initialShift
       options={
         <>
           <SegmentedControl
-            label="Cipher"
+            label={msg("Cipher")}
             size="sm"
             value={mode}
             onChange={setMode}
             options={[
               { value: "rot13", label: "ROT13" },
-              { value: "caesar", label: "Caesar" },
+              { value: "caesar", label: msg("Caesar") },
               { value: "rot18", label: "ROT18" },
               { value: "rot47", label: "ROT47" },
               { value: "rot5", label: "ROT5" },
@@ -96,23 +107,23 @@ export default function Rot13({ mode: initialMode = "rot13", shift: initialShift
           {caesar && (
             <>
               <div className="w-48">
-                <Field label="Shift" htmlFor="rot-shift">
+                <Field label={msg("Shift")} htmlFor="rot-shift">
                   <RangeInput id="rot-shift" min={1} max={25} value={shift} onChange={setShift} />
                 </Field>
               </div>
               <SegmentedControl
-                label="Direction"
+                label={msg("Direction")}
                 size="sm"
                 value={decode ? "decode" : "encode"}
                 onChange={(v) => setDecode(v === "decode")}
                 options={[
-                  { value: "encode", label: "Encode" },
-                  { value: "decode", label: "Decode" },
+                  { value: "encode", label: msg("Encode") },
+                  { value: "decode", label: msg("Decode") },
                 ]}
               />
               <div className="flex flex-col gap-1.5 pb-1">
-                <Checkbox id="rot-digits" label="Shift digits too" checked={digits} onChange={setDigits} />
-                <Checkbox id="rot-crack" label="Try all 25 shifts" checked={crack} onChange={setCrack} />
+                <Checkbox id="rot-digits" label={msg("Shift digits too")} checked={digits} onChange={setDigits} />
+                <Checkbox id="rot-crack" label={msg("Try all 25 shifts")} checked={crack} onChange={setCrack} />
               </div>
             </>
           )}

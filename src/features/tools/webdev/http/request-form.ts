@@ -1,4 +1,7 @@
 import { appendQuery, encodeComponent, emptyRequest, type HttpRequest } from "./request-model";
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const en: Translate = makeTranslate(undefined);
 
 export type Row = { id: number; key: string; value: string; enabled?: boolean; file?: boolean };
 
@@ -31,19 +34,19 @@ const active = (r: Row) => r.enabled !== false && r.key.trim() !== "";
  * should fix (invalid URL, invalid JSON) next to the request, which is still
  * built so the code stays visible while typing.
  */
-export function buildRequest(f: RequestForm): { request: HttpRequest; problems: string[] } {
+export function buildRequest(f: RequestForm, t: Translate = en): { request: HttpRequest; problems: string[] } {
   const problems: string[] = [];
   let url = f.url.trim();
-  if (!url) problems.push("Enter the request URL.");
+  if (!url) problems.push(t("Enter the request URL."));
   else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
     url = `https://${url}`;
-    problems.push("The URL has no scheme, so https:// is assumed.");
+    problems.push(t("The URL has no scheme, so https:// is assumed."));
   }
   if (url) {
     try {
       new URL(url);
     } catch {
-      problems.push(`"${f.url}" is not a valid URL.`);
+      problems.push(t("\"{url}\" is not a valid URL.", { url: f.url }));
     }
   }
   const qs = f.query.filter(active).map((r) => `${encodeComponent(r.key.trim())}=${encodeComponent(r.value)}`).join("&");
@@ -67,7 +70,7 @@ export function buildRequest(f: RequestForm): { request: HttpRequest; problems: 
       try {
         req.body = { type: "json", text, value: JSON.parse(text) };
       } catch (e) {
-        problems.push(`The JSON body is not valid (${e instanceof Error ? e.message : "parse error"}); it is sent as text.`);
+        problems.push(t("The JSON body is not valid ({error}); it is sent as text.", { error: e instanceof Error ? e.message : t("parse error") }));
         req.body = { type: "text", text };
       }
       break;
@@ -84,13 +87,13 @@ export function buildRequest(f: RequestForm): { request: HttpRequest; problems: 
       break;
     case "multipart": {
       const parts = f.multipart.filter(active).map((r) => ({ name: r.key.trim(), value: r.value, ...(r.file ? { file: true } : {}) }));
-      if (parts.some((p) => p.file && !p.value.trim())) problems.push("A file field has no file path. Enter the file name or path the code should open.");
+      if (parts.some((p) => p.file && !p.value.trim())) problems.push(t("A file field has no file path. Enter the file name or path the code should open."));
       req.body = { type: "multipart", parts };
       break;
     }
   }
   if ((req.method === "GET" || req.method === "HEAD") && req.body.type !== "none") {
-    problems.push(`${req.method} requests normally have no body. Many servers and clients (including browser fetch) reject one.`);
+    problems.push(t("{method} requests normally have no body. Many servers and clients (including browser fetch) reject one.", { method: req.method }));
   }
   return { request: req, problems };
 }

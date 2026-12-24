@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { makeTranslate, type Translate } from "@/i18n/format";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { parsePageRange } from "@/features/pdf/utils/page-range-parser";
@@ -8,7 +11,7 @@ import { Field, TextInput } from "../../core/ui";
 import { cssFontFor, type FontChoice } from "../ops/page-draw";
 
 /** "1-3, 5, 8-" → sorted 1-based pages (open ends allowed). Blank → []. */
-export function parsePageList(input: string, pageCount: number): { pages: number[]; error: string | null } {
+export function parsePageList(input: string, pageCount: number, t: Translate = makeTranslate(undefined)): { pages: number[]; error: string | null } {
   if (!input.trim()) return { pages: [], error: null };
   const expanded = input
     .split(",")
@@ -24,18 +27,18 @@ export function parsePageList(input: string, pageCount: number): { pages: number
   } catch {
     return {
       pages: [],
-      error: `Use page numbers between 1 and ${pageCount}, like 1-3, 5, 8-.`,
+      error: t("Use page numbers between 1 and {count}, like 1-3, 5, 8-.", { count: pageCount }),
     };
   }
 }
 
 export function PageRangeField({
   id,
-  label = "Pages",
+  label = msg("Pages"),
   value,
   onChange,
   error,
-  hint = "Leave empty for all pages. Example: 1-3, 5, 8-",
+  hint = msg("Leave empty for all pages. Example: 1-3, 5, 8-"),
 }: {
   id: string;
   label?: string;
@@ -44,12 +47,13 @@ export function PageRangeField({
   error: string | null;
   hint?: string;
 }) {
+  const t = useT();
   return (
     <Field label={label} htmlFor={id} hint={error ?? hint}>
       <TextInput
         id={id}
         value={value}
-        placeholder="All pages"
+        placeholder={t("All pages")}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
         className={error ? "border-red-300" : ""}
@@ -69,13 +73,14 @@ export function PageNav({
   onChange: (p: number) => void;
   label?: string;
 }) {
+  const t = useT();
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{label ?? "Preview"}</span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t(label ?? msg("Preview"))}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
-          aria-label="Previous page"
+          aria-label={t("Previous page")}
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
           className="p-1 rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream disabled:opacity-40"
@@ -87,7 +92,7 @@ export function PageNav({
         </span>
         <button
           type="button"
-          aria-label="Next page"
+          aria-label={t("Next page")}
           disabled={page >= pageCount}
           onClick={() => onChange(page + 1)}
           className="p-1 rounded border-2 border-ink bg-white text-ink-soft hover:bg-cream disabled:opacity-40"
@@ -149,24 +154,24 @@ export function TextPreviewOverlay({
           strokeWidth={Math.max(0.5, 0.5 * scale)}
         />
       ))}
-      {items.map((t, i) => {
-        const x = t.u * scale;
-        const y = (pageH - t.v) * scale;
+      {items.map((item, i) => {
+        const x = item.u * scale;
+        const y = (pageH - item.v) * scale;
         return (
           <text
             key={i}
             x={x}
             y={y}
-            textAnchor={t.anchor}
+            textAnchor={item.anchor}
             fontFamily={css.family}
             fontWeight={css.weight}
             fontSize={size * scale}
             fill={color}
             fillOpacity={opacity}
-            transform={t.angle ? `rotate(${-t.angle} ${x} ${y})` : undefined}
+            transform={item.angle ? `rotate(${-item.angle} ${x} ${y})` : undefined}
             style={{ whiteSpace: "pre" }}
           >
-            {t.text}
+            {item.text}
           </text>
         );
       })}

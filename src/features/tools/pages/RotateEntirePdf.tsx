@@ -55,7 +55,10 @@ export default function RotateEntirePdf() {
           data,
           fileName: outputName(file, "rotated"),
           title: msg("PDF rotated"),
-          summary: `${rotated} page${rotated === 1 ? "" : "s"} rotated ${angle === 270 ? msg("90° left") : angle === 90 ? msg("90° right") : "180°"}.`,
+          summary:
+            rotated === 1
+              ? t("1 page rotated {angle}.", { angle: t(ANGLES.find((a) => a.value === angle)!.label) })
+              : t("{count} pages rotated {angle}.", { count: rotated, angle: t(ANGLES.find((a) => a.value === angle)!.label) }),
         };
       }}
     />

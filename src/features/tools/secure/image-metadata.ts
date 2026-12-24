@@ -15,6 +15,8 @@
  * Pure byte manipulation: no DOM, testable in Node.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type StripMode = "all" | "location";
 
 export interface StripOptions {
@@ -64,12 +66,12 @@ export function detectImageFormat(b: Uint8Array): ImageFormat {
 }
 
 const UNSUPPORTED: Partial<Record<ImageFormat, string>> = {
-  heic: "HEIC/HEIF photos can't be cleaned losslessly in a browser yet. Export the photo as JPEG on your phone or computer first, then clean that.",
-  avif: "AVIF isn't supported for lossless cleaning yet. Convert it to JPEG, PNG or WebP first.",
-  tiff: "TIFF isn't supported: its metadata is woven into the image structure. Convert it to PNG first.",
-  gif: "GIF isn't supported. GIFs rarely carry camera or location data, but they can hold comments.",
-  bmp: "BMP files have no metadata segments to remove.",
-  unknown: "This doesn't look like a JPEG, PNG or WebP image.",
+  heic: msg("HEIC/HEIF photos can't be cleaned losslessly in a browser yet. Export the photo as JPEG on your phone or computer first, then clean that."),
+  avif: msg("AVIF isn't supported for lossless cleaning yet. Convert it to JPEG, PNG or WebP first."),
+  tiff: msg("TIFF isn't supported: its metadata is woven into the image structure. Convert it to PNG first."),
+  gif: msg("GIF isn't supported. GIFs rarely carry camera or location data, but they can hold comments."),
+  bmp: msg("BMP files have no metadata segments to remove."),
+  unknown: msg("This doesn't look like a JPEG, PNG or WebP image."),
 };
 
 /** Remove metadata. Throws an Error with a readable message for unsupported or damaged files. */
@@ -192,14 +194,14 @@ function startsWith(b: Uint8Array, offset: number, sig: number[] | string): bool
 
 function describeApp(marker: number, payload: Uint8Array): string {
   const n = marker - 0xe0;
-  if (marker === 0xe1 && startsWith(payload, 0, EXIF_ID)) return "EXIF (camera, settings, dates, GPS, thumbnail)";
-  if (marker === 0xe1 && startsWith(payload, 0, "http://ns.adobe.com/xap/1.0/")) return "XMP metadata";
-  if (marker === 0xe1 && startsWith(payload, 0, "http://ns.adobe.com/xmp/extension/")) return "Extended XMP metadata";
-  if (marker === 0xe2 && startsWith(payload, 0, "ICC_PROFILE\0")) return "ICC colour profile";
-  if (marker === 0xe2 && startsWith(payload, 0, "MPF\0")) return "Multi-picture index (MPF)";
-  if (marker === 0xed) return "IPTC / Photoshop data";
-  if (marker === 0xee && startsWith(payload, 0, "Adobe")) return "Adobe colour transform";
-  if (marker === 0xec && startsWith(payload, 0, "Ducky")) return "Photoshop 'Save for Web' data";
+  if (marker === 0xe1 && startsWith(payload, 0, EXIF_ID)) return msg("EXIF (camera, settings, dates, GPS, thumbnail)");
+  if (marker === 0xe1 && startsWith(payload, 0, "http://ns.adobe.com/xap/1.0/")) return msg("XMP metadata");
+  if (marker === 0xe1 && startsWith(payload, 0, "http://ns.adobe.com/xmp/extension/")) return msg("Extended XMP metadata");
+  if (marker === 0xe2 && startsWith(payload, 0, "ICC_PROFILE\0")) return msg("ICC colour profile");
+  if (marker === 0xe2 && startsWith(payload, 0, "MPF\0")) return msg("Multi-picture index (MPF)");
+  if (marker === 0xed) return msg("IPTC / Photoshop data");
+  if (marker === 0xee && startsWith(payload, 0, "Adobe")) return msg("Adobe colour transform");
+  if (marker === 0xec && startsWith(payload, 0, "Ducky")) return msg("Photoshop 'Save for Web' data");
   return `APP${n} segment`;
 }
 
@@ -236,9 +238,9 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
   let end = -1;
 
   const segAt = (pos: number) => {
-    if (pos + 4 > b.length) throw new Error("This JPEG is truncated or damaged.");
+    if (pos + 4 > b.length) throw new Error(msg("This JPEG is truncated or damaged."));
     const len = (b[pos + 2] << 8) | b[pos + 3];
-    if (len < 2 || pos + 2 + len > b.length) throw new Error("This JPEG is truncated or damaged.");
+    if (len < 2 || pos + 2 + len > b.length) throw new Error(msg("This JPEG is truncated or damaged."));
     return { marker: b[pos + 1], next: pos + 2 + len, payload: b.subarray(pos + 4, pos + 2 + len) };
   };
 
@@ -248,7 +250,7 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
     const seg = b.subarray(pos, next);
     const isApp = marker >= 0xe0 && marker <= 0xef;
     if (marker === 0xfe) {
-      if (o.mode === "all") removed.add("Comment", seg.length);
+      if (o.mode === "all") removed.add(msg("Comment"), seg.length);
       else out.push(seg);
       return next;
     }
@@ -258,7 +260,7 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
     }
     if (marker === 0xe0 && (startsWith(payload, 0, "JFIF\0") || startsWith(payload, 0, "JFXX\0"))) {
       // JFIF header stays; a JFXX extension is just a thumbnail.
-      if (startsWith(payload, 0, "JFXX\0") && o.mode === "all") removed.add("JFIF thumbnail", seg.length);
+      if (startsWith(payload, 0, "JFXX\0") && o.mode === "all") removed.add(msg("JFIF thumbnail"), seg.length);
       else out.push(seg);
       return next;
     }
@@ -276,7 +278,7 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
         const copy = seg.slice();
         if (removeGpsFromTiff(copy.subarray(4 + EXIF_ID.length))) {
           gpsRemoved = true;
-          removed.add("GPS location (from EXIF)", 0);
+          removed.add(msg("GPS location (from EXIF)"), 0);
         }
         out.push(copy);
         return next;
@@ -303,7 +305,7 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
   // Header segments up to the first scan.
   for (;;) {
     while (b[p] === 0xff && b[p + 1] === 0xff) p++; // fill bytes
-    if (p + 1 >= b.length || b[p] !== 0xff) throw new Error("This JPEG is truncated or damaged.");
+    if (p + 1 >= b.length || b[p] !== 0xff) throw new Error(msg("This JPEG is truncated or damaged."));
     const m = b[p + 1];
     if (m === 0xd9) {
       end = p + 2;
@@ -353,7 +355,7 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
 
   if (end < b.length) {
     const extra = b.length - end;
-    if (o.mode === "all") removed.add("Data after the image (extra pictures, depth map or motion video)", extra);
+    if (o.mode === "all") removed.add(msg("Data after the image (extra pictures, depth map or motion video)"), extra);
     else out.push(b.subarray(end));
   }
 
@@ -371,12 +373,12 @@ function stripJpeg(b: Uint8Array, o: StripOptions): StripResult {
 const PNG_KEEP = new Set(["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "sBIT", "bKGD", "hIST", "pHYs", "sPLT", "acTL", "fcTL", "fdAT"]);
 const PNG_COLOR = new Set(["iCCP", "sRGB", "gAMA", "cHRM", "cICP", "mDCv", "cLLi"]);
 const PNG_LABEL: Record<string, string> = {
-  eXIf: "EXIF (camera, settings, dates, GPS)",
-  tEXt: "Text metadata (tEXt)",
-  zTXt: "Compressed text metadata (zTXt)",
-  iTXt: "International text / XMP (iTXt)",
-  tIME: "Last-modified time (tIME)",
-  iCCP: "ICC colour profile",
+  eXIf: msg("EXIF (camera, settings, dates, GPS)"),
+  tEXt: msg("Text metadata (tEXt)"),
+  zTXt: msg("Compressed text metadata (zTXt)"),
+  iTXt: msg("International text / XMP (iTXt)"),
+  tIME: msg("Last-modified time (tIME)"),
+  iCCP: msg("ICC colour profile"),
 };
 
 let crcTable: Uint32Array | null = null;
@@ -405,7 +407,7 @@ function stripPng(b: Uint8Array, o: StripOptions): StripResult {
     const len = dv.getUint32(p);
     const type = String.fromCharCode(...b.subarray(p + 4, p + 8));
     const next = p + 12 + len;
-    if (next > b.length) throw new Error("This PNG is truncated or damaged.");
+    if (next > b.length) throw new Error(msg("This PNG is truncated or damaged."));
     const chunk = b.subarray(p, next);
     const data = b.subarray(p + 8, p + 8 + len);
     p = next;
@@ -417,7 +419,7 @@ function stripPng(b: Uint8Array, o: StripOptions): StripResult {
         const copy = chunk.slice();
         if (removeGpsFromTiff(copy.subarray(8, 8 + len))) {
           gpsRemoved = true;
-          removed.add("GPS location (from EXIF)", 0);
+          removed.add(msg("GPS location (from EXIF)"), 0);
           new DataView(copy.buffer).setUint32(8 + len, crc32(copy.subarray(4, 8 + len)));
         }
         out.push(copy);
@@ -428,9 +430,9 @@ function stripPng(b: Uint8Array, o: StripOptions): StripResult {
       keep = critical || PNG_KEEP.has(type) || (o.keepColorProfile && PNG_COLOR.has(type));
     }
     if (keep) out.push(chunk);
-    else removed.add(type === "iTXt" && startsWith(data, 0, "XML:com.adobe.xmp") ? "XMP metadata" : PNG_LABEL[type] ?? `${type} chunk`, chunk.length);
+    else removed.add(type === "iTXt" && startsWith(data, 0, "XML:com.adobe.xmp") ? msg("XMP metadata") : PNG_LABEL[type] ?? `${type} chunk`, chunk.length);
     if (type === "IEND") {
-      if (p < b.length && o.mode === "all") removed.add("Data after the image", b.length - p);
+      if (p < b.length && o.mode === "all") removed.add(msg("Data after the image"), b.length - p);
       else if (p < b.length) out.push(b.subarray(p));
       break;
     }
@@ -466,7 +468,7 @@ function stripWebp(b: Uint8Array, o: StripOptions): StripResult {
     const type = String.fromCharCode(...b.subarray(p, p + 4));
     const len = dv.getUint32(p + 4, true);
     const next = p + 8 + len + (len & 1);
-    if (p + 8 + len > b.length) throw new Error("This WebP is truncated or damaged.");
+    if (p + 8 + len > b.length) throw new Error(msg("This WebP is truncated or damaged."));
     const chunk = b.subarray(p, Math.min(next, b.length));
     const data = b.subarray(p + 8, p + 8 + len);
     p = next;
@@ -478,18 +480,18 @@ function stripWebp(b: Uint8Array, o: StripOptions): StripResult {
         const copy = chunk.slice();
         if (removeGpsFromTiff(copy.subarray(8 + tiffStart, 8 + len))) {
           gpsRemoved = true;
-          removed.add("GPS location (from EXIF)", 0);
+          removed.add(msg("GPS location (from EXIF)"), 0);
         }
         chunks.push(copy);
-      } else removed.add("EXIF (camera, settings, dates, GPS)", chunk.length);
+      } else removed.add(msg("EXIF (camera, settings, dates, GPS)"), chunk.length);
       continue;
     }
     if (type === "XMP ") {
-      removed.add("XMP metadata", chunk.length);
+      removed.add(msg("XMP metadata"), chunk.length);
       continue;
     }
     if (type === "ICCP" && !o.keepColorProfile && o.mode === "all") {
-      removed.add("ICC colour profile", chunk.length);
+      removed.add(msg("ICC colour profile"), chunk.length);
       continue;
     }
     if (type === "VP8X") {
@@ -499,7 +501,7 @@ function stripWebp(b: Uint8Array, o: StripOptions): StripResult {
     }
     chunks.push(chunk);
   }
-  if (riffEnd < b.length && o.mode === "all") removed.add("Data after the image", b.length - riffEnd);
+  if (riffEnd < b.length && o.mode === "all") removed.add(msg("Data after the image"), b.length - riffEnd);
   if (vp8x) {
     const hasIcc = chunks.some((c) => startsWith(c, 0, "ICCP"));
     const hasExif = chunks.some((c) => startsWith(c, 0, "EXIF"));

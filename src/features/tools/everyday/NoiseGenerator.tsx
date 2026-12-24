@@ -11,10 +11,10 @@ import { countdownLabel } from "./timer-core";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
 
-const INFO: Record<NoiseColor, { label: string; tone: string; text: string }> = {
-  white: { label: msg("White"), tone: "bg-white", text: "Equal energy at every frequency: a bright hiss, like a detuned radio. Best at masking speech and sudden sounds." },
-  pink: { label: msg("Pink"), tone: "bg-pink", text: "Energy falls 3 dB per octave: softer and more balanced, like steady rain. A popular choice for sleep and focus." },
-  brown: { label: msg("Brown"), tone: "bg-sand", text: "Energy falls 6 dB per octave: a deep rumble, like a waterfall or a plane cabin. Easy on the ears for long sessions." },
+const INFO: Record<NoiseColor, { label: string; noise: string; tone: string; text: string }> = {
+  white: { label: msg("White"), noise: msg("White noise"), tone: "bg-white", text: msg("Equal energy at every frequency: a bright hiss, like a detuned radio. Best at masking speech and sudden sounds.") },
+  pink: { label: msg("Pink"), noise: msg("Pink noise"), tone: "bg-pink", text: msg("Energy falls 3 dB per octave: softer and more balanced, like steady rain. A popular choice for sleep and focus.") },
+  brown: { label: msg("Brown"), noise: msg("Brown noise"), tone: "bg-sand", text: msg("Energy falls 6 dB per octave: a deep rumble, like a waterfall or a plane cabin. Easy on the ears for long sessions.") },
 };
 
 const TIMERS = [0, 15, 30, 45, 60, 90, 120];
@@ -55,11 +55,11 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
   const stop = (fadeSecs = 0.4) => {
     const n = nodes.current;
     if (n.src && n.gain) {
-      const t = n.gain.context.currentTime;
-      n.gain.gain.cancelScheduledValues(t);
-      n.gain.gain.setValueAtTime(n.gain.gain.value, t);
-      n.gain.gain.linearRampToValueAtTime(0, t + fadeSecs);
-      n.src.stop(t + fadeSecs + 0.05);
+      const at = n.gain.context.currentTime;
+      n.gain.gain.cancelScheduledValues(at);
+      n.gain.gain.setValueAtTime(n.gain.gain.value, at);
+      n.gain.gain.linearRampToValueAtTime(0, at + fadeSecs);
+      n.src.stop(at + fadeSecs + 0.05);
     }
     nodes.current = {};
     setPlaying(false);
@@ -74,11 +74,11 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
     src.buffer = buf;
     src.loop = true;
     const gain = ctx.createGain();
-    const t = ctx.currentTime;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(volume / 100, t + 1.5);
+    const at = ctx.currentTime;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(volume / 100, at + 1.5);
     src.connect(gain).connect(ctx.destination);
-    src.start(t);
+    src.start(at);
     nodes.current = { src, gain };
     setPlaying(true);
     if (timer) {
@@ -113,7 +113,7 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
   }, [endAt]);
 
   useEffect(() => () => stopRef.current(0.05), []);
-  useDocumentTitle(playing ? `${INFO[color].label} noise${endAt ? ` · ${countdownLabel(left)}` : ""}` : null);
+  useDocumentTitle(playing ? `${t(INFO[color].noise)}${endAt ? ` · ${countdownLabel(left)}` : ""}` : null);
 
   const chooseColor = (c: NoiseColor) => {
     setColor(c);
@@ -136,11 +136,11 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
             );
           })}
         </div>
-        <p className="relative font-display text-3xl font-extrabold text-ink">{INFO[color].label} noise</p>
+        <p className="relative font-display text-3xl font-extrabold text-ink">{t(INFO[color].noise)}</p>
         <ActionButton onClick={() => (playing ? stop() : start())} tone={playing ? "white" : "violet"} className="relative min-w-40">
           {playing ? <Pause size={18} /> : <Play size={18} />} {playing ? t("Pause") : t("Play")}
         </ActionButton>
-        {endAt && <p className="relative font-mono text-sm font-bold text-ink">Stops in {countdownLabel(left)}</p>}
+        {endAt && <p className="relative font-mono text-sm font-bold text-ink">{t("Stops in {time}", { time: countdownLabel(left) })}</p>}
       </div>
 
       <div className="min-w-0 space-y-4 rounded-xl border-2 border-ink bg-white p-4 shadow-chunky-sm">
@@ -149,11 +149,11 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
           <div className="flex gap-1.5">
             {(Object.keys(INFO) as NoiseColor[]).map((c) => (
               <Chip key={c} active={color === c} onClick={() => chooseColor(c)}>
-                {INFO[c].label}
+                {t(INFO[c].label)}
               </Chip>
             ))}
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-ink-soft">{INFO[color].text}</p>
+          <p className="mt-2 text-xs leading-relaxed text-ink-soft">{t(INFO[color].text)}</p>
         </div>
         <Field label={msg("Volume")} htmlFor="ng-vol">
           <RangeInput id="ng-vol" min={0} max={100} value={volume} onChange={setVolume} format={(v) => `${v}%`} />
@@ -173,7 +173,7 @@ export default function NoiseGenerator({ color: initial = "white" }: { color?: s
                   }
                 }}
               >
-                {m ? `${m} min` : t("Off")}
+                {m ? t("{count} min", { count: m }) : t("Off")}
               </Chip>
             ))}
           </div>

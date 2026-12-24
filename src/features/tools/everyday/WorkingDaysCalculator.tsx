@@ -8,7 +8,7 @@ import { countWorkingDays, parseDateList, parseYMD, toUTCDate, WEEKENDS, ymdToSt
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
 
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_NAMES = [msg("Sun"), msg("Mon"), msg("Tue"), msg("Wed"), msg("Thu"), msg("Fri"), msg("Sat")];
 const SAMPLE_HOLIDAYS = `# One date per line; anything after the date is a label
 2026-01-26 Republic Day
 2026-08-15 Independence Day
@@ -74,7 +74,7 @@ export default function WorkingDaysCalculator() {
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(WEEKENDS).map(([k, w]) => (
                   <Chip key={k} active={preset === k} onClick={() => choosePreset(k)}>
-                    {w.label}
+                    {t(w.label)}
                   </Chip>
                 ))}
               </div>
@@ -87,7 +87,7 @@ export default function WorkingDaysCalculator() {
                     onClick={() => toggleDay(i)}
                     className={`w-11 rounded-md border-2 border-ink py-1 text-xs font-bold ${weekend.includes(i) ? "bg-coral-soft text-ink" : "bg-white text-ink-soft"}`}
                   >
-                    {n}
+                    {t(n)}
                   </button>
                 ))}
               </div>
@@ -106,7 +106,7 @@ export default function WorkingDaysCalculator() {
           <TextArea id="wd-holidays" aria-label={t("Holiday dates, one per line")} rows={6} value={holidayText} onChange={(e) => setHolidayText(e.target.value)} placeholder={t("Paste dates, one per line:\n2026-12-25 Christmas\n1 Jan 2027\n26/01/2027")} className="kp-scroll font-mono text-[12.5px]" />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] text-ink-muted">
-              {holidays.dates.length} holiday{holidays.dates.length === 1 ? "" : "s"} read. ISO (2026-12-25) and month names (25 Dec 2026) always work.
+              {holidays.dates.length === 1 ? t("1 holiday read.") : t("{count} holidays read.", { count: holidays.dates.length })} {t("ISO (2026-12-25) and month names (25 Dec 2026) always work.")}
             </p>
             <div className="flex items-center gap-2">
               <label htmlFor="wd-order" className="text-[11px] font-semibold text-ink-soft">
@@ -125,7 +125,7 @@ export default function WorkingDaysCalculator() {
           </div>
           {holidays.invalid.length > 0 && (
             <div className="mt-2">
-              <Notice tone="warning">Couldn&apos;t read: {holidays.invalid.slice(0, 5).join("; ")}{holidays.invalid.length > 5 ? "…" : ""}</Notice>
+              <Notice tone="warning">{t("Couldn't read: {lines}", { lines: `${holidays.invalid.slice(0, 5).join("; ")}${holidays.invalid.length > 5 ? "…" : ""}` })}</Notice>
             </div>
           )}
         </Panel>
@@ -133,10 +133,10 @@ export default function WorkingDaysCalculator() {
 
       <div className="min-w-0 space-y-3">
         {"error" in result ? (
-          <Notice tone="warning">{result.error}</Notice>
+          <Notice tone="warning">{t(result.error)}</Notice>
         ) : (
           <>
-            <ResultHero label={msg("Working days")} value={num(result.r.workingDays, 0)} sub={`${fmt(start <= end ? start : end)} → ${fmt(start <= end ? end : start)}, both dates included`} />
+            <ResultHero label={msg("Working days")} value={num(result.r.workingDays, 0)} sub={t("{start} → {end}, both dates included", { start: fmt(start <= end ? start : end), end: fmt(start <= end ? end : start) })} />
             <StatGrid
               items={[
                 { label: msg("Calendar days"), value: num(result.r.totalDays, 0) },
@@ -147,16 +147,16 @@ export default function WorkingDaysCalculator() {
             />
             {result.r.list.length > 0 && (
               <DataTable
-                caption={`Working days${result.r.list.length < result.r.workingDays ? ` (first ${result.r.list.length})` : ""}`}
-                columns={["#", "Date", "Day"]}
-                rows={result.r.list.map((d, i) => [i + 1, ymdToString(d), DAY_NAMES[toUTCDate(d).getUTCDay()]])}
+                caption={result.r.list.length < result.r.workingDays ? t("Working days (first {count})", { count: result.r.list.length }) : msg("Working days")}
+                columns={["#", msg("Date"), msg("Day")]}
+                rows={result.r.list.map((d, i) => [i + 1, ymdToString(d), t(DAY_NAMES[toUTCDate(d).getUTCDay()])])}
                 csvName="working-days.csv"
                 maxHeight="30vh"
               />
             )}
             {result.r.holidaysOnWorkdays.length > 0 && (
               <Notice>
-                Holidays skipped: {result.r.holidaysOnWorkdays.map((h) => `${fmt(h)}${labelFor.get(h) ? ` (${labelFor.get(h)})` : ""}`).join(", ")}. Holidays that fall on a weekend are not counted twice.
+                {t("Holidays skipped: {list}. Holidays that fall on a weekend are not counted twice.", { list: result.r.holidaysOnWorkdays.map((h) => `${fmt(h)}${labelFor.get(h) ? ` (${labelFor.get(h)})` : ""}`).join(", ") })}
               </Notice>
             )}
           </>

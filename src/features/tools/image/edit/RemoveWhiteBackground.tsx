@@ -10,14 +10,18 @@ import { ColorField, SmallButton, SplitTool } from "../../design/design-ui";
 import { ErrorText } from "../../design/icon-ui";
 import { drawScaled, makeCanvas } from "../shared/image-io";
 import { edgeColour, opaqueBounds, removeBackground, type RemoveMode } from "./background-core";
-import { editedName, fitInside, hexToRgb, rgbToHexString, sizeProblem, type OutputFormat } from "./edit-core";
+import { editedName, fitInside, hexToRgb, rgbToHexString, sizeError, type OutputFormat } from "./edit-core";
 import { FormatPicker, ImagePicker, PREVIEW_CANVAS, PreviewBox, SaveButton, encodeCanvas, useSingleImage } from "./edit-ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 const PREVIEW_SIDE = 1000;
 type Backdrop = "checker" | "white" | "dark";
 
 /** Makes one solid background colour transparent: click to pick it, tolerance, edge flood fill or everywhere, soft edges, PNG/WebP. */
 export default function RemoveWhiteBackground({ start }: { start?: string }) {
+  const t = useT();
   const detect = start === "detect";
   const [color, setColor] = useState("#ffffff");
   const [tolerance, setTolerance] = useState(12);
@@ -73,9 +77,9 @@ export default function RemoveWhiteBackground({ start }: { start?: string }) {
   const autoDetect = () => base && setColor(rgbToHexString(...edgeColour(base)));
 
   const save = async () => {
-    if (!img) throw new Error("Choose an image first.");
-    const problem = sizeProblem(img.width, img.height);
-    if (problem) throw new Error(problem);
+    if (!img) throw new Error(t("Choose an image first."));
+    const problem = sizeError(img.width, img.height);
+    if (problem) throw new Error(errorText(problem, t));
     const canvas = makeCanvas(img.width, img.height);
     const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
     ctx.drawImage(img.bitmap, 0, 0);
@@ -83,7 +87,7 @@ export default function RemoveWhiteBackground({ start }: { start?: string }) {
     removeBackground(data, opts);
     let out = canvas;
     const box = crop ? opaqueBounds(data) : null;
-    if (crop && !box) throw new Error("Nothing would be left: every pixel matched the background. Lower the tolerance.");
+    if (crop && !box) throw new Error(t("Nothing would be left: every pixel matched the background. Lower the tolerance."));
     if (box) {
       out = makeCanvas(box.w, box.h);
       out.getContext("2d")!.putImageData(data, -box.x, -box.y);
@@ -94,59 +98,59 @@ export default function RemoveWhiteBackground({ start }: { start?: string }) {
   return (
     <SplitTool
       wide
-      title="Background"
+      title={t("Background")}
       controls={
         <>
-          <ImagePicker hasImage={!!img} name={img?.file.name} onFiles={open} onError={setError} title="Choose a logo, signature or product photo" />
+          <ImagePicker hasImage={!!img} name={img?.file.name} onFiles={open} onError={setError} title={msg("Choose a logo, signature or product photo")} />
           <ErrorText>{error}</ErrorText>
           <div className="space-y-2">
-            <ColorField id="rb-color" label="Background colour to remove" value={color} onChange={setColor} />
+            <ColorField id="rb-color" label={t("Background colour to remove")} value={color} onChange={setColor} />
             <div className="flex flex-wrap gap-1.5">
               <SmallButton onClick={autoDetect} disabled={!base}>
-                <ScanLine size={13} /> Detect from edges
+                <ScanLine size={13} /> {t("Detect from edges")}
               </SmallButton>
               <SmallButton onClick={() => setColor("#ffffff")} active={color === "#ffffff"}>
-                White
+                {t("White")}
               </SmallButton>
               <SmallButton onClick={() => setColor("#000000")} active={color === "#000000"}>
-                Black
+                {t("Black")}
               </SmallButton>
             </div>
             <p className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-              <Pipette size={12} aria-hidden="true" /> Or click the background in the preview to pick its exact colour.
+              <Pipette size={12} aria-hidden="true" /> {t("Or click the background in the preview to pick its exact colour.")}
             </p>
           </div>
-          <Field label="Tolerance" htmlFor="rb-tol" hint="Raise it if specks of background remain; lower it if parts of the subject disappear.">
+          <Field label={msg("Tolerance")} htmlFor="rb-tol" hint={msg("Raise it if specks of background remain; lower it if parts of the subject disappear.")}>
             <RangeInput id="rb-tol" min={0} max={60} step={1} value={tolerance} onChange={setTolerance} format={(v) => `${v}`} />
           </Field>
-          <Field label="Edge softness" htmlFor="rb-feather" hint="Fades the pixels just beyond the tolerance for smooth, anti-aliased edges.">
-            <RangeInput id="rb-feather" min={0} max={40} step={1} value={feather} onChange={setFeather} format={(v) => (v ? `${v}` : "Hard")} />
+          <Field label={msg("Edge softness")} htmlFor="rb-feather" hint={msg("Fades the pixels just beyond the tolerance for smooth, anti-aliased edges.")}>
+            <RangeInput id="rb-feather" min={0} max={40} step={1} value={feather} onChange={setFeather} format={(v) => (v ? `${v}` : t("Hard"))} />
           </Field>
           <SegmentedControl
-            label="Remove"
+            label={msg("Remove")}
             value={mode}
             onChange={setMode}
             options={[
-              { value: "edges", label: "Connected to the edges" },
-              { value: "all", label: "Everywhere" },
+              { value: "edges", label: msg("Connected to the edges") },
+              { value: "all", label: msg("Everywhere") },
             ]}
           />
           <p className="text-[11px] text-ink-muted">
             {mode === "edges"
-              ? "Only background that touches the border is removed, so white inside the subject stays."
-              : "Every pixel of this colour is removed, including holes in letters and gaps in a signature."}
+              ? t("Only background that touches the border is removed, so white inside the subject stays.")
+              : t("Every pixel of this colour is removed, including holes in letters and gaps in a signature.")}
           </p>
-          <Checkbox id="rb-clean" label="Clean up edge halo" checked={cleanEdges} onChange={setCleanEdges} />
-          <Checkbox id="rb-crop" label="Crop to the remaining content" checked={crop} onChange={setCrop} />
+          <Checkbox id="rb-clean" label={msg("Clean up edge halo")} checked={cleanEdges} onChange={setCleanEdges} />
+          <Checkbox id="rb-crop" label={msg("Crop to the remaining content")} checked={crop} onChange={setCrop} />
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
             <FormatPicker id="rb" format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} only={["image/png", "image/webp"]} />
-            <SaveButton label={`Download transparent ${format === "image/webp" ? "WebP" : "PNG"}`} make={save} disabled={!img} onError={setError} />
+            <SaveButton label={t("Download transparent {format}", { format: format === "image/webp" ? "WebP" : "PNG" })} make={save} disabled={!img} onError={setError} />
           </div>
         </>
       }
     >
       <Panel
-        title="Preview"
+        title={msg("Preview")}
         actions={
           img && (
             <SegmentedControl
@@ -154,9 +158,9 @@ export default function RemoveWhiteBackground({ start }: { start?: string }) {
               value={backdrop}
               onChange={setBackdrop}
               options={[
-                { value: "checker", label: "Checker" },
-                { value: "white", label: "White" },
-                { value: "dark", label: "Dark" },
+                { value: "checker", label: msg("Checker") },
+                { value: "white", label: msg("White") },
+                { value: "dark", label: msg("Dark") },
               ]}
             />
           )
@@ -165,15 +169,15 @@ export default function RemoveWhiteBackground({ start }: { start?: string }) {
         {img ? (
           <div className="space-y-2">
             <PreviewBox background={backdrop}>
-              <canvas ref={ref} className={cn(PREVIEW_CANVAS, "cursor-crosshair")} role="img" aria-label="Preview with the background removed. Click the background to pick its colour." onClick={pickAt} />
+              <canvas ref={ref} className={cn(PREVIEW_CANVAS, "cursor-crosshair")} role="img" aria-label={t("Preview with the background removed. Click the background to pick its colour.")} onClick={pickAt} />
             </PreviewBox>
             <p className="text-[11px] text-ink-muted">
-              {img.width} × {img.height} px · {Math.round(removed * 100)}% of pixels removed. Check the result on White and Dark too: leftover specks and halos show up there.
+              {img.width} × {img.height} px · {t("{percent}% of pixels removed. Check the result on White and Dark too: leftover specks and halos show up there.", { percent: Math.round(removed * 100) })}
             </p>
           </div>
         ) : (
           <Notice>
-            Works best on logos, signatures, scanned stamps, icons and product shots on a plain, evenly lit background. It removes one colour; it does not recognise people or objects, so it is not suited to busy photos.
+            {t("Works best on logos, signatures, scanned stamps, icons and product shots on a plain, evenly lit background. It removes one colour; it does not recognise people or objects, so it is not suited to busy photos.")}
           </Notice>
         )}
       </Panel>

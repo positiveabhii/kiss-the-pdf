@@ -1,5 +1,6 @@
 /** Reader themes and the settings remembered on this device. */
 import type { LayoutChoice } from "./spreads";
+import { msg } from "@/i18n/msg";
 
 export type ThemeId = "paper" | "sepia" | "night";
 
@@ -20,7 +21,7 @@ export interface Theme {
 
 export const THEMES: Record<ThemeId, Theme> = {
   paper: {
-    label: "Paper",
+    label: msg("Paper"),
     desk: "#e9e3d4",
     page: "#fcfaf4",
     fg: "#1d1a16",
@@ -32,7 +33,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     dark: false,
   },
   sepia: {
-    label: "Sepia",
+    label: msg("Sepia"),
     desk: "#d8caa9",
     page: "#f4e9d0",
     fg: "#47382a",
@@ -44,7 +45,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     dark: false,
   },
   night: {
-    label: "Night",
+    label: msg("Night"),
     desk: "#0e0d12",
     page: "#1c1b22",
     fg: "#d9d3c4",

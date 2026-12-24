@@ -26,7 +26,7 @@ type Pixels = { data: Uint8ClampedArray; width: number; height: number; name: st
 
 async function loadPixels(file: File): Promise<Pixels> {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("This file couldn't be read as an image. Try a JPG, PNG, WebP or GIF.");
+    throw new Error(msg("This file couldn't be read as an image. Try a JPG, PNG, WebP or GIF."));
   });
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -126,13 +126,13 @@ export default function ImageToAscii() {
             <TextInput id="ia-custom" value={o.custom} onChange={(e) => set("custom", e.target.value)} className="font-mono" />
           </Field>
         )}
-        <Field label={`Width: ${o.columns} characters`} htmlFor="ia-cols">
+        <Field label={t("Width: {count} characters", { count: o.columns })} htmlFor="ia-cols">
           <RangeInput id="ia-cols" value={o.columns} onChange={(v) => set("columns", v)} min={20} max={300} step={5} />
         </Field>
-        <Field label={`Brightness: ${o.brightness}`} htmlFor="ia-bright">
+        <Field label={t("Brightness: {value}", { value: o.brightness })} htmlFor="ia-bright">
           <RangeInput id="ia-bright" value={o.brightness} onChange={(v) => set("brightness", v)} min={-100} max={100} step={5} />
         </Field>
-        <Field label={`Contrast: ${o.contrast}`} htmlFor="ia-contrast">
+        <Field label={t("Contrast: {value}", { value: o.contrast })} htmlFor="ia-contrast">
           <RangeInput id="ia-contrast" value={o.contrast} onChange={(v) => set("contrast", v)} min={-100} max={100} step={5} />
         </Field>
         <div className="flex flex-col gap-2">
@@ -144,7 +144,7 @@ export default function ImageToAscii() {
       </Panel>
 
       <Panel
-        title={art ? `${art.columns} × ${art.rows} characters` : msg("ASCII art")}
+        title={art ? t("{columns} × {rows} characters", { columns: String(art.columns), rows: String(art.rows) }) : msg("ASCII art")}
         bodyClassName="p-0"
         className={cn(paneHeight, "lg:h-[clamp(420px,calc(100dvh-300px),680px)]")}
         actions={
@@ -178,7 +178,7 @@ export default function ImageToAscii() {
       </Panel>
       {error && (
         <div className="lg:col-span-2">
-          <Notice tone="error">{error}</Notice>
+          <Notice tone="error">{t(error)}</Notice>
         </div>
       )}
     </div>

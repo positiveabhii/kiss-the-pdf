@@ -15,6 +15,8 @@ import { BIO_TEMPLATES, applyBioTemplate, previewBioTemplate } from "./bio-templ
 import { fillTemplateAction } from "./template-ai";
 import { placeholdersIn } from "./template-core";
 import { AppliedNote, ProfileCardPreview, TemplatePicker, useApplied } from "./template-ui";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 const EMPTY: BioFields = { role: "", topics: "", audience: "", location: "", proof: "", cta: "" };
 
@@ -28,23 +30,24 @@ const SAMPLE: BioFields = {
 };
 
 const FIELDS: { key: keyof BioFields; label: string; placeholder: string }[] = [
-  { key: "role", label: "What you are", placeholder: "e.g. Product designer, Yoga teacher" },
-  { key: "topics", label: "What you post about", placeholder: "e.g. UX tips, design systems" },
-  { key: "audience", label: "Who it's for", placeholder: "e.g. early-stage founders" },
-  { key: "location", label: "Where you are", placeholder: "e.g. Bengaluru" },
-  { key: "proof", label: "Something that builds trust", placeholder: "e.g. 10 years at Acme, 50K readers" },
-  { key: "cta", label: "Call to action", placeholder: "e.g. Free guide below, DM for collabs" },
+  { key: "role", label: msg("What you are"), placeholder: msg("e.g. Product designer, Yoga teacher") },
+  { key: "topics", label: msg("What you post about"), placeholder: msg("e.g. UX tips, design systems") },
+  { key: "audience", label: msg("Who it's for"), placeholder: msg("e.g. early-stage founders") },
+  { key: "location", label: msg("Where you are"), placeholder: msg("e.g. Bengaluru") },
+  { key: "proof", label: msg("Something that builds trust"), placeholder: msg("e.g. 10 years at Acme, 50K readers") },
+  { key: "cta", label: msg("Call to action"), placeholder: msg("e.g. Free guide below, DM for collabs") },
 ];
 
 /** Profile bio and headline generator with each platform's character limit. */
 export default function BioGenerator({ platform }: { platform?: string }) {
+  const t = useT();
   const [target, setTarget] = useState<TextLimitId>(BIO_TARGETS.includes(platform as TextLimitId) ? (platform as TextLimitId) : "instagram-bio");
   const [layout, setLayout] = useState<BioLayout>("lines");
   const [fields, setFields] = useState<BioFields>(EMPTY);
   const [bio, setBio] = useState("");
 
   const limit = limitFor(target);
-  const label = LIMIT_BY_ID.get(target)?.label ?? "Bio";
+  const label = LIMIT_BY_ID.get(target)?.label ?? msg("Bio");
   const ideas = useMemo(() => generateBios(fields, layout === "lines" && target === "linkedin-headline" ? "pipes" : layout), [fields, layout, target]);
   const set = (k: keyof BioFields, v: string) => setFields((p) => ({ ...p, [k]: v }));
   const filled = Object.values(fields).some((v) => v.trim());
@@ -53,35 +56,35 @@ export default function BioGenerator({ platform }: { platform?: string }) {
   return (
     <div className="w-full space-y-3 text-left">
       <OptionsBar>
-        <Field label="Platform" htmlFor="bio-target">
-          <Select id="bio-target" value={target} onChange={setTarget} options={BIO_TARGETS.map((id) => ({ value: id, label: `${LIMIT_BY_ID.get(id)!.label} (${limitFor(id)})` }))} />
+        <Field label={msg("Platform")} htmlFor="bio-target">
+          <Select id="bio-target" value={target} onChange={setTarget} options={BIO_TARGETS.map((id) => ({ value: id, label: `${t(LIMIT_BY_ID.get(id)!.label)} (${limitFor(id)})` }))} />
         </Field>
         <SegmentedControl
-          label="Layout"
+          label={msg("Layout")}
           size="sm"
           value={layout}
           onChange={setLayout}
           options={[
-            { value: "lines", label: "Lines" },
+            { value: "lines", label: msg("Lines") },
             { value: "pipes", label: "A | B" },
             { value: "dots", label: "A · B" },
-            { value: "sentence", label: "Sentences" },
+            { value: "sentence", label: msg("Sentences") },
           ]}
         />
         <div className="ml-auto flex items-end gap-2 pb-0.5">
           <TemplatePicker
-            title="Bio templates"
+            title={msg("Bio templates")}
             templates={BIO_TEMPLATES}
             selectedId={applied?.id}
             previewClassName="aspect-[4/3]"
-            renderPreview={(t) => <ProfileCardPreview text={previewBioTemplate(t, fields)} group={t.group} />}
-            onSelect={(t) => {
-              setApplied({ id: t.id, name: t.name, prev: bio });
-              setBio(applyBioTemplate(t, fields));
+            renderPreview={(tpl) => <ProfileCardPreview text={previewBioTemplate(tpl, fields)} group={tpl.group} />}
+            onSelect={(tpl) => {
+              setApplied({ id: tpl.id, name: tpl.name, prev: bio });
+              setBio(applyBioTemplate(tpl, fields));
             }}
           />
           <AiAssist
-            title="AI bio writer"
+            title={msg("AI bio writer")}
             actions={[
               bioAction({ fields, current: bio, target: { label, limit }, apply: setBio }),
               fillTemplateAction({ text: bio, target: { label, limit, rule: "Keep it as short as the template; line breaks stay where they are." }, apply: setBio }),
@@ -93,14 +96,14 @@ export default function BioGenerator({ platform }: { platform?: string }) {
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Panel
-          title="About you"
+          title={msg("About you")}
           actions={
             <>
               <HeaderButton onClick={() => setFields(SAMPLE)}>
-                <FileText size={13} aria-hidden="true" /> Sample
+                <FileText size={13} aria-hidden="true" /> {t("Sample")}
               </HeaderButton>
               <HeaderButton onClick={() => setFields(EMPTY)} disabled={!filled}>
-                <Eraser size={13} aria-hidden="true" /> Clear
+                <Eraser size={13} aria-hidden="true" /> {t("Clear")}
               </HeaderButton>
             </>
           }
@@ -108,23 +111,23 @@ export default function BioGenerator({ platform }: { platform?: string }) {
         >
           {FIELDS.map((f) => (
             <Field key={f.key} label={f.label} htmlFor={`bio-${f.key}`}>
-              <TextInput id={`bio-${f.key}`} value={fields[f.key]} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder} />
+              <TextInput id={`bio-${f.key}`} value={fields[f.key]} onChange={(e) => set(f.key, e.target.value)} placeholder={t(f.placeholder)} />
             </Field>
           ))}
-          <p className="text-[11px] leading-snug text-ink-muted sm:col-span-2">Fill in what applies; empty fields are left out. Ideas update as you type.</p>
+          <p className="text-[11px] leading-snug text-ink-muted sm:col-span-2">{t("Fill in what applies; empty fields are left out. Ideas update as you type.")}</p>
         </Panel>
 
         <div className="min-w-0 space-y-3">
-          <Panel title={`Your ${label.toLowerCase()}`} actions={<CopyButton text={bio} />} bodyClassName="space-y-2 p-0">
+          <Panel title={t("Your {label}", { label: t(label).toLowerCase() })} actions={<CopyButton text={bio} />} bodyClassName="space-y-2 p-0">
             <label htmlFor="bio-text" className="sr-only">
-              Your bio
+              {t("Your bio")}
             </label>
-            <textarea id="bio-text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Pick an idea below or write your own…" className={cn(textareaClass, "h-[132px]")} />
+            <textarea id="bio-text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder={t("Pick an idea below or write your own…")} className={cn(textareaClass, "h-[132px]")} />
             <div className="border-t-2 border-ink/10 px-3 pb-3 pt-2">
-              <LimitMeter count={bioLength(bio)} limit={limit} label={label} note={LIMIT_BY_ID.get(target)?.note ?? "Emoji and accented letters count as one character."} />
+              <LimitMeter count={bioLength(bio)} limit={limit} label={label} note={LIMIT_BY_ID.get(target)?.note ?? msg("Emoji and accented letters count as one character.")} />
             </div>
           </Panel>
-          <Panel title={`Ideas (${ideas.length})`} bodyClassName="p-0">
+          <Panel title={t("Ideas ({count})", { count: ideas.length })} bodyClassName="p-0">
             <ul className="kp-scroll max-h-[clamp(160px,calc(100dvh-560px),420px)] divide-y-2 divide-ink/10 overflow-auto">
               {ideas.length ? (
                 ideas.map((idea) => {
@@ -134,18 +137,18 @@ export default function BioGenerator({ platform }: { platform?: string }) {
                       <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[13px] leading-snug text-ink">{idea}</p>
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         <button type="button" onClick={() => setBio(idea)} className="rounded-md border-2 border-ink bg-butter px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">
-                          Use
+                          {t("Use")}
                         </button>
                         <span className={cn("font-mono text-[10px]", n > limit ? "font-bold text-coral" : "text-ink-muted")}>
                           {n}/{limit}
-                          {n > limit ? " over" : ""}
+                          {n > limit ? ` ${t("over")}` : ""}
                         </span>
                       </div>
                     </li>
                   );
                 })
               ) : (
-                <li className="p-3 text-xs text-ink-muted">Fill in at least two fields, or press Sample, to see bio ideas.</li>
+                <li className="p-3 text-xs text-ink-muted">{t("Fill in at least two fields, or press Sample, to see bio ideas.")}</li>
               )}
             </ul>
           </Panel>

@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../ops/errors";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ToolProcessingState } from "@/features/pdf/components/shared/ToolProcessingState";
@@ -17,6 +20,7 @@ export interface RunCtx {
  * what SimplePdfTool does. Render `view` when it isn't null.
  */
 export function useToolRun({ processingMessage, onStartOver }: { processingMessage: string; onStartOver: () => void }) {
+  const t = useT();
   const [phase, setPhase] = useState<"idle" | "processing" | "done">("idle");
   const [output, setOutput] = useState<ToolOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,12 +49,12 @@ export function useToolRun({ processingMessage, onStartOver }: { processingMessa
       console.error(err);
       setError(
         err instanceof UserFacingError
-          ? err.message
-          : `Something went wrong: ${err instanceof Error ? err.message : String(err)}`
+          ? errorText(err, t)
+          : t("Something went wrong: {message}", { message: err instanceof Error ? err.message : String(err) })
       );
       setPhase("idle");
     }
-  }, []);
+  }, [t]);
 
   const startOver = () => {
     abortRef.current?.abort();
@@ -73,7 +77,7 @@ export function useToolRun({ processingMessage, onStartOver }: { processingMessa
       />
     );
   } else if (phase === "done" && output) {
-    view = <ToolResultView output={output} onStartOver={startOver} startOverLabel="Start over" />;
+    view = <ToolResultView output={output} onStartOver={startOver} startOverLabel={msg("Start over")} />;
   }
 
   return { view, execute, error, setError };

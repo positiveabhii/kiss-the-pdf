@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Plus, Trash2 } from "lucide-react";
 
 import { SecondaryButton } from "../../core/ui";
@@ -36,8 +38,8 @@ export function OutlineEditor({
   onChange,
   pageCount,
   nesting = true,
-  emptyText = "No bookmarks yet.",
-  addLabel = "Add bookmark",
+  emptyText = msg("No bookmarks yet."),
+  addLabel = msg("Add bookmark"),
 }: {
   items: EditorItem[];
   onChange: (items: EditorItem[]) => void;
@@ -46,6 +48,7 @@ export function OutlineEditor({
   emptyText?: string;
   addLabel?: string;
 }) {
+  const t = useT();
   const update = (i: number, patch: Partial<EditorItem>) =>
     onChange(items.map((it, k) => (k === i ? { ...it, ...patch } : it)));
 
@@ -58,7 +61,7 @@ export function OutlineEditor({
   return (
     <div className="space-y-2">
       {items.length === 0 ? (
-        <p className="text-xs text-ink-muted py-3 text-center border border-dashed border-ink/20 rounded-md">{emptyText}</p>
+        <p className="text-xs text-ink-muted py-3 text-center border border-dashed border-ink/20 rounded-md">{t(emptyText)}</p>
       ) : (
         <ol className="space-y-1 max-h-[28rem] overflow-y-auto pr-1">
           {items.map((it, i) => {
@@ -79,7 +82,7 @@ export function OutlineEditor({
                 style={{ marginLeft: Math.min(it.level, 8) * 16 }}
               >
                 <input
-                  aria-label={`Title of bookmark ${i + 1}`}
+                  aria-label={t("Title of bookmark {n}", { n: i + 1 })}
                   value={it.title}
                   onChange={(e) => update(i, { title: e.target.value })}
                   className="flex-1 min-w-0 px-2 py-1 text-sm text-ink bg-transparent border border-transparent rounded hover:border-ink/20 focus:border-ink/20 focus:outline-none"
@@ -89,16 +92,16 @@ export function OutlineEditor({
                   {it.page === null ? (
                     <button
                       type="button"
-                      title="This bookmark points outside the document (a web link or another file). Click to point it at a page instead."
+                      title={t("This bookmark points outside the document (a web link or another file). Click to point it at a page instead.")}
                       onClick={() => update(i, { page: 1 })}
                       className="px-1.5 py-1 text-[11px] text-ink-muted border border-dashed border-ink/20 rounded"
                     >
-                      link
+                      {t("link")}
                     </button>
                   ) : (
                     <input
                       type="number"
-                      aria-label={`Target page of bookmark ${i + 1}`}
+                      aria-label={t("Target page of bookmark {n}", { n: i + 1 })}
                       min={1}
                       max={pageCount}
                       value={it.page}
@@ -112,21 +115,21 @@ export function OutlineEditor({
                 </label>
                 {nesting && (
                   <>
-                    <button type="button" className={iconBtn} aria-label="Outdent" title="Outdent" disabled={it.level === 0} onClick={() => onChange(shiftLevel(items, i, -1))}>
+                    <button type="button" className={iconBtn} aria-label={t("Outdent")} title={t("Outdent")} disabled={it.level === 0} onClick={() => onChange(shiftLevel(items, i, -1))}>
                       <IndentDecrease size={14} />
                     </button>
-                    <button type="button" className={iconBtn} aria-label="Indent" title="Indent (make it a child of the one above)" disabled={!canIndent} onClick={() => onChange(shiftLevel(items, i, 1))}>
+                    <button type="button" className={iconBtn} aria-label={t("Indent")} title={t("Indent (make it a child of the one above)")} disabled={!canIndent} onClick={() => onChange(shiftLevel(items, i, 1))}>
                       <IndentIncrease size={14} />
                     </button>
                   </>
                 )}
-                <button type="button" className={iconBtn} aria-label="Move up" title="Move up" disabled={!hasPrevSibling} onClick={() => onChange(moveItem(items, i, -1))}>
+                <button type="button" className={iconBtn} aria-label={t("Move up")} title={t("Move up")} disabled={!hasPrevSibling} onClick={() => onChange(moveItem(items, i, -1))}>
                   <ArrowUp size={14} />
                 </button>
-                <button type="button" className={iconBtn} aria-label="Move down" title="Move down" disabled={!hasNextSibling} onClick={() => onChange(moveItem(items, i, 1))}>
+                <button type="button" className={iconBtn} aria-label={t("Move down")} title={t("Move down")} disabled={!hasNextSibling} onClick={() => onChange(moveItem(items, i, 1))}>
                   <ArrowDown size={14} />
                 </button>
-                <button type="button" className={iconBtn} aria-label="Delete" title="Delete (children move up a level)" onClick={() => onChange(removeItem(items, i))}>
+                <button type="button" className={iconBtn} aria-label={t("Delete")} title={t("Delete (children move up a level)")} onClick={() => onChange(removeItem(items, i))}>
                   <Trash2 size={14} />
                 </button>
               </li>
@@ -135,7 +138,7 @@ export function OutlineEditor({
         </ol>
       )}
       <SecondaryButton onClick={add}>
-        <Plus size={13} /> {addLabel}
+        <Plus size={13} /> {t(addLabel)}
       </SecondaryButton>
     </div>
   );

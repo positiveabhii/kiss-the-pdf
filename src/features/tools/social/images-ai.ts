@@ -6,6 +6,7 @@
 import type { AiImage } from "../ai-kit/providers";
 import { AiInputError, asArray, asObject, asString, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import { AiError } from "../ai-kit/providers";
+import { msg } from "@/i18n/msg";
 
 /* ------------------------------------------------------------- Alt text */
 
@@ -17,11 +18,11 @@ import { AiError } from "../ai-kit/providers";
 export function altTextAction(opts: { hasImage: boolean; image: () => Promise<AiImage[]>; platform: string }) {
   return defineAiAction<{ alt: string; long: string }>({
     id: "alt-text",
-    label: "Write alt text",
-    description: "Sends a small copy of your photo to your AI provider and returns alt text for screen readers. Needs a model that can see images.",
+    label: msg("Write alt text"),
+    description: msg("Sends a small copy of your photo to your AI provider and returns alt text for screen readers. Needs a model that can see images."),
     input: {
-      label: "Context (optional)",
-      placeholder: "e.g. product launch post for our coffee brand",
+      label: msg("Context (optional)"),
+      placeholder: msg("e.g. product launch post for our coffee brand"),
       examples: ["Team photo for a hiring post", "Product shot for a shop listing", "Travel photo, keep it short"],
     },
     system: [
@@ -31,7 +32,7 @@ export function altTextAction(opts: { hasImage: boolean; image: () => Promise<Ai
       "Long description: up to 4 sentences with useful extra detail, for platforms that allow more.",
     ].join(" "),
     prompt: (input) => {
-      if (!opts.hasImage) throw new AiInputError("Add a photo first.");
+      if (!opts.hasImage) throw new AiInputError(msg("Add a photo first."));
       return [`Write alt text for the attached image, which will be posted on ${opts.platform}.`, input ? `Context from the poster: ${dataBlock("context", input, 1000)}` : ""].filter(Boolean).join("\n\n");
     },
     images: opts.image,
@@ -40,7 +41,7 @@ export function altTextAction(opts: { hasImage: boolean; image: () => Promise<Ai
       parse: (v) => {
         const o = asObject(v, "alt text");
         const alt = asString(o.alt, "alt text").trim().replace(/^(an? )?(image|picture|photo) of\s+/i, "");
-        if (!alt) throw new AiError("The model's reply had empty alt text. Try again.", "format");
+        if (!alt) throw new AiError(msg("The model's reply had empty alt text. Try again."), "format");
         return { alt: alt.charAt(0).toUpperCase() + alt.slice(1), long: optString(o.long).trim() };
       },
     },
@@ -55,7 +56,7 @@ export type PostText = { headline: string; subtext: string };
 export function parsePostText(v: unknown): PostText {
   const o = asObject(v, "a headline");
   const headline = asString(o.headline, "a headline").trim().replace(/\.$/, "");
-  if (!headline) throw new AiError("The model's reply had an empty headline. Try again.", "format");
+  if (!headline) throw new AiError(msg("The model's reply had an empty headline. Try again."), "format");
   return { headline, subtext: optString(o.subtext).trim() };
 }
 
@@ -64,14 +65,14 @@ export function postTextAction(current: { headline: string; subtext: string; han
   const quote = current.layout === "quote";
   return defineAiAction<PostText>({
     id: "post-text",
-    label: quote ? "Write a quote" : "Write the text",
+    label: quote ? msg("Write a quote") : msg("Write the text"),
     description: quote
       ? "Describe the theme; you get a short quote and an attribution line for the card."
       : "Describe the post; you get a short headline and a supporting line that fit the image.",
     input: {
-      label: quote ? "Theme of the quote" : "What is the post about?",
+      label: quote ? msg("Theme of the quote") : msg("What is the post about?"),
       required: true,
-      placeholder: quote ? "e.g. starting small and staying consistent" : "e.g. 5 ways to cut your grocery bill this month",
+      placeholder: quote ? msg("e.g. starting small and staying consistent") : msg("e.g. 5 ways to cut your grocery bill this month"),
       examples: quote
         ? ["Consistency over motivation", "Learning from failure", "Customer service"]
         : ["Weekend sale: 30% off all plants", "New episode: interview with a bootstrapped founder", "Tips for a first marathon"],
@@ -90,7 +91,7 @@ export function postTextAction(current: { headline: string; subtext: string; han
       parse: parsePostText,
     },
     apply,
-    applyLabel: "Use this text",
+    applyLabel: msg("Use this text"),
     maxOutput: 600,
   });
 }
@@ -108,7 +109,7 @@ export function parseMemeCaptions(v: unknown): MemeCaption[] {
       return { top: optString(x.top).trim(), bottom: optString(x.bottom).trim() };
     })
     .filter((c) => c.top || c.bottom);
-  if (!list.length) throw new AiError("The model didn't return any captions. Try again with more detail.", "format");
+  if (!list.length) throw new AiError(msg("The model didn't return any captions. Try again with more detail."), "format");
   return list.slice(0, 6);
 }
 
@@ -126,14 +127,14 @@ export function memeCaptionsAction(opts: {
   const caption = opts.mode === "caption";
   return defineAiAction<MemeCaption[]>({
     id: "captions",
-    label: "Write captions",
+    label: msg("Write captions"),
     description: opts.sendImage && opts.hasImage
       ? "Describe the joke or topic; a small copy of the picture is sent too, so the model can see it."
       : "Describe the picture and the joke or topic; you get several options to pick from.",
     input: {
-      label: "Picture and topic",
+      label: msg("Picture and topic"),
       required: !(opts.sendImage && opts.hasImage),
-      placeholder: "e.g. cat staring at a laptop; topic: Monday standup meetings",
+      placeholder: msg("e.g. cat staring at a laptop; topic: Monday standup meetings"),
       examples: ["Dog in sunglasses; topic: Friday at 5 pm", "Empty fridge; topic: payday is next week", "Person running late; topic: CI pipeline"],
     },
     system: [
@@ -145,7 +146,7 @@ export function memeCaptionsAction(opts: {
     ].join(" "),
     prompt: (input) => {
       const withImage = opts.sendImage && opts.hasImage;
-      if (!withImage && input.length < 4) throw new AiInputError("Describe the picture and the topic first.");
+      if (!withImage && input.length < 4) throw new AiInputError(msg("Describe the picture and the topic first."));
       return [withImage ? "The picture is attached." : "There is no picture attached; rely on the description.", input ? `Picture and topic: ${dataBlock("request", input, 1500)}` : "Write captions that fit the attached picture."].join("\n\n");
     },
     images: () => (opts.sendImage && opts.hasImage ? opts.image() : Promise.resolve([])),
@@ -158,7 +159,7 @@ export function memeCaptionsAction(opts: {
       parse: parseMemeCaptions,
     },
     apply: (list) => opts.apply(list[0]),
-    applyLabel: "Use the first",
+    applyLabel: msg("Use the first"),
     maxOutput: 900,
   });
 }
@@ -170,7 +171,7 @@ export type TemplateFill = { headline: string; subtext: string; eyebrow: string;
 export function parseTemplateFill(v: unknown): TemplateFill {
   const o = asObject(v, "template text");
   const headline = asString(o.headline, "a headline").trim().replace(/\.$/, "");
-  if (!headline) throw new AiError("The model's reply had an empty headline. Try again.", "format");
+  if (!headline) throw new AiError(msg("The model's reply had an empty headline. Try again."), "format");
   const clip = (x: unknown, n: number) => optString(x).trim().slice(0, n);
   return { headline, subtext: optString(o.subtext).trim(), eyebrow: clip(o.eyebrow, 32), cta: clip(o.cta, 32), badge: clip(o.badge, 24) };
 }
@@ -186,12 +187,12 @@ export function templateFillAction(
 ) {
   return defineAiAction<TemplateFill>({
     id: "template-fill",
-    label: "Fill this template for…",
+    label: msg("Fill this template for…"),
     description: `Rewrites the text of the "${current.template}" template for your business, event or topic.`,
     input: {
-      label: "Who or what is it for?",
+      label: msg("Who or what is it for?"),
       required: true,
-      placeholder: "e.g. a bakery in Jaipur launching a sourdough subscription",
+      placeholder: msg("e.g. a bakery in Jaipur launching a sourdough subscription"),
       examples: ["A yoga studio opening a morning batch", "My podcast about personal finance, episode 12", "A small IT firm hiring two React developers"],
     },
     system: [
@@ -213,7 +214,7 @@ export function templateFillAction(
       parse: parseTemplateFill,
     },
     apply,
-    applyLabel: "Use this text",
+    applyLabel: msg("Use this text"),
     maxOutput: 700,
   });
 }

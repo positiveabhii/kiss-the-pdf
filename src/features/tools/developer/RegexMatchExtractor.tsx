@@ -10,33 +10,37 @@ import { useRegexJob } from "./regex-runner";
 import { PatternInput } from "./regex-ui";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { explainRegexAction, writeRegexAction } from "./regex-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./ui-error";
 
 const PRESETS: { id: string; label: string; pattern: string; flags: string }[] = [
-  { id: "emails", label: "Email addresses", pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", flags: "g" },
+  { id: "emails", label: msg("Email addresses"), pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", flags: "g" },
   { id: "urls", label: "URLs", pattern: "https?:\\/\\/[^\\s<>\"')\\]]+", flags: "gi" },
-  { id: "numbers", label: "Numbers", pattern: "-?\\d+(?:[.,]\\d+)*", flags: "g" },
-  { id: "hashtags", label: "Hashtags", pattern: "(?<![\\p{L}\\p{M}\\p{N}_])#[\\p{L}\\p{M}\\p{N}_]+", flags: "gu" },
-  { id: "mentions", label: "@mentions", pattern: "(?<![\\w@.])@[A-Za-z0-9_]{1,30}\\b", flags: "g" },
-  { id: "ipv4", label: "IPv4 addresses", pattern: "\\b(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\b", flags: "g" },
-  { id: "phones", label: "Phone numbers", pattern: "\\+?\\d[\\d\\s().-]{7,}\\d", flags: "g" },
-  { id: "dates", label: "Dates (YYYY-MM-DD)", pattern: "\\b\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])\\b", flags: "g" },
-  { id: "quoted", label: "Quoted strings", pattern: "\"((?:[^\"\\\\]|\\\\.)*)\"", flags: "g" },
-  { id: "kv", label: "key=value pairs", pattern: "(?<key>[\\w.-]+)=(?<value>\"[^\"]*\"|\\S+)", flags: "g" },
+  { id: "numbers", label: msg("Numbers"), pattern: "-?\\d+(?:[.,]\\d+)*", flags: "g" },
+  { id: "hashtags", label: msg("Hashtags"), pattern: "(?<![\\p{L}\\p{M}\\p{N}_])#[\\p{L}\\p{M}\\p{N}_]+", flags: "gu" },
+  { id: "mentions", label: msg("@mentions"), pattern: "(?<![\\w@.])@[A-Za-z0-9_]{1,30}\\b", flags: "g" },
+  { id: "ipv4", label: msg("IPv4 addresses"), pattern: "\\b(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\b", flags: "g" },
+  { id: "phones", label: msg("Phone numbers"), pattern: "\\+?\\d[\\d\\s().-]{7,}\\d", flags: "g" },
+  { id: "dates", label: msg("Dates (YYYY-MM-DD)"), pattern: "\\b\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])\\b", flags: "g" },
+  { id: "quoted", label: msg("Quoted strings"), pattern: "\"((?:[^\"\\\\]|\\\\.)*)\"", flags: "g" },
+  { id: "kv", label: msg("key=value pairs"), pattern: "(?<key>[\\w.-]+)=(?<value>\"[^\"]*\"|\\S+)", flags: "g" },
 ];
 
 const SAMPLE =
   'From: Priya <priya.sharma@example.in>  Cc: ops@example.com, PRIYA.SHARMA@example.in\nServer 10.0.4.21 failed at 2024-06-11; retry from 192.168.1.7 on 2024-06-12.\nDocs: https://example.com/docs?page=2 and http://status.example.org.\nCall +91 98765 43210 or (415) 555-2671. #outage #followup @devops\nlevel=error service="billing api" retries=3';
 
 const FORMATS: { value: ListFormat; label: string }[] = [
-  { value: "lines", label: "One per line" },
-  { value: "comma", label: "Comma separated" },
-  { value: "custom", label: "Custom separator" },
-  { value: "json", label: "JSON array" },
-  { value: "csv", label: "CSV (all groups)" },
+  { value: "lines", label: msg("One per line") },
+  { value: "comma", label: msg("Comma separated") },
+  { value: "custom", label: msg("Custom separator") },
+  { value: "json", label: msg("JSON array") },
+  { value: "csv", label: msg("CSV (all groups)") },
 ];
 
 /** Pull every regex match (or one capture group) out of text as a list, JSON or CSV. */
 export default function RegexMatchExtractor({ preset = "emails" }: { preset?: string }) {
+  const t = useT();
   const start = PRESETS.find((p) => p.id === preset) ?? PRESETS[0];
   const [presetId, setPresetId] = useState(start.id);
   const [pattern, setPattern] = useState(start.pattern);
@@ -76,7 +80,7 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
   const run = useRegexJob<ExtractResult>(job);
   const result = job ? run.data : null;
   const output = result ? formatValues(result.values, format, separator, { headers: result.headers, rows: result.rows }) : "";
-  const groupOptions = result ? result.headers.slice(1).map((h, i) => (h.startsWith("group ") ? `${i + 1}` : `${i + 1} or ${h}`)) : [];
+  const groupOptions = result ? result.headers.slice(1).map((h, i) => (h.startsWith("group ") ? `${i + 1}` : t("{number} or {name}", { number: String(i + 1), name: h }))) : [];
 
   const ext = format === "json" ? "json" : format === "csv" ? "csv" : "txt";
   const mime = format === "json" ? "application/json" : format === "csv" ? "text/csv;charset=utf-8" : undefined;
@@ -85,7 +89,7 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
     <Workbench className="space-y-3">
       <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
-          <Field label="Pattern (JavaScript regex)" htmlFor="rxe-pattern">
+          <Field label={msg("Pattern (JavaScript regex)")} htmlFor="rxe-pattern">
             <PatternInput
               id="rxe-pattern"
               pattern={pattern}
@@ -106,7 +110,7 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
               invalid={!!syntax}
             />
           </Field>
-          <Field label="Preset" htmlFor="rxe-preset">
+          <Field label={msg("Preset")} htmlFor="rxe-preset">
             <Select
               id="rxe-preset"
               value={presetId}
@@ -119,47 +123,47 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
                   setGroup(p.id === "quoted" ? "1" : "0");
                 }
               }}
-              options={[...PRESETS.map((p) => ({ value: p.id, label: p.label })), ...(presetId === "custom" ? [{ value: "custom", label: "Custom pattern" }] : [])]}
+              options={[...PRESETS.map((p) => ({ value: p.id, label: p.label })), ...(presetId === "custom" ? [{ value: "custom", label: msg("Custom pattern") }] : [])]}
             />
           </Field>
         </div>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <div className="w-[170px]">
-            <Field label="Group (0 = whole match)" htmlFor="rxe-group">
-              <TextInput id="rxe-group" value={group} onChange={(e) => setGroup(e.target.value)} placeholder="0, 1 or a name" className="font-mono" />
+            <Field label={msg("Group (0 = whole match)")} htmlFor="rxe-group">
+              <TextInput id="rxe-group" value={group} onChange={(e) => setGroup(e.target.value)} placeholder={t("0, 1 or a name")} className="font-mono" />
             </Field>
           </div>
-          <Field label="Output" htmlFor="rxe-format">
+          <Field label={msg("Output")} htmlFor="rxe-format">
             <Select id="rxe-format" value={format} onChange={setFormat} options={FORMATS} />
           </Field>
           {format === "custom" && (
             <div className="w-[110px]">
-              <Field label="Separator" htmlFor="rxe-sep" hint="\n and \t work">
+              <Field label={msg("Separator")} htmlFor="rxe-sep" hint={msg("\\n and \\t work")}>
                 <TextInput id="rxe-sep" value={separator} onChange={(e) => setSeparator(e.target.value)} className="font-mono" />
               </Field>
             </div>
           )}
-          <Field label="Sort" htmlFor="rxe-sort">
+          <Field label={msg("Sort")} htmlFor="rxe-sort">
             <Select
               id="rxe-sort"
               value={sort}
               onChange={setSort}
               options={[
-                { value: "none", label: "Order found" },
-                { value: "asc", label: "A → Z (natural)" },
+                { value: "none", label: msg("Order found") },
+                { value: "asc", label: msg("A → Z (natural)") },
                 { value: "desc", label: "Z → A" },
-                { value: "length", label: "Shortest first" },
+                { value: "length", label: msg("Shortest first") },
               ]}
             />
           </Field>
           <div className="flex flex-wrap gap-x-4 gap-y-1 pb-2">
-            <Checkbox id="rxe-unique" label="Remove duplicates" checked={unique} onChange={setUnique} />
-            {unique && <Checkbox id="rxe-ci" label="Ignore case for duplicates" checked={ci} onChange={setCi} />}
-            <Checkbox id="rxe-trim" label="Trim spaces" checked={trim} onChange={setTrim} />
+            <Checkbox id="rxe-unique" label={msg("Remove duplicates")} checked={unique} onChange={setUnique} />
+            {unique && <Checkbox id="rxe-ci" label={msg("Ignore case for duplicates")} checked={ci} onChange={setCi} />}
+            <Checkbox id="rxe-trim" label={msg("Trim spaces")} checked={trim} onChange={setTrim} />
           </div>
           <AiAssist
             className="mb-1 ml-auto"
-            title="AI pattern assist"
+            title={msg("AI pattern assist")}
             actions={[
               writeRegexAction({
                 sampleText: text,
@@ -179,26 +183,26 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
 
       {syntax && (
         <Notice tone="error">
-          <p className="font-semibold">{syntax.message}</p>
-          <p className="mt-1 font-mono text-[11px] text-ink-soft">Engine message: {syntax.raw}</p>
+          <p className="font-semibold">{t(syntax.message)}</p>
+          <p className="mt-1 font-mono text-[11px] text-ink-soft">{t("Engine message: {message}", { message: syntax.raw })}</p>
         </Notice>
       )}
-      {run.error && job && <Notice tone="error">{run.error}</Notice>}
+      {run.error && job && <Notice tone="error">{errorText(run.error, t)}</Notice>}
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel
-          title="Text"
+          title={msg("Text")}
           bodyClassName="p-0"
           className="h-[clamp(220px,calc(100dvh-560px),560px)]"
           actions={
             <>
               <button type="button" onClick={() => setText(SAMPLE)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <Sparkles size={13} /> Sample
+                <Sparkles size={13} /> {t("Sample")}
               </button>
               <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft">
-                <FileUp size={13} /> Open
+                <FileUp size={13} /> {t("Open")}
               </button>
-              <button type="button" onClick={() => setText("")} disabled={!text} aria-label="Clear text" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+              <button type="button" onClick={() => setText("")} disabled={!text} aria-label={t("Clear text")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
                 <Eraser size={14} />
               </button>
             </>
@@ -208,16 +212,16 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
             value={text}
             onChange={(e) => setText(e.target.value)}
             spellCheck={false}
-            aria-label="Text to search"
-            placeholder="Paste text, logs, HTML or CSV. Every match is extracted on the right."
+            aria-label={t("Text to search")}
+            placeholder={t("Paste text, logs, HTML or CSV. Every match is extracted on the right.")}
             className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </Panel>
         <Panel
           title={
             <span className="inline-flex items-center gap-2">
-              {result ? `${num(result.values.length)} extracted` : "Extracted"}
-              {run.busy && job && <Loader2 size={13} className="animate-spin" aria-label="Running" />}
+              {result ? t("{count} extracted", { count: num(result.values.length) }) : t("Extracted")}
+              {run.busy && job && <Loader2 size={13} className="animate-spin" aria-label={t("Running")} />}
             </span>
           }
           bodyClassName="p-0"
@@ -232,8 +236,8 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
           <textarea
             readOnly
             value={output}
-            aria-label="Extracted matches"
-            placeholder="Matches appear here."
+            aria-label={t("Extracted matches")}
+            placeholder={t("Matches appear here.")}
             className="kp-scroll h-full w-full resize-none bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </Panel>
@@ -241,10 +245,10 @@ export default function RegexMatchExtractor({ preset = "emails" }: { preset?: st
 
       <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted" aria-live="polite">
         {result
-          ? `${num(result.total)} match${result.total === 1 ? "" : "es"} found${unique ? ` · ${num(result.values.length)} unique` : ""}${result.truncated ? " · stopped at 100,000" : ""}`
-          : "Paste text to extract matches"}
-        {groupOptions.length ? ` · groups: ${groupOptions.join(", ")}` : ""}
-        {" · "}runs in your browser
+          ? `${result.total === 1 ? t("{count} match found", { count: num(1) }) : t("{count} matches found", { count: num(result.total) })}${unique ? ` · ${t("{count} unique", { count: num(result.values.length) })}` : ""}${result.truncated ? ` · ${t("stopped at 100,000")}` : ""}`
+          : t("Paste text to extract matches")}
+        {groupOptions.length ? ` · ${t("groups: {list}", { list: groupOptions.join(", ") })}` : ""}
+        {" · "}{t("runs in your browser")}
       </p>
 
       <input

@@ -236,7 +236,7 @@ export function codesToText(input: string, base: Base): string {
     .map((t) => {
       const clean = t.replace(/^(0x|\\x|0b|0o|&#x?|U\+)/i, "").replace(/;$/, "");
       const pattern = base === 16 ? /^[0-9a-f]+$/i : base === 2 ? /^[01]+$/ : base === 8 ? /^[0-7]+$/ : /^\d+$/;
-      if (!pattern.test(clean)) throw new Error(`"${t}" is not a valid ${base === 16 ? "hex" : base === 2 ? "binary" : base === 8 ? "octal" : "decimal"} code.`);
+      if (!pattern.test(clean)) throw new UiError(base === 16 ? msg("\"{t}\" is not a valid hex code.") : base === 2 ? msg("\"{t}\" is not a valid binary code.") : base === 8 ? msg("\"{t}\" is not a valid octal code.") : msg("\"{t}\" is not a valid decimal code."), { t });
       const n = parseInt(clean, base);
       if (n > 0x10ffff) throw new UiError(msg("{t} is beyond the last Unicode code point."), { t });
       return String.fromCodePoint(n);

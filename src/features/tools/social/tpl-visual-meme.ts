@@ -10,21 +10,22 @@ import { fitFontSize, wrapText } from "../design/img-og";
 import { captionBarHeight, coverCrop, fitWithin, memeText } from "./image-core";
 import { cssFont } from "./tpl-visual-fonts";
 import { drawPattern, type Pattern } from "./tpl-visual-patterns";
+import { msg } from "@/i18n/msg";
 
 export type MemeLayout = "classic" | "caption" | "compare" | "stack" | "grid4" | "post" | "poster" | "polaroid" | "subtitle" | "live" | "sticker";
 
 export const MEME_LAYOUTS: { value: MemeLayout; label: string; slots: number }[] = [
-  { value: "classic", label: "Top and bottom text", slots: 1 },
-  { value: "caption", label: "Caption bar", slots: 1 },
-  { value: "compare", label: "Two pictures side by side", slots: 2 },
-  { value: "stack", label: "Two rows, picture and text", slots: 2 },
-  { value: "grid4", label: "Four panels", slots: 4 },
-  { value: "post", label: "Social post card", slots: 1 },
-  { value: "poster", label: "Poster with title", slots: 1 },
-  { value: "polaroid", label: "Instant photo", slots: 1 },
-  { value: "subtitle", label: "Film subtitle", slots: 1 },
-  { value: "live", label: "Live banner", slots: 1 },
-  { value: "sticker", label: "Sticker caption", slots: 1 },
+  { value: "classic", label: msg("Top and bottom text"), slots: 1 },
+  { value: "caption", label: msg("Caption bar"), slots: 1 },
+  { value: "compare", label: msg("Two pictures side by side"), slots: 2 },
+  { value: "stack", label: msg("Two rows, picture and text"), slots: 2 },
+  { value: "grid4", label: msg("Four panels"), slots: 4 },
+  { value: "post", label: msg("Social post card"), slots: 1 },
+  { value: "poster", label: msg("Poster with title"), slots: 1 },
+  { value: "polaroid", label: msg("Instant photo"), slots: 1 },
+  { value: "subtitle", label: msg("Film subtitle"), slots: 1 },
+  { value: "live", label: msg("Live banner"), slots: 1 },
+  { value: "sticker", label: msg("Sticker caption"), slots: 1 },
 ];
 export const MEME_LAYOUT_SET = new Set(MEME_LAYOUTS.map((l) => l.value));
 export const slotsFor = (l: MemeLayout) => MEME_LAYOUTS.find((x) => x.value === l)?.slots ?? 1;

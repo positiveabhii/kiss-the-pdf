@@ -9,6 +9,9 @@
  * recognised text never leave the worker.
  */
 
+import { msg } from "@/i18n/msg";
+import { UserError } from "../shared/user-error";
+
 const ENGINE_PATH = "/vendor/tesseract";
 
 export type PageMode = "auto" | "block" | "line";
@@ -20,20 +23,21 @@ export interface ImageOcrEngine {
   terminate(): void;
 }
 
-export class OcrEngineError extends Error {}
+export class OcrEngineError extends UserError {}
 
 function explain(err: unknown): OcrEngineError {
   const detail = err instanceof Error ? err.message : String(err);
   if (/importScripts|worker\.min|tesseract-core/i.test(detail)) {
-    return new OcrEngineError("The OCR engine files couldn't be loaded. Check your internet connection, reload the page and try again.");
+    return new OcrEngineError(msg("The OCR engine files couldn't be loaded. Check your internet connection, reload the page and try again."));
   }
   if (/fetch|network|traineddata|load failed/i.test(detail)) {
-    return new OcrEngineError("The language data couldn't be downloaded. Check your internet connection and try again. Your images were not sent anywhere.");
+    return new OcrEngineError(msg("The language data couldn't be downloaded. Check your internet connection and try again. Your images were not sent anywhere."));
   }
-  return new OcrEngineError(`The OCR engine couldn't start in this browser (${detail}).`);
+  return new OcrEngineError(msg("The OCR engine couldn't start in this browser ({detail})."), { detail });
 }
 
-export async function startImageOcr(languages: string[], onStatus: (s: string) => void): Promise<ImageOcrEngine> {
+/** `onStatus` gets the English text and its values, for the caller to translate. */
+export async function startImageOcr(languages: string[], onStatus: (source: string, vars?: Record<string, number>) => void): Promise<ImageOcrEngine> {
   const { default: Tesseract } = await import("tesseract.js");
 
   // A job that fails (for example a language file that can't be fetched) is
@@ -51,19 +55,19 @@ export async function startImageOcr(languages: string[], onStatus: (s: string) =
     corePath: ENGINE_PATH,
     logger: (m) => {
       if (m.status === "recognizing text") onPercent?.(Math.round(m.progress * 100));
-      else if (m.status === "loading language traineddata") onStatus(`Loading language data… ${Math.round(m.progress * 100)}%`);
-      else onStatus("Loading the OCR engine…");
+      else if (m.status === "loading language traineddata") onStatus(msg("Loading language data… {percent}%"), { percent: Math.round(m.progress * 100) });
+      else onStatus(msg("Loading the OCR engine…"));
     },
     errorHandler: (e: unknown) => fail(new Error(String(e))),
   });
   // Stopping settles any job in progress (as a rejection) and kills the worker thread.
   const kill = () => {
-    fail(new OcrEngineError("Stopped."));
+    fail(new OcrEngineError(msg("Stopped.")));
     void creating.then((w) => w.terminate()).catch(() => {});
   };
 
   try {
-    onStatus("Loading the OCR engine…");
+    onStatus(msg("Loading the OCR engine…"));
     const worker = await guard(creating);
     const psm = { auto: Tesseract.PSM.AUTO, block: Tesseract.PSM.SINGLE_BLOCK, line: Tesseract.PSM.SINGLE_LINE };
     return {

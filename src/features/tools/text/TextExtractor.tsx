@@ -46,7 +46,7 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
   const output = result.items.map((i) => i.value).join(JOINERS[join]);
   const stats = active === "numbers" ? numberStats(result.items.map((i) => i.value)) : null;
   const doms = active === "emails" || active === "urls" ? domains(result.items.map((i) => i.value), active) : [];
-  const label = active === "ai" ? (aiValid?.what ?? "AI results") : EXTRACT_KINDS.find((k) => k.id === active)!.label;
+  const label = active === "ai" ? (aiValid?.what ?? t("AI results")) : t(EXTRACT_KINDS.find((k) => k.id === active)!.label);
   const repeated = result.items.filter((i) => i.count > 1);
 
   return (
@@ -55,7 +55,7 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
         <div className="flex w-full flex-wrap items-center gap-1.5" role="group" aria-label={t("What to extract")}>
           {EXTRACT_KINDS.map((k) => (
             <Chip key={k.id} active={active === k.id} onClick={() => setActive(k.id)}>
-              {k.label}
+              {t(k.label)}
               {deferred && <span className="ml-1 opacity-70">{counts[k.id]}</span>}
             </Chip>
           ))}
@@ -71,7 +71,7 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
               extractWithAiAction(input.text, (items, what) => {
                 setAi({ items, what, source: input.text });
                 setActive("ai");
-              }),
+              }, t),
             ]}
           />
         </div>
@@ -87,14 +87,14 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
 
       <div className="grid gap-3 lg:grid-cols-2">
         <InputPanel value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} placeholder={msg("Paste text, an email thread, HTML, a CSV or a log file…")} id="ex-input" />
-        <OutputPanel title={`${label} found`} value={output} fileName={`${active === "ai" ? "extracted" : active}.txt`} placeholder={msg("Matches appear here as you paste.")} />
+        <OutputPanel title={t("{what} found", { what: label })} value={output} fileName={`${active === "ai" ? "extracted" : active}.txt`} placeholder={msg("Matches appear here as you paste.")} />
       </div>
 
       <div className="space-y-2">
-        {deferred && !result.items.length && <Notice>No {label.toLowerCase()} found in this text.</Notice>}
+        {deferred && !result.items.length && <Notice>{t("No {what} found in this text.", { what: label.toLowerCase() })}</Notice>}
         {stats && (
           <Notice>
-            Sum {num(stats.sum, 4)} · Average {num(stats.mean, 4)} · Min {num(stats.min, 4)} · Max {num(stats.max, 4)}
+            {t("Sum {sum} · Average {mean} · Min {min} · Max {max}", { sum: num(stats.sum, 4), mean: num(stats.mean, 4), min: num(stats.min, 4), max: num(stats.max, 4) })}
           </Notice>
         )}
         {doms.length > 1 && (
@@ -108,7 +108,9 @@ export default function TextExtractor({ kind = "emails" }: { kind?: string }) {
           </p>
         )}
         <StatusLine>
-          {result.items.length.toLocaleString()} {o.unique ? t("unique") : ""} of {result.total.toLocaleString()} found
+          {o.unique
+            ? t("{count} unique of {total} found", { count: result.items.length.toLocaleString(), total: result.total.toLocaleString() })
+            : t("{count} of {total} found", { count: result.items.length.toLocaleString(), total: result.total.toLocaleString() })}
         </StatusLine>
       </div>
     </div>

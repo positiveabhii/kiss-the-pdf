@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { SimplePdfTool } from "../core/SimplePdfTool";
 import { outputName } from "../core/pdf-io";
 import { Notice } from "../core/ui";
@@ -12,18 +14,19 @@ const NONE = new Set<number>();
 
 /** Pick pages → the same PDF without them. Deleting every page is refused. */
 export default function DeletePdfPages() {
+  const t = useT();
   const selection = usePerFileState<Set<number>>();
 
   return (
     <SimplePdfTool
       preview
-      actionLabel="Delete selected pages"
-      processingMessage="Removing pages…"
+      actionLabel={msg("Delete selected pages")}
+      processingMessage={msg("Removing pages…")}
       onReset={selection.reset}
       validate={(doc) => {
         const n = selection.get(doc.file, NONE).size;
-        if (n === 0) return "Select the pages you want to delete.";
-        if (n >= doc.pageCount) return "You can't delete every page — leave at least one.";
+        if (n === 0) return msg("Select the pages you want to delete.");
+        if (n >= doc.pageCount) return msg("You can't delete every page — leave at least one.");
         return null;
       }}
       options={(doc) => {
@@ -32,7 +35,7 @@ export default function DeletePdfPages() {
           <>
             <PageSelectGrid
               key={doc.file.name + doc.file.lastModified}
-              label="Pages to delete"
+              label={msg("Pages to delete")}
               pdfjs={doc.pdfjs}
               pageCount={doc.pageCount}
               selected={selected}
@@ -40,7 +43,12 @@ export default function DeletePdfPages() {
             />
             {selected.size > 0 && selected.size < doc.pageCount && (
               <Notice>
-                {selected.size} page{selected.size === 1 ? "" : "s"} will be removed; {doc.pageCount - selected.size} will remain.
+                {selected.size === 1
+                  ? t("1 page will be removed; {remain} will remain.", { remain: doc.pageCount - selected.size })
+                  : t("{count} pages will be removed; {remain} will remain.", {
+                      count: selected.size,
+                      remain: doc.pageCount - selected.size,
+                    })}
               </Notice>
             )}
           </>
@@ -53,8 +61,13 @@ export default function DeletePdfPages() {
           kind: "file",
           data,
           fileName: outputName(file, "pages-removed"),
-          title: "Pages deleted",
-          summary: `Removed page${pages.length === 1 ? "" : "s"} ${formatPageList(pages)}. ${pageCount} page${pageCount === 1 ? "" : "s"} left.`,
+          title: msg("Pages deleted"),
+          summary:
+            (pages.length === 1
+              ? t("Removed page {list}.", { list: formatPageList(pages) })
+              : t("Removed pages {list}.", { list: formatPageList(pages) })) +
+            " " +
+            (pageCount === 1 ? t("1 page left.") : t("{count} pages left.", { count: pageCount })),
         };
       }}
     />

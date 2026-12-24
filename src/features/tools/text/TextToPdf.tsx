@@ -36,7 +36,7 @@ const FOOTERS: { value: PdfFooter; label: string }[] = [
   { value: "right", label: msg("1 at right") },
   { value: "dash", label: msg("- 1 - centred") },
 ];
-const STYLE_FONTS = [...new Set(TEXT_PDF_STYLES.map((t) => t.options.font))];
+const STYLE_FONTS = [...new Set(TEXT_PDF_STYLES.map((s) => s.options.font))];
 
 const SIZES = (Object.keys(PAGE_SIZES) as PageSize[]).map((k) => ({
   value: k,
@@ -95,8 +95,8 @@ export default function TextToPdf() {
           title={msg("Pick a page style")}
           templates={TEXT_PDF_STYLES}
           selectedId={styleId}
-          onSelect={(t) => setO((p) => applyTextPdfStyle(p, t))}
-          renderPreview={(t) => <TextPdfThumb style={t} title={o.title.trim() || "Project notes"} />}
+          onSelect={(st) => setO((p) => applyTextPdfStyle(p, st))}
+          renderPreview={(st) => <TextPdfThumb style={st} title={o.title.trim() || "Project notes"} />}
           previewClassName="aspect-[4/5]"
           columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
         />
@@ -163,14 +163,16 @@ export default function TextToPdf() {
             </button>
             {result && (
               <span className="text-xs font-semibold text-ink-soft" aria-live="polite">
-                {stale ? t("Settings changed: create the PDF again.") : `${result.pages} page${result.pages === 1 ? "" : "s"} · ${fmtBytes(result.bytes.length)}`}
+                {stale ? t("Settings changed: create the PDF again.") : `${result.pages === 1 ? t("1 page") : t("{count} pages", { count: result.pages })} · ${fmtBytes(result.bytes.length)}`}
               </span>
             )}
           </div>
-          {error && <Notice tone="error">{error}</Notice>}
+          {error && <Notice tone="error">{t(error)}</Notice>}
           {result && result.replaced > 0 && (
             <Notice tone="warning">
-              {result.replaced} character{result.replaced === 1 ? "" : "s"} ({result.missing.join(" ")}) aren&apos;t in this font and were replaced with “?”.{" "}
+              {result.replaced === 1
+                ? t("1 character ({list}) isn\'t in this font and was replaced with “?”.", { list: result.missing.join(" ") })
+                : t("{count} characters ({list}) aren\'t in this font and were replaced with “?”.", { count: result.replaced, list: result.missing.join(" ") })}{" "}
               {o.font !== "noto"
                 ? t("Switch to Noto Sans for accented and Cyrillic or Greek letters.")
                 : t("For Hindi, Chinese, Arabic or emoji, use Markdown to PDF, which prints with your system fonts.")}

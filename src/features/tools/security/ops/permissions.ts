@@ -7,6 +7,8 @@
  * software, ignore them.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type PrintPermission = "none" | "low" | "full";
 
 export interface Permissions {
@@ -101,27 +103,27 @@ export interface PermissionLine {
 export function describePermissions(p: Permissions): PermissionLine[] {
   // Annotate always implies form filling; accessibility is shown as stored.
   const e = { ...p, fillForms: p.fillForms || p.annotate };
-  const yn = (b: boolean) => (b ? "Allowed" : "Not allowed");
+  const yn = (b: boolean) => (b ? msg("Allowed") : msg("Not allowed"));
   return [
     {
       key: "print",
-      label: "Printing",
-      value: e.print === "full" ? "Allowed" : e.print === "low" ? "Low resolution only" : "Not allowed",
+      label: msg("Printing"),
+      value: e.print === "full" ? msg("Allowed") : e.print === "low" ? msg("Low resolution only") : msg("Not allowed"),
       allowed: e.print === "full",
     },
-    { key: "extract", label: "Copying text and images", value: yn(e.extract), allowed: e.extract },
-    { key: "modifyOther", label: "Editing content", value: yn(e.modifyOther), allowed: e.modifyOther },
-    { key: "annotate", label: "Comments and annotations", value: yn(e.annotate), allowed: e.annotate },
-    { key: "fillForms", label: "Filling in form fields", value: yn(e.fillForms), allowed: e.fillForms },
+    { key: "extract", label: msg("Copying text and images"), value: yn(e.extract), allowed: e.extract },
+    { key: "modifyOther", label: msg("Editing content"), value: yn(e.modifyOther), allowed: e.modifyOther },
+    { key: "annotate", label: msg("Comments and annotations"), value: yn(e.annotate), allowed: e.annotate },
+    { key: "fillForms", label: msg("Filling in form fields"), value: yn(e.fillForms), allowed: e.fillForms },
     {
       key: "assemble",
-      label: "Inserting, rotating, deleting pages",
+      label: msg("Inserting, rotating, deleting pages"),
       value: yn(e.assemble),
       allowed: e.assemble,
     },
     {
       key: "accessibility",
-      label: "Text access for screen readers",
+      label: msg("Text access for screen readers"),
       value: yn(e.accessibility),
       allowed: e.accessibility,
     },

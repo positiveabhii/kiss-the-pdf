@@ -1,5 +1,8 @@
 "use client";
 
+import { errorText } from "./ops/errors";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
@@ -79,12 +82,13 @@ function ToolbarButton({
   children: React.ReactNode;
   danger?: boolean;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      title={shortcut ? `${label} (${shortcut})` : label}
+      title={shortcut ? `${t(label)} (${shortcut})` : t(label)}
       aria-keyshortcuts={shortcut}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border bg-white shadow-2xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
         danger
@@ -93,7 +97,7 @@ function ToolbarButton({
       }`}
     >
       {children}
-      <span>{label}</span>
+      <span>{t(label)}</span>
     </button>
   );
 }
@@ -109,6 +113,7 @@ export function OrganizeEditor({
   state: OrgState;
   onChange: (next: OrgState) => void;
 }) {
+  const t = useT();
   const { thumbs, request } = usePageThumbnails(pdfjs);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -132,17 +137,21 @@ export function OrganizeEditor({
     try {
       fn();
     } catch (err) {
-      setError(err instanceof UserFacingError ? err.message : String(err));
+      setError(err instanceof UserFacingError ? errorText(err, t) : String(err));
     }
   };
 
   const rotate = (delta: number) =>
-    commit(rotateItems(items, sel, delta), sel, `Rotated ${count} page${count === 1 ? "" : "s"}.`);
+    commit(rotateItems(items, sel, delta), sel, count === 1 ? t("Rotated 1 page.") : t("Rotated {count} pages.", { count }));
   const remove = () =>
-    guard(() => commit(deleteItems(items, sel), new Set(), `Deleted ${count} page${count === 1 ? "" : "s"}.`));
+    guard(() => commit(deleteItems(items, sel), new Set(), count === 1 ? t("Deleted 1 page.") : t("Deleted {count} pages.", { count })));
   const duplicate = () => {
     const { items: next, added } = duplicateItems(items, sel, makeId);
-    commit(next, new Set(added), `Duplicated ${count} page${count === 1 ? "" : "s"}; the copies are selected.`);
+    commit(
+      next,
+      new Set(added),
+      count === 1 ? t("Duplicated 1 page; the copies are selected.") : t("Duplicated {count} pages; the copies are selected.", { count })
+    );
   };
   const insertBlank = async () => {
     let anchor: OrgItem | undefined = items[items.length - 1];
@@ -159,16 +168,16 @@ export function OrganizeEditor({
       // keep A4
     }
     const { items: next, added } = insertBlankAfter(items, sel, size, makeId);
-    commit(next, new Set([added]), `Inserted a blank page ${count ? "after the selection" : "at the end"}.`);
+    commit(next, new Set([added]), count ? t("Inserted a blank page after the selection.") : t("Inserted a blank page at the end."));
   };
   const undo = () => {
     if (!history.length) return;
     setError(null);
-    setStatus("Undone.");
+    setStatus(t("Undone."));
     const prev = history[history.length - 1];
     onChange({ items: prev, history: history.slice(0, -1), selected: new Set() });
   };
-  const reset = () => commit(originalItems(pageCount), new Set(), "Back to the original arrangement.");
+  const reset = () => commit(originalItems(pageCount), new Set(), t("Back to the original arrangement."));
   const selectAll = () => onChange({ ...state, selected: new Set(items.map((it) => it.id)) });
   const selectNone = () => onChange({ ...state, selected: new Set() });
 
@@ -176,16 +185,18 @@ export function OrganizeEditor({
     it.kind === "page"
       ? {
           id: it.id,
-          label: `Page ${it.index + 1}${it.rotate ? `, rotated ${it.rotate}°` : ""}`,
-          caption: `p. ${it.index + 1}${it.rotate ? ` · ${it.rotate}°` : ""}`,
+          label: it.rotate
+            ? t("Page {n}, rotated {angle}°", { n: it.index + 1, angle: it.rotate })
+            : t("Page {n}", { n: it.index + 1 }),
+          caption: `${t("p. {n}", { n: it.index + 1 })}${it.rotate ? ` · ${it.rotate}°` : ""}`,
           thumb: thumbs.get(it.index + 1),
           rotation: it.rotate,
           onVisible: () => request(it.index + 1),
         }
       : {
           id: it.id,
-          label: "Blank page",
-          caption: "blank",
+          label: t("Blank page"),
+          caption: t("blank"),
           blank: { width: it.width, height: it.height },
         }
   );
@@ -212,41 +223,43 @@ export function OrganizeEditor({
       }}
     >
       <div className="sticky top-0 z-20 -mx-1 px-1 py-2 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200/70 space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Page actions">
-          <ToolbarButton onClick={() => rotate(-90)} disabled={!count} label="Rotate left">
+        <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label={t("Page actions")}>
+          <ToolbarButton onClick={() => rotate(-90)} disabled={!count} label={msg("Rotate left")}>
             <RotateCcw size={13} aria-hidden="true" />
           </ToolbarButton>
-          <ToolbarButton onClick={() => rotate(90)} disabled={!count} label="Rotate right">
+          <ToolbarButton onClick={() => rotate(90)} disabled={!count} label={msg("Rotate right")}>
             <RotateCw size={13} aria-hidden="true" />
           </ToolbarButton>
-          <ToolbarButton onClick={duplicate} disabled={!count} label="Duplicate">
+          <ToolbarButton onClick={duplicate} disabled={!count} label={msg("Duplicate")}>
             <Copy size={13} aria-hidden="true" />
           </ToolbarButton>
-          <ToolbarButton onClick={() => void insertBlank()} label={count ? "Blank after" : "Blank at end"}>
+          <ToolbarButton onClick={() => void insertBlank()} label={count ? msg("Blank after") : msg("Blank at end")}>
             <FilePlus2 size={13} aria-hidden="true" />
           </ToolbarButton>
-          <ToolbarButton onClick={remove} disabled={!count} label="Delete" shortcut="Delete" danger>
+          <ToolbarButton onClick={remove} disabled={!count} label={msg("Delete")} shortcut="Delete" danger>
             <Trash2 size={13} aria-hidden="true" />
           </ToolbarButton>
           <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden="true" />
-          <ToolbarButton onClick={undo} disabled={!history.length} label="Undo" shortcut="Control+Z">
+          <ToolbarButton onClick={undo} disabled={!history.length} label={msg("Undo")} shortcut="Control+Z">
             <Undo2 size={13} aria-hidden="true" />
           </ToolbarButton>
-          <ToolbarButton onClick={reset} disabled={isPristine(items)} label="Reset">
+          <ToolbarButton onClick={reset} disabled={isPristine(items)} label={msg("Reset")}>
             <SquareDashed size={13} aria-hidden="true" />
           </ToolbarButton>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
           <span>
-            {items.length} page{items.length === 1 ? "" : "s"} · {count} selected
+            {items.length === 1
+              ? t("1 page · {selected} selected", { selected: count })
+              : t("{count} pages · {selected} selected", { count: items.length, selected: count })}
           </span>
           <button type="button" onClick={selectAll} className="font-medium text-slate-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded">
-            Select all
+            {t("Select all")}
           </button>
           <button type="button" onClick={selectNone} disabled={!count} className="font-medium text-slate-700 hover:underline disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded">
-            Select none
+            {t("Select none")}
           </button>
-          <span className="hidden sm:inline">Click pages to add or remove them from the selection, Shift+click for a run, drag to move.</span>
+          <span className="hidden sm:inline">{t("Click pages to add or remove them from the selection, Shift+click for a run, drag to move.")}</span>
         </div>
         <p className="sr-only" aria-live="polite">
           {status}
@@ -254,13 +267,13 @@ export function OrganizeEditor({
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       <SortablePageGrid
-        ariaLabel="Pages"
+        ariaLabel={t("Pages")}
         tiles={tiles}
         selected={sel}
         onSelectionChange={(next) => onChange({ ...state, selected: next })}
         onMove={(ids, at) => {
           const next = moveItems(items, ids, at);
-          if (!sameOrder(next, items)) commit(next, sel, `Moved ${ids.length} page${ids.length === 1 ? "" : "s"}.`);
+          if (!sameOrder(next, items)) commit(next, sel, ids.length === 1 ? t("Moved 1 page.") : t("Moved {count} pages.", { count: ids.length }));
         }}
       />
     </div>
@@ -272,18 +285,19 @@ export function OrganizeEditor({
  * duplicate and insert blank pages on one PDF, with undo — then save.
  */
 export default function OrganizePdf() {
+  const t = useT();
   const org = usePerFileState<OrgState>();
   const stateFor = (file: File, pageCount: number): OrgState => org.get(file, freshState(pageCount));
 
   return (
     <SimplePdfTool
       preview
-      actionLabel="Save arranged PDF"
-      processingMessage="Building your PDF…"
+      actionLabel={msg("Save arranged PDF")}
+      processingMessage={msg("Building your PDF…")}
       onReset={() => {
         org.reset();
       }}
-      validate={(doc) => (isPristine(stateFor(doc.file, doc.pageCount).items) ? "Make a change first — rotate, move, delete, duplicate or add a page." : null)}
+      validate={(doc) => (isPristine(stateFor(doc.file, doc.pageCount).items) ? msg("Make a change first — rotate, move, delete, duplicate or add a page.") : null)}
       options={(doc) => (
         <OrganizeEditor
           key={doc.file.name + doc.file.lastModified}
@@ -299,15 +313,15 @@ export default function OrganizePdf() {
         const blanks = items.filter((it) => it.kind === "blank").length;
         const rotated = items.filter((it) => it.kind === "page" && it.rotate).length;
         const kept = new Set(items.flatMap((it) => (it.kind === "page" ? [it.index] : []))).size;
-        const parts = [`${items.length} page${items.length === 1 ? "" : "s"}`];
-        if (kept < pageCount) parts.push(`${pageCount - kept} removed`);
-        if (rotated) parts.push(`${rotated} rotated`);
-        if (blanks) parts.push(`${blanks} blank added`);
+        const parts = [items.length === 1 ? t("1 page") : t("{count} pages", { count: items.length })];
+        if (kept < pageCount) parts.push(t("{count} removed", { count: pageCount - kept }));
+        if (rotated) parts.push(t("{count} rotated", { count: rotated }));
+        if (blanks) parts.push(t("{count} blank added", { count: blanks }));
         return {
           kind: "file",
           data,
           fileName: outputName(file, "organized"),
-          title: "PDF organized",
+          title: msg("PDF organized"),
           summary: parts.join(" · ") + ".",
         };
       }}

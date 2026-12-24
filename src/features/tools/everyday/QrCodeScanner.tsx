@@ -12,6 +12,7 @@ import { parseQrPayload, type ParsedQr } from "./qr-core";
 import { ActionButton } from "./shared";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 /** Decodes a QR code from image pixels, trying a couple of scales (tiny codes in huge photos are easier when downscaled). */
 function decodeImage(img: CanvasImageSource, w: number, h: number): string | null {
@@ -32,16 +33,16 @@ function decodeImage(img: CanvasImageSource, w: number, h: number): string | nul
 }
 
 const KIND_LABEL: Record<ParsedQr["kind"], string> = {
-  url: "Link",
-  wifi: "Wi-Fi network",
-  contact: "Contact card",
-  email: "Email",
-  sms: "Text message",
-  phone: "Phone number",
-  geo: "Location",
-  upi: "UPI payment",
-  event: "Calendar event",
-  text: "Text",
+  url: msg("Link"),
+  wifi: msg("Wi-Fi network"),
+  contact: msg("Contact card"),
+  email: msg("Email"),
+  sms: msg("Text message"),
+  phone: msg("Phone number"),
+  geo: msg("Location"),
+  upi: msg("UPI payment"),
+  event: msg("Calendar event"),
+  text: msg("Text"),
 };
 
 function Row({ k, v, secret }: { k: string; v?: string; secret?: boolean }) {
@@ -50,14 +51,14 @@ function Row({ k, v, secret }: { k: string; v?: string; secret?: boolean }) {
   if (!v) return null;
   return (
     <div className="group flex items-center gap-2 border-b border-ink/10 py-1.5 last:border-0">
-      <span className="w-24 shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{k}</span>
+      <span className="w-24 shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-wide text-ink-muted">{t(k)}</span>
       <span className="min-w-0 flex-1 break-all text-sm text-ink">{show ? v : "•".repeat(Math.min(v.length, 16))}</span>
       {secret && (
         <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t("Hide") : t("Show")} className="rounded p-1 text-ink-muted hover:text-ink">
           {show ? <EyeOff size={14} /> : <Eye size={14} />}
         </button>
       )}
-      <CopyButton text={v} size="icon" label={`Copy ${k}`} />
+      <CopyButton text={v} size="icon" label={t("Copy {label}", { label: t(k) })} />
     </div>
   );
 }
@@ -72,15 +73,16 @@ function linkButton(href: string, label: string) {
 
 function Result({ raw }: { raw: string }) {
   const t = useT();
+  const t = useT();
   const p = parseQrPayload(raw);
   return (
-    <Panel title={`Found: ${KIND_LABEL[p.kind]}`} actions={<CopyButton text={raw} label={msg("Copy raw")} />}>
+    <Panel title={t("Found: {kind}", { kind: t(KIND_LABEL[p.kind]) })} actions={<CopyButton text={raw} label={msg("Copy raw")} />}>
       <div className="space-y-3">
         {p.kind === "url" && (
           <>
             <p className="break-all font-mono text-sm text-ink">{p.url}</p>
             <Notice tone="warning">{t("Check the address before opening it: QR codes are a common way to hide phishing links.")}</Notice>
-            <div className="flex gap-2">{linkButton(p.url, "Open link")}</div>
+            <div className="flex gap-2">{linkButton(p.url, t("Open link"))}</div>
           </>
         )}
         {p.kind === "wifi" && (
@@ -88,8 +90,8 @@ function Result({ raw }: { raw: string }) {
             <div>
               <Row k={msg("Network")} v={p.ssid} />
               <Row k={msg("Password")} v={p.password} secret />
-              <Row k={msg("Security")} v={p.security === "nopass" ? "Open (no password)" : p.security} />
-              {p.hidden && <Row k={msg("Hidden")} v="Yes" />}
+              <Row k={msg("Security")} v={p.security === "nopass" ? t("Open (no password)") : p.security} />
+              {p.hidden && <Row k={msg("Hidden")} v={t("Yes")} />}
             </div>
             <p className="text-xs text-ink-soft">{t("Browsers can't join Wi-Fi networks. Copy the password, or scan the code with your phone's camera app to join directly.")}</p>
           </>
@@ -115,7 +117,7 @@ function Result({ raw }: { raw: string }) {
               <Row k={msg("Subject")} v={p.subject} />
               <Row k={msg("Message")} v={p.body} />
             </div>
-            <div className="flex gap-2">{linkButton(p.href, "Write email")}</div>
+            <div className="flex gap-2">{linkButton(p.href, t("Write email"))}</div>
           </>
         )}
         {p.kind === "sms" && (
@@ -124,13 +126,13 @@ function Result({ raw }: { raw: string }) {
               <Row k={msg("Number")} v={p.number} />
               <Row k={msg("Message")} v={p.message} />
             </div>
-            <div className="flex gap-2">{linkButton(p.href, "Open in Messages")}</div>
+            <div className="flex gap-2">{linkButton(p.href, t("Open in Messages"))}</div>
           </>
         )}
         {p.kind === "phone" && (
           <>
             <Row k={msg("Number")} v={p.number} />
-            <div className="flex gap-2">{linkButton(p.href, "Call")}</div>
+            <div className="flex gap-2">{linkButton(p.href, t("Call"))}</div>
           </>
         )}
         {p.kind === "geo" && (
@@ -152,7 +154,7 @@ function Result({ raw }: { raw: string }) {
               <Row k={msg("Note")} v={p.note} />
             </div>
             <p className="text-xs text-ink-soft">{t("Check the name matches who you mean to pay. The button opens your UPI app on a phone.")}</p>
-            <div className="flex gap-2">{linkButton(p.href, "Pay with UPI app")}</div>
+            <div className="flex gap-2">{linkButton(p.href, t("Pay with UPI app"))}</div>
           </>
         )}
         {p.kind === "event" && (
@@ -189,7 +191,7 @@ export default function QrCodeScanner() {
   const readFile = useCallback(async (file: File) => {
     setStatus(null);
     setResult(null);
-    if (!file.type.startsWith("image/")) return setStatus("That isn't an image. Use a PNG, JPG, WebP or GIF screenshot or photo of the code.");
+    if (!file.type.startsWith("image/")) return setStatus(msg("That isn't an image. Use a PNG, JPG, WebP or GIF screenshot or photo of the code."));
     try {
       const bmp = await createImageBitmap(file);
       setPreview((old) => {
@@ -199,9 +201,9 @@ export default function QrCodeScanner() {
       const text = decodeImage(bmp, bmp.width, bmp.height);
       bmp.close();
       if (text) setResult(text);
-      else setStatus("No QR code found. Crop closer to the code, make sure it is in focus and the whole square (with its white border) is visible.");
+      else setStatus(msg("No QR code found. Crop closer to the code, make sure it is in focus and the whole square (with its white border) is visible."));
     } catch {
-      setStatus("Couldn't open that image. Try saving it as PNG or JPG first.");
+      setStatus(msg("Couldn't open that image. Try saving it as PNG or JPG first."));
     }
   }, []);
 
@@ -221,7 +223,7 @@ export default function QrCodeScanner() {
 
   const stopCamera = useCallback(() => {
     cancelAnimationFrame(raf.current);
-    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
     setCamOn(false);
   }, []);
@@ -231,7 +233,7 @@ export default function QrCodeScanner() {
       stopCamera();
       setResult(null);
       setStatus(null);
-      if (!navigator.mediaDevices?.getUserMedia) return setStatus("This browser can't use the camera here. Camera access needs HTTPS and a supported browser; upload a photo instead.");
+      if (!navigator.mediaDevices?.getUserMedia) return setStatus(msg("This browser can't use the camera here. Camera access needs HTTPS and a supported browser; upload a photo instead."));
       try {
         const s = await navigator.mediaDevices.getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } }, audio: false });
         stream.current = s;
@@ -245,10 +247,10 @@ export default function QrCodeScanner() {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
         let last = 0;
-        const loop = (t: number) => {
+        const loop = (time: number) => {
           raf.current = requestAnimationFrame(loop);
-          if (t - last < 120 || v.readyState < 2) return;
-          last = t;
+          if (time - last < 120 || v.readyState < 2) return;
+          last = time;
           const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
           canvas.width = Math.round(v.videoWidth * scale);
           canvas.height = Math.round(v.videoHeight * scale);
@@ -264,7 +266,7 @@ export default function QrCodeScanner() {
         raf.current = requestAnimationFrame(loop);
       } catch (e) {
         const name = e instanceof DOMException ? e.name : "";
-        setStatus(name === "NotAllowedError" ? "Camera permission was denied. Allow camera access in your browser's site settings, or upload a photo instead." : name === "NotFoundError" ? "No camera found. Upload a photo or screenshot instead." : "Couldn't start the camera. Close other apps using it and try again.");
+        setStatus(name === "NotAllowedError" ? msg("Camera permission was denied. Allow camera access in your browser's site settings, or upload a photo instead.") : name === "NotFoundError" ? msg("No camera found. Upload a photo or screenshot instead.") : msg("Couldn't start the camera. Close other apps using it and try again."));
       }
     },
     [stopCamera]
@@ -324,7 +326,7 @@ export default function QrCodeScanner() {
                     setCamId(id);
                     void startCamera(id);
                   }}
-                  options={cams.map((c, i) => ({ value: c.deviceId, label: c.label || `Camera ${i + 1}` }))}
+                  options={cams.map((c, i) => ({ value: c.deviceId, label: c.label || t("Camera {number}", { number: i + 1 }) }))}
                 />
               )}
             </div>
@@ -334,7 +336,7 @@ export default function QrCodeScanner() {
       </div>
 
       <div className="min-w-0 space-y-3" aria-live="polite">
-        {status && <Notice tone="warning">{status}</Notice>}
+        {status && <Notice tone="warning">{t(status)}</Notice>}
         {result ? (
           <Result raw={result} />
         ) : (
@@ -345,11 +347,13 @@ export default function QrCodeScanner() {
           )
         )}
         <p className="text-xs text-ink-soft">
-          Need to make one? Use the{" "}
-          <Link href="/qr-code-generator" className="font-bold text-violet underline">
-            {t("QR Code Generator")}
-          </Link>
-          .
+          {rich(t("Need to make one? Use the <a>QR Code Generator</a>."), {
+            a: (c) => (
+              <Link href="/qr-code-generator" className="font-bold text-violet underline">
+                {c}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </div>

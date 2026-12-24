@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { msg } from "@/i18n/msg";
 
 /**
  * Async per-file inspection for SimplePdfTool's `options` render prop (which
@@ -40,7 +41,7 @@ export function Inspect<T>({
       .then((value) => !cancelled && onResult({ bytes, value, error: null }))
       .catch((e: unknown) => {
         if (!cancelled) {
-          onResult({ bytes, value: null, error: e instanceof Error ? e.message : "Could not read this PDF." });
+          onResult({ bytes, value: null, error: e instanceof Error ? e.message : msg("Could not read this PDF.") });
         }
       });
     return () => {

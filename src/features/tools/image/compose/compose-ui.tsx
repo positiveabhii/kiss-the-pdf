@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { loadImage } from "../shared/image-io";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { UserError, errorText } from "../shared/user-error";
 
 /**
  * Pieces shared by the compose tools: a list of opened photos (decoded once,
@@ -31,6 +34,7 @@ export function usePhotos(limit = 200) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const t = useT();
   const live = useRef<Photo[]>([]);
 
   useEffect(() => {
@@ -49,13 +53,13 @@ export function usePhotos(limit = 200) {
       const added: Photo[] = [];
       const problems: string[] = [];
       const room = Math.max(0, limit - live.current.length);
-      if (files.length > room) problems.push(`Only ${limit} images can be open at once; ${files.length - room} were skipped.`);
+      if (files.length > room) problems.push(t("Only {limit} images can be open at once; {count} were skipped.", { limit, count: files.length - room }));
       for (const file of files.slice(0, room)) {
         try {
           const img = await loadImage(file);
           added.push({ id: `p${nextId++}`, name: file.name, width: img.width, height: img.height, bytes: file.size, bitmap: img.bitmap, url: URL.createObjectURL(file) });
         } catch (e) {
-          problems.push(e instanceof Error ? e.message : `${file.name} couldn't be opened.`);
+          problems.push(e instanceof Error ? errorText(e, t) : t("{name} couldn't be opened.", { name: file.name }));
         }
       }
       live.current = [...live.current, ...added];
@@ -64,7 +68,7 @@ export function usePhotos(limit = 200) {
       setLoading(false);
       return added;
     },
-    [limit]
+    [limit, t]
   );
 
   const remove = useCallback((id: string) => {
@@ -121,7 +125,7 @@ export function PhotoList({
   onRemove,
   extra,
   layout = "grid",
-  label = "Images",
+  label = msg("Images"),
   highlight,
 }: {
   photos: Photo[];
@@ -133,10 +137,11 @@ export function PhotoList({
   /** Ids shown with a marker (e.g. already placed in a collage). */
   highlight?: Set<string>;
 }) {
+  const t = useT();
   const [over, setOver] = useState<number | null>(null);
   if (!photos.length) return null;
   return (
-    <ol aria-label={label} className={cn(layout === "grid" ? "grid grid-cols-3 gap-2 sm:grid-cols-4" : "space-y-2")}>
+    <ol aria-label={t(label)} className={cn(layout === "grid" ? "grid grid-cols-3 gap-2 sm:grid-cols-4" : "space-y-2")}>
       {photos.map((p, i) => (
         <li
           key={p.id}
@@ -168,7 +173,7 @@ export function PhotoList({
             {/* eslint-disable-next-line @next/next/no-img-element -- local object URL thumbnail */}
             <img src={p.url} alt="" className="h-full w-full object-cover" draggable={false} />
             <span className="absolute left-0.5 top-0.5 rounded bg-ink px-1 font-mono text-[10px] font-bold text-white">{i + 1}</span>
-            {highlight?.has(p.id) && <span className="absolute bottom-0.5 left-0.5 h-2 w-2 rounded-full border border-ink bg-mint" aria-label="In use" />}
+            {highlight?.has(p.id) && <span className="absolute bottom-0.5 left-0.5 h-2 w-2 rounded-full border border-ink bg-mint" aria-label={t("In use")} />}
           </div>
           <div className={cn("min-w-0", layout === "list" ? "flex-1" : "mt-1")}>
             <p className="truncate text-[11px] font-semibold text-ink" title={p.name}>
@@ -181,13 +186,13 @@ export function PhotoList({
           </div>
           <div className={cn("flex items-center", layout === "list" ? "gap-0.5" : "mt-1 justify-between")}>
             <GripVertical size={14} className="hidden cursor-grab text-ink-muted sm:block" aria-hidden="true" />
-            <IconBtn label={`Move ${p.name} earlier`} disabled={i === 0} onClick={() => onMove(i, i - 1)}>
+            <IconBtn label={t("Move {name} earlier", { name: p.name })} disabled={i === 0} onClick={() => onMove(i, i - 1)}>
               <ArrowUp size={13} />
             </IconBtn>
-            <IconBtn label={`Move ${p.name} later`} disabled={i === photos.length - 1} onClick={() => onMove(i, i + 1)}>
+            <IconBtn label={t("Move {name} later", { name: p.name })} disabled={i === photos.length - 1} onClick={() => onMove(i, i + 1)}>
               <ArrowDown size={13} />
             </IconBtn>
-            <IconBtn label={`Remove ${p.name}`} onClick={() => onRemove(p.id)} danger>
+            <IconBtn label={t("Remove {name}", { name: p.name })} onClick={() => onRemove(p.id)} danger>
               <X size={13} />
             </IconBtn>
           </div>
@@ -257,6 +262,6 @@ export function previewStyle(width: number, height: number, maxVh = 58): React.C
 }
 
 /** Human-readable reason a canvas can't be made, with what to do. */
-export function tooBigMessage(width: number, height: number): string {
-  return `${width} × ${height} px is larger than this browser can draw (about 16,000 px a side or 160 million pixels). Use a smaller size, fewer images or less padding.`;
+export function tooBigError(width: number, height: number): UserError {
+  return new UserError(msg("{width} × {height} px is larger than this browser can draw (about 16,000 px a side or 160 million pixels). Use a smaller size, fewer images or less padding."), { width: String(width), height: String(height) });
 }

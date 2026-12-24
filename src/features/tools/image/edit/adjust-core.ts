@@ -9,6 +9,7 @@
  */
 
 import type { Pixels } from "./edit-core";
+import { msg } from "@/i18n/msg";
 
 export type Adjustments = {
   /** -100…100 */
@@ -60,18 +61,18 @@ const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 const pct = (v: number) => `${v}%`;
 
 export const SLIDERS: SliderSpec[] = [
-  { key: "exposure", label: "Exposure", min: -2, max: 2, step: 0.05, format: (v) => `${v > 0 ? "+" : ""}${v.toFixed(2)} EV`, group: "Light" },
-  { key: "brightness", label: "Brightness", min: -100, max: 100, step: 1, format: signed, group: "Light" },
-  { key: "contrast", label: "Contrast", min: -100, max: 100, step: 1, format: signed, group: "Light" },
-  { key: "saturation", label: "Saturation", min: -100, max: 100, step: 1, format: signed, group: "Colour" },
-  { key: "warmth", label: "Warmth", min: -100, max: 100, step: 1, format: signed, group: "Colour" },
-  { key: "hue", label: "Hue", min: -180, max: 180, step: 1, format: (v) => `${v}°`, group: "Colour" },
-  { key: "blur", label: "Blur", min: 0, max: 30, step: 0.5, format: (v) => (v ? v.toFixed(1) : "Off"), group: "Detail" },
-  { key: "sharpen", label: "Sharpen", min: 0, max: 100, step: 1, format: (v) => (v ? `${v}` : "Off"), group: "Detail" },
-  { key: "vignette", label: "Vignette", min: 0, max: 100, step: 1, format: pct, group: "Effects" },
-  { key: "grayscale", label: "Grayscale", min: 0, max: 100, step: 1, format: pct, group: "Effects" },
-  { key: "sepia", label: "Sepia", min: 0, max: 100, step: 1, format: pct, group: "Effects" },
-  { key: "invert", label: "Invert", min: 0, max: 100, step: 1, format: pct, group: "Effects" },
+  { key: "exposure", label: msg("Exposure"), min: -2, max: 2, step: 0.05, format: (v) => `${v > 0 ? "+" : ""}${v.toFixed(2)} EV`, group: "Light" },
+  { key: "brightness", label: msg("Brightness"), min: -100, max: 100, step: 1, format: signed, group: "Light" },
+  { key: "contrast", label: msg("Contrast"), min: -100, max: 100, step: 1, format: signed, group: "Light" },
+  { key: "saturation", label: msg("Saturation"), min: -100, max: 100, step: 1, format: signed, group: "Colour" },
+  { key: "warmth", label: msg("Warmth"), min: -100, max: 100, step: 1, format: signed, group: "Colour" },
+  { key: "hue", label: msg("Hue"), min: -180, max: 180, step: 1, format: (v) => `${v}°`, group: "Colour" },
+  { key: "blur", label: msg("Blur"), min: 0, max: 30, step: 0.5, format: (v) => (v ? v.toFixed(1) : msg("Off")), group: "Detail" },
+  { key: "sharpen", label: msg("Sharpen"), min: 0, max: 100, step: 1, format: (v) => (v ? `${v}` : msg("Off")), group: "Detail" },
+  { key: "vignette", label: msg("Vignette"), min: 0, max: 100, step: 1, format: pct, group: "Effects" },
+  { key: "grayscale", label: msg("Grayscale"), min: 0, max: 100, step: 1, format: pct, group: "Effects" },
+  { key: "sepia", label: msg("Sepia"), min: 0, max: 100, step: 1, format: pct, group: "Effects" },
+  { key: "invert", label: msg("Invert"), min: 0, max: 100, step: 1, format: pct, group: "Effects" },
 ];
 
 export const isNeutral = (a: Adjustments) => (Object.keys(NEUTRAL) as AdjustKey[]).every((k) => a[k] === NEUTRAL[k]);

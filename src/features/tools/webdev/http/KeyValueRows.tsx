@@ -3,6 +3,8 @@
 import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Row } from "./request-form";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 let nextId = 1;
 /** A new editable row with a unique id. */
@@ -20,9 +22,9 @@ const cell =
 export function KeyValueRows({
   rows,
   onChange,
-  keyLabel = "Key",
-  valueLabel = "Value",
-  addLabel = "Add row",
+  keyLabel = msg("Key"),
+  valueLabel = msg("Value"),
+  addLabel = msg("Add row"),
   idPrefix,
   toggle = true,
   fileToggle = false,
@@ -40,6 +42,7 @@ export function KeyValueRows({
   keyPlaceholder?: string;
   valuePlaceholder?: string;
 }) {
+  const t = useT();
   const update = (id: number, patch: Partial<Row>) => onChange(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   return (
     <div className="space-y-1.5">
@@ -50,7 +53,7 @@ export function KeyValueRows({
               type="checkbox"
               checked={r.enabled !== false}
               onChange={(e) => update(r.id, { enabled: e.target.checked })}
-              aria-label={`Include row ${i + 1}`}
+              aria-label={t("Include row {number}", { number: i + 1 })}
               className="h-4 w-4 shrink-0 cursor-pointer accent-violet"
             />
           )}
@@ -58,29 +61,29 @@ export function KeyValueRows({
             id={`${idPrefix}-k-${r.id}`}
             value={r.key}
             onChange={(e) => update(r.id, { key: e.target.value })}
-            placeholder={keyPlaceholder ?? keyLabel}
-            aria-label={`${keyLabel} ${i + 1}`}
+            placeholder={keyPlaceholder ?? t(keyLabel)}
+            aria-label={`${t(keyLabel)} ${i + 1}`}
             spellCheck={false}
             className={cn(cell, "flex-[0.8]")}
           />
           <input
             value={r.value}
             onChange={(e) => update(r.id, { value: e.target.value })}
-            placeholder={r.file ? "path/to/file.png" : (valuePlaceholder ?? valueLabel)}
-            aria-label={`${valueLabel} ${i + 1}`}
+            placeholder={r.file ? "path/to/file.png" : (valuePlaceholder ?? t(valueLabel))}
+            aria-label={`${t(valueLabel)} ${i + 1}`}
             spellCheck={false}
             className={cn(cell, "flex-1")}
           />
           {fileToggle && (
             <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-ink-soft">
               <input type="checkbox" checked={!!r.file} onChange={(e) => update(r.id, { file: e.target.checked })} className="h-3.5 w-3.5 accent-violet" />
-              File
+              {t("File")}
             </label>
           )}
           <button
             type="button"
             onClick={() => onChange(rows.filter((x) => x.id !== r.id))}
-            aria-label={`Remove row ${i + 1}`}
+            aria-label={t("Remove row {number}", { number: i + 1 })}
             className="shrink-0 rounded-md p-1 text-ink hover:bg-coral-soft"
           >
             <X size={14} />
@@ -92,7 +95,7 @@ export function KeyValueRows({
         onClick={() => onChange([...rows, newRow()])}
         className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-ink hover:bg-butter-soft"
       >
-        <Plus size={13} /> {addLabel}
+        <Plus size={13} /> {t(addLabel)}
       </button>
     </div>
   );

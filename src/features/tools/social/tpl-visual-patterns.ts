@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Original decorative patterns drawn in code for the Social image templates:
  * post decorations, meme backgrounds without a photo, and profile picture
@@ -28,24 +29,24 @@ export const PATTERNS = [
 export type Pattern = (typeof PATTERNS)[number];
 
 export const PATTERN_LABELS: Record<Pattern, string> = {
-  none: "None",
-  dots: "Dot grid",
-  halftone: "Halftone corner",
-  grid: "Grid paper",
-  stripes: "Diagonal stripes",
-  rays: "Sunburst",
-  waves: "Waves",
-  blobs: "Soft blobs",
-  confetti: "Confetti",
-  rings: "Rings",
-  corners: "Corner brackets",
-  arches: "Arches",
-  sparkles: "Sparkles",
-  notebook: "Notebook paper",
-  stars: "Night sky",
-  checker: "Checkerboard",
-  mesh: "Colour mesh",
-  zigzag: "Zigzag edge",
+  none: msg("None"),
+  dots: msg("Dot grid"),
+  halftone: msg("Halftone corner"),
+  grid: msg("Grid paper"),
+  stripes: msg("Diagonal stripes"),
+  rays: msg("Sunburst"),
+  waves: msg("Waves"),
+  blobs: msg("Soft blobs"),
+  confetti: msg("Confetti"),
+  rings: msg("Rings"),
+  corners: msg("Corner brackets"),
+  arches: msg("Arches"),
+  sparkles: msg("Sparkles"),
+  notebook: msg("Notebook paper"),
+  stars: msg("Night sky"),
+  checker: msg("Checkerboard"),
+  mesh: msg("Colour mesh"),
+  zigzag: msg("Zigzag edge"),
 };
 
 type Box = { x: number; y: number; w: number; h: number };

@@ -4,10 +4,12 @@ import type { CalcResult, CalcValues } from "@/features/tools/kit/CalculatorTool
 import { num } from "@/features/tools/kit/format";
 import { independentEvents } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 
-function singleCompute(v: CalcValues): CalcResult {
+function singleCompute(v: CalcValues, t: Translate): CalcResult {
   const outcomes = v.n("outcomes");
   const favorable = v.n("favorable");
   if (!Number.isFinite(outcomes) || !Number.isFinite(favorable) || outcomes <= 0) {
@@ -18,7 +20,7 @@ function singleCompute(v: CalcValues): CalcResult {
   }
   const p = favorable / outcomes;
   return {
-    primary: { label: msg("Probability P(A)"), value: `${n(p * 100)}%`, sub: `Decimal: ${n(p)} · Fraction: ${favorable}/${outcomes}` },
+    primary: { label: msg("Probability P(A)"), value: `${n(p * 100)}%`, sub: t("Decimal: {decimal} · Fraction: {fraction}", { decimal: n(p), fraction: `${favorable}/${outcomes}` }) },
     items: [
       { label: msg("Complement P(not A)"), value: `${n((1 - p) * 100)}%`, hint: n(1 - p) },
       { label: msg("Odds in favor"), value: `${favorable} : ${outcomes - favorable}` },
@@ -27,7 +29,7 @@ function singleCompute(v: CalcValues): CalcResult {
   };
 }
 
-function twoEventsCompute(v: CalcValues): CalcResult {
+function twoEventsCompute(v: CalcValues, t: Translate): CalcResult {
   const pA = v.n("pa");
   const pB = v.n("pb");
   if (!(pA >= 0 && pA <= 1) || !(pB >= 0 && pB <= 1)) {
@@ -43,11 +45,11 @@ function twoEventsCompute(v: CalcValues): CalcResult {
       { label: msg("P(A only, not B)"), value: n(pA * res.notB) },
       { label: msg("P(B only, not A)"), value: n(pB * res.notA) },
     ],
-    notes: ["Assumes events A and B are statistically independent."],
+    notes: [msg("Assumes events A and B are statistically independent.")],
   };
 }
 
-function repeatCompute(v: CalcValues): CalcResult {
+function repeatCompute(v: CalcValues, t: Translate): CalcResult {
   const p = v.n("p");
   const k = Math.floor(v.n("trials"));
   if (!(p >= 0 && p <= 1)) return { error: msg("Probability p must be between 0 and 1.") };
@@ -56,9 +58,9 @@ function repeatCompute(v: CalcValues): CalcResult {
   const noneSuccess = Math.pow(1 - p, k);
   const atLeastOne = 1 - noneSuccess;
   return {
-    primary: { label: `At least once in ${k} trials`, value: `${n(atLeastOne * 100)}%`, sub: `Decimal: ${n(atLeastOne)}` },
+    primary: { label: t("At least once in {count} trials", { count: String(k) }), value: `${n(atLeastOne * 100)}%`, sub: t("Decimal: {decimal}", { decimal: n(atLeastOne) }) },
     items: [
-      { label: `Every time (${k}/${k})`, value: `${n(allSuccess * 100)}%`, hint: n(allSuccess) },
+      { label: t("Every time ({fraction})", { fraction: `${k}/${k}` }), value: `${n(allSuccess * 100)}%`, hint: n(allSuccess) },
       { label: msg("Never (0 successes)"), value: `${n(noneSuccess * 100)}%`, hint: n(noneSuccess) },
       { label: msg("Expected count (n × p)"), value: n(k * p) },
     ],

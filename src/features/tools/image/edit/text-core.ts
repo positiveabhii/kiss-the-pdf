@@ -4,6 +4,8 @@
  * passed in so it works with a real canvas or in tests.
  */
 
+import { msg } from "@/i18n/msg";
+
 export type Align = "left" | "center" | "right";
 
 export type TextLayer = {
@@ -70,14 +72,14 @@ export type TextStyle = { name: string; style: Partial<Omit<TextLayer, "id" | "t
 
 /** Quick looks; every value stays editable afterwards. */
 export const TEXT_STYLES: TextStyle[] = [
-  { name: "Clean white", style: { font: "inter", bold: true, italic: false, uppercase: false, color: "#ffffff", outline: 0, shadow: true, box: false } },
-  { name: "Bold outline", style: { font: "anton", bold: false, italic: false, uppercase: true, color: "#ffffff", outline: 12, outlineColor: "#000000", shadow: false, box: false } },
-  { name: "Caption box", style: { font: "dm-sans", bold: true, italic: false, uppercase: false, color: "#ffffff", outline: 0, shadow: false, box: true, boxColor: "#000000", boxOpacity: 65 } },
-  { name: "Label", style: { font: "space-grotesk", bold: true, italic: false, uppercase: true, color: "#111111", outline: 0, shadow: false, box: true, boxColor: "#ffd84d", boxOpacity: 100, boxRadius: 10 } },
-  { name: "Elegant serif", style: { font: "playfair-display", bold: false, italic: true, uppercase: false, color: "#ffffff", outline: 0, shadow: true, box: false } },
-  { name: "Handwritten", style: { font: "caveat", bold: true, italic: false, uppercase: false, color: "#ffffff", outline: 0, shadow: true, box: false } },
-  { name: "Poster", style: { font: "bebas-neue", bold: false, italic: false, uppercase: true, color: "#ffffff", outline: 0, shadow: true, box: false, lineHeight: 1 } },
-  { name: "Dark on light", style: { font: "inter", bold: true, italic: false, uppercase: false, color: "#111111", outline: 0, shadow: false, box: true, boxColor: "#ffffff", boxOpacity: 85 } },
+  { name: msg("Clean white"), style: { font: "inter", bold: true, italic: false, uppercase: false, color: "#ffffff", outline: 0, shadow: true, box: false } },
+  { name: msg("Bold outline"), style: { font: "anton", bold: false, italic: false, uppercase: true, color: "#ffffff", outline: 12, outlineColor: "#000000", shadow: false, box: false } },
+  { name: msg("Caption box"), style: { font: "dm-sans", bold: true, italic: false, uppercase: false, color: "#ffffff", outline: 0, shadow: false, box: true, boxColor: "#000000", boxOpacity: 65 } },
+  { name: msg("Label"), style: { font: "space-grotesk", bold: true, italic: false, uppercase: true, color: "#111111", outline: 0, shadow: false, box: true, boxColor: "#ffd84d", boxOpacity: 100, boxRadius: 10 } },
+  { name: msg("Elegant serif"), style: { font: "playfair-display", bold: false, italic: true, uppercase: false, color: "#ffffff", outline: 0, shadow: true, box: false } },
+  { name: msg("Handwritten"), style: { font: "caveat", bold: true, italic: false, uppercase: false, color: "#ffffff", outline: 0, shadow: true, box: false } },
+  { name: msg("Poster"), style: { font: "bebas-neue", bold: false, italic: false, uppercase: true, color: "#ffffff", outline: 0, shadow: true, box: false, lineHeight: 1 } },
+  { name: msg("Dark on light"), style: { font: "inter", bold: true, italic: false, uppercase: false, color: "#111111", outline: 0, shadow: false, box: true, boxColor: "#ffffff", boxOpacity: 85 } },
 ];
 
 export type LayerLayout = {

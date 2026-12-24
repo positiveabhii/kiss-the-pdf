@@ -9,11 +9,13 @@ import { Panel, downloadFile } from "@/features/tools/kit/ui";
 import { bytes as fmtBytes, num } from "@/features/tools/kit/format";
 import { cn } from "@/lib/utils";
 import { blackBox, blockSize, nudge, pixelate, rectFromPoints, redactedName, type Rect, type RedactStyle, type Region } from "./image-redact";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const STYLES: { value: RedactStyle; label: string }[] = [
-  { value: "box", label: "Black box" },
-  { value: "pixelate", label: "Pixelate" },
-  { value: "blur", label: "Blur" },
+  { value: "box", label: msg("Black box") },
+  { value: "pixelate", label: msg("Pixelate") },
+  { value: "blur", label: msg("Blur") },
 ];
 const MAX_PIXELS = 50_000_000;
 
@@ -31,7 +33,7 @@ async function decode(file: File): Promise<Source> {
       await img.decode();
       return { file, image: img, width: img.naturalWidth, height: img.naturalHeight };
     } catch {
-      throw new Error("This image couldn't be opened. Use a JPEG, PNG, WebP or GIF your browser can display.");
+      throw new Error(msg("This image couldn't be opened. Use a JPEG, PNG, WebP or GIF your browser can display."));
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -81,6 +83,7 @@ function render(canvas: HTMLCanvasElement, src: Source, regions: Region[]) {
 }
 
 export default function ImageRedact() {
+  const t = useT();
   const [src, setSrc] = useState<Source | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export default function ImageRedact() {
     setError(null);
     try {
       const s = await decode(file);
-      if (s.width * s.height > MAX_PIXELS) throw new Error(`This image is ${num((s.width * s.height) / 1e6, 0)} megapixels, more than a browser canvas can safely hold. Resize it below 50 megapixels first.`);
+      if (s.width * s.height > MAX_PIXELS) throw new Error(t("This image is {size} megapixels, more than a browser canvas can safely hold. Resize it below 50 megapixels first.", { size: num((s.width * s.height) / 1e6, 0) }));
       setSrc(s);
       setRegions([]);
       setHistory([]);
@@ -230,7 +233,7 @@ export default function ImageRedact() {
         c.drawImage(canvas, 0, 0);
       }
       const blob = await new Promise<Blob | null>((res) => out.toBlob(res, format === "jpg" ? "image/jpeg" : "image/png", quality / 100));
-      if (!blob) throw new Error("Your browser couldn't encode the image. Try PNG, or a smaller image.");
+      if (!blob) throw new Error(msg("Your browser couldn't encode the image. Try PNG, or a smaller image."));
       downloadFile(blob, redactedName(src.file.name, format));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -242,8 +245,8 @@ export default function ImageRedact() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
-        const t = e.target as HTMLElement | null;
-        if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        const el = e.target as HTMLElement | null;
+        if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
         e.preventDefault();
         undo();
       }
@@ -255,14 +258,14 @@ export default function ImageRedact() {
   if (!src) {
     return (
       <div className="w-full space-y-3 text-left">
-        <FileDropZone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" onFiles={(f) => void open(f[0])} title="Choose an image" formatsLabel="PNG · JPEG · WebP · edited on this device" disabled={loading} />
+        <FileDropZone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" onFiles={(f) => void open(f[0])} title={msg("Choose an image")} formatsLabel={msg("PNG · JPEG · WebP · edited on this device")} disabled={loading} />
         {loading && (
           <p className="flex items-center gap-2 text-sm text-ink-soft">
-            <Loader2 size={15} className="animate-spin" /> Opening…
+            <Loader2 size={15} className="animate-spin" /> {t("Opening…")}
           </p>
         )}
-        {error && <Notice tone="error">{error}</Notice>}
-        <Notice>The image is edited in your browser and never uploaded.</Notice>
+        {error && <Notice tone="error">{t(error)}</Notice>}
+        <Notice>{t("The image is edited in your browser and never uploaded.")}</Notice>
       </div>
     );
   }
@@ -278,10 +281,10 @@ export default function ImageRedact() {
         bodyClassName="p-2"
         actions={
           <>
-            <button type="button" onClick={undo} disabled={!history.length} aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
+            <button type="button" onClick={undo} disabled={!history.length} aria-label={t("Undo")} title={t("Undo (Ctrl/Cmd+Z)")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft disabled:opacity-30">
               <Undo2 size={15} />
             </button>
-            <button type="button" onClick={() => setFit((f) => !f)} aria-label={fit ? "Show actual size" : "Fit to screen"} title={fit ? "Actual size" : "Fit to screen"} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+            <button type="button" onClick={() => setFit((f) => !f)} aria-label={fit ? t("Show actual size") : t("Fit to screen")} title={fit ? t("Actual size") : t("Fit to screen")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
               {fit ? <Maximize2 size={15} /> : <Minimize2 size={15} />}
             </button>
           </>
@@ -299,7 +302,7 @@ export default function ImageRedact() {
             <canvas
               ref={canvasRef}
               className="absolute inset-0 block h-full w-full"
-              aria-label="Image with redactions"
+              aria-label={t("Image with redactions")}
               role="img"
             />
             <div
@@ -319,7 +322,7 @@ export default function ImageRedact() {
                   data-region-id={r.id}
                   tabIndex={0}
                   role="button"
-                  aria-label={`Region ${i + 1}, ${STYLES.find((s) => s.value === r.style)?.label}. Arrow keys move, Alt plus arrows resize, Delete removes.`}
+                  aria-label={t("Region {number}, {style}. Arrow keys move, Alt plus arrows resize, Delete removes.", { number: i + 1, style: t(STYLES.find((s) => s.value === r.style)!.label) })}
                   onFocus={() => setSelected(r.id)}
                   onKeyDown={(e) => onRegionKey(e, r)}
                   className={cn(
@@ -339,23 +342,23 @@ export default function ImageRedact() {
           </div>
         </div>
         <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-          Drag on the image to cover an area · {src.width} × {src.height} px · {fmtBytes(src.file.size)}
+          {t("Drag on the image to cover an area")} · {src.width} × {src.height} px · {fmtBytes(src.file.size)}
         </p>
       </Panel>
 
       <div className="min-w-0 space-y-3">
         <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
-          <SegmentedControl label="Style for new areas" size="sm" value={style} onChange={setStyle} options={STYLES} />
+          <SegmentedControl label={msg("Style for new areas")} size="sm" value={style} onChange={setStyle} options={STYLES} />
           <div className="flex flex-wrap gap-2">
-            <SecondaryButton onClick={addCentred}>Add area</SecondaryButton>
+            <SecondaryButton onClick={addCentred}>{t("Add area")}</SecondaryButton>
             <SecondaryButton onClick={() => commit(regions.map((r) => ({ ...r, style })))} disabled={!regions.length}>
-              Apply style to all
+              {t("Apply style to all")}
             </SecondaryButton>
           </div>
-          {style !== "box" && <p className="text-[11px] text-ink-muted">Black box is the safest choice for text. Blur and pixelation use coarse blocks, but small text can sometimes still be guessed.</p>}
+          {style !== "box" && <p className="text-[11px] text-ink-muted">{t("Black box is the safest choice for text. Blur and pixelation use coarse blocks, but small text can sometimes still be guessed.")}</p>}
         </div>
 
-        <Panel title={`Areas · ${regions.length}`} bodyClassName="p-0" actions={regions.length ? <SecondaryButton onClick={() => commit([])}>Clear</SecondaryButton> : undefined}>
+        <Panel title={t("Areas · {count}", { count: regions.length })} bodyClassName="p-0" actions={regions.length ? <SecondaryButton onClick={() => commit([])}>{t("Clear")}</SecondaryButton> : undefined}>
           {regions.length ? (
             <ul className="kp-scroll max-h-[22vh] divide-y-2 divide-ink/10 overflow-auto">
               {regions.map((r, i) => (
@@ -364,7 +367,7 @@ export default function ImageRedact() {
                     {i + 1}. {r.w} × {r.h}
                   </button>
                   <label htmlFor={`rs-${r.id}`} className="sr-only">
-                    Style of area {i + 1}
+                    {t("Style of area {number}", { number: i + 1 })}
                   </label>
                   <select
                     id={`rs-${r.id}`}
@@ -374,25 +377,25 @@ export default function ImageRedact() {
                   >
                     {STYLES.map((s) => (
                       <option key={s.value} value={s.value}>
-                        {s.label}
+                        {t(s.label)}
                       </option>
                     ))}
                   </select>
-                  <button type="button" aria-label={`Delete area ${i + 1}`} onClick={() => commit(regions.filter((x) => x.id !== r.id))} className="rounded-md p-1 text-ink hover:bg-coral-soft">
+                  <button type="button" aria-label={t("Delete area {number}", { number: i + 1 })} onClick={() => commit(regions.filter((x) => x.id !== r.id))} className="rounded-md p-1 text-ink hover:bg-coral-soft">
                     <Trash2 size={14} />
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="p-3 text-xs text-ink-soft">No areas yet. Drag over names, faces, numbers or addresses to hide them.</p>
+            <p className="p-3 text-xs text-ink-soft">{t("No areas yet. Drag over names, faces, numbers or addresses to hide them.")}</p>
           )}
-          {sel && <p className="border-t-2 border-ink/10 px-3 py-1.5 text-[11px] text-ink-muted">Selected: arrows move, Alt+arrows resize, Shift for bigger steps, Delete removes.</p>}
+          {sel && <p className="border-t-2 border-ink/10 px-3 py-1.5 text-[11px] text-ink-muted">{t("Selected: arrows move, Alt+arrows resize, Shift for bigger steps, Delete removes.")}</p>}
         </Panel>
 
         <div className="space-y-3 rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm">
           <SegmentedControl
-            label="Save as"
+            label={msg("Save as")}
             size="sm"
             value={format}
             onChange={setFormat}
@@ -402,7 +405,7 @@ export default function ImageRedact() {
             ]}
           />
           {format === "jpg" && (
-            <Field label="JPG quality" htmlFor="ir-q">
+            <Field label={msg("JPG quality")} htmlFor="ir-q">
               <RangeInput id="ir-q" min={50} max={100} value={quality} onChange={setQuality} format={(v) => `${v}%`} />
             </Field>
           )}
@@ -412,9 +415,9 @@ export default function ImageRedact() {
             disabled={exporting || !regions.length}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-2.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {exporting && <Loader2 size={15} className="animate-spin" />} Download redacted image
+            {exporting && <Loader2 size={15} className="animate-spin" />} {t("Download redacted image")}
           </button>
-          <p className="text-[11px] text-ink-muted">The saved image is newly encoded from the edited pixels, so EXIF, GPS and other metadata are not carried over.</p>
+          <p className="text-[11px] text-ink-muted">{t("The saved image is newly encoded from the edited pixels, so EXIF, GPS and other metadata are not carried over.")}</p>
           <SecondaryButton
             onClick={() => {
               setSrc(null);
@@ -422,10 +425,10 @@ export default function ImageRedact() {
               setHistory([]);
             }}
           >
-            Open another image
+            {t("Open another image")}
           </SecondaryButton>
         </div>
-        {error && <Notice tone="error">{error}</Notice>}
+        {error && <Notice tone="error">{t(error)}</Notice>}
       </div>
     </div>
   );

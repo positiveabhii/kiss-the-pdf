@@ -13,6 +13,8 @@ import { HeaderButton, OptionsBar, PANEL_H, textareaClass } from "./posts-ui";
 import { HASHTAG_SETS, addSet, type HashtagSet } from "./hashtag-templates";
 import { AppliedNote, TemplatePicker, accentFor, useApplied } from "./template-ui";
 import { cn } from "@/lib/utils";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 /** Gallery thumbnail: the set's hashtags as chips, in the chosen style. */
 function SetThumb({ set, style }: { set: HashtagSet; style: TagStyle }) {
@@ -45,6 +47,7 @@ const SAMPLES: Record<Mode, string> = {
 
 /** Hashtag generator, formatter and extractor (hashtags or @mentions). */
 export default function HashtagGenerator({ mode: initialMode }: { mode?: string }) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>(initialMode === "extract" || initialMode === "mentions" ? initialMode : "generate");
   const [input, setInput] = useState("");
   const [source, setSource] = useState<Source>("list");
@@ -77,95 +80,95 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
     <div className="w-full space-y-3 text-left">
       <OptionsBar>
         <SegmentedControl
-          label="Mode"
+          label={msg("Mode")}
           size="sm"
           value={mode}
           onChange={switchMode}
           options={[
-            { value: "generate", label: "Make hashtags" },
-            { value: "extract", label: "Extract hashtags" },
-            { value: "mentions", label: "Extract mentions" },
+            { value: "generate", label: msg("Make hashtags") },
+            { value: "extract", label: msg("Extract hashtags") },
+            { value: "mentions", label: msg("Extract mentions") },
           ]}
         />
         {mode === "generate" && (
           <>
-            <Field label="Input is" htmlFor="hg-source">
+            <Field label={msg("Input is")} htmlFor="hg-source">
               <Select
                 id="hg-source"
                 value={source}
                 onChange={setSource}
                 options={[
-                  { value: "list", label: "A list of words or phrases" },
-                  { value: "text", label: "Free text (pick keywords)" },
+                  { value: "list", label: msg("A list of words or phrases") },
+                  { value: "text", label: msg("Free text (pick keywords)") },
                 ]}
               />
             </Field>
-            <Field label="Style" htmlFor="hg-style">
+            <Field label={msg("Style")} htmlFor="hg-style">
               <Select
                 id="hg-style"
                 value={style}
                 onChange={setStyle}
                 options={[
-                  { value: "camel", label: "CamelCase (#StreetFood)" },
-                  { value: "lower", label: "lowercase (#streetfood)" },
-                  { value: "keep", label: "Keep my casing" },
+                  { value: "camel", label: msg("CamelCase (#StreetFood)") },
+                  { value: "lower", label: msg("lowercase (#streetfood)") },
+                  { value: "keep", label: msg("Keep my casing") },
                 ]}
               />
             </Field>
           </>
         )}
-        <Field label="Output" htmlFor="hg-format">
+        <Field label={msg("Output")} htmlFor="hg-format">
           <Select
             id="hg-format"
             value={format}
             onChange={setFormat}
             options={[
-              { value: "space", label: "Space-separated" },
-              { value: "lines", label: "One per line" },
-              { value: "comma", label: "Comma-separated" },
+              { value: "space", label: msg("Space-separated") },
+              { value: "lines", label: msg("One per line") },
+              { value: "comma", label: msg("Comma-separated") },
             ]}
           />
         </Field>
         {mode !== "mentions" && (
-          <Field label="Platform" htmlFor="hg-platform">
+          <Field label={msg("Platform")} htmlFor="hg-platform">
             <Select id="hg-platform" value={platform} onChange={setPlatform} options={HASHTAG_RULES.map((r) => ({ value: r.platform, label: PLATFORM_NAMES[r.platform] }))} />
           </Field>
         )}
         {mode === "generate" && (
           <div className="pb-2">
-            <Checkbox id="hg-accents" label="Remove accents (é → e)" checked={accents} onChange={setAccents} />
+            <Checkbox id="hg-accents" label={msg("Remove accents (é → e)")} checked={accents} onChange={setAccents} />
           </div>
         )}
         {mode !== "mentions" && (
           <div className="ml-auto flex items-end gap-2 pb-0.5">
             <TemplatePicker
-              title="Starter hashtag sets"
-              buttonLabel="Niche sets"
+              title={msg("Starter hashtag sets")}
+              buttonLabel={msg("Niche sets")}
               templates={HASHTAG_SETS}
               selectedId={applied?.id}
               previewClassName="aspect-[4/3]"
-              renderPreview={(t) => <SetThumb set={t} style={style} />}
-              onSelect={(t) => {
-                setApplied({ id: t.id, name: t.name, prev: { input, source, mode } });
+              renderPreview={(tpl) => <SetThumb set={tpl} style={style} />}
+              onSelect={(tpl) => {
+                setApplied({ id: tpl.id, name: tpl.name, prev: { input, source, mode } });
                 if (mode !== "generate" || source !== "list") {
                   setMode("generate");
                   setSource("list");
                   setRemoved([]);
-                  setInput(t.phrases.join("\n"));
-                } else setInput(addSet(input, t.phrases));
+                  setInput(tpl.phrases.join("\n"));
+                } else setInput(addSet(input, tpl.phrases));
               }}
             />
             <AiAssist
-              title="AI hashtag ideas"
+              title={msg("AI hashtag ideas")}
               actions={[
                 suggestHashtagsAction({
                   text: input,
                   existing: tags,
                   platform: PLATFORM_NAMES[platform],
                   cap: rule?.max,
-                  apply: (t) => {
-                    setExtra((p) => dedupe([...p, ...t]));
-                    setRemoved((p) => p.filter((r) => !t.some((x) => x.toLocaleLowerCase() === r.toLocaleLowerCase())));
+                  apply: (added) => {
+                    setExtra((p) => dedupe([...p, ...added]));
+                    setRemoved((p) => p.filter((r) => !added.some((x) => x.toLocaleLowerCase() === r.toLocaleLowerCase())));
                   },
                 }),
               ]}
@@ -176,7 +179,7 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
 
       {applied && (
         <AppliedNote
-          name={`the ${applied.name} set`}
+          name={t("the {name} set", { name: applied.name })}
           left={0}
           onUndo={() => (setInput(applied.prev.input), setSource(applied.prev.source), setMode(applied.prev.mode), clear())}
           onDismiss={clear}
@@ -184,15 +187,15 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
       )}
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel
-          title={mode === "generate" ? (source === "list" ? "Words or phrases" : "Your text") : "Posts to scan"}
+          title={mode === "generate" ? (source === "list" ? msg("Words or phrases") : msg("Your text")) : msg("Posts to scan")}
           className={PANEL_H}
           bodyClassName="p-0"
           actions={
             <>
               <HeaderButton onClick={() => (setInput(SAMPLES[mode]), mode === "generate" && setSource("list"))}>
-                <FileText size={13} aria-hidden="true" /> Sample
+                <FileText size={13} aria-hidden="true" /> {t("Sample")}
               </HeaderButton>
-              <HeaderButton onClick={() => (setInput(""), setExtra([]), setRemoved([]))} disabled={!input && !extra.length} ariaLabel="Clear">
+              <HeaderButton onClick={() => (setInput(""), setExtra([]), setRemoved([]))} disabled={!input && !extra.length} ariaLabel={t("Clear")}>
                 <Eraser size={14} aria-hidden="true" />
               </HeaderButton>
             </>
@@ -201,45 +204,49 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            aria-label={mode === "generate" ? "Words, phrases or text to turn into hashtags" : "Text to scan"}
+            aria-label={mode === "generate" ? t("Words, phrases or text to turn into hashtags") : t("Text to scan")}
             placeholder={
               mode === "generate"
                 ? source === "list"
-                  ? "One word or phrase per line, or separated by commas: street food, monsoon, vada pav"
-                  : "Paste a caption, description or article. The most frequent meaningful words become hashtags."
+                  ? t("One word or phrase per line, or separated by commas: street food, monsoon, vada pav")
+                  : t("Paste a caption, description or article. The most frequent meaningful words become hashtags.")
                 : mode === "extract"
-                  ? "Paste one or more posts or captions. Every #hashtag is collected and counted."
-                  : "Paste posts or comments. Every @handle is collected; email addresses are ignored."
+                  ? t("Paste one or more posts or captions. Every #hashtag is collected and counted.")
+                  : t("Paste posts or comments. Every @handle is collected; email addresses are ignored.")
             }
             className={textareaClass}
           />
         </Panel>
         <Panel
-          title={`${tags.length} ${mode === "mentions" ? "mention" : "hashtag"}${tags.length === 1 ? "" : "s"}`}
+          title={
+            mode === "mentions"
+              ? tags.length === 1 ? t("1 mention") : t("{count} mentions", { count: tags.length })
+              : tags.length === 1 ? t("1 hashtag") : t("{count} hashtags", { count: tags.length })
+          }
           className={PANEL_H}
           bodyClassName="flex flex-col p-0"
           actions={
             <>
               <DownloadButton data={output} fileName={mode === "mentions" ? "mentions.txt" : "hashtags.txt"} />
-              <CopyButton text={output} label="Copy all" />
+              <CopyButton text={output} label={msg("Copy all")} />
             </>
           }
         >
           <div className="kp-scroll min-h-0 flex-1 overflow-auto p-3">
             {tags.length ? (
-              <ul className="flex flex-wrap gap-1.5" aria-label={mode === "mentions" ? "Mentions" : "Hashtags"}>
-                {tags.map((t) => (
-                  <li key={t} className="inline-flex max-w-full items-center gap-1 rounded-full border-2 border-ink bg-cream py-0.5 pl-2.5 pr-1 text-[13px] font-semibold text-ink">
+              <ul className="flex flex-wrap gap-1.5" aria-label={mode === "mentions" ? t("Mentions") : t("Hashtags")}>
+                {tags.map((tag) => (
+                  <li key={tag} className="inline-flex max-w-full items-center gap-1 rounded-full border-2 border-ink bg-cream py-0.5 pl-2.5 pr-1 text-[13px] font-semibold text-ink">
                     <span className="min-w-0 break-all">
                       {prefix}
-                      {t}
+                      {tag}
                     </span>
-                    {counts.get(t.toLocaleLowerCase()) && counts.get(t.toLocaleLowerCase())! > 1 && (
-                      <span className="rounded-full bg-butter px-1.5 font-mono text-[10px]" title="Times used">
-                        ×{counts.get(t.toLocaleLowerCase())}
+                    {counts.get(tag.toLocaleLowerCase()) && counts.get(tag.toLocaleLowerCase())! > 1 && (
+                      <span className="rounded-full bg-butter px-1.5 font-mono text-[10px]" title={t("Times used")}>
+                        ×{counts.get(tag.toLocaleLowerCase())}
                       </span>
                     )}
-                    <button type="button" aria-label={`Remove ${prefix}${t}`} onClick={() => setRemoved((p) => [...p, t])} className="rounded-full p-0.5 hover:bg-coral-soft">
+                    <button type="button" aria-label={t("Remove {name}", { name: `${prefix}${tag}` })} onClick={() => setRemoved((p) => [...p, tag])} className="rounded-full p-0.5 hover:bg-coral-soft">
                       <X size={12} aria-hidden="true" />
                     </button>
                   </li>
@@ -247,12 +254,12 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
               </ul>
             ) : (
               <p className="text-[13px] text-ink-muted">
-                {mode === "generate" ? "Hashtags appear here as you type." : mode === "extract" ? "No hashtags found yet." : "No @mentions found yet."}
+                {mode === "generate" ? t("Hashtags appear here as you type.") : mode === "extract" ? t("No hashtags found yet.") : t("No @mentions found yet.")}
               </p>
             )}
           </div>
           {output && (
-            <pre className="kp-scroll max-h-24 shrink-0 overflow-auto whitespace-pre-wrap break-words border-t-2 border-ink/15 bg-cream/60 p-3 font-mono text-[12px] text-ink" aria-label="Copy-ready text">
+            <pre className="kp-scroll max-h-24 shrink-0 overflow-auto whitespace-pre-wrap break-words border-t-2 border-ink/15 bg-cream/60 p-3 font-mono text-[12px] text-ink" aria-label={t("Copy-ready text")}>
               {output}
             </pre>
           )}
@@ -261,8 +268,8 @@ export default function HashtagGenerator({ mode: initialMode }: { mode?: string 
 
       {mode !== "mentions" && rule && (
         <Notice tone={over ? "warning" : "info"}>
-          {over ? <strong>{tags.length} hashtags is over the limit of {rule.max}. </strong> : null}
-          {rule.advice} (At the time of writing.)
+          {over ? <strong>{t("{count} hashtags is over the limit of {max}.", { count: tags.length, max: rule.max! })} </strong> : null}
+          {t(rule.advice)} {t("(At the time of writing.)")}
         </Notice>
       )}
     </div>

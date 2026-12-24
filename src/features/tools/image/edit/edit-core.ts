@@ -5,6 +5,8 @@
 
 import { FORMAT_EXT, type OutputFormat } from "../compress/compress-core";
 import { MAX_CANVAS_PIXELS, MAX_CANVAS_SIDE, canvasFits } from "../shared/image-io";
+import { msg } from "@/i18n/msg";
+import { UserError } from "../shared/user-error";
 
 export type { OutputFormat };
 
@@ -31,10 +33,25 @@ export function editedName(inputName: string, suffix: string, format: OutputForm
 
 /** Why an output of w × h can't be drawn, or "" when it can. */
 export function sizeProblem(w: number, h: number): string {
-  if (canvasFits(w, h)) return "";
+  return sizeError(w, h)?.message ?? "";
+}
+
+/** The same as an error to show translated, or null. `subject` says whether the size is that of the result or of the opened image. */
+export function sizeError(w: number, h: number, subject: "result" | "image" = "result"): UserError | null {
+  if (canvasFits(w, h)) return null;
   const mp = Math.round((w * h) / 1e6);
-  if (Math.max(w, h) > MAX_CANVAS_SIDE) return `The result would be ${Math.round(w)} × ${Math.round(h)} px, larger than the ${MAX_CANVAS_SIDE} px per side a browser can draw. Resize the image first with Resize Image, or use smaller settings.`;
-  return `The result would be about ${mp} megapixels, more than the ${Math.round(MAX_CANVAS_PIXELS / 1e6)} MP a browser can draw safely. Resize the image first with Resize Image.`;
+  if (Math.max(w, h) > MAX_CANVAS_SIDE) {
+    const source =
+      subject === "image"
+        ? msg("This image is {width} × {height} px, larger than the {max} px per side a browser can draw. Resize the image first with Resize Image, or use smaller settings.")
+        : msg("The result would be {width} × {height} px, larger than the {max} px per side a browser can draw. Resize the image first with Resize Image, or use smaller settings.");
+    return new UserError(source, { width: String(Math.round(w)), height: String(Math.round(h)), max: String(MAX_CANVAS_SIDE) });
+  }
+  const source =
+    subject === "image"
+      ? msg("This image is about {mp} megapixels, more than the {max} MP a browser can draw safely. Resize the image first with Resize Image.")
+      : msg("The result would be about {mp} megapixels, more than the {max} MP a browser can draw safely. Resize the image first with Resize Image.");
+  return new UserError(source, { mp: String(mp), max: String(Math.round(MAX_CANVAS_PIXELS / 1e6)) });
 }
 
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);

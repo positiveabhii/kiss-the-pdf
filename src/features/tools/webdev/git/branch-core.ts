@@ -3,6 +3,9 @@
  * name against the rules of `git check-ref-format --branch`.
  */
 
+import { makeTranslate, type Translate } from "@/i18n/format";
+
+const en: Translate = makeTranslate(undefined);
 export type BranchOptions = {
   prefix: string; // "feature", "bugfix", … or "" for none
   ticket: string;
@@ -62,29 +65,29 @@ export function buildBranch(o: BranchOptions): string {
 }
 
 /** Reasons a name is rejected by `git check-ref-format --branch`, plus common-sense warnings. */
-export function validateBranch(name: string): { errors: string[]; warnings: string[] } {
+export function validateBranch(name: string, t: Translate = en): { errors: string[]; warnings: string[] } {
   const errors: string[] = [];
   const warnings: string[] = [];
-  if (!name) return { errors: ["The name is empty."], warnings };
-  if (name.startsWith("-")) errors.push("It cannot start with a hyphen (git would read it as an option).");
-  if (name === "@") errors.push('It cannot be the single character "@".');
-  if (name === "HEAD") errors.push('"HEAD" is reserved.');
-  if (name.includes("..")) errors.push('It cannot contain two dots in a row ("..").');
-  if (name.includes("@{")) errors.push('It cannot contain "@{".');
-  if (/[\x00-\x20\x7f]/.test(name)) errors.push("It cannot contain spaces or control characters.");
+  if (!name) return { errors: [t("The name is empty.")], warnings };
+  if (name.startsWith("-")) errors.push(t("It cannot start with a hyphen (git would read it as an option)."));
+  if (name === "@") errors.push(t('It cannot be the single character "@".'));
+  if (name === "HEAD") errors.push(t('"HEAD" is reserved.'));
+  if (name.includes("..")) errors.push(t('It cannot contain two dots in a row ("..").'));
+  if (name.includes("@{")) errors.push(t('It cannot contain "@{".'));
+  if (/[\x00-\x20\x7f]/.test(name)) errors.push(t("It cannot contain spaces or control characters."));
   const bad = [...new Set(name.match(/[~^:?*[\\]/g) ?? [])];
-  if (bad.length) errors.push(`It cannot contain ${bad.map((c) => `"${c}"`).join(", ")}.`);
-  if (name.startsWith("/") || name.endsWith("/")) errors.push("It cannot start or end with a slash.");
-  if (name.includes("//")) errors.push("It cannot contain consecutive slashes.");
-  if (name.endsWith(".")) errors.push("It cannot end with a dot.");
+  if (bad.length) errors.push(t("It cannot contain {characters}.", { characters: bad.map((c) => `"${c}"`).join(", ") }));
+  if (name.startsWith("/") || name.endsWith("/")) errors.push(t("It cannot start or end with a slash."));
+  if (name.includes("//")) errors.push(t("It cannot contain consecutive slashes."));
+  if (name.endsWith(".")) errors.push(t("It cannot end with a dot."));
   const parts = name.split("/");
-  if (parts.some((p) => p.startsWith("."))) errors.push("No part between slashes may start with a dot.");
-  if (parts.some((p) => p.endsWith(".lock"))) errors.push('No part between slashes may end with ".lock".');
+  if (parts.some((p) => p.startsWith("."))) errors.push(t("No part between slashes may start with a dot."));
+  if (parts.some((p) => p.endsWith(".lock"))) errors.push(t('No part between slashes may end with ".lock".'));
   if (!errors.length) {
-    if (/[A-Z]/.test(name)) warnings.push("Upper-case letters can clash on case-insensitive file systems (macOS, Windows) if someone creates feature/x and Feature/x.");
-    if (/[^\x21-\x7e]/.test(name)) warnings.push("Non-ASCII characters are allowed but awkward to type and may break some CI tools.");
-    if (name.length > 100) warnings.push(`At ${name.length} characters it is long; some tools and UIs truncate long branch names.`);
-    if (/^(main|master|develop|trunk)$/.test(name)) warnings.push("This is usually a long-lived default branch name.");
+    if (/[A-Z]/.test(name)) warnings.push(t("Upper-case letters can clash on case-insensitive file systems (macOS, Windows) if someone creates feature/x and Feature/x."));
+    if (/[^\x21-\x7e]/.test(name)) warnings.push(t("Non-ASCII characters are allowed but awkward to type and may break some CI tools."));
+    if (name.length > 100) warnings.push(t("At {length} characters it is long; some tools and UIs truncate long branch names.", { length: name.length }));
+    if (/^(main|master|develop|trunk)$/.test(name)) warnings.push(t("This is usually a long-lived default branch name."));
   }
   return { errors, warnings };
 }

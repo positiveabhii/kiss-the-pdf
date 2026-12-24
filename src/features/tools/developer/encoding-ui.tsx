@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 /** Shared bits for the encoder/decoder tools (Base64, URL, HTML entities, text codecs). */
 
@@ -29,15 +31,16 @@ export function useSwap(initialDirection: Direction) {
   return { dir, setDir, seed, record, swap };
 }
 
-export function SwapButton({ onClick, label = "Swap" }: { onClick: () => void; label?: string }) {
+export function SwapButton({ onClick, label = msg("Swap") }: { onClick: () => void; label?: string }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
-      title="Reverse the direction and use the output as the new input"
+      title={t("Reverse the direction and use the output as the new input")}
       className="inline-flex items-center gap-1.5 self-end rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold text-ink shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
     >
-      <ArrowLeftRight size={13} aria-hidden="true" /> {label}
+      <ArrowLeftRight size={13} aria-hidden="true" /> {t(label)}
     </button>
   );
 }

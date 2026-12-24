@@ -17,6 +17,8 @@ import { ensureFont } from "./tpl-visual-fonts";
 import { PATTERN_LABELS, PATTERNS, type Pattern } from "./tpl-visual-patterns";
 import { CanvasThumb, EditorTabs, revealPreview, TabPanel, ThumbFrame } from "./tpl-visual-ui";
 import { IMAGE_SIZES, PLATFORM_NAMES } from "./platforms";
+import { msg } from "@/i18n/msg";
+import { useT } from "@/i18n/client";
 
 const ROUND_SIZES = IMAGE_SIZES.filter((s) => s.round);
 
@@ -31,6 +33,7 @@ const fromTemplate = (tp: AvatarTemplate, prev: Pick<Avatar, "shape" | "zoom" | 
 
 /** Square, rounded or round profile pictures with an optional ring, at each platform's size. */
 export default function ProfilePictureMaker({ shape }: { shape?: string }) {
+  const t = useT();
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -97,12 +100,12 @@ export default function ProfilePictureMaker({ shape }: { shape?: string }) {
       setError("");
       setA((p) => ({ ...p, zoom: 1, focusX: 0.5, focusY: 0.42 }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "This photo couldn't be opened.");
+      setError(e instanceof Error ? e.message : msg("This photo couldn't be opened."));
     }
   };
 
   const exportAs = async (type: "image/png" | "image/jpeg") => {
-    if (sizeBad) throw new Error("Choose a size between 32 and 4,096 px.");
+    if (sizeBad) throw new Error(msg("Choose a size between 32 and 4,096 px."));
     await ensureFont("inter");
     const { canvas, ctx } = makeCanvas(out, out);
     drawAvatar(ctx, out, img, a, type === "image/jpeg");
@@ -133,10 +136,10 @@ export default function ProfilePictureMaker({ shape }: { shape?: string }) {
         <>
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
-              <FileDropZone compact accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" title={name ? `Replace ${name}` : "Choose a photo"} onFiles={open} onRejected={() => setError("Use a PNG, JPG, WebP, GIF, AVIF or BMP image.")} />
+              <FileDropZone compact accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" title={name ? t("Replace {name}", { name }) : msg("Choose a photo")} onFiles={open} onRejected={() => setError(msg("Use a PNG, JPG, WebP, GIF, AVIF or BMP image."))} />
             </div>
             {img && (
-              <button type="button" aria-label="Remove photo" onClick={() => (setImg(null), setName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
+              <button type="button" aria-label={t("Remove photo")} onClick={() => (setImg(null), setName(""))} className="rounded-md p-1.5 hover:bg-coral-soft">
                 <X size={16} />
               </button>
             )}
@@ -146,16 +149,16 @@ export default function ProfilePictureMaker({ shape }: { shape?: string }) {
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: "templates", label: `Templates · ${AVATAR_TEMPLATES.length}` },
-              { id: "edit", label: "Adjust" },
+              { id: "templates", label: t("Templates · {count}", { count: AVATAR_TEMPLATES.length }) },
+              { id: "edit", label: msg("Adjust") },
             ]}
           />
           <TabPanel idBase="pp" id="templates" active={tab === "templates"}>
             <p className="text-[11px] leading-snug text-ink-muted">
-              Templates keep your photo, zoom and position. Backgrounds show behind a cut-out photo (a PNG with a transparent background).
+              {t("Templates keep your photo, zoom and position. Backgrounds show behind a cut-out photo (a PNG with a transparent background).")}
             </p>
             <TemplateGallery
-              title="Profile picture templates"
+              title={msg("Profile picture templates")}
               templates={AVATAR_TEMPLATES}
               selectedId={templateId}
               onSelect={applyTemplate}
@@ -178,108 +181,108 @@ export default function ProfilePictureMaker({ shape }: { shape?: string }) {
           </TabPanel>
           <TabPanel idBase="pp" id="edit" active={tab === "edit"}>
             <SegmentedControl
-              label="Shape"
+              label={msg("Shape")}
               size="sm"
               value={a.shape}
               onChange={(v) => set("shape", v)}
               options={[
-                { value: "circle", label: "Circle" },
-                { value: "rounded", label: "Rounded" },
-                { value: "square", label: "Square" },
+                { value: "circle", label: msg("Circle") },
+                { value: "rounded", label: msg("Rounded") },
+                { value: "square", label: msg("Square") },
               ]}
             />
-            <Field label="Zoom" htmlFor="pp-zoom">
+            <Field label={msg("Zoom")} htmlFor="pp-zoom">
               <RangeInput id="pp-zoom" min={1} max={4} step={0.05} value={a.zoom} onChange={(v) => set("zoom", v)} format={(v) => `${v.toFixed(2)}×`} />
             </Field>
             <div className="flex flex-wrap items-center gap-2">
               <SmallButton onClick={() => setA((p) => ({ ...p, zoom: 1, focusX: 0.5, focusY: 0.42 }))}>
-                <RotateCcw size={12} aria-hidden="true" /> Reset position
+                <RotateCcw size={12} aria-hidden="true" /> {t("Reset position")}
               </SmallButton>
-              <span className="text-[11px] text-ink-muted">Drag the preview or use arrow keys to centre your face.</span>
+              <span className="text-[11px] text-ink-muted">{t("Drag the preview or use arrow keys to centre your face.")}</span>
             </div>
-            <Field label="Photo look" htmlFor="pp-look">
+            <Field label={msg("Photo look")} htmlFor="pp-look">
               <Select id="pp-look" value={a.look} onChange={(v) => set("look", v as PhotoLook)} options={PHOTO_LOOKS} />
             </Field>
             {a.look === "duotone" && (
               <div className="grid grid-cols-2 gap-3">
-                <ColorField id="pp-duo1" label="Shadows" value={a.duoDark} onChange={(v) => set("duoDark", v)} />
-                <ColorField id="pp-duo2" label="Highlights" value={a.duoLight} onChange={(v) => set("duoLight", v)} />
+                <ColorField id="pp-duo1" label={msg("Shadows")} value={a.duoDark} onChange={(v) => set("duoDark", v)} />
+                <ColorField id="pp-duo2" label={msg("Highlights")} value={a.duoLight} onChange={(v) => set("duoLight", v)} />
               </div>
             )}
             <div className="space-y-3 border-t-2 border-ink/10 pt-3">
               <div className="grid grid-cols-2 gap-3">
-                <ColorField id="pp-bg" label={a.bgGradient ? "Background start" : "Background"} value={a.bg} onChange={(v) => set("bg", v)} />
-                {a.bgGradient && <ColorField id="pp-bg2" label="Background end" value={a.bg2} onChange={(v) => set("bg2", v)} />}
+                <ColorField id="pp-bg" label={a.bgGradient ? msg("Background start") : msg("Background")} value={a.bg} onChange={(v) => set("bg", v)} />
+                {a.bgGradient && <ColorField id="pp-bg2" label={msg("Background end")} value={a.bg2} onChange={(v) => set("bg2", v)} />}
               </div>
-              <Checkbox id="pp-bggrad" label="Gradient background" checked={a.bgGradient} onChange={(v) => set("bgGradient", v)} />
+              <Checkbox id="pp-bggrad" label={msg("Gradient background")} checked={a.bgGradient} onChange={(v) => set("bgGradient", v)} />
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Pattern" htmlFor="pp-pattern">
+                <Field label={msg("Pattern")} htmlFor="pp-pattern">
                   <Select id="pp-pattern" value={a.pattern} onChange={(v) => set("pattern", v as Pattern)} options={PATTERNS.map((x) => ({ value: x, label: PATTERN_LABELS[x] }))} />
                 </Field>
-                {a.pattern !== "none" && <ColorField id="pp-pata" label="Pattern colour" value={a.patA} onChange={(v) => set("patA", v)} />}
+                {a.pattern !== "none" && <ColorField id="pp-pata" label={msg("Pattern colour")} value={a.patA} onChange={(v) => set("patA", v)} />}
               </div>
             </div>
             <div className="space-y-3 border-t-2 border-ink/10 pt-3">
-              <Field label="Ring width" htmlFor="pp-ring">
-                <RangeInput id="pp-ring" min={0} max={0.12} step={0.005} value={a.ring} onChange={(v) => set("ring", v)} format={(v) => (v ? `${(v * 100).toFixed(1)}%` : "Off")} />
+              <Field label={msg("Ring width")} htmlFor="pp-ring">
+                <RangeInput id="pp-ring" min={0} max={0.12} step={0.005} value={a.ring} onChange={(v) => set("ring", v)} format={(v) => (v ? `${(v * 100).toFixed(1)}%` : t("Off"))} />
               </Field>
               {a.ring > 0 && (
                 <>
-                  <SegmentedControl label="Ring style" size="sm" value={a.ringStyle} onChange={(v) => set("ringStyle", v as RingStyle)} options={RING_STYLES} />
+                  <SegmentedControl label={msg("Ring style")} size="sm" value={a.ringStyle} onChange={(v) => set("ringStyle", v as RingStyle)} options={RING_STYLES} />
                   <div className="grid grid-cols-2 gap-3">
-                    <ColorField id="pp-ring1" label={a.ringGradient ? "Ring start" : "Ring colour"} value={a.ringColor} onChange={(v) => set("ringColor", v)} />
-                    {a.ringGradient && <ColorField id="pp-ring2" label="Ring end" value={a.ringColor2} onChange={(v) => set("ringColor2", v)} />}
-                    {a.gap && <ColorField id="pp-gapc" label="Gap colour" value={a.gapColor} onChange={(v) => set("gapColor", v)} />}
+                    <ColorField id="pp-ring1" label={a.ringGradient ? msg("Ring start") : msg("Ring colour")} value={a.ringColor} onChange={(v) => set("ringColor", v)} />
+                    {a.ringGradient && <ColorField id="pp-ring2" label={msg("Ring end")} value={a.ringColor2} onChange={(v) => set("ringColor2", v)} />}
+                    {a.gap && <ColorField id="pp-gapc" label={msg("Gap colour")} value={a.gapColor} onChange={(v) => set("gapColor", v)} />}
                   </div>
                   <div className="flex flex-wrap gap-4">
-                    <Checkbox id="pp-grad" label="Gradient ring" checked={a.ringGradient} onChange={(v) => set("ringGradient", v)} />
-                    <Checkbox id="pp-gap" label="Gap inside ring" checked={a.gap} onChange={(v) => set("gap", v)} />
+                    <Checkbox id="pp-grad" label={msg("Gradient ring")} checked={a.ringGradient} onChange={(v) => set("ringGradient", v)} />
+                    <Checkbox id="pp-gap" label={msg("Gap inside ring")} checked={a.gap} onChange={(v) => set("gap", v)} />
                   </div>
                 </>
               )}
             </div>
             <div className="space-y-3 border-t-2 border-ink/10 pt-3">
-              <Field label="Status banner" htmlFor="pp-banner" hint="Curves along the bottom of a round picture. Leave empty for none.">
-                <TextInput id="pp-banner" value={a.bannerText} maxLength={28} placeholder="e.g. Open to new roles" onChange={(e) => set("bannerText", e.target.value)} />
+              <Field label={msg("Status banner")} htmlFor="pp-banner" hint={msg("Curves along the bottom of a round picture. Leave empty for none.")}>
+                <TextInput id="pp-banner" value={a.bannerText} maxLength={28} placeholder={t("e.g. Open to new roles")} onChange={(e) => set("bannerText", e.target.value)} />
               </Field>
               {a.bannerText.trim() && (
                 <div className="grid grid-cols-2 gap-3">
-                  <ColorField id="pp-bannerbg" label="Banner colour" value={a.bannerBg} onChange={(v) => set("bannerBg", v)} />
-                  <ColorField id="pp-bannerink" label="Banner text" value={a.bannerInk} onChange={(v) => set("bannerInk", v)} />
+                  <ColorField id="pp-bannerbg" label={msg("Banner colour")} value={a.bannerBg} onChange={(v) => set("bannerBg", v)} />
+                  <ColorField id="pp-bannerink" label={msg("Banner text")} value={a.bannerInk} onChange={(v) => set("bannerInk", v)} />
                 </div>
               )}
               <div className="flex flex-wrap items-end gap-3">
-                <Checkbox id="pp-dot" label="Status dot" checked={a.dot} onChange={(v) => set("dot", v)} />
-                {a.dot && <ColorField id="pp-dotc" label="Dot colour" value={a.dotColor} onChange={(v) => set("dotColor", v)} />}
+                <Checkbox id="pp-dot" label={msg("Status dot")} checked={a.dot} onChange={(v) => set("dot", v)} />
+                {a.dot && <ColorField id="pp-dotc" label={msg("Dot colour")} value={a.dotColor} onChange={(v) => set("dotColor", v)} />}
               </div>
             </div>
           </TabPanel>
           <div className="space-y-3 border-t-2 border-ink/10 pt-3">
-            <Field label="Output size" htmlFor="pp-size">
+            <Field label={msg("Output size")} htmlFor="pp-size">
               <Select
                 id="pp-size"
                 value={sizeId}
                 onChange={setSizeId}
-                options={[...ROUND_SIZES.map((s) => ({ value: s.id, label: `${PLATFORM_NAMES[s.platform]} · ${s.width}×${s.height}` })), { value: "custom", label: "Custom" }]}
+                options={[...ROUND_SIZES.map((s) => ({ value: s.id, label: `${PLATFORM_NAMES[s.platform]} · ${s.width}×${s.height}` })), { value: "custom", label: msg("Custom") }]}
               />
             </Field>
             {sizeId === "custom" && (
-              <Field label="Side (px)" htmlFor="pp-custom" hint="32 to 4,096 px.">
+              <Field label={msg("Side (px)")} htmlFor="pp-custom" hint={msg("32 to 4,096 px.")}>
                 <NumberInput id="pp-custom" value={custom} min={32} max={4096} onChange={setCustom} />
               </Field>
             )}
-            {a.shape !== "square" && <Checkbox id="pp-transparent" label="Transparent corners (PNG)" checked={a.transparent} onChange={(v) => set("transparent", v)} />}
+            {a.shape !== "square" && <Checkbox id="pp-transparent" label={msg("Transparent corners (PNG)")} checked={a.transparent} onChange={(v) => set("transparent", v)} />}
           </div>
         </>
       }
     >
-      <Panel title={`Preview · ${out}×${out}`} bodyClassName="bg-cream p-3">
+      <Panel title={`${t("Preview")} · ${out}×${out}`} bodyClassName="bg-cream p-3">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-center">
           <div
             className="kp-checker relative aspect-square w-full max-w-[min(100%,46dvh)] cursor-grab touch-none select-none overflow-hidden rounded-md border-2 border-ink outline-none focus-visible:ring-2 focus-visible:ring-violet"
             tabIndex={0}
             role="img"
-            aria-label={`Profile picture preview, ${a.shape}. Drag or use the arrow keys to move the photo.`}
+            aria-label={t("Profile picture preview, {shape}. Drag or use the arrow keys to move the photo.", { shape: t(a.shape === "circle" ? msg("Circle") : a.shape === "rounded" ? msg("Rounded") : msg("Square")) })}
             onPointerDown={(e) => {
               (e.target as Element).setPointerCapture?.(e.pointerId);
               drag.current = { x: e.clientX, y: e.clientY };
@@ -290,7 +293,7 @@ export default function ProfilePictureMaker({ shape }: { shape?: string }) {
             onKeyDown={onKey}
           >
             <canvas id="pp-preview" ref={ref} className="block h-full w-full" />
-            {!img && <span className="pointer-events-none absolute inset-x-0 top-3 text-center text-xs font-semibold text-ink">Choose a photo to start</span>}
+            {!img && <span className="pointer-events-none absolute inset-x-0 top-3 text-center text-xs font-semibold text-ink">{t("Choose a photo to start")}</span>}
           </div>
           <div className="flex items-end gap-3" aria-hidden="true">
             {[110, 56, 32].map((s, i) => (
@@ -307,12 +310,12 @@ export default function ProfilePictureMaker({ shape }: { shape?: string }) {
             ))}
           </div>
         </div>
-        <GroupLabel className="mt-3 text-center">How it looks in feeds and comments</GroupLabel>
+        <GroupLabel className="mt-3 text-center">{t("How it looks in feeds and comments")}</GroupLabel>
       </Panel>
       <div className="flex flex-wrap items-center gap-2">
-        <ExportButton primary label="Download PNG" fileName={`${base}.png`} onError={setError} disabled={sizeBad} make={() => exportAs("image/png")} />
+        <ExportButton primary label={t("Download PNG")} fileName={`${base}.png`} onError={setError} disabled={sizeBad} make={() => exportAs("image/png")} />
         <ExportButton label="JPG" fileName={`${base}.jpg`} onError={setError} disabled={sizeBad} make={() => exportAs("image/jpeg")} />
-        <span className="min-w-0 flex-1 text-[11px] text-ink-muted">Exports are re-drawn, so location and camera data in the original are not included.</span>
+        <span className="min-w-0 flex-1 text-[11px] text-ink-muted">{t("Exports are re-drawn, so location and camera data in the original are not included.")}</span>
       </div>
       <ErrorText>{error}</ErrorText>
     </SplitTool>

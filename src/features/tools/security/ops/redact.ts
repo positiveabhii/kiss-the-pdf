@@ -6,6 +6,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { loadPdf, UserFacingError } from "../../core/pdf-io";
 import { openPdfJs, releaseCanvas, renderPageToCanvas } from "../../core/pdfjs";
 import { buildPageText, isTextItem, searchPage, type SearchTextItem } from "../../reading/ops/search";
+import { msg } from "@/i18n/msg";
 
 /**
  * True redaction.
@@ -106,14 +107,14 @@ const digitCount = (s: string) => (s.match(/\d/g) ?? []).length;
 export const PRESETS: Preset[] = [
   {
     id: "email",
-    label: "Email addresses",
+    label: msg("Email addresses"),
     hint: "name@example.com",
     regex: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
   },
   {
     id: "phone",
-    label: "Phone numbers",
-    hint: "8–15 digits, with +, spaces, dashes or brackets",
+    label: msg("Phone numbers"),
+    hint: msg("8–15 digits, with +, spaces, dashes or brackets"),
     regex: /(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)[\s.-]?)?\d{2,5}(?:[\s.-]?\d{2,5}){1,4}/g,
     accept: (s) => {
       const n = digitCount(s);
@@ -122,8 +123,8 @@ export const PRESETS: Preset[] = [
   },
   {
     id: "digits",
-    label: "Long numbers (8+ digits)",
-    hint: "account, card or ID numbers",
+    label: msg("Long numbers (8+ digits)"),
+    hint: msg("account, card or ID numbers"),
     regex: /\d(?:[ -]?\d){7,}/g,
   },
 ];
@@ -275,7 +276,7 @@ export function mergeMarks(existing: RedactMark[], added: RedactMark[]): RedactM
 function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      (blob) => (blob ? blob.arrayBuffer().then((b) => resolve(new Uint8Array(b)), reject) : reject(new Error("Could not encode the page image."))),
+      (blob) => (blob ? blob.arrayBuffer().then((b) => resolve(new Uint8Array(b)), reject) : reject(new Error(msg("Could not encode the page image.")))),
       "image/jpeg",
       0.92
     )
@@ -311,7 +312,7 @@ function stripPageMetadata(page: PDFPage) {
 export async function redactPdf(bytes: Uint8Array, marks: RedactMark[], opts: RedactOptions): Promise<RedactResult> {
   const byPage = new Map<number, RedactMark[]>();
   for (const m of marks) byPage.set(m.page, [...(byPage.get(m.page) ?? []), m]);
-  if (byPage.size === 0) throw new UserFacingError("Mark at least one area to redact.");
+  if (byPage.size === 0) throw new UserFacingError(msg("Mark at least one area to redact."));
 
   const src = await loadPdf(bytes);
   const view = await openPdfJs(bytes);
@@ -321,7 +322,7 @@ export async function redactPdf(bytes: Uint8Array, marks: RedactMark[], opts: Re
     const redactedPages: number[] = [];
 
     for (let p = 1; p <= total; p++) {
-      if (opts.signal?.aborted) throw new UserFacingError("Cancelled.");
+      if (opts.signal?.aborted) throw new UserFacingError(msg("Cancelled."));
       const pageMarks = byPage.get(p);
       if (!pageMarks) {
         const [copied] = await out.copyPages(src, [p - 1]);

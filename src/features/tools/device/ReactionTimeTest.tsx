@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { SecondaryButton } from "@/features/tools/core/ui";
 import { Panel, StatGrid } from "@/features/tools/kit/ui";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Phase = "idle" | "waiting" | "ready" | "early" | "result";
 
 export default function ReactionTimeTest() {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("idle");
   const [lastMs, setLastMs] = useState<number | null>(null);
   const [history, setHistory] = useState<number[]>([]);
@@ -75,38 +78,38 @@ export default function ReactionTimeTest() {
       >
         {phase === "idle" && (
           <>
-            <p className="font-display text-2xl font-extrabold">Click anywhere to start</p>
-            <p className="mt-1 text-sm opacity-90">Wait for green, then click as fast as you can.</p>
+            <p className="font-display text-2xl font-extrabold">{t("Click anywhere to start")}</p>
+            <p className="mt-1 text-sm opacity-90">{t("Wait for green, then click as fast as you can.")}</p>
           </>
         )}
         {phase === "waiting" && (
           <>
-            <p className="font-display text-3xl font-extrabold">Wait for green…</p>
-            <p className="mt-1 text-sm">Do not click yet.</p>
+            <p className="font-display text-3xl font-extrabold">{t("Wait for green…")}</p>
+            <p className="mt-1 text-sm">{t("Do not click yet.")}</p>
           </>
         )}
         {phase === "ready" && (
           <>
-            <p className="font-display text-4xl font-extrabold">CLICK NOW!</p>
+            <p className="font-display text-4xl font-extrabold">{t("CLICK NOW!")}</p>
           </>
         )}
         {phase === "early" && (
           <>
-            <p className="font-display text-2xl font-extrabold">Too soon!</p>
-            <p className="mt-1 text-sm">Click to try that round again.</p>
+            <p className="font-display text-2xl font-extrabold">{t("Too soon!")}</p>
+            <p className="mt-1 text-sm">{t("Click to try that round again.")}</p>
           </>
         )}
         {phase === "result" && (
           <>
             <p className="font-display text-4xl font-extrabold">{lastMs} ms</p>
-            <p className="mt-1 text-sm font-semibold">Click to test again</p>
+            <p className="mt-1 text-sm font-semibold">{t("Click to test again")}</p>
           </>
         )}
       </div>
 
       <Panel
         title={msg("Session stats")}
-        actions={history.length > 0 ? <SecondaryButton onClick={() => { setHistory([]); setLastMs(null); setPhase("idle"); }}>Clear</SecondaryButton> : undefined}
+        actions={history.length > 0 ? <SecondaryButton onClick={() => { setHistory([]); setLastMs(null); setPhase("idle"); }}>{t("Clear")}</SecondaryButton> : undefined}
       >
         <StatGrid
           columns={4}

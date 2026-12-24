@@ -11,6 +11,7 @@ import { FontFaces, MdStyleThumb, TemplateDrawer, TemplateGallery, mdThumbFonts 
 import { InputPanel, Notice, OptionsBar, paneHeight, useUndoableText } from "./shell";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 const SIZES: { value: PrintSetup["size"]; label: string }[] = [
   { value: "A4", label: "A4" },
@@ -60,7 +61,7 @@ export default function MarkdownToPdf() {
           templates={MD_STYLES}
           selectedId={theme}
           onSelect={applyStyle}
-          renderPreview={(t) => <MdStyleThumb style={t} />}
+          renderPreview={(st) => <MdStyleThumb style={st} />}
           previewClassName="aspect-[4/5]"
           columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
         />
@@ -101,7 +102,7 @@ export default function MarkdownToPdf() {
         </Panel>
       </div>
       <Notice>
-        Save as PDF opens your browser&apos;s print dialog: choose <strong>{t("Save as PDF")}</strong> (or Microsoft Print to PDF) as the printer. Turn off &quot;Headers and footers&quot; there for a clean page. Text stays selectable, and every language your system can display works, including Hindi, Arabic, Chinese and emoji.
+        {rich(t("Save as PDF opens your browser\'s print dialog: choose <b>Save as PDF</b> (or Microsoft Print to PDF) as the printer. Turn off “Headers and footers” there for a clean page. Text stays selectable, and every language your system can display works, including Hindi, Arabic, Chinese and emoji."), { b: (c) => <strong>{c}</strong> })}
       </Notice>
     </div>
   );

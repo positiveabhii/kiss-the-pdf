@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FONT_BY_SLUG, fontUrl, type FontFamily } from "./catalog";
 import { fontFaceCss, readmeText } from "./font-css";
+import { msg } from "@/i18n/msg";
+import { UiError } from "../developer/ui-error";
 
 /**
  * Loads library fonts on demand with the FontFace API, only from /fonts/library on our own domain.
@@ -81,7 +83,7 @@ export function useNearViewport<T extends Element>(rootMargin = "300px"): [React
 
 async function fetchBytes(url: string): Promise<Uint8Array> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status}).`);
+  if (!res.ok) throw new UiError(msg("Could not load {url} (HTTP {status})."), { url, status: String(res.status) });
   return new Uint8Array(await res.arrayBuffer());
 }
 
@@ -95,7 +97,7 @@ export async function buildFamilyZip(fonts: FontFamily[]): Promise<Blob> {
       Promise.all(f.ttf.map((t) => fetchBytes(fontUrl(f.slug, t.file)))),
       Promise.all(f.preview.map((p) => fetchBytes(fontUrl(f.slug, p.file)))),
       fetch(fontUrl(f.slug, f.licenseFile)).then((r) => {
-        if (!r.ok) throw new Error(`The licence file for ${f.family} is missing.`);
+        if (!r.ok) throw new UiError(msg("The licence file for {family} is missing."), { family: f.family });
         return r.text();
       }),
     ]);

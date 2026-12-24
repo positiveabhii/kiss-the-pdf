@@ -7,15 +7,16 @@
 import { graphemeCount, xLength } from "../everyday/text-core";
 import { HASHTAG_RE } from "./hashtag-core";
 import type { TextLimit } from "./platforms";
+import { msg } from "@/i18n/msg";
 
 export type SpacerKind = "braille" | "zwsp" | "dot" | "none";
 
 /** What goes on an empty line so the app keeps it. */
 export const SPACERS: Record<SpacerKind, { char: string; label: string; hint: string }> = {
-  braille: { char: "\u2800", label: "Invisible (Braille blank)", hint: "U+2800 looks empty but counts as a character, so apps keep the line." },
-  zwsp: { char: "\u200B", label: "Zero-width space", hint: "U+200B is fully invisible; a few apps strip it, so test once." },
-  dot: { char: ".", label: "Visible dot", hint: "A plain full stop, the old-school way. Works everywhere." },
-  none: { char: "", label: "None (plain blank lines)", hint: "Leaves empty lines as they are." },
+  braille: { char: "\u2800", label: msg("Invisible (Braille blank)"), hint: msg("U+2800 looks empty but counts as a character, so apps keep the line.") },
+  zwsp: { char: "\u200B", label: msg("Zero-width space"), hint: msg("U+200B is fully invisible; a few apps strip it, so test once.") },
+  dot: { char: ".", label: msg("Visible dot"), hint: msg("A plain full stop, the old-school way. Works everywhere.") },
+  none: { char: "", label: msg("None (plain blank lines)"), hint: msg("Leaves empty lines as they are.") },
 };
 
 export type CaptionOptions = {

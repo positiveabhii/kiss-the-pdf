@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { GIT_SECTIONS, searchRecipes, searchSections, type GitCommand } from "./git-commands";
 import { AiAssist } from "@/features/tools/ai-kit/AiAssist";
 import { gitHowToAction, type GitAnswer } from "./git-ai";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const aiActions = [
   {
@@ -25,6 +27,7 @@ const aiActions = [
 ];
 
 function CommandRow({ c }: { c: GitCommand }) {
+  const t = useT();
   return (
     <li className="group flex items-start gap-2 border-b border-ink/10 px-3 py-2 last:border-0">
       <div className="min-w-0 flex-1">
@@ -34,19 +37,20 @@ function CommandRow({ c }: { c: GitCommand }) {
           <p className="mt-1 flex items-start gap-1 text-[11.5px] font-semibold text-ink">
             <AlertTriangle size={12} className="mt-0.5 shrink-0 text-coral" aria-hidden="true" />
             <span>
-              <span className="sr-only">Warning: </span>
+              <span className="sr-only">{t("Warning:")} </span>
               {c.danger}
             </span>
           </p>
         )}
       </div>
-      <CopyButton text={c.cmd} size="icon" label={`Copy ${c.cmd}`} className="opacity-60 group-hover:opacity-100" />
+      <CopyButton text={c.cmd} size="icon" label={t("Copy {label}", { label: c.cmd })} className="opacity-60 group-hover:opacity-100" />
     </li>
   );
 }
 
 /** Searchable git command reference with undo recipes. */
 export default function GitCheatSheet() {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string>("all");
   const sections = useMemo(() => searchSections(query), [query]);
@@ -56,7 +60,7 @@ export default function GitCheatSheet() {
   const shownSections = sections.filter((s) => active === "all" || s.id === active);
   const total = (showUndo ? recipes.length : 0) + shownSections.reduce((n, s) => n + s.commands.length, 0);
 
-  const nav = [{ id: "all", title: "All" }, { id: "undo", title: "Undo recipes" }, ...GIT_SECTIONS.map((s) => ({ id: s.id, title: s.title }))];
+  const nav = [{ id: "all", title: msg("All") }, { id: "undo", title: msg("Undo recipes") }, ...GIT_SECTIONS.map((s) => ({ id: s.id, title: s.title }))];
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[220px_minmax(0,1fr)]">
@@ -67,13 +71,13 @@ export default function GitCheatSheet() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search: undo commit, stash, rename branch…"
-            aria-label="Search git commands"
+            placeholder={t("Search: undo commit, stash, rename branch…")}
+            aria-label={t("Search git commands")}
             className="w-full rounded-lg border-2 border-ink bg-white py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           />
         </div>
-        <AiAssist actions={aiActions} title="Find the git command" label="Ask AI" className="w-full justify-center" />
-        <nav aria-label="Sections" className="flex flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5">
+        <AiAssist actions={aiActions} title={msg("Find the git command")} label={msg("Ask AI")} className="w-full justify-center" />
+        <nav aria-label={t("Sections")} className="flex flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5">
           {nav.map((n) => (
             <button
               key={n.id}
@@ -86,7 +90,7 @@ export default function GitCheatSheet() {
                 n.id === "undo" && active !== n.id && "lg:text-violet"
               )}
             >
-              {n.title}
+              {t(n.title)}
             </button>
           ))}
         </nav>
@@ -94,14 +98,15 @@ export default function GitCheatSheet() {
 
       <div className="kp-scroll min-w-0 space-y-4 overflow-auto rounded-xl border-2 border-ink bg-cream p-3 shadow-chunky-sm lg:h-[calc(100dvh-190px)]">
         <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted" aria-live="polite">
-          {total} result{total === 1 ? "" : "s"}
-          {query && ` for “${query}”`}
+          {query
+            ? total === 1 ? t("1 result for “{query}”", { query }) : t("{count} results for “{query}”", { count: total, query })
+            : total === 1 ? t("1 result") : t("{count} results", { count: total })}
         </p>
 
         {showUndo && recipes.length > 0 && (
           <section aria-labelledby="git-undo" className="overflow-hidden rounded-xl border-2 border-ink bg-white">
             <h2 id="git-undo" className="border-b-2 border-ink bg-violet px-3 py-2 font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white">
-              Undo recipes
+              {t("Undo recipes")}
             </h2>
             <div className="divide-y-2 divide-ink/10">
               {recipes.map((r) => (
@@ -122,7 +127,7 @@ export default function GitCheatSheet() {
         {shownSections.map((s) => (
           <section key={s.id} aria-labelledby={`git-${s.id}`} className="overflow-hidden rounded-xl border-2 border-ink bg-white">
             <h2 id={`git-${s.id}`} className="border-b-2 border-ink bg-butter-soft px-3 py-2 font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">
-              {s.title}
+              {t(s.title)}
             </h2>
             <ul>
               {s.commands.map((c) => (
@@ -132,7 +137,7 @@ export default function GitCheatSheet() {
           </section>
         ))}
 
-        {total === 0 && <p className="py-8 text-center text-sm text-ink-muted">No command matches “{query}”. Try a shorter word such as “reset” or “branch”.</p>}
+        {total === 0 && <p className="py-8 text-center text-sm text-ink-muted">{t("No command matches “{query}”. Try a shorter word such as “reset” or “branch”.", { query })}</p>}
       </div>
     </div>
   );

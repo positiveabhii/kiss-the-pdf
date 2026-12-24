@@ -4,6 +4,9 @@
  * form's limits. Tested in size-core.test.ts.
  */
 
+import { msg } from "@/i18n/msg";
+import { UserError } from "../shared/user-error";
+
 export function gcd(a: number, b: number): number {
   a = Math.abs(Math.round(a));
   b = Math.abs(Math.round(b));
@@ -168,39 +171,70 @@ export type Checked = { bytes: number; width?: number; height?: number; format: 
 
 export type Verdict = { pass: boolean; issues: string[]; active: boolean };
 
+export type Issue = { field: "size" | "width" | "height" | "format"; message: UserError };
+
 const fmtKb = (n: number) => (n >= 100 ? Math.round(n).toString() : (Math.round(n * 10) / 10).toString());
 
 /** Compare one file to the target. `active` is false when no limit is set. */
 export function checkTarget(file: Checked, t: Target): Verdict {
-  const issues: string[] = [];
+  const { issues, ...verdict } = checkIssues(file, t);
+  return { pass: verdict.pass, issues: issues.map((i) => i.message.message), active: verdict.active };
+}
+
+/** `checkTarget` with each problem still translatable and tagged with what it is about. */
+export function checkIssues(file: Checked, t: Target): { pass: boolean; issues: Issue[]; active: boolean } {
+  const issues: Issue[] = [];
+  const add = (field: Issue["field"], source: string, vars?: ConstructorParameters<typeof UserError>[1]) => issues.push({ field, message: new UserError(source, vars) });
   let active = false;
   const kb = toKb(file.bytes, t.base);
   if (t.maxKb > 0) {
     active = true;
-    if (kb > t.maxKb) issues.push(`${fmtKb(kb)} KB is over the ${fmtKb(t.maxKb)} KB limit`);
+    if (kb > t.maxKb) add("size", msg("{size} KB is over the {limit} KB limit"), { size: fmtKb(kb), limit: fmtKb(t.maxKb) });
   }
   if (t.minKb > 0) {
     active = true;
-    if (kb < t.minKb) issues.push(`${fmtKb(kb)} KB is under the ${fmtKb(t.minKb)} KB minimum`);
+    if (kb < t.minKb) add("size", msg("{size} KB is under the {limit} KB minimum"), { size: fmtKb(kb), limit: fmtKb(t.minKb) });
   }
-  const dims: [string, number, number | undefined][] = [
-    ["Width", t.width, file.width],
-    ["Height", t.height, file.height],
+  const dims = [
+    {
+      field: "width" as const,
+      want: t.width,
+      got: file.width,
+      unread: msg("Width couldn't be read"),
+      exact: msg("Width is {got} px, needs exactly {want} px"),
+      max: msg("Width is {got} px, at most {want} px allowed"),
+      min: msg("Width is {got} px, at least {want} px needed"),
+    },
+    {
+      field: "height" as const,
+      want: t.height,
+      got: file.height,
+      unread: msg("Height couldn't be read"),
+      exact: msg("Height is {got} px, needs exactly {want} px"),
+      max: msg("Height is {got} px, at most {want} px allowed"),
+      min: msg("Height is {got} px, at least {want} px needed"),
+    },
   ];
-  for (const [label, want, got] of dims) {
+  for (const d of dims) {
+    const { field, want, got } = d;
     if (!(want > 0)) continue;
     active = true;
     if (got === undefined) {
-      issues.push(`${label} couldn't be read`);
+      add(field, d.unread);
       continue;
     }
-    if (t.dimMode === "exact" && got !== want) issues.push(`${label} is ${got} px, needs exactly ${want} px`);
-    if (t.dimMode === "max" && got > want) issues.push(`${label} is ${got} px, at most ${want} px allowed`);
-    if (t.dimMode === "min" && got < want) issues.push(`${label} is ${got} px, at least ${want} px needed`);
+    const vars = { got: String(got), want: String(want) };
+    if (t.dimMode === "exact" && got !== want) add(field, d.exact, vars);
+    if (t.dimMode === "max" && got > want) add(field, d.max, vars);
+    if (t.dimMode === "min" && got < want) add(field, d.min, vars);
   }
   if (t.formats.length) {
     active = true;
-    if (!file.format || !t.formats.includes(file.format)) issues.push(`${file.format ?? "Unknown format"} is not ${t.formats.join(" or ")}`);
+    if (!file.format || !t.formats.includes(file.format)) {
+      const source = [msg("{format} is not {a}"), msg("{format} is not {a} or {b}"), msg("{format} is not {a} or {b} or {c}")][Math.min(t.formats.length, 3) - 1];
+      const [a = "", b = "", c = ""] = t.formats;
+      add("format", source, { format: file.format ?? new UserError(msg("Unknown format")), a, b, c });
+    }
   }
   return { pass: issues.length === 0, issues, active };
 }

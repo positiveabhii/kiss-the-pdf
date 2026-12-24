@@ -260,7 +260,7 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <div className="kp-scroll min-w-0 space-y-3 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto lg:pr-1">
         <Panel
-          title={`Entries · ${items.length}`}
+          title={t("Entries · {count}", { count: items.length })}
           actions={
             <>
               <button type="button" onClick={() => setText(shuffle(items).join("\n"))} disabled={items.length < 2} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink hover:bg-butter-soft disabled:opacity-30">
@@ -274,14 +274,14 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
         >
           <TextArea id="rp-list" aria-label={t("Entries, one per line")} rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("One name per line\n(or paste a comma-separated list)")} className="kp-scroll font-mono text-[13px]" />
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {Object.entries({ names: "Names", yesno: "Yes / No", food: "Food" }).map(([k, label]) => (
+            {Object.entries({ names: msg("Names"), yesno: msg("Yes / No"), food: msg("Food") }).map(([k, label]) => (
               <button key={k} type="button" onClick={() => setText(SAMPLES[k])} className="rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">
-                {label}
+                {t(label)}
               </button>
             ))}
             {duplicates > 0 && (
               <button type="button" onClick={() => setText([...new Set(items)].join("\n"))} className="rounded-full border-2 border-ink bg-butter-soft px-2.5 py-0.5 text-[11px] font-bold text-ink">
-                Remove {duplicates} duplicate{duplicates > 1 ? "s" : ""}
+                {duplicates > 1 ? t("Remove {count} duplicates", { count: duplicates }) : t("Remove 1 duplicate")}
               </button>
             )}
             <button type="button" onClick={() => setText("")} className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold text-ink-muted hover:text-ink">
@@ -317,12 +317,12 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
                 title={msg("Wheel themes")}
                 templates={WHEEL_THEMES}
                 selectedId={themeId}
-                onSelect={(t) => setThemeId(t.id)}
+                onSelect={(th) => setThemeId(th.id)}
                 columns="grid-cols-3"
                 previewClassName="aspect-square p-2"
-                renderPreview={(t) => (
-                  <div className="h-full w-full rounded-lg p-1" style={{ background: t.bg }}>
-                    <Wheel items={thumbItems} rotation={0} duration={0} theme={t} compact />
+                renderPreview={(th) => (
+                  <div className="h-full w-full rounded-lg p-1" style={{ background: th.bg }}>
+                    <Wheel items={thumbItems} rotation={0} duration={0} theme={th} compact />
                   </div>
                 )}
               />
@@ -358,9 +358,9 @@ export default function RandomPicker({ view = "wheel", preset = "names" }: { vie
             </p>
           </div>
         ) : (
-          <Panel title={drawn.length ? `Winners · ${drawn.length}` : msg("Winners")} actions={drawn.length ? <CopyButton text={drawn.map((d, i) => `${i + 1}. ${d}`).join("\n")} label={msg("Copy")} /> : undefined}>
+          <Panel title={drawn.length ? t("Winners · {count}", { count: drawn.length }) : msg("Winners")} actions={drawn.length ? <CopyButton text={drawn.map((d, i) => `${i + 1}. ${d}`).join("\n")} label={msg("Copy")} /> : undefined}>
             <ActionButton onClick={drawInstant} disabled={!items.length} className="w-full">
-              <Shuffle size={16} /> Draw {Math.min(howMany, Math.max(1, items.length))}
+              <Shuffle size={16} /> {t("Draw {count}", { count: Math.min(howMany, Math.max(1, items.length)) })}
             </ActionButton>
             <ol className="kp-scroll mt-3 max-h-[45vh] space-y-1.5 overflow-auto" aria-live="polite">
               {drawn.map((d, i) => (

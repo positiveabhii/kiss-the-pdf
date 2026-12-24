@@ -163,18 +163,18 @@ export default function TimeZoneConverter() {
               <Label htmlFor="tz-source">{t("Change source zone")}</Label>
               <ZonePicker id="tz-source" placeholder={msg("City, country, PST, IST…")} onPick={(zone, label) => setSource({ zone, label })} />
             </div>
-            {resolved?.gap && <Notice tone="warning">That time doesn&apos;t exist in {source.label}: clocks jump forward for daylight saving. Showing the moment just after the change.</Notice>}
-            {resolved?.ambiguous && <Notice tone="warning">That time happens twice in {source.label} because clocks go back. Showing the first occurrence.</Notice>}
+            {resolved?.gap && <Notice tone="warning">{t("That time doesn't exist in {zone}: clocks jump forward for daylight saving. Showing the moment just after the change.", { zone: source.label })}</Notice>}
+            {resolved?.ambiguous && <Notice tone="warning">{t("That time happens twice in {zone} because clocks go back. Showing the first occurrence.", { zone: source.label })}</Notice>}
           </div>
         </Panel>
 
-        <Panel title={`Converted · ${rows.length} zones`} bodyClassName="p-0" actions={<CopyButton text={summary} label={msg("Copy all")} />}>
+        <Panel title={t("Converted · {count} zones", { count: rows.length })} bodyClassName="p-0" actions={<CopyButton text={summary} label={msg("Copy all")} />}>
           <ul className="kp-scroll max-h-[min(46vh,420px)] divide-y-2 divide-ink/10 overflow-auto">
             {epoch !== null &&
               rows.map((r) => {
                 const off = zoneOffset(epoch, r.zone);
                 const diff = (off - sourceOffset) / 60;
-                const t = nextTransition(epoch, r.zone);
+                const change = nextTransition(epoch, r.zone);
                 const wt = wallTime(epoch, r.zone);
                 const ws = wallTime(epoch, source.zone);
                 const dayShift = Math.round((Date.UTC(wt.year, wt.month - 1, wt.day) - Date.UTC(ws.year, ws.month - 1, ws.day)) / 86_400_000);
@@ -184,7 +184,7 @@ export default function TimeZoneConverter() {
                       <p className="truncate font-bold text-ink">{r.label}</p>
                       <p className="truncate font-mono text-[10.5px] text-ink-muted">
                         {zoneTag(epoch, r.zone)}
-                        {t ? ` · ${t.to > t.from ? "clocks forward" : "clocks back"} ${new Intl.DateTimeFormat(undefined, { timeZone: r.zone, day: "numeric", month: "short" }).format(new Date(t.at))}` : ""}
+                        {change ? ` · ${change.to > change.from ? t("clocks forward") : t("clocks back")} ${new Intl.DateTimeFormat(undefined, { timeZone: r.zone, day: "numeric", month: "short" }).format(new Date(change.at))}` : ""}
                       </p>
                     </div>
                     <div className="text-right">
@@ -197,10 +197,10 @@ export default function TimeZoneConverter() {
                       </p>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <button type="button" aria-label={`Use ${r.label} as the source`} title={t("Convert from here")} onClick={() => makeSource(r)} className="rounded p-1 text-ink-muted hover:bg-butter-soft hover:text-ink">
+                      <button type="button" aria-label={t("Use {name} as the source", { name: r.label })} title={t("Convert from here")} onClick={() => makeSource(r)} className="rounded p-1 text-ink-muted hover:bg-butter-soft hover:text-ink">
                         <ArrowUp size={14} />
                       </button>
-                      <button type="button" aria-label={`Remove ${r.label}`} onClick={() => setRows((l) => l.filter((x) => x !== r))} className="rounded p-1 text-ink-muted hover:bg-coral-soft hover:text-ink">
+                      <button type="button" aria-label={t("Remove {name}", { name: r.label })} onClick={() => setRows((l) => l.filter((x) => x !== r))} className="rounded p-1 text-ink-muted hover:bg-coral-soft hover:text-ink">
                         <X size={14} />
                       </button>
                     </div>
@@ -216,7 +216,7 @@ export default function TimeZoneConverter() {
       </div>
 
       {slots.length > 0 && (
-        <Panel title={`Meeting planner · ${ymd ? ymdToString(ymd) : ""}`} bodyClassName="p-0">
+        <Panel title={t("Meeting planner · {date}", { date: ymd ? ymdToString(ymd) : "" })} bodyClassName="p-0">
           <div className="kp-scroll overflow-x-auto p-2">
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-center font-mono text-[10.5px]">
               <tbody>

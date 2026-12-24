@@ -4,6 +4,9 @@
  * plain-language privacy assessment. Pure functions, testable in Node.
  */
 
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+
 export type Segments = Record<string, Record<string, unknown> | undefined>;
 
 export const SEGMENT_LABEL: Record<string, string> = {
@@ -123,20 +126,20 @@ export function summarize(segments: Segments): SummaryItem[] {
   const w = pick(segments, "ExifImageWidth", "ImageWidth", "PixelXDimension");
   const h = pick(segments, "ExifImageHeight", "ImageHeight", "PixelYDimension");
   const items: SummaryItem[] = [
-    { label: "Camera", value: camera },
-    { label: "Lens", value: lens },
-    { label: "Exposure", value: exposureText(pick(segments, "ExposureTime")) ?? "" },
-    { label: "Aperture", value: typeof fnum === "number" ? `f/${Math.round(fnum * 10) / 10}` : "" },
+    { label: msg("Camera"), value: camera },
+    { label: msg("Lens"), value: lens },
+    { label: msg("Exposure"), value: exposureText(pick(segments, "ExposureTime")) ?? "" },
+    { label: msg("Aperture"), value: typeof fnum === "number" ? `f/${Math.round(fnum * 10) / 10}` : "" },
     { label: "ISO", value: s(iso) },
     {
-      label: "Focal length",
+      label: msg("Focal length"),
       value: typeof focal === "number" ? `${Math.round(focal * 10) / 10} mm${typeof focal35 === "number" && focal35 !== focal ? ` (${focal35} mm equiv.)` : ""}` : "",
     },
-    { label: "Taken", value: s(date) },
-    { label: "Software", value: s(pick(segments, "Software", "CreatorTool")) },
-    { label: "Dimensions", value: typeof w === "number" && typeof h === "number" ? `${w} × ${h} px` : "" },
-    { label: "Flash", value: s(pick(segments, "Flash")) },
-    { label: "Orientation", value: s(pick(segments, "Orientation")) },
+    { label: msg("Taken"), value: s(date) },
+    { label: msg("Software"), value: s(pick(segments, "Software", "CreatorTool")) },
+    { label: msg("Dimensions"), value: typeof w === "number" && typeof h === "number" ? `${w} × ${h} px` : "" },
+    { label: msg("Flash"), value: s(pick(segments, "Flash")) },
+    { label: msg("Orientation"), value: s(pick(segments, "Orientation")) },
   ];
   return items.filter((i) => i.value);
 }
@@ -192,38 +195,38 @@ export interface Risk {
 }
 
 /** What this file gives away, most serious first. */
-export function assessPrivacy(segments: Segments, opts: { hasThumbnail?: boolean } = {}): Risk[] {
+export function assessPrivacy(segments: Segments, opts: { hasThumbnail?: boolean } = {}, t: Translate = makeTranslate(undefined)): Risk[] {
   const risks: Risk[] = [];
   const gps = readGps(segments);
   const has = (...names: string[]) => pick(segments, ...names) !== undefined;
   const text = (...names: string[]) => formatValue(pick(segments, ...names)).trim();
 
   if (gps) {
-    risks.push({ level: "high", title: "Exact location", detail: "GPS coordinates show where the photo was taken, often to within a few metres. For photos taken at home this reveals your address." });
+    risks.push({ level: "high", title: msg("Exact location"), detail: t("GPS coordinates show where the photo was taken, often to within a few metres. For photos taken at home this reveals your address.") });
   } else if (segments.gps && Object.keys(segments.gps).length) {
-    risks.push({ level: "medium", title: "GPS fields", detail: "The file has GPS fields (such as time or direction) even though no usable coordinates were found." });
+    risks.push({ level: "medium", title: msg("GPS fields"), detail: t("The file has GPS fields (such as time or direction) even though no usable coordinates were found.") });
   }
   const place = text("City", "State", "Country", "Location", "SubLocation", "Sublocation", "ProvinceState", "CountryName");
-  if (place) risks.push({ level: "high", title: "Place names", detail: `IPTC/XMP place fields name a location: ${place}.` });
+  if (place) risks.push({ level: "high", title: msg("Place names"), detail: t("IPTC/XMP place fields name a location: {place}.", { place }) });
 
   const owner = text("Artist", "OwnerName", "CameraOwnerName", "Copyright", "Creator", "By-line", "creator", "Byline");
-  if (owner) risks.push({ level: "medium", title: "Your name", detail: `Author or owner fields identify a person: ${owner}.` });
+  if (owner) risks.push({ level: "medium", title: msg("Your name"), detail: t("Author or owner fields identify a person: {owner}.", { owner }) });
 
   const serial = text("BodySerialNumber", "SerialNumber", "LensSerialNumber", "InternalSerialNumber", "ImageUniqueID");
-  if (serial) risks.push({ level: "medium", title: "Device serial number", detail: "A camera or lens serial number can link this photo to other photos from the same device, even across accounts." });
+  if (serial) risks.push({ level: "medium", title: msg("Device serial number"), detail: t("A camera or lens serial number can link this photo to other photos from the same device, even across accounts.") });
 
   const date = has("DateTimeOriginal", "CreateDate", "DateTimeDigitized", "DateCreated");
-  if (date) risks.push({ level: "medium", title: "Date and time taken", detail: "Shows exactly when the photo was taken, which can reveal routines or contradict what you say about it." });
+  if (date) risks.push({ level: "medium", title: msg("Date and time taken"), detail: t("Shows exactly when the photo was taken, which can reveal routines or contradict what you say about it.") });
 
   if (opts.hasThumbnail || segments.ifd1) {
-    risks.push({ level: "medium", title: "Embedded thumbnail", detail: "A small preview image is stored separately. If the photo was cropped or edited, the thumbnail can still show the original." });
+    risks.push({ level: "medium", title: msg("Embedded thumbnail"), detail: t("A small preview image is stored separately. If the photo was cropped or edited, the thumbnail can still show the original.") });
   }
   const device = text("Make", "Model");
-  if (device) risks.push({ level: "low", title: "Camera or phone model", detail: `Identifies the device used: ${device}.` });
+  if (device) risks.push({ level: "low", title: msg("Camera or phone model"), detail: t("Identifies the device used: {device}.", { device }) });
   const software = text("Software", "CreatorTool", "HostComputer");
-  if (software) risks.push({ level: "low", title: "Software", detail: `Shows the app or system that wrote the file: ${software}.` });
+  if (software) risks.push({ level: "low", title: msg("Software"), detail: t("Shows the app or system that wrote the file: {software}.", { software }) });
   if (has("UserComment", "ImageDescription", "Caption-Abstract", "description", "Keywords")) {
-    risks.push({ level: "low", title: "Captions or comments", detail: "Free-text fields may contain names, notes or tags you didn't mean to share." });
+    risks.push({ level: "low", title: msg("Captions or comments"), detail: t("Free-text fields may contain names, notes or tags you didn't mean to share.") });
   }
   const order: Record<RiskLevel, number> = { high: 0, medium: 1, low: 2 };
   return risks.sort((a, b) => order[a.level] - order[b.level]);

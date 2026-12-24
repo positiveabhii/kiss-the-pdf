@@ -8,27 +8,31 @@ import { FileDropZone } from "@/features/tools/core/FileDropZone";
 import { downloadFile } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { RASTER_ACCEPT, canEncodeWebp, canvasToBlob, loadImage, makeCanvas, type LoadedImage } from "../shared/image-io";
-import { sizeProblem, type OutputFormat } from "./edit-core";
+import { sizeError, type OutputFormat } from "./edit-core";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "../shared/user-error";
 
 /** Pieces shared by the edit image tools, in the kit's visual language. */
 
 export const IMAGE_ACCEPT = `${RASTER_ACCEPT},image/heic,image/heif,.heic,.heif`;
-export const REJECT_MESSAGE = "Use a JPG, PNG, WebP, AVIF, GIF or BMP image.";
+export const REJECT_MESSAGE = msg("Use a JPG, PNG, WebP, AVIF, GIF or BMP image.");
 
 /** Opens one image with the size guard; reports problems through `onError`. */
 export function useSingleImage(onError: (m: string) => void, onLoaded?: (img: LoadedImage) => void) {
   const [img, setImg] = useState<LoadedImage | null>(null);
   const current = useRef<LoadedImage | null>(null);
+  const t = useT();
   useEffect(() => () => current.current?.bitmap.close(), []);
   const open = async (files: File[]) => {
     const file = files[0];
     if (!file) return;
     try {
       const loaded = await loadImage(file);
-      const problem = sizeProblem(loaded.width, loaded.height);
+      const problem = sizeError(loaded.width, loaded.height, "image");
       if (problem) {
         loaded.bitmap.close();
-        onError(problem.replace("The result would be", "This image is"));
+        onError(errorText(problem, t));
         return;
       }
       current.current?.bitmap.close();
@@ -37,24 +41,25 @@ export function useSingleImage(onError: (m: string) => void, onLoaded?: (img: Lo
       onLoaded?.(loaded);
       onError("");
     } catch (e) {
-      onError(e instanceof Error ? e.message : "This image couldn't be opened.");
+      onError(errorText(e, t, msg("This image couldn't be opened.")));
     }
   };
   return { img, open };
 }
 
 /** Big drop zone before an image is open, compact "Replace" afterwards. */
-export function ImagePicker({ hasImage, name, onFiles, onError, title = "Choose an image", multiple = false }: { hasImage: boolean; name?: string; onFiles: (f: File[]) => void; onError: (m: string) => void; title?: string; multiple?: boolean }) {
+export function ImagePicker({ hasImage, name, onFiles, onError, title = msg("Choose an image"), multiple = false }: { hasImage: boolean; name?: string; onFiles: (f: File[]) => void; onError: (m: string) => void; title?: string; multiple?: boolean }) {
+  const t = useT();
   return (
     <FileDropZone
       compact={hasImage}
       multiple={multiple}
       accept={IMAGE_ACCEPT}
-      title={hasImage ? (multiple ? "Add more images" : `Replace ${name ?? "image"}`) : title}
-      subtitle={hasImage ? undefined : "or drop it here"}
-      formatsLabel="JPG, PNG, WebP, AVIF, GIF, BMP · Stays on your device"
+      title={hasImage ? (multiple ? msg("Add more images") : name ? t("Replace {name}", { name }) : t("Replace image")) : title}
+      subtitle={hasImage ? undefined : msg("or drop it here")}
+      formatsLabel={msg("JPG, PNG, WebP, AVIF, GIF, BMP · Stays on your device")}
       onFiles={onFiles}
-      onRejected={() => onError(REJECT_MESSAGE)}
+      onRejected={() => onError(t(REJECT_MESSAGE))}
     />
   );
 }
@@ -85,17 +90,18 @@ export function FormatPicker({
   onQuality: (q: number) => void;
   only?: OutputFormat[];
 }) {
+  const t = useT();
   const webp = useWebp();
   const options = FORMAT_OPTIONS.filter((o) => (!only || only.includes(o.value)) && (o.value !== "image/webp" || webp));
   return (
     <div className="space-y-3">
-      <SegmentedControl label="Format" size="sm" value={format} onChange={onFormat} options={options} />
+      <SegmentedControl label={msg("Format")} size="sm" value={format} onChange={onFormat} options={options} />
       {format !== "image/png" && (
-        <Field label="Quality" htmlFor={`${id}-quality`}>
+        <Field label={msg("Quality")} htmlFor={`${id}-quality`}>
           <RangeInput id={`${id}-quality`} min={0.5} max={1} step={0.01} value={quality} onChange={onQuality} format={(v) => `${Math.round(v * 100)}%`} />
         </Field>
       )}
-      {!webp && (!only || only.includes("image/webp")) && <p className="text-[11px] text-ink-muted">This browser can&apos;t save WebP, so PNG and JPG are offered.</p>}
+      {!webp && (!only || only.includes("image/webp")) && <p className="text-[11px] text-ink-muted">{t("This browser can't save WebP, so PNG and JPG are offered.")}</p>}
     </div>
   );
 }
@@ -116,6 +122,7 @@ export async function encodeCanvas(canvas: HTMLCanvasElement, format: OutputForm
 /** Violet download button that builds the file on click and reports failures. */
 export function SaveButton({ label, busyLabel, make, disabled, onError, className }: { label: string; busyLabel?: string; make: () => Promise<{ data: Blob; name: string }>; disabled?: boolean; onError: (m: string) => void; className?: string }) {
   const [busy, setBusy] = useState(false);
+  const t = useT();
   return (
     <button
       type="button"
@@ -129,7 +136,7 @@ export function SaveButton({ label, busyLabel, make, disabled, onError, classNam
           downloadFile(data, name, data.type || "application/octet-stream");
           onError("");
         } catch (e) {
-          onError(e instanceof Error ? e.message : "The image couldn't be saved.");
+          onError(errorText(e, t, msg("The image couldn't be saved.")));
         } finally {
           setBusy(false);
         }
@@ -140,7 +147,7 @@ export function SaveButton({ label, busyLabel, make, disabled, onError, classNam
       )}
     >
       {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-      {busy ? busyLabel || "Working…" : label}
+      {busy ? busyLabel || t("Working…") : label}
     </button>
   );
 }

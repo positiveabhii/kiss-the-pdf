@@ -44,12 +44,12 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
             {t("Scores")}
           </Chip>
           <Chip active={tab === "sentences"} onClick={() => setTab("sentences")}>
-            Sentences {deferred && <span className="opacity-70">{r.sentences}</span>}
+            {t("Sentences")} {deferred && <span className="opacity-70">{r.sentences}</span>}
           </Chip>
         </div>
         <p className="text-xs text-ink-soft">
-          <span className="mr-1 inline-block h-3 w-3 rounded-sm border border-ink bg-butter-soft align-middle" aria-hidden="true" /> hard
-          <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm border border-ink bg-coral-soft align-middle" aria-hidden="true" /> very hard
+          <span className="mr-1 inline-block h-3 w-3 rounded-sm border border-ink bg-butter-soft align-middle" aria-hidden="true" /> {t("hard")}
+          <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm border border-ink bg-coral-soft align-middle" aria-hidden="true" /> {t("very hard")}
         </p>
         <AiAssist className="ml-auto" title={msg("AI readability")} actions={[simplifyAction(input.text, s?.averageGrade ?? null, input.replace), explainReadabilityAction(input.text, hardest, s?.averageGrade ?? null)]} />
       </OptionsBar>
@@ -67,12 +67,12 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
                   <div className="rounded-lg border-2 border-ink bg-butter px-3 py-2">
                     <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink">{t("Reading ease")}</p>
                     <p className="font-display text-2xl font-extrabold text-ink">{num(s.fleschEase, 1)}</p>
-                    <p className="text-xs font-semibold text-ink">{easeLabel(s.fleschEase)}</p>
+                    <p className="text-xs font-semibold text-ink">{t(easeLabel(s.fleschEase))}</p>
                   </div>
                   <div className="rounded-lg border-2 border-ink bg-mint-soft px-3 py-2">
                     <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink">{t("Average grade")}</p>
                     <p className="font-display text-2xl font-extrabold text-ink">{num(s.averageGrade, 1)}</p>
-                    <p className="text-xs font-semibold text-ink">{gradeLabel(s.averageGrade)}</p>
+                    <p className="text-xs font-semibold text-ink">{gradeLabel(s.averageGrade, t)}</p>
                   </div>
                 </div>
                 <ul className="divide-y-2 divide-ink/10 rounded-lg border-2 border-ink">
@@ -88,18 +88,18 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
                 </ul>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-ink sm:grid-cols-3">
                   {[
-                    ["Words", num(r.words, 0)],
-                    ["Sentences", num(r.sentences, 0)],
-                    ["Words / sentence", num(r.words / Math.max(1, r.sentences), 1)],
-                    ["Syllables / word", num(r.syllables / Math.max(1, r.words), 2)],
-                    ["Complex words", num(r.complexWords, 0)],
-                    ["Hard sentences", `${r.hardSentences + r.veryHardSentences} of ${r.sentences}`],
-                    ["Passive voice", num(r.passiveSentences, 0)],
-                    ["Adverbs (-ly)", num(r.adverbs, 0)],
-                    ["Reading time", duration(r.readingMinutes * 60)],
+                    [msg("Words"), num(r.words, 0)],
+                    [msg("Sentences"), num(r.sentences, 0)],
+                    [msg("Words / sentence"), num(r.words / Math.max(1, r.sentences), 1)],
+                    [msg("Syllables / word"), num(r.syllables / Math.max(1, r.words), 2)],
+                    [msg("Complex words"), num(r.complexWords, 0)],
+                    [msg("Hard sentences"), t("{count} of {total}", { count: r.hardSentences + r.veryHardSentences, total: r.sentences })],
+                    [msg("Passive voice"), num(r.passiveSentences, 0)],
+                    [msg("Adverbs (-ly)"), num(r.adverbs, 0)],
+                    [msg("Reading time"), duration(r.readingMinutes * 60)],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-2 border-b border-ink/10 py-0.5">
-                      <dt className="text-ink-soft">{k}</dt>
+                      <dt className="text-ink-soft">{t(k)}</dt>
                       <dd className="font-bold">{v}</dd>
                     </div>
                   ))}
@@ -112,10 +112,10 @@ export default function ReadabilityChecker({ focus = "scores" }: { focus?: strin
                 <li key={i} className={cn("px-3 py-2", LEVEL[x.level])}>
                   <p className="break-words text-sm text-ink">{x.text}</p>
                   <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
-                    {x.words} words · grade {num(x.grade, 1)}
+                    {t("{words} words · grade {grade}", { words: x.words, grade: num(x.grade, 1) })}
                     {x.passive ? t(" · passive voice") : ""}
-                    {x.adverbs.length ? ` · adverbs: ${x.adverbs.join(", ")}` : ""}
-                    {x.complex.length ? ` · complex: ${x.complex.slice(0, 4).join(", ")}` : ""}
+                    {x.adverbs.length ? ` · ${t("adverbs: {list}", { list: x.adverbs.join(", ") })}` : ""}
+                    {x.complex.length ? ` · ${t("complex: {list}", { list: x.complex.slice(0, 4).join(", ") })}` : ""}
                   </p>
                 </li>
               ))}

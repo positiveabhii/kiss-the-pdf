@@ -10,43 +10,44 @@ import { coverCrop, safeRect, type Rect } from "./image-core";
 import type { ImageSize } from "./platforms";
 import { cssFont } from "./tpl-visual-fonts";
 import { drawPattern, type Pattern } from "./tpl-visual-patterns";
+import { msg } from "@/i18n/msg";
 
 export type PostLayout = "centered" | "left" | "band" | "quote" | "card" | "split" | "badge" | "frame" | "event" | "list" | "thumbnail" | "stat" | "review";
 export type BgType = "solid" | "gradient" | "photo";
 
 export const POST_LAYOUTS: { value: PostLayout; label: string; hint: string }[] = [
-  { value: "centered", label: "Centred", hint: "Headline in the middle" },
-  { value: "left", label: "Bold left", hint: "Big left-aligned headline with an accent bar" },
-  { value: "band", label: "Bottom band", hint: "Text on a colour band at the bottom" },
-  { value: "quote", label: "Quote", hint: "Large quote mark, italic quote, attribution" },
-  { value: "card", label: "Card", hint: "Text on a floating card" },
-  { value: "split", label: "Split", hint: "Colour block with a big label beside the text" },
-  { value: "badge", label: "Offer badge", hint: "Starburst badge with the offer" },
-  { value: "frame", label: "Framed", hint: "Thin double frame, centred text" },
-  { value: "event", label: "Event", hint: "Date tile, title, place and time" },
-  { value: "list", label: "Numbered list", hint: "Supporting text lines become numbered points" },
-  { value: "thumbnail", label: "Thumbnail", hint: "Huge outlined words and a sticker, for video covers" },
-  { value: "stat", label: "Big number", hint: "One large figure with a label" },
-  { value: "review", label: "Review", hint: "Stars, quote and name on a card" },
+  { value: "centered", label: msg("Centred"), hint: msg("Headline in the middle") },
+  { value: "left", label: msg("Bold left"), hint: msg("Big left-aligned headline with an accent bar") },
+  { value: "band", label: msg("Bottom band"), hint: msg("Text on a colour band at the bottom") },
+  { value: "quote", label: msg("Quote"), hint: msg("Large quote mark, italic quote, attribution") },
+  { value: "card", label: msg("Card"), hint: msg("Text on a floating card") },
+  { value: "split", label: msg("Split"), hint: msg("Colour block with a big label beside the text") },
+  { value: "badge", label: msg("Offer badge"), hint: msg("Starburst badge with the offer") },
+  { value: "frame", label: msg("Framed"), hint: msg("Thin double frame, centred text") },
+  { value: "event", label: msg("Event"), hint: msg("Date tile, title, place and time") },
+  { value: "list", label: msg("Numbered list"), hint: msg("Supporting text lines become numbered points") },
+  { value: "thumbnail", label: msg("Thumbnail"), hint: msg("Huge outlined words and a sticker, for video covers") },
+  { value: "stat", label: msg("Big number"), hint: msg("One large figure with a label") },
+  { value: "review", label: msg("Review"), hint: msg("Stars, quote and name on a card") },
 ];
 
 export const LAYOUT_SET = new Set(POST_LAYOUTS.map((l) => l.value));
 
 /** Which optional text fields a layout shows. */
 export const LAYOUT_FIELDS: Record<PostLayout, { eyebrow: boolean; cta: boolean; badge: false | string; subLabel: string; headLabel: string; multiline: boolean }> = {
-  centered: { eyebrow: true, cta: true, badge: false, subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  left: { eyebrow: true, cta: true, badge: false, subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  band: { eyebrow: true, cta: true, badge: false, subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  quote: { eyebrow: false, cta: false, badge: false, subLabel: "Attribution", headLabel: "Quote", multiline: false },
-  card: { eyebrow: true, cta: true, badge: false, subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  split: { eyebrow: true, cta: true, badge: "Block label (new line for a second line)", subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  badge: { eyebrow: true, cta: true, badge: "Offer on the badge", subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  frame: { eyebrow: true, cta: false, badge: false, subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  event: { eyebrow: true, cta: true, badge: "Date (day on the first line)", subLabel: "Place and time", headLabel: "Event name", multiline: false },
-  list: { eyebrow: true, cta: false, badge: false, subLabel: "Points, one per line", headLabel: "Headline", multiline: true },
-  thumbnail: { eyebrow: true, cta: false, badge: "Sticker text", subLabel: "Supporting text", headLabel: "Headline", multiline: false },
-  stat: { eyebrow: true, cta: true, badge: "The big number", subLabel: "Supporting text", headLabel: "Label", multiline: false },
-  review: { eyebrow: false, cta: false, badge: false, subLabel: "Name and role", headLabel: "Review", multiline: false },
+  centered: { eyebrow: true, cta: true, badge: false, subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  left: { eyebrow: true, cta: true, badge: false, subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  band: { eyebrow: true, cta: true, badge: false, subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  quote: { eyebrow: false, cta: false, badge: false, subLabel: msg("Attribution"), headLabel: msg("Quote"), multiline: false },
+  card: { eyebrow: true, cta: true, badge: false, subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  split: { eyebrow: true, cta: true, badge: msg("Block label (new line for a second line)"), subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  badge: { eyebrow: true, cta: true, badge: msg("Offer on the badge"), subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  frame: { eyebrow: true, cta: false, badge: false, subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  event: { eyebrow: true, cta: true, badge: msg("Date (day on the first line)"), subLabel: msg("Place and time"), headLabel: msg("Event name"), multiline: false },
+  list: { eyebrow: true, cta: false, badge: false, subLabel: msg("Points, one per line"), headLabel: msg("Headline"), multiline: true },
+  thumbnail: { eyebrow: true, cta: false, badge: msg("Sticker text"), subLabel: msg("Supporting text"), headLabel: msg("Headline"), multiline: false },
+  stat: { eyebrow: true, cta: true, badge: msg("The big number"), subLabel: msg("Supporting text"), headLabel: msg("Label"), multiline: false },
+  review: { eyebrow: false, cta: false, badge: false, subLabel: msg("Name and role"), headLabel: msg("Review"), multiline: false },
 };
 
 export type PostDesign = {

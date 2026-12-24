@@ -24,6 +24,7 @@ import {
 import { loadPdf, UserFacingError } from "../../core/pdf-io";
 import { pageFrame, userRectToVisual, type VisualRect } from "./geometry";
 import { annotationPageMap, isolatePageContent, numberArray, widgetPageIndex } from "./pdf-objects";
+import { msg } from "@/i18n/msg";
 
 /**
  * Reading, filling and flattening AcroForm fields.
@@ -167,7 +168,7 @@ function fetchFont(path: string): Promise<ArrayBuffer> {
   let p = fontCache.get(path);
   if (!p) {
     p = fetch(path).then((r) => {
-      if (!r.ok) throw new Error("Couldn't load the PDF font. Check your connection and try again.");
+      if (!r.ok) throw new Error(msg("Couldn't load the PDF font. Check your connection and try again."));
       return r.arrayBuffer();
     });
     p.catch(() => fontCache.delete(path));
@@ -285,7 +286,7 @@ function charsError(missing: string[] = []): UserFacingError {
     );
   }
   return new UserFacingError(
-    "Some values use characters the built-in PDF font can't draw (for example non-Latin scripts or emoji), so they can't be flattened into the page. Fill without flattening, or use Latin characters."
+    msg("Some values use characters the built-in PDF font can't draw (for example non-Latin scripts or emoji), so they can't be flattened into the page. Fill without flattening, or use Latin characters.")
   );
 }
 
@@ -563,7 +564,7 @@ export async function fillForm(
     const doc = await loadPdf(bytes);
     const xfa = detectXfa(doc);
     if (xfa.xfaOnly) {
-      throw new UserFacingError("This is an XFA form, which can't be filled here.");
+      throw new UserFacingError(msg("This is an XFA form, which can't be filled here."));
     }
     const form = doc.getForm(); // also drops XFA from hybrid forms
     const restoreDA = snapshotDA(form);

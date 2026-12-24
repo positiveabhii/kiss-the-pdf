@@ -6,11 +6,14 @@ import { SegmentedControl } from "@/features/pdf/components/shared/SegmentedCont
 import { CopyButton, Panel } from "@/features/tools/kit/ui";
 import { cn } from "@/lib/utils";
 import { evaluate, formatResult, type AngleMode } from "./expr";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { errorText } from "./user-error";
 
 type Key = { label: string; insert?: string; action?: "eval" | "clear" | "back" | "neg" | "inv" | "ans"; tone?: "num" | "op" | "fn" | "eq" | "clear"; span?: 2; aria?: string; inv?: { label: string; insert: string } };
 
 const KEYS: Key[] = [
-  { label: msg("Inv"), action: "inv", tone: "fn", aria: "Inverse functions" },
+  { label: msg("Inv"), action: "inv", tone: "fn", aria: msg("Inverse functions") },
   { label: msg("sin"), insert: "sin(", tone: "fn", inv: { label: msg("sin⁻¹"), insert: "asin(" } },
   { label: msg("cos"), insert: "cos(", tone: "fn", inv: { label: msg("cos⁻¹"), insert: "acos(" } },
   { label: msg("tan"), insert: "tan(", tone: "fn", inv: { label: msg("tan⁻¹"), insert: "atan(" } },
@@ -19,38 +22,38 @@ const KEYS: Key[] = [
 
   { label: msg("ln"), insert: "ln(", tone: "fn", inv: { label: "eˣ", insert: "e^" } },
   { label: msg("log"), insert: "log(", tone: "fn", inv: { label: "10ˣ", insert: "10^" } },
-  { label: "√", insert: "√(", tone: "fn", aria: "Square root", inv: { label: "x²", insert: "^2" } },
-  { label: "xʸ", insert: "^", tone: "fn", aria: "Power", inv: { label: "ʸ√x", insert: "^(1/" } },
-  { label: "n!", insert: "!", tone: "fn", aria: "Factorial" },
-  { label: "⌫", action: "back", tone: "clear", aria: "Backspace" },
+  { label: "√", insert: "√(", tone: "fn", aria: msg("Square root"), inv: { label: "x²", insert: "^2" } },
+  { label: "xʸ", insert: "^", tone: "fn", aria: msg("Power"), inv: { label: "ʸ√x", insert: "^(1/" } },
+  { label: "n!", insert: "!", tone: "fn", aria: msg("Factorial") },
+  { label: "⌫", action: "back", tone: "clear", aria: msg("Backspace") },
 
-  { label: "π", insert: "π", tone: "fn", aria: "Pi" },
+  { label: "π", insert: "π", tone: "fn", aria: msg("Pi") },
   { label: "7", insert: "7", tone: "num" },
   { label: "8", insert: "8", tone: "num" },
   { label: "9", insert: "9", tone: "num" },
-  { label: "÷", insert: "÷", tone: "op", aria: "Divide" },
-  { label: msg("AC"), action: "clear", tone: "clear", aria: "All clear" },
+  { label: "÷", insert: "÷", tone: "op", aria: msg("Divide") },
+  { label: msg("AC"), action: "clear", tone: "clear", aria: msg("All clear") },
 
-  { label: "e", insert: "e", tone: "fn", aria: "Euler's number" },
+  { label: "e", insert: "e", tone: "fn", aria: msg("Euler's number") },
   { label: "4", insert: "4", tone: "num" },
   { label: "5", insert: "5", tone: "num" },
   { label: "6", insert: "6", tone: "num" },
-  { label: "×", insert: "×", tone: "op", aria: "Multiply" },
-  { label: "%", insert: "%", tone: "fn", aria: "Percent" },
+  { label: "×", insert: "×", tone: "op", aria: msg("Multiply") },
+  { label: "%", insert: "%", tone: "fn", aria: msg("Percent") },
 
-  { label: "1/x", insert: "1/(", tone: "fn", aria: "Reciprocal" },
+  { label: "1/x", insert: "1/(", tone: "fn", aria: msg("Reciprocal") },
   { label: "1", insert: "1", tone: "num" },
   { label: "2", insert: "2", tone: "num" },
   { label: "3", insert: "3", tone: "num" },
-  { label: "−", insert: "-", tone: "op", aria: "Minus" },
-  { label: msg("mod"), insert: " mod ", tone: "fn", aria: "Modulo" },
+  { label: "−", insert: "-", tone: "op", aria: msg("Minus") },
+  { label: msg("mod"), insert: " mod ", tone: "fn", aria: msg("Modulo") },
 
-  { label: msg("Ans"), action: "ans", tone: "fn", aria: "Previous answer" },
-  { label: "±", action: "neg", tone: "num", aria: "Change sign" },
+  { label: msg("Ans"), action: "ans", tone: "fn", aria: msg("Previous answer") },
+  { label: "±", action: "neg", tone: "num", aria: msg("Change sign") },
   { label: "0", insert: "0", tone: "num" },
-  { label: ".", insert: ".", tone: "num", aria: "Decimal point" },
-  { label: "+", insert: "+", tone: "op", aria: "Plus" },
-  { label: "=", action: "eval", tone: "eq", aria: "Equals" },
+  { label: ".", insert: ".", tone: "num", aria: msg("Decimal point") },
+  { label: "+", insert: "+", tone: "op", aria: msg("Plus") },
+  { label: "=", action: "eval", tone: "eq", aria: msg("Equals") },
 ];
 
 const TONE: Record<NonNullable<Key["tone"]>, string> = {
@@ -65,6 +68,7 @@ type Entry = { expr: string; result: string };
 const HISTORY_KEY = "kp-sci-history";
 
 export default function ScientificCalculator() {
+  const t = useT();
   const [expr, setExpr] = useState("");
   const [angle, setAngle] = useState<AngleMode>("deg");
   const [inv, setInv] = useState(false);
@@ -131,7 +135,7 @@ export default function ScientificCalculator() {
     try {
       const v = evaluate(expr, { angle, ans, memory });
       const text = formatResult(v);
-      if (!Number.isFinite(v)) throw new Error("The result is too large to show.");
+      if (!Number.isFinite(v)) throw new Error(msg("The result is too large to show."));
       saveHistory([{ expr, result: text }, ...history].slice(0, 50));
       setAns(v);
       setExpr(text);
@@ -139,7 +143,7 @@ export default function ScientificCalculator() {
       setJustEvaluated(true);
       focusAt(text.length);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(e, t));
     }
   };
 
@@ -209,17 +213,17 @@ export default function ScientificCalculator() {
               { value: "grad", label: "GRAD" },
             ]}
           />
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Memory">
-            <button type="button" className={memBtn} onClick={() => setMemory(0)} disabled={memory === 0} aria-label="Memory clear">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t("Memory")}>
+            <button type="button" className={memBtn} onClick={() => setMemory(0)} disabled={memory === 0} aria-label={t("Memory clear")}>
               MC
             </button>
-            <button type="button" className={memBtn} onClick={() => insert("M")} aria-label="Memory recall">
+            <button type="button" className={memBtn} onClick={() => insert("M")} aria-label={t("Memory recall")}>
               MR
             </button>
-            <button type="button" className={memBtn} onClick={() => Number.isFinite(currentValue()) && setMemory((m) => m + currentValue())} aria-label="Add to memory">
+            <button type="button" className={memBtn} onClick={() => Number.isFinite(currentValue()) && setMemory((m) => m + currentValue())} aria-label={t("Add to memory")}>
               M+
             </button>
-            <button type="button" className={memBtn} onClick={() => Number.isFinite(currentValue()) && setMemory((m) => m - currentValue())} aria-label="Subtract from memory">
+            <button type="button" className={memBtn} onClick={() => Number.isFinite(currentValue()) && setMemory((m) => m - currentValue())} aria-label={t("Subtract from memory")}>
               M−
             </button>
             <span className="ml-1 font-mono text-[11px] text-ink-muted" aria-live="polite">
@@ -230,7 +234,7 @@ export default function ScientificCalculator() {
 
         <div className="rounded-xl border-2 border-ink bg-cream p-3">
           <label htmlFor="sci-expr" className="sr-only">
-            Expression
+            {t("Expression")}
           </label>
           <input
             id="sci-expr"
@@ -238,7 +242,7 @@ export default function ScientificCalculator() {
             value={expr}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Type or tap, e.g. 2sin(30) + √16"
+            placeholder={t("Type or tap, e.g. 2sin(30) + √16")}
             onChange={(e) => {
               setExpr(e.target.value);
               setError(null);
@@ -280,7 +284,7 @@ export default function ScientificCalculator() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => press(k)}
-                aria-label={k.aria ?? label}
+                aria-label={k.aria ? t(k.aria) : label}
                 aria-pressed={k.action === "inv" ? inv : undefined}
                 className={cn(
                   "h-11 rounded-lg border-2 border-ink font-mono text-[15px] font-bold text-ink shadow-chunky-sm transition-transform active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:h-12",
@@ -295,19 +299,19 @@ export default function ScientificCalculator() {
           })}
         </div>
         <p className="text-[11px] text-ink-muted">
-          Keyboard: type the expression, Enter = equals, Esc = clear. Also understands ^, *, /, nCr(n,r), nPr(n,r), log(x, base), root(x, n), abs(), |x|, asin(), sinh(), Ans and M.
+          {t("Keyboard: type the expression, Enter = equals, Esc = clear. Also understands ^, *, /, nCr(n,r), nPr(n,r), log(x, base), root(x, n), abs(), |x|, asin(), sinh(), Ans and M.")}
         </p>
       </div>
 
       <Panel
         title={
           <span className="inline-flex items-center gap-1.5">
-            <History size={13} /> History
+            <History size={13} /> {t("History")}
           </span>
         }
         actions={
           history.length > 0 ? (
-            <button type="button" onClick={() => saveHistory([])} aria-label="Clear history" className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
+            <button type="button" onClick={() => saveHistory([])} aria-label={t("Clear history")} className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
               <Trash2 size={14} />
             </button>
           ) : undefined
@@ -315,7 +319,7 @@ export default function ScientificCalculator() {
         bodyClassName="p-0"
       >
         {history.length === 0 ? (
-          <p className="p-3 text-xs text-ink-muted">Calculations you finish with = appear here. Tap one to reuse it. History stays on this device only.</p>
+          <p className="p-3 text-xs text-ink-muted">{t("Calculations you finish with = appear here. Tap one to reuse it. History stays on this device only.")}</p>
         ) : (
           <ul className="kp-scroll max-h-[46vh] divide-y divide-ink/10 overflow-auto">
             {history.map((h, i) => (
@@ -338,7 +342,7 @@ export default function ScientificCalculator() {
         )}
         <div className="border-t-2 border-ink bg-cream px-3 py-2 text-[11px] text-ink-soft">
           <Delete size={12} className="mr-1 inline" aria-hidden="true" />
-          ⌫ removes whole function names. Constants: π, e, phi, tau.
+          {t("⌫ removes whole function names. Constants: π, e, phi, tau.")}
         </div>
       </Panel>
     </div>

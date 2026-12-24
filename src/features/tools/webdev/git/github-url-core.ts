@@ -150,48 +150,48 @@ const enc = (p: string) => p.split("/").map(encodeURIComponent).join("/");
 export function githubLinks(r: GithubRef, defaultRef = "main"): GithubLink[] {
   if (r.kind === "gist") {
     return [
-      { label: "Gist", value: `https://gist.github.com/${r.owner}/${r.gistId}` },
-      { label: "Clone (HTTPS)", value: `git clone https://gist.github.com/${r.gistId}.git` },
-      { label: "Clone (SSH)", value: `git clone git@gist.github.com:${r.gistId}.git` },
-      { label: "Embed script", value: `<script src="https://gist.github.com/${r.owner}/${r.gistId}.js"></script>` },
+      { label: msg("Gist"), value: `https://gist.github.com/${r.owner}/${r.gistId}` },
+      { label: msg("Clone (HTTPS)"), value: `git clone https://gist.github.com/${r.gistId}.git` },
+      { label: msg("Clone (SSH)"), value: `git clone git@gist.github.com:${r.gistId}.git` },
+      { label: msg("Embed script"), value: `<script src="https://gist.github.com/${r.owner}/${r.gistId}.js"></script>` },
     ];
   }
-  if (r.kind === "user") return [{ label: "Profile", value: `https://github.com/${r.owner}` }, { label: "Repositories", value: `https://github.com/${r.owner}?tab=repositories` }];
+  if (r.kind === "user") return [{ label: msg("Profile"), value: `https://github.com/${r.owner}` }, { label: msg("Repositories"), value: `https://github.com/${r.owner}?tab=repositories` }];
 
   const repoUrl = `https://github.com/${r.owner}/${r.repo}`;
   const isRefLike = r.kind !== "pull" && r.kind !== "issue" && r.kind !== "compare";
   const ref = (isRefLike && r.ref) || defaultRef;
   const path = r.path ? enc(r.path) : "";
   const lineHash = r.lines ? `#${r.lines}` : "";
-  const out: GithubLink[] = [{ label: "Repository", value: repoUrl }];
+  const out: GithubLink[] = [{ label: msg("Repository"), value: repoUrl }];
 
-  if (r.kind === "pull") out.push({ label: "Pull request", value: `${repoUrl}/pull/${r.number}` }, { label: "PR diff", value: `${repoUrl}/pull/${r.number}.diff` }, { label: "PR patch", value: `${repoUrl}/pull/${r.number}.patch` }, { label: "Check out the PR", value: `gh pr checkout ${r.number} -R ${r.owner}/${r.repo}` });
-  if (r.kind === "issue") out.push({ label: "Issue", value: `${repoUrl}/issues/${r.number}` });
-  if (r.kind === "commit") out.push({ label: "Commit", value: `${repoUrl}/commit/${r.sha}` }, { label: "Commit patch", value: `${repoUrl}/commit/${r.sha}.patch` });
-  if (r.kind === "release") out.push({ label: "Release", value: `${repoUrl}/releases/tag/${enc(r.ref!)}` });
+  if (r.kind === "pull") out.push({ label: msg("Pull request"), value: `${repoUrl}/pull/${r.number}` }, { label: msg("PR diff"), value: `${repoUrl}/pull/${r.number}.diff` }, { label: msg("PR patch"), value: `${repoUrl}/pull/${r.number}.patch` }, { label: msg("Check out the PR"), value: `gh pr checkout ${r.number} -R ${r.owner}/${r.repo}` });
+  if (r.kind === "issue") out.push({ label: msg("Issue"), value: `${repoUrl}/issues/${r.number}` });
+  if (r.kind === "commit") out.push({ label: msg("Commit"), value: `${repoUrl}/commit/${r.sha}` }, { label: msg("Commit patch"), value: `${repoUrl}/commit/${r.sha}.patch` });
+  if (r.kind === "release") out.push({ label: msg("Release"), value: `${repoUrl}/releases/tag/${enc(r.ref!)}` });
 
   if (path) {
     out.push(
-      { label: "File (blob)", value: `${repoUrl}/blob/${enc(ref)}/${path}${lineHash}` },
-      { label: "Raw file", value: `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${enc(ref)}/${path}` },
-      { label: "Folder (tree)", value: `${repoUrl}/tree/${enc(ref)}/${path.split("/").slice(0, -1).join("/")}`.replace(/\/$/, "") },
-      { label: "Blame", value: `${repoUrl}/blame/${enc(ref)}/${path}` },
-      { label: "History of this file", value: `${repoUrl}/commits/${enc(ref)}/${path}` },
-      { label: "jsDelivr CDN", value: `https://cdn.jsdelivr.net/gh/${r.owner}/${r.repo}@${ref}/${path}`, hint: "Public repos only. Pin a tag or commit for production." }
+      { label: msg("File (blob)"), value: `${repoUrl}/blob/${enc(ref)}/${path}${lineHash}` },
+      { label: msg("Raw file"), value: `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${enc(ref)}/${path}` },
+      { label: msg("Folder (tree)"), value: `${repoUrl}/tree/${enc(ref)}/${path.split("/").slice(0, -1).join("/")}`.replace(/\/$/, "") },
+      { label: msg("Blame"), value: `${repoUrl}/blame/${enc(ref)}/${path}` },
+      { label: msg("History of this file"), value: `${repoUrl}/commits/${enc(ref)}/${path}` },
+      { label: msg("jsDelivr CDN"), value: `https://cdn.jsdelivr.net/gh/${r.owner}/${r.repo}@${ref}/${path}`, hint: msg("Public repos only. Pin a tag or commit for production.") }
     );
   } else {
-    out.push({ label: "Tree at ref", value: `${repoUrl}/tree/${enc(ref)}` });
+    out.push({ label: msg("Tree at ref"), value: `${repoUrl}/tree/${enc(ref)}` });
   }
 
   out.push(
-    { label: "Clone (HTTPS)", value: `git clone ${repoUrl}.git` },
-    { label: "Clone (SSH)", value: `git clone git@github.com:${r.owner}/${r.repo}.git` },
-    { label: "Clone this ref only", value: `git clone --branch ${ref} --single-branch --depth 1 ${repoUrl}.git`, hint: r.kind === "commit" ? "--branch needs a branch or tag; for a commit, clone then git checkout the SHA." : undefined },
-    { label: "GitHub CLI", value: `gh repo clone ${r.owner}/${r.repo}` },
-    { label: "Download ZIP", value: `${repoUrl}/archive/${enc(ref)}.zip` },
-    { label: "Download tar.gz", value: `${repoUrl}/archive/${enc(ref)}.tar.gz` },
-    { label: "npm install from GitHub", value: `npm install github:${r.owner}/${r.repo}#${ref}` },
-    { label: "REST API", value: `https://api.github.com/repos/${r.owner}/${r.repo}` }
+    { label: msg("Clone (HTTPS)"), value: `git clone ${repoUrl}.git` },
+    { label: msg("Clone (SSH)"), value: `git clone git@github.com:${r.owner}/${r.repo}.git` },
+    { label: msg("Clone this ref only"), value: `git clone --branch ${ref} --single-branch --depth 1 ${repoUrl}.git`, hint: r.kind === "commit" ? msg("--branch needs a branch or tag; for a commit, clone then git checkout the SHA.") : undefined },
+    { label: msg("GitHub CLI"), value: `gh repo clone ${r.owner}/${r.repo}` },
+    { label: msg("Download ZIP"), value: `${repoUrl}/archive/${enc(ref)}.zip` },
+    { label: msg("Download tar.gz"), value: `${repoUrl}/archive/${enc(ref)}.tar.gz` },
+    { label: msg("npm install from GitHub"), value: `npm install github:${r.owner}/${r.repo}#${ref}` },
+    { label: msg("REST API"), value: `https://api.github.com/repos/${r.owner}/${r.repo}` }
   );
   return out;
 }

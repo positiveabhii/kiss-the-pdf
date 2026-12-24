@@ -8,6 +8,7 @@ import { AiError } from "../ai-kit/providers";
 import { AiInputError, asArray, asObject, asString, dataBlock, defineAiAction, optString } from "../ai-kit/core";
 import { toHashtag } from "./hashtag-core";
 import { counter, splitThread, stripNumbering } from "./thread-core";
+import { msg } from "@/i18n/msg";
 
 const TEXT_LIMIT = 12_000;
 
@@ -18,7 +19,7 @@ export function parseTextReply(v: unknown, field = "text"): string {
     .trim()
     .replace(/^["“]([\s\S]*)["”]$/, "$1")
     .trim();
-  if (!t) throw new AiError("The model returned an empty text. Try again.", "format");
+  if (!t) throw new AiError(msg("The model returned an empty text. Try again."), "format");
   return t;
 }
 
@@ -42,17 +43,17 @@ const limitLine = (p: PlatformTarget) =>
 export function captionToneAction(opts: { text: string; target: PlatformTarget; apply: (text: string) => void }) {
   return defineAiAction<string>({
     id: "tone",
-    label: "Rewrite in a tone",
-    description: "Sends your caption and the platform limit; you get the same message in the tone you pick.",
-    input: { label: "Tone", required: true, placeholder: "e.g. warm and friendly", examples: ["Warm and friendly", "Professional", "Playful", "Short and punchy", "Calm and reassuring"] },
+    label: msg("Rewrite in a tone"),
+    description: msg("Sends your caption and the platform limit; you get the same message in the tone you pick."),
+    input: { label: msg("Tone"), required: true, placeholder: msg("e.g. warm and friendly"), examples: ["Warm and friendly", "Professional", "Playful", "Short and punchy", "Calm and reassuring"] },
     system: `You rewrite social media captions in a requested tone. ${KEEP_RULES} Stay within the character limit.`,
     prompt: (tone) => {
-      if (!opts.text.trim()) throw new AiInputError("Paste a caption first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Paste a caption first."));
       return [`Rewrite this caption in this tone: ${tone}`, limitLine(opts.target), dataBlock("Caption", opts.text, TEXT_LIMIT)].join("\n\n");
     },
     output: { schema: TEXT_SCHEMA("caption", "The rewritten caption, plain text with line breaks"), parse: (v) => parseTextReply(v, "caption") },
     apply: opts.apply,
-    applyLabel: "Replace my caption",
+    applyLabel: msg("Replace my caption"),
     render: (r) => <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{r}</p>,
     maxOutput: 2500,
   });
@@ -62,18 +63,18 @@ export function captionToneAction(opts: { text: string; target: PlatformTarget; 
 export function shortenCaptionAction(opts: { text: string; target: PlatformTarget; length: number; apply: (text: string) => void }) {
   return defineAiAction<string>({
     id: "shorten",
-    label: "Shorten to fit",
-    description: "Sends your caption with its current length and the limit; you get a tighter version that fits.",
-    input: { label: "Anything to keep (optional)", placeholder: "e.g. keep the discount code" },
+    label: msg("Shorten to fit"),
+    description: msg("Sends your caption with its current length and the limit; you get a tighter version that fits."),
+    input: { label: msg("Anything to keep (optional)"), placeholder: msg("e.g. keep the discount code") },
     system: `You shorten social media captions so they fit a character limit, keeping the main message and call to action. ${KEEP_RULES} Cut filler first, then merge sentences. Never exceed the limit.`,
     prompt: (keep) => {
-      if (!opts.text.trim()) throw new AiInputError("Paste a caption first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Paste a caption first."));
       const goal = opts.length > opts.target.limit ? `It is ${opts.length} characters; bring it under ${opts.target.limit}.` : `It already fits (${opts.length} characters); make it about 30% shorter.`;
       return [`Shorten this caption. ${goal}`, limitLine(opts.target), keep ? `Make sure to keep: ${keep}` : "", dataBlock("Caption", opts.text, TEXT_LIMIT)].filter(Boolean).join("\n\n");
     },
     output: { schema: TEXT_SCHEMA("caption", "The shortened caption"), parse: (v) => parseTextReply(v, "caption") },
     apply: opts.apply,
-    applyLabel: "Replace my caption",
+    applyLabel: msg("Replace my caption"),
     render: (r) => <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{r}</p>,
     maxOutput: 2500,
   });
@@ -83,17 +84,17 @@ export function shortenCaptionAction(opts: { text: string; target: PlatformTarge
 export function hookCtaAction(opts: { text: string; target: PlatformTarget; apply: (text: string) => void }) {
   return defineAiAction<string>({
     id: "hook-cta",
-    label: "Add hook and CTA",
-    description: "Sends your caption; you get it back with a stronger first line and a clear call to action at the end.",
-    input: { label: "What should people do? (optional)", placeholder: "e.g. save this post, visit the link in bio", examples: ["Save this for later", "Comment your answer", "Tap the link in bio", "Share with a friend"] },
+    label: msg("Add hook and CTA"),
+    description: msg("Sends your caption; you get it back with a stronger first line and a clear call to action at the end."),
+    input: { label: msg("What should people do? (optional)"), placeholder: msg("e.g. save this post, visit the link in bio"), examples: ["Save this for later", "Comment your answer", "Tap the link in bio", "Share with a friend"] },
     system: `You improve social media captions: write a first line that makes people stop scrolling, without clickbait or false claims, and end with one clear call to action. Change the middle as little as possible. ${KEEP_RULES} Stay within the limit.`,
     prompt: (cta) => {
-      if (!opts.text.trim()) throw new AiInputError("Paste a caption first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Paste a caption first."));
       return ["Add a hook as the first line and a call to action at the end.", cta ? `Call to action: ${cta}` : "", limitLine(opts.target), dataBlock("Caption", opts.text, TEXT_LIMIT)].filter(Boolean).join("\n\n");
     },
     output: { schema: TEXT_SCHEMA("caption", "The caption with a hook and a call to action"), parse: (v) => parseTextReply(v, "caption") },
     apply: opts.apply,
-    applyLabel: "Replace my caption",
+    applyLabel: msg("Replace my caption"),
     render: (r) => <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{r}</p>,
     maxOutput: 2500,
   });
@@ -114,7 +115,7 @@ export function parseSuggestedTags(v: unknown): SuggestedTag[] {
     keys.add(tag.toLocaleLowerCase());
     out.push({ tag, why: optString(item.why).trim() });
   }
-  if (!out.length) throw new AiError("The model didn't suggest any valid hashtags. Try again with more detail.", "format");
+  if (!out.length) throw new AiError(msg("The model didn't suggest any valid hashtags. Try again with more detail."), "format");
   return out;
 }
 
@@ -123,13 +124,13 @@ export function suggestHashtagsAction(opts: { text: string; existing: string[]; 
   const count = opts.cap ? Math.min(opts.cap, 10) : 10;
   return defineAiAction<SuggestedTag[]>({
     id: "suggest",
-    label: "Suggest hashtags",
-    description: "Sends your description (or the text in the box) and the platform; you get relevant hashtags with a reason for each.",
-    input: { label: "What is the post about?", placeholder: "e.g. a vegan biryani recipe for beginners", examples: ["A weekend trek near Pune", "Launch of our budgeting app", "Watercolour tutorial for kids"] },
+    label: msg("Suggest hashtags"),
+    description: msg("Sends your description (or the text in the box) and the platform; you get relevant hashtags with a reason for each."),
+    input: { label: msg("What is the post about?"), placeholder: msg("e.g. a vegan biryani recipe for beginners"), examples: ["A weekend trek near Pune", "Launch of our budgeting app", "Watercolour tutorial for kids"] },
     system:
       "You suggest hashtags for social media posts. Prefer specific, community hashtags people actually follow over generic ones like #love or #instagood. Mix one or two broad tags with niche ones. No spaces inside a tag; use CamelCase for multi-word tags. Never invent brand or event tags that weren't mentioned.",
     prompt: (about) => {
-      if (!about && !opts.text.trim()) throw new AiInputError("Describe the post, or put some text in the box first.");
+      if (!about && !opts.text.trim()) throw new AiInputError(msg("Describe the post, or put some text in the box first."));
       return [
         `Suggest ${count} hashtags for a ${opts.platform} post.`,
         opts.cap ? `${opts.platform} allows at most ${opts.cap} hashtags per post at the time of writing, so rank the best first.` : "",
@@ -174,7 +175,7 @@ export function parseThreadReply(v: unknown, limit: number, weighted: boolean): 
   const raw = asArray(o.posts, "a list of posts")
     .map((p) => stripNumbering(optString(p)))
     .filter(Boolean);
-  if (!raw.length) throw new AiError("The model returned no posts. Try again.", "format");
+  if (!raw.length) throw new AiError(msg("The model returned no posts. Try again."), "format");
   const count = counter(weighted);
   return raw.flatMap((p) => (count(p) <= limit ? [p] : splitThread(p, { limit, weighted, numbering: "none", position: "end" }).map((x) => x.text)));
 }
@@ -184,12 +185,12 @@ export function threadFromNotesAction(opts: { text: string; platform: string; li
   const budget = Math.max(40, opts.limit - opts.reserve);
   return defineAiAction<string[]>({
     id: "thread",
-    label: "Turn notes into a thread",
-    description: "Sends the text in the box (notes, an article or a draft) and the limit; you get a thread of posts that each fit.",
-    input: { label: "Angle or audience (optional)", placeholder: "e.g. for first-time founders, 6 posts max", examples: ["Keep it to 5 posts", "For beginners", "Make it practical, with one tip per post"] },
+    label: msg("Turn notes into a thread"),
+    description: msg("Sends the text in the box (notes, an article or a draft) and the limit; you get a thread of posts that each fit."),
+    input: { label: msg("Angle or audience (optional)"), placeholder: msg("e.g. for first-time founders, 6 posts max"), examples: ["Keep it to 5 posts", "For beginners", "Make it practical, with one tip per post"] },
     system: `You turn notes or long text into a thread for ${opts.platform}. The first post must hook the reader and say what the thread covers; each post makes one point and reads on its own; the last post sums up or asks a question. ${KEEP_RULES} Do not number the posts and do not add hashtags unless the original has them.`,
     prompt: (angle) => {
-      if (!opts.text.trim()) throw new AiInputError("Paste your notes or draft into the box first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Paste your notes or draft into the box first."));
       return [
         `Write a thread. Every post must be at most ${budget} characters${opts.weighted ? " (links count as 23, emoji as 2)" : ""}.`,
         angle ? `Guidance: ${angle}` : "",
@@ -225,7 +226,7 @@ export function parseHooks(v: unknown, limit: number, weighted: boolean): string
   const hooks = asArray(o.hooks, "hook options")
     .map((h) => stripNumbering(optString(h)).replace(/^(?:\d{1,2}[.)]|[-*•])\s+/, ""))
     .filter((h) => h && count(h) <= limit);
-  if (!hooks.length) throw new AiError("The model's hooks were missing or too long. Try again.", "format");
+  if (!hooks.length) throw new AiError(msg("The model's hooks were missing or too long. Try again."), "format");
   return hooks;
 }
 
@@ -234,12 +235,12 @@ export function threadHookAction(opts: { text: string; platform: string; limit: 
   const budget = Math.max(40, opts.limit - opts.reserve);
   return defineAiAction<string[]>({
     id: "hook",
-    label: "Write a hook",
-    description: "Sends your thread text; you get a few opening posts to choose from. Apply puts the first one at the top.",
-    input: { label: "Style (optional)", placeholder: "e.g. start with a surprising number", examples: ["Start with a question", "Lead with the result", "Promise a clear takeaway"] },
+    label: msg("Write a hook"),
+    description: msg("Sends your thread text; you get a few opening posts to choose from. Apply puts the first one at the top."),
+    input: { label: msg("Style (optional)"), placeholder: msg("e.g. start with a surprising number"), examples: ["Start with a question", "Lead with the result", "Promise a clear takeaway"] },
     system: `You write the first post of a ${opts.platform} thread: specific, honest and curiosity-making, without clickbait, emoji spam or hashtags. ${KEEP_RULES}`,
     prompt: (style) => {
-      if (!opts.text.trim()) throw new AiInputError("Paste your thread text first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Paste your thread text first."));
       return [`Write 4 alternative opening posts, each at most ${budget} characters.`, style ? `Style: ${style}` : "", dataBlock("Thread", opts.text, TEXT_LIMIT)].filter(Boolean).join("\n\n");
     },
     output: {
@@ -247,7 +248,7 @@ export function threadHookAction(opts: { text: string; platform: string; limit: 
       parse: (v) => parseHooks(v, budget, opts.weighted),
     },
     apply: (r) => opts.apply(r[0]),
-    applyLabel: "Add the first hook",
+    applyLabel: msg("Add the first hook"),
     render: (r) => (
       <ol className="list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-ink">
         {r.map((h, i) => (
@@ -267,17 +268,17 @@ export function threadHookAction(opts: { text: string; platform: string; limit: 
 export function adaptPostAction(opts: { text: string; target: PlatformTarget; apply: (text: string) => void }) {
   return defineAiAction<string>({
     id: "adapt",
-    label: "Adapt for this platform",
-    description: "Sends your post and the selected platform; you get a version that follows that platform's length and style.",
-    input: { label: "Extra guidance (optional)", placeholder: "e.g. more formal, keep the link", examples: ["Keep it under 3 lines", "More personal", "Add a question at the end"] },
+    label: msg("Adapt for this platform"),
+    description: msg("Sends your post and the selected platform; you get a version that follows that platform's length and style."),
+    input: { label: msg("Extra guidance (optional)"), placeholder: msg("e.g. more formal, keep the link"), examples: ["Keep it under 3 lines", "More personal", "Add a question at the end"] },
     system: `You adapt social media posts to a platform's norms: X is short and direct; LinkedIn is professional with short paragraphs and a clear opening line; Instagram captions open strong and put hashtags at the end; Facebook is conversational; link-card text is a concise title-like summary. ${KEEP_RULES} Stay within the limit.`,
     prompt: (extra) => {
-      if (!opts.text.trim()) throw new AiInputError("Write the post text first.");
+      if (!opts.text.trim()) throw new AiInputError(msg("Write the post text first."));
       return [`Adapt this post for ${opts.target.label}.`, limitLine(opts.target), extra ? `Guidance: ${extra}` : "", dataBlock("Post", opts.text, TEXT_LIMIT)].filter(Boolean).join("\n\n");
     },
     output: { schema: TEXT_SCHEMA("text", "The adapted post"), parse: (v) => parseTextReply(v, "text") },
     apply: opts.apply,
-    applyLabel: "Use this text",
+    applyLabel: msg("Use this text"),
     render: (r) => <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{r}</p>,
     maxOutput: 2500,
   });

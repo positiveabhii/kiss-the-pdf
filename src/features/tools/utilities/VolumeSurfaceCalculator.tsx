@@ -4,16 +4,18 @@ import type { CalcField, CalcResult, CalcValues } from "@/features/tools/kit/Cal
 import { num } from "@/features/tools/kit/format";
 import { solidMetrics, type Shape3D } from "./math-extra";
 import { MultiCalc, type CalcMode } from "./MultiCalc";
+import type { Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
 
 const n = (v: number) => num(v, 6);
 
 const SHAPE_NOTES: Record<Shape3D, string> = {
-  cube: "Cube: V = a³ · Total SA = 6a²",
-  box: "Box: V = a×b×c · Total SA = 2(ab + bc + ac)",
-  sphere: "Sphere: V = (4/3)πr³ · SA = 4πr²",
-  cylinder: "Cylinder: V = πr²h · Total SA = 2πr(r + h)",
-  cone: "Cone: V = (1/3)πr²h · Slant s = √(r² + h²)",
-  pyramid: "Square pyramid: V = (1/3)a²h · Total SA = a² + 2a√((a/2)² + h²)",
+  cube: msg("Cube: V = a³ · Total SA = 6a²"),
+  box: msg("Box: V = a×b×c · Total SA = 2(ab + bc + ac)"),
+  sphere: msg("Sphere: V = (4/3)πr³ · SA = 4πr²"),
+  cylinder: msg("Cylinder: V = πr²h · Total SA = 2πr(r + h)"),
+  cone: msg("Cone: V = (1/3)πr²h · Slant s = √(r² + h²)"),
+  pyramid: msg("Square pyramid: V = (1/3)a²h · Total SA = a² + 2a√((a/2)² + h²)"),
 };
 
 const SHAPE_FIELD: CalcField = {
@@ -38,7 +40,7 @@ const FIELDS: CalcField[] = [
   { key: "c", label: msg("Dimension 3 (depth c — box only)"), kind: "number", default: 6, min: 0.0001 },
 ];
 
-function compute(primaryTarget: "volume" | "surface", v: CalcValues): CalcResult {
+function compute(primaryTarget: "volume" | "surface", v: CalcValues, t: Translate): CalcResult {
   const shape = v.s("shape") as Shape3D;
   const a = v.n("a");
   const b = v.n("b");
@@ -51,10 +53,10 @@ function compute(primaryTarget: "volume" | "surface", v: CalcValues): CalcResult
   return {
     primary:
       primaryTarget === "volume"
-        ? { label: msg("Volume (cubic units)"), value: n(res.volume), sub: `Total surface area = ${n(res.surfaceArea)}` }
-        : { label: msg("Total surface area (square units)"), value: n(res.surfaceArea), sub: `Volume = ${n(res.volume)}` },
+        ? { label: msg("Volume (cubic units)"), value: n(res.volume), sub: t("Total surface area = {value}", { value: n(res.surfaceArea) }) }
+        : { label: msg("Total surface area (square units)"), value: n(res.surfaceArea), sub: t("Volume = {value}", { value: n(res.volume) }) },
     items: [
-      { label: primaryTarget === "volume" ? "Surface area" : "Volume", value: n(primaryTarget === "volume" ? res.surfaceArea : res.volume) },
+      { label: primaryTarget === "volume" ? msg("Surface area") : msg("Volume"), value: n(primaryTarget === "volume" ? res.surfaceArea : res.volume) },
       { label: msg("Lateral surface area"), value: res.lateralArea !== undefined ? n(res.lateralArea) : "—" },
     ],
     notes: [SHAPE_NOTES[shape]],
@@ -62,8 +64,8 @@ function compute(primaryTarget: "volume" | "surface", v: CalcValues): CalcResult
 }
 
 const MODES: CalcMode[] = [
-  { id: "volume", label: msg("Volume"), fields: FIELDS, compute: (v) => compute("volume", v) },
-  { id: "surface", label: msg("Surface area"), fields: FIELDS, compute: (v) => compute("surface", v) },
+  { id: "volume", label: msg("Volume"), fields: FIELDS, compute: (v, t) => compute("volume", v, t) },
+  { id: "surface", label: msg("Surface area"), fields: FIELDS, compute: (v, t) => compute("surface", v, t) },
 ];
 
 export default function VolumeSurfaceCalculator({ mode }: { mode?: string }) {

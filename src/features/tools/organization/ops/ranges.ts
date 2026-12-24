@@ -1,3 +1,6 @@
+import { makeTranslate, type Translate } from "@/i18n/format";
+import { msg } from "@/i18n/msg";
+import { errorText, TemplatedError } from "./errors";
 import { parsePageRange } from "@/features/pdf/utils/page-range-parser";
 
 import { UserFacingError } from "../../core/pdf-io";
@@ -30,8 +33,9 @@ export function parsePages(input: string, pageCount: number): number[] {
     return parsePageRange(expandOpenEnds(input, pageCount), pageCount);
   } catch (err) {
     const what = err instanceof Error ? err.message.replace(/^Invalid page (range|number): /, "") : input;
-    throw new UserFacingError(
-      `"${what}" isn't a valid page or range for a ${pageCount}-page PDF. Use numbers between 1 and ${pageCount}, like 1-3, 5, 8-.`
+    throw new TemplatedError(
+      msg('"{part}" isn\'t a valid page or range for a {count}-page PDF. Use numbers between 1 and {count}, like 1-3, 5, 8-.'),
+      { part: what, count: pageCount }
     );
   }
 }
@@ -39,12 +43,13 @@ export function parsePages(input: string, pageCount: number): number[] {
 /** Like parsePages but returns an error message instead of throwing (for live validation). */
 export function tryParsePages(
   input: string,
-  pageCount: number
+  pageCount: number,
+  t: Translate = makeTranslate(undefined)
 ): { pages: number[]; error: string | null } {
   try {
     return { pages: parsePages(input, pageCount), error: null };
   } catch (err) {
-    return { pages: [], error: err instanceof Error ? err.message : String(err) };
+    return { pages: [], error: errorText(err, t) };
   }
 }
 
@@ -63,7 +68,7 @@ export function parseRangeGroups(input: string, pageCount: number): RangeGroup[]
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (parts.length === 0) throw new UserFacingError("Enter at least one page range, like 1-3, 4-6, 7-.");
+  if (parts.length === 0) throw new UserFacingError(msg("Enter at least one page range, like 1-3, 4-6, 7-."));
   return parts.map((part) => {
     const m = /^(\d+)?\s*(-)?\s*(\d+)?$/.exec(part);
     let group: RangeGroup | null = null;
@@ -72,8 +77,9 @@ export function parseRangeGroups(input: string, pageCount: number): RangeGroup[]
       else group = { start: m[1] ? +m[1] : 1, end: m[3] ? +m[3] : pageCount };
     }
     if (!group || group.start < 1 || group.end > pageCount || group.start > group.end) {
-      throw new UserFacingError(
-        `"${part}" isn't a valid range for a ${pageCount}-page PDF. Use numbers between 1 and ${pageCount}, like 1-3, 4-6, 7-.`
+      throw new TemplatedError(
+        msg('"{part}" isn\'t a valid range for a {count}-page PDF. Use numbers between 1 and {count}, like 1-3, 4-6, 7-.'),
+        { part, count: pageCount }
       );
     }
     return group;

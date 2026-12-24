@@ -54,6 +54,8 @@ import {
   clearProfile,
   type Draft,
 } from "./storage";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const VAT_PRESETS = [0, 5, 7, 10, 15, 20, 21, 25];
 const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Bank transfer", "Cheque", "PayPal", "Wallet"];
@@ -105,13 +107,15 @@ function Section({ title, open, onToggle, children, aside }: { title: string; op
 }
 
 function ImagePick({ label, value, onChange, onError, id }: { label: string; value: string; onChange: (v: string) => void; onError: (m: string) => void; id: string }) {
+  const t = useT();
+  const name = t(label).toLowerCase();
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div className="flex items-center gap-3">
       <div className="kp-checker flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-ink bg-white">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt={`${label} preview`} className="max-h-full max-w-full object-contain" />
+          <img src={value} alt={t("{name} preview", { name: t(label) })} className="max-h-full max-w-full object-contain" />
         ) : (
           <ImagePlus size={18} className="text-ink-muted" aria-hidden="true" />
         )}
@@ -130,16 +134,16 @@ function ImagePick({ label, value, onChange, onError, id }: { label: string; val
             try {
               onChange(await imageToDataUrl(f));
             } catch (err) {
-              onError(err instanceof Error ? err.message : "Couldn't read that image.");
+              onError(err instanceof Error ? t(err.message) : t("Couldn't read that image."));
             }
           }}
         />
         <button type="button" onClick={() => ref.current?.click()} className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-          {value ? `Change ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
+          {value ? t("Change {name}", { name }) : t("Upload {name}", { name })}
         </button>
         {value && (
           <button type="button" onClick={() => onChange("")} className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-coral-soft">
-            Remove
+            {t("Remove")}
           </button>
         )}
       </div>
@@ -148,17 +152,18 @@ function ImagePick({ label, value, onChange, onError, id }: { label: string; val
 }
 
 function taxIdLabel(mode: TaxMode) {
-  return mode === "gst" ? "GSTIN" : mode === "vat" ? "VAT number" : "Tax ID";
+  return mode === "gst" ? "GSTIN" : mode === "vat" ? msg("VAT number") : msg("Tax ID");
 }
 
 function PartyFields({ p, onChange, prefix, mode, compact }: { p: Party; onChange: (patch: Partial<Party>) => void; prefix: string; mode: TaxMode; compact?: boolean }) {
-  const gst = mode === "gst" ? validateGstin(p.taxId) : { ok: true };
+  const t = useT();
+  const gst = mode === "gst" ? validateGstin(p.taxId, t) : { ok: true };
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Field label="Name" htmlFor={`${prefix}-name`}>
-        <TextInput id={`${prefix}-name`} value={p.name} onChange={(e) => onChange({ name: e.target.value })} placeholder="Business or person" autoComplete="organization" />
+      <Field label={msg("Name")} htmlFor={`${prefix}-name`}>
+        <TextInput id={`${prefix}-name`} value={p.name} onChange={(e) => onChange({ name: e.target.value })} placeholder={t("Business or person")} autoComplete="organization" />
       </Field>
-      <Field label={taxIdLabel(mode)} htmlFor={`${prefix}-tax`} hint={mode === "gst" ? (gst.ok ? "Optional for customers who aren't registered." : undefined) : "Optional"}>
+      <Field label={taxIdLabel(mode)} htmlFor={`${prefix}-tax`} hint={mode === "gst" ? (gst.ok ? msg("Optional for customers who aren't registered.") : undefined) : msg("Optional")}>
         <TextInput
           id={`${prefix}-tax`}
           value={p.taxId}
@@ -177,19 +182,19 @@ function PartyFields({ p, onChange, prefix, mode, compact }: { p: Party; onChang
         </div>
       )}
       <div className="sm:col-span-2">
-        <Field label="Address" htmlFor={`${prefix}-addr`}>
-          <TextArea id={`${prefix}-addr`} value={p.address} onChange={(e) => onChange({ address: e.target.value })} rows={compact ? 2 : 3} className="min-h-[60px]" placeholder={"Street\nCity, State, PIN / ZIP"} />
+        <Field label={msg("Address")} htmlFor={`${prefix}-addr`}>
+          <TextArea id={`${prefix}-addr`} value={p.address} onChange={(e) => onChange({ address: e.target.value })} rows={compact ? 2 : 3} className="min-h-[60px]" placeholder={t("Street\nCity, State, PIN / ZIP")} />
         </Field>
       </div>
       {mode === "gst" && (
-        <Field label="State (for GST)" htmlFor={`${prefix}-state`}>
-          <Select id={`${prefix}-state`} value={p.state} onChange={(v) => onChange({ state: v })} options={[{ value: "", label: "Choose state" }, ...GST_STATES.map(([c, n]) => ({ value: c, label: `${n} (${c})` }))]} />
+        <Field label={msg("State (for GST)")} htmlFor={`${prefix}-state`}>
+          <Select id={`${prefix}-state`} value={p.state} onChange={(v) => onChange({ state: v })} options={[{ value: "", label: msg("Choose state") }, ...GST_STATES.map(([c, n]) => ({ value: c, label: `${n} (${c})` }))]} />
         </Field>
       )}
-      <Field label="Email" htmlFor={`${prefix}-email`}>
+      <Field label={msg("Email")} htmlFor={`${prefix}-email`}>
         <TextInput id={`${prefix}-email`} type="email" value={p.email} onChange={(e) => onChange({ email: e.target.value })} />
       </Field>
-      <Field label="Phone" htmlFor={`${prefix}-phone`}>
+      <Field label={msg("Phone")} htmlFor={`${prefix}-phone`}>
         <TextInput id={`${prefix}-phone`} type="tel" value={p.phone} onChange={(e) => onChange({ phone: e.target.value })} />
       </Field>
     </div>
@@ -203,7 +208,9 @@ function hasContent(d: DocData) {
 }
 
 export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: DocKind; taxMode?: string }) {
+  const t = useT();
   const cfg = KINDS[kind];
+  const docName = t(cfg.title).toLowerCase();
   const preset = (["gst", "vat", "sales", "none"].includes(presetTax ?? "") ? presetTax : undefined) as TaxMode | undefined;
   const slot = preset ? `${kind}-${preset}` : kind;
 
@@ -262,15 +269,15 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
 
   // Autosave the working document (this browser only).
   useEffect(() => {
-    const t = setTimeout(() => saveCurrent(slot, doc), 500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => saveCurrent(slot, doc), 500);
+    return () => clearTimeout(timer);
   }, [doc, slot]);
 
   // Live preview: lay out the real PDF, then rasterise its pages with pdf.js.
   useEffect(() => {
     let cancelled = false;
     const made: string[] = [];
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       setRendering(true);
       try {
         const r = await renderDocument(doc, totals);
@@ -285,14 +292,14 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
         void pdf.loadingTask.destroy();
         if (!cancelled) setPreview({ urls: made, pages: r.pages, missing: r.missing });
       } catch (e) {
-        if (!cancelled) setPreview((p) => ({ ...p, error: e instanceof Error ? e.message : "Couldn't draw the preview." }));
+        if (!cancelled) setPreview((p) => ({ ...p, error: e instanceof Error ? e.message : msg("Couldn't draw the preview.") }));
       } finally {
         if (!cancelled) setRendering(false);
       }
     }, 380);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [doc, totals]);
   // Free the previous page images when new ones arrive.
@@ -312,7 +319,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       const r = await renderDocument(doc, totals);
       downloadFile(r.bytes, fileName, "application/pdf");
     } catch (e) {
-      say(e instanceof Error ? e.message : "Couldn't create the PDF.");
+      say(t(e instanceof Error ? e.message : msg("Couldn't create the PDF.")));
     } finally {
       setBusy("");
     }
@@ -348,7 +355,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       frame.contentWindow!.print();
       setTimeout(() => frame.remove(), 60_000);
     } catch (e) {
-      say(e instanceof Error ? e.message : "Couldn't prepare the print view.");
+      say(t(e instanceof Error ? e.message : msg("Couldn't prepare the print view.")));
     } finally {
       setBusy("");
     }
@@ -358,15 +365,15 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
     const r = saveDraft(doc, draftId);
     if (r.ok) {
       setDraftId(r.id);
-      say("Draft saved in this browser.");
-    } else say("Couldn't save: this browser's storage is full or blocked. Try removing the logo or old drafts.");
+      say(t("Draft saved in this browser."));
+    } else say(t("Couldn't save: this browser's storage is full or blocked. Try removing the logo or old drafts."));
   }
 
   function newDoc() {
     if (hasContent(doc)) saveDraft(doc, draftId);
     setDoc(fresh(nextNumber(doc.number)));
     setDraftId(undefined);
-    say(hasContent(doc) ? `New ${cfg.title.toLowerCase()} started. The previous one is in Drafts.` : `New ${cfg.title.toLowerCase()} started.`);
+    say(t(hasContent(doc) ? msg("New {document} started. The previous one is in Drafts.") : msg("New {document} started."), { document: docName }));
   }
 
   function duplicate() {
@@ -374,21 +381,21 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
     const today = isoDate();
     setDoc((d) => ({ ...d, number: nextNumber(d.number), issueDate: today, dueDate: cfg.dueLabel ? addDays(today, cfg.dueDays) : "", amountPaid: 0, items: d.items.map((it) => ({ ...it, id: newItem(d).id })) }));
     setDraftId(undefined);
-    say(`Duplicated as ${nextNumber(doc.number)}. The original is in Drafts.`);
+    say(t("Duplicated as {number}. The original is in Drafts.", { number: nextNumber(doc.number) }));
   }
 
   function rememberProfile() {
     if (saveProfile(profileFrom(doc))) {
       setHasProfile(true);
-      say("Your business details are saved in this browser and will fill in new documents.");
-    } else say("Couldn't save: this browser's storage is full or blocked.");
+      say(t("Your business details are saved in this browser and will fill in new documents."));
+    } else say(t("Couldn't save: this browser's storage is full or blocked."));
   }
 
   function useProfile() {
     const p = loadProfile();
     if (!p) return;
     set({ from: { ...doc.from, ...p.from }, bank: { ...doc.bank, ...p.bank }, logo: p.logo, signature: p.signature, signatory: p.signatory });
-    say("Filled in your saved business details.");
+    say(t("Filled in your saved business details."));
   }
 
   function setTaxMode(m: TaxMode) {
@@ -400,11 +407,11 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
     });
   }
 
-  function chooseTemplate(t: DocTemplate) {
-    setDoc((d) => applyTemplate(d, t.id));
+  function chooseTemplate(next: DocTemplate) {
+    setDoc((d) => applyTemplate(d, next.id));
     setGallery(false);
     setTab("preview");
-    say(`${t.name} template applied. Your details are unchanged.`);
+    say(t("{name} template applied. Your details are unchanged.", { name: next.name }));
   }
 
   const addItem = () => setDoc((d) => ({ ...d, items: [...d.items, newItem(d, mode === "time" ? hourly : 0)] }));
@@ -422,15 +429,16 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
   // Optional AI assist: drafts lines or wording from a description; the person reviews and applies.
   const aiActions = docAiActions(doc, {
     hourly,
+    t,
     addItems: (items) => {
       setDoc((d) => appendItems(d, items));
       setOpen((o) => ({ ...o, items: true }));
-      say(`Added ${items.length} line${items.length === 1 ? "" : "s"} from AI. Check them before you send.`);
+      say(t(items.length === 1 ? msg("Added {count} line from AI. Check them before you send.") : msg("Added {count} lines from AI. Check them before you send."), { count: items.length }));
     },
     applyWording: (w) => {
       setDoc((d) => ({ ...d, notes: w.notes || d.notes, terms: w.terms || d.terms, ...(d.kind === "credit-note" && w.reason ? { extra1: w.reason } : {}) }));
       setOpen((o) => ({ ...o, notes: true }));
-      say("Notes updated from AI. Edit them as you like.");
+      say(t("Notes updated from AI. Edit them as you like."));
     },
     applyTemplate: chooseTemplate,
   }).map((a) =>
@@ -447,10 +455,10 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
     const line = totals.lines[i];
     const remove = (
       <div className="flex shrink-0 items-center">
-        <button type="button" onClick={() => dupItem(it.id)} aria-label={`Duplicate line ${i + 1}`} title="Duplicate line" className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
+        <button type="button" onClick={() => dupItem(it.id)} aria-label={t("Duplicate line {number}", { number: i + 1 })} title={t("Duplicate line")} className="rounded-md p-1.5 text-ink hover:bg-butter-soft">
           <CopyPlus size={14} />
         </button>
-        <button type="button" onClick={() => removeItem(it.id)} aria-label={`Remove line ${i + 1}`} title="Remove line" className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
+        <button type="button" onClick={() => removeItem(it.id)} aria-label={t("Remove line {number}", { number: i + 1 })} title={t("Remove line")} className="rounded-md p-1.5 text-ink hover:bg-coral-soft">
           <Trash2 size={14} />
         </button>
       </div>
@@ -464,22 +472,22 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
             <div className="flex gap-2">
               {(mode === "time" || mode === "expense") && (
                 <div className="w-[8.6rem] shrink-0">
-                  <label htmlFor={`${id}-date`} className={lab}>Date</label>
+                  <label htmlFor={`${id}-date`} className={lab}>{t("Date")}</label>
                   <input id={`${id}-date`} type="date" value={it.date} onChange={(e) => setItem(it.id, { date: e.target.value })} className={cn(inputCls, "px-2 font-mono text-xs")} />
                 </div>
               )}
               {mode === "expense" && (
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={`${id}-cat`} className={lab}>Category</label>
+                  <label htmlFor={`${id}-cat`} className={lab}>{t("Category")}</label>
                   <select id={`${id}-cat`} value={it.category} onChange={(e) => setItem(it.id, { category: e.target.value })} className={cn(inputCls, "cursor-pointer")}>
-                    {[...new Set([...EXPENSE_CATEGORIES, it.category])].filter(Boolean).map((c) => <option key={c} value={c}>{c}</option>)}
+                    {[...new Set([...EXPENSE_CATEGORIES, it.category])].filter(Boolean).map((c) => <option key={c} value={c}>{t(c)}</option>)}
                   </select>
                 </div>
               )}
               {mode !== "expense" && (
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={`${id}-desc`} className={lab}>{mode === "time" ? "Work done" : mode === "packing" ? "Item" : "Description"}</label>
-                  <input id={`${id}-desc`} value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} placeholder={mode === "time" ? "Task or milestone" : "Product or service"} className={inputCls} />
+                  <label htmlFor={`${id}-desc`} className={lab}>{mode === "time" ? t("Work done") : mode === "packing" ? t("Item") : t("Description")}</label>
+                  <input id={`${id}-desc`} value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} placeholder={mode === "time" ? t("Task or milestone") : t("Product or service")} className={inputCls} />
                 </div>
               )}
               <div className="pt-4">{remove}</div>
@@ -487,11 +495,11 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
             {mode === "expense" && (
               <div className="flex gap-2">
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={`${id}-desc`} className={lab}>Description / merchant</label>
-                  <input id={`${id}-desc`} value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} placeholder="e.g. Taxi to airport" className={inputCls} />
+                  <label htmlFor={`${id}-desc`} className={lab}>{t("Description / merchant")}</label>
+                  <input id={`${id}-desc`} value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} placeholder={t("e.g. Taxi to airport")} className={inputCls} />
                 </div>
                 <div className="w-28 shrink-0">
-                  <label htmlFor={`${id}-rate`} className={lab}>Amount ({sym})</label>
+                  <label htmlFor={`${id}-rate`} className={lab}>{t("Amount")} ({sym})</label>
                   <NumInput id={`${id}-rate`} value={it.rate} onChange={(v) => setItem(it.id, { rate: v })} />
                 </div>
               </div>
@@ -500,20 +508,20 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
               <div className={cn("grid gap-2", tpl.binColumn ? "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.9fr)]" : "grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.9fr)]")}>
                 {tpl.binColumn && (
                   <div>
-                    <label htmlFor={`${id}-bin`} className={lab}>Bin / location</label>
+                    <label htmlFor={`${id}-bin`} className={lab}>{t("Bin / location")}</label>
                     <input id={`${id}-bin`} value={it.category} onChange={(e) => setItem(it.id, { category: e.target.value })} placeholder="A-04-02" className={cn(inputCls, "font-mono")} />
                   </div>
                 )}
                 <div>
-                  <label htmlFor={`${id}-code`} className={lab}>SKU / code</label>
+                  <label htmlFor={`${id}-code`} className={lab}>{t("SKU / code")}</label>
                   <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "font-mono")} />
                 </div>
                 <div>
-                  <label htmlFor={`${id}-qty`} className={lab}>Qty</label>
+                  <label htmlFor={`${id}-qty`} className={lab}>{t("Qty")}</label>
                   <NumInput id={`${id}-qty`} value={it.qty} onChange={(v) => setItem(it.id, { qty: v })} />
                 </div>
                 <div>
-                  <label htmlFor={`${id}-unit`} className={lab}>Unit</label>
+                  <label htmlFor={`${id}-unit`} className={lab}>{t("Unit")}</label>
                   <input id={`${id}-unit`} value={it.unit} onChange={(e) => setItem(it.id, { unit: e.target.value })} placeholder="pcs" className={inputCls} />
                 </div>
               </div>
@@ -522,33 +530,33 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
               <div className={cn("grid gap-2", mode === "standard" ? "grid-cols-3 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(0,0.7fr)]" : tpl.codeLabel ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
                 {(mode === "standard" || tpl.codeLabel) && (
                   <div>
-                    <label htmlFor={`${id}-code`} className={lab}>{mode === "time" ? tpl.codeLabel : doc.taxMode === "gst" ? "HSN/SAC" : (tpl.codeLabel ?? "Item code")}</label>
-                    <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "px-2 font-mono")} placeholder="Optional" />
+                    <label htmlFor={`${id}-code`} className={lab}>{mode === "time" ? t(tpl.codeLabel ?? "") : doc.taxMode === "gst" ? "HSN/SAC" : t(tpl.codeLabel ?? msg("Item code"))}</label>
+                    <input id={`${id}-code`} value={it.code} onChange={(e) => setItem(it.id, { code: e.target.value })} className={cn(inputCls, "px-2 font-mono")} placeholder={t("Optional")} />
                   </div>
                 )}
                 <div>
-                  <label htmlFor={`${id}-qty`} className={lab}>{mode === "time" ? "Hours" : "Qty"}</label>
+                  <label htmlFor={`${id}-qty`} className={lab}>{mode === "time" ? t("Hours") : t("Qty")}</label>
                   <NumInput id={`${id}-qty`} value={it.qty} onChange={(v) => setItem(it.id, { qty: v })} step={mode === "time" ? 0.25 : "any"} className="px-2" />
                 </div>
                 {mode === "standard" && (
                   <div>
-                    <label htmlFor={`${id}-unit`} className={lab}>Unit</label>
+                    <label htmlFor={`${id}-unit`} className={lab}>{t("Unit")}</label>
                     <input id={`${id}-unit`} value={it.unit} onChange={(e) => setItem(it.id, { unit: e.target.value })} placeholder="pcs" className={cn(inputCls, "px-2")} />
                   </div>
                 )}
                 <div>
-                  <label htmlFor={`${id}-rate`} className={lab}>{mode === "time" ? "Rate / hr" : "Rate"} ({sym})</label>
+                  <label htmlFor={`${id}-rate`} className={lab}>{mode === "time" ? t("Rate / hr") : t("Rate")} ({sym})</label>
                   <NumInput id={`${id}-rate`} value={it.rate} onChange={(v) => setItem(it.id, { rate: v })} />
                 </div>
                 {mode === "standard" && (
                   <div>
-                    <label htmlFor={`${id}-disc`} className={lab}>Disc. %</label>
+                    <label htmlFor={`${id}-disc`} className={lab}>{t("Disc. %")}</label>
                     <NumInput id={`${id}-disc`} value={it.discountPct} onChange={(v) => setItem(it.id, { discountPct: Math.min(100, v) })} />
                   </div>
                 )}
                 {taxOn ? (
                   <div>
-                    <label htmlFor={`${id}-tax`} className={lab}>{doc.taxMode === "gst" ? "GST %" : doc.taxMode === "vat" ? "VAT %" : "Tax %"}</label>
+                    <label htmlFor={`${id}-tax`} className={lab}>{doc.taxMode === "gst" ? "GST %" : doc.taxMode === "vat" ? "VAT %" : t("Tax %")}</label>
                     <NumInput id={`${id}-tax`} value={it.taxPct} onChange={(v) => setItem(it.id, { taxPct: v })} />
                   </div>
                 ) : mode === "time" ? <div /> : null}
@@ -556,8 +564,8 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
             )}
             {mode !== "packing" && line && (
               <p className="text-right font-mono text-[11.5px] text-ink-soft">
-                {line.discount > 0 && <span className="mr-2 text-ink-muted">−{money(line.discount)} disc.</span>}
-                {line.tax > 0 && <span className="mr-2 text-ink-muted">+{money(line.tax)} tax</span>}
+                {line.discount > 0 && <span className="mr-2 text-ink-muted">−{t("{amount} disc.", { amount: money(line.discount) })}</span>}
+                {line.tax > 0 && <span className="mr-2 text-ink-muted">+{t("{amount} tax", { amount: money(line.tax) })}</span>}
                 <span className="font-bold text-ink">{money(mode === "expense" ? line.gross : line.amount)}</span>
               </p>
             )}
@@ -572,9 +580,9 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
   const editor = (
     <div className="px-3">
       {/* Document details */}
-      <Section title={`${cfg.title} details`} open={open.doc} onToggle={() => toggle("doc")}>
+      <Section title={t("{document} details", { document: t(cfg.title) })} open={open.doc} onToggle={() => toggle("doc")}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Document title" htmlFor="d-title">
+          <Field label={msg("Document title")} htmlFor="d-title">
             <TextInput id="d-title" value={doc.title} onChange={(e) => set({ title: e.target.value })} />
           </Field>
           <Field label={cfg.numberLabel} htmlFor="d-number">
@@ -597,11 +605,11 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
               <TextInput id="d-due" type="date" value={doc.dueDate} onChange={(e) => set({ dueDate: e.target.value })} className="font-mono" />
             </Field>
           )}
-          <Field label="Currency" htmlFor="d-cur">
+          <Field label={msg("Currency")} htmlFor="d-cur">
             <Select id="d-cur" value={doc.currency} onChange={(v) => set({ currency: v })} options={[...new Set([...CURRENCIES, doc.currency])].map((c) => ({ value: c, label: `${c} (${currencySymbol(c)})` }))} />
           </Field>
           {cfg.referenceLabel && (
-            <Field label={cfg.referenceLabel} htmlFor="d-ref" hint="Optional">
+            <Field label={cfg.referenceLabel} htmlFor="d-ref" hint={msg("Optional")}>
               <TextInput id="d-ref" value={doc.reference} onChange={(e) => set({ reference: e.target.value })} />
             </Field>
           )}
@@ -623,7 +631,7 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
 
       {/* Template-specific fields */}
       {tplFields.length > 0 && (
-        <Section title={`${tpl.name} fields`} open={open.tplf ?? true} onToggle={() => setOpen((o) => ({ ...o, tplf: !(o.tplf ?? true) }))}>
+        <Section title={t("{name} fields", { name: tpl.name })} open={open.tplf ?? true} onToggle={() => setOpen((o) => ({ ...o, tplf: !(o.tplf ?? true) }))}>
           <div className="grid gap-3 sm:grid-cols-2">
             {tplFields.map((k) => {
               const f = EXTRA_FIELDS[k];
@@ -644,37 +652,46 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
               );
             })}
           </div>
-          {otherExtras > 0 && <p className="text-[11px] text-ink-muted">{otherExtras} field{otherExtras === 1 ? "" : "s"} from another template {otherExtras === 1 ? "is" : "are"} kept in this document but not printed by {tpl.name}. Switch back to show {otherExtras === 1 ? "it" : "them"}.</p>}
+          {otherExtras > 0 && (
+            <p className="text-[11px] text-ink-muted">
+              {t(
+                otherExtras === 1
+                  ? msg("{count} field from another template is kept in this document but not printed by {name}. Switch back to show it.")
+                  : msg("{count} fields from another template are kept in this document but not printed by {name}. Switch back to show them."),
+                { count: otherExtras, name: tpl.name }
+              )}
+            </p>
+          )}
         </Section>
       )}
 
       {/* From */}
       <Section
-        title={kind === "expense-report" ? "Employee" : `Your business (${cfg.fromLabel.toLowerCase()})`}
+        title={kind === "expense-report" ? t("Employee") : t("Your business ({role})", { role: t(cfg.fromLabel).toLowerCase() })}
         open={open.from}
         onToggle={() => toggle("from")}
         aside={
           <div className="flex shrink-0 gap-1">
             {hasProfile && (
-              <button type="button" onClick={useProfile} className="rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-butter-soft">Use saved</button>
+              <button type="button" onClick={useProfile} className="rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-butter-soft">{t("Use saved")}</button>
             )}
-            <button type="button" onClick={rememberProfile} className="rounded-md border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">Save my details</button>
+            <button type="button" onClick={rememberProfile} className="rounded-md border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">{t("Save my details")}</button>
           </div>
         }
       >
         <PartyFields p={doc.from} onChange={setParty("from")} prefix="from" mode={cfg.taxes ? doc.taxMode : "none"} />
         {kind !== "expense-report" && (
-          <Field label="Logo" htmlFor="d-logo">
-            <ImagePick id="d-logo" label="Logo" value={doc.logo} onChange={(v) => set({ logo: v })} onError={say} />
+          <Field label={msg("Logo")} htmlFor="d-logo">
+            <ImagePick id="d-logo" label={msg("Logo")} value={doc.logo} onChange={(v) => set({ logo: v })} onError={say} />
           </Field>
         )}
         <p className="text-[11px] text-ink-muted">
-          &ldquo;Save my details&rdquo; keeps your name, address, logo, bank details and signature in this browser only (localStorage) so new documents start filled in. Nothing is uploaded.
+          {t("“Save my details” keeps your name, address, logo, bank details and signature in this browser only (localStorage) so new documents start filled in. Nothing is uploaded.")}
           {hasProfile && (
             <>
               {" "}
-              <button type="button" className="font-bold underline" onClick={() => { clearProfile(); setHasProfile(false); say("Saved business details removed from this browser."); }}>
-                Forget saved details
+              <button type="button" className="font-bold underline" onClick={() => { clearProfile(); setHasProfile(false); say(t("Saved business details removed from this browser.")); }}>
+                {t("Forget saved details")}
               </button>
             </>
           )}
@@ -682,90 +699,90 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       </Section>
 
       {/* To */}
-      <Section title={cfg.toLabel} open={open.to} onToggle={() => toggle("to")}>
+      <Section title={t(cfg.toLabel)} open={open.to} onToggle={() => toggle("to")}>
         <PartyFields p={doc.to} onChange={setParty("to")} prefix="to" mode={cfg.taxes ? doc.taxMode : "none"} compact />
         {cfg.shipToLabel && (
           <>
-            <Checkbox id="d-ship" label={`Add a separate "${cfg.shipToLabel}" address`} checked={doc.showShipTo} onChange={(v) => set({ showShipTo: v })} />
+            <Checkbox id="d-ship" label={t('Add a separate "{label}" address', { label: t(cfg.shipToLabel) })} checked={doc.showShipTo} onChange={(v) => set({ showShipTo: v })} />
             {doc.showShipTo && <PartyFields p={doc.shipTo} onChange={setParty("shipTo")} prefix="ship" mode={cfg.taxes ? doc.taxMode : "none"} compact />}
           </>
         )}
       </Section>
 
       {/* Items */}
-      <Section title={mode === "time" ? `Time entries (${doc.items.length})` : mode === "expense" ? `Expenses (${doc.items.length})` : `Items (${doc.items.length})`} open={open.items} onToggle={() => toggle("items")}>
+      <Section title={t(mode === "time" ? msg("Time entries ({count})") : mode === "expense" ? msg("Expenses ({count})") : msg("Items ({count})"), { count: doc.items.length })} open={open.items} onToggle={() => toggle("items")}>
         {mode === "time" && (
           <div className="flex flex-wrap items-end gap-2">
             <div className="w-36">
-              <Field label={`Hourly rate (${sym})`} htmlFor="d-hourly">
+              <Field label={t("Hourly rate ({symbol})", { symbol: sym })} htmlFor="d-hourly">
                 <NumInput id="d-hourly" value={hourly} onChange={setHourly} />
               </Field>
             </div>
             <button type="button" onClick={() => setDoc((d) => ({ ...d, items: d.items.map((it) => ({ ...it, rate: hourly })) }))} className="mb-0.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft">
-              Apply to all entries
+              {t("Apply to all entries")}
             </button>
-            <p className="w-full text-[11px] text-ink-muted">New entries use this rate. Hours accept decimals: 1.5 = 1 h 30 min, 0.25 = 15 min.</p>
+            <p className="w-full text-[11px] text-ink-muted">{t("New entries use this rate. Hours accept decimals: 1.5 = 1 h 30 min, 0.25 = 15 min.")}</p>
           </div>
         )}
         <ul className="space-y-2">{doc.items.map(itemRow)}</ul>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={addItem} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-butter-soft">
-            <Plus size={14} /> {mode === "time" ? "Add time entry" : mode === "expense" ? "Add expense" : "Add item"}
+            <Plus size={14} /> {mode === "time" ? t("Add time entry") : mode === "expense" ? t("Add expense") : t("Add item")}
           </button>
-          <AiAssist actions={aiActions} title={`AI for this ${cfg.title.toLowerCase()}`} label={mode === "time" || mode === "expense" ? "Fill with AI" : "Draft with AI"} className="!py-1 !text-xs" />
+          <AiAssist actions={aiActions} title={t("AI for this {document}", { document: docName })} label={mode === "time" || mode === "expense" ? msg("Fill with AI") : msg("Draft with AI")} className="!py-1 !text-xs" />
         </div>
       </Section>
 
       {/* Tax & totals */}
       {mode !== "packing" && (
-        <Section title={cfg.taxes ? "Tax and totals" : "Totals"} open={open.tax} onToggle={() => toggle("tax")}>
+        <Section title={cfg.taxes ? t("Tax and totals") : t("Totals")} open={open.tax} onToggle={() => toggle("tax")}>
           {cfg.taxes && (
             <>
               <SegmentedControl
-                label="Tax"
+                label={msg("Tax")}
                 size="sm"
                 value={doc.taxMode}
                 onChange={setTaxMode}
                 options={[
-                  { value: "gst", label: "GST (India)" },
-                  { value: "vat", label: "VAT" },
-                  { value: "sales", label: "Sales tax" },
-                  { value: "none", label: "No tax" },
+                  { value: "gst", label: msg("GST (India)") },
+                  { value: "vat", label: msg("VAT") },
+                  { value: "sales", label: msg("Sales tax") },
+                  { value: "none", label: msg("No tax") },
                 ]}
               />
               {doc.taxMode === "gst" && (
                 <div className="space-y-2">
-                  <Field label="GST type" htmlFor="d-split">
+                  <Field label={msg("GST type")} htmlFor="d-split">
                     <Select
                       id="d-split"
                       value={doc.gstSplit}
                       onChange={(v) => set({ gstSplit: v })}
                       options={[
-                        { value: "auto", label: "Automatic (from the states)" },
-                        { value: "intra", label: "Same state: CGST + SGST" },
-                        { value: "inter", label: "Different state: IGST" },
+                        { value: "auto", label: msg("Automatic (from the states)") },
+                        { value: "intra", label: msg("Same state: CGST + SGST") },
+                        { value: "inter", label: msg("Different state: IGST") },
                       ]}
                     />
                   </Field>
                   <p className="text-[11px] text-ink-muted">
                     {doc.gstSplit === "auto"
                       ? doc.from.state && placeOfSupply
-                        ? `${stateName(doc.from.state)} to ${stateName(placeOfSupply)}: ${inter ? "IGST applies" : "CGST + SGST apply"}.`
-                        : "Choose your state and the customer's state (or enter GSTINs) to pick CGST + SGST or IGST. Until then CGST + SGST is used."
+                        ? t(inter ? msg("{from} to {to}: IGST applies.") : msg("{from} to {to}: CGST + SGST apply."), { from: stateName(doc.from.state), to: stateName(placeOfSupply) })
+                        : t("Choose your state and the customer's state (or enter GSTINs) to pick CGST + SGST or IGST. Until then CGST + SGST is used.")
                       : inter
-                        ? "IGST is charged on inter-state supplies."
-                        : "CGST and SGST are each half of the GST rate."}
+                        ? t("IGST is charged on inter-state supplies.")
+                        : t("CGST and SGST are each half of the GST rate.")}
                   </p>
                 </div>
               )}
               {doc.taxMode === "sales" && (
-                <Field label="Tax name" htmlFor="d-taxlabel" hint="Shown on the document, e.g. Sales tax, GST, HST, QST.">
+                <Field label={msg("Tax name")} htmlFor="d-taxlabel" hint={msg("Shown on the document, e.g. Sales tax, GST, HST, QST.")}>
                   <TextInput id="d-taxlabel" value={doc.taxLabel} onChange={(e) => set({ taxLabel: e.target.value })} />
                 </Field>
               )}
               {taxOn && slabs.length > 0 && (
                 <div>
-                  <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Set every line to</span>
+                  <span className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Set every line to")}</span>
                   <div className="flex flex-wrap gap-1.5">
                     {slabs.map((r) => (
                       <Chip key={r} active={doc.items.length > 0 && doc.items.every((it) => it.taxPct === r)} onClick={() => setDoc((d) => ({ ...d, items: d.items.map((it) => ({ ...it, taxPct: r })) }))}>
@@ -780,53 +797,53 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
                   )}
                 </div>
               )}
-              {taxOn && <Checkbox id="d-incl" label="Rates already include tax (tax-inclusive prices)" checked={doc.pricesIncludeTax} onChange={(v) => set({ pricesIncludeTax: v })} />}
+              {taxOn && <Checkbox id="d-incl" label={msg("Rates already include tax (tax-inclusive prices)")} checked={doc.pricesIncludeTax} onChange={(v) => set({ pricesIncludeTax: v })} />}
             </>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             {mode !== "expense" && (
-              <Field label={`Shipping / other charges (${sym})`} htmlFor="d-ship-amt" hint="Added after tax.">
+              <Field label={t("Shipping / other charges ({symbol})", { symbol: sym })} htmlFor="d-ship-amt" hint={msg("Added after tax.")}>
                 <NumInput id="d-ship-amt" value={doc.shipping} onChange={(v) => set({ shipping: v })} />
               </Field>
             )}
             {cfg.paidLabel && (
-              <Field label={`${cfg.paidLabel} (${sym})`} htmlFor="d-paid">
+              <Field label={`${t(cfg.paidLabel)} (${sym})`} htmlFor="d-paid">
                 <div className="flex gap-2">
                   <NumInput id="d-paid" value={doc.amountPaid} onChange={(v) => set({ amountPaid: v })} />
                   {mode !== "expense" && (
                     <button type="button" onClick={() => set({ amountPaid: totals.total })} className="shrink-0 rounded-lg border-2 border-ink bg-white px-2 text-[11px] font-bold text-ink hover:bg-butter-soft">
-                      Paid in full
+                      {t("Paid in full")}
                     </button>
                   )}
                 </div>
               </Field>
             )}
           </div>
-          {mode !== "expense" && <Checkbox id="d-round" label="Round the total to the nearest whole amount" checked={doc.roundOff} onChange={(v) => set({ roundOff: v })} />}
+          {mode !== "expense" && <Checkbox id="d-round" label={msg("Round the total to the nearest whole amount")} checked={doc.roundOff} onChange={(v) => set({ roundOff: v })} />}
           <dl className="space-y-1 rounded-lg border-2 border-ink bg-white p-3 text-sm">
-            {mode === "time" && <div className="flex justify-between"><dt className="text-ink-muted">Total hours</dt><dd className="font-mono">{totals.qty}</dd></div>}
-            {mode !== "expense" && <div className="flex justify-between"><dt className="text-ink-muted">Subtotal</dt><dd className="font-mono">{money(totals.gross)}</dd></div>}
-            {totals.discount > 0 && <div className="flex justify-between"><dt className="text-ink-muted">Discount</dt><dd className="font-mono">−{money(totals.discount)}</dd></div>}
+            {mode === "time" && <div className="flex justify-between"><dt className="text-ink-muted">{t("Total hours")}</dt><dd className="font-mono">{totals.qty}</dd></div>}
+            {mode !== "expense" && <div className="flex justify-between"><dt className="text-ink-muted">{t("Subtotal")}</dt><dd className="font-mono">{money(totals.gross)}</dd></div>}
+            {totals.discount > 0 && <div className="flex justify-between"><dt className="text-ink-muted">{t("Discount")}</dt><dd className="font-mono">−{money(totals.discount)}</dd></div>}
             {totals.taxRows.map((r) => <div key={r.label} className="flex justify-between"><dt className="text-ink-muted">{r.label}</dt><dd className="font-mono">{money(r.amount)}</dd></div>)}
-            {totals.shipping > 0 && <div className="flex justify-between"><dt className="text-ink-muted">Shipping</dt><dd className="font-mono">{money(totals.shipping)}</dd></div>}
-            {totals.roundOff !== 0 && <div className="flex justify-between"><dt className="text-ink-muted">Round off</dt><dd className="font-mono">{totals.roundOff > 0 ? "+" : "−"}{money(Math.abs(totals.roundOff))}</dd></div>}
-            <div className="flex justify-between border-t-2 border-ink pt-1 font-bold"><dt>{cfg.totalLabel}</dt><dd className="font-mono">{money(totals.total)}</dd></div>
-            {cfg.paidLabel && totals.paid > 0 && <div className="flex justify-between font-bold"><dt>{cfg.balanceLabel}</dt><dd className="font-mono">{money(totals.balance)}</dd></div>}
+            {totals.shipping > 0 && <div className="flex justify-between"><dt className="text-ink-muted">{t("Shipping")}</dt><dd className="font-mono">{money(totals.shipping)}</dd></div>}
+            {totals.roundOff !== 0 && <div className="flex justify-between"><dt className="text-ink-muted">{t("Round off")}</dt><dd className="font-mono">{totals.roundOff > 0 ? "+" : "−"}{money(Math.abs(totals.roundOff))}</dd></div>}
+            <div className="flex justify-between border-t-2 border-ink pt-1 font-bold"><dt>{t(cfg.totalLabel)}</dt><dd className="font-mono">{money(totals.total)}</dd></div>
+            {cfg.paidLabel && totals.paid > 0 && <div className="flex justify-between font-bold"><dt>{t(cfg.balanceLabel)}</dt><dd className="font-mono">{money(totals.balance)}</dd></div>}
           </dl>
         </Section>
       )}
 
       {/* Payment details */}
       {cfg.bank && (
-        <Section title={kind === "expense-report" ? "Reimbursement account" : "Payment details"} open={!!open.bank} onToggle={() => toggle("bank")}>
-          <Checkbox id="d-showbank" label="Show on the document" checked={doc.showBank} onChange={(v) => set({ showBank: v })} />
+        <Section title={kind === "expense-report" ? t("Reimbursement account") : t("Payment details")} open={!!open.bank} onToggle={() => toggle("bank")}>
+          <Checkbox id="d-showbank" label={msg("Show on the document")} checked={doc.showBank} onChange={(v) => set({ showBank: v })} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Account name" htmlFor="b-name"><TextInput id="b-name" value={doc.bank.accountName} onChange={(e) => set({ bank: { ...doc.bank, accountName: e.target.value } })} /></Field>
-            <Field label="Bank" htmlFor="b-bank"><TextInput id="b-bank" value={doc.bank.bankName} onChange={(e) => set({ bank: { ...doc.bank, bankName: e.target.value } })} /></Field>
-            <Field label="Account number / IBAN" htmlFor="b-acc"><TextInput id="b-acc" value={doc.bank.accountNumber} onChange={(e) => set({ bank: { ...doc.bank, accountNumber: e.target.value } })} className="font-mono" /></Field>
-            <Field label="UPI ID" htmlFor="b-upi" hint="India: e.g. name@okbank"><TextInput id="b-upi" value={doc.bank.upi} onChange={(e) => set({ bank: { ...doc.bank, upi: e.target.value } })} className="font-mono" /></Field>
+            <Field label={msg("Account name")} htmlFor="b-name"><TextInput id="b-name" value={doc.bank.accountName} onChange={(e) => set({ bank: { ...doc.bank, accountName: e.target.value } })} /></Field>
+            <Field label={msg("Bank")} htmlFor="b-bank"><TextInput id="b-bank" value={doc.bank.bankName} onChange={(e) => set({ bank: { ...doc.bank, bankName: e.target.value } })} /></Field>
+            <Field label={msg("Account number / IBAN")} htmlFor="b-acc"><TextInput id="b-acc" value={doc.bank.accountNumber} onChange={(e) => set({ bank: { ...doc.bank, accountNumber: e.target.value } })} className="font-mono" /></Field>
+            <Field label={msg("UPI ID")} htmlFor="b-upi" hint={msg("India: e.g. name@okbank")}><TextInput id="b-upi" value={doc.bank.upi} onChange={(e) => set({ bank: { ...doc.bank, upi: e.target.value } })} className="font-mono" /></Field>
             <div className="sm:col-span-2">
-              <Field label="Bank codes" htmlFor="b-code" hint="One per line, as Label: value. For example IFSC: SBIN0001234, SWIFT: …, Sort code: …, Routing: …">
+              <Field label={msg("Bank codes")} htmlFor="b-code" hint={msg("One per line, as Label: value. For example IFSC: SBIN0001234, SWIFT: …, Sort code: …, Routing: …")}>
                 <TextArea id="b-code" value={doc.bank.code} onChange={(e) => set({ bank: { ...doc.bank, code: e.target.value } })} rows={2} className="min-h-[56px] font-mono" />
               </Field>
             </div>
@@ -835,21 +852,21 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       )}
 
       {/* Notes */}
-      <Section title="Notes and terms" open={!!open.notes} onToggle={() => toggle("notes")}>
-        <Field label="Notes" htmlFor="d-notes"><TextArea id="d-notes" value={doc.notes} onChange={(e) => set({ notes: e.target.value })} rows={2} /></Field>
-        <Field label={kind === "packing-slip" || kind === "expense-report" ? "Other details" : "Terms and conditions"} htmlFor="d-terms"><TextArea id="d-terms" value={doc.terms} onChange={(e) => set({ terms: e.target.value })} rows={3} /></Field>
-        <Field label="Declaration" htmlFor="d-decl" hint="Optional boxed statement, e.g. an LUT export note, an 80G note or a challan statement. Leave empty to hide it."><TextArea id="d-decl" value={doc.declaration} onChange={(e) => set({ declaration: e.target.value })} rows={2} /></Field>
+      <Section title={t("Notes and terms")} open={!!open.notes} onToggle={() => toggle("notes")}>
+        <Field label={msg("Notes")} htmlFor="d-notes"><TextArea id="d-notes" value={doc.notes} onChange={(e) => set({ notes: e.target.value })} rows={2} /></Field>
+        <Field label={kind === "packing-slip" || kind === "expense-report" ? msg("Other details") : msg("Terms and conditions")} htmlFor="d-terms"><TextArea id="d-terms" value={doc.terms} onChange={(e) => set({ terms: e.target.value })} rows={3} /></Field>
+        <Field label={msg("Declaration")} htmlFor="d-decl" hint={msg("Optional boxed statement, e.g. an LUT export note, an 80G note or a challan statement. Leave empty to hide it.")}><TextArea id="d-decl" value={doc.declaration} onChange={(e) => set({ declaration: e.target.value })} rows={2} /></Field>
       </Section>
 
       {/* Signature */}
-      <Section title="Signature and extras" open={!!open.sign} onToggle={() => toggle("sign")}>
-        <Field label="Signature image" htmlFor="d-sig">
-          <ImagePick id="d-sig" label="Signature" value={doc.signature} onChange={(v) => set({ signature: v })} onError={say} />
+      <Section title={t("Signature and extras")} open={!!open.sign} onToggle={() => toggle("sign")}>
+        <Field label={msg("Signature image")} htmlFor="d-sig">
+          <ImagePick id="d-sig" label={msg("Signature")} value={doc.signature} onChange={(v) => set({ signature: v })} onError={say} />
         </Field>
-        <Field label={kind === "expense-report" ? "Employee name (under the signature)" : "Signatory name"} htmlFor="d-signatory">
+        <Field label={kind === "expense-report" ? msg("Employee name (under the signature)") : msg("Signatory name")} htmlFor="d-signatory">
           <TextInput id="d-signatory" value={doc.signatory} onChange={(e) => set({ signatory: e.target.value })} />
         </Field>
-        {mode !== "packing" && <Checkbox id="d-words" label="Show the total in words" checked={doc.showWords} onChange={(v) => set({ showWords: v })} />}
+        {mode !== "packing" && <Checkbox id="d-words" label={msg("Show the total in words")} checked={doc.showWords} onChange={(v) => set({ showWords: v })} />}
       </Section>
     </div>
   );
@@ -864,21 +881,21 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
           className="inline-flex min-w-0 max-w-[14rem] items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2 py-1 text-xs font-bold text-ink shadow-chunky-sm hover:bg-butter-soft"
         >
           <LayoutTemplate size={13} className="shrink-0" aria-hidden="true" />
-          <span className="truncate">{gallery ? "Close templates" : `Template: ${tpl.name}`}</span>
+          <span className="truncate">{gallery ? t("Close templates") : t("Template: {name}", { name: tpl.name })}</span>
         </button>
-        <div className="flex gap-1" role="group" aria-label="Accent colour">
+        <div className="flex gap-1" role="group" aria-label={t("Accent colour")}>
           {ACCENTS.map((c) => (
-            <button key={c} type="button" onClick={() => set({ accent: c })} aria-label={`Accent ${c}`} aria-pressed={doc.accent === c} className={cn("h-5 w-5 rounded-full border-2 border-ink", doc.accent === c && "ring-2 ring-ink ring-offset-1")} style={{ background: c }} />
+            <button key={c} type="button" onClick={() => set({ accent: c })} aria-label={t("Accent {colour}", { colour: c })} aria-pressed={doc.accent === c} className={cn("h-5 w-5 rounded-full border-2 border-ink", doc.accent === c && "ring-2 ring-ink ring-offset-1")} style={{ background: c }} />
           ))}
-          <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full border-2 border-ink" style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }} title="Custom colour">
-            <span className="sr-only">Custom accent colour</span>
+          <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full border-2 border-ink" style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }} title={t("Custom colour")}>
+            <span className="sr-only">{t("Custom accent colour")}</span>
             <input type="color" value={doc.accent} onChange={(e) => set({ accent: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
         </div>
         {tpl.style.roll ? (
-          <span className="ml-auto font-mono text-[11px] font-bold text-ink-soft">{tpl.style.roll} mm roll</span>
+          <span className="ml-auto font-mono text-[11px] font-bold text-ink-soft">{t("{width} mm roll", { width: tpl.style.roll })}</span>
         ) : (
-          <div className="ml-auto flex gap-1" role="group" aria-label="Page size">
+          <div className="ml-auto flex gap-1" role="group" aria-label={t("Page size")}>
             {(["A4", "Letter"] as const).map((s) => (
               <Chip key={s} active={doc.pageSize === s} onClick={() => set({ pageSize: s })}>{s}</Chip>
             ))}
@@ -891,30 +908,30 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
             templates={kindTemplates}
             selectedId={tpl.id}
             onSelect={chooseTemplate}
-            title={`${cfg.title} templates`}
+            title={t("{document} templates", { document: t(cfg.title) })}
             columns="grid-cols-2 sm:grid-cols-3"
             previewClassName={kindTemplates.length ? "aspect-[12/17]" : undefined}
-            renderPreview={(t) => <TemplateThumb tpl={t} kind={kind} title={defaultTitle(kind, doc.taxMode, t)} name={sampleName(t.sample)} />}
+            renderPreview={(item) => <TemplateThumb tpl={item} kind={kind} title={defaultTitle(kind, doc.taxMode, item)} name={sampleName(item.sample)} />}
           />
-          <p className="mt-3 text-[11px] text-ink-muted">Switching keeps everything you typed. Fill sample shows each template with data for its use case.</p>
+          <p className="mt-3 text-[11px] text-ink-muted">{t("Switching keeps everything you typed. Fill sample shows each template with data for its use case.")}</p>
         </div>
       )}
       <div
         role="region"
-        aria-label={`${cfg.title} preview`}
+        aria-label={t("{name} preview", { name: t(cfg.title) })}
         tabIndex={0}
         className={cn("kp-scroll relative min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3", gallery && "hidden")}
       >
         {rendering && (
           <span className="absolute right-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-bold text-ink">
-            <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Updating
+            <Loader2 size={12} className="animate-spin" aria-hidden="true" /> {t("Updating")}
           </span>
         )}
-        {preview.error && <Notice tone="error">{preview.error}</Notice>}
+        {preview.error && <Notice tone="error">{t(preview.error)}</Notice>}
         <div className="space-y-3">
           {preview.urls.map((u, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={u} src={u} alt={`${doc.title} preview, page ${i + 1} of ${preview.urls.length}`} className={cn("mx-auto block w-full border-2 border-ink bg-white shadow-chunky-sm", tpl.style.roll ? "max-w-[300px]" : "max-w-[640px]")} />
+            <img key={u} src={u} alt={t("{title} preview, page {page} of {total}", { title: doc.title, page: i + 1, total: preview.urls.length })} className={cn("mx-auto block w-full border-2 border-ink bg-white shadow-chunky-sm", tpl.style.roll ? "max-w-[300px]" : "max-w-[640px]")} />
           ))}
           {!preview.urls.length && !preview.error && <div className="mx-auto aspect-[1/1.414] w-full max-w-[640px] animate-pulse border-2 border-ink/20 bg-white" />}
         </div>
@@ -930,20 +947,20 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
           <button type="button" className={btn} aria-expanded={drafts !== null} onClick={() => setDrafts(drafts === null ? listDrafts().filter((x) => x.kind === kind) : null)}>
-            <FolderOpen size={14} /> Drafts
+            <FolderOpen size={14} /> {t("Drafts")}
           </button>
           {drafts !== null && (
             <div className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border-2 border-ink bg-white p-2 shadow-chunky">
               <div className="flex items-center justify-between px-1 pb-1">
-                <p className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Saved in this browser</p>
-                <button type="button" aria-label="Close drafts" onClick={() => setDrafts(null)} className="rounded-md p-1 hover:bg-butter-soft"><X size={14} /></button>
+                <p className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">{t("Saved in this browser")}</p>
+                <button type="button" aria-label={t("Close drafts")} onClick={() => setDrafts(null)} className="rounded-md p-1 hover:bg-butter-soft"><X size={14} /></button>
               </div>
               {drafts.length === 0 ? (
-                <p className="px-1 py-3 text-xs text-ink-muted">No drafts yet. Use Save draft, New or Duplicate and they appear here. Drafts stay in this browser only.</p>
+                <p className="px-1 py-3 text-xs text-ink-muted">{t("No drafts yet. Use Save draft, New or Duplicate and they appear here. Drafts stay in this browser only.")}</p>
               ) : (
                 <ul className="kp-scroll max-h-72 space-y-1 overflow-auto">
                   {drafts.map((dr) => {
-                    const t = computeTotals(normalizeDoc(dr.data, kind, dr.data.currency, isoDate()));
+                    const sums = computeTotals(normalizeDoc(dr.data, kind, dr.data.currency, isoDate()));
                     return (
                       <li key={dr.id} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-cream">
                         <button
@@ -954,13 +971,13 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
                             setDoc(normalizeDoc(dr.data, kind, defaultCurrency(), isoDate()));
                             setDraftId(dr.id);
                             setDrafts(null);
-                            say(`Opened ${dr.data.number}.`);
+                            say(t("Opened {number}.", { number: dr.data.number }));
                           }}
                         >
-                          <span className="block truncate text-sm font-bold text-ink">{dr.data.number || "Untitled"} · {dr.data.to?.name || "No client"}</span>
-                          <span className="block font-mono text-[11px] text-ink-muted">{docMoney(t.total, dr.data.currency)} · saved {new Date(dr.savedAt).toLocaleString()}</span>
+                          <span className="block truncate text-sm font-bold text-ink">{dr.data.number || t("Untitled")} · {dr.data.to?.name || t("No client")}</span>
+                          <span className="block font-mono text-[11px] text-ink-muted">{docMoney(sums.total, dr.data.currency)} · {t("saved {date}", { date: new Date(dr.savedAt).toLocaleString() })}</span>
                         </button>
-                        <button type="button" aria-label={`Delete draft ${dr.data.number}`} onClick={() => { deleteDraft(dr.id); setDrafts(listDrafts().filter((x) => x.kind === kind)); }} className="rounded-md p-1.5 hover:bg-coral-soft">
+                        <button type="button" aria-label={t("Delete draft {number}", { number: dr.data.number })} onClick={() => { deleteDraft(dr.id); setDrafts(listDrafts().filter((x) => x.kind === kind)); }} className="rounded-md p-1.5 hover:bg-coral-soft">
                           <Trash2 size={13} />
                         </button>
                       </li>
@@ -971,14 +988,14 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
             </div>
           )}
         </div>
-        <button type="button" className={btn} onClick={saveAsDraft}><Save size={14} /> Save draft</button>
-        <button type="button" className={btn} onClick={newDoc}><FilePlus2 size={14} /> New</button>
-        <button type="button" className={btn} onClick={duplicate}><CopyPlus size={14} /> Duplicate</button>
-        <button type="button" className={btn} onClick={() => { setDoc((d) => sampleDoc(d)); say(`Filled with ${tpl.name} sample data.`); }}>Fill sample</button>
-        <button type="button" className={btn} aria-expanded={gallery} onClick={() => { setGallery((g) => !g); setTab("preview"); }}><LayoutTemplate size={14} /> Templates</button>
+        <button type="button" className={btn} onClick={saveAsDraft}><Save size={14} /> {t("Save draft")}</button>
+        <button type="button" className={btn} onClick={newDoc}><FilePlus2 size={14} /> {t("New")}</button>
+        <button type="button" className={btn} onClick={duplicate}><CopyPlus size={14} /> {t("Duplicate")}</button>
+        <button type="button" className={btn} onClick={() => { setDoc((d) => sampleDoc(d)); say(t("Filled with {name} sample data.", { name: tpl.name })); }}>{t("Fill sample")}</button>
+        <button type="button" className={btn} aria-expanded={gallery} onClick={() => { setGallery((g) => !g); setTab("preview"); }}><LayoutTemplate size={14} /> {t("Templates")}</button>
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-soft" role="status" aria-live="polite">{status}</span>
         <button type="button" className={btn} onClick={print} disabled={busy !== ""}>
-          {busy === "print" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Print
+          {busy === "print" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} {t("Print")}
         </button>
         <button
           type="button"
@@ -986,32 +1003,32 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
           disabled={busy !== ""}
           className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-1.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
         >
-          {busy === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download PDF
+          {busy === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {t("Download PDF")}
         </button>
       </div>
 
       {preview.missing.length > 0 && (
         <Notice tone="warning">
-          These characters can&apos;t be drawn in the PDF and show as &ldquo;?&rdquo;: {preview.missing.slice(0, 12).join(" ")}. The PDF font covers Latin, Greek and Cyrillic letters and currency symbols such as ₹ € £ ¥; Hindi and other Indian scripts, Arabic, Chinese and emoji are not supported yet. Write those fields in English letters.
+          {t("These characters can't be drawn in the PDF and show as “?”: {characters}. The PDF font covers Latin, Greek and Cyrillic letters and currency symbols such as ₹ € £ ¥; Hindi and other Indian scripts, Arabic, Chinese and emoji are not supported yet. Write those fields in English letters.", { characters: preview.missing.slice(0, 12).join(" ") })}
         </Notice>
       )}
 
       {/* Mobile tabs */}
-      <div className="flex gap-1.5 lg:hidden" role="group" aria-label="View">
-        <Chip active={tab === "edit"} onClick={() => setTab("edit")}>Edit</Chip>
-        <Chip active={tab === "preview"} onClick={() => setTab("preview")}>Preview · {money(totals.total)}</Chip>
+      <div className="flex gap-1.5 lg:hidden" role="group" aria-label={t("View")}>
+        <Chip active={tab === "edit"} onClick={() => setTab("edit")}>{t("Edit")}</Chip>
+        <Chip active={tab === "preview"} onClick={() => setTab("preview")}>{t("Preview")} · {money(totals.total)}</Chip>
       </div>
 
       <div className="grid gap-4 lg:h-[calc(100vh-232px)] lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={cn("min-h-0 flex-col overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:flex", tab === "edit" ? "flex" : "hidden")}>
           <div className="flex items-center justify-between border-b-2 border-ink bg-cream px-3 py-2">
-            <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Edit {cfg.title.toLowerCase()}</h2>
-            <span className="font-mono text-[11px] font-bold text-ink-soft">Auto-saved in this browser</span>
+            <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Edit {document}", { document: docName })}</h2>
+            <span className="font-mono text-[11px] font-bold text-ink-soft">{t("Auto-saved in this browser")}</span>
           </div>
           <div className="kp-scroll min-h-0 flex-1 overflow-auto">{editor}</div>
           {mode !== "packing" && (
             <div className="flex items-center justify-between border-t-2 border-ink bg-butter px-3 py-2">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink">{cfg.paidLabel && totals.paid > 0 ? cfg.balanceLabel : cfg.totalLabel}</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink">{t(cfg.paidLabel && totals.paid > 0 ? cfg.balanceLabel : cfg.totalLabel)}</span>
               <span className="font-display text-lg font-extrabold text-ink" aria-live="polite">{money(cfg.paidLabel && totals.paid > 0 ? totals.balance : totals.total)}</span>
             </div>
           )}
@@ -1026,7 +1043,8 @@ export default function DocumentBuilder({ kind, taxMode: presetTax }: { kind: Do
 
 /** AI result previews (the drawer shows these before anything is applied). */
 function AiItems({ r, currency, mode }: { r: DraftItems; currency: string; mode: string }) {
-  if (!r.items.length) return <p className="text-sm text-ink-soft">No lines found in that description. Try describing each item with a quantity.</p>;
+  const t = useT();
+  if (!r.items.length) return <p className="text-sm text-ink-soft">{t("No lines found in that description. Try describing each item with a quantity.")}</p>;
   return (
     <div className="space-y-2">
       <ul className="divide-y divide-ink/10 text-[13px]">
@@ -1035,38 +1053,48 @@ function AiItems({ r, currency, mode }: { r: DraftItems; currency: string; mode:
             <span className="min-w-0">
               <span className="block text-ink">{it.description}</span>
               <span className="block font-mono text-[11px] text-ink-muted">
-                {[it.date, mode === "expense" ? it.category : `${it.qty} ${it.unit}`.trim(), it.code].filter(Boolean).join(" · ")}
+                {[it.date, mode === "expense" ? t(it.category) : `${it.qty} ${it.unit}`.trim(), it.code].filter(Boolean).join(" · ")}
               </span>
             </span>
             {mode !== "packing" && (
-              <span className={cn("shrink-0 font-mono text-[12px]", it.rate ? "text-ink" : "text-amber-700")}>{it.rate ? docMoney(it.rate, currency) : "no price"}</span>
+              <span className={cn("shrink-0 font-mono text-[12px]", it.rate ? "text-ink" : "text-amber-700")}>{it.rate ? docMoney(it.rate, currency) : t("no price")}</span>
             )}
           </li>
         ))}
       </ul>
-      {r.unpriced > 0 && <p className="text-xs text-amber-700">{r.unpriced} line{r.unpriced === 1 ? " has" : "s have"} no price because the description didn&apos;t give one. Fill it in after adding.</p>}
+      {r.unpriced > 0 && (
+        <p className="text-xs text-amber-700">
+          {t(
+            r.unpriced === 1
+              ? msg("{count} line has no price because the description didn't give one. Fill it in after adding.")
+              : msg("{count} lines have no price because the description didn't give one. Fill it in after adding."),
+            { count: r.unpriced }
+          )}
+        </p>
+      )}
       {r.note && <p className="text-xs text-ink-soft">{r.note}</p>}
     </div>
   );
 }
 
 function AiWording({ w, kind }: { w: DraftWording; kind: DocKind }) {
-  const other = kind === "packing-slip" || kind === "expense-report" ? "Other details" : "Terms";
+  const t = useT();
+  const other = kind === "packing-slip" || kind === "expense-report" ? t("Other details") : t("Terms");
   return (
     <div className="space-y-2 text-[13px] text-ink">
       {kind === "credit-note" && w.reason && (
         <p>
-          <span className="font-bold">Reason: </span>
+          <span className="font-bold">{t("Reason:")} </span>
           {w.reason}
         </p>
       )}
       <div>
-        <p className="font-bold">Notes</p>
-        <p className="whitespace-pre-wrap text-ink-soft">{w.notes || "(empty)"}</p>
+        <p className="font-bold">{t("Notes")}</p>
+        <p className="whitespace-pre-wrap text-ink-soft">{w.notes || t("(empty)")}</p>
       </div>
       <div>
         <p className="font-bold">{other}</p>
-        <p className="whitespace-pre-wrap text-ink-soft">{w.terms || "(empty)"}</p>
+        <p className="whitespace-pre-wrap text-ink-soft">{w.terms || t("(empty)")}</p>
       </div>
     </div>
   );

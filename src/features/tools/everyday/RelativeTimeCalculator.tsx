@@ -7,36 +7,38 @@ import { CopyButton, Panel, ResultHero } from "@/features/tools/kit/ui";
 import { num } from "@/features/tools/kit/format";
 import { useNow } from "./shared";
 import { bestRelativeUnit, inUnit, type RelUnit } from "./time-core";
-import { useT } from "@/i18n/client";
+import { useLocale, useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
 
 const LANGS: [string, string][] = [
-  ["en", "English"],
-  ["hi", "Hindi"],
-  ["es", "Spanish"],
-  ["fr", "French"],
-  ["de", "German"],
-  ["pt", "Portuguese"],
-  ["it", "Italian"],
-  ["nl", "Dutch"],
-  ["ru", "Russian"],
-  ["ar", "Arabic"],
-  ["bn", "Bengali"],
-  ["ta", "Tamil"],
-  ["te", "Telugu"],
-  ["mr", "Marathi"],
-  ["ur", "Urdu"],
-  ["ja", "Japanese"],
-  ["zh", "Chinese"],
-  ["ko", "Korean"],
-  ["tr", "Turkish"],
-  ["id", "Indonesian"],
-  ["pl", "Polish"],
-  ["sv", "Swedish"],
+  ["en", msg("English")],
+  ["hi", msg("Hindi")],
+  ["es", msg("Spanish")],
+  ["fr", msg("French")],
+  ["de", msg("German")],
+  ["pt", msg("Portuguese")],
+  ["it", msg("Italian")],
+  ["nl", msg("Dutch")],
+  ["ru", msg("Russian")],
+  ["ar", msg("Arabic")],
+  ["bn", msg("Bengali")],
+  ["ta", msg("Tamil")],
+  ["te", msg("Telugu")],
+  ["mr", msg("Marathi")],
+  ["ur", msg("Urdu")],
+  ["ja", msg("Japanese")],
+  ["zh", msg("Chinese")],
+  ["ko", msg("Korean")],
+  ["tr", msg("Turkish")],
+  ["id", msg("Indonesian")],
+  ["pl", msg("Polish")],
+  ["sv", msg("Swedish")],
 ];
 
 const UNITS: RelUnit[] = ["year", "month", "week", "day", "hour", "minute", "second"];
 const p2 = (n: number) => String(n).padStart(2, "0");
+const PLURAL: Record<RelUnit, string> = { year: msg("years"), month: msg("months"), week: msg("weeks"), day: msg("days"), hour: msg("hours"), minute: msg("minutes"), second: msg("seconds") };
+const ALWAYS: Record<RelUnit, string> = { year: msg("Always in years"), month: msg("Always in months"), week: msg("Always in weeks"), day: msg("Always in days"), hour: msg("Always in hours"), minute: msg("Always in minutes"), second: msg("Always in seconds") };
 const toLocalInput = (ms: number) => {
   const d = new Date(ms);
   return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -45,6 +47,7 @@ const toLocalInput = (ms: number) => {
 /** “3 days ago” / “in 2 weeks” for any date, in 20+ languages, plus the reverse calculation. */
 export default function RelativeTimeCalculator() {
   const t = useT();
+  const locale = useLocale();
   const now = useNow(1000);
   const [target, setTarget] = useState(() => toLocalInput(Date.now() - 3 * 86_400_000));
   const [useNowRef, setUseNowRef] = useState(true);
@@ -56,10 +59,10 @@ export default function RelativeTimeCalculator() {
   const [amountUnit, setAmountUnit] = useState<RelUnit>("day");
   const [dir, setDir] = useState<"ago" | "ahead">("ago");
 
-  const t = new Date(target).getTime();
+  const at = new Date(target).getTime();
   const r = useNowRef ? now : new Date(ref).getTime();
-  const valid = Number.isFinite(t) && Number.isFinite(r) && r > 0;
-  const diff = valid ? t - r : 0;
+  const valid = Number.isFinite(at) && Number.isFinite(r) && r > 0;
+  const diff = valid ? at - r : 0;
   const chosen = unitMode === "best" ? bestRelativeUnit(diff) : { value: Math.round(inUnit(diff, unitMode)), unit: unitMode };
 
   const phrases = useMemo(
@@ -98,7 +101,7 @@ export default function RelativeTimeCalculator() {
             </Field>
           )}
           <Field label={msg("Unit")} htmlFor="rt-unit">
-            <Select id="rt-unit" value={unitMode} onChange={setUnitMode} options={[{ value: "best", label: msg("Best fit (like social apps)") }, ...UNITS.map((u) => ({ value: u, label: `Always in ${u}s` }))]} />
+            <Select id="rt-unit" value={unitMode} onChange={setUnitMode} options={[{ value: "best", label: msg("Best fit (like social apps)") }, ...UNITS.map((u) => ({ value: u, label: ALWAYS[u] }))]} />
           </Field>
           <SegmentedControl
             size="sm"
@@ -126,7 +129,7 @@ export default function RelativeTimeCalculator() {
           <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Reverse: what date is…")}</h2>
           <div className="flex flex-wrap items-center gap-2">
             <NumberInput id="rt-amt" value={amount} onChange={setAmount} min={0} step={1} />
-            <Select id="rt-amt-unit" value={amountUnit} onChange={setAmountUnit} options={UNITS.map((u) => ({ value: u, label: `${u}s` }))} />
+            <Select id="rt-amt-unit" value={amountUnit} onChange={setAmountUnit} options={UNITS.map((u) => ({ value: u, label: PLURAL[u] }))} />
             <Select
               id="rt-dir"
               value={dir}
@@ -149,14 +152,14 @@ export default function RelativeTimeCalculator() {
       <div className="min-w-0 space-y-3">
         {valid ? (
           <>
-            <ResultHero label={msg("Relative time")} value={new Intl.RelativeTimeFormat("en", { numeric, style }).format(chosen.value, chosen.unit)} sub={`Exactly: ${UNITS.slice(3).map((u) => `${num(inUnit(diff, u), 2)} ${u}s`).join(" · ")}`} />
+            <ResultHero label={msg("Relative time")} value={new Intl.RelativeTimeFormat(locale, { numeric, style }).format(chosen.value, chosen.unit)} sub={t("Exactly: {list}", { list: UNITS.slice(3).map((u) => `${num(inUnit(diff, u), 2)} ${t(PLURAL[u])}`).join(" · ") })} />
             <Panel title={msg("In other languages")} bodyClassName="p-0">
               <ul className="kp-scroll grid max-h-[calc(100dvh-340px)] overflow-auto sm:grid-cols-2">
                 {phrases.map(([name, text]) => (
                   <li key={name} className="group flex items-center gap-2 border-b border-ink/10 px-3 py-1.5">
-                    <span className="w-24 shrink-0 font-mono text-[10.5px] font-bold uppercase text-ink-muted">{name}</span>
+                    <span className="w-24 shrink-0 font-mono text-[10.5px] font-bold uppercase text-ink-muted">{t(name)}</span>
                     <span className="min-w-0 flex-1 truncate text-sm text-ink">{text}</span>
-                    <CopyButton text={text} size="icon" label={`Copy ${name}`} />
+                    <CopyButton text={text} size="icon" label={t("Copy {label}", { label: t(name) })} />
                   </li>
                 ))}
               </ul>

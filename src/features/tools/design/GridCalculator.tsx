@@ -64,7 +64,7 @@ export default function GridCalculator() {
                   setMargin(p.margin);
                 }}
               >
-                {p.label}
+                {t(p.label)}
               </SmallButton>
             ))}
           </div>

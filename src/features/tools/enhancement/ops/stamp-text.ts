@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 import { PDFDocument, type PDFOperator } from "pdf-lib";
 
 import { hexToRgb01, UserFacingError } from "../../core/pdf-io";
@@ -150,7 +151,7 @@ export async function addPageNumbers(
   const pages = doc.getPages();
   const plan = numberedPages(pages.length, opts);
   if (!plan.length) {
-    throw new UserFacingError("No pages left to number with these settings. Check the page range and \"skip first\".");
+    throw new UserFacingError(msg("No pages left to number with these settings. Check the page range and \"skip first\"."));
   }
   const total = opts.startNumber + plan.length - 1;
   const font = await embedStandardFont(doc, opts.font);
@@ -208,7 +209,7 @@ export async function addHeaderFooter(
   onProgress?: (i: number, n: number) => void,
   signal?: AbortSignal
 ): Promise<StampResult> {
-  if (!hasAnyText(opts)) throw new UserFacingError("Type some header or footer text first.");
+  if (!hasAnyText(opts)) throw new UserFacingError(msg("Type some header or footer text first."));
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   const pages = doc.getPages();
   const total = pages.length;

@@ -82,9 +82,9 @@ export default function MarkdownToc() {
         <InputPanel title="Markdown" value={input.text} onChange={input.set} sample={SAMPLE} canUndo={input.canUndo} onUndo={input.undo} mono accept=".md,.markdown,.txt,text/markdown" id="toc-input" />
         <OutputPanel title={out === "toc" ? msg("Table of contents") : msg("Document with TOC")} value={output} fileName={out === "toc" ? "toc.md" : "README.md"} mime="text/markdown;charset=utf-8" mono onUseAsInput={out === "doc" ? () => input.replace(output) : undefined} />
       </div>
-      {deferred && !count && <Notice>No headings between H{o.minLevel} and H{o.maxLevel} were found. Headings need a space after the # (## Title), and headings inside code blocks are ignored.</Notice>}
+      {deferred && !count && <Notice>{t("No headings between H{min} and H{max} were found. Headings need a space after the # (## Title), and headings inside code blocks are ignored.", { min: String(o.minLevel), max: String(o.maxLevel) })}</Notice>}
       <StatusLine>
-        {count} headings · anchors follow GitHub&apos;s rules · re-running replaces the TOC between {t("<!-- toc -->")} markers
+        {t("{count} headings · anchors follow GitHub\'s rules · re-running replaces the TOC between {marker} markers", { count, marker: "<!-- toc -->" })}
       </StatusLine>
     </div>
   );

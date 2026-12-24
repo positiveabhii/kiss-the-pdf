@@ -3,6 +3,8 @@
 import { CalculatorTool, type CalcField, type CalcResult, type CalcValues } from "@/features/tools/kit/CalculatorTool";
 import { num } from "@/features/tools/kit/format";
 import { simplifyNthRoot } from "./math-extra";
+import type { Translate } from "@/i18n/format";
+import { useCompute } from "./use-compute";
 
 const n = (v: number) => num(v, 8);
 
@@ -11,7 +13,7 @@ const FIELDS: CalcField[] = [
   { key: "index", label: msg("Root degree (n)"), kind: "number", default: 2, min: 2, max: 100, step: 1, hint: msg("2 = square root (√x), 3 = cube root (∛x), etc.") },
 ];
 
-function compute(v: CalcValues): CalcResult {
+function compute(v: CalcValues, t: Translate): CalcResult {
   const x = v.n("radicand");
   const idx = Math.floor(v.n("index"));
   if (!Number.isFinite(x)) return { error: msg("Enter a valid number.") };
@@ -26,24 +28,25 @@ function compute(v: CalcValues): CalcResult {
       : res.outside === 1
         ? `${radicalSymbol}${res.inside}`
         : `${res.outside}${radicalSymbol}${res.inside}`
-    : "Decimal input (exact form for integers)";
+    : t("Decimal input (exact form for integers)");
 
   return {
     primary: {
-      label: `${idx === 2 ? "Square root" : idx === 3 ? "Cube root" : `${idx}th root`} (${radicalSymbol}${x})`,
+      label: `${idx === 2 ? t("Square root") : idx === 3 ? t("Cube root") : t("{degree}th root", { degree: String(idx) })} (${radicalSymbol}${x})`,
       value: n(res.value),
-      sub: Number.isInteger(x) && Math.abs(x) <= 1e9 ? `Simplified radical: ${simplifiedText}` : undefined,
+      sub: Number.isInteger(x) && Math.abs(x) <= 1e9 ? t("Simplified radical: {value}", { value: simplifiedText }) : undefined,
     },
     items: [
       { label: msg("Simplified radical form"), value: simplifiedText },
       { label: msg("Coefficient outside"), value: String(res.outside) },
       { label: msg("Radicand remaining inside"), value: String(res.inside) },
       { label: msg("Principal & opposite (even root)"), value: idx % 2 === 0 && x > 0 ? `± ${n(res.value)}` : n(res.value) },
-      { label: msg("Reciprocal (1 / root)"), value: res.value !== 0 ? n(1 / res.value) : "Undefined" },
+      { label: msg("Reciprocal (1 / root)"), value: res.value !== 0 ? n(1 / res.value) : t("Undefined") },
     ],
   };
 }
 
 export default function RootCalculator() {
-  return <CalculatorTool fields={FIELDS} compute={compute} />;
+  const translated = useCompute(compute);
+  return <CalculatorTool fields={FIELDS} compute={translated} />;
 }

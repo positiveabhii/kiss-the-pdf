@@ -16,6 +16,9 @@ import { Checkbox, Field, Notice, OptionsPanel, PrimaryButton, SecondaryButton, 
 import { PasswordInput } from "./components/PasswordInput";
 import { pdfJsPageCount, rebuildFromImages, verifyOpens } from "./ops/repair-images";
 import { repairPdf, type RepairMethod } from "./ops/repair";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { rich } from "@/i18n/rich";
 
 /**
  * Repair PDF. Unlike other tools it must accept files that strict readers
@@ -34,9 +37,9 @@ interface Loaded {
 type Dpi = "100" | "150" | "200" | "300";
 
 const METHOD_LABEL: Record<RepairMethod, string> = {
-  qpdf: "Structure rebuilt with qpdf",
-  "pdf-lib": "Rebuilt with a tolerant PDF reader",
-  images: "Rebuilt from page images",
+  qpdf: msg("Structure rebuilt with qpdf"),
+  "pdf-lib": msg("Rebuilt with a tolerant PDF reader"),
+  images: msg("Rebuilt from page images"),
 };
 
 function declaresEncryption(bytes: Uint8Array): boolean {
@@ -47,6 +50,7 @@ function declaresEncryption(bytes: Uint8Array): boolean {
 }
 
 export default function RepairPdf() {
+  const t = useT();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
@@ -54,7 +58,7 @@ export default function RepairPdf() {
   const [allowImages, setAllowImages] = useState(false);
   const [dpi, setDpi] = useState<Dpi>("150");
   const [phase, setPhase] = useState<"idle" | "processing" | "done">("idle");
-  const [message, setMessage] = useState("Repairing…");
+  const [message, setMessage] = useState<string>(msg("Repairing…"));
   const [progress, setProgress] = useState<{ current: number; total: number } | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [canRebuild, setCanRebuild] = useState(false);
@@ -71,20 +75,20 @@ export default function RepairPdf() {
     setPhase("idle");
     if (file.size > UPLOAD_LIMITS.maxPdfSizeBytes) {
       setLoadError(
-        `"${file.name}" is ${formatFileSize(file.size)}. The limit is ${formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes)} so your browser doesn't run out of memory.`
+        t("\"{name}\" is {size}. The limit is {limit} so your browser doesn't run out of memory.", { name: file.name, size: formatFileSize(file.size), limit: formatFileSize(UPLOAD_LIMITS.maxPdfSizeBytes) })
       );
       return;
     }
     setOpening(true);
     try {
       const bytes = await readFileBytes(file);
-      if (bytes.length === 0) throw new UserFacingError("This file is empty (0 bytes), so there is nothing to repair.");
+      if (bytes.length === 0) throw new UserFacingError(msg("This file is empty (0 bytes), so there is nothing to repair."));
       const encrypted = declaresEncryption(bytes);
       setPassword("");
       setLoaded({ file, bytes, encrypted, pagesBefore: await pdfJsPageCount(bytes) });
     } catch (e) {
       setLoaded(null);
-      setLoadError(e instanceof UserFacingError ? e.message : "This file couldn't be read.");
+      setLoadError(e instanceof UserFacingError ? e.message : msg("This file couldn't be read."));
     } finally {
       setOpening(false);
     }
@@ -111,22 +115,22 @@ export default function RepairPdf() {
   ): ToolOutput {
     const fileName = outputName(doc.file, "repaired");
     const rows: [string, string, string][] = [
-      ["File size", formatFileSize(doc.bytes.length), formatFileSize(data.length)],
-      ["Pages", doc.pagesBefore === null ? "couldn't be read" : String(doc.pagesBefore), String(pagesAfter)],
+      [t("File size"), formatFileSize(doc.bytes.length), formatFileSize(data.length)],
+      [t("Pages"), doc.pagesBefore === null ? t("couldn't be read") : String(doc.pagesBefore), String(pagesAfter)],
     ];
     return {
       kind: "report",
-      title: clean ? "No problems found; file was rewritten cleanly" : "PDF repaired",
-      summary: `${METHOD_LABEL[method]} · ${fileName}`,
-      download: { data, fileName, label: "Download repaired PDF" },
+      title: clean ? msg("No problems found; file was rewritten cleanly") : msg("PDF repaired"),
+      summary: `${t(METHOD_LABEL[method])} · ${fileName}`,
+      download: { data, fileName, label: msg("Download repaired PDF") },
       content: (
         <div className="space-y-4 text-left">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-slate-500">
                 <th className="py-1 text-left font-medium" />
-                <th className="py-1 text-left font-medium">Before</th>
-                <th className="py-1 text-left font-medium">After</th>
+                <th className="py-1 text-left font-medium">{t("Before")}</th>
+                <th className="py-1 text-left font-medium">{t("After")}</th>
               </tr>
             </thead>
             <tbody>
@@ -141,23 +145,23 @@ export default function RepairPdf() {
           </table>
           {issues.length > 0 ? (
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">What was fixed</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">{t("What was fixed")}</p>
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {issues.map((i) => (
-                  <li key={i}>{i}</li>
+                  <li key={i}>{t(i)}</li>
                 ))}
               </ul>
             </div>
           ) : (
-            <p className="text-sm text-slate-600">The structure was already sound. It has been rewritten in a clean, consistent form.</p>
+            <p className="text-sm text-slate-600">{t("The structure was already sound. It has been rewritten in a clean, consistent form.")}</p>
           )}
           {method === "images" && (
-            <Notice tone="warning">Pages were rebuilt as images, so text can no longer be selected or searched.</Notice>
+            <Notice tone="warning">{t("Pages were rebuilt as images, so text can no longer be selected or searched.")}</Notice>
           )}
-          {extra && <Notice>{extra}</Notice>}
+          {extra && <Notice>{t(extra)}</Notice>}
           {doc.pagesBefore !== null && pagesAfter < doc.pagesBefore && method !== "images" && (
             <Notice tone="warning">
-              {doc.pagesBefore - pagesAfter} page(s) couldn&apos;t be recovered. Try &quot;Rebuild from page images&quot; to keep what can be displayed.
+              {t("{count} page(s) couldn't be recovered. Try \"Rebuild from page images\" to keep what can be displayed.", { count: doc.pagesBefore - pagesAfter })}
             </Notice>
           )}
         </div>
@@ -166,7 +170,7 @@ export default function RepairPdf() {
   }
 
   async function rebuild(doc: Loaded, controller: AbortController, why?: string) {
-    setMessage("Rebuilding pages as images…");
+    setMessage(msg("Rebuilding pages as images…"));
     const r = await rebuildFromImages(doc.bytes, {
       dpi: Number(dpi),
       password,
@@ -176,8 +180,8 @@ export default function RepairPdf() {
     const pagesAfter = await verifyOpens(r.data);
     const issues = [
       ...(why ? [why] : []),
-      `Every page was redrawn as an image at ${dpi} DPI.`,
-      ...(r.skipped.length ? [`Pages that couldn't be drawn and were left out: ${r.skipped.join(", ")}.`] : []),
+      t("Every page was redrawn as an image at {dpi} DPI.", { dpi }),
+      ...(r.skipped.length ? [t("Pages that couldn't be drawn and were left out: {pages}.", { pages: r.skipped.join(", ") })] : []),
     ];
     return report(doc, r.data, "images", pagesAfter, issues, false);
   }
@@ -191,7 +195,7 @@ export default function RepairPdf() {
     setError(null);
     setCanRebuild(false);
     setProgress(undefined);
-    setMessage("Repairing…");
+    setMessage(msg("Repairing…"));
     try {
       let out: ToolOutput;
       if (imagesOnly) {
@@ -204,7 +208,7 @@ export default function RepairPdf() {
             pagesAfter = await verifyOpens(r.data, password);
           } catch (e) {
             if (!allowImages) throw e;
-            out = await rebuild(loaded, controller, "The structural repair didn't produce a readable file, so pages were rebuilt.");
+            out = await rebuild(loaded, controller, msg("The structural repair didn't produce a readable file, so pages were rebuilt."));
             if (!controller.signal.aborted) {
               setOutput(out);
               setPhase("done");
@@ -218,11 +222,11 @@ export default function RepairPdf() {
             pagesAfter,
             r.issues,
             r.clean,
-            loaded.encrypted ? "The file's password protection was kept as it was." : undefined
+            loaded.encrypted ? msg("The file's password protection was kept as it was.") : undefined
           );
         } catch (e) {
           if (!(e instanceof UserFacingError) || /password/i.test(e.message) || !allowImages) throw e;
-          out = await rebuild(loaded, controller, "The file's structure was beyond repair, so pages were rebuilt.");
+          out = await rebuild(loaded, controller, msg("The file's structure was beyond repair, so pages were rebuilt."));
         }
       }
       if (controller.signal.aborted) return;
@@ -231,9 +235,9 @@ export default function RepairPdf() {
     } catch (e) {
       if (controller.signal.aborted) return;
       if (!(e instanceof UserFacingError)) console.error(e);
-      const msg = e instanceof Error ? e.message : String(e);
-      setError(e instanceof UserFacingError ? msg : `Something went wrong: ${msg}`);
-      setCanRebuild(!/password/i.test(msg));
+      const reason = e instanceof Error ? e.message : String(e);
+      setError(e instanceof UserFacingError ? reason : t("Something went wrong: {message}", { message: reason }));
+      setCanRebuild(!/password/i.test(reason));
       setPhase("idle");
     }
   }
@@ -252,7 +256,7 @@ export default function RepairPdf() {
   }
 
   if (phase === "done" && output) {
-    return <ToolResultView output={output} onStartOver={reset} startOverLabel="Repair another file" />;
+    return <ToolResultView output={output} onStartOver={reset} startOverLabel={msg("Repair another file")} />;
   }
 
   return (
@@ -261,17 +265,16 @@ export default function RepairPdf() {
         <>
           <FileDropZone
             accept="application/pdf,.pdf"
-            title={opening ? "Opening…" : "Select a damaged PDF"}
-            subtitle="Files that won't open, show blank pages or report errors"
-            formatsLabel="PDF · Repaired locally in your browser"
+            title={opening ? msg("Opening…") : msg("Select a damaged PDF")}
+            subtitle={msg("Files that won't open, show blank pages or report errors")}
+            formatsLabel={msg("PDF · Repaired locally in your browser")}
             disabled={opening}
             onFiles={([f]) => void load(f)}
-            onRejected={([f]) => setLoadError(`"${f.name}" isn't a PDF.`)}
+            onRejected={([f]) => setLoadError(t('"{name}" isn\'t a PDF.', { name: f.name }))}
           />
-          {loadError && <Notice tone="error">{loadError}</Notice>}
+          {loadError && <Notice tone="error">{t(loadError)}</Notice>}
           <Notice>
-            Repair rebuilds a PDF&apos;s internal structure: broken cross-reference tables, wrong stream lengths, truncated
-            downloads and junk around the file. Everything happens in your browser; the file is never uploaded.
+            {t("Repair rebuilds a PDF's internal structure: broken cross-reference tables, wrong stream lengths, truncated downloads and junk around the file. Everything happens in your browser; the file is never uploaded.")}
           </Notice>
         </>
       ) : (
@@ -282,71 +285,73 @@ export default function RepairPdf() {
               <p className="truncate text-sm font-semibold text-slate-900">{loaded.file.name}</p>
               <p className="text-xs text-slate-500">
                 {formatFileSize(loaded.bytes.length)} ·{" "}
-                {loaded.pagesBefore === null ? "can't be opened as-is" : `${loaded.pagesBefore} ${loaded.pagesBefore === 1 ? "page" : "pages"} readable`}
+                {loaded.pagesBefore === null ? t("can't be opened as-is") : loaded.pagesBefore === 1 ? t("1 page readable") : t("{count} pages readable", { count: loaded.pagesBefore })}
               </p>
             </div>
-            <button type="button" onClick={reset} className="rounded p-1 text-slate-400 hover:text-slate-900" aria-label="Remove file">
+            <button type="button" onClick={reset} className="rounded p-1 text-slate-400 hover:text-slate-900" aria-label={t("Remove file")}>
               <X size={16} />
             </button>
           </div>
 
           {loaded.encrypted && (
-            <OptionsPanel title="Password">
+            <OptionsPanel title={msg("Password")}>
               <Field
-                label="Password (only if the PDF asks for one to open)"
+                label={msg("Password (only if the PDF asks for one to open)")}
                 htmlFor="repair-pw"
-                hint="Leave empty for files that open without a password. The protection is kept in the repaired file."
+                hint={msg("Leave empty for files that open without a password. The protection is kept in the repaired file.")}
               >
                 <PasswordInput id="repair-pw" value={password} onChange={setPassword} />
               </Field>
               <p className="text-[11px] text-slate-500">
-                Prefer an unprotected copy? Use{" "}
-                <Link href="/remove-pdf-password" className="font-medium text-blue-700 hover:underline">
-                  Remove PDF Password
-                </Link>{" "}
-                after repairing.
+                {rich(t("Prefer an unprotected copy? Use <a>Remove PDF Password</a> after repairing."), {
+                  a: (c) => (
+                    <Link href="/remove-pdf-password" className="font-medium text-blue-700 hover:underline">
+                      {c}
+                    </Link>
+                  ),
+                })}
               </p>
             </OptionsPanel>
           )}
 
-          <OptionsPanel title="If the structure can't be saved">
+          <OptionsPanel title={msg("If the structure can't be saved")}>
             <Checkbox
               id="repair-images"
               checked={allowImages}
               onChange={setAllowImages}
-              label="Rebuild from page images as a last resort"
+              label={msg("Rebuild from page images as a last resort")}
             />
             {allowImages && (
               <>
-                <Field label="Image quality" htmlFor="repair-dpi">
+                <Field label={msg("Image quality")} htmlFor="repair-dpi">
                   <Select
                     id="repair-dpi"
                     value={dpi}
                     onChange={setDpi}
                     options={[
-                      { value: "100", label: "100 DPI (smallest)" },
-                      { value: "150", label: "150 DPI (recommended)" },
-                      { value: "200", label: "200 DPI" },
-                      { value: "300", label: "300 DPI (print quality, large file)" },
+                      { value: "100", label: msg("100 DPI (smallest)") },
+                      { value: "150", label: msg("150 DPI (recommended)") },
+                      { value: "200", label: msg("200 DPI") },
+                      { value: "300", label: msg("300 DPI (print quality, large file)") },
                     ]}
                   />
                 </Field>
                 <Notice tone="warning">
-                  Rebuilt pages are pictures: text won&apos;t be selectable or searchable, and links and form fields are lost.
+                  {t("Rebuilt pages are pictures: text won't be selectable or searchable, and links and form fields are lost.")}
                 </Notice>
               </>
             )}
           </OptionsPanel>
 
-          {error && <Notice tone="error">{error}</Notice>}
+          {error && <Notice tone="error">{t(error)}</Notice>}
 
           <PrimaryButton onClick={() => void execute(false)}>
-            <Wrench size={16} /> Repair PDF
+            <Wrench size={16} /> {t("Repair PDF")}
           </PrimaryButton>
           {canRebuild && (
             <div className="flex justify-center">
               <SecondaryButton onClick={() => void execute(true)}>
-                <ImageIcon size={14} /> Rebuild from page images
+                <ImageIcon size={14} /> {t("Rebuild from page images")}
               </SecondaryButton>
             </div>
           )}

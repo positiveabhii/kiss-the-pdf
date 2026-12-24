@@ -6,6 +6,7 @@ import { Eraser, Undo2 } from "lucide-react";
 import { SecondaryButton } from "../../core/ui";
 import { trimToPng, type SignatureImage } from "./signature-image";
 import { capturePointer } from "../../core/pointer";
+import { useT } from "@/i18n/client";
 
 /**
  * Draw-with-finger/pen/mouse pad (Pointer Events). Strokes are kept as point
@@ -63,7 +64,7 @@ export function SignaturePad({
   onImage,
   height = LOGICAL_H,
   width = LOGICAL_W,
-  placeholder = "Sign here",
+  placeholder: placeholderProp,
 }: {
   color: string;
   thickness: number;
@@ -73,6 +74,8 @@ export function SignaturePad({
   height?: number;
   placeholder?: string;
 }) {
+  const t = useT();
+  const placeholder = placeholderProp ? t(placeholderProp) : t("Sign here");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [strokes, setStrokes] = useState<Point[][]>([]);
   const current = useRef<Point[] | null>(null);
@@ -145,7 +148,7 @@ export function SignaturePad({
       <div ref={wrapRef} className="kp-light relative w-full">
         <canvas
           ref={canvasRef}
-          aria-label="Signature drawing area"
+          aria-label={t("Signature drawing area")}
           role="img"
           className="kp-light block w-full bg-white border-2 border-ink rounded-md cursor-crosshair"
           style={{ touchAction: "none", height: cssWidth ? (cssWidth * height) / width : height }}
@@ -188,10 +191,10 @@ export function SignaturePad({
       </div>
       <div className="flex gap-2">
         <SecondaryButton onClick={() => setStrokes((s) => s.slice(0, -1))} disabled={strokes.length === 0}>
-          <Undo2 size={13} /> Undo
+          <Undo2 size={13} /> {t("Undo")}
         </SecondaryButton>
         <SecondaryButton onClick={() => setStrokes([])} disabled={strokes.length === 0}>
-          <Eraser size={13} /> Clear
+          <Eraser size={13} /> {t("Clear")}
         </SecondaryButton>
       </div>
     </div>

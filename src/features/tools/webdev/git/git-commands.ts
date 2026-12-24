@@ -1,3 +1,4 @@
+import { msg } from "@/i18n/msg";
 /**
  * Git reference: everyday commands by task, and undo recipes. `danger` marks
  * commands that discard work or rewrite shared history.
@@ -10,7 +11,7 @@ export type UndoRecipe = { id: string; problem: string; steps: GitCommand[]; not
 export const GIT_SECTIONS: GitSection[] = [
   {
     id: "setup",
-    title: "Setup & config",
+    title: msg("Setup & config"),
     commands: [
       { cmd: 'git config --global user.name "Your Name"', desc: "Set the name recorded in your commits." },
       { cmd: 'git config --global user.email "you@example.com"', desc: "Set the email recorded in your commits." },
@@ -24,7 +25,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "create",
-    title: "Create & clone",
+    title: msg("Create & clone"),
     commands: [
       { cmd: "git init", desc: "Start a repository in the current folder." },
       { cmd: "git clone <url>", desc: "Copy a remote repository, including its full history." },
@@ -35,7 +36,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "stage",
-    title: "Stage & commit",
+    title: msg("Stage & commit"),
     commands: [
       { cmd: "git status -sb", desc: "Short status with the branch and its ahead/behind count." },
       { cmd: "git add <file>", desc: "Stage a file for the next commit." },
@@ -50,7 +51,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "branch",
-    title: "Branches",
+    title: msg("Branches"),
     commands: [
       { cmd: "git branch", desc: "List local branches; the current one is starred." },
       { cmd: "git branch -a", desc: "List local and remote-tracking branches." },
@@ -66,7 +67,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "merge",
-    title: "Merge & rebase",
+    title: msg("Merge & rebase"),
     commands: [
       { cmd: "git merge <branch>", desc: "Merge a branch into the current one." },
       { cmd: "git merge --no-ff <branch>", desc: "Always create a merge commit, keeping the branch visible in history." },
@@ -82,7 +83,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "remote",
-    title: "Remotes, push & pull",
+    title: msg("Remotes, push & pull"),
     commands: [
       { cmd: "git remote -v", desc: "List remotes and their URLs." },
       { cmd: "git remote add origin <url>", desc: "Connect a local repository to a remote." },
@@ -96,7 +97,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "inspect",
-    title: "Inspect & history",
+    title: msg("Inspect & history"),
     commands: [
       { cmd: "git log --oneline --graph --decorate", desc: "Compact history with branch lines." },
       { cmd: "git log -p <file>", desc: "Every change made to a file, with diffs." },
@@ -113,7 +114,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "stash",
-    title: "Stash",
+    title: msg("Stash"),
     commands: [
       { cmd: 'git stash push -m "wip: header"', desc: "Shelve uncommitted changes with a label." },
       { cmd: "git stash -u", desc: "Stash including untracked files." },
@@ -126,7 +127,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "tags",
-    title: "Tags & releases",
+    title: msg("Tags & releases"),
     commands: [
       { cmd: 'git tag -a v1.4.0 -m "Release 1.4.0"', desc: "Create an annotated tag on the current commit." },
       { cmd: "git tag", desc: "List tags." },
@@ -138,7 +139,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "submodules",
-    title: "Submodules",
+    title: msg("Submodules"),
     commands: [
       { cmd: "git submodule add <url> <path>", desc: "Add another repository as a submodule." },
       { cmd: "git submodule update --init --recursive", desc: "Check out submodules after cloning." },
@@ -148,7 +149,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "worktree",
-    title: "Worktrees",
+    title: msg("Worktrees"),
     commands: [
       { cmd: "git worktree add ../hotfix hotfix-branch", desc: "Check out another branch in a second folder, sharing one repository." },
       { cmd: "git worktree list", desc: "List worktrees." },
@@ -157,7 +158,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "bisect",
-    title: "Find a bad commit (bisect)",
+    title: msg("Find a bad commit (bisect)"),
     commands: [
       { cmd: "git bisect start", desc: "Begin a binary search for the commit that introduced a bug." },
       { cmd: "git bisect bad", desc: "Mark the current commit as broken." },
@@ -168,7 +169,7 @@ export const GIT_SECTIONS: GitSection[] = [
   },
   {
     id: "cleanup",
-    title: "Clean up & maintenance",
+    title: msg("Clean up & maintenance"),
     commands: [
       { cmd: "git clean -n", desc: "Preview which untracked files would be deleted." },
       { cmd: "git clean -fd", desc: "Delete untracked files and folders.", danger: "Untracked files are not in git, so they cannot be recovered." },

@@ -5,15 +5,18 @@ import { Field, Notice, SecondaryButton, TextArea } from "@/features/tools/core/
 import { num } from "@/features/tools/kit/format";
 import { CopyButton, DataTable, ResultHero, StatGrid } from "@/features/tools/kit/ui";
 import { parseNumberList } from "./math";
+import { useT } from "@/i18n/client";
+import { errorText } from "./user-error";
 
 const SAMPLE = "124.50, 89.25, 340.00, 19.99, 512.40, 75.00";
 const n = (v: number) => num(v, 6);
 
 export default function SumCalculator() {
+  const t = useT();
   const [text, setText] = useState(SAMPLE);
 
   const result = useMemo(() => {
-    if (!text.trim()) return { error: msg("Type or paste numbers to add up.") };
+    if (!text.trim()) return { error: t("Type or paste numbers to add up.") };
     try {
       const nums = parseNumberList(text);
       let running = 0;
@@ -27,9 +30,9 @@ export default function SumCalculator() {
       const max = Math.max(...nums);
       return { total: running, count: nums.length, mean: running / nums.length, min, max, positive, negative, rows };
     } catch (e) {
-      return { error: (e as Error).message };
+      return { error: errorText(e, t) };
     }
-  }, [text]);
+  }, [text, t]);
 
   return (
     <div className="grid w-full gap-4 text-left lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
@@ -38,8 +41,8 @@ export default function SumCalculator() {
           <TextArea id="sum-input" value={text} onChange={(e) => setText(e.target.value)} rows={9} className="kp-scroll font-mono" spellCheck={false} />
         </Field>
         <div className="flex flex-wrap gap-2">
-          <SecondaryButton onClick={() => setText(SAMPLE)}>Sample</SecondaryButton>
-          <SecondaryButton onClick={() => setText("")}>Clear</SecondaryButton>
+          <SecondaryButton onClick={() => setText(SAMPLE)}>{t("Sample")}</SecondaryButton>
+          <SecondaryButton onClick={() => setText("")}>{t("Clear")}</SecondaryButton>
         </div>
       </div>
 
@@ -52,7 +55,7 @@ export default function SumCalculator() {
               <ResultHero
                 label={msg("Total sum")}
                 value={n(result.total)}
-                sub={`${result.count} numbers · Mean = ${n(result.mean)}`}
+                sub={t("{count} numbers · Mean = {mean}", { count: String(result.count), mean: n(result.mean) })}
               />
               <div className="flex justify-end">
                 <CopyButton text={n(result.total)} label={msg("Copy sum")} />
