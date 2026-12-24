@@ -18,8 +18,9 @@ import { rich } from "@/i18n/rich";
 export const dynamicParams = true;
 
 /** English is prebuilt; other languages (English workbook, translated chrome) render on first visit. Unknown slugs 404 in the page. */
-export async function generateStaticParams() {
-  if ((await getLocale()) !== DEFAULT_LOCALE) return [];
+export async function generateStaticParams({ params }: { params: { lang: string } }) {
+  // The language comes from the parent [lang] params; root params aren't readable here.
+  if (params.lang !== DEFAULT_LOCALE) return [];
   return getAllTemplates().map((tpl) => ({ slug: tpl.slug }));
 }
 

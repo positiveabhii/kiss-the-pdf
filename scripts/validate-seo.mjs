@@ -7,6 +7,14 @@
 //   - no JSON-LD, invalid JSON-LD, or no BreadcrumbList (home pages excepted)
 //   - tool pages without SoftwareApplication; blog/guide pages without Article
 //   - sitemap entries that are noindex or have no page
+//   - hreflang alternates that leave out x-default, English or the page's own language
+//
+// Pages are prerendered per language: /en/<path> is served at /<path>, the
+// others keep their prefix (/es/<path>). A non-English page whose canonical is
+// the English page (copy not translated yet) is an alternate, not checked as
+// its own page. Length limits are English guidance and apply to English pages.
+// Non-English tool pages render on first request (ISR), so their sitemap
+// entries need no prerendered file.
 //
 // Usage: node scripts/validate-seo.mjs [--csv <file>] [--warn]
 //   --csv   also write one row per URL (used for before/after reports)
@@ -21,6 +29,14 @@ const ORIGIN = "https://www.kissthepdf.space";
 const TITLE_MAX = 60;
 const DESC_MIN = 110;
 const DESC_MAX = 140;
+const LOCALES = ["en", "es", "pt", "fr", "de", "it", "id", "tr", "ru", "ja", "zh", "ar", "hi", "bn", "ta"];
+const PREFIXED = LOCALES.filter((l) => l !== "en");
+const TAGS = { pt: "pt-BR", zh: "zh-Hans" };
+const splitLocale = (path) => {
+  const seg = path.split("/")[1];
+  if (PREFIXED.includes(seg)) return { locale: seg, rest: path.slice(seg.length + 1) || "/" };
+  return { locale: "en", rest: path };
+};
 
 const args = process.argv.slice(2);
 const csvPath = args.includes("--csv") ? args[args.indexOf("--csv") + 1] : null;
@@ -96,12 +112,17 @@ for (const file of walk(appDir)) {
   internal = internal.replace(/\/index$/, "") || "/";
   if (internal === "/index") internal = "/";
   if (internal.startsWith("/_")) continue;
-  const path = internal;
+  // /en/x is served at /x; the [lang] route folder itself holds no real page.
+  if (internal.startsWith("/[lang]")) continue;
+  const path = internal === "/en" ? "/" : internal.startsWith("/en/") ? internal.slice(3) : internal;
+  const { locale, rest } = splitLocale(path);
   const html = readFileSync(file, "utf8");
   const robots = meta(html, "name", "robots");
   const { types, invalid } = schemaTypes(html);
   rows.push({
     path,
+    locale,
+    rest,
     url: ORIGIN + (path === "/" ? "" : path),
     indexable: !/noindex/.test(robots),
     title: first(html, /<title>([\s\S]*?)<\/title>/),
@@ -118,7 +139,7 @@ for (const file of walk(appDir)) {
     hreflang: [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)"/g)].map((m) => m[1]),
     schema: types,
     schemaInvalid: invalid,
-    kind: toolPaths.has(path)
+    kind: toolPaths.has(rest)
         ? "tool"
         : /^\/blog\/tag\//.test(path)
           ? "tag"
@@ -138,7 +159,10 @@ const add = (row, msg) => {
   row.issues = [...(row.issues ?? []), msg];
   problems.push(`${row.path}: ${msg}`);
 };
-const indexable = rows.filter((r) => r.indexable);
+// A translated page canonicalises to itself; an untranslated one points at the English page.
+const isAlternate = (r) => r.locale !== "en" && r.canonical.replace(/\/$/, "") === (ORIGIN + (r.rest === "/" ? "" : r.rest)).replace(/\/$/, "");
+for (const r of rows) r.alternate = isAlternate(r);
+const indexable = rows.filter((r) => r.indexable && !r.alternate);
 const dup = (key) => {
   const seen = new Map();
   for (const r of indexable) if (r[key]) seen.set(r[key], [...(seen.get(r[key]) ?? []), r]);
@@ -148,11 +172,12 @@ const dup = (key) => {
 const sameText = (a, b) => a === b || a.replace(/ \| KissThePDF( Docs)?$/, "") === b.replace(/ \| KissThePDF( Docs)?$/, "");
 
 for (const r of indexable) {
-  const isHome = r.path === "/" || /^\/(hi|pt)$/.test(r.path);
+  const isHome = r.rest === "/";
+  const english = r.locale === "en";
   if (!r.title) add(r, "missing title");
-  else if (r.title.length > TITLE_MAX) add(r, `title is ${r.title.length} chars (max ${TITLE_MAX})`);
+  else if (english && r.title.length > TITLE_MAX) add(r, `title is ${r.title.length} chars (max ${TITLE_MAX})`);
   if (!r.description) add(r, "missing description");
-  else if (r.description.length < DESC_MIN || r.description.length > DESC_MAX)
+  else if (english && (r.description.length < DESC_MIN || r.description.length > DESC_MAX))
     add(r, `description is ${r.description.length} chars (${DESC_MIN}–${DESC_MAX})`);
   if (!r.canonical) add(r, "missing canonical");
   else if (r.canonical.replace(/\/$/, "") !== r.url.replace(/\/$/, "")) add(r, `canonical is ${r.canonical}, expected ${r.url}`);
@@ -174,8 +199,12 @@ for (const r of indexable) {
   const isTool = r.kind === "tool";
   if (isTool && !r.schema.includes("SoftwareApplication")) add(r, "tool page without SoftwareApplication schema");
   if ((r.kind === "blog" || r.kind === "guide") && !r.schema.some((t) => /Article|BlogPosting/.test(t))) add(r, "no Article schema");
-  // The site is English-only, so no page should declare language alternates.
-  if (r.hreflang.length > 0) add(r, `unexpected hreflang: ${r.hreflang.join(",")}`);
+  // Language alternates are optional (a page only English has none); when present they
+  // must name English, x-default and the page's own language.
+  if (r.hreflang.length > 0) {
+    const own = TAGS[r.locale] ?? r.locale;
+    for (const need of ["en", "x-default", own]) if (!r.hreflang.includes(need)) add(r, `hreflang without ${need}`);
+  }
 }
 dup("title");
 dup("description");
@@ -198,7 +227,10 @@ if (existsSync(sitemapFile)) {
   const byUrl = new Map(rows.map((r) => [r.url.replace(/\/$/, ""), r]));
   for (const loc of locs) {
     const row = byUrl.get(loc);
+    const { locale, rest } = splitLocale(loc.replace(ORIGIN, "") || "/");
+    if (!row && locale !== "en" && toolPaths.has(rest)) continue; // rendered on first request
     if (!row) problems.push(`sitemap: ${loc} has no prerendered page`);
+    else if (row.alternate) add(row, "page that canonicalises to English listed in sitemap");
     else if (!row.indexable) add(row, "noindex page listed in sitemap");
   }
   for (const r of indexable) if (!locs.has(r.url.replace(/\/$/, ""))) add(r, "indexable page missing from sitemap");
