@@ -48,10 +48,9 @@ export default function RegexLibrary() {
   const setTryText = (v: string) => setTries((all) => ({ ...all, [selected.id]: v }));
   const snippet = patternSnippet(selected.pattern, selected.flags, lang);
 
-  const findResult = useMemo(() => {
-    if (selected.kind !== "find") return null;
-    return findMatches(selected.pattern, selected.flags.includes("g") ? selected.flags : `${selected.flags}g`, tryText, 5000).matches;
-  }, [selected, tryText]);
+  // React Compiler memoizes this; a manual useMemo here can't be preserved.
+  const findResult =
+    selected.kind === "find" ? findMatches(selected.pattern, selected.flags.includes("g") ? selected.flags : `${selected.flags}g`, tryText, 5000).matches : null;
   const lineResults = selected.kind === "validate" ? tryText.split("\n").map((line) => ({ line, ok: testOne(selected, line) })) : [];
 
   return (
