@@ -24,7 +24,9 @@ import { parseContent, spliceRanges, type COp, type CVal } from "./content-parse
  *  2. marked content `/Artifact <<… /Subtype /Watermark …>> BDC … EMC` in the
  *     page content stream (Acrobat, our watermark tool, many others);
  *  3. content in optional-content groups (layers) whose name contains
- *     "watermark" — `/OC /MCx BDC … EMC` spans and XObjects with /OC.
+ *     "watermark" — `/OC /MCx BDC … EMC` spans and XObjects with /OC;
+ *  4. the same markings inside the form XObjects a page draws, which is where
+ *     Word and Acrobat often put a watermark, followed as deep as they nest.
  *
  * Anything else (text or images drawn as ordinary page content) can't be told
  * apart from the document's own content, and we say so instead of guessing.
@@ -64,6 +66,10 @@ function nameOf(obj: PDFObject | undefined): string | undefined {
 class Inspector {
   private ocgCache = new Map<PDFDict, boolean>();
   constructor(private doc: PDFDocument) {}
+
+  get document(): PDFDocument {
+    return this.doc;
+  }
 
   lookupDict(obj: PDFObject | undefined): PDFDict | undefined {
     const v = obj instanceof PDFRef ? this.doc.context.lookup(obj) : obj;
@@ -106,8 +112,11 @@ interface Span {
 }
 
 /** Spans of a page's (decoded) content that are watermarks. */
-function findSpans(ops: COp[], page: PDFPage, insp: Inspector): { spans: Span[]; unbalanced: number } {
-  const resources = page.node.Resources();
+function findSpans(
+  ops: COp[],
+  resources: PDFDict | undefined,
+  insp: Inspector
+): { spans: Span[]; unbalanced: number } {
   const props = resources ? insp.lookupDict(resources.get(PDFName.of("Properties"))) : undefined;
   const xobjects = resources ? insp.lookupDict(resources.get(PDFName.of("XObject"))) : undefined;
 
@@ -216,6 +225,78 @@ function watermarkLayerNames(doc: PDFDocument, insp: Inspector): { names: string
   return { names, refs };
 }
 
+/** A form XObject's own resources, or the ones it inherits from the page that draws it. */
+function resourcesOf(insp: Inspector, dict: PDFDict, inherited: PDFDict | undefined): PDFDict | undefined {
+  return insp.lookupDict(dict.get(PDFName.of("Resources"))) ?? inherited;
+}
+
+/** Swap a stream's bytes and keep its dictionary, so the object stays the same object. */
+function replaceStreamContents(doc: PDFDocument, ref: PDFRef, contents: Uint8Array): void {
+  const stream = doc.context.lookup(ref);
+  if (!(stream instanceof PDFStream)) return;
+  const dict = stream.dict.clone(doc.context);
+  dict.delete(PDFName.of("Filter"));
+  dict.delete(PDFName.of("DecodeParms"));
+  dict.set(PDFName.of("Length"), doc.context.obj(contents.length));
+  doc.context.assign(ref, PDFRawStream.of(dict, contents));
+}
+
+/**
+ * The same markings, inside the form XObjects a page draws: Word and Acrobat
+ * often put a watermark there rather than in the page's own content. Objects
+ * are followed through their nested objects, and each object is walked once per
+ * page, so a shared or self-referencing object neither loops nor repeats.
+ */
+function walkFormXObjects(
+  insp: Inspector,
+  resources: PDFDict | undefined,
+  pageNo: number,
+  seen: Set<string>,
+  findings: Finding[],
+  issues: PageScanIssue[],
+  removeFrom?: PDFDocument
+): void {
+  const xobjects = resources ? insp.lookupDict(resources.get(PDFName.of("XObject"))) : undefined;
+  if (!xobjects) return;
+  for (const [key, value] of xobjects.entries()) {
+    if (!(value instanceof PDFRef) || seen.has(value.tag)) continue;
+    const stream = insp.document.context.lookup(value);
+    if (!(stream instanceof PDFStream)) continue;
+    if (nameOf(stream.dict.get(PDFName.of("Subtype"))) !== "Form") continue;
+    seen.add(value.tag);
+    const name = key.decodeText();
+    const inner = resourcesOf(insp, stream.dict, resources);
+    let content: Uint8Array;
+    let ops: COp[];
+    try {
+      content = decodeStream(insp.document, value);
+      ops = parseContent(content);
+    } catch {
+      issues.push({ page: pageNo, message: msg("An embedded object on this page couldn't be read, so it was left as is.") });
+      continue;
+    }
+    const { spans, unbalanced } = findSpans(ops, inner, insp);
+    if (unbalanced) {
+      issues.push({
+        page: pageNo,
+        message: msg("A watermark section inside an embedded object isn't properly closed, so it was left in place."),
+      });
+    }
+    const cuts: { start: number; end: number; replacement?: string }[] = [];
+    for (const s of spans) {
+      const fix = balanceFix(ops, s);
+      if (!fix.safe) {
+        issues.push({ page: pageNo, message: `${s.detail} in object /${name} couldn't be removed safely (it splits a text block).` });
+        continue;
+      }
+      findings.push({ page: pageNo, kind: s.kind, detail: `${s.detail} in object /${name}` });
+      cuts.push({ start: s.start, end: s.end, replacement: fix.replacement });
+    }
+    if (removeFrom && cuts.length) replaceStreamContents(removeFrom, value, spliceRanges(content, cuts));
+    walkFormXObjects(insp, inner, pageNo, seen, findings, issues, removeFrom);
+  }
+}
+
 async function scanAndMaybeRemove(
   bytes: Uint8Array,
   remove: boolean,
@@ -272,7 +353,7 @@ async function scanAndMaybeRemove(
       onProgress?.(pageNo, pages.length);
       continue;
     }
-    const { spans, unbalanced } = findSpans(ops, page, insp);
+    const { spans, unbalanced } = findSpans(ops, page.node.Resources(), insp);
     if (unbalanced) {
       issues.push({ page: pageNo, message: msg("A watermark section isn't properly closed, so it was left in place.") });
     }
@@ -296,6 +377,9 @@ async function scanAndMaybeRemove(
         if (r instanceof PDFRef && useCount.get(r.tag) === 1) doc.context.delete(r);
       }
     }
+    // 4. Form XObjects the page draws, and whatever those draw in turn.
+    walkFormXObjects(insp, page.node.Resources(), pageNo, new Set<string>(), findings, issues, remove ? doc : undefined);
+
     onProgress?.(pageNo, pages.length);
   }
 
