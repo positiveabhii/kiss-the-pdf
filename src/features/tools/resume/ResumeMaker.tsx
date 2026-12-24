@@ -19,13 +19,15 @@ import { pageSvg, svgFonts } from "./render-svg";
 import { applyTailorChange, bulletsAction, coverLetterAction, keywordsAction, summaryAction, tailorAction, translateAction, withBullets, withSkills, withSummary, type BulletChange, type Keywords, type Tailoring } from "./resume-ai";
 import { loadStore, remove, upsert, writeStore, type Store } from "./storage";
 import { templateFor, type ResumeTemplate } from "./templates";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 type Panel = "content" | "design" | "templates" | "check";
 const PANELS: { id: Panel; label: string }[] = [
-  { id: "content", label: "Content" },
-  { id: "design", label: "Design" },
-  { id: "templates", label: "Templates" },
-  { id: "check", label: "Check" },
+  { id: "content", label: msg("Content") },
+  { id: "design", label: msg("Design") },
+  { id: "templates", label: msg("Templates") },
+  { id: "check", label: msg("Check") },
 ];
 
 const btn =
@@ -52,8 +54,11 @@ function initial(example?: string, template?: string): Init {
   return { store, id: uid("r"), resume: fromExample(template?.startsWith("fresher") || template?.startsWith("india") ? "fresher" : "software-engineer", template), welcome: true };
 }
 
+const IMPORTANCE = { high: msg("high"), medium: msg("medium"), low: msg("low") };
+
 /** Small "Apply" button for one suggestion inside the AI panel. */
-function ApplyOne({ onApply, label = "Apply" }: { onApply: () => void; label?: string }) {
+function ApplyOne({ onApply, label = msg("Apply") }: { onApply: () => void; label?: string }) {
+  const t = useT();
   const [done, setDone] = useState(false);
   return (
     <button
@@ -67,33 +72,35 @@ function ApplyOne({ onApply, label = "Apply" }: { onApply: () => void; label?: s
     >
       {done ? (
         <>
-          <Check size={11} aria-hidden="true" /> Applied
+          <Check size={11} aria-hidden="true" /> {t("Applied")}
         </>
       ) : (
-        label
+        t(label)
       )}
     </button>
   );
 }
 
 function MenuItem({ label, hint, onClick, disabled }: { label: string; hint: string; onClick: () => void; disabled?: boolean }) {
+  const t = useT();
   return (
     <button type="button" onClick={onClick} disabled={disabled} className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-butter-soft disabled:opacity-50">
-      <span className="text-[13px] font-bold text-ink">{label}</span>
-      <span className="text-[11px] text-ink-muted">{hint}</span>
+      <span className="text-[13px] font-bold text-ink">{t(label)}</span>
+      <span className="text-[11px] text-ink-muted">{t(hint)}</span>
     </button>
   );
 }
 
 function PageView({ svg, index, total, over, label }: { svg: string; index: number; total: number; over: boolean; label: string }) {
+  const t = useT();
   return (
     <figure className="relative">
       <div className={cn("overflow-hidden border-2 bg-white shadow-chunky-sm", over ? "border-coral" : "border-ink")} dangerouslySetInnerHTML={{ __html: svg }} />
       <figcaption className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10.5px] font-bold text-ink-soft">
         <span>
-          {label} · page {index + 1} of {total}
+          {t("{name} · page {page} of {total}", { name: label, page: index + 1, total })}
         </span>
-        {over && <span className="rounded-full border-2 border-ink bg-coral-soft px-2 py-px text-ink">Past your page target</span>}
+        {over && <span className="rounded-full border-2 border-ink bg-coral-soft px-2 py-px text-ink">{t("Past your page target")}</span>}
       </figcaption>
     </figure>
   );
@@ -120,6 +127,7 @@ function reducer(s: State, a: Action): State {
 }
 
 export default function ResumeMaker({ example, template, panel }: { example?: string; template?: string; panel?: string }) {
+  const t = useT();
   const [init] = useState<Init>(() => initial(example, template));
   const [{ resume, history }, dispatch] = useReducer(reducer, { resume: init.resume, history: [] });
   const [docId, setDocId] = useState(init.id);
@@ -153,19 +161,19 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     const last = history[history.length - 1];
     if (!last) return;
     dispatch({ type: "undo" });
-    say(`Undid: ${last.label}.`);
+    say(t("Undid: {label}.", { label: t(last.label) }));
   };
   const setSettings = useCallback((p: Partial<Settings>) => dispatch({ type: "update", fn: (r) => ({ ...r, settings: { ...r.settings, ...p } }) }), []);
 
   // Autosave (this browser only).
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       const next = upsert(storeRef.current, docId, resume);
       storeRef.current = next;
       setSaveError(writeStore(next));
       setStore(next);
     }, 450);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [resume, docId]);
 
   // Fonts for the current settings (kept from the previous choice until the new ones arrive).
@@ -179,7 +187,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
         setFonts(f);
         setFontError("");
       },
-      (e) => alive && setFontError(e instanceof Error ? e.message : "Couldn't load the fonts.")
+      (e) => alive && setFontError(e instanceof Error ? e.message : msg("Couldn't load the fonts."))
     );
     return () => {
       alive = false;
@@ -194,11 +202,11 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     return layoutResume(r, fonts.faces);
   }, [deferred, fonts]);
   const pages = layout?.pages.length ?? 1;
-  const svgs = useMemo(() => (layout ? layout.pages.map((_, i) => pageSvg(layout, i, svgFonts(layout), { idPrefix: `pv${i}`, label: `Resume preview, page ${i + 1}` })) : []), [layout]);
+  const svgs = useMemo(() => (layout ? layout.pages.map((_, i) => pageSvg(layout, i, svgFonts(layout), { idPrefix: `pv${i}`, label: t("Resume preview, page {page}", { page: i + 1 }) })) : []), [layout, t]);
   const missing = useMemo(() => layout?.missing ?? [], [layout]);
 
   // --- Documents ------------------------------------------------------------
-  function openDoc(id: string, r: Resume, msg?: string) {
+  function openDoc(id: string, r: Resume, note?: string) {
     // Save the one we're leaving right away.
     const saved = upsert(storeRef.current, docId, resume);
     const next = { ...saved, current: id };
@@ -208,18 +216,18 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     setDocId(id);
     dispatch({ type: "load", resume: r });
     setMenu("");
-    if (msg) say(msg);
+    if (note) say(note);
   }
   const newBlank = () => {
-    openDoc(uid("r"), blankResume({ ...resume.settings }), "Started a blank resume. Your previous one is in My resumes.");
+    openDoc(uid("r"), blankResume({ ...resume.settings }), t("Started a blank resume. Your previous one is in My resumes."));
     setWelcome(false);
     setTab("content");
   };
   const loadExample = (ex: Example) => {
-    openDoc(uid("r"), ex.build(), `Loaded the ${ex.role} example as a new resume.`);
+    openDoc(uid("r"), ex.build(), t("Loaded the {role} example as a new resume.", { role: ex.role }));
     setWelcome(true);
   };
-  const duplicate = () => openDoc(uid("r"), { ...cloneResume(resume), origin: undefined }, "Made a copy. You're now editing the copy.");
+  const duplicate = () => openDoc(uid("r"), { ...cloneResume(resume), origin: undefined }, t("Made a copy. You're now editing the copy."));
   const deleteDoc = (id: string) => {
     const next = remove(storeRef.current, id);
     storeRef.current = next;
@@ -237,11 +245,11 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
         dispatch({ type: "load", resume: fresh });
       }
     }
-    say("Deleted from this browser.");
+    say(t("Deleted from this browser."));
   };
-  const applyTemplate = (t: ResumeTemplate) => {
-    commit((r) => ({ ...r, settings: { ...r.settings, template: t.id, font: t.font, headingFont: "", accent: t.accent } }), `Template ${t.name}`);
-    say(`${t.name} template applied.`);
+  const applyTemplate = (tpl: ResumeTemplate) => {
+    commit((r) => ({ ...r, settings: { ...r.settings, template: tpl.id, font: tpl.font, headingFont: "", accent: tpl.accent } }), t("Template {name}", { name: tpl.name }));
+    say(t("{name} template applied.", { name: tpl.name }));
   };
 
   // --- Export -----------------------------------------------------------------
@@ -256,9 +264,9 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
       const { f, l } = await exactLayout(r);
       const bytes = await renderPdf(l, r, f.bytes);
       downloadFile(bytes, pdfFileName(r), "application/pdf");
-      say(`PDF saved: ${l.pages.length} ${l.pages.length === 1 ? "page" : "pages"}, real selectable text.`);
+      say(t(l.pages.length === 1 ? msg("PDF saved: {count} page, real selectable text.") : msg("PDF saved: {count} pages, real selectable text."), { count: l.pages.length }));
     } catch (e) {
-      say(e instanceof Error ? e.message : "Couldn't make the PDF.");
+      say(t(e instanceof Error ? e.message : msg("Couldn't make the PDF.")));
     } finally {
       setBusy("");
     }
@@ -269,9 +277,9 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     try {
       const r = resume;
       downloadFile(await resumeToDocxBlob(r), pdfFileName(r, "docx"), "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-      say("Word file saved. It uses a single-column layout that every ATS reads.");
+      say(t("Word file saved. It uses a single-column layout that every ATS reads."));
     } catch (e) {
-      say(e instanceof Error ? e.message : "Couldn't make the Word file.");
+      say(t(e instanceof Error ? e.message : msg("Couldn't make the Word file.")));
     } finally {
       setBusy("");
     }
@@ -288,9 +296,9 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     setMenu("");
     try {
       await navigator.clipboard.writeText(resumeToText(resume));
-      say("Plain text copied. Paste it into job-portal forms.");
+      say(t("Plain text copied. Paste it into job-portal forms."));
     } catch {
-      say("Your browser blocked the clipboard. Use Download text instead.");
+      say(t("Your browser blocked the clipboard. Use Download text instead."));
     }
   }
   async function print() {
@@ -318,7 +326,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
       frame.contentWindow!.print();
       setTimeout(() => frame.remove(), 60_000);
     } catch (e) {
-      say(e instanceof Error ? e.message : "Couldn't prepare the print view.");
+      say(t(e instanceof Error ? e.message : msg("Couldn't prepare the print view.")));
     } finally {
       setBusy("");
     }
@@ -326,10 +334,10 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
   async function importJson(file: File) {
     try {
       const r = normalizeResume(JSON.parse(await file.text()));
-      openDoc(uid("r"), r, `Opened ${file.name} as a new resume.`);
+      openDoc(uid("r"), r, t("Opened {name} as a new resume.", { name: file.name }));
       setWelcome(false);
     } catch (e) {
-      say(e instanceof SyntaxError ? "That file isn't valid JSON." : e instanceof Error ? e.message : "Couldn't open that file.");
+      say(t(e instanceof SyntaxError ? msg("That file isn't valid JSON.") : e instanceof Error ? e.message : msg("Couldn't open that file.")));
     }
   }
   async function fit() {
@@ -340,9 +348,9 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
       const target = resume.settings.targetPages;
       const patch = fitSettings(resume, f.faces, target);
       if (patch) {
-        commit((r) => ({ ...r, settings: { ...r.settings, ...patch } }), "Fit to page");
-        say(`Fitted to ${target} ${target === 1 ? "page" : "pages"}: ${patch.density} spacing, ${Math.round((patch.fontScale ?? 1) * 100)}% text.`);
-      } else say(`Still over ${target} ${target === 1 ? "page" : "pages"} at the smallest readable size. Shorten or hide some content, or allow ${target === 1 ? "2 pages" : "more pages"}.`);
+        commit((r) => ({ ...r, settings: { ...r.settings, ...patch } }), msg("Fit to page"));
+        say(t(target === 1 ? msg("Fitted to {count} page: {density} spacing, {scale}% text.") : msg("Fitted to {count} pages: {density} spacing, {scale}% text."), { count: target, density: String(patch.density), scale: Math.round((patch.fontScale ?? 1) * 100) }));
+      } else say(t(target === 1 ? msg("Still over 1 page at the smallest readable size. Shorten or hide some content, or allow 2 pages.") : msg("Still over {count} pages at the smallest readable size. Shorten or hide some content, or allow more pages."), { count: target }));
     } finally {
       setBusy("");
     }
@@ -362,7 +370,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
     return [
       { ...summaryAction(get, set), render: (r: { summary: string }) => <p className="text-[13px] leading-relaxed text-ink">{r.summary}</p> },
       {
-        ...bulletsAction(get, set),
+        ...bulletsAction(get, set, t),
         render: (changes: BulletChange[]) =>
           changes.length ? (
             <div className="space-y-3">
@@ -370,76 +378,76 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
                 <div key={c.id} className="rounded-lg border-2 border-ink/20 p-2">
                   <div className="mb-1 flex items-center justify-between gap-2">
                     <p className="min-w-0 truncate text-[12px] font-bold text-ink">{c.label}</p>
-                    <ApplyOne onApply={() => commit((r) => withBullets(r, c.id, c.after), "AI bullets")} />
+                    <ApplyOne onApply={() => commit((r) => withBullets(r, c.id, c.after), msg("AI bullets"))} />
                   </div>
                   {bulletList(c.after)}
                 </div>
               ))}
-              <p className="text-[11px] text-ink-muted">Text in [brackets] marks a number for you to fill in. Undo restores your original bullets.</p>
+              <p className="text-[11px] text-ink-muted">{t("Text in [brackets] marks a number for you to fill in. Undo restores your original bullets.")}</p>
             </div>
           ) : (
-            <p className="text-sm text-ink-soft">No changes came back. Try again with a focus such as “add numbers”.</p>
+            <p className="text-sm text-ink-soft">{t("No changes came back. Try again with a focus such as “add numbers”.")}</p>
           ),
       },
       {
         ...tailorAction(get, set),
-        render: (t: Tailoring) => (
+        render: (tl: Tailoring) => (
           <div className="space-y-3 text-[12.5px] text-ink">
-            {t.summary && (
+            {tl.summary && (
               <div className="rounded-lg border-2 border-ink/20 p-2">
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <p className="font-bold">Summary</p>
-                  <ApplyOne onApply={() => commit((r) => withSummary(r, t.summary), "Tailored summary")} />
+                  <p className="font-bold">{t("Summary")}</p>
+                  <ApplyOne onApply={() => commit((r) => withSummary(r, tl.summary), msg("Tailored summary"))} />
                 </div>
-                <p className="leading-relaxed">{t.summary}</p>
+                <p className="leading-relaxed">{tl.summary}</p>
               </div>
             )}
-            {t.changes.map((c) => (
+            {tl.changes.map((c) => (
               <div key={c.id} className="rounded-lg border-2 border-ink/20 p-2">
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <p className="min-w-0 truncate font-bold">{c.label}</p>
-                  <ApplyOne label={c.index >= 0 ? "Replace" : "Add"} onApply={() => commit((r) => applyTailorChange(r, c), "Tailored bullet")} />
+                  <ApplyOne label={c.index >= 0 ? msg("Replace") : msg("Add")} onApply={() => commit((r) => applyTailorChange(r, c), msg("Tailored bullet"))} />
                 </div>
                 {c.before && <p className="text-ink-muted line-through decoration-ink/30">{c.before}</p>}
                 <p>{c.after}</p>
-                {c.reason && <p className="mt-0.5 text-[11px] text-ink-muted">Why: {c.reason}</p>}
+                {c.reason && <p className="mt-0.5 text-[11px] text-ink-muted">{t("Why: {reason}", { reason: c.reason })}</p>}
               </div>
             ))}
-            {t.skills.length > 0 && (
+            {tl.skills.length > 0 && (
               <div className="rounded-lg border-2 border-ink/20 p-2">
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <p className="font-bold">Skills to add</p>
-                  <ApplyOne label="Add all" onApply={() => commit((r) => withSkills(r, t.skills), "Added skills")} />
+                  <p className="font-bold">{t("Skills to add")}</p>
+                  <ApplyOne label={msg("Add all")} onApply={() => commit((r) => withSkills(r, tl.skills), msg("Added skills"))} />
                 </div>
-                <p>{t.skills.join(", ")}</p>
+                <p>{tl.skills.join(", ")}</p>
               </div>
             )}
-            {t.note && <p className="text-[11px] text-ink-muted">{t.note}</p>}
+            {tl.note && <p className="text-[11px] text-ink-muted">{tl.note}</p>}
           </div>
         ),
       },
       {
-        ...keywordsAction(get, set),
+        ...keywordsAction(get, set, t),
         render: (k: Keywords) => (
           <div className="space-y-3 text-[12.5px] text-ink">
             {k.missing.length ? (
               <ul className="space-y-1.5">
                 {k.missing.map((m) => (
                   <li key={m.keyword} className="flex items-start gap-2">
-                    <span className={cn("mt-0.5 shrink-0 rounded-full border border-ink px-1.5 text-[10px] font-bold uppercase", m.importance === "high" ? "bg-coral-soft" : m.importance === "medium" ? "bg-butter-soft" : "bg-white")}>{m.importance}</span>
+                    <span className={cn("mt-0.5 shrink-0 rounded-full border border-ink px-1.5 text-[10px] font-bold uppercase", m.importance === "high" ? "bg-coral-soft" : m.importance === "medium" ? "bg-butter-soft" : "bg-white")}>{t(IMPORTANCE[m.importance])}</span>
                     <span className="min-w-0 flex-1">
                       <span className="font-bold">{m.keyword}</span>
                       {m.suggestion && <span className="block text-[11px] text-ink-muted">{m.suggestion}</span>}
                     </span>
-                    <ApplyOne label="Add" onApply={() => commit((r) => withSkills(r, [m.keyword]), "Added keyword")} />
+                    <ApplyOne label={msg("Add")} onApply={() => commit((r) => withSkills(r, [m.keyword]), msg("Added keyword"))} />
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>Nothing important is missing.</p>
+              <p>{t("Nothing important is missing.")}</p>
             )}
-            {k.matched.length > 0 && <p className="text-[11px] text-ink-muted">Already covered: {k.matched.join(", ")}</p>}
-            <p className="text-[11px] text-ink-muted">Add only skills you really have; interviewers will ask about them.</p>
+            {k.matched.length > 0 && <p className="text-[11px] text-ink-muted">{t("Already covered: {terms}", { terms: k.matched.join(", ") })}</p>}
+            <p className="text-[11px] text-ink-muted">{t("Add only skills you really have; interviewers will ask about them.")}</p>
           </div>
         ),
       },
@@ -450,38 +458,38 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
           <div className="space-y-1 text-[12.5px] text-ink">
             <p className="font-bold">{r.contact.title}</p>
             <p className="text-ink-soft">{r.sections.map((s) => s.title).join(" · ")}</p>
-            <p className="text-[11px] text-ink-muted">The PDF fonts cover Latin, Greek and Cyrillic. For Hindi and other Indian scripts, Arabic or Chinese, use Word export.</p>
+            <p className="text-[11px] text-ink-muted">{t("The PDF fonts cover Latin, Greek and Cyrillic. For Hindi and other Indian scripts, Arabic or Chinese, use Word export.")}</p>
           </div>
         ),
       },
     ];
-  }, [commit, resume]);
+  }, [commit, resume, t]);
 
   // --- Render -----------------------------------------------------------------
-  const t = templateFor(resume.settings.template);
+  const current = templateFor(resume.settings.template);
   const overTarget = pages > resume.settings.targetPages;
   const sorted = [...store.items].sort((a, b) => b.updatedAt - a.updatedAt);
 
   const previewPane = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-ink bg-cream px-3 py-2">
-        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">Preview</h2>
+        <h2 className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-ink">{t("Preview")}</h2>
         <span className="truncate text-[11px] font-semibold text-ink-soft">
-          {t.name} · {resume.settings.pageSize} · {pages} {pages === 1 ? "page" : "pages"}
+          {current.name} · {resume.settings.pageSize} · {t(pages === 1 ? msg("{count} page") : msg("{count} pages"), { count: pages })}
         </span>
         {overTarget && (
           <button type="button" onClick={fit} disabled={busy !== ""} className="ml-auto inline-flex items-center gap-1 rounded-full border-2 border-ink bg-coral-soft px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-butter-soft">
             {busy === "fit" ? <Loader2 size={11} className="animate-spin" aria-hidden="true" /> : null}
-            Over {resume.settings.targetPages} {resume.settings.targetPages === 1 ? "page" : "pages"}: fit
+            {t(resume.settings.targetPages === 1 ? msg("Over {count} page: fit") : msg("Over {count} pages: fit"), { count: resume.settings.targetPages })}
           </button>
         )}
       </div>
-      <div role="region" aria-label="Resume preview" tabIndex={0} className="kp-scroll min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3 sm:p-4">
-        {fontError && <Notice tone="error">{fontError}</Notice>}
+      <div role="region" aria-label={t("Resume preview")} tabIndex={0} className="kp-scroll min-h-0 flex-1 overflow-auto bg-stone-soft/60 p-3 sm:p-4">
+        {fontError && <Notice tone="error">{t(fontError)}</Notice>}
         {!layout && !fontError && (
           <div className="mx-auto flex aspect-[1/1.414] w-full max-w-[680px] items-center justify-center border-2 border-ink/20 bg-white">
             <span className="inline-flex items-center gap-2 text-xs font-bold text-ink-soft">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading fonts
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> {t("Loading fonts")}
             </span>
           </div>
         )}
@@ -491,10 +499,10 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
               <div key={i}>
                 {i > 0 && (
                   <div className="my-3 flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-muted" aria-hidden="true">
-                    <span className="h-0 flex-1 border-t-2 border-dashed border-ink/40" /> Page break <span className="h-0 flex-1 border-t-2 border-dashed border-ink/40" />
+                    <span className="h-0 flex-1 border-t-2 border-dashed border-ink/40" /> {t("Page break")} <span className="h-0 flex-1 border-t-2 border-dashed border-ink/40" />
                   </div>
                 )}
-                <PageView svg={svg} index={i} total={svgs.length} over={i >= resume.settings.targetPages} label={t.name} />
+                <PageView svg={svg} index={i} total={svgs.length} over={i >= resume.settings.targetPages} label={current.name} />
               </div>
             ))}
           </div>
@@ -509,44 +517,44 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
           <button type="button" className={btn} aria-expanded={menu === "resumes"} onClick={() => setMenu(menu === "resumes" ? "" : "resumes")}>
-            <FolderOpen size={14} aria-hidden="true" /> My resumes <ChevronDown size={12} aria-hidden="true" />
+            <FolderOpen size={14} aria-hidden="true" /> {t("My resumes")} <ChevronDown size={12} aria-hidden="true" />
           </button>
           {menu === "resumes" && (
             <div className="absolute left-0 top-full z-30 mt-2 w-[min(23rem,calc(100vw-2rem))] rounded-xl border-2 border-ink bg-white p-2 shadow-chunky">
               <div className="flex items-center justify-between px-1 pb-1">
-                <p className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Saved in this browser only</p>
-                <button type="button" aria-label="Close" onClick={() => setMenu("")} className="rounded-md p-1 hover:bg-butter-soft">
+                <p className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink">{t("Saved in this browser only")}</p>
+                <button type="button" aria-label={t("Close")} onClick={() => setMenu("")} className="rounded-md p-1 hover:bg-butter-soft">
                   <X size={14} />
                 </button>
               </div>
               <ul className="kp-scroll max-h-64 space-y-0.5 overflow-auto">
                 {sorted.map((it) => (
                   <li key={it.id} className={cn("flex items-center gap-1 rounded-lg px-1.5 py-1", it.id === docId ? "bg-lilac-soft" : "hover:bg-cream")}>
-                    <button type="button" className="min-w-0 flex-1 text-left" onClick={() => it.id !== docId && openDoc(it.id, it.data, `Opened ${it.name}.`)} aria-current={it.id === docId}>
-                      <span className="block truncate text-sm font-bold text-ink">{it.name}</span>
+                    <button type="button" className="min-w-0 flex-1 text-left" onClick={() => it.id !== docId && openDoc(it.id, it.data, t("Opened {name}.", { name: t(it.name) }))} aria-current={it.id === docId}>
+                      <span className="block truncate text-sm font-bold text-ink">{t(it.name)}</span>
                       <span className="block font-mono text-[10.5px] text-ink-muted">
-                        {templateFor(it.data.settings.template).name} · saved {new Date(it.updatedAt).toLocaleString()}
+                        {templateFor(it.data.settings.template).name} · {t("saved {date}", { date: new Date(it.updatedAt).toLocaleString() })}
                       </span>
                     </button>
-                    <button type="button" aria-label={`Delete ${it.name}`} onClick={() => deleteDoc(it.id)} className="rounded-md p-1.5 hover:bg-coral-soft">
+                    <button type="button" aria-label={t("Delete {name}", { name: t(it.name) })} onClick={() => deleteDoc(it.id)} className="rounded-md p-1.5 hover:bg-coral-soft">
                       <Trash2 size={13} />
                     </button>
                   </li>
                 ))}
-                {!sorted.length && <li className="px-1 py-2 text-xs text-ink-muted">Nothing saved yet.</li>}
+                {!sorted.length && <li className="px-1 py-2 text-xs text-ink-muted">{t("Nothing saved yet.")}</li>}
               </ul>
               <div className="mt-2 flex flex-wrap gap-1.5 border-t-2 border-ink/10 pt-2">
                 <button type="button" className={btn} onClick={newBlank}>
-                  <FilePlus2 size={13} aria-hidden="true" /> New blank
+                  <FilePlus2 size={13} aria-hidden="true" /> {t("New blank")}
                 </button>
                 <button type="button" className={btn} onClick={duplicate}>
-                  <CopyPlus size={13} aria-hidden="true" /> Duplicate
+                  <CopyPlus size={13} aria-hidden="true" /> {t("Duplicate")}
                 </button>
                 <button type="button" className={btn} onClick={() => importRef.current?.click()}>
-                  <Upload size={13} aria-hidden="true" /> Open JSON
+                  <Upload size={13} aria-hidden="true" /> {t("Open JSON")}
                 </button>
               </div>
-              <p className="mt-2 px-1 text-[10.5px] leading-snug text-ink-muted">Resumes autosave to this browser&apos;s local storage and never leave your device. Clearing site data deletes them, so keep a JSON copy (Download, JSON) as a backup.</p>
+              <p className="mt-2 px-1 text-[10.5px] leading-snug text-ink-muted">{t("Resumes autosave to this browser's local storage and never leave your device. Clearing site data deletes them, so keep a JSON copy (Download, JSON) as a backup.")}</p>
             </div>
           )}
           <input
@@ -554,7 +562,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
             type="file"
             accept="application/json,.json"
             className="sr-only"
-            aria-label="Open a resume JSON file"
+            aria-label={t("Open a resume JSON file")}
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
@@ -562,31 +570,31 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
             }}
           />
         </div>
-        <button type="button" className={btn} onClick={undo} disabled={!history.length} title={history.length ? `Undo: ${history[history.length - 1].label}` : "Nothing to undo"}>
-          <Undo2 size={14} aria-hidden="true" /> Undo
+        <button type="button" className={btn} onClick={undo} disabled={!history.length} title={history.length ? t("Undo: {label}", { label: t(history[history.length - 1].label) }) : t("Nothing to undo")}>
+          <Undo2 size={14} aria-hidden="true" /> {t("Undo")}
         </button>
-        <button type="button" className={btn} onClick={() => commit((r) => blankResume(r.settings), "Cleared resume")}>
-          <RotateCcw size={14} aria-hidden="true" /> Clear
+        <button type="button" className={btn} onClick={() => commit((r) => blankResume(r.settings), msg("Cleared resume"))}>
+          <RotateCcw size={14} aria-hidden="true" /> {t("Clear")}
         </button>
-        <AiAssist actions={aiActions} title="AI for your resume" label="AI" className="!py-1.5 !text-xs" />
+        <AiAssist actions={aiActions} title={msg("AI for your resume")} label="AI" className="!py-1.5 !text-xs" />
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-soft" role="status" aria-live="polite">
-          {status || (saveError ? "" : "Autosaved in this browser")}
+          {status || (saveError ? "" : t("Autosaved in this browser"))}
         </span>
         <div className="relative">
           <button type="button" className={btn} aria-expanded={menu === "export"} onClick={() => setMenu(menu === "export" ? "" : "export")}>
-            <FileText size={14} aria-hidden="true" /> More formats <ChevronDown size={12} aria-hidden="true" />
+            <FileText size={14} aria-hidden="true" /> {t("More formats")} <ChevronDown size={12} aria-hidden="true" />
           </button>
           {menu === "export" && (
             <div className="absolute right-0 top-full z-30 mt-2 w-60 rounded-xl border-2 border-ink bg-white p-1.5 shadow-chunky">
-              <MenuItem label={busy === "docx" ? "Making Word file…" : "Word (.docx)"} hint="Editable, single column" disabled={busy !== ""} onClick={downloadDocx} />
-              <MenuItem label="Plain text (.txt)" hint="For job-portal forms" disabled={busy !== ""} onClick={downloadTxt} />
-              <MenuItem label="Copy as text" hint="Paste into an application" disabled={busy !== ""} onClick={copyText} />
-              <MenuItem label="Resume data (.json)" hint="Backup, open it here later" disabled={busy !== ""} onClick={downloadJson} />
-              <MenuItem label={busy === "print" ? "Preparing…" : "Print"} hint="Uses the same pages as the PDF" disabled={busy !== ""} onClick={print} />
+              <MenuItem label={busy === "docx" ? msg("Making Word file…") : msg("Word (.docx)")} hint={msg("Editable, single column")} disabled={busy !== ""} onClick={downloadDocx} />
+              <MenuItem label={msg("Plain text (.txt)")} hint={msg("For job-portal forms")} disabled={busy !== ""} onClick={downloadTxt} />
+              <MenuItem label={msg("Copy as text")} hint={msg("Paste into an application")} disabled={busy !== ""} onClick={copyText} />
+              <MenuItem label={msg("Resume data (.json)")} hint={msg("Backup, open it here later")} disabled={busy !== ""} onClick={downloadJson} />
+              <MenuItem label={busy === "print" ? msg("Preparing…") : msg("Print")} hint={msg("Uses the same pages as the PDF")} disabled={busy !== ""} onClick={print} />
             </div>
           )}
         </div>
-        <button type="button" className={btn} onClick={print} disabled={busy !== ""} aria-label="Print">
+        <button type="button" className={btn} onClick={print} disabled={busy !== ""} aria-label={t("Print")}>
           {busy === "print" ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}
         </button>
         <button
@@ -595,38 +603,38 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
           disabled={busy !== ""}
           className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-violet px-4 py-1.5 font-display text-sm font-bold text-white shadow-chunky-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
         >
-          {busy === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download PDF
+          {busy === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {t("Download PDF")}
         </button>
       </div>
 
-      {saveError && <Notice tone="warning">{saveError}</Notice>}
+      {saveError && <Notice tone="warning">{t(saveError)}</Notice>}
       {welcome && resume.origin && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-ink bg-sky-soft px-3 py-2 text-xs text-ink">
           <span className="min-w-0 flex-1">
-            This is an example resume for a fictional person ({EXAMPLE_BY_ID.get(resume.origin)?.role}). Replace it with your details, pick another example in Templates, or start from scratch.
+            {t("This is an example resume for a fictional person ({role}). Replace it with your details, pick another example in Templates, or start from scratch.", { role: EXAMPLE_BY_ID.get(resume.origin)?.role ?? "" })}
           </span>
           <button type="button" onClick={newBlank} className="rounded-md border-2 border-ink bg-white px-2 py-0.5 font-bold hover:bg-butter-soft">
-            Start blank
+            {t("Start blank")}
           </button>
-          <button type="button" aria-label="Dismiss" onClick={() => setWelcome(false)} className="rounded-md p-1 hover:bg-white">
+          <button type="button" aria-label={t("Dismiss")} onClick={() => setWelcome(false)} className="rounded-md p-1 hover:bg-white">
             <X size={13} />
           </button>
         </div>
       )}
 
       {/* Mobile view switch */}
-      <div className="flex gap-1.5 lg:hidden" role="group" aria-label="View">
+      <div className="flex gap-1.5 lg:hidden" role="group" aria-label={t("View")}>
         <Chip active={view === "edit"} onClick={() => setView("edit")}>
-          Edit
+          {t("Edit")}
         </Chip>
         <Chip active={view === "preview"} onClick={() => setView("preview")}>
-          Preview · {pages} {pages === 1 ? "page" : "pages"}
+          {t("Preview")} · {t(pages === 1 ? msg("{count} page") : msg("{count} pages"), { count: pages })}
         </Chip>
       </div>
 
       <div className="grid gap-4 lg:h-[calc(100vh-232px)] lg:min-h-[560px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={cn("min-h-0 flex-col overflow-hidden rounded-xl border-2 border-ink bg-white shadow-chunky-sm lg:flex", view === "edit" ? "flex" : "hidden")}>
-          <div className="flex gap-1 overflow-x-auto border-b-2 border-ink bg-cream px-2 py-1.5" role="tablist" aria-label="Editor panels">
+          <div className="flex gap-1 overflow-x-auto border-b-2 border-ink bg-cream px-2 py-1.5" role="tablist" aria-label={t("Editor panels")}>
             {PANELS.map((p) => (
               <button
                 key={p.id}
@@ -638,7 +646,7 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
                 onClick={() => setTab(p.id)}
                 className={cn("shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold", tab === p.id ? "bg-ink text-white" : "text-ink hover:bg-butter-soft")}
               >
-                {p.label}
+                {t(p.label)}
               </button>
             ))}
           </div>
@@ -653,8 +661,8 @@ export default function ResumeMaker({ example, template, panel }: { example?: st
                 missing={missing}
                 onFit={fit}
                 onAddSkill={(s) => {
-                  commit((r) => withSkills(r, [s]), `Added ${s}`);
-                  say(`Added “${s}” to your skills.`);
+                  commit((r) => withSkills(r, [s]), t("Added {name}", { name: s }));
+                  say(t("Added “{skill}” to your skills.", { skill: s }));
                 }}
                 onFocus={(i) => {
                   setTab("content");

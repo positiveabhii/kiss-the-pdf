@@ -14,14 +14,16 @@ import { suggestChartAction, type ChartSuggestion } from "./csv-ai";
 import { buildModel, PALETTE, renderSvg, short, type Agg, type ChartModel, type ChartSpec, type ChartTheme, type ChartType, type SortMode } from "./chart";
 import { CHART_TEMPLATES, sampleModel, type ChartTemplate } from "./chart-templates";
 import { TemplateGallery } from "@/features/tools/kit/templates/TemplateGallery";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 const TYPES: { value: ChartType; label: string; icon: React.ReactNode }[] = [
-  { value: "bar", label: "Bar", icon: <BarChart3 size={16} /> },
-  { value: "line", label: "Line", icon: <LineChart size={16} /> },
-  { value: "area", label: "Area", icon: <AreaChart size={16} /> },
-  { value: "scatter", label: "Scatter", icon: <ChartScatter size={16} /> },
-  { value: "pie", label: "Pie", icon: <PieChart size={16} /> },
-  { value: "histogram", label: "Histogram", icon: <BarChart3 size={16} className="rotate-0" /> },
+  { value: "bar", label: msg("Bar"), icon: <BarChart3 size={16} /> },
+  { value: "line", label: msg("Line"), icon: <LineChart size={16} /> },
+  { value: "area", label: msg("Area"), icon: <AreaChart size={16} /> },
+  { value: "scatter", label: msg("Scatter"), icon: <ChartScatter size={16} /> },
+  { value: "pie", label: msg("Pie"), icon: <PieChart size={16} /> },
+  { value: "histogram", label: msg("Histogram"), icon: <BarChart3 size={16} className="rotate-0" /> },
 ];
 
 const SIZES = { wide: [960, 540], square: [720, 720], slide: [1280, 720], small: [640, 400] } as const;
@@ -31,8 +33,8 @@ const sel = "w-full rounded-lg border-2 border-ink bg-white px-2 py-1.5 text-sm 
 /** Chart builder for CSV columns, rendering clean standalone SVG. */
 export default function CsvChartMaker({ chart = "bar" }: { chart?: string }) {
   const src = useCsvSource();
-  if (!src.data) return <CsvOpen src={src} title="Drop a CSV file to chart it" hint="Pick a chart type and columns; the chart is drawn in your browser and downloads as SVG or PNG." />;
-  return <Maker key={`${src.data.fileName}-${src.data.size}-${src.data.delimiter}-${src.data.encoding}-${src.opts.header}`} src={src} initialType={(TYPES.some((t) => t.value === chart) ? chart : "bar") as ChartType} />;
+  if (!src.data) return <CsvOpen src={src} title={msg("Drop a CSV file to chart it")} hint={msg("Pick a chart type and columns; the chart is drawn in your browser and downloads as SVG or PNG.")} />;
+  return <Maker key={`${src.data.fileName}-${src.data.size}-${src.data.delimiter}-${src.data.encoding}-${src.opts.header}`} src={src} initialType={(TYPES.some((x) => x.value === chart) ? chart : "bar") as ChartType} />;
 }
 
 function pickDefaults(table: Table) {
@@ -53,6 +55,7 @@ function pickDefaults(table: Table) {
 }
 
 function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartType }) {
+  const t = useT();
   const data = src.data!;
   const table: Table = useMemo(() => ({ headers: data.headers, rows: data.rows }), [data]);
   const d = useMemo(() => pickDefaults(table), [table]);
@@ -75,7 +78,7 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
   const [colors, setColors] = useState<string[]>(PALETTE);
   const [theme, setTheme] = useState<Partial<ChartTheme>>({});
   const [templateId, setTemplateId] = useState<string | undefined>(undefined);
-  const template = CHART_TEMPLATES.find((t) => t.id === templateId);
+  const template = CHART_TEMPLATES.find((tpl) => tpl.id === templateId);
 
   const numericSet = new Set(d.numeric);
   const singleY = type === "pie" || type === "scatter" || type === "histogram";
@@ -86,13 +89,13 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
     const spec = JSON.parse(specKey) as ChartSpec;
     const { type, x, ys: usedYs, agg } = spec;
     const numericSet = new Set(d.numeric);
-    if (type === "scatter" && (!numericSet.has(x) || !usedYs.length)) return { model: null, error: "A scatter plot needs a number column on X and on Y." };
-    if (type === "histogram" && !usedYs.length) return { model: null, error: "Pick a number column to see its distribution." };
-    if (type !== "histogram" && type !== "scatter" && agg !== "count" && !usedYs.length) return { model: null, error: "Pick at least one value column, or set Summary to Count rows." };
+    if (type === "scatter" && (!numericSet.has(x) || !usedYs.length)) return { model: null, error: t("A scatter plot needs a number column on X and on Y.") };
+    if (type === "histogram" && !usedYs.length) return { model: null, error: t("Pick a number column to see its distribution.") };
+    if (type !== "histogram" && type !== "scatter" && agg !== "count" && !usedYs.length) return { model: null, error: t("Pick at least one value column, or set Summary to Count rows.") };
     const m = buildModel(table, spec);
-    if (m.kind === "series" && m.categories.length > 500 && type === "bar") return { model: null, error: `X has ${num(m.categories.length, 0)} different values; too many bars to read. Use Top N, a column with fewer values, or a line chart.` };
+    if (m.kind === "series" && m.categories.length > 500 && type === "bar") return { model: null, error: t("X has {count} different values; too many bars to read. Use Top N, a column with fewer values, or a line chart.", { count: num(m.categories.length, 0) }) };
     return { model: m, error: null };
-  }, [table, specKey, d]);
+  }, [table, specKey, d, t]);
 
   const [W, H] = SIZES[size];
   const defaultTitle =
@@ -123,7 +126,7 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
     try {
       await new Promise<void>((res, rej) => {
         img.onload = () => res();
-        img.onerror = () => rej(new Error("Could not draw the chart."));
+        img.onerror = () => rej(new Error(msg("Could not draw the chart.")));
         img.src = url;
       });
       const c = document.createElement("canvas");
@@ -132,7 +135,7 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
       const ctx = c.getContext("2d")!;
       ctx.scale(2, 2);
       ctx.drawImage(img, 0, 0, W, H);
-      return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("PNG export failed."))), "image/png"));
+      return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error(msg("PNG export failed.")))), "image/png"));
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -159,33 +162,33 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
   };
 
   /** Restyles the chart; the CSV, columns, summary and titles stay as they are. */
-  const applyTemplate = (t: ChartTemplate) => {
-    chooseType(t.type);
-    setColors(t.colors);
-    setTheme(t.theme);
-    if (t.type === "pie") setPieLabels(t.values);
-    else setValues(t.values);
-    setGrid(t.grid);
-    setHorizontal(!!t.horizontal);
-    if (t.sort) setSort(t.sort);
-    if (t.top !== undefined) setTop(t.top);
-    else if (t.type !== "pie") setTop(0);
-    if (t.size) setSize(t.size);
-    setTemplateId(t.id);
+  const applyTemplate = (tpl: ChartTemplate) => {
+    chooseType(tpl.type);
+    setColors(tpl.colors);
+    setTheme(tpl.theme);
+    if (tpl.type === "pie") setPieLabels(tpl.values);
+    else setValues(tpl.values);
+    setGrid(tpl.grid);
+    setHorizontal(!!tpl.horizontal);
+    if (tpl.sort) setSort(tpl.sort);
+    if (tpl.top !== undefined) setTop(tpl.top);
+    else if (tpl.type !== "pie") setTop(0);
+    if (tpl.size) setSize(tpl.size);
+    setTemplateId(tpl.id);
     setView("chart");
   };
 
   const colOptions = table.headers.map((h, i) => (
     <option key={i} value={i}>
       {h}
-      {numericSet.has(i) ? " (number)" : ""}
+      {numericSet.has(i) ? ` ${t("(number)")}` : ""}
     </option>
   ));
 
   return (
     <div className="w-full space-y-2.5 text-left">
       <CsvFileBar src={src}>
-        <AiAssist title="AI: suggest a chart" actions={[suggestChartAction(table, d.numeric, applySuggestion)]} />
+        <AiAssist title={msg("AI: suggest a chart")} actions={[suggestChartAction(table, d.numeric, applySuggestion, t)]} />
       </CsvFileBar>
       <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)]">
         <div className="kp-scroll space-y-3 overflow-auto rounded-xl border-2 border-ink bg-white p-3 shadow-chunky-sm lg:max-h-[clamp(360px,calc(100dvh-250px),1000px)]">
@@ -196,29 +199,29 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
             className="flex w-full items-center gap-2 rounded-lg border-2 border-ink bg-violet px-2.5 py-1.5 text-left text-xs font-bold text-white shadow-chunky-sm hover:brightness-110"
           >
             <LayoutTemplate size={14} aria-hidden="true" className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{template ? `Style: ${template.name}` : `Style templates · ${CHART_TEMPLATES.length}`}</span>
-            <span className="shrink-0 text-[11px] font-semibold opacity-90">{view === "templates" ? "Close" : "Browse"}</span>
+            <span className="min-w-0 flex-1 truncate">{template ? t("Style: {name}", { name: t(template.name) }) : t("Style templates · {count}", { count: CHART_TEMPLATES.length })}</span>
+            <span className="shrink-0 text-[11px] font-semibold opacity-90">{view === "templates" ? t("Close") : t("Browse")}</span>
           </button>
           <fieldset>
-            <legend className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Chart type</legend>
+            <legend className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Chart type")}</legend>
             <div className="grid grid-cols-3 gap-1.5">
-              {TYPES.map((t) => (
+              {TYPES.map((item) => (
                 <button
-                  key={t.value}
+                  key={item.value}
                   type="button"
-                  aria-pressed={type === t.value}
-                  onClick={() => chooseType(t.value)}
-                  className={cn("flex flex-col items-center gap-0.5 rounded-lg border-2 border-ink px-1 py-1.5 text-[11px] font-bold", type === t.value ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
+                  aria-pressed={type === item.value}
+                  onClick={() => chooseType(item.value)}
+                  className={cn("flex flex-col items-center gap-0.5 rounded-lg border-2 border-ink px-1 py-1.5 text-[11px] font-bold", type === item.value ? "bg-ink text-white" : "bg-white text-ink hover:bg-butter-soft")}
                 >
-                  {t.icon}
-                  {t.label}
+                  {item.icon}
+                  {t(item.label)}
                 </button>
               ))}
             </div>
           </fieldset>
 
           {type !== "histogram" && (
-            <Field label={type === "scatter" ? "X (number)" : type === "pie" ? "Slices (category)" : "X axis (category or date)"} htmlFor="ch-x">
+            <Field label={type === "scatter" ? msg("X (number)") : type === "pie" ? msg("Slices (category)") : msg("X axis (category or date)")} htmlFor="ch-x">
               <select id="ch-x" className={sel} value={x} onChange={(e) => setX(Number(e.target.value))}>
                 {colOptions}
               </select>
@@ -226,18 +229,18 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
           )}
 
           {singleY ? (
-            <Field label={type === "scatter" ? "Y (number)" : type === "histogram" ? "Number column" : "Value"} htmlFor="ch-y">
+            <Field label={type === "scatter" ? msg("Y (number)") : type === "histogram" ? msg("Number column") : msg("Value")} htmlFor="ch-y">
               <select id="ch-y" className={sel} value={usedYs[0] ?? ""} onChange={(e) => setYs([Number(e.target.value)])}>
-                {!usedYs.length && <option value="">Choose…</option>}
+                {!usedYs.length && <option value="">{t("Choose…")}</option>}
                 {table.headers.map((h, i) => (numericSet.has(i) ? <option key={i} value={i}>{h}</option> : null))}
               </select>
             </Field>
           ) : (
             agg !== "count" && (
               <fieldset>
-                <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">Values (up to 8)</legend>
+                <legend className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-ink-soft">{t("Values (up to 8)")}</legend>
                 <div className="kp-scroll max-h-[120px] space-y-0.5 overflow-auto rounded-lg border-2 border-ink p-1.5">
-                  {d.numeric.length === 0 && <p className="text-xs text-ink-muted">No number columns found. Set Summary to Count rows.</p>}
+                  {d.numeric.length === 0 && <p className="text-xs text-ink-muted">{t("No number columns found. Set Summary to Count rows.")}</p>}
                   {d.numeric.map((c) => (
                     <label key={c} className="flex cursor-pointer items-center gap-2 rounded px-1 text-xs text-ink hover:bg-cream">
                       <input
@@ -258,29 +261,29 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
 
           {type !== "scatter" && type !== "histogram" && (
             <div className="grid grid-cols-2 gap-2">
-              <Field label="Summary" htmlFor="ch-agg">
+              <Field label={msg("Summary")} htmlFor="ch-agg">
                 <select id="ch-agg" className={sel} value={agg} onChange={(e) => setAgg(e.target.value as Agg)}>
-                  <option value="sum">Sum</option>
-                  <option value="avg">Average</option>
-                  <option value="count">Count rows</option>
-                  <option value="min">Min</option>
-                  <option value="max">Max</option>
+                  <option value="sum">{t("Sum")}</option>
+                  <option value="avg">{t("Average")}</option>
+                  <option value="count">{t("Count rows")}</option>
+                  <option value="min">{t("Min")}</option>
+                  <option value="max">{t("Max")}</option>
                 </select>
               </Field>
-              <Field label="Sort" htmlFor="ch-sort">
+              <Field label={msg("Sort")} htmlFor="ch-sort">
                 <select id="ch-sort" className={sel} value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-                  <option value="original">File order</option>
-                  <option value="x">By X (A→Z, dates)</option>
-                  <option value="value-desc">Largest first</option>
-                  <option value="value-asc">Smallest first</option>
+                  <option value="original">{t("File order")}</option>
+                  <option value="x">{t("By X (A→Z, dates)")}</option>
+                  <option value="value-desc">{t("Largest first")}</option>
+                  <option value="value-asc">{t("Smallest first")}</option>
                 </select>
               </Field>
-              <Field label={type === "pie" ? "Slices" : "Show"} htmlFor="ch-top">
+              <Field label={type === "pie" ? msg("Slices") : msg("Show")} htmlFor="ch-top">
                 <select id="ch-top" className={sel} value={top} onChange={(e) => setTop(Number(e.target.value))}>
-                  {type !== "pie" && <option value={0}>All</option>}
+                  {type !== "pie" && <option value={0}>{t("All")}</option>}
                   {[5, 8, 10, 15, 20, 30, 50].map((n) => (
                     <option key={n} value={n}>
-                      {type === "pie" ? `${n} + Other` : `First ${n}`}
+                      {type === "pie" ? t("{count} + Other", { count: n }) : t("First {count}", { count: n })}
                     </option>
                   ))}
                 </select>
@@ -288,33 +291,33 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
             </div>
           )}
           {type === "histogram" && (
-            <Field label="Bins" htmlFor="ch-bins">
+            <Field label={msg("Bins")} htmlFor="ch-bins">
               <input id="ch-bins" type="number" min={2} max={100} value={bins} onChange={(e) => setBins(Math.max(2, Math.min(100, Number(e.target.value) || 20)))} className={`${sel} w-24 font-mono`} />
             </Field>
           )}
 
-          <Field label="Title" htmlFor="ch-title">
+          <Field label={msg("Title")} htmlFor="ch-title">
             <TextInput id="ch-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={defaultTitle} />
           </Field>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="X label" htmlFor="ch-xl">
+            <Field label={msg("X label")} htmlFor="ch-xl">
               <TextInput id="ch-xl" value={xLabel} onChange={(e) => setXLabel(e.target.value)} />
             </Field>
-            <Field label="Y label" htmlFor="ch-yl">
+            <Field label={msg("Y label")} htmlFor="ch-yl">
               <TextInput id="ch-yl" value={yLabel} onChange={(e) => setYLabel(e.target.value)} />
             </Field>
           </div>
           <div className="flex flex-col gap-1.5">
             {type === "pie" ? (
-              <Checkbox id="ch-pielabels" label="Percent labels on slices" checked={pieLabels} onChange={setPieLabels} />
+              <Checkbox id="ch-pielabels" label={msg("Percent labels on slices")} checked={pieLabels} onChange={setPieLabels} />
             ) : (
-              <Checkbox id="ch-values" label="Value labels" checked={values} onChange={setValues} />
+              <Checkbox id="ch-values" label={msg("Value labels")} checked={values} onChange={setValues} />
             )}
-            {type !== "pie" && <Checkbox id="ch-grid" label="Gridlines" checked={grid} onChange={setGrid} />}
-            {type === "bar" && <Checkbox id="ch-horiz" label="Horizontal bars" checked={horizontal} onChange={setHorizontal} />}
+            {type !== "pie" && <Checkbox id="ch-grid" label={msg("Gridlines")} checked={grid} onChange={setGrid} />}
+            {type === "bar" && <Checkbox id="ch-horiz" label={msg("Horizontal bars")} checked={horizontal} onChange={setHorizontal} />}
           </div>
           <SegmentedControl
-            label="Size"
+            label={msg("Size")}
             size="sm"
             value={size}
             onChange={setSize}
@@ -322,7 +325,7 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
               { value: "wide", label: "16:9" },
               { value: "slide", label: "HD" },
               { value: "square", label: "1:1" },
-              { value: "small", label: "Small" },
+              { value: "small", label: msg("Small") },
             ]}
           />
         </div>
@@ -340,9 +343,9 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
                   value={view}
                   onChange={setView}
                   options={[
-                    { value: "chart", label: "Chart", icon: <ImageIcon size={12} /> },
-                    { value: "table", label: "Table", icon: <Table2 size={12} /> },
-                    { value: "templates", label: "Styles", icon: <LayoutTemplate size={12} /> },
+                    { value: "chart", label: msg("Chart"), icon: <ImageIcon size={12} /> },
+                    { value: "table", label: msg("Table"), icon: <Table2 size={12} /> },
+                    { value: "templates", label: msg("Styles"), icon: <LayoutTemplate size={12} /> },
                   ]}
                 />
               </div>
@@ -352,19 +355,19 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
                   value={view === "templates" ? "chart" : view}
                   onChange={setView}
                   options={[
-                    { value: "chart", label: "Chart", icon: <ImageIcon size={12} /> },
-                    { value: "table", label: "Table", icon: <Table2 size={12} /> },
+                    { value: "chart", label: msg("Chart"), icon: <ImageIcon size={12} /> },
+                    { value: "table", label: msg("Table"), icon: <Table2 size={12} /> },
                   ]}
                 />
               </div>
               <DownloadButton data={svg} fileName={`${base}.svg`} mime="image/svg+xml" label="SVG" />
               <DownloadButton data={png} fileName={`${base}.png`} label="PNG" primary className="!px-2.5 !py-1 !text-xs" />
-              <CopyButton text={svg} label="Copy SVG" className="hidden sm:inline-flex" />
+              <CopyButton text={svg} label={msg("Copy SVG")} className="hidden sm:inline-flex" />
             </>
           }
         >
-          {error && <Notice tone="warning">{error}</Notice>}
-          {model && model.skipped > 0 && <p className="text-[11px] text-ink-muted">{num(model.skipped, 0)} cells weren&apos;t numbers and were left out.</p>}
+          {error && <Notice tone="warning">{t(error)}</Notice>}
+          {model && model.skipped > 0 && <p className="text-[11px] text-ink-muted">{t("Cells that weren't numbers and were left out: {count}.", { count: num(model.skipped, 0) })}</p>}
           {model && view === "chart" && (
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-lg border border-ink/15 bg-white p-1">
               {/* The SVG is generated by renderSvg from escaped text only. */}
@@ -375,13 +378,13 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
           {view === "templates" && (
             <div className="kp-scroll min-h-0 flex-1 overflow-auto pr-1">
               <TemplateGallery
-                title="Chart style templates"
+                title={msg("Chart style templates")}
                 templates={CHART_TEMPLATES}
                 selectedId={templateId}
                 onSelect={applyTemplate}
                 columns="grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
                 previewClassName="aspect-[8/5]"
-                renderPreview={(t) => <TemplateThumb template={t} />}
+                renderPreview={(tpl) => <TemplateThumb template={tpl} />}
               />
             </div>
           )}
@@ -392,16 +395,17 @@ function Maker({ src, initialType }: { src: CsvSourceState; initialType: ChartTy
 }
 
 function ModelTable({ model }: { model: ChartModel }) {
+  const t = useT();
   let head: string[] = [];
   let rows: string[][] = [];
   if (model.kind === "series") {
-    head = ["Category", ...model.series.map((s) => s.name)];
+    head = [t("Category"), ...model.series.map((s) => s.name)];
     rows = model.categories.map((c, i) => [c, ...model.series.map((s) => (Number.isFinite(s.values[i]) ? short(s.values[i]) : "—"))]);
   } else if (model.kind === "hist") {
-    head = ["From", "To", "Count"];
+    head = [t("From"), t("To"), t("Count")];
     rows = model.bins.map((b) => [short(b.x0), short(b.x1), String(b.count)]);
   } else {
-    head = ["Row", model.xName, model.yName];
+    head = [t("Row"), model.xName, model.yName];
     rows = model.points.slice(0, 1000).map((p) => [p.label, String(p.x), String(p.y)]);
   }
   return (
