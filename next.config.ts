@@ -169,8 +169,14 @@ const ALTERNATIVE_PAGES: Record<string, string> = {
  */
 const LANG_ALT = PREFIXED_LOCALES.join("|");
 const NOT_A_PAGE = `(?!(?:en|${LANG_ALT})(?:/|$)|api/|og/|sitemap/|tool-search/|_next/)`;
+/** A first path segment no page can have: one containing a dot, or a common scanner target. */
+const PROBE = `(?:[^/]*\\.[^/]*|wp-[^/]*|phpmyadmin|cgi-bin)(?:/.*)?`;
 
 const nextConfig: NextConfig = {
+  // CI type-checks every push as its own step (`npx tsc --noEmit`, .github/workflows) before
+  // building, so `next build` skips its second run. On this project that run needs ~1.9 GB and
+  // pushed build containers past Node's default heap (out-of-memory during "Running TypeScript").
+  typescript: { ignoreBuildErrors: true },
   turbopack: {
     resolveAlias: {
       // Use JSZip's prebuilt browser bundle. Its source build pulls in Node's
@@ -252,6 +258,11 @@ const nextConfig: NextConfig = {
     return {
       // After files, so public/ files, sitemaps and other root routes are served as they are.
       afterFiles: [
+        // Bot probes (/wp-login.php, /.env, /es/xmlrpc.php, /wp-admin/…). No page slug has a dot,
+        // and real files were matched before these rules, so such paths go straight to the prebuilt
+        // 404 page. Otherwise each one renders a tool-route 404 that is cached per URL (ISR writes).
+        { source: `/:path(${NOT_A_PAGE}${PROBE})`, destination: "/_not-found" },
+        { source: `/:lang(${LANG_ALT})/:path(${PROBE})`, destination: "/_not-found" },
         { source: "/", destination: "/en" },
         { source: `/:path(${NOT_A_PAGE}.+)`, destination: "/en/:path" },
       ],

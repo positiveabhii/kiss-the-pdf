@@ -6,14 +6,11 @@ import Script from "next/script";
 import { baseOpenGraph } from "@/lib/og";
 import { PwaClient } from "@/components/pwa/pwa-client";
 import { THEME_COLOR, themeInitScript } from "@/lib/theme";
-import { buildToolIndex } from "@/config/tool-index";
-import { packToolIndex } from "@/config/tool-index-pack";
 import { ToolIndexProvider } from "@/components/tool-index-provider";
 import { jsonLd } from "@/lib/json-ld";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/schema";
 import { LOCALES, LOCALE_INFO } from "@/i18n/locales";
 import { getLocale } from "@/i18n/server";
-import { shellCatalog } from "@/i18n/scoped";
 import { I18nProvider } from "@/i18n/client";
 
 // Display: chunky grotesque for headings. Body: friendly geometric sans.
@@ -101,8 +98,6 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const info = LOCALE_INFO[locale];
-  // Only the strings shared client components show; tool pages add their own (src/i18n/scoped.ts).
-  const catalog = await shellCatalog(locale);
   const script = locale in scriptFonts ? scriptFonts[locale as keyof typeof scriptFonts].style.fontFamily : undefined;
   // Latin text (brand, file names) keeps the site faces; the script font covers the rest.
   const fontStyle = script
@@ -120,8 +115,9 @@ export default async function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdSite) }} />
       </head>
       <body className={`${body.className} ${body.variable} ${display.variable} antialiased`} style={fontStyle}>
-        <I18nProvider locale={locale} catalog={catalog}>
-          <ToolIndexProvider value={packToolIndex(await buildToolIndex(locale))}>
+        {/* Interface strings and the tool list load as static files (scripts/gen-client-data.mjs), not inside every page. */}
+        <I18nProvider locale={locale}>
+          <ToolIndexProvider>
             {children}
             <PwaClient />
           </ToolIndexProvider>

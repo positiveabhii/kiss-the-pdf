@@ -1,16 +1,22 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, use, useContext, useEffect, useMemo, useState } from "react";
 import type { ToolIndex, ToolSearchData } from "@/config/tool-index";
 import { unpackToolIndex, type PackedToolIndex } from "@/config/tool-index-pack";
 import { useLocale } from "@/i18n/client";
+import { loadClientData } from "@/i18n/client-data";
 
 const EMPTY: ToolIndex = { tools: [], variantPaths: [], prompts: [] };
 const ToolIndexContext = createContext<ToolIndex>(EMPTY);
 
-/** Makes the lightweight tool list (see config/tool-index.ts) available to client components. It arrives packed (config/tool-index-pack.ts). */
-export function ToolIndexProvider({ value, children }: { value: PackedToolIndex; children: React.ReactNode }) {
-  const index = useMemo(() => unpackToolIndex(value), [value]);
+/**
+ * Makes the lightweight tool list (see config/tool-index.ts) available to client components.
+ * It's a static file per language (scripts/gen-client-data.mjs, packed as in config/tool-index-pack.ts),
+ * downloaded once rather than embedded in every page. Must sit inside I18nProvider.
+ */
+export function ToolIndexProvider({ children }: { children: React.ReactNode }) {
+  const packed = use(loadClientData<PackedToolIndex>(`index.${useLocale()}`));
+  const index = useMemo(() => unpackToolIndex(packed), [packed]);
   return <ToolIndexContext.Provider value={index}>{children}</ToolIndexContext.Provider>;
 }
 

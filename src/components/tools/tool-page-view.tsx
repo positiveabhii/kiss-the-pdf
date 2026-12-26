@@ -28,7 +28,7 @@ import { DEFAULT_LOCALE, LOCALE_INFO, localizePath } from "@/i18n/locales";
 import { applyToolTranslation, loadToolTranslations } from "@/i18n/tool-content";
 import type { Translate } from "@/i18n/format";
 import { I18nExtend } from "@/i18n/client";
-import { toolCatalog } from "@/i18n/scoped";
+import { toolScope } from "@/i18n/scoped";
 
 /**
  * A tool page: structured data, the top bar (category and short tool name),
@@ -275,7 +275,7 @@ export async function ToolPageView({
       {/* Canvas: the tool, centred in the available space */}
       <div className="flex flex-1 items-center justify-center px-3 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4">
         <div className="w-full max-w-6xl">
-          <I18nExtend catalog={await toolCatalog(locale, baseId)}>
+          <I18nExtend scope={toolScope(baseId)}>
             {pdfToolIds.has(baseId) ? (
               <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
                 <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />

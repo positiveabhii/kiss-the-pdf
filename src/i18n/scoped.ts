@@ -1,7 +1,4 @@
-import type { Locale } from "./locales";
-import type { Catalog } from "./format";
-import { loadCatalog } from "./catalogs";
-import scopes from "./catalog/_scopes.json";
+import { areaScopeName, pageScopeName } from "./scope-names";
 import type { ToolLoaders } from "@/features/tools/types";
 import { organizationTools } from "@/features/tools/organization/registry";
 import { pagesTools } from "@/features/tools/pages/registry";
@@ -33,12 +30,13 @@ import { videoTools } from "@/features/tools/video/registry";
 import { focusTools } from "@/features/tools/focus/registry";
 
 /*
- * The interface strings a page sends to the browser. A full catalog is over a
- * megabyte, so the root layout ships only the shell (header, sidebar, search,
- * shared components) and each tool page adds the strings its tool can show.
- * Which string belongs where is computed by scripts/i18n-extract.mjs from the
- * import graph (src/i18n/catalog/_scopes.json). Server Components keep using
- * the full catalog through getT().
+ * Which interface strings the browser loads for a page. A full catalog is over a
+ * megabyte, so the root layout loads only the shell (header, sidebar, search,
+ * shared components) and each tool page adds its tool area's strings. Which
+ * string belongs where is computed by scripts/i18n-extract.mjs from the import
+ * graph (src/i18n/catalog/_scopes.json); scripts/gen-client-data.mjs writes one
+ * static file per scope and language, which <I18nExtend scope> loads. Server
+ * Components keep using the full catalog through getT().
  */
 
 const AREAS: Record<string, ToolLoaders> = {
@@ -75,42 +73,12 @@ const AREAS: Record<string, ToolLoaders> = {
 const toolArea = new Map<string, string>();
 for (const [area, loaders] of Object.entries(AREAS)) for (const id of Object.keys(loaders)) if (!toolArea.has(id)) toolArea.set(id, area);
 
-const areaKeys = scopes.areas as Record<string, string[]>;
-
-function pick(catalog: Catalog, keys: readonly string[]): Catalog {
-  const out: Catalog = {};
-  for (const k of keys) if (catalog[k] !== undefined) out[k] = catalog[k];
-  return out;
+/** The scope for a tool's interface strings (its area). Unknown ids get every tool string. */
+export function toolScope(toolId: string): string {
+  return areaScopeName(toolArea.get(toolId));
 }
 
-const cache = new Map<string, Catalog>();
-
-async function cached(locale: Locale, name: string, keys: () => readonly string[]): Promise<Catalog> {
-  if (locale === "en") return {};
-  const id = `${locale}:${name}`;
-  let c = cache.get(id);
-  if (!c) {
-    c = pick(await loadCatalog(locale), keys());
-    cache.set(id, c);
-  }
-  return c;
-}
-
-const pageKeys = scopes.pages as Record<string, string[]>;
-
-/** Strings for a client component that lives in a route folder, by its path under src/app (no extension). */
-export function pageCatalog(locale: Locale, path: string): Promise<Catalog> {
-  return cached(locale, `page:${path}`, () => pageKeys[path] ?? []);
-}
-
-/** Strings every page needs in the browser. */
-export function shellCatalog(locale: Locale): Promise<Catalog> {
-  return cached(locale, "shell", () => scopes.shell);
-}
-
-/** Strings a tool's interface needs, on top of the shell. Unknown ids get every tool string. */
-export function toolCatalog(locale: Locale, toolId: string): Promise<Catalog> {
-  const area = toolArea.get(toolId);
-  if (area && areaKeys[area]) return cached(locale, `area:${area}`, () => areaKeys[area]);
-  return cached(locale, "areas", () => Object.values(areaKeys).flat());
+/** The scope for a client component that lives in a route folder, by its path under src/app (no extension). */
+export function pageScope(path: string): string {
+  return pageScopeName(path);
 }

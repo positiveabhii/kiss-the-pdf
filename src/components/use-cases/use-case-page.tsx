@@ -17,7 +17,7 @@ import { DEFAULT_LOCALE, localizePath } from "@/i18n/locales";
 import { applyToolTranslation, loadToolTranslations } from "@/i18n/tool-content";
 import type { Translate } from "@/i18n/format";
 import { I18nExtend } from "@/i18n/client";
-import { toolCatalog } from "@/i18n/scoped";
+import { toolScope } from "@/i18n/scoped";
 
 /** JSON-LD for a use-case page: the app, the page (with its verification date), breadcrumbs, steps and FAQs. */
 function jsonLd(u: UseCase, t: Translate, homeUrl: string) {
@@ -122,7 +122,7 @@ export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
 
       <section aria-label={tool.name} className="kp-card p-3 sm:p-5">
         <ToolPreviewProvider value={{ kind: valueKindFor(tool.id, tool.category), tone: style.soft, caption: copy.h1 }}>
-          <I18nExtend catalog={await toolCatalog(locale, tool.id)}>
+          <I18nExtend scope={toolScope(tool.id)}>
             <ToolRenderer toolId={tool.id} toolProps={u.tool_props} />
           </I18nExtend>
         </ToolPreviewProvider>

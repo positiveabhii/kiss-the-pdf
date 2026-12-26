@@ -16,7 +16,7 @@ import { NEW_TAB } from "@/lib/new-tab";
 import { localizedMetadata } from "@/i18n/page-meta";
 import { getLocale, getT } from "@/i18n/server";
 import { I18nExtend } from "@/i18n/client";
-import { pageCatalog } from "@/i18n/scoped";
+import { pageScope } from "@/i18n/scoped";
 import { localizePath } from "@/i18n/locales";
 import { loadToolTranslations } from "@/i18n/tool-content";
 
@@ -56,7 +56,7 @@ export default async function AllToolsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <BreadcrumbJsonLd trail={[{ name: t("All tools"), path: "/tools" }]} />
-      <I18nExtend catalog={await pageCatalog(locale, "[lang]/(app)/tools/tool-directory")}>
+      <I18nExtend scope={pageScope("[lang]/(app)/tools/tool-directory")}>
         <ToolDirectory searchData={await buildToolSearchData(locale)} />
       </I18nExtend>
 

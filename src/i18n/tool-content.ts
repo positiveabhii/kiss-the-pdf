@@ -27,22 +27,13 @@ export type ToolTranslation = Partial<
 
 export type ToolTranslations = Record<string, ToolTranslation>;
 
-const loaders: Record<Exclude<Locale, "en">, () => Promise<{ default: ToolTranslations }>> = {
-  es: () => import("./content/es.json"),
-  pt: () => import("./content/pt.json"),
-  fr: () => import("./content/fr.json"),
-  de: () => import("./content/de.json"),
-  it: () => import("./content/it.json"),
-  id: () => import("./content/id.json"),
-  tr: () => import("./content/tr.json"),
-  ru: () => import("./content/ru.json"),
-  ja: () => import("./content/ja.json"),
-  zh: () => import("./content/zh.json"),
-  ar: () => import("./content/ar.json"),
-  hi: () => import("./content/hi.json"),
-  bn: () => import("./content/bn.json"),
-  ta: () => import("./content/ta.json"),
-};
+/**
+ * Loads ./content/<locale>.json. The path is built from the language code on purpose: the bundler
+ * still includes every file, but TypeScript doesn't parse and type each multi-megabyte
+ * JSON (with fixed paths, type-checking all languages peaked at 2.7 GB and ran builds
+ * out of memory).
+ */
+const load = (locale: Exclude<Locale, "en">): Promise<{ default: ToolTranslations }> => import(`./content/${locale}.json`);
 
 const cache = new Map<Locale, Promise<ToolTranslations>>();
 
@@ -50,7 +41,7 @@ export function loadToolTranslations(locale: Locale): Promise<ToolTranslations> 
   if (locale === "en") return Promise.resolve({});
   let p = cache.get(locale);
   if (!p) {
-    p = loaders[locale]().then((m) => m.default as ToolTranslations);
+    p = load(locale).then((m) => m.default as ToolTranslations);
     cache.set(locale, p);
   }
   return p;
