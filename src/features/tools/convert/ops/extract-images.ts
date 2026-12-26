@@ -20,7 +20,7 @@ import { msg } from "@/i18n/msg";
  * Find the images embedded in a PDF (image XObjects, including those nested
  * in Form XObjects) and get them out without re-rendering pages:
  *
- *  - JPEG streams (/DCTDecode) are written out byte-for-byte as .jpg.
+ *  - JPEGs stay byte-for-byte unless a soft mask requires a PNG.
  *  - Flate / uncompressed images in Gray, RGB, CMYK, Indexed or ICC color
  *    are decoded here and written as PNG (with the soft mask as alpha).
  *  - Anything else (JPEG 2000, JBIG2, CCITT fax, LZW, Lab, Separation…) is
@@ -450,7 +450,12 @@ function isDct(filters: string[]): boolean {
 
 export async function extractImages(
   doc: PDFDocument,
-  opts: { minSize?: number; onProgress?: (i: number, n: number) => void; signal?: AbortSignal } = {}
+  opts: {
+    minSize?: number;
+    onProgress?: (i: number, n: number) => void;
+    signal?: AbortSignal;
+    decodeJpeg?: (data: Uint8Array, width: number, height: number) => Promise<Uint8Array>;
+  } = {}
 ): Promise<ExtractionResult> {
   const minSize = opts.minSize ?? 0;
   const all = findImages(doc);
@@ -468,7 +473,8 @@ export async function extractImages(
       skippedTiny++;
       continue;
     }
-    const fp = fingerprint(img);
+    // Identical colour streams can be drawn with different transparency masks.
+    const fp = img.hasSoftMask && isDct(img.filters) ? img.key : fingerprint(img);
     const dup = seen.get(fp);
     if (dup) {
       duplicates++;
@@ -487,6 +493,20 @@ export async function extractImages(
         data,
         note: img.hasSoftMask ? msg("JPEG (original) · transparency mask not included") : msg("JPEG (original)"),
       };
+      if (img.hasSoftMask && opts.decodeJpeg) {
+        try {
+          const alpha = await decodeSoftMask(doc, img);
+          if (alpha) {
+            const rgba = await opts.decodeJpeg(data, img.width, img.height);
+            for (let j = 0; j < alpha.length; j++) rgba[j * 4 + 3] = alpha[j];
+            out.data = await encodePngRaw(rgba, img.width, img.height, 4);
+            out.ext = "png";
+            out.note = msg("PNG · JPEG + transparency");
+          }
+        } catch {
+          // Keep the original JPEG and warning if either stream is unreadable.
+        }
+      }
       images.push(out);
       seen.set(fp, out);
       continue;
