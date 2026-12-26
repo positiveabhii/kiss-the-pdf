@@ -230,15 +230,30 @@ function resourcesOf(insp: Inspector, dict: PDFDict, inherited: PDFDict | undefi
   return insp.lookupDict(dict.get(PDFName.of("Resources"))) ?? inherited;
 }
 
-/** Swap a stream's bytes and keep its dictionary, so the object stays the same object. */
+/**
+ * Swap a stream's bytes and keep its dictionary, so the object stays the same
+ * object.
+ *
+ * The new bytes go back in compressed. Writing them raw (the old behaviour)
+ * dropped `/Filter` and could grow a document many times over: a 4.5 KB file
+ * with one shared form object came out at 141 KB. Page content streams are
+ * already written back with `flateStream`, and a cleaned object is no different.
+ */
 function replaceStreamContents(doc: PDFDocument, ref: PDFRef, contents: Uint8Array): void {
   const stream = doc.context.lookup(ref);
   if (!(stream instanceof PDFStream)) return;
-  const dict = stream.dict.clone(doc.context);
-  dict.delete(PDFName.of("Filter"));
-  dict.delete(PDFName.of("DecodeParms"));
-  dict.set(PDFName.of("Length"), doc.context.obj(contents.length));
-  doc.context.assign(ref, PDFRawStream.of(dict, contents));
+  const next = doc.context.flateStream(contents);
+  const replaced = new Set(["Filter", "DecodeParms", "Length"]);
+  for (const [key, value] of stream.dict.entries()) {
+    if (!replaced.has(key.decodeText())) next.dict.set(key, value);
+  }
+  doc.context.assign(ref, next);
+}
+
+/** What an object held, kept so later pages can report it after it is cleaned. */
+interface ObjectMemory {
+  findings: { kind: FindingKind; detail: string }[];
+  issues: string[];
 }
 
 /**
@@ -254,6 +269,7 @@ function walkFormXObjects(
   seen: Set<string>,
   findings: Finding[],
   issues: PageScanIssue[],
+  memory: Map<string, ObjectMemory>,
   removeFrom?: PDFDocument
 ): void {
   const xobjects = resources ? insp.lookupDict(resources.get(PDFName.of("XObject"))) : undefined;
@@ -266,15 +282,29 @@ function walkFormXObjects(
     seen.add(value.tag);
     const name = key.decodeText();
     const inner = resourcesOf(insp, stream.dict, resources);
+    // A shared object is walked once and then cleaned, so a later page would
+    // find nothing in it. Report what it held on the first page it was seen on,
+    // so scanning and removing list the same pages.
+    const remembered = memory.get(value.tag);
+    if (remembered) {
+      for (const f of remembered.findings) findings.push({ page: pageNo, kind: f.kind, detail: f.detail });
+      for (const message of remembered.issues) issues.push({ page: pageNo, message });
+      walkFormXObjects(insp, inner, pageNo, seen, findings, issues, memory, removeFrom);
+      continue;
+    }
     let content: Uint8Array;
     let ops: COp[];
     try {
       content = decodeStream(insp.document, value);
       ops = parseContent(content);
     } catch {
-      issues.push({ page: pageNo, message: msg("An embedded object on this page couldn't be read, so it was left as is.") });
+      const message = msg("An embedded object on this page couldn't be read, so it was left as is.");
+      issues.push({ page: pageNo, message });
+      memory.set(value.tag, { findings: [], issues: [message] });
       continue;
     }
+    const held: ObjectMemory = { findings: [], issues: [] };
+    memory.set(value.tag, held);
     const { spans, unbalanced } = findSpans(ops, inner, insp);
     if (unbalanced) {
       issues.push({
@@ -286,14 +316,18 @@ function walkFormXObjects(
     for (const s of spans) {
       const fix = balanceFix(ops, s);
       if (!fix.safe) {
-        issues.push({ page: pageNo, message: `${s.detail} in object /${name} couldn't be removed safely (it splits a text block).` });
+        const message = `${s.detail} in object /${name} couldn't be removed safely (it splits a text block).`;
+        issues.push({ page: pageNo, message });
+        held.issues.push(message);
         continue;
       }
-      findings.push({ page: pageNo, kind: s.kind, detail: `${s.detail} in object /${name}` });
+      const detail = `${s.detail} in object /${name}`;
+      findings.push({ page: pageNo, kind: s.kind, detail });
+      held.findings.push({ kind: s.kind, detail });
       cuts.push({ start: s.start, end: s.end, replacement: fix.replacement });
     }
     if (removeFrom && cuts.length) replaceStreamContents(removeFrom, value, spliceRanges(content, cuts));
-    walkFormXObjects(insp, inner, pageNo, seen, findings, issues, removeFrom);
+    walkFormXObjects(insp, inner, pageNo, seen, findings, issues, memory, removeFrom);
   }
 }
 
@@ -312,6 +346,9 @@ async function scanAndMaybeRemove(
   const pages = doc.getPages();
   const findings: Finding[] = [];
   const issues: PageScanIssue[] = [];
+
+  // What each form object held, by object tag, shared across pages.
+  const objectMemory = new Map<string, ObjectMemory>();
 
   // How many pages share each content stream (pdf-lib shares q/Q wrappers).
   const useCount = new Map<string, number>();
@@ -378,7 +415,16 @@ async function scanAndMaybeRemove(
       }
     }
     // 4. Form XObjects the page draws, and whatever those draw in turn.
-    walkFormXObjects(insp, page.node.Resources(), pageNo, new Set<string>(), findings, issues, remove ? doc : undefined);
+    walkFormXObjects(
+      insp,
+      page.node.Resources(),
+      pageNo,
+      new Set<string>(),
+      findings,
+      issues,
+      objectMemory,
+      remove ? doc : undefined
+    );
 
     onProgress?.(pageNo, pages.length);
   }
