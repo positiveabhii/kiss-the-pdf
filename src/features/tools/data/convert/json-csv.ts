@@ -36,6 +36,23 @@ export function parseJsonInput(text: string, t: Translate = EN): { value: unknow
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
+// Keep exact keys for column selection, including names that look like generated headers.
+function arrayHeaders(head: unknown[], width: number): string[] {
+  const reserved = new Set(head);
+  const used = new Set<string>();
+  const nextSuffix = new Map<string, number>();
+  return Array.from({ length: width }, (_, i) => {
+    const h = head[i];
+    const base = typeof h === "string" && h ? h : `column_${i + 1}`;
+    let name = base;
+    let n = nextSuffix.get(base) ?? 2;
+    while (used.has(name) || (name !== h && reserved.has(name))) name = `${base} (${n++})`;
+    nextSuffix.set(base, n);
+    used.add(name);
+    return name;
+  });
+}
+
 /**
  * Turns any JSON value into a list of records:
  * array of objects → as is; array of primitives → { value }; object whose
@@ -47,7 +64,8 @@ export function toRecords(value: unknown, t: Translate = EN): { records: Record<
     if (!value.length) throw new Error(t("The array is empty, so there are no rows to convert."));
     if (value.every(Array.isArray)) {
       const [head, ...rest] = value as unknown[][];
-      const names = head.map((h, i) => (typeof h === "string" && h ? h : `column_${i + 1}`));
+      const width = rest.reduce((max, row) => Math.max(max, row.length), head.length);
+      const names = arrayHeaders(head, width);
       return {
         records: rest.map((r) => Object.fromEntries(names.map((n, i) => [n, r[i]]))),
         note: t("Array of arrays: the first inner array was used as the header row."),
