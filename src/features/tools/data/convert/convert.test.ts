@@ -98,6 +98,27 @@ describe("jsonToCsv", () => {
     expect(jsonToCsv('[["n","v"],["a",1]]', { newline: "\n" }).output).toBe("n,v\na,1");
   });
 
+  it("keeps both values under repeated array headers", () => {
+    const input = '[["item","price","price"],["Tea",3,4]]';
+    expect(jsonToCsv(input, { newline: "\n" }).output).toBe("item,price,price (2)\nTea,3,4");
+  });
+
+  it("keeps cells past the header and avoids collisions with generated names", () => {
+    const input = '[["column_2",""],["Tea",3],["Coffee",4,0],["Milk"]]';
+    expect(jsonToCsv(input, { newline: "\n" }).output).toBe("column_2,column_2 (2),column_3\nTea,3,\nCoffee,4,0\nMilk,,");
+  });
+
+  it("preserves exact column names when selecting or excluding them", () => {
+    const input = '[["Price","price","tax "],[12,15,3]]';
+    expect(jsonToCsv(input, { columns: ["price"], newline: "\n" }).output).toBe("price\n15");
+    expect(jsonToCsv(input, { exclude: ["tax "], newline: "\n" }).output).toBe("Price,price\n12,15");
+  });
+
+  it("leaves explicit names available when generating earlier headers", () => {
+    const input = '[["","column_1","price","price","price (2)"],[0,1,2,3,4]]';
+    expect(jsonToCsv(input, { newline: "\n" }).output).toBe("column_1 (2),column_1,price,price (3),price (2)\n0,1,2,3,4");
+  });
+
   it("picks columns, delimiter, quoting and BOM", () => {
     const r = jsonToCsv('[{"a":1,"b":"x","c":3}]', { columns: ["c", "b"], delimiter: ";", quote: "all", bom: true, newline: "\n" });
     expect(r.output).toBe('\uFEFF"c";"b"\n"3";"x"');
