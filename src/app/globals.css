@@ -932,3 +932,15 @@ pre.bg-ink,
 html:is([lang="ar"], [lang="hi"], [lang="bn"], [lang="ta"], [lang="ja"], [lang="zh-Hans"]) * {
   letter-spacing: 0 !important;
 }
+
+/* Icons drawn from the sprite (src/components/icons/sprite-icon.tsx): lucide's look. */
+@layer base {
+  svg.i {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+}

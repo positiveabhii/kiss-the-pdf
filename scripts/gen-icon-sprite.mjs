@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Writes public/generated/icons.svg: one <symbol> per tool icon (the lucide
+ * Writes public/i/<content hash>.svg: one <symbol> per tool icon (the lucide
  * icons src/components/layout/tool-icon-map.ts names) plus the UI icons repeated
  * in long lists. <SpriteIcon> (src/components/icons/sprite-icon.tsx) points at it
  * with <use>, so a page carries ~60 bytes per icon instead of each icon's full
  * SVG (the tool directory alone had 1,100 of them), and the browser downloads the
- * shapes once. next.config.ts versions its URL by content. Runs before dev and build.
+ * shapes once. next.config.ts finds the file and passes its URL to the app. Runs
+ * before dev and build.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
@@ -37,8 +38,9 @@ const symbols = Object.entries(icons)
   });
 
 const sprite = `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join("")}</svg>`;
-mkdirSync(join(root, "public/generated"), { recursive: true });
-writeFileSync(join(root, "public/generated/icons.svg"), sprite);
-const hash = createHash("sha256").update(sprite).digest("hex").slice(0, 10);
-writeFileSync(join(root, "public/generated/icons.version"), hash);
-console.log(`gen-icon-sprite: ${symbols.length} icons, ${(sprite.length / 1024).toFixed(0)} KB (${hash})`);
+const hash = createHash("sha256").update(sprite).digest("hex").slice(0, 8);
+const dir = join(root, "public/i");
+rmSync(dir, { recursive: true, force: true });
+mkdirSync(dir, { recursive: true });
+writeFileSync(join(dir, `${hash}.svg`), sprite);
+console.log(`gen-icon-sprite: ${symbols.length} icons, ${(sprite.length / 1024).toFixed(0)} KB → public/i/${hash}.svg`);

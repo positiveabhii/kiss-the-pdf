@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { PREFIXED_LOCALES } from "./src/i18n/locales";
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, USER_CODE_CONTENT_SECURITY_POLICY, USER_CODE_PATHS } from "./src/lib/security-headers";
 
@@ -173,13 +173,13 @@ const NOT_A_PAGE = `(?!(?:en|${LANG_ALT})(?:/|$)|api/|og/|sitemap/|tool-search/|
 /** A first path segment no page can have: one containing a dot, or a common scanner target. */
 const PROBE = `(?:[^/]*\\.[^/]*|wp-[^/]*|phpmyadmin|cgi-bin)(?:/.*)?`;
 
-/** The icon sprite's content version (scripts/gen-icon-sprite.mjs writes both files before dev and build). */
+/** The icon sprite, named by its content (scripts/gen-icon-sprite.mjs writes it before dev and build). */
 function iconSpriteUrl(): string {
   try {
-    return `/generated/icons.svg?v=${readFileSync("public/generated/icons.version", "utf8").trim()}`;
-  } catch {
-    return "/generated/icons.svg";
-  }
+    const file = readdirSync("public/i").find((name) => name.endsWith(".svg"));
+    if (file) return `/i/${file}`;
+  } catch {}
+  return "/i/icons.svg";
 }
 
 const nextConfig: NextConfig = {
@@ -212,8 +212,8 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Security-Policy", value: USER_CODE_CONTENT_SECURITY_POLICY }],
       })),
       {
-        // Files written at build time; their URLs carry a content version, so they never go stale.
-        source: "/generated/:file*",
+        // The icon sprite: its file name is its content hash, so it never goes stale.
+        source: "/i/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
