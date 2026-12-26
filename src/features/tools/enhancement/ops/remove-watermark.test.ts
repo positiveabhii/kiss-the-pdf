@@ -111,4 +111,36 @@ describe("watermarks inside form XObjects", () => {
 
     expect(scan.findings.map((f) => f.page)).toEqual([1, 2]);
   });
+
+  it("reports the same pages whether it scans or removes a shared object", async () => {
+    const doc = await PDFDocument.create();
+    const form = addForm(doc, WATERMARK);
+    addPage(doc, { Fm1: form });
+    addPage(doc, { Fm1: form });
+
+    const bytes = await doc.save();
+    const scan = await scanWatermarks(bytes);
+    const result = await removeWatermarks(bytes);
+
+    expect(scan.findings.map((f) => f.page)).toEqual([1, 2]);
+    expect(result.findings.map((f) => f.page)).toEqual(scan.findings.map((f) => f.page));
+  });
+
+  it("writes a cleaned object back compressed", async () => {
+    const doc = await PDFDocument.create();
+    const bulk = Array.from({ length: 4000 }, (_, i) => `q 1 0 0 1 ${i % 100} 0 cm 0 0 1 1 re f Q`).join("\n");
+    const form = addForm(doc, `${WATERMARK}\n${bulk}`);
+    addPage(doc, { Fm1: form });
+    addPage(doc, { Fm1: form });
+
+    const before = await doc.save();
+    const result = await removeWatermarks(before);
+
+    const cleaned = await PDFDocument.load(result.bytes);
+    const xobjects = cleaned.getPages()[0].node.Resources()!.lookup(PDFName.of("XObject")) as PDFDict;
+    const stream = cleaned.context.lookup(xobjects.get(PDFName.of("Fm1"))) as PDFStream;
+
+    expect(stream.dict.get(PDFName.of("Filter"))?.toString()).toBe("/FlateDecode");
+    expect(result.bytes.length).toBeLessThan(20_000);
+  });
 });
