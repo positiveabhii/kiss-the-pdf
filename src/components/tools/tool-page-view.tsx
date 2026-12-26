@@ -1,5 +1,4 @@
 import { Info } from "lucide-react";
-import { ToolIcon } from "@/components/layout/tool-icon";
 import { siteConfig } from "@/config/site";
 import { pdfToolIds } from "@/config/tools";
 import { toolVariants, type ToolVariant } from "@/config/tool-variants";
@@ -8,26 +7,22 @@ import { categoryStyle } from "@/config/category-style";
 import { categoryHref } from "@/config/categories";
 import { tools } from "@/config/tools";
 import { getGuideForTool } from "@/content/guides";
-import { ToolRenderer } from "@/features/tools/ToolRenderer";
 import { AI_COVERAGE } from "@/features/tools/ai-kit/coverage";
 import { valueKindFor } from "@/components/brand/value-art";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import type { ToolDefinition } from "@/types";
-import { LanguageMenu } from "@/components/i18n/language-menu";
-import { FavoriteStar, MobileNavButton, RelatedMenu } from "./tool-topbar";
+import { ToolTopbar } from "./tool-topbar";
+import { ToolMount } from "./tool-mount";
 import { ToolAbout, type AboutStep } from "./tool-about";
-import { ToolPreviewProvider } from "./tool-preview-context";
 import { jsonLd } from "@/lib/json-ld";
 import { authorRef, publisherRef } from "@/lib/schema";
 import { browserRequirements } from "@/lib/tool-tech";
 import { toolDates } from "@/lib/tool-dates";
-import { AiButton } from "@/features/tools/ai-kit/AiButton";
 import { categoryLabel, categoryName } from "@/config/category-copy";
 import { getLocale, getT } from "@/i18n/server";
 import { DEFAULT_LOCALE, LOCALE_INFO, localizePath } from "@/i18n/locales";
 import { applyToolTranslation, loadToolTranslations } from "@/i18n/tool-content";
 import type { Translate } from "@/i18n/format";
-import { I18nExtend } from "@/i18n/client";
 import { toolScope } from "@/i18n/scoped";
 
 /**
@@ -217,41 +212,15 @@ export async function ToolPageView({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdFaq) }} />
       )}
       {/* Editor top bar: category, short tool name, favorite, related, about. The H1 is the first row of the first screen below. */}
-      <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">
-        <MobileNavButton />
-        <span className={`kp-tile hidden h-11 w-11 shrink-0 rounded-xl sm:inline-flex ${style.tile}`}>
-          <ToolIcon name={toolConfig.icon} size={20} strokeWidth={2.2} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{t(categoryLabel(toolConfig.category))}</p>
-          <p className="mt-1 truncate font-display text-[17px] font-extrabold uppercase leading-none tracking-tight text-ink sm:text-[19px]">
-            {toolConfig.name}
-          </p>
-        </div>
-        <FavoriteStar toolId={baseId} name={toolConfig.name} />
-        <div className="hidden sm:block">
-          <RelatedMenu related={relatedTools.map((t) => ({ name: t.name, href: t.href }))} />
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <LanguageMenu className="hidden sm:block" />
-          <a
-            href="#about-tool"
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-sm font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
-          >
-            <Info size={16} aria-hidden="true" />
-            <span className="sm:hidden">{t("About")}</span>
-            <span className="hidden sm:inline">{t("About & FAQ")}</span>
-          </a>
-          <span
-            className="hidden h-9 items-center gap-2 rounded-lg border-2 border-ink bg-mint px-3 font-mono text-[12px] font-bold uppercase tracking-wider text-ink shadow-chunky-sm lg:flex"
-            title={t("This tool runs in your browser. Nothing is uploaded.")}
-          >
-            <span className="h-2.5 w-2.5 rounded-full border-2 border-ink" aria-hidden="true" />
-            {t("Local")}
-          </span>
-          <AiButton />
-        </div>
-      </div>
+      <ToolTopbar
+        toolId={baseId}
+        name={toolConfig.name}
+        icon={toolConfig.icon}
+        tileClass={style.tile}
+        categoryLabel={t(categoryLabel(toolConfig.category))}
+        related={relatedTools.map((t) => ({ name: t.name, href: t.href }))}
+        labels={{ about: t("About"), aboutFaq: t("About & FAQ"), local: t("Local"), localTitle: t("This tool runs in your browser. Nothing is uploaded.") }}
+      />
 
       {/* First screen: the tool, centred in the space under the top bar, with the status bar pinned to its bottom. */}
       <div className="flex min-h-[calc(100dvh-62px)] flex-col">
@@ -275,15 +244,12 @@ export async function ToolPageView({
       {/* Canvas: the tool, centred in the available space */}
       <div className="flex flex-1 items-center justify-center px-3 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4">
         <div className="w-full max-w-6xl">
-          <I18nExtend scope={toolScope(baseId)}>
-            {pdfToolIds.has(baseId) ? (
-              <ToolPreviewProvider value={{ kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description }}>
-                <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
-              </ToolPreviewProvider>
-            ) : (
-              <ToolRenderer toolId={baseId} toolProps={variant?.toolProps} />
-            )}
-          </I18nExtend>
+          <ToolMount
+            scope={toolScope(baseId)}
+            toolId={baseId}
+            toolProps={variant?.toolProps}
+            preview={pdfToolIds.has(baseId) ? { kind: valueKindFor(baseId, toolConfig.category), tone: style.soft, caption: toolConfig.description } : undefined}
+          />
         </div>
       </div>
 

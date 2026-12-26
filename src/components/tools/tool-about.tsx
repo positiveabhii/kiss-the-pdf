@@ -14,6 +14,7 @@ import { NEW_TAB } from "@/lib/new-tab";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALE_INFO } from "@/i18n/locales";
 import { rich } from "@/i18n/rich";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 export type AboutStep = { name: string; text: string };
 export type AboutFaq = { question: string; answer: string };
@@ -290,7 +291,7 @@ export async function ToolAbout({
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center justify-between gap-2">
                           <span className="font-display text-[15.5px] font-extrabold tracking-tight text-ink">{rt.name}</span>
-                          <ArrowRight size={15} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                          <SpriteIcon name="ArrowRight" size={15} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                         </span>
                         <span className="mt-1 block text-[13px] leading-relaxed text-ink-soft">{rt.description}</span>
                       </span>

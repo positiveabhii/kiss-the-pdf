@@ -14,6 +14,7 @@ import { getAllTemplates, templatePath } from "@/lib/templates";
 import { getLocale, getT } from "@/i18n/server";
 import { msg } from "@/i18n/msg";
 import { applyToolTranslation, loadToolTranslations } from "@/i18n/tool-content";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -204,7 +205,7 @@ export async function Toolbox() {
                   <span className="block font-display text-[16px] font-extrabold uppercase leading-none tracking-tight">{label}</span>
                   <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{countLabel}</span>
                 </span>
-                <ArrowRight size={16} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <SpriteIcon name="ArrowRight" size={16} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <div className="flex flex-1 flex-col gap-2.5 p-3">
                 <p className="text-[13px] leading-relaxed text-ink-soft">{t(categoryBlurb(cat))}</p>

@@ -2,7 +2,6 @@
 
 import { usePagePath, useT } from "@/i18n/client";
 import Link from "@/i18n/link";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ToolIndexEntry } from "@/config/tool-index";
 import { CATEGORY_STYLE, categoryStyle } from "@/config/category-style";
 import { categoryHref, categorySlug } from "@/config/categories";
@@ -10,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { toolIcon } from "./tool-icon";
 import { categoryName } from "@/config/category-copy";
 import { NEW_TAB } from "@/lib/new-tab";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 interface SidebarGroupProps {
   title: string;
@@ -105,7 +105,7 @@ export function SidebarGroup({ title, tools, isCollapsed, isOpen, onOpenChange, 
           aria-label={t("{name} list", { name: toolsLabel })}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
-          {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+          <SpriteIcon name={expanded ? "ChevronDown" : "ChevronRight"} size={14} />
         </button>
       </div>
 

@@ -2,7 +2,10 @@
 
 import Link from "@/i18n/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, Shuffle, Star } from "lucide-react";
+import { ChevronDown, Info, Menu, Shuffle, Star } from "lucide-react";
+import { ToolIcon } from "@/components/layout/tool-icon";
+import { LanguageMenu } from "@/components/i18n/language-menu";
+import { AiButton } from "@/features/tools/ai-kit/AiButton";
 import { recordRecentTool, toggleFavoriteTool, useToolPrefs } from "@/lib/tool-prefs";
 import { cn } from "@/lib/utils";
 import { NEW_TAB } from "@/lib/new-tab";
@@ -83,6 +86,65 @@ export function RelatedMenu({ related }: { related: { name: string; href: string
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The tool page's top bar. One client component (rather than one per control)
+ * so the page carries a single client reference for it; the server passes the
+ * translated labels in.
+ */
+export function ToolTopbar({
+  toolId,
+  name,
+  icon,
+  tileClass,
+  categoryLabel,
+  related,
+  labels,
+}: {
+  toolId: string;
+  name: string;
+  icon?: string;
+  tileClass: string;
+  categoryLabel: string;
+  related: { name: string; href: string }[];
+  labels: { about: string; aboutFaq: string; local: string; localTitle: string };
+}) {
+  return (
+    <div className="sticky top-0 z-20 flex h-[62px] shrink-0 items-center gap-3 border-b-2 border-ink bg-white px-3 sm:px-5">
+      <MobileNavButton />
+      <span className={`kp-tile hidden h-11 w-11 shrink-0 rounded-xl sm:inline-flex ${tileClass}`}>
+        <ToolIcon name={icon} size={20} strokeWidth={2.2} aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-ink-muted">{categoryLabel}</p>
+        <p className="mt-1 truncate font-display text-[17px] font-extrabold uppercase leading-none tracking-tight text-ink sm:text-[19px]">{name}</p>
+      </div>
+      <FavoriteStar toolId={toolId} name={name} />
+      <div className="hidden sm:block">
+        <RelatedMenu related={related} />
+      </div>
+      <div className="ml-auto flex items-center gap-2">
+        <LanguageMenu className="hidden sm:block" />
+        <a
+          href="#about-tool"
+          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-sm font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+        >
+          <Info size={16} aria-hidden="true" />
+          <span className="sm:hidden">{labels.about}</span>
+          <span className="hidden sm:inline">{labels.aboutFaq}</span>
+        </a>
+        <span
+          className="hidden h-9 items-center gap-2 rounded-lg border-2 border-ink bg-mint px-3 font-mono text-[12px] font-bold uppercase tracking-wider text-ink shadow-chunky-sm lg:flex"
+          title={labels.localTitle}
+        >
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-ink" aria-hidden="true" />
+          {labels.local}
+        </span>
+        <AiButton />
+      </div>
     </div>
   );
 }

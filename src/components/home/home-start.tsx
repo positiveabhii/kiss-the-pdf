@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, type ReactNode } from "react";
 import Link from "@/i18n/link";
-import { ChevronLeft, ChevronRight, GitPullRequest, LayoutGrid, Search, Star } from "lucide-react";
+import { ChevronLeft, GitPullRequest, LayoutGrid, Search, Star } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
 import type { ToolIndexEntry } from "@/config/tool-index";
 import { useToolIndex } from "@/components/tool-index-provider";
@@ -15,6 +15,7 @@ import { NEW_TAB } from "@/lib/new-tab";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
 import { rich } from "@/i18n/rich";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 /** The jobs people start with most, across the whole toolbox: PDF first, then the main tools beyond it. */
 const START_TILES = [
@@ -146,7 +147,7 @@ export function HomeStart({ toolCount, toolCountLabel, repo, drop }: { toolCount
               <ChevronLeft size={18} />
             </button>
             <button type="button" onClick={() => scrollRow(1)} aria-label={t("Scroll right")} className="kp-tile h-9 w-9 rounded-full bg-white">
-              <ChevronRight size={18} />
+              <SpriteIcon name="ChevronRight" size={18} />
             </button>
           </div>
         </div>

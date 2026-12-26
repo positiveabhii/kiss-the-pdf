@@ -23,11 +23,19 @@ const AI_CRAWLERS = [
   "CCBot",
 ];
 
+/**
+ * SEO-tool and data-mining crawlers. They crawl every page in every language
+ * (each a render and a cache write on the host) and send no visitors.
+ * Search engines and the AI crawlers above stay allowed.
+ */
+const NO_VISITOR_CRAWLERS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "BLEXBot", "DataForSeoBot", "serpstatbot", "Barkrowler", "Bytespider"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: ["/api/"] },
       { userAgent: AI_CRAWLERS, allow: "/", disallow: ["/api/"] },
+      { userAgent: NO_VISITOR_CRAWLERS, disallow: "/" },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
     host: siteConfig.url,

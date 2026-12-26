@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/i18n/link";
-import { ArrowRight, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { ToolIcon } from "@/components/layout/tool-icon";
@@ -11,6 +11,7 @@ import type { ToolIndexEntry } from "@/config/tool-index";
 import { categoryLabel } from "@/config/category-copy";
 import { NEW_TAB } from "@/lib/new-tab";
 import { useT } from "@/i18n/client";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 
 function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
@@ -35,7 +36,7 @@ function ToolChip({ tool: source }: { tool: ToolIndexEntry }) {
         <span className="block truncate font-display text-[15px] font-extrabold text-ink">{tool.name}</span>
         <span className="block truncate text-xs font-semibold text-ink-muted">{t(categoryLabel(tool.category))}</span>
       </span>
-      <ArrowRight size={15} className="shrink-0 text-ink" aria-hidden="true" />
+      <SpriteIcon name="ArrowRight" size={15} className="shrink-0 text-ink" />
     </Link>
   );
 }

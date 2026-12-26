@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
 import { PREFIXED_LOCALES } from "./src/i18n/locales";
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, USER_CODE_CONTENT_SECURITY_POLICY, USER_CODE_PATHS } from "./src/lib/security-headers";
 
@@ -172,7 +173,17 @@ const NOT_A_PAGE = `(?!(?:en|${LANG_ALT})(?:/|$)|api/|og/|sitemap/|tool-search/|
 /** A first path segment no page can have: one containing a dot, or a common scanner target. */
 const PROBE = `(?:[^/]*\\.[^/]*|wp-[^/]*|phpmyadmin|cgi-bin)(?:/.*)?`;
 
+/** The icon sprite's content version (scripts/gen-icon-sprite.mjs writes both files before dev and build). */
+function iconSpriteUrl(): string {
+  try {
+    return `/generated/icons.svg?v=${readFileSync("public/generated/icons.version", "utf8").trim()}`;
+  } catch {
+    return "/generated/icons.svg";
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_ICON_SPRITE: iconSpriteUrl() },
   // CI type-checks every push as its own step (`npx tsc --noEmit`, .github/workflows) before
   // building, so `next build` skips its second run. On this project that run needs ~1.9 GB and
   // pushed build containers past Node's default heap (out-of-memory during "Running TypeScript").
@@ -200,6 +211,11 @@ const nextConfig: NextConfig = {
         source,
         headers: [{ key: "Content-Security-Policy", value: USER_CODE_CONTENT_SECURITY_POLICY }],
       })),
+      {
+        // Files written at build time; their URLs carry a content version, so they never go stale.
+        source: "/generated/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       {
         // The service worker must never be served stale, or updates stall.
         source: "/sw.js",

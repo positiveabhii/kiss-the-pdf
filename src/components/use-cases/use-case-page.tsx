@@ -5,8 +5,7 @@ import { authorRef, publisherRef } from "@/lib/schema";
 import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { categoryStyle } from "@/config/category-style";
-import { ToolRenderer } from "@/features/tools/ToolRenderer";
-import { ToolPreviewProvider } from "@/components/tools/tool-preview-context";
+import { ToolMount } from "@/components/tools/tool-mount";
 import { valueKindFor } from "@/components/brand/value-art";
 import { GuideText, guidePlainText } from "@/components/guides/guide-text";
 import { Breadcrumbs, SectionHeading, TagChip } from "@/components/article/article-parts";
@@ -16,7 +15,6 @@ import { getLocale, getT } from "@/i18n/server";
 import { DEFAULT_LOCALE, localizePath } from "@/i18n/locales";
 import { applyToolTranslation, loadToolTranslations } from "@/i18n/tool-content";
 import type { Translate } from "@/i18n/format";
-import { I18nExtend } from "@/i18n/client";
 import { toolScope } from "@/i18n/scoped";
 
 /** JSON-LD for a use-case page: the app, the page (with its verification date), breadcrumbs, steps and FAQs. */
@@ -121,11 +119,12 @@ export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
       </header>
 
       <section aria-label={tool.name} className="kp-card p-3 sm:p-5">
-        <ToolPreviewProvider value={{ kind: valueKindFor(tool.id, tool.category), tone: style.soft, caption: copy.h1 }}>
-          <I18nExtend scope={toolScope(tool.id)}>
-            <ToolRenderer toolId={tool.id} toolProps={u.tool_props} />
-          </I18nExtend>
-        </ToolPreviewProvider>
+        <ToolMount
+          scope={toolScope(tool.id)}
+          toolId={tool.id}
+          toolProps={u.tool_props}
+          preview={{ kind: valueKindFor(tool.id, tool.category), tone: style.soft, caption: copy.h1 }}
+        />
       </section>
 
       <section id="official-requirement" className="scroll-mt-20 space-y-4">

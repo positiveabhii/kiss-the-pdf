@@ -7,7 +7,7 @@ import { useToolIndex } from "@/components/tool-index-provider";
 import type { ToolSearchData } from "@/config/tool-index";
 import { matchesToolQuery } from "@/lib/tool-search";
 import { ToolCategory } from "@/types";
-import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
+import { Search, ShieldCheck } from "lucide-react";
 import { categoryStyle } from "@/config/category-style";
 import { CATEGORIES } from "@/config/categories";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ import { OfflineSaveCard } from "@/components/pwa/offline-save-card";
 import { NEW_TAB } from "@/lib/new-tab";
 import { rich } from "@/i18n/rich";
 import { useT } from "@/i18n/client";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 const CATEGORY_IDS: ToolCategory[] = CATEGORIES;
 
@@ -153,7 +154,7 @@ export function ToolDirectory({ searchData }: { searchData: ToolSearchData }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="truncate font-display text-[15px] font-extrabold tracking-tight text-ink">{tool.name}</h3>
-                    <ArrowUpRight size={16} className="shrink-0 text-ink-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                    <SpriteIcon name="ArrowUpRight" size={16} className="shrink-0 text-ink-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft">{searchData[tool.id]?.description}</p>
                 </div>

@@ -2,13 +2,14 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ClipboardPaste, FileText, ImageIcon, Plus, X } from "lucide-react";
+import { ClipboardPaste, FileText, ImageIcon, Plus, X } from "lucide-react";
 import { useToolIndex } from "@/components/tool-index-provider";
 import { categoryStyle } from "@/config/category-style";
 import { toolIcon } from "@/components/layout/tool-icon";
 import { setPendingFiles } from "@/lib/file-handoff";
 import { cn } from "@/lib/utils";
 import { useLocalizePath, useT } from "@/i18n/client";
+import { SpriteIcon } from "@/components/icons/sprite-icon";
 
 const PDF_TOOLS = ["compress-pdf", "edit-pdf", "draw-signature", "split-pdf", "redact-pdf", "protect-pdf", "pdf-to-jpg", "rotate-pdf", "page-numbers", "pdf-to-txt", "chat-with-pdf", "organize-pdf"];
 const MULTI_PDF_TOOLS = ["merge-pdf", ...PDF_TOOLS];
@@ -118,7 +119,7 @@ export function UniversalDrop() {
                       <Icon size={15} strokeWidth={2.2} />
                     </span>
                     <span className="flex-1 truncate font-display text-[13px] font-extrabold text-ink">{tool.name}</span>
-                    <ArrowRight size={14} className="shrink-0 text-ink" />
+                    <SpriteIcon name="ArrowRight" size={14} className="shrink-0 text-ink" />
                   </button>
                 </li>
               );
