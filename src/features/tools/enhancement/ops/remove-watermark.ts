@@ -307,10 +307,9 @@ function walkFormXObjects(
     memory.set(value.tag, held);
     const { spans, unbalanced } = findSpans(ops, inner, insp);
     if (unbalanced) {
-      issues.push({
-        page: pageNo,
-        message: msg("A watermark section inside an embedded object isn't properly closed, so it was left in place."),
-      });
+      const message = msg("A watermark section inside an embedded object isn't properly closed, so it was left in place.");
+      issues.push({ page: pageNo, message });
+      held.issues.push(message);
     }
     const cuts: { start: number; end: number; replacement?: string }[] = [];
     for (const s of spans) {

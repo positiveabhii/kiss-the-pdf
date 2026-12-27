@@ -126,6 +126,22 @@ describe("watermarks inside form XObjects", () => {
     expect(result.findings.map((f) => f.page)).toEqual(scan.findings.map((f) => f.page));
   });
 
+  it("reports an unbalanced object on every page that draws it", async () => {
+    // No EMC: the section inside the object is never closed, so the object is
+    // left in place and the warning belongs to every page that draws it - a
+    // later page replays the object from memory instead of parsing it again.
+    const unbalanced = "/Artifact <</Subtype /Watermark>> BDC q 0 0 10 10 re f Q";
+    const doc = await PDFDocument.create();
+    const form = addForm(doc, unbalanced);
+    addPage(doc, { Fm1: form });
+    addPage(doc, { Fm1: form });
+
+    const scan = await scanWatermarks(await doc.save());
+
+    const pages = scan.issues.filter((i) => i.message.includes("isn't properly closed")).map((i) => i.page);
+    expect(pages).toEqual([1, 2]);
+  });
+
   it("writes a cleaned object back compressed", async () => {
     const doc = await PDFDocument.create();
     const bulk = Array.from({ length: 4000 }, (_, i) => `q 1 0 0 1 ${i % 100} 0 cm 0 0 1 1 re f Q`).join("\n");
