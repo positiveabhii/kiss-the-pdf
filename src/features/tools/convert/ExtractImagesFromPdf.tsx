@@ -20,6 +20,21 @@ const TINY = 16;
 
 type Named = ExtractedImage & { fileName: string };
 
+async function decodeJpeg(data: Uint8Array, width: number, height: number): Promise<Uint8Array> {
+  const bitmap = await createImageBitmap(new Blob([data as BlobPart], { type: "image/jpeg" }), { imageOrientation: "none" });
+  try {
+    if (bitmap.width !== width || bitmap.height !== height) throw new Error("JPEG dimensions do not match");
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(bitmap, 0, 0);
+    return new Uint8Array(ctx.getImageData(0, 0, width, height).data.buffer);
+  } finally {
+    bitmap.close();
+  }
+}
+
 function Gallery({ images }: { images: Named[] }) {
   const t = useT();
   const urls = useMemo(
@@ -87,13 +102,13 @@ export default function ExtractImagesFromPdf() {
             label={t("Skip tiny images (smaller than {size}×{size} px — usually bullets, lines and spacers)", { size: TINY })}
           />
           <Notice>
-            {t("This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.")}
+            {t("This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.")}
           </Notice>
         </div>
       )}
       run={async ({ file, bytes, onProgress, signal }) => {
         const doc = await loadPdf(bytes);
-        const result = await extractImages(doc, { minSize: skipTiny ? TINY : 0, onProgress, signal });
+        const result = await extractImages(doc, { minSize: skipTiny ? TINY : 0, onProgress, signal, decodeJpeg });
         const { images: viaPdfJs, failed } = await decodePendingWithPdfJs(bytes, result.pending, signal);
         const raw: ExtractedImage[] = [];
         let unreadable = 0;
