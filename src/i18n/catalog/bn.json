@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "এই ছবিটি খোলা যায়নি।",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "এই প্রাইভেট কী পাসওয়ার্ড-সুরক্ষিত। আগে ডিক্রিপ্ট করুন: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "প্রম্পটটি লিংক হিসেবে পাঠানোর জন্য খুব লম্বা। কপি করে নতুন Claude চ্যাটে পেস্ট করুন।",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "এটি PDF-এর ভেতরে রাখা ছবিগুলো মূল রেজোলিউশনে বের করে। JPEG ফটো বাইট-বাই-বাইট সেভ হয়; অন্য ছবি PNG হিসেবে সেভ হয়। পুরো পেজ ছবি হিসেবে চাইলে PDF থেকে JPG ব্যবহার করুন।",
  "This schedule never matches a real date (for example 30 February).": "এই সূচি কখনও কোনো আসল তারিখে মেলে না (যেমন 30 ফেব্রুয়ারি)।",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "এই সিক্রেট মাত্র {bits} bits। RFC 4226 অনুযায়ী অন্তত 128 bits দরকার; বেশিরভাগ সার্ভিস 160 ব্যবহার করে।",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "এই সিক্রেট {count} বাইট। RFC 7518-এ {alg}-এর জন্য অন্তত {min} বাইট দরকার; ছোট সিক্রেট যেকোনো টোকেন থেকে অফলাইনে ব্রুট-ফোর্স করা যায়।",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− বিয়োগ",
  "√2:1 A-series paper": "√2:1 A-সিরিজ কাগজ",
  "≈ 0.5 L per hour of activity": "≈ প্রতি ঘণ্টা কার্যকলাপে 0.5 L",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ পুরো ফাংশনের নাম মুছে দেয়। ধ্রুবক: π, e, phi, tau।"
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ পুরো ফাংশনের নাম মুছে দেয়। ধ্রুবক: π, e, phi, tau।",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "একটি এমবেড করা অবজেক্টের ভেতরের ওয়াটারমার্ক সেকশন ঠিকভাবে বন্ধ হয়নি, তাই সেটি রেখে দেওয়া হয়েছে।",
+ "An embedded object on this page couldn't be read, so it was left as is.": "এই পেজের একটি এমবেড করা অবজেক্ট পড়া যায়নি, তাই সেটি যেমন ছিল তেমনই রাখা হয়েছে।",
+ "PNG · JPEG + transparency": "PNG · JPEG + স্বচ্ছতা",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "এটি PDF-এর ভেতরে রাখা ছবিগুলো মূল রেজোলিউশনে বের করে। স্বচ্ছতা ছাড়া JPEG ফটো বাইট-বাই-বাইট সেভ হয়। স্বচ্ছতাসহ ছবি PNG হিসেবে সেভ হয়। পুরো পেজ ছবি হিসেবে চাইলে PDF থেকে JPG ব্যবহার করুন।"
 }

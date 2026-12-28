@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "Bu görsel açılamadı.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "Bu özel anahtar parola korumalı. Önce çözün: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "Bu istem bağlantı olarak gönderilemeyecek kadar uzun. Kopyalayıp yeni bir Claude sohbetine yapıştırın.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Bu araç, PDF içinde saklanan resimleri orijinal çözünürlükleriyle çıkarır. JPEG fotoğraflar bayt bayt aynı kaydedilir; diğer görseller PNG olarak kaydedilir. Bunun yerine tüm sayfaları yakalamak için PDF'ten JPG'ye aracını kullanın.",
  "This schedule never matches a real date (for example 30 February).": "Bu zamanlama gerçek bir tarihle hiç eşleşmez (örneğin 30 Şubat).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "Bu gizli anahtar yalnızca {bits} bit. RFC 4226 en az 128 bit gerektirir; çoğu hizmet 160 kullanır.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "Bu gizli anahtar {count} bayt. RFC 7518, {alg} için en az {min} bayt gerektirir; kısa gizli anahtarlar herhangi bir token'dan çevrimdışı kaba kuvvetle bulunabilir.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− Çıkar",
  "√2:1 A-series paper": "√2:1 A serisi kâğıt",
  "≈ 0.5 L per hour of activity": "≈ aktivite saati başına 0,5 L",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ tüm fonksiyon adlarını siler. Sabitler: π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ tüm fonksiyon adlarını siler. Sabitler: π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Gömülü bir nesnenin içindeki bir filigran bölümü düzgün kapatılmamış, bu yüzden yerinde bırakıldı.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "Bu sayfadaki gömülü bir nesne okunamadı, bu yüzden olduğu gibi bırakıldı.",
+ "PNG · JPEG + transparency": "PNG · JPEG + saydamlık",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Bu araç, PDF içinde saklanan resimleri orijinal çözünürlükleriyle çıkarır. Saydamlığı olmayan JPEG fotoğraflar bayt bayt aynı kaydedilir. Saydamlığı olan görseller PNG olarak kaydedilir. Bunun yerine tüm sayfaları yakalamak için PDF'ten JPG'ye aracını kullanın."
 }

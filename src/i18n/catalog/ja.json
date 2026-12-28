@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "この画像を開けませんでした。",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "この秘密鍵はパスワードで保護されています。先に復号してください：openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "このプロンプトは長すぎてリンクで送れません。コピーしてClaudeの新しいチャットに貼り付けてください。",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "PDF内に保存されている画像を元の解像度で取り出します。JPEG写真はそのままのバイトで保存し、その他の画像はPNGで保存します。ページ全体を取り込むには「PDFをJPGに変換」を使ってください。",
  "This schedule never matches a real date (for example 30 February).": "このスケジュールは実在する日付に一致しません（例：2月30日）。",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "このシークレットは{bits}ビットしかありません。RFC 4226は128ビット以上を必須としており、多くのサービスは160ビットを使っています。",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "このシークレットは{count}バイトです。RFC 7518は{alg}に{min}バイト以上を要求します。短いシークレットはどのトークンからもオフラインで総当たりされる可能性があります。",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− 減算",
  "√2:1 A-series paper": "√2:1 A判の紙",
  "≈ 0.5 L per hour of activity": "≈ 活動1時間につき0.5 L",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫は関数名をまとめて削除します。定数：π、e、phi、tau。"
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫は関数名をまとめて削除します。定数：π、e、phi、tau。",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "埋め込みオブジェクト内の透かしのセクションが正しく閉じられていないため、そのまま残しました。",
+ "An embedded object on this page couldn't be read, so it was left as is.": "このページの埋め込みオブジェクトを読み取れなかったため、そのまま残しました。",
+ "PNG · JPEG + transparency": "PNG・JPEG＋透明度",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "PDF内に保存されている画像を元の解像度で取り出します。透明部分のないJPEG写真はそのままのバイトで保存します。透明部分のある画像はPNGで保存します。ページ全体を取り込むには「PDFをJPGに変換」を使ってください。"
 }

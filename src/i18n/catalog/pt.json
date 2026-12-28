@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "Não foi possível abrir esta imagem.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "Esta chave privada é protegida por senha. Descriptografe antes: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "Este prompt é longo demais para enviar como link. Copie e cole em uma nova conversa do Claude.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Isto extrai as imagens armazenadas dentro do PDF, na resolução original. Fotos JPEG são salvas byte a byte; as demais, como PNG. Para capturar páginas inteiras, use PDF para JPG.",
  "This schedule never matches a real date (for example 30 February).": "Este agendamento nunca corresponde a uma data real (por exemplo, 30 de fevereiro).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "Este segredo tem apenas {bits} bits. A RFC 4226 exige pelo menos 128 bits; a maioria dos serviços usa 160.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "Este segredo tem {count} bytes. A RFC 7518 exige pelo menos {min} bytes para {alg}; segredos curtos podem ser quebrados offline por força bruta a partir de qualquer token.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− Subtrair",
  "√2:1 A-series paper": "√2:1 papel série A",
  "≈ 0.5 L per hour of activity": "≈ 0,5 L por hora de atividade",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ remove nomes de funções inteiros. Constantes: π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ remove nomes de funções inteiros. Constantes: π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Uma seção de marca d'água dentro de um objeto incorporado não está fechada corretamente e por isso foi mantida.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "Não foi possível ler um objeto incorporado desta página, por isso ele foi mantido como está.",
+ "PNG · JPEG + transparency": "PNG · JPEG + transparência",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Isto extrai as imagens armazenadas dentro do PDF, na resolução original. Fotos JPEG sem transparência são salvas byte a byte. Imagens com transparência são salvas como PNG. Para capturar páginas inteiras, use PDF para JPG."
 }

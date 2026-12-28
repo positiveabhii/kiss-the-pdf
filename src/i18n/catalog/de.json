@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "Dieses Bild konnte nicht geöffnet werden.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "Dieser private Schlüssel ist passwortgeschützt. Entschlüssle ihn zuerst: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "Dieser Prompt ist zu lang, um als Link gesendet zu werden. Kopiere ihn und füge ihn in einen neuen Claude-Chat ein.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Dies holt die in der PDF gespeicherten Bilder in ihrer Originalauflösung heraus. JPEG-Fotos werden Byte für Byte gespeichert; andere Bilder als PNG. Um stattdessen ganze Seiten zu erfassen, nutze PDF zu JPG.",
  "This schedule never matches a real date (for example 30 February).": "Dieser Zeitplan trifft nie auf ein echtes Datum zu (zum Beispiel 30. Februar).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "Dieses Secret hat nur {bits} Bit. RFC 4226 verlangt mindestens 128 Bit; die meisten Dienste verwenden 160.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "Dieses Geheimnis hat {count} Bytes. RFC 7518 verlangt für {alg} mindestens {min} Bytes; kurze Geheimnisse lassen sich offline aus jedem Token per Brute-Force knacken.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− Subtrahieren",
  "√2:1 A-series paper": "√2:1 Papier der A-Reihe",
  "≈ 0.5 L per hour of activity": "≈ 0,5 L pro Stunde Aktivität",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ entfernt ganze Funktionsnamen. Konstanten: π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ entfernt ganze Funktionsnamen. Konstanten: π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Ein Wasserzeichen-Abschnitt in einem eingebetteten Objekt ist nicht korrekt geschlossen und wurde daher belassen.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "Ein eingebettetes Objekt auf dieser Seite konnte nicht gelesen werden und wurde daher unverändert gelassen.",
+ "PNG · JPEG + transparency": "PNG · JPEG + Transparenz",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Dies holt die in der PDF gespeicherten Bilder in ihrer Originalauflösung heraus. JPEG-Fotos ohne Transparenz werden Byte für Byte gespeichert. Bilder mit Transparenz werden als PNG gespeichert. Um stattdessen ganze Seiten zu erfassen, nutze PDF zu JPG."
 }

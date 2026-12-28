@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "无法打开此图片。",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "此私钥有密码保护。请先解密：openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "此提示词太长，无法作为链接发送。请复制后粘贴到新的 Claude 对话中。",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "此工具按原始分辨率提取 PDF 内部存储的图片。JPEG 照片逐字节原样保存；其他图片保存为 PNG。如需截取整页，请使用 PDF 转 JPG。",
  "This schedule never matches a real date (for example 30 February).": "此调度永远不会匹配到真实日期（例如 2 月 30 日）。",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "此密钥只有 {bits} 位。RFC 4226 要求至少 128 位；大多数服务使用 160 位。",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "此密钥为 {count} 字节。RFC 7518 要求 {alg} 至少 {min} 字节；过短的密钥可从任一令牌离线暴力破解。",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− 减",
  "√2:1 A-series paper": "√2:1 A 系列纸张",
  "≈ 0.5 L per hour of activity": "≈ 每小时活动 0.5 L",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ 会删除整个函数名。常量：π、e、phi、tau。"
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ 会删除整个函数名。常量：π、e、phi、tau。",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "嵌入对象中的某个水印段落未正确闭合，因此予以保留。",
+ "An embedded object on this page couldn't be read, so it was left as is.": "无法读取此页上的某个嵌入对象，因此保持原样。",
+ "PNG · JPEG + transparency": "PNG · JPEG + 透明度",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "此工具按原始分辨率提取 PDF 内部存储的图片。不含透明度的 JPEG 照片逐字节原样保存。含透明度的图片保存为 PNG。如需截取整页，请使用 PDF 转 JPG。"
 }

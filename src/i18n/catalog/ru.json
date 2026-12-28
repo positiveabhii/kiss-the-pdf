@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "Не удалось открыть эту картинку.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "Этот закрытый ключ защищён паролем. Сначала расшифруйте: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "Этот промпт слишком длинный, чтобы отправить ссылкой. Скопируйте его и вставьте в новый чат Claude.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Извлекает картинки, хранящиеся внутри PDF, в исходном разрешении. Фото JPEG сохраняются байт в байт; остальные изображения — в PNG. Чтобы получить страницы целиком, используйте «PDF в JPG».",
  "This schedule never matches a real date (for example 30 February).": "Это расписание никогда не совпадает с реальной датой (например, 30 февраля).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "Длина этого секрета всего {bits} бит. RFC 4226 требует не менее 128 бит; большинство сервисов используют 160.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "В этом секрете {count} байт. RFC 7518 требует минимум {min} байт для {alg}; короткие секреты можно подобрать офлайн по любому токену.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− Вычесть",
  "√2:1 A-series paper": "Бумага серии A √2:1",
  "≈ 0.5 L per hour of activity": "≈ 0,5 л за час активности",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ удаляет названия функций целиком. Константы: π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ удаляет названия функций целиком. Константы: π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Раздел водяного знака внутри встроенного объекта не закрыт правильно, поэтому он оставлен на месте.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "Не удалось прочитать встроенный объект на этой странице, поэтому он оставлен как есть.",
+ "PNG · JPEG + transparency": "PNG · JPEG + прозрачность",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Извлекает картинки, хранящиеся внутри PDF, в исходном разрешении. Фото JPEG без прозрачности сохраняются байт в байт. Изображения с прозрачностью сохраняются в PNG. Чтобы получить страницы целиком, используйте «PDF в JPG»."
 }

@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "यह तस्वीर नहीं खुल सकी।",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "यह प्राइवेट key पासवर्ड से सुरक्षित है। पहले डिक्रिप्ट करें: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "यह प्रॉम्प्ट लिंक के रूप में भेजने के लिए बहुत लंबा है। इसे कॉपी करके नई Claude चैट में पेस्ट करें।",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "यह PDF के अंदर स्टोर की गई तस्वीरें उनके मूल रेज़ोल्यूशन पर निकालता है। JPEG फ़ोटो जस की तस सेव होती हैं; बाकी इमेज PNG में सेव होती हैं। पूरे पेज कैप्चर करने के लिए PDF to JPG इस्तेमाल करें।",
  "This schedule never matches a real date (for example 30 February).": "यह शेड्यूल किसी असली तारीख़ से कभी मेल नहीं खाता (जैसे 30 फ़रवरी)।",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "यह सीक्रेट सिर्फ़ {bits} बिट का है। RFC 4226 कम से कम 128 बिट माँगता है; ज़्यादातर सेवाएँ 160 इस्तेमाल करती हैं।",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "यह सीक्रेट {count} bytes का है। RFC 7518 के अनुसार {alg} के लिए कम से कम {min} bytes चाहिए; छोटे सीक्रेट किसी भी टोकन से ऑफ़लाइन brute-force हो सकते हैं।",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− घटाएँ",
  "√2:1 A-series paper": "√2:1 A-सीरीज़ पेपर",
  "≈ 0.5 L per hour of activity": "≈ हर घंटे की गतिविधि पर 0.5 L",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ पूरे फ़ंक्शन नाम हटाता है। अचर: π, e, phi, tau।"
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ पूरे फ़ंक्शन नाम हटाता है। अचर: π, e, phi, tau।",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "एक एम्बेड ऑब्जेक्ट के अंदर का वॉटरमार्क सेक्शन ठीक से बंद नहीं है, इसलिए उसे वहीं रहने दिया गया।",
+ "An embedded object on this page couldn't be read, so it was left as is.": "इस पेज का एक एम्बेड ऑब्जेक्ट पढ़ा नहीं जा सका, इसलिए उसे जैसा था वैसा ही छोड़ दिया गया।",
+ "PNG · JPEG + transparency": "PNG · JPEG + पारदर्शिता",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "यह PDF के अंदर स्टोर की गई तस्वीरें उनके मूल रेज़ोल्यूशन पर निकालता है। बिना पारदर्शिता वाली JPEG फ़ोटो जस की तस सेव होती हैं। पारदर्शिता वाली इमेज PNG में सेव होती हैं। पूरे पेज कैप्चर करने के लिए PDF to JPG इस्तेमाल करें।"
 }

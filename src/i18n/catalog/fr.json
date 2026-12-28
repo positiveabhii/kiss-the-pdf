@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "Impossible d’ouvrir cette image.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "Cette clé privée est protégée par mot de passe. Déchiffrez-la d’abord : openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "Ce prompt est trop long pour être envoyé sous forme de lien. Copiez-le et collez-le dans une nouvelle discussion Claude.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Ceci extrait les images stockées dans le PDF, à leur résolution d’origine. Les photos JPEG sont enregistrées à l’octet près ; les autres images sont enregistrées en PNG. Pour capturer les pages entières, utilisez PDF en JPG.",
  "This schedule never matches a real date (for example 30 February).": "Cette planification ne correspond jamais à une date réelle (par exemple le 30 février).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "Ce secret ne fait que {bits} bits. La RFC 4226 exige au moins 128 bits ; la plupart des services en utilisent 160.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "Ce secret fait {count} octets. La RFC 7518 exige au moins {min} octets pour {alg} ; les secrets courts peuvent être forcés hors ligne à partir de n’importe quel jeton.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− Soustraire",
  "√2:1 A-series paper": "√2:1 papier série A",
  "≈ 0.5 L per hour of activity": "≈ 0.5 L par heure d’activité",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ supprime les noms de fonction entiers. Constantes : π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ supprime les noms de fonction entiers. Constantes : π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Une section de filigrane dans un objet intégré n’est pas correctement fermée, elle a donc été laissée en place.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "Un objet intégré de cette page n’a pas pu être lu, il a donc été laissé tel quel.",
+ "PNG · JPEG + transparency": "PNG · JPEG + transparence",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Ceci extrait les images stockées dans le PDF, à leur résolution d’origine. Les photos JPEG sans transparence sont enregistrées à l’octet près. Les images avec transparence sont enregistrées en PNG. Pour capturer les pages entières, utilisez PDF en JPG."
 }

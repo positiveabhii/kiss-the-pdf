@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "Gambar ini tidak dapat dibuka.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "Kunci privat ini dilindungi kata sandi. Dekripsi dulu: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "Prompt ini terlalu panjang untuk dikirim sebagai tautan. Salin dan tempel ke chat Claude baru.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Ini mengambil gambar yang tersimpan di dalam PDF, pada resolusi aslinya. Foto JPEG disimpan byte demi byte; gambar lain disimpan sebagai PNG. Untuk menangkap seluruh halaman, gunakan PDF to JPG.",
  "This schedule never matches a real date (for example 30 February).": "Jadwal ini tidak pernah cocok dengan tanggal nyata (misalnya 30 Februari).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "Secret ini hanya {bits} bit. RFC 4226 mewajibkan minimal 128 bit; sebagian besar layanan memakai 160.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "Rahasia ini {count} byte. RFC 7518 mensyaratkan setidaknya {min} byte untuk {alg}; rahasia pendek bisa dibobol paksa secara offline dari token mana pun.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− Kurangi",
  "√2:1 A-series paper": "Kertas seri A √2:1",
  "≈ 0.5 L per hour of activity": "≈ 0,5 L per jam aktivitas",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ menghapus nama fungsi utuh. Konstanta: π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ menghapus nama fungsi utuh. Konstanta: π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Sebuah bagian watermark di dalam objek tersemat tidak ditutup dengan benar, jadi dibiarkan di tempatnya.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "Sebuah objek tersemat di halaman ini tidak dapat dibaca, jadi dibiarkan apa adanya.",
+ "PNG · JPEG + transparency": "PNG · JPEG + transparansi",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Ini mengambil gambar yang tersimpan di dalam PDF, pada resolusi aslinya. Foto JPEG tanpa transparansi disimpan byte demi byte. Gambar dengan transparansi disimpan sebagai PNG. Untuk menangkap seluruh halaman, gunakan PDF to JPG."
 }

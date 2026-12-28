@@ -12493,7 +12493,6 @@
  "This picture couldn't be opened.": "இந்தப் படத்தைத் திறக்க முடியவில்லை.",
  "This private key is password-protected. Decrypt it first: openssl pkcs8 -in key.pem -nocrypt -out plain.pem": "இந்தத் தனிச் சாவி கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது. முதலில் குறிவிலக்கவும்: openssl pkcs8 -in key.pem -nocrypt -out plain.pem",
  "This prompt is too long to send as a link. Copy it and paste it into a new Claude chat.": "இந்த prompt இணைப்பாக அனுப்ப மிக நீளமானது. அதை நகலெடுத்துப் புதிய Claude அரட்டையில் ஒட்டவும்.",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos are saved byte-for-byte; other images are saved as PNG. To capture whole pages instead, use PDF to JPG.": "இது PDF-க்குள் சேமிக்கப்பட்ட படங்களை அவற்றின் அசல் தெளிவுத்திறனில் வெளியெடுக்கிறது. JPEG புகைப்படங்கள் பைட்டுக்குப் பைட் சேமிக்கப்படுகின்றன; மற்ற படங்கள் PNG-ஆகச் சேமிக்கப்படுகின்றன. முழுப் பக்கங்களைப் பிடிக்க PDF-இலிருந்து JPG-ஐப் பயன்படுத்துங்கள்.",
  "This schedule never matches a real date (for example 30 February).": "இந்த அட்டவணை எந்த உண்மையான தேதியுடனும் பொருந்தாது (எடுத்துக்காட்டாக 30 பிப்ரவரி).",
  "This secret is only {bits} bits. RFC 4226 requires at least 128 bits; most services use 160.": "இந்த ரகசியம் {bits} பிட்கள் மட்டுமே. RFC 4226 குறைந்தது 128 பிட்களைக் கோருகிறது; பெரும்பாலான சேவைகள் 160 பயன்படுத்துகின்றன.",
  "This secret is {count} bytes. RFC 7518 requires at least {min} bytes for {alg}; short secrets can be brute-forced offline from any token.": "இந்த ரகசியம் {count} byte-கள். RFC 7518-இன்படி {alg}-க்குக் குறைந்தது {min} byte-கள் தேவை; குறுகிய ரகசியங்களை எந்த token-இலிருந்தும் ஆஃப்லைனில் brute-force செய்ய முடியும்.",
@@ -15578,5 +15577,9 @@
  "− Subtract": "− கழி",
  "√2:1 A-series paper": "√2:1 A-series காகிதம்",
  "≈ 0.5 L per hour of activity": "≈ ஒரு மணிநேரச் செயல்பாட்டுக்கு 0.5 L",
- "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ முழு function பெயர்களை அகற்றும். மாறிலிகள்: π, e, phi, tau."
+ "⌫ removes whole function names. Constants: π, e, phi, tau.": "⌫ முழு function பெயர்களை அகற்றும். மாறிலிகள்: π, e, phi, tau.",
+ "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "பதிக்கப்பட்ட பொருளுக்குள் உள்ள ஒரு watermark பகுதி சரியாக மூடப்படவில்லை, எனவே அது அப்படியே விடப்பட்டது.",
+ "An embedded object on this page couldn't be read, so it was left as is.": "இந்தப் பக்கத்தில் உள்ள ஒரு பதிக்கப்பட்ட பொருளைப் படிக்க முடியவில்லை, எனவே அது அப்படியே விடப்பட்டது.",
+ "PNG · JPEG + transparency": "PNG · JPEG + ஒளிஊடுருவல்",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "இது PDF-க்குள் சேமிக்கப்பட்ட படங்களை அவற்றின் அசல் தெளிவுத்திறனில் வெளியெடுக்கிறது. ஒளிஊடுருவல் இல்லாத JPEG புகைப்படங்கள் பைட்டுக்குப் பைட் சேமிக்கப்படுகின்றன. ஒளிஊடுருவல் உள்ள படங்கள் PNG-ஆகச் சேமிக்கப்படுகின்றன. முழுப் பக்கங்களைப் பிடிக்க PDF-இலிருந்து JPG-ஐப் பயன்படுத்துங்கள்."
 }
