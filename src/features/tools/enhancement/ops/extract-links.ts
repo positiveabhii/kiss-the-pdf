@@ -80,6 +80,31 @@ export function textLines(items: TextItemLike[]): string[] {
   return lines;
 }
 
+// Only join when a URL delimiter or path gives evidence of a wrap.
+// A plain word on the next line may just be the start of a sentence.
+function joinWrappedUrls(lines: string[]): string[] {
+  const joined: string[] = [];
+  for (const line of lines) {
+    const previous = joined.at(-1);
+    const tail = previous?.match(/\b(?:https?:\/\/|www\.)[^\s<>"'`{}|\\^]+$/i)?.[0];
+    const next = line.trimStart();
+    const head = next.split(/\s+/, 1)[0];
+    const separateLink = /^(?:https?:|www\.|mailto:|\/\/)/i.test(head) || head.includes("@");
+    if (
+      tail && !separateLink && (
+        /^[/?#&][\w%]/.test(head) ||
+        (/[=#]$/.test(tail) && /^[\w%]/.test(head)) ||
+        (/[/?&-]$/.test(tail) && /^[\w%][\w.%~-]*[/?#&=.-][\w%~-]/.test(head))
+      )
+    ) {
+      joined[joined.length - 1] += next;
+    } else {
+      joined.push(line);
+    }
+  }
+  return joined;
+}
+
 function canonical(u: string): string {
   return u.replace(/\/$/, "").toLowerCase();
 }
@@ -120,7 +145,7 @@ export async function extractLinks(
     }
     const tc = await page.getTextContent();
     const seen = new Set<string>();
-    for (const line of textLines(tc.items as TextItemLike[])) {
+    for (const line of joinWrappedUrls(textLines(tc.items as TextItemLike[]))) {
       for (const u of findUrlsInText(line)) {
         const key = canonical(u);
         const bare = canonical(u.replace(/^mailto:/i, ""));
