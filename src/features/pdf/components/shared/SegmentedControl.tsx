@@ -53,7 +53,7 @@ export function SegmentedControl<T extends string | number>({
               }`}
             >
               {option.icon}
-              <span>{t(option.label)}</span>
+              <span className={selected ? "underline decoration-2 underline-offset-2" : undefined}>{t(option.label)}</span>
             </button>
           );
         })}
