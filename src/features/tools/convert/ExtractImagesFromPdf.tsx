@@ -102,7 +102,7 @@ export default function ExtractImagesFromPdf() {
             label={t("Skip tiny images (smaller than {size}×{size} px — usually bullets, lines and spacers)", { size: TINY })}
           />
           <Notice>
-            {t("This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.")}
+            {t("This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.")}
           </Notice>
         </div>
       )}
