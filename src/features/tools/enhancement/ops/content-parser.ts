@@ -20,6 +20,8 @@ export type CVal =
 export interface COp {
   op: string;
   operands: CVal[];
+  /** BI only: the image bytes between ID and EI, without their separators. */
+  inlineData?: Uint8Array;
   /** Byte offset of the first operand (or the operator when none). */
   start: number;
   /** Byte offset just past the operator. */
@@ -34,6 +36,23 @@ function isRegular(c: number) {
 }
 
 export class ContentParseError extends Error {}
+
+const components = new Map([["G", 1], ["DeviceGray", 1], ["RGB", 3], ["DeviceRGB", 3], ["CMYK", 4], ["DeviceCMYK", 4]]);
+
+// Raw pixels can themselves contain " EI ". Skip whole, byte-aligned rows
+// when the dimensions and component count are given in the inline dictionary.
+function rawImageSize(dict: Map<string, CVal>): number {
+  if (dict.has("F") || dict.has("Filter")) return 0;
+  const width = dict.get("W") ?? dict.get("Width");
+  const height = dict.get("H") ?? dict.get("Height");
+  const bits = dict.get("BPC") ?? dict.get("BitsPerComponent");
+  const cs = dict.get("CS") ?? dict.get("ColorSpace");
+  const mask = dict.get("IM") ?? dict.get("ImageMask");
+  if (width?.t !== "num" || height?.t !== "num") return 0;
+  if (mask?.v === "true") return Math.ceil(width.v / 8) * height.v;
+  if (bits?.t !== "num" || cs?.t !== "name") return 0;
+  return Math.ceil((width.v * bits.v * (components.get(cs.v) ?? 0)) / 8) * height.v;
+}
 
 export function parseContent(data: Uint8Array): COp[] {
   const n = data.length;
@@ -222,10 +241,13 @@ export function parseContent(data: Uint8Array): COp[] {
         if (key && key !== "close" && key.t === "name" && val && val !== "close") dict.set(key.v, val);
         else if (key === null) i++;
       }
-      i++; // single whitespace after ID
+      // ID takes one separator. Any further whitespace may be pixel data.
+      i += data[i] === 13 && data[i + 1] === 10 ? 2 : 1;
+      const size = rawImageSize(dict);
+      if (!Number.isSafeInteger(size) || size < 0) throw new ContentParseError("Invalid inline image size");
       // EI must be preceded by whitespace and followed by whitespace/EOF.
       let found = -1;
-      for (let k = i; k < n - 1; k++) {
+      for (let k = i + size; k < n - 1; k++) {
         if (
           data[k] === 0x45 &&
           data[k + 1] === 0x49 &&
@@ -237,8 +259,10 @@ export function parseContent(data: Uint8Array): COp[] {
         }
       }
       if (found < 0) throw new ContentParseError("Inline image without EI");
+      const end = found - (data[found - 2] === 13 && data[found - 1] === 10 ? 2 : 1);
+      const inlineData = data.subarray(i, size > 0 ? i + size : end);
       i = found + 2;
-      ops.push({ op: "BI", operands: [{ t: "dict", v: dict }], start: operandStart >= 0 ? operandStart : opStart, end: i });
+      ops.push({ op: "BI", inlineData, operands: [{ t: "dict", v: dict }], start: operandStart >= 0 ? operandStart : opStart, end: i });
     } else {
       ops.push({ op: word, operands, start: operandStart >= 0 ? operandStart : opStart, end: i });
     }

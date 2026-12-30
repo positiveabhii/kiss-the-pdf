@@ -12,6 +12,7 @@ import {
   type PDFObject,
 } from "pdf-lib";
 
+import { inlineImages } from "./inline-images";
 import { encodePngRaw, type PngChannels } from "./png-encode";
 import { zlibInflate } from "./zlib";
 import { msg } from "@/i18n/msg";
@@ -30,7 +31,7 @@ import { msg } from "@/i18n/msg";
  */
 
 export interface FoundImage {
-  /** Stable key: the object reference, e.g. "12 0 R". */
+  /** Object reference or the position of an inline image in a page or form. */
   key: string;
   /** 0-based pages the image is drawn from (via resources). */
   pages: number[];
@@ -64,7 +65,7 @@ export interface ExtractionResult {
   skippedTiny: number;
   /** Duplicate objects with identical content that were merged. */
   duplicates: number;
-  /** Total distinct image XObjects found (before tiny filtering). */
+  /** Total distinct images found (before tiny filtering). */
   found: number;
 }
 
@@ -99,11 +100,42 @@ function describeColorSpace(doc: PDFDocument, cs: PDFObject | undefined): string
   return "Unknown";
 }
 
-/** Walk every page's resources (and nested forms) for image XObjects. */
+/** Walk page and form resources for image XObjects and their content streams for inline images. */
 export function findImages(doc: PDFDocument): FoundImage[] {
   const byKey = new Map<string, FoundImage>();
   let anon = 0;
   const pages = doc.getPages();
+
+  const addImage = (obj: PDFRawStream, key: string, pageIndex: number) => {
+    const existing = byKey.get(key);
+    if (existing) {
+      if (!existing.pages.includes(pageIndex)) existing.pages.push(pageIndex);
+      return;
+    }
+    const d = obj.dict;
+    const isMask = doc.context.lookup(d.get(N("ImageMask"))) === PDFBool.True;
+    byKey.set(key, {
+      key,
+      pages: [pageIndex],
+      width: num(doc.context.lookup(d.get(N("Width")))) ?? 0,
+      height: num(doc.context.lookup(d.get(N("Height")))) ?? 0,
+      bitsPerComponent: isMask ? 1 : (num(doc.context.lookup(d.get(N("BitsPerComponent")))) ?? 8),
+      colorSpace: isMask ? "ImageMask" : describeColorSpace(doc, d.get(N("ColorSpace"))),
+      filters: filtersOf(doc, d),
+      hasSoftMask: doc.context.lookup(d.get(N("SMask"))) instanceof PDFRawStream,
+      isMask,
+      stream: obj,
+    });
+  };
+
+  const visitContent = (content: PDFObject | undefined, res: PDFDict | undefined, pageIndex: number, prefix: string) => {
+    const streams = content instanceof PDFArray ? content.asArray() : [content];
+    for (const [i, ref] of streams.entries()) {
+      const stream = doc.context.lookup(ref);
+      if (!(stream instanceof PDFRawStream)) continue;
+      inlineImages(doc, stream, res).forEach((img, j) => addImage(img, `${prefix}-${i}-${j}`, pageIndex));
+    }
+  };
 
   const visitResources = (res: PDFDict | undefined, pageIndex: number, seenForms: Set<string>) => {
     if (!res) return;
@@ -115,35 +147,23 @@ export function findImages(doc: PDFDocument): FoundImage[] {
       const subtype = nameOf(doc.context.lookup(obj.dict.get(N("Subtype"))));
       const key = value instanceof PDFRef ? value.toString() : `inline-${anon++}`;
       if (subtype === "Image") {
-        const existing = byKey.get(key);
-        if (existing) {
-          if (!existing.pages.includes(pageIndex)) existing.pages.push(pageIndex);
-          continue;
-        }
-        const d = obj.dict;
-        const isMask = doc.context.lookup(d.get(N("ImageMask"))) === PDFBool.True;
-        byKey.set(key, {
-          key,
-          pages: [pageIndex],
-          width: num(doc.context.lookup(d.get(N("Width")))) ?? 0,
-          height: num(doc.context.lookup(d.get(N("Height")))) ?? 0,
-          bitsPerComponent: isMask ? 1 : (num(doc.context.lookup(d.get(N("BitsPerComponent")))) ?? 8),
-          colorSpace: isMask ? "ImageMask" : describeColorSpace(doc, d.get(N("ColorSpace"))),
-          filters: filtersOf(doc, d),
-          hasSoftMask: doc.context.lookup(d.get(N("SMask"))) instanceof PDFRawStream,
-          isMask,
-          stream: obj,
-        });
+        addImage(obj, key, pageIndex);
       } else if (subtype === "Form") {
         if (seenForms.has(key)) continue; // cycles / repeats on this page
         seenForms.add(key);
         const formRes = doc.context.lookup(obj.dict.get(N("Resources")));
-        visitResources(formRes instanceof PDFDict ? formRes : undefined, pageIndex, seenForms);
+        const resources = formRes instanceof PDFDict ? formRes : undefined;
+        visitContent(obj, resources ?? res, pageIndex, key);
+        visitResources(resources, pageIndex, seenForms);
       }
     }
   };
 
-  pages.forEach((page, i) => visitResources(page.node.Resources(), i, new Set()));
+  pages.forEach((page, i) => {
+    const res = page.node.Resources();
+    visitResources(res, i, new Set());
+    visitContent(page.node.Contents(), res, i, `page-${i}`);
+  });
   return [...byKey.values()];
 }
 
