@@ -48,7 +48,7 @@ export function PageScopeSelector({
                 key={opt.value}
                 className={`inline-flex items-center px-2.5 py-1 text-xs font-medium rounded border cursor-pointer transition-all ${
                   isSelected
-                    ? "bg-ink text-white font-semibold border-ink shadow-chunky-sm"
+                    ? "bg-ink text-white font-semibold border-ink shadow-chunky-sm underline decoration-2 underline-offset-2"
                     : "bg-white border-ink/20 text-ink-soft hover:border-ink/20 hover:bg-cream"
                 }`}
               >

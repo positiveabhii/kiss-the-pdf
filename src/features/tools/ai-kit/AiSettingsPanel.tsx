@@ -120,7 +120,7 @@ export function AiSettingsPanel({ onDone }: { onDone?: () => void }) {
               onClick={() => updateAiSettings({ provider: id })}
               className={`relative rounded-lg border-2 px-3 py-2 text-left transition-colors ${on ? "border-ink bg-ink text-white" : "border-ink/25 bg-white hover:border-ink"}`}
             >
-              <span className="block text-sm font-bold">{PROVIDERS[id].label}</span>
+              <span className={`block text-sm font-bold ${on ? "underline decoration-2 underline-offset-2" : ""}`}>{PROVIDERS[id].label}</span>
               <span className={`block truncate text-[11px] ${on ? "text-white/75" : "text-ink-muted"}`}>{t(PROVIDERS[id].company)}</span>
               {connected && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-emerald-500" title={t("Key works")} aria-label={t("Connected")} />}
             </button>
@@ -150,16 +150,20 @@ export function AiSettingsPanel({ onDone }: { onDone?: () => void }) {
             className="font-mono text-xs"
           />
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {CUSTOM_PRESETS.map((preset) => (
-              <button
-                key={preset.url}
-                type="button"
-                onClick={() => updateAiSettings({ customBaseUrl: preset.url })}
-                className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${s.customBaseUrl === preset.url ? "border-ink bg-ink text-white" : "border-ink/30 text-ink-soft hover:border-ink"}`}
-              >
-                {t(preset.label)}
-              </button>
-            ))}
+            {CUSTOM_PRESETS.map((preset) => {
+              const isPresetSelected = s.customBaseUrl === preset.url;
+              return (
+                <button
+                  key={preset.url}
+                  type="button"
+                  aria-pressed={isPresetSelected}
+                  onClick={() => updateAiSettings({ customBaseUrl: preset.url })}
+                  className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${isPresetSelected ? "border-ink bg-ink text-white underline decoration-2 underline-offset-2" : "border-ink/30 text-ink-soft hover:border-ink"}`}
+                >
+                  {t(preset.label)}
+                </button>
+              );
+            })}
           </div>
         </Field>
       )}

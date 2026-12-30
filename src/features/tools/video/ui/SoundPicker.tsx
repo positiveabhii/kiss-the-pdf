@@ -84,7 +84,7 @@ export function SoundPicker({
             type="button"
             aria-pressed={category === c.id}
             onClick={() => setCategory(c.id)}
-            className={cn("rounded-full border px-2 py-0.5 text-[10.5px] font-semibold", category === c.id ? "border-ink bg-ink text-white" : "border-ink/15 text-ink-soft hover:border-ink")}
+            className={cn("rounded-full border px-2 py-0.5 text-[10.5px] font-semibold", category === c.id ? "border-ink bg-ink text-white underline decoration-2 underline-offset-2" : "border-ink/15 text-ink-soft hover:border-ink")}
           >
             {c.label}
           </button>
