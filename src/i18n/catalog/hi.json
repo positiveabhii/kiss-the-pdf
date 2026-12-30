@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "एक एम्बेड ऑब्जेक्ट के अंदर का वॉटरमार्क सेक्शन ठीक से बंद नहीं है, इसलिए उसे वहीं रहने दिया गया।",
  "An embedded object on this page couldn't be read, so it was left as is.": "इस पेज का एक एम्बेड ऑब्जेक्ट पढ़ा नहीं जा सका, इसलिए उसे जैसा था वैसा ही छोड़ दिया गया।",
  "PNG · JPEG + transparency": "PNG · JPEG + पारदर्शिता",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "यह PDF के अंदर स्टोर की गई तस्वीरें उनके मूल रेज़ोल्यूशन पर निकालता है। बिना पारदर्शिता वाली JPEG फ़ोटो जस की तस सेव होती हैं। पारदर्शिता वाली इमेज PNG में सेव होती हैं। पूरे पेज कैप्चर करने के लिए PDF to JPG इस्तेमाल करें।"
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (मूल) · CMYK रंग उल्टे दिख सकते हैं",
+ "PNG · CMYK to RGB": "PNG · CMYK से RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "यह PDF के अंदर स्टोर की गई तस्वीरें उनके मूल रेज़ोल्यूशन पर निकालता है। सामान्य JPEG फ़ोटो जस की तस सेव होती हैं। CMYK फ़ोटो और पारदर्शिता वाली इमेज PNG में सेव होती हैं। पूरे पेज कैप्चर करने के लिए PDF to JPG इस्तेमाल करें।"
 }

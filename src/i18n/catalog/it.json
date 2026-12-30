@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Una sezione della filigrana dentro un oggetto incorporato non è chiusa correttamente, quindi è stata lasciata dov'è.",
  "An embedded object on this page couldn't be read, so it was left as is.": "Non è stato possibile leggere un oggetto incorporato in questa pagina, quindi è stato lasciato così com'è.",
  "PNG · JPEG + transparency": "PNG · JPEG + trasparenza",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Estrae le immagini memorizzate dentro il PDF, alla risoluzione originale. Le foto JPEG senza trasparenza vengono salvate byte per byte. Le immagini con trasparenza vengono salvate come PNG. Per catturare intere pagine, usa invece PDF in JPG."
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (originale) · i colori CMYK potrebbero apparire invertiti",
+ "PNG · CMYK to RGB": "PNG · da CMYK a RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Estrae le immagini memorizzate dentro il PDF, alla risoluzione originale. Le normali foto JPEG vengono salvate byte per byte. Le foto CMYK e le immagini con trasparenza vengono salvate come PNG. Per catturare intere pagine, usa invece PDF in JPG."
 }

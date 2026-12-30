@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Gömülü bir nesnenin içindeki bir filigran bölümü düzgün kapatılmamış, bu yüzden yerinde bırakıldı.",
  "An embedded object on this page couldn't be read, so it was left as is.": "Bu sayfadaki gömülü bir nesne okunamadı, bu yüzden olduğu gibi bırakıldı.",
  "PNG · JPEG + transparency": "PNG · JPEG + saydamlık",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Bu araç, PDF içinde saklanan resimleri orijinal çözünürlükleriyle çıkarır. Saydamlığı olmayan JPEG fotoğraflar bayt bayt aynı kaydedilir. Saydamlığı olan görseller PNG olarak kaydedilir. Bunun yerine tüm sayfaları yakalamak için PDF'ten JPG'ye aracını kullanın."
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (orijinal) · CMYK renkler ters görünebilir",
+ "PNG · CMYK to RGB": "PNG · CMYK'dan RGB'ye",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Bu araç, PDF içinde saklanan resimleri orijinal çözünürlükleriyle çıkarır. Sıradan JPEG fotoğraflar bayt bayt aynı kaydedilir. CMYK fotoğraflar ve saydamlığı olan görseller PNG olarak kaydedilir. Bunun yerine tüm sayfaları yakalamak için PDF'ten JPG'ye aracını kullanın."
 }

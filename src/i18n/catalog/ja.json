@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "埋め込みオブジェクト内の透かしのセクションが正しく閉じられていないため、そのまま残しました。",
  "An embedded object on this page couldn't be read, so it was left as is.": "このページの埋め込みオブジェクトを読み取れなかったため、そのまま残しました。",
  "PNG · JPEG + transparency": "PNG・JPEG＋透明度",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "PDF内に保存されている画像を元の解像度で取り出します。透明部分のないJPEG写真はそのままのバイトで保存します。透明部分のある画像はPNGで保存します。ページ全体を取り込むには「PDFをJPGに変換」を使ってください。"
+ "JPEG (original) · CMYK colors may look inverted": "JPEG（オリジナル）・CMYKの色が反転して見える場合があります",
+ "PNG · CMYK to RGB": "PNG・CMYKからRGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "PDF内に保存されている画像を元の解像度で取り出します。通常のJPEG写真はそのままのバイトで保存します。CMYKの写真と透明部分のある画像はPNGで保存します。ページ全体を取り込むには「PDFをJPGに変換」を使ってください。"
 }

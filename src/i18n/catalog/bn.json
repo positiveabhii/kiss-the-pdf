@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "একটি এমবেড করা অবজেক্টের ভেতরের ওয়াটারমার্ক সেকশন ঠিকভাবে বন্ধ হয়নি, তাই সেটি রেখে দেওয়া হয়েছে।",
  "An embedded object on this page couldn't be read, so it was left as is.": "এই পেজের একটি এমবেড করা অবজেক্ট পড়া যায়নি, তাই সেটি যেমন ছিল তেমনই রাখা হয়েছে।",
  "PNG · JPEG + transparency": "PNG · JPEG + স্বচ্ছতা",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "এটি PDF-এর ভেতরে রাখা ছবিগুলো মূল রেজোলিউশনে বের করে। স্বচ্ছতা ছাড়া JPEG ফটো বাইট-বাই-বাইট সেভ হয়। স্বচ্ছতাসহ ছবি PNG হিসেবে সেভ হয়। পুরো পেজ ছবি হিসেবে চাইলে PDF থেকে JPG ব্যবহার করুন।"
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (মূল) · CMYK রং উল্টো দেখাতে পারে",
+ "PNG · CMYK to RGB": "PNG · CMYK থেকে RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "এটি PDF-এর ভেতরে রাখা ছবিগুলো মূল রেজোলিউশনে বের করে। সাধারণ JPEG ফটো বাইট-বাই-বাইট সেভ হয়। CMYK ফটো ও স্বচ্ছতাসহ ছবি PNG হিসেবে সেভ হয়। পুরো পেজ ছবি হিসেবে চাইলে PDF থেকে JPG ব্যবহার করুন।"
 }

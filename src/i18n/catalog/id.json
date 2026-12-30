@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Sebuah bagian watermark di dalam objek tersemat tidak ditutup dengan benar, jadi dibiarkan di tempatnya.",
  "An embedded object on this page couldn't be read, so it was left as is.": "Sebuah objek tersemat di halaman ini tidak dapat dibaca, jadi dibiarkan apa adanya.",
  "PNG · JPEG + transparency": "PNG · JPEG + transparansi",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Ini mengambil gambar yang tersimpan di dalam PDF, pada resolusi aslinya. Foto JPEG tanpa transparansi disimpan byte demi byte. Gambar dengan transparansi disimpan sebagai PNG. Untuk menangkap seluruh halaman, gunakan PDF to JPG."
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (asli) · warna CMYK mungkin tampak terbalik",
+ "PNG · CMYK to RGB": "PNG · CMYK ke RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Ini mengambil gambar yang tersimpan di dalam PDF, pada resolusi aslinya. Foto JPEG biasa disimpan byte demi byte. Foto CMYK dan gambar dengan transparansi disimpan sebagai PNG. Untuk menangkap seluruh halaman, gunakan PDF to JPG."
 }

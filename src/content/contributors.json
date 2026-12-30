@@ -1,34 +1,43 @@
 {
-  "fetchedAt": "2026-12-28T18:52:06.010Z",
+  "fetchedAt": "2026-12-30T17:42:47.809Z",
   "repo": {
     "fullName": "positiveabhii/kiss-the-pdf",
     "url": "https://github.com/positiveabhii/kiss-the-pdf",
     "defaultBranch": "main",
     "license": "MIT",
     "stars": 4,
-    "forks": 4,
+    "forks": 6,
     "watchers": 0,
     "openIssues": 19,
     "goodFirstIssues": 2,
-    "lastCommit": "2026-12-28T18:25:00Z",
+    "lastCommit": "2026-12-30T17:42:21Z",
     "createdAt": "2026-09-02T10:04:25Z"
   },
   "activity": {
     "weeks": 26,
     "start": "2026-07-05",
-    "end": "2026-12-28",
-    "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 11, 1, 5, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 6, 0, 0, 2, 0, 0, 0, 0, 77, 15, 22, 0, 0, 13, 17, 4, 1, 2, 0, 0, 0, 0, 0, 2, 1, 2, 11, 3, 1, 9, 10, 0, 8, 2, 5],
-    "total": 268
+    "end": "2026-12-30",
+    "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 11, 1, 5, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 6, 0, 0, 2, 0, 0, 0, 0, 77, 15, 22, 0, 0, 13, 17, 4, 1, 2, 0, 0, 0, 0, 0, 2, 1, 2, 11, 3, 1, 9, 10, 0, 8, 2, 6, 1, 7],
+    "total": 277
   },
   "contributors": [
     {
       "login": "positiveabhii",
       "name": "Abhi Jain",
       "profile": "https://github.com/positiveabhii",
-      "contributions": 238,
-      "lastActive": "2026-12-28",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 1, 21, 2, 2, 0, 12, 0, 0, 0, 6, 0, 0, 8, 114, 32, 3, 36, 4],
+      "contributions": 246,
+      "lastActive": "2026-12-30",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 1, 21, 2, 2, 0, 12, 0, 0, 0, 6, 0, 0, 8, 114, 32, 3, 36, 9],
       "avatar": "/contributors/positiveabhii.png"
+    },
+    {
+      "login": "Valexander7",
+      "name": "Valexander7",
+      "profile": "https://github.com/Valexander7",
+      "contributions": 9,
+      "lastActive": "2026-12-30",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4],
+      "avatar": "/contributors/valexander7.png"
     },
     {
       "login": "zer0sh",
@@ -40,13 +49,13 @@
       "avatar": "/contributors/zer0sh.png"
     },
     {
-      "login": "Valexander7",
-      "name": "John",
-      "profile": "https://github.com/Valexander7",
-      "contributions": 5,
-      "lastActive": "2026-12-28",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 2],
-      "avatar": "/contributors/valexander7.png"
+      "login": "AmmarBasha2011",
+      "name": "Ammar Elkhateeb",
+      "profile": "https://github.com/AmmarBasha2011",
+      "contributions": 4,
+      "lastActive": "2026-12-27",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 1],
+      "avatar": "/contributors/ammarbasha2011.png"
     },
     {
       "login": "TariQMah",
@@ -58,13 +67,22 @@
       "avatar": "/contributors/tariqmah.png"
     },
     {
-      "login": "AmmarBasha2011",
-      "name": "Ammar Elkhateeb",
-      "profile": "https://github.com/AmmarBasha2011",
-      "contributions": 2,
-      "lastActive": "2026-12-27",
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 1],
-      "avatar": "/contributors/ammarbasha2011.png"
+      "login": "AnshikaGupta1602",
+      "name": "Anshika gupta",
+      "profile": "https://github.com/AnshikaGupta1602",
+      "contributions": 1,
+      "lastActive": "2026-12-30",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "avatar": "/contributors/anshikagupta1602.png"
+    },
+    {
+      "login": "mradityasonicse",
+      "name": "Aditya Soni",
+      "profile": "https://github.com/mradityasonicse",
+      "contributions": 1,
+      "lastActive": "2026-12-30",
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      "avatar": "/contributors/mradityasonicse.png"
     },
     {
       "login": "RavikantBedi",

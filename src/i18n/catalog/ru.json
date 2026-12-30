@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "Раздел водяного знака внутри встроенного объекта не закрыт правильно, поэтому он оставлен на месте.",
  "An embedded object on this page couldn't be read, so it was left as is.": "Не удалось прочитать встроенный объект на этой странице, поэтому он оставлен как есть.",
  "PNG · JPEG + transparency": "PNG · JPEG + прозрачность",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Извлекает картинки, хранящиеся внутри PDF, в исходном разрешении. Фото JPEG без прозрачности сохраняются байт в байт. Изображения с прозрачностью сохраняются в PNG. Чтобы получить страницы целиком, используйте «PDF в JPG»."
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (оригинал) · цвета CMYK могут выглядеть инвертированными",
+ "PNG · CMYK to RGB": "PNG · CMYK в RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "Извлекает картинки, хранящиеся внутри PDF, в исходном разрешении. Обычные фото JPEG сохраняются байт в байт. Фото в CMYK и изображения с прозрачностью сохраняются в PNG. Чтобы получить страницы целиком, используйте «PDF в JPG»."
 }

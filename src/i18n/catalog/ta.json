@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "பதிக்கப்பட்ட பொருளுக்குள் உள்ள ஒரு watermark பகுதி சரியாக மூடப்படவில்லை, எனவே அது அப்படியே விடப்பட்டது.",
  "An embedded object on this page couldn't be read, so it was left as is.": "இந்தப் பக்கத்தில் உள்ள ஒரு பதிக்கப்பட்ட பொருளைப் படிக்க முடியவில்லை, எனவே அது அப்படியே விடப்பட்டது.",
  "PNG · JPEG + transparency": "PNG · JPEG + ஒளிஊடுருவல்",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "இது PDF-க்குள் சேமிக்கப்பட்ட படங்களை அவற்றின் அசல் தெளிவுத்திறனில் வெளியெடுக்கிறது. ஒளிஊடுருவல் இல்லாத JPEG புகைப்படங்கள் பைட்டுக்குப் பைட் சேமிக்கப்படுகின்றன. ஒளிஊடுருவல் உள்ள படங்கள் PNG-ஆகச் சேமிக்கப்படுகின்றன. முழுப் பக்கங்களைப் பிடிக்க PDF-இலிருந்து JPG-ஐப் பயன்படுத்துங்கள்."
+ "JPEG (original) · CMYK colors may look inverted": "JPEG (அசல்) · CMYK நிறங்கள் தலைகீழாகத் தெரியலாம்",
+ "PNG · CMYK to RGB": "PNG · CMYK-இலிருந்து RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "இது PDF-க்குள் சேமிக்கப்பட்ட படங்களை அவற்றின் அசல் தெளிவுத்திறனில் வெளியெடுக்கிறது. சாதாரண JPEG புகைப்படங்கள் பைட்டுக்குப் பைட் சேமிக்கப்படுகின்றன. CMYK புகைப்படங்களும் ஒளிஊடுருவல் உள்ள படங்களும் PNG-ஆகச் சேமிக்கப்படுகின்றன. முழுப் பக்கங்களைப் பிடிக்க PDF-இலிருந்து JPG-ஐப் பயன்படுத்துங்கள்."
 }

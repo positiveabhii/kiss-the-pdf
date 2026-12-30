@@ -15581,5 +15581,7 @@
  "A watermark section inside an embedded object isn't properly closed, so it was left in place.": "嵌入对象中的某个水印段落未正确闭合，因此予以保留。",
  "An embedded object on this page couldn't be read, so it was left as is.": "无法读取此页上的某个嵌入对象，因此保持原样。",
  "PNG · JPEG + transparency": "PNG · JPEG + 透明度",
- "This pulls out the pictures stored inside the PDF, at their original resolution. JPEG photos without transparency are saved byte-for-byte. Images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "此工具按原始分辨率提取 PDF 内部存储的图片。不含透明度的 JPEG 照片逐字节原样保存。含透明度的图片保存为 PNG。如需截取整页，请使用 PDF 转 JPG。"
+ "JPEG (original) · CMYK colors may look inverted": "JPEG（原图）· CMYK 颜色可能显示为反色",
+ "PNG · CMYK to RGB": "PNG · CMYK 转 RGB",
+ "This pulls out the pictures stored inside the PDF, at their original resolution. Ordinary JPEG photos are saved byte-for-byte. CMYK photos and images with transparency are saved as PNG. To capture whole pages instead, use PDF to JPG.": "此工具按原始分辨率提取 PDF 内部存储的图片。普通 JPEG 照片逐字节原样保存。CMYK 照片和含透明度的图片保存为 PNG。如需截取整页，请使用 PDF 转 JPG。"
 }
