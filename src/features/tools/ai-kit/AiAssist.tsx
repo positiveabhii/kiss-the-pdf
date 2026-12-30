@@ -205,7 +205,7 @@ function Drawer({ actions, title, onClose, initialAction }: { actions: readonly 
                 }}
                 className={cn(
                   "rounded-full border-2 px-2.5 py-1 text-xs font-bold transition-colors disabled:opacity-50",
-                  a.id === action.id ? "border-ink bg-ink text-white" : "border-ink/25 text-ink hover:border-ink"
+                  a.id === action.id ? "border-ink bg-ink text-white underline decoration-2 underline-offset-2" : "border-ink/25 text-ink hover:border-ink"
                 )}
               >
                 {t(a.label)}

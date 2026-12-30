@@ -310,7 +310,7 @@ export function Pills<T extends string | number>({ value, options, onChange, lab
           className={cn(
             "rounded-lg border-2 font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet",
             size === "xs" ? "px-1.5 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
-            o.value === value ? "border-ink bg-ink text-white" : "border-ink/15 bg-white text-ink-soft hover:border-ink hover:text-ink"
+            o.value === value ? "border-ink bg-ink text-white underline decoration-2 underline-offset-2" : "border-ink/15 bg-white text-ink-soft hover:border-ink hover:text-ink"
           )}
         >
           {o.label}
