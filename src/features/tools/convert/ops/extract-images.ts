@@ -20,13 +20,13 @@ import { msg } from "@/i18n/msg";
  * Find the images embedded in a PDF (image XObjects, including those nested
  * in Form XObjects) and get them out without re-rendering pages:
  *
- *  - JPEGs stay byte-for-byte unless a soft mask requires a PNG.
+ *  - Keep ordinary JPEGs byte-for-byte. Convert CMYK and masked JPEGs to PNG.
  *  - Flate / uncompressed images in Gray, RGB, CMYK, Indexed or ICC color
  *    are decoded here and written as PNG (with the soft mask as alpha).
  *  - Anything else (JPEG 2000, JBIG2, CCITT fax, LZW, Lab, Separation…) is
  *    returned as `pending` for the browser to decode with pdf.js.
  *
- * Pure: pdf-lib + platform zlib only, so it runs in Node.
+ * The decoders also run in Node without a canvas.
  */
 
 export interface FoundImage {
@@ -448,6 +448,51 @@ function isDct(filters: string[]): boolean {
   return (last === "DCTDecode" || last === "DCT") && filters.slice(0, -1).every((f) => f === "FlateDecode" || f === "Fl");
 }
 
+function cmykOptions(doc: PDFDocument, img: FoundImage) {
+  const dict = img.stream.dict;
+  if (resolveSpace(doc, dict.get(N("ColorSpace")))?.kind !== "cmyk") return null;
+  const decode = doc.context.lookup(dict.get(N("Decode")) ?? dict.get(N("D")));
+  const parms = doc.context.lookup(dict.get(N("DecodeParms")) ?? dict.get(N("DP")));
+  const dct = parms instanceof PDFArray ? doc.context.lookup(parms.get(img.filters.length - 1)) : parms;
+  const colorTransform = dct instanceof PDFDict ? num(doc.context.lookup(dct.get(N("ColorTransform")))) : undefined;
+  return { colorTransform, decode: decode instanceof PDFArray ? decode : undefined };
+}
+
+async function decodeCmykJpeg(
+  data: Uint8Array,
+  width: number,
+  height: number,
+  { colorTransform, decode }: NonNullable<ReturnType<typeof cmykOptions>>
+): Promise<Uint8Array> {
+  const { JpegImage } = await import("pdfjs-dist/image_decoders/pdf.image_decoders.mjs");
+  const jpeg = new JpegImage({ colorTransform });
+  jpeg.parse(data);
+  if (jpeg.numComponents !== 4 || jpeg.width !== width || jpeg.height !== height) {
+    throw new Error("Unexpected CMYK JPEG dimensions or components");
+  }
+
+  // PDF.js handles the Adobe APP14 marker (including YCCK). Apply /Decode
+  // to the resulting ink samples, without the standalone JPEG inversion.
+  const samples = jpeg.getData({ width, height, isSourcePDF: true });
+  if (decode) {
+    if (decode.size() !== 8) throw new Error("Expected four CMYK Decode pairs");
+    for (let c = 0; c < 4; c++) {
+      const lo = decode.lookup(2 * c, PDFNumber).asNumber();
+      const hi = decode.lookup(2 * c + 1, PDFNumber).asNumber();
+      for (let i = c; i < samples.length; i += 4) samples[i] = 255 * lo + samples[i] * (hi - lo);
+    }
+  }
+  // Reuse the four-byte buffer for RGBA. The caller adds any soft mask.
+  for (let i = 0; i < samples.length; i += 4) {
+    const [r, g, b] = cmykToRgb(samples[i], samples[i + 1], samples[i + 2], samples[i + 3]);
+    samples[i] = r;
+    samples[i + 1] = g;
+    samples[i + 2] = b;
+    samples[i + 3] = 255;
+  }
+  return new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength);
+}
+
 export async function extractImages(
   doc: PDFDocument,
   opts: {
@@ -473,15 +518,18 @@ export async function extractImages(
       skippedTiny++;
       continue;
     }
-    // Identical colour streams can be drawn with different transparency masks.
-    const fp = img.hasSoftMask && isDct(img.filters) ? img.key : fingerprint(img);
+    const jpeg = isDct(img.filters);
+    const cmyk = jpeg ? cmykOptions(doc, img) : null;
+    // Equal streams may have different soft masks or CMYK Decode arrays.
+    const settings = cmyk ? `:cmyk:${cmyk.colorTransform ?? 0}:${cmyk.decode ?? ""}` : "";
+    const fp = jpeg && img.hasSoftMask ? img.key : fingerprint(img) + settings;
     const dup = seen.get(fp);
     if (dup) {
       duplicates++;
       for (const p of img.pages) if (!dup.pages.includes(p)) dup.pages.push(p);
       continue;
     }
-    if (isDct(img.filters)) {
+    if (jpeg) {
       let data: Uint8Array = img.stream.contents;
       for (const f of img.filters.slice(0, -1)) if (f === "FlateDecode" || f === "Fl") data = await zlibInflate(data);
       const out: ExtractedImage = {
@@ -493,18 +541,21 @@ export async function extractImages(
         data,
         note: img.hasSoftMask ? msg("JPEG (original) · transparency mask not included") : msg("JPEG (original)"),
       };
-      if (img.hasSoftMask && opts.decodeJpeg) {
+      const decode = cmyk
+        ? () => decodeCmykJpeg(data, img.width, img.height, cmyk)
+        : img.hasSoftMask ? opts.decodeJpeg : undefined;
+      if (decode) {
         try {
-          const alpha = await decodeSoftMask(doc, img);
-          if (alpha) {
-            const rgba = await opts.decodeJpeg(data, img.width, img.height);
-            for (let j = 0; j < alpha.length; j++) rgba[j * 4 + 3] = alpha[j];
+          const alpha = img.hasSoftMask ? await decodeSoftMask(doc, img) : null;
+          if (!img.hasSoftMask || alpha) {
+            const rgba = await decode(data, img.width, img.height);
+            if (alpha) for (let j = 0; j < alpha.length; j++) rgba[j * 4 + 3] = alpha[j];
             out.data = await encodePngRaw(rgba, img.width, img.height, 4);
             out.ext = "png";
-            out.note = msg("PNG · JPEG + transparency");
+            out.note = alpha ? msg("PNG · JPEG + transparency") : msg("PNG · CMYK to RGB");
           }
         } catch {
-          // Keep the original JPEG and warning if either stream is unreadable.
+          if (cmyk && !img.hasSoftMask) out.note = msg("JPEG (original) · CMYK colors may look inverted");
         }
       }
       images.push(out);
