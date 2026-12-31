@@ -103,8 +103,10 @@ export function shapeToSchema(shape: Shape, opts: SchemaOptions = {}): Record<st
   if (types.has("array")) s.items = shape.items && shape.items.types.size ? shapeToSchema(shape.items, opts) : {};
   if (types.has("string")) {
     if (opts.formats && shape.format) s.format = shape.format;
-    if (opts.enums && shape.strings && shape.strings.size <= 6 && shape.stringCount >= shape.strings.size * 3 && !shape.format) {
-      s.enum = [...shape.strings].sort();
+    // An enum limits every type, so null has to be listed and other types rule it out.
+    const onlyStrings = list.every((x) => x === "string" || x === "null");
+    if (opts.enums && onlyStrings && shape.strings && shape.strings.size <= 6 && shape.stringCount >= shape.strings.size * 3 && !shape.format) {
+      s.enum = [...[...shape.strings].sort(), ...(types.has("null") ? [null] : [])];
     }
   }
   return s;
