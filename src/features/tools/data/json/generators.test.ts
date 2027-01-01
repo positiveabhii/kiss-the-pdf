@@ -37,6 +37,16 @@ describe("generateSchema", () => {
     expect(stringFormat("123e4567-e89b-12d3-a456-426614174000")).toBe("uuid");
     expect(stringFormat("hello")).toBe("");
   });
+  it("lists null in the enum of a nullable string", () => {
+    const samples = ["open", "closed", null, "open", "closed", "open", "closed"].map((status) => ({ status }));
+    const s = generateSchema(samples, { enums: true }) as { properties: Record<string, unknown> };
+    expect(s.properties.status).toEqual({ type: ["string", "null"], enum: ["closed", "open", null] });
+  });
+  it("adds no enum when other types share the place", () => {
+    const samples = ["auto", "auto", "auto", 10].map((width) => ({ width }));
+    const s = generateSchema(samples, { enums: true }) as { properties: Record<string, unknown> };
+    expect(s.properties.width).toEqual({ type: ["string", "integer"] });
+  });
 });
 
 describe("jsonToTypeScript", () => {
