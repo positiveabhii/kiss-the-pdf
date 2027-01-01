@@ -124,6 +124,15 @@ describe("IN clause", () => {
     expect(splitList("1 2 3")).toEqual(["1", "2", "3"]);
     expect(splitList("New York\nSan Jose")).toEqual(["New York", "San Jose"]);
   });
+  it("keeps separators inside quoted values", () => {
+    expect(splitList("'Smith, John', 'Doe; Jane'\n\"a\tb\"")).toEqual(["Smith, John", "Doe; Jane", "a\tb"]);
+    expect(splitList("'New York' 'Boston'")).toEqual(["New York", "Boston"]);
+    expect(splitList("'tis, O'Hara\n'90s")).toEqual(["'tis", "O'Hara", "'90s"]);
+  });
+  it("reads doubled quotes in quoted values", () => {
+    expect(splitList("'O''Hara', \"6\"\" pipe\"")).toEqual(["O'Hara", '6" pipe']);
+    expect(buildInClause("'O''Hara', 'Smith, John'", { ...DEFAULT_IN_OPTIONS, column: "name" }).sql).toBe("name IN ('O''Hara', 'Smith, John')");
+  });
   it("leaves numbers unquoted in auto mode and dedupes", () => {
     const r = buildInClause("3\n1\n2\n3", { ...DEFAULT_IN_OPTIONS, sort: "asc" });
     expect(r.sql).toBe("id IN (1, 2, 3)");

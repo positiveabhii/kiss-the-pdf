@@ -32,13 +32,28 @@ export const DEFAULT_IN_OPTIONS: InClauseOptions = {
 /**
  * Splits a pasted list into values. Newlines always separate; commas, tabs and
  * semicolons separate too. Spaces separate only when there is no other
- * separator (so "New York" survives a newline list). Surrounding quotes are removed.
+ * separator (so "New York" survives a newline list). Surrounding quotes are removed;
+ * separators inside them are kept, and a doubled quote stands for one quote.
  */
 export function splitList(text: string): string[] {
-  const t = text.replace(/\r\n?/g, "\n");
-  const hasOther = /[\n,;\t]/.test(t.trim());
-  const parts = hasOther ? t.split(/[\n,;\t]/) : t.split(/\s+/);
-  return parts.map((p) => p.trim().replace(/^(['"`])([\s\S]*)\1$/, "$2")).filter((p) => p !== "");
+  const t = text.replace(/\r\n?/g, "\n").trim();
+  const hasOther = /[\n,;\t]/.test(t);
+  const quoted = hasOther ? /\s*(['"`])((?:(?!\1)[^\n]|\1\1)*)\1[^\S\n]*(?:[\n,;\t]|$)/y : /\s*(['"`])((?:(?!\1)[^\n]|\1\1)*)\1(?:\s|$)/y;
+  const plain = hasOther ? /([^\n,;\t]*)(?:[\n,;\t]|$)/y : /(\S*)(?:\s+|$)/y;
+  const values: string[] = [];
+  let pos = 0;
+  while (pos < t.length) {
+    quoted.lastIndex = plain.lastIndex = pos;
+    const q = quoted.exec(t);
+    if (q) {
+      values.push(q[2].replaceAll(q[1] + q[1], q[1]));
+      pos = quoted.lastIndex;
+    } else {
+      values.push(plain.exec(t)![1].trim().replace(/^(['"`])([\s\S]*)\1$/, "$2"));
+      pos = plain.lastIndex;
+    }
+  }
+  return values.filter((v) => v !== "");
 }
 
 const NUM = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
